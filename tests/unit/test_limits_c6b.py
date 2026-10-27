@@ -124,7 +124,9 @@ CORPUS = [
     ('(1 + x)^(1/x)', '0', 'E'),
     ('(Sin[x]/x)^(1/x^2)', '0', 'Exp[-1/6]'),
     ('Log[1 + x]^x', '0', '1'),
-    ('x^(Log[x])', '0', 'Infinity'),
+    # Mathematica: Infinity from both sides; for x < 0, x^log x = exp((log|x| + i pi)^2) has a rotating phase, so
+    # +oo from below is not justified (W7-6): two-sided Unknown, from above oo (test_one_sided_x_pow_log_x)
+    ('x^(Log[x])', '0', 'Unknown'),
     ('Exp[-1/x] Log[x]', '0', 'Unknown'),
     ('x^Sin[x]', '0', '1'),
     ('(Exp[x] - 1 - x)/x^2', '0', '1/2'),
@@ -164,6 +166,10 @@ def test_corpus(text, point, expected):
         else:
             assert r is not ws.Unknown and r is not ws.Indeterminate
             assert not isinstance(r, type(ws.oo)) and _eq(r, ev)
+
+
+def test_one_sided_x_pow_log_x():
+    assert ws.limit(ws.run("x^Log[x]", "mathematica"), x, 0, "+") is ws.oo
 
 
 def test_irrational_rates_unknown_not_wrong():

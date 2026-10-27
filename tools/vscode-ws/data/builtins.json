@@ -4106,7 +4106,7 @@
      "the inverse Laplace transform (Mathematica's InverseLaplaceTransform)."
     ]
    ],
-   "example": "inverse_laplace_transform(1/(s*(s + 1)), s, t)",
+   "example": "inverse_laplace_transform(1/(sqrt(s) + 1), s, t)",
    "page": "inverse_laplace_transform.md"
   },
   {

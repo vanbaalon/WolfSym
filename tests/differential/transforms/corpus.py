@@ -66,3 +66,17 @@ for F in [exp(-a*sqrt(s)), exp(-a*sqrt(s))/s, exp(-a*sqrt(s))/sqrt(s), sqrt(s)*e
           (sqrt(s**2 + 1) - s)**3/sqrt(s**2 + 1), 1/sqrt(s**2 - a**2), 1/sqrt(s + a), 1/(s*sqrt(s + 1)),
           exp(s**2/4)*erfc(s/2)/s, exp(s**2)*erfc(s)]:
     add("IL", F)
+
+# ---- wave 7 (W7-3): forward Laplace of the power-argument kernels (series kernels, exp(-b/t), erfc(c/sqrt(t))),
+# inverse Laplace of functions rational in sqrt(s + a), single-series (Meijer-G) inversion, shifts, principal values
+for f in [a*exp(-a**2/(4*t))/(2*sqrt(pi)*t**rational(3, 2)), erfc(a/(2*sqrt(t))), exp(-a**2/(4*t))/sqrt(pi*t),
+          besselJ(0, 2*sqrt(a*t)), cos(2*sqrt(a*t))/sqrt(pi*t), besselI(1, 2*sqrt(a*t))*sqrt(t/a), erf(sqrt(t)),
+          sin(sqrt(t)), cos(sqrt(t)), sinh(sqrt(t))/sqrt(t), sqrt(t)*exp(-1/t), exp(t)*erf(sqrt(t)), besselJ(2, 3*sqrt(t)),
+          besselY(0, t), log(t)**2, erfc(sqrt(t)), t*erfc(a/(2*sqrt(t))), sqrt(t)*besselJ(1, 2*sqrt(t))]:
+    add("L", f)
+for F in [1/(sqrt(s)*(s - 1)), 1/(sqrt(s) + 1), 1/(s**rational(3, 2)*(s + 1)), sqrt(s)/(s + 1), 1/(s*(sqrt(s) + 2)),
+          1/(s**2*sqrt(s + 1)), exp(-sqrt(s))/(sqrt(s)*(sqrt(s) + 1)), exp(-a/s)/s**b, 1/(s + a)**b,
+          1/sqrt((s + 1)*(s + 2)), (s**2 + 1)**rational(-1, 3), besselK(0, s)]:
+    add("IL", F)
+for f in [1/x, 1/x**2]:
+    add("F", f)

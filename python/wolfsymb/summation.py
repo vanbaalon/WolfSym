@@ -394,9 +394,11 @@ def _polynomial_geometric(f, k, a, b, r):
     F = lambda x: c ** x * api.substitute(q, {k: x})
     if _is_inf(b):
         cq = _q(c)
-        if cq is None or abs(cq) >= 1:
-            if cq is not None or not c.is_number() or abs(complex(api.evaluate(c, backend="arb", digits=20))) >= 1:
-                raise UnsupportedDomainError(f"the sum diverges (ratio {c})")
+        if cq is not None and abs(cq) >= 1:
+            raise UnsupportedDomainError(f"the sum diverges (ratio {c})")
+        if cq is None and c.is_number() and abs(complex(api.evaluate(c, backend="arb", digits=20))) >= 1:
+            raise UnsupportedDomainError(f"the sum diverges (ratio {c})")
+        # a symbolic ratio: like the pure geometric series, the value for |c| < 1 (convergence is the caller's condition)
         return api.together(-F(a))
     return api.together(api.expand(F(b + 1) - F(a)))
 
@@ -463,13 +465,41 @@ def _polynomial_sum(f, k, a, b):
     return api.together(api.expand(api.substitute(api.expand(api.together(S)), {n: b - a + 1})))
 
 
+def _quadratic_sum(c, d, a):
+    """sum_{k = a}^{oo} c/(k^2 + d) for an integer a: c (pi s coth(pi s) - 1)/(2 d) over k >= 1 (s = sqrt(d); the value
+    is even in s, so the branch is immaterial), plus the finitely many terms k = a .. 0 or minus k = 1 .. a - 1
+    (partial fractions 1/(k^2 + s^2) = (1/(k - i s) - 1/(k + i s))/(2 i s) and psi(1 + i s) - psi(1 - i s) =
+    i (pi coth(pi s) - 1/s))."""
+    qa = _q(a)
+    if qa is None or qa.denominator != 1:
+        raise UnsupportedDomainError("no closed form for this sum: a symbolic start with a quadratic denominator")
+    d = api.together(d)
+    if d.kind == "pow" and d.args[1] == 2:
+        s_ = d.args[0]
+    else:
+        s_ = api.sqrt(d)
+    tail = (api.pi * s_ * api.coth(api.pi * s_) - 1) / (2 * d)
+    m = int(qa)
+    if m >= 1:
+        for j in range(1, m):
+            tail = tail - 1 / (j * j + d)
+    else:
+        tail = tail + 1 / d
+        for j in range(1, -m + 1):
+            tail = tail + 1 / (j * j + d)
+    return c * tail
+
+
 def _rational_sum(f, k, a, b):
-    poly, fractions = _partial_fractions(f, k)
+    quad = [] if _is_inf(b) else None
+    poly, fractions = _partial_fractions(f, k, quad)
     if _is_inf(b):
         num, den = api.fraction(f)
         if api.degree(api.expand(den), k) < api.degree(api.expand(num), k) + 2:
             raise UnsupportedDomainError("the sum diverges (the summand decays more slowly than 1/k^2)")
     out = api.number(0) if poly == 0 else _polynomial_sum(poly, k, a, b)
+    for c, d in (quad or []):
+        out = out + _quadratic_sum(c, d, a)
     residue = api.number(0)
     terms = []                                  # (coefficient, order m - 1, argument) of polygamma
     for c, r, m in fractions:
@@ -485,8 +515,9 @@ def _rational_sum(f, k, a, b):
     return api.together(out + _polygammas(terms))
 
 
-def _partial_fractions(f, k):
-    """f = poly + sum c/(k + r)^m: (poly, [(c, r, m)]); quadratic denominators are unsupported."""
+def _partial_fractions(f, k, quad=None):
+    """f = poly + sum c/(k + r)^m: (poly, [(c, r, m)]). Terms c/(k^2 + d) (d free of k) are appended to the list
+    ``quad`` as (c, d) when it is given; otherwise quadratic denominators are unsupported."""
     e = api.apart(f, k)
     poly, out = api.number(0), []
     for t in (e.args if e.kind == "add" else [e]):
@@ -501,6 +532,11 @@ def _partial_fractions(f, k):
                 base, m = g.args[0], -int(_q(g.args[1]))
             else:
                 raise UnsupportedDomainError(f"no closed form for this sum: the term {t} is not c/(k + r)^m")
+        if (quad is not None and m == 1 and base is not None and _polynomial(base, k)
+                and api.degree(api.expand(base), k) == 2 and api.coeff(api.expand(base), k, 1) == 0
+                and api.coeff(api.expand(base), k, 2) == 1 and not _free(base, k)):
+            quad.append((coef, api.coeff(api.expand(base), k, 0)))
+            continue
         if base is None or not _polynomial(base, k) or api.degree(api.expand(base), k) != 1:
             raise UnsupportedDomainError(
                 f"no closed form for this sum: the denominator {base} does not split into linear factors over Q")
@@ -620,10 +656,82 @@ def _bernoulli(n: int) -> Fraction:
 
 # ---------------------------------------------------------------- products
 
+def _infinite_product(f, k, a):
+    """prod_{k = a}^{oo} f for f rational in k whose numerator and denominator split into linear factors over Q(i):
+    f = lc prod (k + r_i)^(e_i) converges to a non-zero value when the degrees agree, lc = 1 and the shifts balance
+    (sum e_i r_i = 0), and then equals prod Gamma(a + r_i)^(-e_i) (Gauss's limit form of the Gamma function).
+    Conjugate pairs Gamma(m + iy) Gamma(m - iy) are written with sinh (|Gamma(1 + iy)|^2 = pi y / sinh(pi y))."""
+    a = a if isinstance(a, Expr) else api._as_expr(a)
+    qa = _q(a)
+    if qa is None or qa.denominator != 1:
+        raise UnsupportedDomainError("infinite products are supported for an integer start")
+    f = api.together(f)
+    if _free(f, k):
+        raise UnsupportedDomainError("the infinite product of a constant diverges or is trivial")
+    num, den = api.fraction(f)
+    lc, degree, s_re, s_im = Fraction(1), 0, Fraction(0), Fraction(0)
+    pending = {}                                   # shift r -> net exponent in the product
+    for poly, sign in ((num, 1), (den, -1)):
+        fac = api.factor(api.expand(poly), gaussian=True)
+        for g in (fac.args if fac.kind == "mul" else [fac]):
+            base, e = (g.args[0], g.args[1]) if g.kind == "pow" and g.args[1].is_number() else (g, api.number(1))
+            ee = int(_q(e)) * sign
+            if _free(base, k):
+                c = _q(base)
+                if c is None:
+                    raise UnsupportedDomainError("infinite product with a parameter-dependent constant factor")
+                lc *= c ** ee
+                continue
+            if not _polynomial(base, k) or api.degree(api.expand(base), k) != 1:
+                raise UnsupportedDomainError(
+                    f"no closed form for this infinite product: the factor {base} is not linear in {k} over Q(i)")
+            alpha, beta = api.coeff(api.expand(base), k, 1), api.coeff(api.expand(base), k, 0)
+            ca = _q(alpha)
+            if ca is None:
+                raise UnsupportedDomainError("infinite product with a non-rational leading coefficient")
+            lc *= ca ** ee
+            r = api.together(beta / alpha)
+            re_, im_ = _q(api.expand(api.re(r))), _q(api.expand(api.im(r)))
+            if re_ is None or im_ is None:
+                raise UnsupportedDomainError("infinite product with a non-Gaussian shift")
+            degree += ee
+            s_re += ee * re_
+            s_im += ee * im_
+            pending[r] = pending.get(r, 0) + ee
+    if degree != 0 or lc != 1 or s_re != 0 or s_im != 0:
+        raise UnsupportedDomainError("the infinite product diverges or tends to 0 (degrees, leading coefficient or "
+                                     "shifts do not balance)")
+    out, done, m = api.number(1), set(), int(qa)
+    for r, ee in pending.items():
+        if r in done or ee == 0:
+            continue
+        x0 = api.together(a + r)
+        q = _q(x0)
+        if q is not None:
+            if q.denominator == 1 and q <= 0:
+                raise UnsupportedDomainError("the product has a zero or pole factor")
+            out = out * _gamma_number(q) ** (-ee)
+            continue
+        conj = api.together(api.conjugate(r))
+        y = _q(api.expand(api.im(r)))
+        if (conj != r and pending.get(conj, 0) == ee and _q(api.expand(api.re(r))) == 0 and m >= 1
+                and y is not None and y != 0):
+            done.add(conj)
+            yy = _num(abs(y))
+            # Gamma(m + iy) Gamma(m - iy) = pi y / sinh(pi y) prod_{j < m} (j^2 + y^2)
+            val = api.pi * yy / api.sinh(api.pi * yy)
+            for j in range(1, m):
+                val = val * (j * j + yy * yy)
+            out = out * val ** (-ee)
+            continue
+        out = out * api.gamma(x0) ** (-ee)
+    return api.together(out)
+
+
 def closed_product(f, k, a, b):
     """prod_{k = a}^{b} f with symbolic b: f = lc prod (k + r_i)^(e_i) over Q."""
     if _is_inf(b):
-        raise UnsupportedDomainError("infinite products are not supported")
+        return _infinite_product(f, k, a)
     f = api.together(f)
     count = api.expand(b - a + 1)
     if _free(f, k):

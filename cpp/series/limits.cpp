@@ -45,6 +45,8 @@ int sign_of(const Expr& c) {
     return 0;
 }
 
+bool real_var(const Expr& e, const Expr& var, const Expr& point, bool inf);
+
 LimitResult infinite(int sign) {
     LimitResult r;
     r.kind = sign == 1 ? LimitKind::PlusInfinity : sign == -1 ? LimitKind::MinusInfinity
@@ -111,6 +113,9 @@ LimitResult from_leading(const Leading& lt, const Expr& var, const Expr& point, 
                 return res;
             }
             if (p.kind == LimitKind::PlusInfinity) {
+                // A complex P (log(-x), sqrt(-x) or i inside) has an unbounded imaginary part: exp(P) grows while it
+                // turns, so only |f| -> oo is known: ComplexInfinity, not +-oo ((2 x)^(1/x) at 0- was oo).
+                if (!real_var(as<CallNode>(lt.pre).args[0], var, point, inf)) return infinite(2);
                 int s = sign_with_log();
                 return infinite(s == 0 ? 0 : s);
             }
@@ -155,6 +160,7 @@ LimitResult from_leading(const Leading& lt, const Expr& var, const Expr& point, 
 LimitResult series_limit(const Expr& e, const Expr& var, const Expr& point, bool inf) {
     if (!depends_on(e, var)) {
         LimitResult r;
+        if (!closed_constant_finite(e)) return r;  // atan(I), tan(pi/2): unevaluated singular values
         r.kind = LimitKind::Finite;
         r.value = e;
         return r;
@@ -164,6 +170,120 @@ LimitResult series_limit(const Expr& e, const Expr& var, const Expr& point, bool
         return from_leading(lt, var, point, inf);
     } catch (const UnsupportedDomainError&) {
         return LimitResult{};
+    }
+}
+
+// Structural realness for a positive variable (the limit variable is s > 0 small or x > 0 large here): real numbers
+// and constants, the variable, sums, products, integer powers, real powers and logs of positive terms, and
+// exp/sin/cos/atan/tanh/sinh/cosh of real terms. sin(g) is bounded by 1 only for a real g: sin(x + i log x) grows
+// like x / 2, so sin(x + i log x)/x has no limit (it was taken for 0 by the squeeze below).
+LimitResult series_limit(const Expr& e, const Expr& var, const Expr& point, bool inf);
+bool positive_var(const Expr& e, const Expr& var, const Expr& point, bool inf);
+
+bool real_var(const Expr& e, const Expr& var, const Expr& point, bool inf) {
+    if (!depends_on(e, var)) {
+        if (is_number(e)) return num_of(e).is_real();
+        if (!free_symbols(e).empty()) return false;
+        for (const Expr& n : postorder(e)) {
+            if (is_number(n) && !num_of(n).is_real()) return false;
+            if (n.kind() == Kind::Mul && !as<MulNode>(n).coeff.is_real()) return false;
+        }
+        try {
+            BallResult b = evaluate_arb(e, 20);
+            return b.imag_d == 0;
+        } catch (const Error&) {
+            return false;
+        }
+    }
+    switch (e.kind()) {
+        case Kind::Symbol: return e == var;
+        case Kind::Add: {
+            auto& a = as<AddNode>(e);
+            if (!a.constant.is_real()) return false;
+            for (size_t i = 0; i < a.terms.size(); ++i)
+                if (!a.coeffs[i].is_real() || !real_var(a.terms[i], var, point, inf)) return false;
+            return true;
+        }
+        case Kind::Mul: {
+            auto& m = as<MulNode>(e);
+            if (!m.coeff.is_real()) return false;
+            for (auto& f : m.factors)
+                if (!real_var(f, var, point, inf)) return false;
+            return true;
+        }
+        case Kind::Pow: {
+            auto& p = as<PowNode>(e);
+            if (!real_var(p.base, var, point, inf) || !real_var(p.exp, var, point, inf)) return false;
+            return is_integer_number(p.exp) || positive_var(p.base, var, point, inf);
+        }
+        case Kind::Call: {
+            auto& c = as<CallNode>(e);
+            if (c.args.size() != 1 || !real_var(c.args[0], var, point, inf)) return false;
+            switch (c.head->builtin) {
+                case Builtin::Exp: case Builtin::Sin: case Builtin::Cos: case Builtin::ATan: case Builtin::Tanh:
+                case Builtin::Sinh: case Builtin::Cosh:
+                    return true;
+                case Builtin::Log: return positive_var(c.args[0], var, point, inf);
+                default: return false;
+            }
+        }
+        default: return false;
+    }
+}
+
+bool positive_var(const Expr& e, const Expr& var, const Expr& point, bool inf) {
+    if (!depends_on(e, var)) return real_var(e, var, point, inf) && sign_of(e) == 1;
+    if (e == var) return true;
+    switch (e.kind()) {
+        case Kind::Mul: {
+            auto& m = as<MulNode>(e);
+            bool ok = m.coeff.is_positive_real();
+            for (auto& f : m.factors) ok = ok && positive_var(f, var, point, inf);
+            if (ok) return true;
+            break;
+        }
+        case Kind::Add: {
+            auto& a = as<AddNode>(e);
+            bool ok = a.constant.is_real() && !a.constant.is_negative_real();
+            for (size_t i = 0; i < a.terms.size() && ok; ++i)
+                ok = a.coeffs[i].is_positive_real() && positive_var(a.terms[i], var, point, inf);
+            if (ok) return true;
+            break;
+        }
+        case Kind::Pow:
+            if (positive_var(as<PowNode>(e).base, var, point, inf) && real_var(as<PowNode>(e).exp, var, point, inf)) return true;
+            break;
+        case Kind::Call:
+            if (as<CallNode>(e).head->builtin == Builtin::Exp && real_var(as<CallNode>(e).args[0], var, point, inf)) return true;
+            break;
+        default: break;
+    }
+    // A real term with a positive limit (or +oo) is eventually positive: x - 1 at +oo, 2 + sin(s) at 0.
+    if (!real_var(e, var, point, inf)) return false;
+    LimitResult r = series_limit(e, var, point, inf);
+    return r.kind == LimitKind::PlusInfinity || (r.kind == LimitKind::Finite && sign_of(r.value) == 1);
+}
+
+// The imaginary part of g stays bounded: g is real, or its expansion up to the constant term (the part that does not
+// tend to 0) is real up to an additive constant: log(-s) = log s + i pi from below a point.
+bool bounded_imag(const Expr& g, const Expr& var, const Expr& point, bool inf) {
+    if (real_var(g, var, point, inf)) return true;
+    try {
+        SeriesResult sr = series(g, var, point, inf, Num(0));
+        if (!is_one(sr.prefactor)) return false;
+        Expr tr = sr.truncate();
+        std::vector<Expr> terms;
+        if (tr.kind() == Kind::Add) {
+            auto& a = as<AddNode>(tr);
+            for (size_t i = 0; i < a.terms.size(); ++i) terms.push_back(scale(a.coeffs[i], a.terms[i]));
+        } else {
+            terms.push_back(tr);
+        }
+        for (const Expr& t : terms)
+            if (depends_on(t, var) && !real_var(t, var, point, inf)) return false;
+        return true;
+    } catch (const Error&) {
+        return false;
     }
 }
 
@@ -181,9 +301,44 @@ struct Behaviour {
     bool bounded = false;
 };
 
+// b^p with p -> +-oo (real) and b -> c, a real constant c > 0, c != 1: exp(p log b) -> 0 or +oo without expanding
+// p log b (x^15 log(1 + exp(exp(atan(2 x)))) took 0.7 s and 700 MB of symbolic coefficients).
+bool power_to_infinity(const Expr& e, const Expr& var, const Expr& point, bool inf, LimitResult& out) {
+    if (e.kind() != Kind::Pow) return false;
+    const Expr& base = as<PowNode>(e).base;
+    const Expr& p = as<PowNode>(e).exp;
+    if (!depends_on(p, var) || !depends_on(base, var) || !real_var(p, var, point, inf) || !real_var(base, var, point, inf))
+        return false;
+    // Cheap screen (it only decides whether to try the rule): a base numerically close to 1 near the point is the
+    // 1^oo form, which needs the full expansion anyway.
+    try {
+        // e^(+-14) ~ 10^(+-6), transcendental so that 3^x stays a symbolic power (an exact 3^1000000 cost 1.5 ms)
+        Expr near = call(var.ctx()->builtin(Builtin::Exp), {integer(var.ctx(), inf ? 14 : -14)}, var.ctx());
+        BallResult v = evaluate_arb(substitute(base, ExprMap<Expr>{{var, near}}), 5);
+        if (std::abs(v.real_d - 1) < 0.01 && std::abs(v.imag_d) < 0.01) return false;
+    } catch (const Error&) {
+    }
+    LimitResult lp = series_limit(p, var, point, inf);
+    if (lp.kind != LimitKind::PlusInfinity && lp.kind != LimitKind::MinusInfinity) return false;
+    LimitResult lb = series_limit(base, var, point, inf);
+    if (lb.kind != LimitKind::Finite || sign_of(lb.value) != 1) return false;
+    int s = sign_of(sub(lb.value, var.ctx()->one()));
+    if (s != 1 && s != -1) return false;
+    if (lp.kind == LimitKind::MinusInfinity) s = -s;
+    out = LimitResult{};
+    if (s > 0) {
+        out.kind = LimitKind::PlusInfinity;
+    } else {
+        out.kind = LimitKind::Finite;
+        out.value = var.ctx()->zero();
+    }
+    return true;
+}
+
 Behaviour behaviour(const Expr& e, const Expr& var, const Expr& point, bool inf, int depth) {
     Behaviour b;
-    LimitResult r = series_limit(e, var, point, inf);
+    LimitResult r;
+    if (!power_to_infinity(e, var, point, inf, r)) r = series_limit(e, var, point, inf);
     if (r.kind != LimitKind::Unknown) {
         b.kind = Behaviour::Limit;
         b.limit = r;
@@ -288,15 +443,17 @@ Behaviour behaviour(const Expr& e, const Expr& var, const Expr& point, bool inf,
             auto& c = as<CallNode>(e);
             if (c.head->is_derivative() || c.args.size() != 1) return b;
             Behaviour a = behaviour(c.args[0], var, point, inf, depth + 1);
+            if (a.kind == Behaviour::Oscillating && !real_var(c.args[0], var, point, inf)) return b;  // complex oscillation
             bool to_inf = a.kind == Behaviour::Limit &&
                           (a.limit.kind == LimitKind::PlusInfinity || a.limit.kind == LimitKind::MinusInfinity);
             switch (c.head->builtin) {
                 case Builtin::Sin: case Builtin::Cos:
-                    if (to_inf || a.kind == Behaviour::Oscillating) return oscillating(true);
+                    if ((to_inf || a.kind == Behaviour::Oscillating) && bounded_imag(c.args[0], var, point, inf)) return oscillating(true);
                     return b;
                 case Builtin::SinIntegral:
-                    // Si(+-oo) = +-pi/2, Ci(+oo) = 0; li(x) -> 0 as x -> 0
-                    if (to_inf) {
+                    // Si(+-oo) = +-pi/2, Ci(+oo) = 0; li(x) -> 0 as x -> 0 (real arguments: Si(x + i log x) - pi/2
+                    // ~ -cos(x + i log x)/x does not tend to 0)
+                    if (to_inf && real_var(c.args[0], var, point, inf)) {
                         Behaviour o;
                         o.kind = Behaviour::Limit;
                         o.limit.kind = LimitKind::Finite;
@@ -319,7 +476,7 @@ Behaviour behaviour(const Expr& e, const Expr& var, const Expr& point, bool inf,
                             return o;
                         }
                     }
-                    if (a.kind == Behaviour::Limit && a.limit.kind == LimitKind::PlusInfinity) {
+                    if (a.kind == Behaviour::Limit && a.limit.kind == LimitKind::PlusInfinity && real_var(c.args[0], var, point, inf)) {
                         Behaviour o;
                         o.kind = Behaviour::Limit;
                         o.limit.kind = LimitKind::PlusInfinity;
@@ -327,7 +484,7 @@ Behaviour behaviour(const Expr& e, const Expr& var, const Expr& point, bool inf,
                     }
                     return b;
                 case Builtin::CosIntegral:
-                    if (a.kind == Behaviour::Limit && a.limit.kind == LimitKind::PlusInfinity) {
+                    if (a.kind == Behaviour::Limit && a.limit.kind == LimitKind::PlusInfinity && real_var(c.args[0], var, point, inf)) {
                         Behaviour o;
                         o.kind = Behaviour::Limit;
                         o.limit.kind = LimitKind::Finite;
@@ -337,7 +494,7 @@ Behaviour behaviour(const Expr& e, const Expr& var, const Expr& point, bool inf,
                     }
                     return b;
                 case Builtin::Sec: case Builtin::Csc: case Builtin::Cot:
-                    if (to_inf || a.kind == Behaviour::Oscillating) return oscillating(false);
+                    if ((to_inf || a.kind == Behaviour::Oscillating) && real_var(c.args[0], var, point, inf)) return oscillating(false);
                     return b;
                 case Builtin::Exp: case Builtin::Log: case Builtin::ATan: case Builtin::Tanh:
                 case Builtin::Sinh: case Builtin::Cosh:
@@ -356,7 +513,28 @@ Behaviour behaviour(const Expr& e, const Expr& var, const Expr& point, bool inf,
     }
 }
 
-LimitResult one_sided(const Expr& e, const Expr& var, const Expr& point, bool inf) {
+LimitResult one_sided(const Expr& e0, const Expr& var, const Expr& point, bool inf) {
+    // 0^p with p -> a positive value or +oo is exactly 0 for the variable near its limit (the series engine refuses
+    // a variable power of 0: exp(p log 0) is no expansion).
+    Expr e = e0;
+    ExprMap<Expr> zeros;
+    for (const Expr& m : postorder(e0)) {
+        if (m.kind() != Kind::Pow || !is_number(as<PowNode>(m).base) || !num_of(as<PowNode>(m).base).is_zero() ||
+            !depends_on(as<PowNode>(m).exp, var) || zeros.count(m))
+            continue;
+        const Expr& p = as<PowNode>(m).exp;
+        LimitResult pe = one_sided(p, var, point, inf);
+        bool positive = pe.kind == LimitKind::PlusInfinity || (pe.kind == LimitKind::Finite && sign_of(pe.value) == 1);
+        if (!positive && pe.kind == LimitKind::Finite && is_zero(pe.value)) {
+            try {  // p -> 0+: the sign of its leading term c t^v (0^(1/x) at +oo, 0^x at 0+)
+                Leading lt = leading_term(p, var, point, inf);
+                positive = is_one(lt.pre) && !depends_on(lt.c, lt.L) && sign_of(lt.c) == 1;
+            } catch (const Error&) {
+            }
+        }
+        if (positive) zeros.emplace(m, var.ctx()->zero());
+    }
+    for (auto& [k, v] : zeros) e = replace(e, k, v);
     Behaviour b = behaviour(e, var, point, inf, 0);
     if (b.kind == Behaviour::Limit) return b.limit;
     LimitResult r;

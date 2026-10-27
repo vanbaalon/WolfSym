@@ -26,7 +26,14 @@ is ``s^2 laplaceTransform(f(t), t, s) - s f(0) - f'(0)`` with the initial values
    <= 2 (real form through ``exp_to_trig``), as one ``rootSum`` for degree >= 3 (the style of ``linsys.py``).
    Factors exp(-a s) give heavisideTheta(t - a) times the shifted result. Fourier closes the contour in the
    half plane of the sign of the frequency, so the result is symmetric (``abs``) or a ``piecewise`` in the sign.
-4. *Fallback*: the definite-integration engine ``integrate(f, (t, 0, oo))`` (Mellin-Barnes / Meijer-G, hypergeometric
+4. *Power-law kernels and the single-series Meijer-G class* (W7-3): t^g exp(-b/t) through K_nu, erfc(c/sqrt(t)),
+   erfc(a sqrt(t) + k/(2 sqrt(t))), and kernels c t^g pFq(A; B; lam t^M) (Bessel J/I, trigonometric, erf of w t^m)
+   transformed term by term (Adamchik-Marichev's G-function method restricted to one series, which is what these
+   kernels need); inverses rational in sqrt(s + a) (partial fractions in sqrt(s + a), erf/erfc kernels),
+   s^-rho pFq(A; B; lam/s^M) term by term, one shift of s, and for a sum without termwise inverses its expansion at
+   s = oo with a fitted hypergeometric coefficient ratio (checked numerically against F). Fourier: the principal value
+   of 1/x^n, and c exp(alpha k - beta |k|) in place of a piecewise pair.
+5. *Fallback*: the definite-integration engine ``integrate(f, (t, 0, oo))`` (Mellin-Barnes / Meijer-G, hypergeometric
    and residue routes of ``definite.py``) with a convergence condition read from its ``piecewise`` result.
 
 **Conditions.** ``conditions=True`` returns ``(value, condition)`` with the region of convergence
@@ -557,6 +564,188 @@ def _residue_sum(R: Expr, s: Expr, lam: Expr, half=None, polydelta=None) -> Expr
 
 # ------------------------------------------------------------------------------------------------ Laplace
 
+# ------------------------------------------------------------------------------------------------ series kernels
+
+_KERNELS = ("besselJ", "besselI", "sin", "cos", "sinh", "cosh", "erf", "erfc", "erfi", "exp")
+
+
+def _power_arg(f: Expr, x: Expr, symbolic: bool = False):
+    """(w, m) with f = w x^m (m a rational number, or any exponent free of x when symbolic; w free of x;
+    parameters positive), or None."""
+    if not _has(f, x):
+        return f, api.number(0)
+    from .calculus import power_expand
+    try:
+        m = api.together(power_expand(x * api.diff(f, x) / f))
+    except Exception:  # noqa: BLE001
+        return None
+    if _frac(m) is None and not (symbolic and not _has(m, x)):
+        return None
+    w = power_expand(f / x ** m)
+    if _has(w, x):
+        w = api.together(w)
+        if _has(w, x):
+            return None
+    return w, m
+
+
+def _sqrt_pair(arg: Expr, t: Expr):
+    """(a, k) with arg = a sqrt(t) + k / (2 sqrt(t)), a and k free of t and nonzero, or None."""
+    from .calculus import power_expand
+    e = api.expand(power_expand(arg))
+    if e.kind != "add" or len(e.args) != 2:
+        return None
+    got = {}
+    for term in e.args:
+        pa = _power_arg(term, t)
+        if pa is None or _frac(pa[1]) not in (_frac(api.rational(1, 2)), _frac(api.rational(-1, 2))):
+            return None
+        got[str(pa[1])] = pa[0]
+    if set(got) != {"1/2", "-1/2"}:
+        return None
+    return got["1/2"], 2 * got["-1/2"]
+
+
+def _pfq_kernel(k: Expr, w: Expr, m: Expr):
+    """(c, beta, A, B, lam, M) with k = c t^beta pFq(A; B; lam t^M) for the kernel k whose argument is w t^m
+    (DLMF 10.16.9, 10.39.9, 4.14, 7.11.4), or None."""
+    half, name = api.rational(1, 2), k.name
+    sg = 1 if name in ("besselI", "cosh", "sinh", "erfi") else -1
+    if name in ("besselJ", "besselI"):
+        nu = k.args[0]
+        n = _int(nu)
+        c = _one()
+        if n is not None and n < 0:
+            nu, c = api.number(-n), (api.number(-1) ** n if name == "besselJ" else _one())
+        return c * (w / 2) ** nu / api.gamma(nu + 1), m * nu, [], [nu + 1], sg * w ** 2 / 4, 2 * m
+    if name in ("cos", "cosh"):
+        return _one(), api.number(0), [], [half], sg * w ** 2 / 4, 2 * m
+    if name in ("sin", "sinh"):
+        return w, m, [], [api.rational(3, 2)], sg * w ** 2 / 4, 2 * m
+    if name in ("erf", "erfi"):
+        return 2 * w / api.sqrt(api.pi), m, [half], [api.rational(3, 2)], sg * w ** 2, 2 * m
+    return None
+
+
+def _cancel_params(upper, lower):
+    """Equal upper and lower parameters removed (not a non-positive integer: there the series is truncated)."""
+    upper, lower = list(upper), list(lower)
+    for a in list(upper):
+        for b in lower:
+            if api.together(a - b) == api.number(0):
+                v = _frac(a)
+                if v is not None and v <= 0 and v.denominator == 1:
+                    continue
+                upper.remove(a)
+                lower.remove(b)
+                break
+    return upper, lower
+
+
+def _pfq_closed(upper, lower, z: Expr, pref: Expr, x: Expr, M: int) -> Expr:
+    """pref * pFq(upper; lower; z), z = lam / x^M (or lam x^M): closed forms for 0F0 and 1F0 written with
+    powers of x^M - lam, the hypergeometric special cases otherwise (a pFq head when none applies)."""
+    upper, lower = _cancel_params(upper, lower)
+    if not upper and not lower:
+        return pref * api.exp(z)
+    if len(upper) == 1 and not lower:
+        a = upper[0]
+        zx = api.together(z * x ** M)
+        if not _has(zx, x):                           # (1 - lam/x^M)^(-a) = (x^M - lam)^(-a) x^(M a)
+            return pref * x ** (M * a) * (x ** M - zx) ** (-a)
+        return pref * (1 - z) ** (-a)
+    from .hypergeom.special import simplify as _hsimp
+    p, q = len(upper), len(lower)
+    if (p, q) == (1, 1):
+        for a_, b_, z_, f_ in ((upper[0], lower[0], z, _one()), (api.together(lower[0] - upper[0]), lower[0], -z, api.exp(z))):
+            r = _erf_1f1(a_, b_, z_)
+            if r is not None:
+                return pref * f_ * r
+    if (p, q) == (0, 1):
+        h = api.hypergeometric0F1(lower[0], z)
+    elif (p, q) == (1, 1):
+        h = api.hypergeometric1F1(upper[0], lower[0], z)
+    elif (p, q) == (2, 1):
+        h = api.hypergeometric2F1(upper[0], upper[1], lower[0], z)
+    else:
+        h = api.hypergeometricPFQ(list(upper), list(lower), z)
+    try:
+        h = _hsimp(h)
+        if (p, q) == (1, 1) and _has_hyper(h):           # Kummer: 1F1(a; b; z) = exp(z) 1F1(b - a; b; -z)
+            k = _hsimp(api.hypergeometric1F1(lower[0] - upper[0], lower[0], -z))
+            if not _has_hyper(k):
+                h = api.exp(z) * k
+    except Exception:  # noqa: BLE001 - keep the head
+        pass
+    return pref * _expint_elementary(h)
+
+
+def _erf_1f1(a: Expr, b: Expr, z: Expr):
+    """1F1(a; b; z) with a - 1/2 and b - 3/2 integers: F(1/2; 3/2; z) = sqrt(pi) erf(u)/(2 u) (z = -u^2; erfi for
+    z = u^2) and its contiguous relatives r0 F + r1 z F' (hypergeom.shifts, Gauss's contiguity relations), else None."""
+    fa, fb = _frac(a), _frac(b)
+    if fa is None or fb is None or fa.denominator != 2 or fb.denominator != 2:
+        return None
+    from .calculus import power_expand
+    zv = api.symbol("wsZ")
+    neg = _num_parts(z)[0] < 0
+    u = api.sqrt(-zv) if neg else api.sqrt(zv)
+    base = api.sqrt(api.pi) * (api.erf(u) if neg else api.erfi(u)) / (2 * u)
+    sa, sb = int(fa - fa.__class__(1, 2)), int(fb - fb.__class__(3, 2))
+    if (sa, sb) == (0, 0):
+        val = base
+    else:
+        from .hypergeom.declare import hyper_family
+        from .hypergeom.shifts import hyper_shift_reduce
+        try:
+            red = hyper_shift_reduce(hyper_family([api.rational(1, 2)], [api.rational(3, 2)], zv), (sa, sb), certify=False)
+        except Exception:  # noqa: BLE001
+            return None
+        r0, r1 = red.coefficients
+        val = r0 * base + r1 * zv * api.diff(base, zv)
+    return power_expand(api.substitute(val, {zv: z}))
+
+
+def _has_hyper(e: Expr) -> bool:
+    return "hypergeometric" in str(e)
+
+
+def _expint_elementary(e: Expr) -> Expr:
+    """expIntegralE(-n, z) for an integer n >= 0 as n! exp(-z) sum_k z^(k-n-1)/k! (DLMF 8.19.7)."""
+    for node in _core.find_calls(e, "expIntegralE") if hasattr(_core, "find_calls") else _calls(e, "expIntegralE"):
+        n = _int(node.args[0])
+        if n is None or n > 0:
+            continue
+        n, z = -n, node.args[1]
+        val = math.factorial(n) * api.exp(-z) * sum((z ** (k - n - 1) / math.factorial(k) for k in range(n + 1)), api.number(0))
+        e = api.replace(e, node, val)
+    return e
+
+
+def _calls(e: Expr, name: str):
+    out, stack, seen = [], [e], set()
+    while stack:
+        n = stack.pop()
+        if n in seen:
+            continue
+        seen.add(n)
+        if n.kind == "call" and n.name == name:
+            out.append(n)
+        stack.extend(n.args)
+    return out
+
+
+def _bessel_k_closed(nu: Expr, z: Expr, pref: Expr) -> Expr:
+    """pref * K_nu(z), elementary for half-integer nu (DLMF 10.49.12)."""
+    v = _frac(nu)
+    if v is not None and v.denominator == 2:
+        n = int(abs(v) - v.__class__(1, 2))
+        ser = sum((api.rational(math.factorial(n + k), math.factorial(k) * math.factorial(n - k)) / (2 * z) ** k
+                   for k in range(n + 1)), api.number(0))
+        return pref * api.sqrt(api.pi / (2 * z)) * api.exp(-z) * ser
+    return pref * api.besselK(nu, z)
+
+
 class _Lap:
     def __init__(self, t: Expr, s: Expr):
         self.t, self.s = t, s
@@ -646,6 +835,10 @@ class _Lap:
                 sa = _num_parts(a)[0]
                 if sa <= 0:
                     return self.core(rest)
+                if len(rest) == 1 and rest[0].kind == "pow" and _frac(rest[0].args[1]) == _frac(api.rational(-1, 2)) \
+                        and _is_zero(rest[0].args[0] - (t ** 2 - a ** 2)):
+                    self.sig.append(api.number(0))     # theta(t - a) / sqrt(t^2 - a^2): K_0(a s)
+                    return api.besselK(0, a * s)
                 shifted = api.substitute(_prod(rest), {t: t + a}) if rest else _one()
                 return api.exp(-a * s) * self.lap(shifted)
         for i, f in enumerate(fs):
@@ -719,6 +912,10 @@ class _Lap:
         for f in fs:
             if _is_call(f, "convolution") and len(fs) == 1 and f.args[2] == t:
                 return self.lap(f.args[0]) * self.lap(f.args[1])
+        # power-law arguments: t^a exp(-b/t), erfc(c/sqrt(t)), and series kernels (Bessel, trig, erf of c t^m)
+        r = self.kernel(fs)
+        if r is not None:
+            return r
         # products with trigonometric / hyperbolic factors: exponentials, then the shift rule
         if any(_trig_like(f) for f in fs):
             from .trig import trig_to_exp
@@ -788,7 +985,90 @@ class _Lap:
             if name == "log" and len(f.args) == 1 and f.args[0] == t:
                 self.sig.append(zero)
                 return -(api.EulerGamma + api.log(s)) / s
+            if name == "besselY" and f.args[0] == zero:      # -2 asinh(s/w) / (pi sqrt(s^2 + w^2)), Erdelyi 4.14 (6)
+                ln = _lin(f.args[1], t)
+                if ln is not None and ln[1] == zero:
+                    w = ln[0]
+                    self.sig.append(zero)
+                    return -2 * api.asinh(s / w) / (api.pi * api.sqrt(s ** 2 + w ** 2))
+        if f.kind == "pow" and _is_call(f.args[0], "log") and f.args[0].args[0] == t and _int(f.args[1]) == 2:
+            self.sig.append(zero)                     # ((gamma + log s)^2 + pi^2/6) / s
+            return ((api.EulerGamma + api.log(s)) ** 2 + api.pi ** 2 / 6) / s
         return None
+
+    def kernel(self, fs):
+        """Factors c t^gamma times one kernel with a power argument w t^m (Mellin-Barnes class with a single
+        series, Adamchik-Marichev 1990):
+
+        * exp(-b / t): 2 (b/s)^(nu/2) K_nu(2 sqrt(b s)), nu = gamma + 1 (elementary for half-integer nu);
+        * erfc(c / sqrt(t)), erf(c / sqrt(t)) alone: exp(-2 c sqrt(s)) / s and its complement;
+        * a kernel c t^beta pFq(A; B; lam t^M) (Bessel J/I, sin, cos, sinh, cosh, erf, erfi, M a positive integer):
+          term by term, c Gamma(g + 1) s^(-g-1) (p+M)Fq(A, (g+1)/M, ..., (g+M)/M; B; lam M^M / s^M), g = gamma + beta,
+          when that series converges (p + M <= q + 1), then closed by the hypergeometric special cases."""
+        t, s = self.t, self.s
+        c, gam, kern = _one(), api.number(0), []
+        for f in fs:
+            if f.kind == "call" and f.name in _KERNELS:
+                kern.append(f)
+                continue
+            pa = _power_arg(f, t, symbolic=True)
+            if pa is None:
+                return None
+            c, gam = c * pa[0], gam + pa[1]
+        if len(kern) != 1:
+            return None
+        k = kern[0]
+        arg = k.args[-1]
+        if k.name == "erfc" and gam == api.number(0):
+            two = _sqrt_pair(arg, t)
+            if two is not None:                       # erfc(a sqrt(t) + k/(2 sqrt(t))), A-S 29.3.89
+                a_, k_ = two
+                r = api.sqrt(s + a_ ** 2)
+                self.sig.append(-a_ ** 2 if _frac(a_) is not None else api.number(0))
+                return c * api.exp(-a_ * k_) * api.exp(-k_ * r) / (r * (r + a_))
+        pa = _power_arg(arg, t)
+        if pa is None:
+            return None
+        w, m = pa
+        gv0 = _frac(gam)
+        if m == 1 and k.name in _TRIG + _HYP + ("besselJ", "besselI") and gv0 is not None and gv0.denominator == 1:
+            return None                               # the table, t^n rule and exponential shift do these
+        half = api.rational(1, 2)
+        zero = api.number(0)
+        if k.name == "exp":
+            if m != -1 or _num_parts(w)[0] >= 0:
+                return None
+            from .calculus import power_expand
+            b, nu = -w, gam + 1                       # t^gamma exp(-b/t)
+            self.sig.append(zero)
+            return c * power_expand(_bessel_k_closed(nu, 2 * api.sqrt(b * s), 2 * (b / s) ** (nu / 2)))
+        if k.name in ("erf", "erfc") and m == -half:
+            if gam != zero or _num_parts(w)[0] <= 0:
+                return None
+            self.sig.append(zero)
+            tail = api.exp(-2 * w * api.sqrt(s)) / s
+            return c * (tail if k.name == "erfc" else 1 / s - tail)
+        if k.name == "erfc":                          # erfc = 1 - erf
+            return self.core([t ** gam] if gam != zero else []) * c - c * self.kernel([t ** gam, api.erf(arg)] if gam != zero else [api.erf(arg)])
+        rep = _pfq_kernel(k, w, m)
+        if rep is None:
+            return None
+        c2, beta, A, B, lam, M = rep
+        M_ = _frac(M)
+        if M_ is None or M_.denominator != 1 or M_ <= 0 or len(A) + int(M_) > len(B) + 1:
+            return None
+        Mi = int(M_)
+        g = api.together(gam + beta)
+        gv = _frac(g)
+        if gv is not None and gv <= -1:
+            return None
+        if gv is None:
+            self.extra.append(api.gt(api.re(g), api.number(-1)))
+        upper = list(A) + [api.together((g + 1 + j) / Mi) for j in range(Mi)]
+        z = lam * api.number(Mi) ** Mi / s ** Mi
+        growth = k.name in ("besselI", "sinh", "cosh") and Mi > 1      # exp(w t) growth
+        self.sig.append(api.modulus(w) if growth else zero)
+        return c * c2 * api.gamma(g + 1) * _pfq_closed(upper, list(B), z, s ** (-g - 1), s, Mi)
 
     def fallback(self, g: Expr) -> Expr:
         t, s = self.t, self.s
@@ -901,6 +1181,8 @@ def _inverse_term(g: Expr, s: Expr, t: Expr) -> Expr:
     else:
         dpart, val = api.number(0), _inverse_table(R, s, t)
         if val is None:
+            val = _inverse_closed(R, s, t)            # already in final form (no simplifier call)
+        if val is None:
             val = _inverse_special(R, s, t)
             special = True
     if a != api.number(0):
@@ -989,6 +1271,13 @@ def _bessel_power(b: Expr, e: Expr, pw, s: Expr, t: Expr):
     for pw = 1 its derivative (Erdelyi 1954, 4.14)."""
     ln = _poly_coeffs(b, s) if _is_rational(b, s) else None
     ef = _frac(e)
+    if ln is not None and set(ln) == {0, 2} and ef is not None and ef < 0 and ef.denominator > 2 and pw == 0:
+        rho, w2 = -e, ln[0] / ln[2]                   # sqrt(pi)/Gamma(rho) (t/(2 w))^(rho - 1/2) J_(rho - 1/2)(w t)
+        pos = _num_parts(w2)[0] > 0
+        w = _sqrt_param(w2 if pos else -w2)
+        J = api.besselJ if pos else api.besselI
+        nu = rho - api.rational(1, 2)
+        return ln[2] ** e * api.sqrt(api.pi) / api.gamma(rho) * (t / (2 * w)) ** nu * J(nu, w * t)
     if ln is None or set(ln) != {0, 2} or ef is None or ef.denominator != 2 or ef >= 0 or pw not in (0, 1):
         return None
     from fractions import Fraction
@@ -1057,6 +1346,10 @@ def _inverse_table(R: Expr, s: Expr, t: Expr):
     zero = api.number(0)
     if _is_call(R, "log") and len(R.args) == 1:
         return _inv_log(R.args[0], s, t)
+    if _is_call(R, "besselK") and R.args[0] == zero:          # K_0(a s): theta(t - a) / sqrt(t^2 - a^2)
+        ln = _lin(R.args[1], s)
+        if ln is not None and ln[1] == zero and _num_parts(ln[0])[0] > 0:
+            return heaviside_theta(t - ln[0]) / api.sqrt(t ** 2 - ln[0] ** 2)
     exps, pw, rest, c = [], Fraction(0), [], api.number(1)
     for f in _factors(R):
         p = _s_power(f, s)
@@ -1066,6 +1359,19 @@ def _inverse_table(R: Expr, s: Expr, t: Expr):
             exps.append(f)
         else:
             rest.append(f)
+    # log(s)^2 / s: (log t + gamma)^2 - pi^2/6
+    if len(rest) == 1 and not exps and pw == -1 and rest[0].kind == "pow" and _is_call(rest[0].args[0], "log") \
+            and rest[0].args[0].args[0] == s and _int(rest[0].args[1]) == 2:
+        return (api.log(t) + api.EulerGamma) ** 2 - api.pi ** 2 / 6
+    # asinh(s / w) / sqrt(s^2 + w^2): -(pi/2) Y_0(w t) (Erdelyi 4.14 (6))
+    ash = [f for f in rest if _is_call(f, "asinh")]
+    if len(ash) == 1 and len(rest) == 2 and not exps and pw == 0:
+        other = rest[1 - rest.index(ash[0])]
+        ln = _lin(ash[0].args[0], s)
+        if ln is not None and ln[1] == zero and other.kind == "pow" and _frac(other.args[1]) == Fraction(-1, 2):
+            w = 1 / ln[0]
+            if _is_zero(other.args[0] - (s ** 2 + w ** 2)):
+                return -api.pi * api.besselY(0, w * t) / 2
     # log(s) / s^(n + 1): t^n (psi(n + 1) - log t) / n!
     if len(rest) == 1 and not exps and _is_call(rest[0], "log") and rest[0].args[0] == s and pw.denominator == 1 and pw <= -1:
         n = int(-pw) - 1
@@ -1131,9 +1437,372 @@ def _inverse_special(R: Expr, s: Expr, t: Expr) -> Expr:
             w = _simp(arg * s)
             if not _has(w, s):
                 return api.sin(w * t) / t
-    if _is_call(R, "log"):
-        pass
     raise UnsupportedDomainError(f"inverse_laplace_transform: no rule for {R}")
+
+
+def _inverse_closed(R: Expr, s: Expr, t: Expr):
+    """The W7-3 methods in order: rational in sqrt(s + a), one series at s = oo, one shift of s."""
+    for method in (_inverse_sqrt_rational, _inverse_series, _inverse_shifted):
+        r = method(R, s, t)
+        if r is not None:
+            return r
+    return None
+
+
+def _gamma_value(q: Expr) -> Expr:
+    """Gamma(q) exactly for an integer or half-integer q > 0 (sqrt(pi) (2n)!/(4^n n!) at n + 1/2)."""
+    v = _frac(q)
+    if v is not None and v > 0 and v.denominator in (1, 2):
+        if v.denominator == 1:
+            return api.number(math.factorial(int(v) - 1))
+        n = int(v - v.__class__(1, 2))
+        return api.sqrt(api.pi) * api.rational(math.factorial(2 * n), 4 ** n * math.factorial(n))
+    return api.gamma(q)
+
+
+def _tidy_erf(e: Expr) -> Expr:
+    """Expanded sum with erfc(-u) = 2 - erfc(u) and c R - c R erf(u) = c R erfc(u) (Mathematica's form)."""
+    from .calculus import power_expand
+    e = api.expand(power_expand(e))
+    terms = _terms(e, expand=False)
+    keyed = {}
+    order = []
+    for g in terms:
+        c, rest, erfarg = _one(), [], None
+        for f in _factors(g):
+            if f.kind == "number":
+                c = c * f
+            elif _is_call(f, "erf") and erfarg is None:
+                erfarg = f.args[0]
+                lead = erfarg.args[0] if erfarg.kind == "mul" else erfarg
+                if lead.kind == "number" and _num_parts(lead)[0] < 0:      # erf is odd
+                    erfarg, c = -erfarg, -c
+            else:
+                rest.append(f)
+        key = (str(_prod(rest)), None if erfarg is None else str(erfarg))
+        if key not in keyed:
+            order.append(key)
+            keyed[key] = [api.number(0), _prod(rest), erfarg]
+        keyed[key][0] = keyed[key][0] + c
+    out = api.number(0)
+    used = set()
+    for key in order:
+        if key in used:
+            continue
+        c, rest, arg = keyed[key]
+        if arg is not None:
+            k0 = (key[0], None)
+            if k0 in keyed and k0 not in used and api.together(keyed[k0][0] + c) == api.number(0):
+                used.add(k0)
+                out = out + keyed[k0][0] * rest * api.erfc(arg)
+                continue
+            out = out + c * rest * api.erf(arg)
+        else:
+            out = out + c * rest
+        used.add(key)
+    return out
+
+
+def _inverse_series(R: Expr, s: Expr, t: Expr):
+    """c s^(-rho) pFq(A; B; lam / s^M) term by term (the single-series Meijer-G class): c t^(rho - 1) / Gamma(rho)
+    pF(q+M)(A; B, rho/M, ..., (rho + M - 1)/M; lam t^M / M^M), entire in t. The factor is exp(c / s^M) (0F0) or
+    (s^M + c)^e = s^(M e) (1 + c / s^M)^e (1F0). Closed by the hypergeometric special cases (Bessel, erf, exp)."""
+    c, dep = _split(R, s)
+    rho, ser = api.number(0), None
+    for f in dep:
+        if f == s or (f.kind == "pow" and f.args[0] == s and not _has(f.args[1], s)):
+            rho = rho - (f.args[1] if f.kind == "pow" else _one())
+            continue
+        if ser is not None:
+            return None
+        if _is_call(f, "exp"):
+            pa = _power_arg(f.args[0], s)
+            M = _frac(pa[1]) if pa is not None else None
+            if M is None or M.denominator != 1 or M >= 0:
+                return None
+            ser = ([], [], pa[0], int(-M))
+            continue
+        b, e = _mono(f, s)
+        if b.kind != "add" or not _is_rational(b, s) or _has(e, s):
+            return None
+        cs = _poly_coeffs(b, s)
+        if len(cs) != 2 or 0 not in cs:
+            return None
+        M = max(cs)
+        lead, c0 = cs[M], cs[0]
+        c = c * lead ** e
+        rho = rho - M * e
+        ser = ([-e], [], -c0 / lead, M)
+    if ser is None:
+        return None
+    A, B, lam, M = ser
+    rho = api.together(rho)
+    rv = _frac(rho)
+    if rv is not None and rv <= 0:
+        return None                                   # delta terms at t = 0
+    lower = list(B) + [api.together((rho + j) / M) for j in range(M)]
+    z = lam * t ** M / api.number(M) ** M
+    from .calculus import power_expand
+    out = power_expand(_pfq_closed(list(A), lower, z, c * t ** (rho - 1) / _gamma_value(rho), t, M))
+    if "expIntegralE" in str(out) or (_has_imag(out) and not _has_imag(R)):
+        return None                                   # an incomplete-gamma form off the real line: not a useful answer
+    return out
+
+
+def _has_imag(e: Expr) -> bool:
+    return _re.search(r"(?<![A-Za-z0-9_])I(?![A-Za-z0-9_])", str(e)) is not None
+
+
+def _fit_ratio(rs, k, max_deg=3):
+    """A rational function P(k)/Q(k) (Q monic, degrees <= max_deg) with P(j) = rs[j] Q(j) for every j, or None."""
+    from .algebra import solve_linear
+    zero = api.number(0)
+    for d in range(max_deg + 1):
+        need = 2 * d + 1
+        if len(rs) < need + 2:
+            return None
+        ps = [api.symbol(f"wsP{i}") for i in range(d + 1)]
+        qs = [api.symbol(f"wsQ{i}") for i in range(d)]
+        P = sum((p * k ** i for i, p in enumerate(ps)), zero)
+        Q = sum((q * k ** i for i, q in enumerate(qs)), zero) + k ** d
+        eqs = [api.expand(api.substitute(P - r * Q, {k: api.number(j)})) for j, r in enumerate(rs[:need])]
+        try:
+            sol = solve_linear(eqs, ps + qs)
+        except Exception:  # noqa: BLE001
+            continue
+        sol = dict(sol) if not isinstance(sol, dict) else sol
+        if any(v not in sol for v in ps + qs):
+            continue
+        P1, Q1 = api.substitute(P, sol), api.substitute(Q, sol)
+        if all(api.together(api.substitute(P1 - r * Q1, {k: api.number(j)})) == zero for j, r in enumerate(rs)):
+            if all(api.together(api.substitute(Q1, {k: api.number(j)})) != zero for j in range(len(rs))):
+                return P1, Q1
+    return None
+
+
+def _inverse_by_series(F: Expr, s: Expr, t: Expr):
+    """The expansion of F at s = oo, sum_g s^(-rho_g) sum_k c_k s^(-h_g k), with each class's coefficient ratio a
+    rational function of k (fitted on 16 terms, a hypergeometric series pFq(A; B; lam / s^h) with p <= q + 1, so
+    F is analytic at infinity in 1/s^h), checked numerically against F at three points (certified, 25 digits);
+    then the term-wise inversion of _inverse_series. Covers sums of erf/erfi/exp(c/s) kernels that no single
+    table pair matches."""
+    from math import gcd
+    from fractions import Fraction
+    from .calculus import power_expand
+    from .hypergeom.recognize import _linear_factors
+    u, k = api.symbol("wsU"), api.symbol("wsK")
+    try:
+        ser = api.series(power_expand(api.substitute(F, {s: 1 / u})), u, api.number(0), 16)
+        terms = ser.terms()
+    except Exception:  # noqa: BLE001
+        return None
+    groups = {}
+    for e, c in terms:
+        groups.setdefault(e - (e.numerator // e.denominator), []).append((e, c))
+    out, checks = api.number(0), []
+    for cls, items in groups.items():
+        items.sort(key=lambda p: p[0])
+        rho = items[0][0]
+        if rho <= 0:
+            return None
+        diffs = [int(e - rho) for e, _ in items[1:]]
+        h = 0
+        for d_ in diffs:
+            h = gcd(h, d_)
+        if h == 0 or len(items) < 7:
+            return None
+        cs = {int((e - rho) / h): c for e, c in items}
+        nmax = max(cs)
+        if any(j not in cs for j in range(nmax + 1)):
+            return None
+        rs = [api.together(cs[j + 1] / cs[j]) for j in range(nmax)]
+        fit = _fit_ratio(rs, k)
+        if fit is None:
+            return None
+        P, Q = fit
+        try:
+            lp, A = _linear_factors(api.expand(P), k)
+            lq, B = _linear_factors(api.expand(Q), k)
+        except Exception:  # noqa: BLE001
+            return None
+        A, B = _cancel_params(list(A) + [api.number(1)], list(B))     # ratio lam prod(k + a) / ((k + 1) prod(k + b))
+        if len(A) > len(B) + 1:
+            return None                               # divergent at infinity: not analytic there
+        lam = api.together(lp / lq)
+        rq = api.rational(rho.numerator, rho.denominator)
+        c0 = cs[0]
+        checks.append((c0, rq, A, B, lam, h))
+        lower = list(B) + [api.together((rq + j) / h) for j in range(h)]
+        z = lam * t ** h / api.number(h) ** h
+        out = out + power_expand(_pfq_closed(list(A), lower, z, c0 * t ** (rq - 1) / _gamma_value(rq), t, h))
+    if not checks or _has_hyper(out) and not _has_hyper(F) or (_has_imag(out) and not _has_imag(F)):
+        return None
+    for s0 in (api.rational(7, 2), api.number(5), api.rational(29, 3)):
+        try:
+            lhs = api.substitute(F, {s: s0})
+            rhs = sum((c0 * s0 ** (-rq) * api.hypergeometricPFQ(list(A), list(B), lam / s0 ** h)
+                       for c0, rq, A, B, lam, h in checks), api.number(0))
+            if abs(complex(api.evaluate(_sample(lhs - rhs), backend="arb", digits=25))) > 1e-18:
+                return None
+        except Exception:  # noqa: BLE001
+            return None
+    return out
+
+
+def _sqrt_radicand(R: Expr, s: Expr):
+    """a with every s-dependent radical of R a power (s + a)^(n/2), or None."""
+    found = set()
+    for node in _calls_and_pows(R):
+        if node.kind == "pow" and _has(node.args[0], s):
+            v = _frac(node.args[1])
+            if v is None:
+                return None
+            if v.denominator == 2:
+                ln = _lin(node.args[0], s)
+                if ln is None or ln[0] != _one():
+                    return None
+                found.add(ln[1])
+            elif v.denominator != 1:
+                return None
+    return found.pop() if len(found) == 1 else None
+
+
+def _calls_and_pows(e: Expr):
+    out, stack, seen = [], [e], set()
+    while stack:
+        n = stack.pop()
+        if n in seen:
+            continue
+        seen.add(n)
+        out.append(n)
+        stack.extend(n.args)
+    return out
+
+
+def _inverse_sqrt_rational(R: Expr, s: Expr, t: Expr):
+    """R rational in u = sqrt(s + a), times exp(-k u) (k > 0) at most: partial fractions in u, then per term
+    1/(u - r)^n by derivatives in r of exp(r^2 t) (1/sqrt(pi t) e^... + r erfc(...)) (Abramowitz-Stegun 29.3.37,
+    29.3.88), u^(-j) by the exp(-k sqrt(s)) family, all times exp(-a t)."""
+    from .calculus import power_expand
+    a = _sqrt_radicand(R, s)
+    if a is None:
+        return None
+    u = api.symbol("wsU")
+    G = power_expand(api.substitute(R, {s: u ** 2 - a}))
+    k = api.number(0)
+    rest = []
+    for f in _factors(G):
+        if _is_call(f, "exp"):
+            ln = _lin(f.args[0], u)
+            if ln is None or ln[1] != api.number(0) or _num_parts(-ln[0])[0] <= 0:
+                return None
+            k = k - ln[0]
+        else:
+            rest.append(f)
+    G = _prod(rest)
+    if not _is_rational(G, u):
+        return None
+    try:
+        parts = _terms(api.apart(api.together(G), u), expand=False)
+    except Exception:  # noqa: BLE001
+        return None
+    rv = api.symbol("wsR")
+    out = api.number(0)
+    for term in parts:
+        c, dep = _split(term, u)
+        if not dep:
+            if k != api.number(0):
+                v = _inv_sqrt_family(k, 0, t)
+            else:
+                return None                           # a constant: delta(t), not in this method
+            out = out + c * v
+            continue
+        if len(dep) != 1 or (dep[0].kind == "pow" and dep[0].args[0].kind == "add" and
+                             set(_poly_coeffs(dep[0].args[0], u)) == {0, 2} and _int(dep[0].args[1]) == -1):
+            q = _sqrt_quadratic(term, u, t, k)            # (alpha u + beta) / (u^2 + c)
+            if q is None:
+                return None
+            out = out + q
+            continue
+        b, e = _mono(dep[0], u)
+        n = _int(e)
+        if n is None:
+            return None
+        if b == u:
+            if k != api.number(0):
+                v = _inv_sqrt_family(k, _frac(api.rational(n, 2)), t)
+            elif n < 0 or n % 2:                      # u^n = (s + a)^(n/2)
+                v = t ** api.rational(-n - 2, 2) / (_gamma_value(api.rational(-n, 2)) if n < 0 else api.gamma(api.rational(-n, 2)))
+            else:
+                return None
+            if v is None:
+                return None
+            out = out + c * v
+            continue
+        ln = _lin(b, u)
+        if ln is None or n >= 0:
+            return None
+        c = c / ln[0] ** (-n)
+        r = -ln[1] / ln[0]
+        if k == api.number(0):                        # erfc(-r sqrt(t)) = 1 + erf(r sqrt(t)); erfc restored by _tidy_erf
+            base = 1 / (api.sqrt(api.pi) * api.sqrt(t)) + rv * api.exp(rv ** 2 * t) * (1 + api.erf(rv * api.sqrt(t)))
+        else:
+            base = (api.exp(-k ** 2 / (4 * t)) / api.sqrt(api.pi * t)
+                    + rv * api.exp(-rv * k + rv ** 2 * t) * api.erfc(k / (2 * api.sqrt(t)) - rv * api.sqrt(t)))
+        m = -n
+        if m > 1:
+            base = api.diff(base, rv, m - 1) / math.factorial(m - 1)
+        out = out + c * api.substitute(base, {rv: r})
+    return _tidy_erf(api.exp(-a * t) * out if a != api.number(0) else out)
+
+
+def _sqrt_quadratic(term: Expr, u: Expr, t: Expr, k: Expr):
+    """(alpha u + beta) / (u^2 + c), u = sqrt(s): alpha (1/sqrt(pi t) - w exp(-w^2 t) erfi(w sqrt(t))) + beta
+    exp(-c t) for c = w^2 > 0 (erf and exp(w^2 t) for c = -w^2); the pair of conjugate poles of A-S 29.3.37."""
+    if k != api.number(0):
+        return None
+    tg = api.together(term)
+    N, D = api.numerator(tg), api.denominator(tg)
+    dc, nc = _poly_coeffs(api.expand(D), u), _poly_coeffs(api.expand(N), u)
+    if set(dc) != {0, 2} or not set(nc) <= {0, 1}:
+        return None
+    c = dc[0] / dc[2]
+    alpha, beta = nc.get(1, api.number(0)) / dc[2], nc.get(0, api.number(0)) / dc[2]
+    pos = _num_parts(c)[0] > 0
+    w = _sqrt_param(c if pos else -c)
+    st = api.sqrt(t)
+    if pos:
+        odd = 1 / api.sqrt(api.pi * t) - w * api.exp(-w ** 2 * t) * api.erfi(w * st)
+    else:
+        odd = 1 / api.sqrt(api.pi * t) + w * api.exp(w ** 2 * t) * api.erf(w * st)
+    return alpha * odd + beta * api.exp(-c * t)
+
+
+def _inverse_shifted(R: Expr, s: Expr, t: Expr):
+    """exp(-b t) L^-1[R(s - b)] for the shift b that makes a factor s + b or s^2 + 2 b s + c pure (one level)."""
+    cands = []
+    for f in _factors(R):
+        b, _ = _mono(f, s)
+        if b.kind == "mul" and _is_rational(b, s):
+            b = api.expand(b)
+        if b.kind == "add" and _is_rational(b, s):
+            cs = _poly_coeffs(b, s)
+            deg = max(cs)
+            if deg in (1, 2) and cs.get(deg - 1, api.number(0)) != api.number(0):
+                cands.append(cs[deg - 1] / (deg * cs[deg]))
+    for b in cands:
+        R2 = api.substitute(R, {s: s - b})
+        R2 = _prod(api.expand(f) if f.kind == "add" else
+                   (api.expand(f.args[0]) ** f.args[1] if f.kind == "pow" and f.args[0].kind == "add" else f)
+                   for f in _factors(R2))
+        for method in (_inverse_table, _inverse_sqrt_rational, _inverse_series):
+            try:
+                r = method(R2, s, t)
+            except UnsupportedDomainError:
+                r = None
+            if r is not None:
+                return api.exp(-b * t) * r
+    return None
 
 
 def inverse_laplace_transform(F, s, t):
@@ -1150,8 +1819,14 @@ def inverse_laplace_transform(F, s, t):
     bn = _bessel_n_form(F, s, t)
     if bn is not None:
         return bn
-    for g in _terms(F):
-        out = out + _inverse_term(g, s, t)
+    try:
+        for g in _terms(F):
+            out = out + _inverse_term(g, s, t)
+    except UnsupportedDomainError:
+        r = _inverse_by_series(F, s, t)             # the whole sum as one series at s = oo (terms may cancel)
+        if r is None:
+            raise
+        return _simp(r)
     return out
 
 
@@ -1214,6 +1889,11 @@ class _Four:
         if not dep:
             return c * 2 * api.pi * dirac_delta(w)
         R = _prod(dep)
+        base, ex = _mono(R, x)
+        n = _int(ex)
+        if base == x and n is not None and n < 0:     # principal value / Hadamard part: i pi (i w)^(n-1) sign(w) / (n-1)!
+            m = -n
+            return c * api.I * api.pi * (api.I * w) ** (m - 1) * api.sign(w) / math.factorial(m - 1)
         if _is_rational(R, x) and not any(_is_call(f, "exp") for f in dep):
             return c * self.rational(R)
         return c * self.core(dep)
@@ -1266,13 +1946,43 @@ class _Four:
             return _simp(api.substitute(Vp, {w: api.modulus(w)}))
         if _is_zero(Vm + flip):
             return _simp(api.sign(w) * api.substitute(Vp, {w: api.modulus(w)}))
+        ab = self._exp_pair(Vp, Vm)
+        if ab is not None:                            # c exp(p w), c exp(m w): c exp(alpha w - beta |w|), as Mathematica
+            return ab
         return api.piecewise([(_simp(Vp), api.gt(w, api.number(0)))], _simp(Vm))
+
+    def _exp_pair(self, Vp: Expr, Vm: Expr):
+        w = self.w
+        parts = []
+        for V in (Vp, Vm):
+            c, dep = _split(api.expand(V), w)
+            if len(dep) != 1 or not _is_call(dep[0], "exp"):
+                return None
+            ln = _lin(dep[0].args[0], w)
+            if ln is None:
+                return None
+            parts.append((c * api.exp(ln[1]), ln[0]))
+        (cp, p), (cm, m) = parts
+        if not _is_zero(cp - cm):
+            return None
+        alpha, beta = api.together((p + m) / 2), api.together((m - p) / 2)
+        return _simp(cp) * api.exp(alpha * w - beta * api.modulus(w))
 
     def core(self, fs) -> Expr:
         x, w = self.x, self.w
         zero = api.number(0)
         fs = [api.exp(f.args[1] * api.log(f.args[0])) if f.kind == "pow" and not _has(f.args[0], x) and _has(f.args[1], x) else f
               for f in fs]
+        split = []                                    # exp(i c x - |x|) = exp(i c x) exp(-|x|)
+        for f in fs:
+            if _is_call(f, "exp") and f.args[0].kind == "add" and _lin(f.args[0], x) is None:
+                lin_part = [a for a in f.args[0].args if _lin(a, x) is not None or not _has(a, x)]
+                if lin_part and len(lin_part) < len(f.args[0].args):
+                    rest = [a for a in f.args[0].args if a not in lin_part]
+                    split += [api.exp(sum(lin_part, zero)), api.exp(sum(rest, zero))]
+                    continue
+            split.append(f)
+        fs = split
         # shifted distributions: theta(x - a), delta(x - a), sign(x - a), abs(x - a)
         for i, f in enumerate(fs):
             if _is_call(f, *_THETA, "diracDelta", "sign", "abs"):

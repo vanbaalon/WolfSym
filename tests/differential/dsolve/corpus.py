@@ -12,6 +12,14 @@ def _hg(l, m, n, x):
     return (1 - l**2)/(4*x**2) + (1 - m**2)/(4*(x - 1)**2) + (l**2 + m**2 - n**2 - 1)/(4*x*(x - 1))
 
 
+def _pull(l, m, n, f, x):
+    """Q of y'' + Q y = 0 pulled back from Gauss's normal form by z = f(x): Q(f) f'^2 + {f, x}/2."""
+    from wolfsymb import diff, substitute, symbol, together
+    z = symbol("wsPullZ")
+    f1, f2, f3 = diff(f, x), diff(f, x, 2), diff(f, x, 3)
+    return together(substitute(_hg(l, m, n, z), {z: f}) * f1**2 + (f3/f1 - R(3, 2)*(f2/f1)**2)/2)
+
+
 CASES = [
     # ---- first order: Riccati
     ("ric-tan", "riccati", lambda Y, D, x: D(1) - Y**2 - 1, "solved"),
@@ -90,4 +98,43 @@ CASES = [
     ("weber2", "none", lambda Y, D, x: D(2) + (x**2 + 1)*Y, "unsupported"),
     ("special-x3", "special", lambda Y, D, x: D(2) - x**3*Y, "solved"),
     ("none-1overx6", "none", lambda Y, D, x: D(2) - Y/x**6 , "unsupported"),
+    # ---- wave 7 (W7-3): special-function classes where Mathematica returns ParabolicCylinderD, WhittakerM/W,
+    # HypergeometricU, LegendreP/Q, EllipticK, BesselJ of x^k or exp(x), AiryAi after a gauge; Kovacic case 3 with
+    # a Klein pullback (Mathematica: exp(int Root[...]) and an inactive integral)
+    ("weber-delta2", "weber", lambda Y, D, x: D(2) - (x**2 + 2)*Y, "solved"),
+    ("weber-shift", "weber", lambda Y, D, x: D(2) - (x**2 + 2*x + 3)*Y, "solved"),
+    ("weber-neg", "weber", lambda Y, D, x: D(2) + (x**2 - 3)*Y, "solved"),
+    ("weber-gauge", "weber", lambda Y, D, x: D(2) + 2*x*D(1) + (2*x**2 + 3)*Y, "solved"),
+    ("hermite-half", "weber", lambda Y, D, x: D(2) - 2*x*D(1) + Y, "solved"),
+    ("hermite-nu", "weber", lambda Y, D, x: D(2) - 2*x*D(1) + R(2, 3)*Y, "solved"),
+    ("whit-1", "whittaker", lambda Y, D, x: D(2) - (R(1, 4) - 1/(2*x) + 2/x**2)*Y, "solved"),
+    ("whit-2", "whittaker", lambda Y, D, x: x**2*D(2) + (-x**2/4 + x + R(1, 4) - R(1, 9))*Y, "solved"),
+    ("coulomb", "whittaker", lambda Y, D, x: D(2) + (1 - 2/x - 2/x**2)*Y, "solved"),
+    ("kummer-1", "kummer", lambda Y, D, x: x*D(2) + (R(1, 2) - x)*D(1) - R(1, 3)*Y, "solved"),
+    ("kummer-2", "kummer", lambda Y, D, x: x*D(2) + (2 - x)*D(1) - R(1, 2)*Y, "solved"),
+    ("kummer-shift", "kummer", lambda Y, D, x: (x - 1)*D(2) + (R(1, 2) - (x - 1))*D(1) - R(1, 3)*Y, "solved"),
+    ("laguerre-half", "kummer", lambda Y, D, x: x*D(2) + (1 - x)*D(1) + R(1, 2)*Y, "solved"),
+    ("gauss-K", "gauss", lambda Y, D, x: x*(1 - x)*D(2) + (1 - 2*x)*D(1) - R(1, 4)*Y, "solved"),
+    ("gauss-irr", "gauss", lambda Y, D, x: x*(1 - x)*D(2) + (1 - 3*x)*D(1) - R(1, 2)*Y, "solved"),
+    ("gauss-shift", "gauss", lambda Y, D, x: (x**2 - 1)*D(2) + (2*x + R(1, 3))*D(1) - R(2, 9)*Y, "solved"),
+    ("legendre-half", "legendre", lambda Y, D, x: (1 - x**2)*D(2) - 2*x*D(1) + R(3, 4)*Y, "solved"),
+    ("legendre-assoc", "legendre", lambda Y, D, x: (1 - x**2)*D(2) - 2*x*D(1) + (R(3, 4) - 1/(1 - x**2))*Y, "solved"),
+    ("gegen-third", "legendre", lambda Y, D, x: (1 - x**2)*D(2) - 3*x*D(1) + R(1, 3)*Y, "solved"),
+    ("cheb-third", "legendre", lambda Y, D, x: (1 - x**2)*D(2) - x*D(1) + R(1, 9)*Y, "solved"),
+    ("bessel-x2", "bessel", lambda Y, D, x: x**2*D(2) + x*D(1) + (4*x**4 - R(4, 9))*Y, "solved"),
+    ("bessel-J1x", "bessel", lambda Y, D, x: x*D(2) + 3*D(1) + x*Y, "solved"),
+    ("bessel-xJ1", "bessel", lambda Y, D, x: x*D(2) - D(1) + x*Y, "solved"),
+    ("bessel-sqrtx", "bessel", lambda Y, D, x: x*D(2) + D(1) + Y, "solved"),
+    ("bessel-I13", "bessel", lambda Y, D, x: D(2) + D(1)/x - (1 + 1/(9*x**2))*Y, "solved"),
+    ("bessel-gen", "bessel", lambda Y, D, x: x**2*D(2) + 3*x*D(1) + (1 + x)*Y, "solved"),
+    ("bessel-exp", "expcoef", lambda Y, D, x: D(2) + (exp(2*x) - R(1, 9))*Y, "solved"),
+    ("bessel-exp2", "expcoef", lambda Y, D, x: D(2) + (exp(x) - 1)*Y, "solved"),
+    ("airy-damped", "airy", lambda Y, D, x: D(2) + D(1) + x*Y, "solved"),
+    ("airy-lin", "airy", lambda Y, D, x: D(2) + (2*x + 3)*Y, "solved"),
+    ("airy-gauge", "airy", lambda Y, D, x: D(2) - 2*x*D(1) + (x**2 - 1 + x)*Y, "solved"),
+    ("kov3-klein-tetra", "kov3", lambda Y, D, x: D(2) + _pull(R(1, 2), R(1, 3), R(1, 3), 4*x*(1 - x), x)*Y, "solved"),
+    ("kov3-klein-octa", "kov3", lambda Y, D, x: D(2) + _pull(R(1, 2), R(1, 3), R(1, 4), 4*x*(1 - x), x)*Y, "solved"),
+    ("kov3-klein-icosa", "kov3", lambda Y, D, x: D(2) + _pull(R(1, 2), R(1, 3), R(1, 5), 4*x*(1 - x), x)*Y, "solved"),
+    ("kov3-klein-octa-i", "kov3", lambda Y, D, x: D(2) + _pull(R(1, 2), R(1, 3), R(1, 4), (x**2 + 1)/(2*x), x)*Y, "solved"),
 ]
+

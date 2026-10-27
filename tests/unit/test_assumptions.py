@@ -195,7 +195,7 @@ def test_python_condition_bearing_operations():
 
 def test_full_simplify_profile_and_refinement_not_gated_by_size():
     report = w.full_simplify(w.sqrt(x*x), "element(x,reals)", report=True)
-    assert report["profile"] == "full:400/96/100+rules80"  # + the rule-move stage (simpsearch)
+    assert report["profile"] == "full:400/96/auto+rules80"  # + the rule-move stage (simpsearch); patience "auto" (W6-11)
     assert report["value"] == w.abs(x)
     assert w.refine(w.log(x*y), "x>0 && y>0") == w.log(x)+w.log(y)
 

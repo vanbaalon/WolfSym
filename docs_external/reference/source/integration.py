@@ -762,7 +762,8 @@ ENTRIES += [
                               "closed_sum(parse('binomial(n, k)')**2, k, 0, n)",
                               "closed_sum(parse('(-1)^k binomial(2 n, k)^3'), k, 0, 2*n)",
                               "closed_sum(parse('binomial(n, 3 k)'), k, 0, oo)",
-                              "closed_sum(k*gamma(k + 1), k, 0, n)"],
+                              "closed_sum(k*gamma(k + 1), k, 0, n)",
+                              "closed_sum(1/(k**2 + a**2), k, 1, oo)"],
                     "Options": ["F = parse('pochhammer(a, k) pochhammer(b, k)/(pochhammer(c, k) factorial(k))')\n"
                                 "closed_sum(F, k, 0, oo)", 
                                 "F = parse('pochhammer(a, k) pochhammer(b, k)/(pochhammer(c, k) factorial(k))')\n"
@@ -783,13 +784,17 @@ ENTRIES += [
           summary="Closed forms of products whose factor splits into linear factors over Q (script `product`).",
           aliases=["closedProduct"],
           details=["f = lc Π (k + rᵢ)^(eᵢ) over Q gives lc^(b − a + 1) Π Γ(b + rᵢ + 1)^(eᵢ)/Γ(a + rᵢ)^(eᵢ), written with "
-                   "factorial and pochhammer; a zero factor in the range is detected. Infinite products and factors that do "
-                   "not split (k² + 1) raise UnsupportedDomainError."],
-          errors={"E_UNSUPPORTED_DOMAIN": "an infinite product, or a factor that is not linear over Q"},
+                   "factorial and pochhammer; a zero factor in the range is detected. An infinite product (b = oo, integer a) "
+                   "converges when the degrees agree, the leading coefficient is 1 and the shifts rᵢ balance, and equals "
+                   "Π Γ(a + rᵢ)^(−eᵢ) (Gauss), with Gaussian-rational shifts folded into sinh: Π(1 + 1/k²) = sinh(π)/π. "
+                   "Factors that do not split over Q(i) (k² + 2) and divergent products raise UnsupportedDomainError."],
+          errors={"E_UNSUPPORTED_DOMAIN": "a divergent infinite product, or a factor that is not linear over Q(i)"},
           setup=SETUP + "from wolfsymb.summation import closed_product\nn, k = symbols('n k')\n",
           examples={"Basic examples": ["closed_product(k + Fraction(1, 2), k, 1, n)", "closed_product((k + 1)/k, k, 1, n)",
                                        "closed_product(2*k, k, 1, n)"],
-                    "Possible issues": ["try:\n    closed_product(k**2 + 1, k, 1, n)\nexcept Exception as err:\n    print(err)"],
+                    "Scope": ["closed_product(1 - 1/k**2, k, 2, oo)", "closed_product(1 + 1/k**2, k, 1, oo)",
+                              "closed_product(k**2/(k**2 - Fraction(1, 4)), k, 1, oo)"],
+                    "Possible issues": ["try:\n    closed_product(k**2 + 2, k, 1, n)\nexcept Exception as err:\n    print(err)"],
                     "Scripts": ["%ws\nproduct[k : 1 .. n](k)\nproduct[k : 1 .. n](k + 1/2)"]},
           related=["product", "summation.closed_sum", "pochhammer"], guides=G),
 ]

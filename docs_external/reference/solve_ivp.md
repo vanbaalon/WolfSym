@@ -1,6 +1,6 @@
 # solve_ivp
 
-> `solve_ivp(system, interval, initial, *, digits=15, method="auto", rtol=None, atol=None, max_steps=100000, max_evaluations=1000000, max_step=None, events=(), breakpoints=(), radau_stages=None)`
+> `solve_ivp(system, interval, initial, *, digits=15, method="auto", rtol=None, atol=None, max_steps=100000, max_evaluations=1000000, max_step=None, events=(), breakpoints=(), radau_stages=None)`  
 > Integrate an ODESystem and return reusable dense output with termination metadata.
 
 *Module:* `wolfsymb`

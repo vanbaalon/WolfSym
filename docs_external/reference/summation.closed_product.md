@@ -7,7 +7,7 @@
 
 ## Details
 
-- f = lc Π (k + rᵢ)^(eᵢ) over Q gives lc^(b − a + 1) Π Γ(b + rᵢ + 1)^(eᵢ)/Γ(a + rᵢ)^(eᵢ), written with factorial and pochhammer; a zero factor in the range is detected. Infinite products and factors that do not split (k² + 1) raise UnsupportedDomainError.
+- f = lc Π (k + rᵢ)^(eᵢ) over Q gives lc^(b − a + 1) Π Γ(b + rᵢ + 1)^(eᵢ)/Γ(a + rᵢ)^(eᵢ), written with factorial and pochhammer; a zero factor in the range is detected. An infinite product (b = oo, integer a) converges when the degrees agree, the leading coefficient is 1 and the shifts rᵢ balance, and equals Π Γ(a + rᵢ)^(−eᵢ) (Gauss), with Gaussian-rational shifts folded into sinh: Π(1 + 1/k²) = sinh(π)/π. Factors that do not split over Q(i) (k² + 2) and divergent products raise UnsupportedDomainError.
 
 ## Examples
 
@@ -34,16 +34,39 @@ closed_product(2*k, k, 1, n)
 = 2^n * factorial(n)
 ```
 
+### Scope
+
+```python
+closed_product(1 - 1/k**2, k, 2, oo)
+```
+```text
+= 1/2
+```
+
+```python
+closed_product(1 + 1/k**2, k, 1, oo)
+```
+```text
+= sinh(pi) / pi
+```
+
+```python
+closed_product(k**2/(k**2 - Fraction(1, 4)), k, 1, oo)
+```
+```text
+= pi / 2
+```
+
 ### Possible issues
 
 ```python
 try:
-    closed_product(k**2 + 1, k, 1, n)
+    closed_product(k**2 + 2, k, 1, n)
 except Exception as err:
     print(err)
 ```
 ```text
-no closed form for this product: the factor k^2 + 1 is not linear in k over Q
+no closed form for this product: the factor k^2 + 2 is not linear in k over Q
 ```
 
 ### Scripts
@@ -59,7 +82,7 @@ pochhammer(3/2, n)
 
 ## Errors
 
-- `E_UNSUPPORTED_DOMAIN`: an infinite product, or a factor that is not linear over Q
+- `E_UNSUPPORTED_DOMAIN`: a divergent infinite product, or a factor that is not linear over Q(i)
 
 ## Related functions
 

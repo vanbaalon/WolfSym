@@ -1,6 +1,6 @@
 # find_maximum
 
-> `find_maximum(objective, variables, initial, **options)`
+> `find_maximum(objective, variables, initial, **options)`  
 > Find a local maximum candidate with original-objective signs.
 
 *Module:* `wolfsymb`

@@ -1,6 +1,6 @@
 # ndsolve
 
-> `ndsolve(equations, functions, interval, *, initial_conditions=(), parameters=None, **options)`
+> `ndsolve(equations, functions, interval, *, initial_conditions=(), parameters=None, **options)`  
 > Lower higher-order IVP equations and integrate the resulting state system.
 
 *Module:* `wolfsymb`

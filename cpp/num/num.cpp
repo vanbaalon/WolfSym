@@ -1,5 +1,7 @@
 #include "num/num.hpp"
 
+#include <algorithm>
+
 #include <gmp.h>
 #include <flint/fmpz.h>
 
@@ -126,7 +128,37 @@ Num Num::operator/(const Num& o) const {
     return r;
 }
 
+namespace {
+// Bits of |n| that grow under powers: 0 for |n| <= 1.
+ulong growing_bits(const fmpz_t n) { return fmpz_is_pm1(n) || fmpz_is_zero(n) ? 0 : fmpz_bits(n); }
+}  // namespace
+
+// Exact powers whose result would exceed this many bits (512 MiB) raise ExpansionBudgetExceeded instead of letting
+// GMP abort the process (fmpz_pow_fmpz has no failure mode: (2^n + 3^n)^n at n = 10^6 killed it with SIGFPE).
+static constexpr ulong kMaxPowerBits = ulong(1) << 32;
+
+static void check_power_size(const fmpq* re, const fmpq* im, const fmpz_t e) {
+    // an upper bound of the bits of numerator and denominator of the result, within a factor of about 2
+    ulong per;
+    if (fmpq_is_zero(im) || fmpq_is_zero(re)) {
+        const fmpq* q = fmpq_is_zero(im) ? re : im;
+        per = growing_bits(fmpq_numref(q)) + growing_bits(fmpq_denref(q));
+    } else {
+        per = std::max(fmpz_bits(fmpq_numref(re)), fmpz_bits(fmpq_numref(im))) + 1 + fmpz_bits(fmpq_denref(re)) +
+              fmpz_bits(fmpq_denref(im));
+    }
+    if (per == 0) return;
+    fmpz_t est;
+    fmpz_init(est);
+    fmpz_mul_ui(est, e, per);
+    bool too_large = fmpz_cmp_ui(est, kMaxPowerBits) > 0;
+    fmpz_clear(est);
+    if (too_large)
+        throw ExpansionBudgetExceeded("exact power too large: the result would have more than 2^32 bits");
+}
+
 Num Num::pow(const fmpz_t e) const {
+    if (fmpz_sgn(e) > 0) check_power_size(re_, im_, e);
     if (fmpz_sgn(e) < 0) {
         if (is_zero()) throw DivisionByZeroError("0 raised to a negative power");
         fmpz_t ne;

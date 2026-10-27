@@ -22,6 +22,7 @@ from __future__ import annotations
 from fractions import Fraction
 
 from . import api
+from .simprules import F_HALF_OF_POW, F_MUL_HALF_POW, F_MUL_TWO_POWS, F_POW_BASE_MUL, ask, profile  # per-call memos
 
 __all__ = ["powsimp", "power_simplify", "has_powsimp_candidates", "SCRIPT_FUNCTIONS"]
 
@@ -61,7 +62,7 @@ class _Positive:
                 b = api.evaluate(a, backend="arb", digits=30)
                 return bool(b.certified and b._im == 0 and b._re > 4 * b.radius and b._re > 0)
             if self.facts is not None:
-                return self.facts.ask(api.gt(a, 0)) is True
+                return ask(self.facts, api.gt(a, 0)) is True
         except Exception:  # noqa: BLE001
             return False
         return False
@@ -72,6 +73,9 @@ def has_powsimp_candidates(e) -> bool:
     (power with denominator 2), a square root of a power or of a product with a power, or a power of a product.  The tests are
     necessary conditions of the node rewrites (_spread_base, _sqrt_abs, _merge_product, _absorb, the log merges), so an
     expression for which this is False is returned untouched, and the bottom-up pass cannot start elsewhere."""
+    prof = profile(e)      # the same tests from the per-call node profile
+    if prof is not None:
+        return "log" in prof[0] or bool(prof[1] & (F_MUL_TWO_POWS | F_MUL_HALF_POW | F_POW_BASE_MUL | F_HALF_OF_POW))
     stack, seen = [e], set()
     while stack:
         x = stack.pop()
@@ -146,7 +150,7 @@ def _is_real(f, facts) -> bool:
     if f.kind == "number":
         return _frac(f) is not None
     try:
-        return facts.ask(api.function("element", 2)(f, api.symbol("reals"))) is True
+        return ask(facts, api.function("element", 2)(f, api.symbol("reals"))) is True
     except Exception:  # noqa: BLE001
         return False
 

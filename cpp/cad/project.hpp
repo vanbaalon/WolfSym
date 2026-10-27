@@ -1,7 +1,13 @@
-// Projection phase of CAD (core plan C5b) on FLINT multivariate polynomials: McCallum's projection (S. McCallum,
-// "An improved projection operation for cylindrical algebraic decomposition", 1988/1998) with the coefficient chains
-// of C. W. Brown ("Improved projection for cylindrical algebraic decomposition", J. Symbolic Comput. 32, 2001) and,
-// for a conjunction with an equation, McCallum's reduced projection for equational constraints (ISSAC 1999). The
+// Projection phase of CAD (core plan C5b) on FLINT multivariate polynomials: Lazard's projection (D. Lazard, "An
+// improved projection for cylindrical algebraic decomposition", 1994; validity: S. McCallum, A. Parusinski and
+// L. Paunescu, J. Symbolic Comput. 92, 2019): leading and trailing coefficients, discriminants and resultants, with
+// the trailing coefficient left out for polynomials that cannot vanish identically (C. W. Brown and S. McCallum,
+// "Enhancements to Lazard's method for cylindrical algebraic decomposition", CASC 2020). The other coefficients
+// are not projected (wave 6 projected McCallum's coefficient chains); the lifting evaluates them, exactly over
+// rational samples, and finds an identically vanishing polynomial in the stack computation. For a conjunction with
+// an equation f the top level
+// keeps only PL(f) and the resultants res(f, g) (J. H. Davenport, A. S. Nair, G. K. Sankaran and A. K. Uncu,
+// "Lazard-style CAD and equational constraints", ISSAC 2023); lower levels use the full projection. The
 // result is a list of irreducible primitive pairwise distinct polynomials with the data the lifting engine uses
 // (cpp/cad/lift.hpp: factors of the coefficients of the chain, of the discriminant, of the resultants).
 #pragma once

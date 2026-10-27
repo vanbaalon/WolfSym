@@ -15,9 +15,9 @@
 
 - Moves: expand, together, cancel, factor, factor_terms, apart, collect, pairwise merges of terms, the assumption-guarded rules (`sqrt` and `log` of quantities known positive or negative from the symbols' declarations, exp(log z) = z, log(exp z) = z for real z) and the Pythagorean rewrites (sin² + cos² = 1, cosh² − sinh² = 1).
 - Exact values first (`trig.exact_values`, the simplify level of the L0 rules): sin, cos, tan, sec, csc, cot at rational multiples of π with denominators 5, 8, 10, 12 (nested radicals; 1, 2, 3, 4, 6 are folded when built), asin, acos, atan at those values (atan(2 − √3) = π/12), polygamma(1, 1/4) = π² + 8 Catalan and polygamma(1, 3/4) = π² − 8 Catalan. Expressions with sec, csc, cot (sech, csch, coth) are also searched through sin and cos (and tan through sin/cos), and trigonometric results go through `trig_simplify` (constants detected: sec² − tan² → 1). Constant products and sums of circular functions at rational multiples of π are evaluated exactly when they are rational or √r times a rational (cos(π/9)cos(2π/9)cos(4π/9) = 1/8), proved by cyclotomic reduction.
-- Deterministic: the search is bounded by `max_states` (200) expanded states and `patience` (50 expansions without improvement), never by the clock, so the result is the same on every machine. `budget=Budget(seconds=s)` is only a hard abort (default 60 s), reported as status `"time"`.
+- Deterministic: the search is bounded by `max_states` (200) expanded states and `patience`, never by the clock, so the result is the same on every machine. `patience="auto"` (default) stops at a plateau: max(8, n, 1.5 s) expansions without improvement, n the leaf count of the input and s the expansions it took to reach the current best form (status `"plateau"`); `patience=k` (an integer) stops after k expansions without improvement (the default was 50; 0 never stops). `budget=Budget(seconds=s)` is only a hard abort (default 60 s), reported as status `"time"`.
 - Domain conditions: cancelling a common factor drops points where it vanishes; `report=True` lists those factors in `conditions` (the result equals the input wherever they are nonzero).
-- Report keys: `value`, `cost_before`, `cost_after`, `trace` (`{action, result, cost}` from the input to `value`), `states`, `status` (`"complete"`, `"stalled"`, `"budget"`, `"time"`), `trust` (`"certified"`: every step is an exact kernel operation) and `conditions`.
+- Report keys: `value`, `cost_before`, `cost_after`, `trace` (`{action, result, cost}` from the input to `value`), `states`, `status` (`"complete"`, `"stalled"`, `"plateau"`, `"optimal"`, `"budget"`, `"time"`), `trust` (`"certified"`: every step is an exact kernel operation) and `conditions`.
 - Options: `measure` (`"leaf_count"` default, `"tree_size"`, `"dag_size"`, `"term_count"`, `"depth"`), `max_candidates` (64 default moves per state). Moves are dicts `{path, op, indices, inner_op, var, prior}` (see `default_actions`); `propose` returning `None` or `[]` falls back to the default moves.
 - Second stage (`moves=True`, default; `wolfsymb.simpsearch`): the rule database as moves at any subexpression inside a bounded best-first search (24 states; `full=True` or `fullSimplify`: 80), including a saturation move that applies all expanding rules at once so that a larger form can cancel, and cancellation of sum terms (subsets up to 3, `fullSimplify` 4) whose sum `zerotest.is_zero` proves zero, also after exact rewrites (Beta, Pochhammer, factorial, binomial through Gamma; erfc through erf). Numerics never validate a step.
 - Functional equations and contiguous relations (`wolfsymb.simprules_data`, `wolfsymb.contiguous`): the dilogarithm reflection, inversion and duplication formulas on their real intervals, Li_{-1}, Li_{-2} closed forms, Hurwitz zeta and polygamma shifts, the three-term recurrences of Bessel J, Y, I, K (reduced to a two-function basis; valid for every order and argument), the Lambert W identities, positive-domain logarithm rules (`a^log b = b^log a`, `exp(a log x) = x^a`), parametric nested radicals and Cassini's identity. Every rule states its domain and fires only when the assumptions prove it. Closed forms of polygamma at integers and half-integers and of the Dirichlet eta function at even integers are registered in `special_values`.
@@ -148,6 +148,16 @@ simplify(parse('sqrt((1 + b)/(1 - b)) - (1 + b)/sqrt(1 - b^2)'), assumptions='b 
 ```
 ```text
 = (0, 0)
+```
+
+patience: the default 'auto' ends the search at a plateau; an integer is a fixed number of states without improvement:
+
+
+```python
+simplify(parse('(1/x + 1/y)/(1/x - 1/y)')), simplify(parse('(1/x + 1/y)/(1/x - 1/y)'), patience=50)
+```
+```text
+= ((x + y) / (y - x), (x + y) / (y - x))
 ```
 
 full=True: the larger budget of fullSimplify for the second stage:
@@ -307,7 +317,7 @@ x + 1
 | `budget` | Budget \| None | `None` | a `Budget` (terms, seconds, nodes) limiting the work; exceeding it raises `BudgetExceeded` with `.partial` |
 | `max_states` | int | `200` |  |
 | `max_candidates` | int | `64` | Maximum number of default moves generated per search state (default 64), passed to default_actions. |
-| `patience` | int | `50` |  |
+| `patience` | int \| str | `'auto'` | ``patience`` (default "auto") ends the kernel search at a plateau: after max(8, n, 1.5 s) expanded states without improvement, n being the leaf count of the input and s the number of states it took to reach the current best form (status "plateau" in the report; wolfsymb.simplifyext.kernel_patience); an integer k stops after k states without improvement (the earlier default was 50; 0 never stops). ``modulo`` (equations: strings ``"a == b"``, ``eq`` expressions or a list of them) reduces the result by the Groebner basis of the equations (wolfsymb.modsimp.simplify_modulo). ``moves`` (default True) runs the second stage (wolfsymb.simpsearch): rule-database moves at any subexpression inside a bounded best-first search, and cancellation of sum terms proved zero by ``zerotest``; ``full=True`` gives it the larger budget of ``fullSimplify``. Assumptions accepts native predicates, strings or Assumptions. |
 | `report` | bool | `False` | report=True includes required_conditions and residual_assumptions alongside the existing search report; conditions retains the legacy cancelled-denominator factors. Results are memoised (wolfsymb.simplifyext.memo_get: key, bounds and bypass rules are documented there). |
 | `assumptions` |  | `None` |  |
 | `denest` | bool | `True` | True (default): replace sqrt(a + b sqrt(c)) and cube roots of a + b sqrt(c) by their denested form when it is proved equal (exact squaring or cubing, principal branch checked with certified numerics) and has no more leaves, for example sqrt(3 + 2 sqrt(2)) -> 1 + sqrt(2); False leaves nested radicals alone. |

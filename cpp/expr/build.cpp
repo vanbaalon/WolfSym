@@ -10,6 +10,7 @@
 
 #include "core/utf8.hpp"
 #include "expr/expr.hpp"
+#include "expr/small_vector.hpp"
 #include "expr/traits.hpp"
 #include "physics/special.hpp"
 #include "integrate/rational.hpp"
@@ -20,17 +21,12 @@ namespace wolfsymb {
 
 namespace {
 
-Expr raw_pow(const Expr& b, const Expr& e) {
-    return b.ctx()->intern(std::make_unique<PowNode>(b, e));
-}
-
-Expr raw_mul(Context* ctx, Num c, std::vector<Expr> f) {
-    return ctx->intern(std::make_unique<MulNode>(std::move(c), std::move(f)));
-}
-
-Expr raw_call(Context* ctx, const Head* h, std::vector<Expr> args) {
-    return ctx->intern(std::make_unique<CallNode>(h, std::move(args)));
-}
+// Interned without a candidate node: the vectors are copied (moved, for rvalues) only when the node is new.
+Expr raw_pow(const Expr& b, const Expr& e) { return b.ctx()->make_pow(b, e); }
+Expr raw_mul(Context* ctx, Num&& c, std::vector<Expr>&& f) { return ctx->make_mul(std::move(c), std::move(f)); }
+Expr raw_mul(Context* ctx, const Num& c, const std::vector<Expr>& f) { return ctx->make_mul(c, f); }
+Expr raw_call(Context* ctx, const Head* h, std::vector<Expr>&& args) { return ctx->make_call(h, std::move(args)); }
+Expr raw_call(Context* ctx, const Head* h, const std::vector<Expr>& args) { return ctx->make_call(h, args); }
 
 // Protected names: FacetIR reserves I and pi (v3 spec §5) and inf (infinity,
 // as in 0..inf); EulerGamma is WolfSymb's constant gamma_E, Catalan Catalan's constant G.
@@ -220,11 +216,11 @@ Expr imaginary_unit(Context* ctx) { return number(ctx, Num::imaginary_unit()); }
 // The constant e is represented as exp(1) (FacetIR has no `E` constant). A
 // ConstantNode E exists only as the internal base key under which Mul combines
 // exponentials: exp(a)*exp(b) -> E^(a+b) -> exp(a+b). It never leaves the builders.
-static Expr e_base(Context* ctx) { return ctx->intern(std::make_unique<ConstantNode>(ConstantId::E)); }
+static const Expr& e_base(Context* ctx) { return ctx->e_base(); }
 
 Expr constant(Context* ctx, ConstantId id) {
     if (id == ConstantId::E) return call(ctx->builtin(Builtin::Exp), {ctx->one()}, ctx);
-    return ctx->intern(std::make_unique<ConstantNode>(id));
+    return ctx->make_constant(id);
 }
 
 bool valid_identifier(const std::string& name) {
@@ -248,7 +244,7 @@ Expr symbol(Context* ctx, const std::string& name, uint32_t assumptions) {
                                        "('_' marks an index in FacetIR)");
     if (is_reserved_symbol_name(name))
         throw DeclarationConflictError("'" + name + "' is reserved for a built-in constant");
-    return ctx->intern(std::make_unique<SymbolNode>(name, normalize_assumptions(assumptions)));
+    return ctx->make_symbol(name, normalize_assumptions(assumptions));
 }
 
 // ---------------------------------------------------------------- helpers
@@ -411,7 +407,7 @@ struct AddAcc {
             k.push_back(std::move(coefs[i]));
             t.push_back(std::move(rests[i]));
         }
-        return ctx->intern(std::make_unique<AddNode>(std::move(constant), std::move(k), std::move(t)));
+        return ctx->make_add(std::move(constant), std::move(k), std::move(t));
     }
     // finish() for a few terms: the zero terms are dropped and the rest sorted in place (insertion sort, the same
     // order as finish's sort since compare_terms orders distinct terms strictly), and the vectors become the node's.
@@ -434,24 +430,28 @@ struct AddAcc {
                 std::swap(rests[j], rests[j - 1]);
                 std::swap(coefs[j], coefs[j - 1]);
             }
-        return ctx->intern(std::make_unique<AddNode>(std::move(constant), std::move(coefs), std::move(rests)));
+        return ctx->make_add(std::move(constant), std::move(coefs), std::move(rests));
     }
 };
 
 }  // namespace
 
-Expr add(Context* ctx, const std::vector<Expr>& args) {
-    size_t expected = args.size();
-    for (const Expr& a : args)
-        if (a.kind() == Kind::Add) expected += as<AddNode>(a).terms.size();
+static Expr add_impl(Context* ctx, const Expr* args, size_t nargs) {
+    size_t expected = nargs;
+    for (size_t i = 0; i < nargs; ++i)
+        if (args[i].kind() == Kind::Add) expected += as<AddNode>(args[i]).terms.size();
     AddAcc acc(ctx, expected);
     const Num one(1);
-    for (const Expr& a : args) {
-        if (a.ctx() != ctx) throw ContextMismatchError("expressions from different contexts cannot be combined; use wolfsymb.import_");
-        acc.feed(one, a);
+    for (size_t i = 0; i < nargs; ++i) {
+        if (args[i].ctx() != ctx) throw ContextMismatchError("expressions from different contexts cannot be combined; use wolfsymb.import_");
+        acc.feed(one, args[i]);
     }
     return acc.finish();
 }
+
+Expr add(Context* ctx, const std::vector<Expr>& args) { return add_impl(ctx, args.data(), args.size()); }
+// A braced list is read in place (no vector is allocated for it).
+Expr add(Context* ctx, std::initializer_list<Expr> args) { return add_impl(ctx, args.begin(), args.size()); }
 
 Expr add_weighted(Context* ctx, const Num& constant, const std::vector<Num>& coeffs, const std::vector<Expr>& terms) {
     AddAcc acc(ctx, terms.size());
@@ -698,7 +698,7 @@ struct MulAcc {
     static constexpr size_t kLinear = 24;
     Context* ctx;
     Num coeff{1};
-    std::vector<Ent> ents;
+    SmallVector<Ent, 8> ents;
     ExprMap<size_t> index;  // base -> position, used only once there are many bases (a linear scan before)
 
     MulAcc(Context* c, size_t expected) : ctx(c) { ents.reserve(expected + 2); }
@@ -762,9 +762,9 @@ struct MulAcc {
 
 }  // namespace
 
-static Expr mul_impl(Context* ctx, const std::vector<Expr>& args, int depth) {
-    MulAcc acc(ctx, args.size());
-    for (const Expr& f : args) acc.feed(f);
+static Expr mul_impl(Context* ctx, const Expr* args, size_t nargs, int depth) {
+    MulAcc acc(ctx, nargs);
+    for (size_t i = 0; i < nargs; ++i) acc.feed(args[i]);
     Num coeff = std::move(acc.coeff);
     if (coeff.is_zero()) return ctx->zero();
     std::vector<Expr> factors, again;
@@ -795,7 +795,7 @@ static Expr mul_impl(Context* ctx, const std::vector<Expr>& args, int depth) {
         next.push_back(number(ctx, coeff));
         next.insert(next.end(), factors.begin(), factors.end());
         next.insert(next.end(), again.begin(), again.end());
-        return mul_impl(ctx, next, depth + 1);
+        return mul_impl(ctx, next.data(), next.size(), depth + 1);
     }
     factors.insert(factors.end(), again.begin(), again.end());
     merge_radical_factors(ctx, coeff, factors);
@@ -804,7 +804,7 @@ static Expr mul_impl(Context* ctx, const std::vector<Expr>& args, int depth) {
         next.reserve(factors.size() + 1);
         next.push_back(number(ctx, coeff));
         next.insert(next.end(), factors.begin(), factors.end());
-        return mul_impl(ctx, next, depth + 1);
+        return mul_impl(ctx, next.data(), next.size(), depth + 1);
     }
     if (coeff.is_zero()) return ctx->zero();
     if (factors.empty()) return number(ctx, coeff);
@@ -814,7 +814,9 @@ static Expr mul_impl(Context* ctx, const std::vector<Expr>& args, int depth) {
     return raw_mul(ctx, std::move(coeff), std::move(factors));
 }
 
-Expr mul(Context* ctx, const std::vector<Expr>& args) { return mul_impl(ctx, args, 0); }
+Expr mul(Context* ctx, const std::vector<Expr>& args) { return mul_impl(ctx, args.data(), args.size(), 0); }
+// A braced list is read in place (no vector is allocated for it).
+Expr mul(Context* ctx, std::initializer_list<Expr> args) { return mul_impl(ctx, args.begin(), args.size(), 0); }
 
 // ---------------------------------------------------------------- Pow
 
@@ -1838,11 +1840,11 @@ Expr neg(const Expr& a) { return scale(Num(-1), a); }
 Expr pow_si(const Expr& b, long e) { return pow(b, integer(b.ctx(), e)); }
 
 Expr make_mul_l0(Context* ctx, Num coeff, std::vector<Expr> factors) {
-    return ctx->intern(std::make_unique<MulNode>(std::move(coeff), std::move(factors)));
+    return ctx->make_mul(std::move(coeff), std::move(factors));
 }
 
 Expr make_add_l0(Context* ctx, Num constant, std::vector<Num> coeffs, std::vector<Expr> terms) {
-    return ctx->intern(std::make_unique<AddNode>(std::move(constant), std::move(coeffs), std::move(terms)));
+    return ctx->make_add(std::move(constant), std::move(coeffs), std::move(terms));
 }
 
 // ---------------------------------------------------------------- generic traversal

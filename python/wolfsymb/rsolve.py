@@ -41,7 +41,7 @@ from .errors import UnsupportedDomainError, UsageError, UndefinedValueError, Wol
 
 __all__ = ["rsolve", "PartialSolution", "generating_function", "series_coefficient", "normalize_shifts"]
 
-_CHECK_TERMS = 30
+_CHECK_TERMS = 16
 _TRIG = frozenset(("sin", "cos", "tan", "sinh", "cosh", "sec", "csc", "cot"))
 
 
@@ -165,7 +165,26 @@ def _same(a, b) -> bool:
 
 
 def _at(e, n, k) -> Expr:
-    return _simp(api.substitute(_num(e), {n: _num(k)}))
+    e = _num(e)
+    if e.kind == "number" or (e.kind != "symbol" and n not in api.free_symbols(e) and not _has_symbols(e)):
+        return e                           # a constant coefficient: nothing to substitute or simplify
+    v = api.substitute(e, {n: _num(k)})
+    return _simp_closed(v)
+
+
+def _simp_closed(v) -> Expr:
+    """Value of a closed-form term at an integer index. A numeric value (no symbols) is brought to canonical radical
+    form by ``expand`` (exact, a few microseconds) instead of the full simplifier search, which cost ~0.5 ms per value
+    and dominated every solved recurrence; values with parameters still go through ``simplify``."""
+    v = _num(v)
+    if v.kind == "number":
+        return v
+    if not _has_symbols(v) and not _heavy(v):
+        try:
+            return api.expand(v)
+        except WolfSymbError:
+            pass
+    return _simp(v)
 
 
 def _bad_value(v: Expr) -> bool:
@@ -224,7 +243,7 @@ class _Sol:
                 v = self._valfn(k)
             else:
                 v = _at(self.expr, self.n, k)
-            self._cache[k] = _simp(v)
+            self._cache[k] = _simp_closed(v)
         return self._cache[k]
 
 

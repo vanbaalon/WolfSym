@@ -1,0 +1,56 @@
+{
+ "fresh-sum-binomial(n,k)binomial(j+3,k)": {
+  "mean_seconds": 0.015285956158645843
+ },
+ "fresh-sum-(k+j)^4": {
+  "mean_seconds": 0.0001384912083219541
+ },
+ "fresh-sum-1/((k+j)(k+j+1)(k+j+2))": {
+  "mean_seconds": 0.00022056799283937405
+ },
+ "fresh-sum-1/binomial(2k+j,k)-oo": {
+  "mean_seconds": 0.0006998552646684019
+ },
+ "fresh-inverse-3x3-symbolic": {
+  "mean_seconds": 0.0004496030558488871
+ },
+ "fresh-det-5x5-symbolic": {
+  "mean_seconds": 0.00046458116144334013
+ },
+ "fresh-N30-besselJ": {
+  "mean_seconds": 6.425476289893452e-06
+ },
+ "fresh-N30-airyAi": {
+  "mean_seconds": 6.131136691883991e-05
+ },
+ "fresh-N30-polylog": {
+  "mean_seconds": 5.495636478850716e-06
+ },
+ "fresh-N30-hyp2f1": {
+  "mean_seconds": 1.8442944182377113e-05
+ },
+ "fresh-N30-zeta": {
+  "mean_seconds": 1.63596368541843e-05
+ },
+ "fresh-N30-erf": {
+  "mean_seconds": 5.324530464253928e-06
+ },
+ "fresh-D-besselJ": {
+  "mean_seconds": 2.263150619048821e-06
+ },
+ "fresh-together-3var": {
+  "mean_seconds": 5.132236861084637e-05
+ },
+ "fresh-apart-param": {
+  "mean_seconds": 0.000674386006338816
+ },
+ "fresh-solve-linear-2x2": {
+  "mean_seconds": 0.0015606490993186047
+ },
+ "fresh-solve-x^2+a*x+b": {
+  "mean_seconds": 0.0013451842027471254
+ },
+ "fresh-groebner-circle-hyperbola": {
+  "mean_seconds": 0.0002020833719717829
+ }
+}

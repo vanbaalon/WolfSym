@@ -101,6 +101,32 @@ def test_case_3_schwarz_list(l, m, n, group, deg):
     assert len(res.omega_polynomial) == deg + 1
 
 
+def _pull(l, m, n, f):
+    """Gauss's normal form pulled back by z = f(x): Q(f) f'^2 + {f, x}/2 for y'' + Q y = 0."""
+    f1, f2, f3 = w.diff(f, x), w.diff(f, x, 2), w.diff(f, x, 3)
+    return w.together(w.substitute(hg(l, m, n), {x: f}) * f1**2 + (f3/f1 - R(3, 2)*(f2/f1)**2)/2)
+
+
+@pytest.mark.parametrize("l, m, n, f, group", [
+    (R(1, 2), R(1, 3), R(1, 3), 4*x*(1 - x), "tetrahedral"),
+    (R(1, 2), R(1, 3), R(1, 4), 4*x*(1 - x), "octahedral"),
+    (R(1, 2), R(1, 3), R(1, 5), 4*x*(1 - x), "icosahedral"),
+    (R(1, 2), R(1, 3), R(1, 4), (x**2 + 1)/(2*x), "octahedral"),          # poles at +- i: over Q(i), a real pullback
+])
+def test_case_3_klein_pullback(l, m, n, f, group):
+    """W7-3: case 3 written out as 2F1 of Klein's pullback (van Hoeij-Weil 2005); checked by substitution."""
+    q = _pull(l, m, n, f)
+    res = kovacic(0, q, x)
+    assert res.case == 3 and res.group == group and res.basis is not None
+    assert all("hypergeometric2F1" in str(v) for v in res.basis)
+    for v in res.basis:
+        val = w.diff(v, x, 2) + q * v
+        for p in (R(1, 5), R(2, 7)):
+            assert abs(complex(w.evaluate(w.substitute(val, {x: p}), backend="arb", digits=30))) < 1e-15
+    sol = dsolve(w.diff(y(x), x, 2) + q * y(x), y(x))
+    assert "hypergeometric2F1" in str(sol)
+
+
 def test_case_3_textbook_example():
     r = R(-3, 16) / x**2 - R(2, 9) / (x - 1)**2 + R(3, 16) / (x * (x - 1))        # Kovacic 1986, y'' = r y
     res = kovacic(0, -r, x)
@@ -154,7 +180,24 @@ def test_dsolve_half_integer_bessel_is_elementary():
 
 def test_dsolve_reports_the_proof_of_non_liouvillian():
     with pytest.raises(UnsupportedDomainError, match="no Liouvillian"):
-        dsolve(w.diff(y(x), x, 2) + (x**2 + 1) * y(x), y(x))
+        dsolve(w.diff(y(x), x, 2) + (x**3 + 1) * y(x), y(x))
+
+
+@pytest.mark.parametrize("eq, head", [
+    (w.diff(y(x), x, 2) + (x**2 + 1) * y(x), "hypergeometric1F1"),                    # Weber (parabolic cylinder)
+    (w.diff(y(x), x, 2) - (x**2 + 2*x + 3) * y(x), "hypergeometric1F1"),
+    (w.diff(y(x), x, 2) + w.diff(y(x), x) + x * y(x), "airyAi"),                       # Airy after the gauge
+    (x**2 * w.diff(y(x), x, 2) + x * w.diff(y(x), x) + (4*x**4 - R(4, 9)) * y(x), "besselJ"),   # Lommel
+    (w.diff(y(x), x, 2) + (w.exp(2*x) - R(1, 9)) * y(x), "besselJ"),                   # z = exp(x)
+])
+def test_dsolve_normal_form_special(eq, head):
+    """W7-3: non-Liouvillian equations solved through the normal form (Weber, Airy, Lommel) or exp(x) = z."""
+    sol = dsolve(eq, y(x))
+    assert head in str(sol)
+    res = substitute_function(eq, y, lambda t: w.substitute(sol, {x: t}))
+    consts = {w.symbol("C1"): R(2, 3), w.symbol("C2"): R(-3, 5)}
+    for p in (R(2, 5), R(3, 7), R(5, 4)):
+        assert abs(complex(w.evaluate(w.substitute(res, {**consts, x: p}), backend="arb", digits=30))) < 1e-15
 
 
 def test_dsolve_power_law_bessel_class():

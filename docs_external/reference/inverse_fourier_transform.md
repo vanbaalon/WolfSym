@@ -78,6 +78,18 @@ expression in x
   for calculating integrals of hypergeometric type functions and its realization in REDUCE system*, ISSAC 1990, and
   K. Roach, *Meijer G function representations*, ISSAC 1997, as used by `integrate`.
 - Mathematica's `FourierParameters -> {a, b}` convention is reproduced exactly.
+- Single-series Meijer-G class (W7-3), after Adamchik-Marichev 1990: a kernel c t^g pFq(A; B; lam t^M) (Bessel J and I,
+  sin, cos, sinh, cosh, erf, erfi of w t^m) is transformed term by term to c Gamma(g + 1) s^(-g-1)
+  (p+M)Fq(A, (g+1)/M, ..., (g+M)/M; B; lam M^M/s^M) when that series converges (p + M <= q + 1), and the inverse
+  s^(-rho) pFq(A; B; lam/s^M) term by term to an entire function of t; closed forms by the hypergeometric special
+  cases and Gauss's contiguity relations (to 1F1(1/2; 3/2; z), erf). t^g exp(-b/t) through 2 (b/s)^(nu/2)
+  K_nu(2 sqrt(b s)) (DLMF 10.32.10, elementary for half-integer nu), erfc(c/sqrt(t)) and erfc(a sqrt(t) + k/(2 sqrt(t)))
+  (Abramowitz-Stegun 29.3.83, 29.3.89).
+- Inverse transforms rational in sqrt(s + a) (times exp(-k sqrt(s + a))): partial fractions in u = sqrt(s + a) and
+  the pairs 1/(sqrt(s) - r) (derivatives in r for repeated factors), (alpha u + beta)/(u^2 + c) (erf/erfi), A-S 29.3.37,
+  29.3.88. A sum whose terms have no inverse one by one is expanded at s = oo; when the coefficient ratio is a rational
+  function of the index (fitted on 16 terms, checked numerically against F at three points) it is a pFq in 1/s^h and
+  inverted term by term.
 
 ## Related functions
 

@@ -1,6 +1,6 @@
 # StabilityResult
 
-> `StabilityResult`
+> `StabilityResult`  
 > Separate numerical feasibility, KKT and tangent curvature evidence.
 
 *Module:* `wolfsymb`

@@ -1,0 +1,1803 @@
+{
+ "results": [
+  {
+   "id": "sum-1/(k(k+1)(k+2))-n",
+   "timing": "median_seconds",
+   "wolfsymb_s": 0.00019724708050489426,
+   "mathematica_s": 3.203e-05,
+   "speedup": 0.16238516645221143,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "2430555556",
+   "mathematica_signature": "2430555556"
+  },
+  {
+   "id": "sum-k^4-n",
+   "timing": "median_seconds",
+   "wolfsymb_s": 9.896375006064773e-05,
+   "mathematica_s": 2.767e-05,
+   "speedup": 0.2795973271328447,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "46760000000000",
+   "mathematica_signature": "46760000000000"
+  },
+  {
+   "id": "sum-k*2^k-n",
+   "timing": "median_seconds",
+   "wolfsymb_s": 6.990208989009261e-05,
+   "mathematica_s": 3.819e-05,
+   "speedup": 0.5463355968333181,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "15380000000000",
+   "mathematica_signature": "15380000000000"
+  },
+  {
+   "id": "sum-binomial(n,k)^2",
+   "timing": "median_seconds",
+   "wolfsymb_s": 0.0008558365952922031,
+   "mathematica_s": 3.816e-05,
+   "speedup": 0.04458795079564372,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "34320000000000",
+   "mathematica_signature": "34320000000000"
+  },
+  {
+   "id": "sum-k*k!-n",
+   "timing": "median_seconds",
+   "wolfsymb_s": 0.0006201820890419185,
+   "mathematica_s": 2.662e-05,
+   "speedup": 0.04292287776501836,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "403190000000000",
+   "mathematica_signature": "403190000000000"
+  },
+  {
+   "id": "sum-1/k^2-oo",
+   "timing": "median_seconds",
+   "wolfsymb_s": 7.716665975749493e-05,
+   "mathematica_s": 3.739e-05,
+   "speedup": 0.48453568053227075,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "16449340668",
+   "mathematica_signature": "16449340668"
+  },
+  {
+   "id": "sum-(-1)^k/(2k+1)-oo",
+   "timing": "median_seconds",
+   "wolfsymb_s": 0.0001884762500412762,
+   "mathematica_s": 3.8939999999999996e-05,
+   "speedup": 0.20660428033490774,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "7853981634",
+   "mathematica_signature": "7853981634"
+  },
+  {
+   "id": "sum-k^2/2^k-oo",
+   "timing": "median_seconds",
+   "wolfsymb_s": 9.367916034534573e-05,
+   "mathematica_s": 3.455e-05,
+   "speedup": 0.3688120161691495,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "60000000000",
+   "mathematica_signature": "60000000000"
+  },
+  {
+   "id": "sum-x^k/k!-oo",
+   "timing": "median_seconds",
+   "wolfsymb_s": 0.00033160042017698287,
+   "mathematica_s": 3.413e-05,
+   "speedup": 0.10292508067928269,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "13956124251",
+   "mathematica_signature": "13956124251"
+  },
+  {
+   "id": "sum-1/binomial(2k,k)-oo",
+   "timing": "median_seconds",
+   "wolfsymb_s": 0.0004616445791907609,
+   "mathematica_s": 3.511e-05,
+   "speedup": 0.0760541801693979,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "7363998587",
+   "mathematica_signature": "7363998587"
+  },
+  {
+   "id": "sum-1/(k^2(k+1)^2)-oo",
+   "timing": "median_seconds",
+   "wolfsymb_s": 0.00021409958135336636,
+   "mathematica_s": 3.702e-05,
+   "speedup": 0.17291019331279942,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "2898681337",
+   "mathematica_signature": "2898681337"
+  },
+  {
+   "id": "sum-k^2*x^k-oo",
+   "timing": "median_seconds",
+   "wolfsymb_s": 0.00016811665846034886,
+   "mathematica_s": 3.79e-05,
+   "speedup": 0.22543869445834186,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "15000000000",
+   "mathematica_signature": "15000000000"
+  },
+  {
+   "id": "sum-1/(k^2+a^2)-oo",
+   "timing": "median_seconds",
+   "wolfsymb_s": 0.00013281875057145952,
+   "mathematica_s": 3.761e-05,
+   "speedup": 0.2831678497063181,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "8251443593",
+   "mathematica_signature": "8251443593"
+  },
+  {
+   "id": "sum-gamma-ratio-3F2",
+   "timing": "first_seconds",
+   "wolfsymb_s": 0.0009407089091837406,
+   "mathematica_s": 0.000347,
+   "speedup": 0.3688707490833633,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "10527433726",
+   "mathematica_signature": "10527433726"
+  },
+  {
+   "id": "prod-(k+a)/(k+b)-n",
+   "timing": "median_seconds",
+   "wolfsymb_s": 0.0001743895886465907,
+   "mathematica_s": 5.195e-05,
+   "speedup": 0.29789622421370177,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "37212542033",
+   "mathematica_signature": "37212542033"
+  },
+  {
+   "id": "prod-(2k-1)-n",
+   "timing": "first_seconds",
+   "wolfsymb_s": 0.00010687485337257385,
+   "mathematica_s": 0.000984,
+   "speedup": 9.20703017546795,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "1351350000000000",
+   "mathematica_signature": "1351350000000000"
+  },
+  {
+   "id": "prod-1-1/k^2-oo",
+   "timing": "median_seconds",
+   "wolfsymb_s": 0.00020007958868518473,
+   "mathematica_s": 5.278e-05,
+   "speedup": 0.26379502450420717,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "5000000000",
+   "mathematica_signature": "5000000000"
+  },
+  {
+   "id": "prod-(1+1/k^2)-oo",
+   "timing": "median_seconds",
+   "wolfsymb_s": 0.00023063750006258488,
+   "mathematica_s": 5.436e-05,
+   "speedup": 0.23569454223727315,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "36760779104",
+   "mathematica_signature": "36760779104"
+  },
+  {
+   "id": "int-1/(1+x^2)^3-R",
+   "timing": "median_seconds",
+   "wolfsymb_s": 0.005040450501837768,
+   "mathematica_s": 0.122298,
+   "speedup": 24.263307407821916,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "11780972451",
+   "mathematica_signature": "11780972451"
+  },
+  {
+   "id": "int-x^2/(x^4+x^2+1)-0..oo",
+   "timing": "median_seconds",
+   "wolfsymb_s": 0.002559942688094452,
+   "mathematica_s": 0.0242925,
+   "speedup": 9.489470257665277,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "9068996821",
+   "mathematica_signature": "9068996821"
+  },
+  {
+   "id": "int-1/(5+4cos(x))-0..2pi",
+   "timing": "median_seconds",
+   "wolfsymb_s": 0.0012597493587236386,
+   "mathematica_s": 0.003436375,
+   "speedup": 2.727824369350495,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "20943951024",
+   "mathematica_signature": "20943951024"
+  },
+  {
+   "id": "int-cos(x)^4-0..2pi",
+   "timing": "median_seconds",
+   "wolfsymb_s": 0.0006527562509290874,
+   "mathematica_s": 0.001335546875,
+   "speedup": 2.0460116208754435,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "23561944902",
+   "mathematica_signature": "23561944902"
+  },
+  {
+   "id": "int-x^3*exp(-3x)-0..oo",
+   "timing": "median_seconds",
+   "wolfsymb_s": 0.0012298593755986076,
+   "mathematica_s": 0.01347075,
+   "speedup": 10.953081520757934,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "740740741",
+   "mathematica_signature": "740740741"
+  },
+  {
+   "id": "int-x^4*exp(-x^2)-R",
+   "timing": "median_seconds",
+   "wolfsymb_s": 0.001520305344456574,
+   "mathematica_s": 0.035464,
+   "speedup": 23.32689293589009,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "13293403882",
+   "mathematica_signature": "13293403882"
+  },
+  {
+   "id": "int-sqrt(x)*(1-x)^(1/3)-0..1",
+   "timing": "median_seconds",
+   "wolfsymb_s": 0.0027194218782824464,
+   "mathematica_s": 0.45708,
+   "speedup": 168.07984213493427,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "4588959617",
+   "mathematica_signature": "4588959617"
+  },
+  {
+   "id": "int-x^3*(1-x)^4-0..1",
+   "timing": "median_seconds",
+   "wolfsymb_s": 0.001046998702804558,
+   "mathematica_s": 0.001536109375,
+   "speedup": 1.4671549934926171,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "35714286",
+   "mathematica_signature": "35714286"
+  },
+  {
+   "id": "int-log(x)/(1+x)^2-0..oo",
+   "timing": "median_seconds",
+   "wolfsymb_s": 0.0012782532648998313,
+   "mathematica_s": 0.652448,
+   "speedup": 510.42154001549005,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "0",
+   "mathematica_signature": "0"
+  },
+  {
+   "id": "int-sin(x)/x-0..oo",
+   "timing": "median_seconds",
+   "wolfsymb_s": 0.009611213521566242,
+   "mathematica_s": 0.041982,
+   "speedup": 4.368022821030681,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "15707963268",
+   "mathematica_signature": "15707963268"
+  },
+  {
+   "id": "int-exp(-x)*sin(x)-0..oo",
+   "timing": "median_seconds",
+   "wolfsymb_s": 0.0021828997196280397,
+   "mathematica_s": 0.154521,
+   "speedup": 70.78703552462316,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "5000000000",
+   "mathematica_signature": "5000000000"
+  },
+  {
+   "id": "int-x^m*exp(-a*x)-0..oo",
+   "timing": "first_seconds",
+   "wolfsymb_s": 0.01837783306837082,
+   "mathematica_s": 3.278973,
+   "speedup": 178.42000130272586,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "105349794239",
+   "mathematica_signature": "105349794239"
+  },
+  {
+   "id": "int-1/(x^2+a^2)-R",
+   "timing": "median_seconds",
+   "wolfsymb_s": 0.0020239153745933436,
+   "mathematica_s": 0.228682,
+   "speedup": 112.98990208320744,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "20943951024",
+   "mathematica_signature": "20943951024"
+  },
+  {
+   "id": "int-log(1+x)/x-0..1",
+   "timing": "median_seconds",
+   "wolfsymb_s": 0.0010728287816164084,
+   "mathematica_s": 0.00079378125,
+   "speedup": 0.7398955579883182,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "8224670334",
+   "mathematica_signature": "8224670334"
+  },
+  {
+   "id": "limit-(1+a/x)^(b*x)-oo",
+   "timing": "first_seconds",
+   "wolfsymb_s": 0.00019791699014604092,
+   "mathematica_s": 0.022768,
+   "speedup": 115.03812776861514,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "29195473041",
+   "mathematica_signature": "29195473041"
+  },
+  {
+   "id": "limit-sqrt(x^2+x)-x-oo",
+   "timing": "median_seconds",
+   "wolfsymb_s": 4.954170435667038e-06,
+   "mathematica_s": 0.001588140625,
+   "speedup": 320.5664087707491,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "5000000000",
+   "mathematica_signature": "5000000000"
+  },
+  {
+   "id": "limit-x*log((x+1)/x)-oo",
+   "timing": "median_seconds",
+   "wolfsymb_s": 5.28041971847415e-06,
+   "mathematica_s": 0.0049046875,
+   "speedup": 928.8442513083558,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "10000000000",
+   "mathematica_signature": "10000000000"
+  },
+  {
+   "id": "limit-seq-n!^(1/n)/n",
+   "timing": "median_seconds",
+   "wolfsymb_s": 0.0010689212176657747,
+   "mathematica_s": 0.027712,
+   "speedup": 25.9252034125726,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "3678794412",
+   "mathematica_signature": "3678794412"
+  },
+  {
+   "id": "limit-seq-gamma(n+1/2)/(gamma(n)sqrt(n))",
+   "timing": "median_seconds",
+   "wolfsymb_s": 0.00020389084005728364,
+   "mathematica_s": 0.0470095,
+   "speedup": 230.56209875241362,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "10000000000",
+   "mathematica_signature": "10000000000"
+  },
+  {
+   "id": "limit-seq-(2^n+3^n)^(1/n)",
+   "timing": "median_seconds",
+   "wolfsymb_s": 0.0007710095797665418,
+   "mathematica_s": 0.0047828125,
+   "speedup": 6.203311379669516,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "30000000000",
+   "mathematica_signature": "30000000000"
+  },
+  {
+   "id": "limit-seq-n*(n^(1/n)-1)/log(n)",
+   "timing": "median_seconds",
+   "wolfsymb_s": 3.522208193317056e-05,
+   "mathematica_s": 0.00229915625,
+   "speedup": 65.27598948757084,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "10000000000",
+   "mathematica_signature": "10000000000"
+  },
+  {
+   "id": "limit-seq-(1+1/n)^n*n^(1/n)",
+   "timing": "median_seconds",
+   "wolfsymb_s": 8.168041938915848e-05,
+   "mathematica_s": 0.004037,
+   "speedup": 49.424329970272346,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "27182818285",
+   "mathematica_signature": "27182818285"
+  },
+  {
+   "id": "limit-sin(a*x)/sin(b*x)-0",
+   "timing": "median_seconds",
+   "wolfsymb_s": 6.390625145286322e-05,
+   "mathematica_s": 0.0047024375,
+   "speedup": 73.58337241026386,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "21000000000",
+   "mathematica_signature": "21000000000"
+  },
+  {
+   "id": "limit-(x^a-1)/(x^b-1)-1",
+   "timing": "median_seconds",
+   "wolfsymb_s": 0.0001278795814141631,
+   "mathematica_s": 0.007108125,
+   "speedup": 55.584518821491464,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "21000000000",
+   "mathematica_signature": "21000000000"
+  },
+  {
+   "id": "limit-(1+a*x)^(1/x)-0",
+   "timing": "first_seconds",
+   "wolfsymb_s": 0.00024725007824599743,
+   "mathematica_s": 0.017678,
+   "speedup": 71.49846068971335,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "44816890703",
+   "mathematica_signature": "44816890703"
+  },
+  {
+   "id": "limit-(a^x-b^x)/x-0",
+   "timing": "first_seconds",
+   "wolfsymb_s": 0.0001705000177025795,
+   "mathematica_s": 0.046948,
+   "speedup": 275.3548101202908,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "7419373447",
+   "mathematica_signature": "7419373447"
+  },
+  {
+   "id": "solve-x^2+a*x+b",
+   "timing": "median_seconds",
+   "wolfsymb_s": 0.00022354499902576207,
+   "mathematica_s": 0.00035461,
+   "speedup": 1.5863025410786915,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": [
+    [
+     -75000000,
+     -38959686
+    ],
+    [
+     -75000000,
+     38959686
+    ]
+   ],
+   "mathematica_signature": [
+    [
+     -75000000,
+     -38959686
+    ],
+    [
+     -75000000,
+     38959686
+    ]
+   ]
+  },
+  {
+   "id": "solve-x^4-a*x^2+b",
+   "timing": "median_seconds",
+   "wolfsymb_s": 0.0002358070877380669,
+   "mathematica_s": 0.00061857,
+   "speedup": 2.6232035938084435,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": [
+    [
+     -89307174,
+     -21812182
+    ],
+    [
+     -89307174,
+     21812182
+    ],
+    [
+     89307174,
+     -21812182
+    ],
+    [
+     89307174,
+     21812182
+    ]
+   ],
+   "mathematica_signature": [
+    [
+     -89307174,
+     -21812182
+    ],
+    [
+     -89307174,
+     21812182
+    ],
+    [
+     89307174,
+     -21812182
+    ],
+    [
+     89307174,
+     21812182
+    ]
+   ]
+  },
+  {
+   "id": "solve-x+y=a,x*y=b",
+   "timing": "median_seconds",
+   "wolfsymb_s": 0.0012898066415800713,
+   "mathematica_s": 0.000915234375,
+   "speedup": 0.7095903723047949,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": [
+    [
+     75000000,
+     -38959686
+    ],
+    [
+     75000000,
+     38959686
+    ]
+   ],
+   "mathematica_signature": [
+    [
+     75000000,
+     -38959686
+    ],
+    [
+     75000000,
+     38959686
+    ]
+   ]
+  },
+  {
+   "id": "solve-ellipse-line-param",
+   "timing": "median_seconds",
+   "wolfsymb_s": 0.0012965807218279224,
+   "mathematica_s": 0.001030578125,
+   "speedup": 0.7948430110445331,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": [
+    [
+     -70135838,
+     0
+    ],
+    [
+     165373934,
+     0
+    ]
+   ],
+   "mathematica_signature": [
+    [
+     -70135838,
+     0
+    ],
+    [
+     165373934,
+     0
+    ]
+   ]
+  },
+  {
+   "id": "solve-circles-tangent-param",
+   "timing": "median_seconds",
+   "wolfsymb_s": 0.0019562643065000884,
+   "mathematica_s": 0.00081946875,
+   "speedup": 0.4188947001062931,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": [
+    [
+     75000000,
+     0
+    ],
+    [
+     75000000,
+     0
+    ]
+   ],
+   "mathematica_signature": [
+    [
+     75000000,
+     0
+    ],
+    [
+     75000000,
+     0
+    ]
+   ]
+  },
+  {
+   "id": "solve-symmetric-3-radicals",
+   "timing": "median_seconds",
+   "wolfsymb_s": 0.0007579754199832678,
+   "mathematica_s": 0.001293828125,
+   "speedup": 1.7069526146752372,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": [
+    [
+     -41964338,
+     -60629073
+    ],
+    [
+     -41964338,
+     -60629073
+    ],
+    [
+     -41964338,
+     60629073
+    ],
+    [
+     -41964338,
+     60629073
+    ],
+    [
+     183928676,
+     0
+    ],
+    [
+     183928676,
+     0
+    ]
+   ],
+   "mathematica_signature": [
+    [
+     -41964338,
+     -60629073
+    ],
+    [
+     -41964338,
+     -60629073
+    ],
+    [
+     -41964338,
+     60629073
+    ],
+    [
+     -41964338,
+     60629073
+    ],
+    [
+     183928676,
+     0
+    ],
+    [
+     183928676,
+     0
+    ]
+   ]
+  },
+  {
+   "id": "solve-cyclic-3",
+   "timing": "median_seconds",
+   "wolfsymb_s": 0.0002827587490901351,
+   "mathematica_s": 0.0020933125,
+   "speedup": 7.403174991882264,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": [
+    [
+     -142203318,
+     -11418833
+    ],
+    [
+     -142203318,
+     11418833
+    ],
+    [
+     -61803399,
+     0
+    ],
+    [
+     -8710621,
+     -65545455
+    ],
+    [
+     -8710621,
+     65545455
+    ],
+    [
+     100913939,
+     -32475918
+    ],
+    [
+     100913939,
+     32475918
+    ],
+    [
+     161803399,
+     0
+    ]
+   ],
+   "mathematica_signature": [
+    [
+     -142203318,
+     -11418833
+    ],
+    [
+     -142203318,
+     11418833
+    ],
+    [
+     -61803399,
+     0
+    ],
+    [
+     -8710621,
+     -65545455
+    ],
+    [
+     -8710621,
+     65545455
+    ],
+    [
+     100913939,
+     -32475918
+    ],
+    [
+     100913939,
+     32475918
+    ],
+    [
+     161803399,
+     0
+    ]
+   ]
+  },
+  {
+   "id": "solve-cubic-param",
+   "timing": "median_seconds",
+   "wolfsymb_s": 0.00021877290913835168,
+   "mathematica_s": 0.00063994,
+   "speedup": 2.9251336580952207,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": [
+    [
+     -42500984,
+     0
+    ],
+    [
+     21250492,
+     -127885692
+    ],
+    [
+     21250492,
+     127885692
+    ]
+   ],
+   "mathematica_signature": [
+    [
+     -42500984,
+     0
+    ],
+    [
+     21250492,
+     -127885692
+    ],
+    [
+     21250492,
+     127885692
+    ]
+   ]
+  },
+  {
+   "id": "solve-linear-param-2x2",
+   "timing": "median_seconds",
+   "wolfsymb_s": 0.00016263334080576897,
+   "mathematica_s": 0.00018928,
+   "speedup": 1.163844996740581,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": [
+    [
+     -1800000000,
+     0
+    ]
+   ],
+   "mathematica_signature": [
+    [
+     -1800000000,
+     0
+    ]
+   ]
+  },
+  {
+   "id": "solve-sqrt-equation",
+   "timing": "median_seconds",
+   "wolfsymb_s": 0.0010546269513724837,
+   "mathematica_s": 0.00265246875,
+   "speedup": 2.515077721603925,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": [
+    [
+     -15831240,
+     0
+    ],
+    [
+     315831240,
+     0
+    ]
+   ],
+   "mathematica_signature": [
+    [
+     -15831240,
+     0
+    ],
+    [
+     315831240,
+     0
+    ]
+   ]
+  },
+  {
+   "id": "series-1/(exp(x)-1)-8",
+   "timing": "first_seconds",
+   "wolfsymb_s": 1.8458114936947823e-05,
+   "mathematica_s": 0.000373,
+   "speedup": 20.20791404074322,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "9995000833333",
+   "mathematica_signature": "9995000833333"
+  },
+  {
+   "id": "series-log(x)*sin(x)-6",
+   "timing": "first_seconds",
+   "wolfsymb_s": 7.89170153439045e-05,
+   "mathematica_s": 0.001231,
+   "speedup": 15.59866392102577,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "-69077541",
+   "mathematica_signature": "-69077541"
+  },
+  {
+   "id": "series-x^x-5",
+   "timing": "median_seconds",
+   "wolfsymb_s": 4.1637909598648546e-05,
+   "mathematica_s": 0.00035503,
+   "speedup": 8.52660480370329,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "9931160484",
+   "mathematica_signature": "9931160484"
+  },
+  {
+   "id": "series-cot(x)/x^2-8",
+   "timing": "first_seconds",
+   "wolfsymb_s": 5.5167125537991524e-05,
+   "mathematica_s": 0.001295,
+   "speedup": 23.47412498605138,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "9999996666666444444",
+   "mathematica_signature": "9999996666666444444"
+  },
+  {
+   "id": "series-sqrt(x)*exp(x)/(1-x)-6",
+   "timing": "first_seconds",
+   "wolfsymb_s": 4.870793782174587e-05,
+   "mathematica_s": 0.000418,
+   "speedup": 8.581763439251622,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "316861013",
+   "mathematica_signature": "316861013"
+  },
+  {
+   "id": "series-gamma(x)-5",
+   "timing": "median_seconds",
+   "wolfsymb_s": 0.0002549654198810458,
+   "mathematica_s": 0.090957,
+   "speedup": 356.7424948937625,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "9994237724846",
+   "mathematica_signature": "9994237724846"
+  },
+  {
+   "id": "series-(1+x)^(1/x)-5",
+   "timing": "first_seconds",
+   "wolfsymb_s": 8.279201574623585e-05,
+   "mathematica_s": 0.000474,
+   "speedup": 5.725189750819063,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "27169239322",
+   "mathematica_signature": "27169239322"
+  },
+  {
+   "id": "series-besselJ(0,x)/x^2-6",
+   "timing": "first_seconds",
+   "wolfsymb_s": 0.00011416594497859478,
+   "mathematica_s": 0.001598,
+   "speedup": 13.99716877304885,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "9999997500000156",
+   "mathematica_signature": "9999997500000156"
+  },
+  {
+   "id": "series-x^2*log(x)/(1-cos(x))-4",
+   "timing": "first_seconds",
+   "wolfsymb_s": 8.066697046160698e-05,
+   "mathematica_s": 0.002734,
+   "speedup": 33.89243434276775,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "-138155117093",
+   "mathematica_signature": "-138155117093"
+  },
+  {
+   "id": "rsolve-fibonacci",
+   "timing": "median_seconds",
+   "wolfsymb_s": 0.0017937382799573243,
+   "mathematica_s": 0.00061264,
+   "speedup": 0.3415436950002403,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "550000000000",
+   "mathematica_signature": "550000000000"
+  },
+  {
+   "id": "rsolve-a(n+1)=2a(n)+n",
+   "timing": "median_seconds",
+   "wolfsymb_s": 0.0005116479191929102,
+   "mathematica_s": 0.046965,
+   "speedup": 91.79163686248171,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "20370000000000",
+   "mathematica_signature": "20370000000000"
+  },
+  {
+   "id": "rsolve-resonant-2^n",
+   "timing": "median_seconds",
+   "wolfsymb_s": 0.0007571464848297182,
+   "mathematica_s": 0.008269,
+   "speedup": 10.921268427812477,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "51200000000000",
+   "mathematica_signature": "51200000000000"
+  },
+  {
+   "id": "rsolve-a(n+1)=(n+1)a(n)",
+   "timing": "median_seconds",
+   "wolfsymb_s": 0.0005366745800711215,
+   "mathematica_s": 0.00199546875,
+   "speedup": 3.718209924784504,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "36288000000000000",
+   "mathematica_signature": "36288000000000000"
+  },
+  {
+   "id": "rsolve-a(n+1)=a(n)/(n+2)+1",
+   "timing": null,
+   "wolfsymb_s": null,
+   "mathematica_s": 0.04373,
+   "speedup": null,
+   "signatures_agree": false,
+   "wolfsymb_error": "UnsupportedDomainError: rsolve: the sum arising in variation of constants has no closed form (no closed form for this sum: the summand is not rational in wsRk, geometric, a polynomial times a geometric term, or a hypergeomet",
+   "mathematica_timeout": false,
+   "wolfsymb_signature": null,
+   "mathematica_signature": "11011582341"
+  },
+  {
+   "id": "rsolve-a(n+2)=4a(n+1)-4a(n)+n",
+   "timing": "median_seconds",
+   "wolfsymb_s": 0.0007917654211632907,
+   "mathematica_s": 0.001085296875,
+   "speedup": 1.3707303274313776,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "-61320000000000",
+   "mathematica_signature": "-61320000000000"
+  },
+  {
+   "id": "eigenvalues-3x3-int",
+   "timing": "median_seconds",
+   "wolfsymb_s": 0.0002067445800639689,
+   "mathematica_s": 0.00013763,
+   "speedup": 0.6657006435545535,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": [
+    126794919,
+    300000000,
+    473205081
+   ],
+   "mathematica_signature": [
+    126794919,
+    300000000,
+    473205081
+   ]
+  },
+  {
+   "id": "eigenvalues-4x4-int",
+   "timing": "median_seconds",
+   "wolfsymb_s": 0.00033987540984526277,
+   "mathematica_s": 0.00023548,
+   "speedup": 0.6928421214915443,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": [
+    -141421356,
+    141421356,
+    258578644,
+    541421356
+   ],
+   "mathematica_signature": [
+    -141421356,
+    141421356,
+    258578644,
+    541421356
+   ]
+  },
+  {
+   "id": "eigenvalues-2x2-symbolic",
+   "timing": "first_seconds",
+   "wolfsymb_s": 0.0002900830004364252,
+   "mathematica_s": 0.00128,
+   "speedup": 4.412530200233246,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": [
+    4849898,
+    185150102
+   ],
+   "mathematica_signature": [
+    4849898,
+    185150102
+   ]
+  },
+  {
+   "id": "eigenvectors-3x3-int",
+   "timing": "first_seconds",
+   "wolfsymb_s": 0.10084074991755188,
+   "mathematica_s": 0.002586,
+   "speedup": 0.02564439477209692,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": [
+    [
+     211325,
+     577350,
+     788675
+    ],
+    [
+     577350,
+     577350,
+     -577350
+    ],
+    [
+     788675,
+     -577350,
+     211325
+    ]
+   ],
+   "mathematica_signature": [
+    [
+     211325,
+     577350,
+     788675
+    ],
+    [
+     577350,
+     577350,
+     -577350
+    ],
+    [
+     788675,
+     -577350,
+     211325
+    ]
+   ]
+  },
+  {
+   "id": "eigenvectors-2x2-symbolic",
+   "timing": null,
+   "wolfsymb_s": null,
+   "mathematica_s": 0.00036549,
+   "speedup": null,
+   "signatures_agree": false,
+   "wolfsymb_error": "UnsupportedDomainError: evaluate: free symbol 'a'; substitute values first",
+   "mathematica_timeout": false,
+   "wolfsymb_signature": null,
+   "mathematica_signature": [
+    [
+     707107,
+     -707107
+    ],
+    [
+     707107,
+     707107
+    ]
+   ]
+  },
+  {
+   "id": "inverse-3x3-symbolic",
+   "timing": "median_seconds",
+   "wolfsymb_s": 0.0004836995806545019,
+   "mathematica_s": 2.209e-05,
+   "speedup": 0.045668842569823315,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "9409190372",
+   "mathematica_signature": "9409190372"
+  },
+  {
+   "id": "det-5x5-symbolic",
+   "timing": "median_seconds",
+   "wolfsymb_s": 0.00044868208002299073,
+   "mathematica_s": 5.2969999999999996e-05,
+   "speedup": 0.11805686555898506,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "-416666666667",
+   "mathematica_signature": "-416666666667"
+  },
+  {
+   "id": "N30-besselJ",
+   "timing": "first_seconds",
+   "wolfsymb_s": 3.529200330376625e-05,
+   "mathematica_s": 4e-06,
+   "speedup": 0.11334012313132512,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "2600519549019334376241546",
+   "mathematica_signature": "2600519549019334376241546"
+  },
+  {
+   "id": "N30-besselK",
+   "timing": "first_seconds",
+   "wolfsymb_s": 4.754215478897095e-05,
+   "mathematica_s": 4e-06,
+   "speedup": 0.08413585832941545,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "4930106948768527772670193",
+   "mathematica_signature": "4930106948768527772670193"
+  },
+  {
+   "id": "N30-gamma",
+   "timing": "first_seconds",
+   "wolfsymb_s": 1.13749410957098e-05,
+   "mathematica_s": 3e-06,
+   "speedup": 0.263737629474977,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "1163172839656744892914422",
+   "mathematica_signature": "1163172839656744892914422"
+  },
+  {
+   "id": "N30-zeta",
+   "timing": "median_seconds",
+   "wolfsymb_s": 1.952999969944358e-05,
+   "mathematica_s": 4.1e-07,
+   "speedup": 0.020993343897065246,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "1001412590612173662271209",
+   "mathematica_signature": "1001412590612173662271209"
+  },
+  {
+   "id": "N30-polylog",
+   "timing": "first_seconds",
+   "wolfsymb_s": 1.9208062440156937e-05,
+   "mathematica_s": 4e-06,
+   "speedup": 0.20824588697907828,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "3662132299770634876167462",
+   "mathematica_signature": "3662132299770634876167462"
+  },
+  {
+   "id": "N30-hyp2f1",
+   "timing": "first_seconds",
+   "wolfsymb_s": 3.8958853110671043e-05,
+   "mathematica_s": 3e-06,
+   "speedup": 0.07700432021132274,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "1024053902093251040995663",
+   "mathematica_signature": "1024053902093251040995663"
+  },
+  {
+   "id": "N30-ellipticE",
+   "timing": "median_seconds",
+   "wolfsymb_s": 5.47999981790781e-06,
+   "mathematica_s": 4.1e-07,
+   "speedup": 0.07481752073424931,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "1503144654161644517628482",
+   "mathematica_signature": "1503144654161644517628482"
+  },
+  {
+   "id": "N30-erf",
+   "timing": "first_seconds",
+   "wolfsymb_s": 1.879199407994747e-05,
+   "mathematica_s": 3e-06,
+   "speedup": 0.1596424513139473,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "9999999999999999999999581",
+   "mathematica_signature": "9999999999999999999999581"
+  },
+  {
+   "id": "N30-airyAi",
+   "timing": "first_seconds",
+   "wolfsymb_s": 0.00012524984776973724,
+   "mathematica_s": 3e-06,
+   "speedup": 0.02395212492006603,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "9947694360252889570238847",
+   "mathematica_signature": "9947694360252889570238847"
+  },
+  {
+   "id": "N30-zeta-complex",
+   "timing": "first_seconds",
+   "wolfsymb_s": 4.4042011722922325e-05,
+   "mathematica_s": 3e-06,
+   "speedup": 0.06811677947123848,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "1135242528846503070762503",
+   "mathematica_signature": "1135242528846503070762503"
+  },
+  {
+   "id": "N30-polygamma",
+   "timing": "median_seconds",
+   "wolfsymb_s": 1.8663748633116484e-05,
+   "mathematica_s": 4.3e-07,
+   "speedup": 0.023039315865893032,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "3278973224511449672540224",
+   "mathematica_signature": "3278973224511449672540224"
+  },
+  {
+   "id": "N30-hurwitz",
+   "timing": "median_seconds",
+   "wolfsymb_s": 2.098166849464178e-05,
+   "mathematica_s": 4.2e-07,
+   "speedup": 0.020017473829941505,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "3731851309234965891718069",
+   "mathematica_signature": "3731851309234965891718069"
+  },
+  {
+   "id": "N30-lambertW",
+   "timing": null,
+   "wolfsymb_s": null,
+   "mathematica_s": 4.2e-07,
+   "speedup": null,
+   "signatures_agree": false,
+   "wolfsymb_error": "UnsupportedDomainError: evaluate: no numerical value for 'lambertW'",
+   "mathematica_timeout": false,
+   "wolfsymb_signature": null,
+   "mathematica_signature": "1407432635806441921698265"
+  },
+  {
+   "id": "N30-logGamma",
+   "timing": null,
+   "wolfsymb_s": null,
+   "mathematica_s": 3.8e-07,
+   "speedup": null,
+   "signatures_agree": false,
+   "wolfsymb_error": "UnsupportedDomainError: evaluate: no numerical value for 'logGamma'",
+   "mathematica_timeout": false,
+   "wolfsymb_signature": null,
+   "mathematica_signature": "8673048024664110128849748"
+  },
+  {
+   "id": "D-besselJ",
+   "timing": "first_seconds",
+   "wolfsymb_s": 4.041590727865696e-05,
+   "mathematica_s": 1.5e-05,
+   "speedup": 0.3711409939798946,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "184804366",
+   "mathematica_signature": "184804366"
+  },
+  {
+   "id": "D-gamma",
+   "timing": "first_seconds",
+   "wolfsymb_s": 3.209104761481285e-06,
+   "mathematica_s": 1.4e-05,
+   "speedup": 4.36258740071102,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "-2575387651",
+   "mathematica_signature": "-2575387651"
+  },
+  {
+   "id": "D-hurwitz",
+   "timing": "first_seconds",
+   "wolfsymb_s": 2.4170149117708206e-06,
+   "mathematica_s": 7e-06,
+   "speedup": 2.8961343870532703,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "-9732081747328",
+   "mathematica_signature": "-9732081747328"
+  },
+  {
+   "id": "D-polylog",
+   "timing": "first_seconds",
+   "wolfsymb_s": 3.250082954764366e-06,
+   "mathematica_s": 9e-06,
+   "speedup": 2.769160087685364,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "6861612419",
+   "mathematica_signature": "6861612419"
+  },
+  {
+   "id": "D-hyp2f1",
+   "timing": "first_seconds",
+   "wolfsymb_s": 2.583954483270645e-06,
+   "mathematica_s": 2e-05,
+   "speedup": 7.740074420616328,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "12097683243",
+   "mathematica_signature": "12097683243"
+  },
+  {
+   "id": "D-besselK",
+   "timing": "first_seconds",
+   "wolfsymb_s": 3.6249402910470963e-06,
+   "mathematica_s": 1.3e-05,
+   "speedup": 3.586265967499518,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "-27579508253",
+   "mathematica_signature": "-27579508253"
+  },
+  {
+   "id": "D-ellipticK",
+   "timing": "first_seconds",
+   "wolfsymb_s": 6.416114047169685e-06,
+   "mathematica_s": 1.5e-05,
+   "speedup": 2.3378636803715933,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "2987959586",
+   "mathematica_signature": "2987959586"
+  },
+  {
+   "id": "D-polygamma",
+   "timing": "first_seconds",
+   "wolfsymb_s": 1.7909333109855652e-06,
+   "mathematica_s": 7e-06,
+   "speedup": 3.9085765824232968,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "626626712751",
+   "mathematica_signature": "626626712751"
+  },
+  {
+   "id": "together-3var",
+   "timing": "median_seconds",
+   "wolfsymb_s": 4.16824989952147e-05,
+   "mathematica_s": 0.00026897,
+   "speedup": 6.452828080938207,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "214815961371",
+   "mathematica_signature": "214815961371"
+  },
+  {
+   "id": "apart-param",
+   "timing": "median_seconds",
+   "wolfsymb_s": 0.0007376100006513298,
+   "mathematica_s": 0.00058296,
+   "speedup": 0.7903363559133287,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "15974830954",
+   "mathematica_signature": "15974830954"
+  },
+  {
+   "id": "apart-2var",
+   "timing": "median_seconds",
+   "wolfsymb_s": 0.000485410001128912,
+   "mathematica_s": 0.00029768,
+   "speedup": 0.613254772888258,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "917611555865",
+   "mathematica_signature": "917611555865"
+  },
+  {
+   "id": "cancel-3var",
+   "timing": "median_seconds",
+   "wolfsymb_s": 1.843790989369154e-05,
+   "mathematica_s": 7.855e-05,
+   "speedup": 4.260244271335526,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "2065111759",
+   "mathematica_signature": "2065111759"
+  },
+  {
+   "id": "factor-x^6-y^6",
+   "timing": "median_seconds",
+   "wolfsymb_s": 3.1496670562773946e-05,
+   "mathematica_s": 3.142e-05,
+   "speedup": 0.9975657565893786,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": [
+    "8277511",
+    4
+   ],
+   "mathematica_signature": [
+    "8277511",
+    4
+   ]
+  },
+  {
+   "id": "factor-3var-symmetric",
+   "timing": "median_seconds",
+   "wolfsymb_s": 3.322375006973744e-05,
+   "mathematica_s": 3.632e-05,
+   "speedup": 1.0931938725689743,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": [
+    "313711262",
+    1
+   ],
+   "mathematica_signature": [
+    "313711262",
+    1
+   ]
+  },
+  {
+   "id": "expand-trig-product",
+   "timing": "median_seconds",
+   "wolfsymb_s": 1.20050017721951e-05,
+   "mathematica_s": 5.792e-05,
+   "speedup": 4.824655680947009,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "8936600425",
+   "mathematica_signature": "8936600425"
+  },
+  {
+   "id": "trigexpand-sin(5x)",
+   "timing": "median_seconds",
+   "wolfsymb_s": 0.00010657374979928136,
+   "mathematica_s": 0.00018877000000000002,
+   "speedup": 1.7712616883193588,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "9947757132",
+   "mathematica_signature": "9947757132"
+  },
+  {
+   "id": "trigreduce-sin^4cos^3",
+   "timing": "median_seconds",
+   "wolfsymb_s": 1.307375030592084e-05,
+   "mathematica_s": 0.00023965,
+   "speedup": 18.330623913741668,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "1082230756",
+   "mathematica_signature": "1082230756"
+  },
+  {
+   "id": "polynomialreduce-2var",
+   "timing": "median_seconds",
+   "wolfsymb_s": 1.0437089949846267e-05,
+   "mathematica_s": 4.248e-05,
+   "speedup": 4.070100018695892,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "11428571429",
+   "mathematica_signature": "11428571429"
+  },
+  {
+   "id": "polynomialreduce-3var",
+   "timing": "median_seconds",
+   "wolfsymb_s": 1.4903340488672257e-05,
+   "mathematica_s": 7.002000000000001e-05,
+   "speedup": 4.698275534483082,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "3518907122",
+   "mathematica_signature": "3518907122"
+  },
+  {
+   "id": "groebner-circle-hyperbola",
+   "timing": "median_seconds",
+   "wolfsymb_s": 0.0002021041698753834,
+   "mathematica_s": 0.00012685,
+   "speedup": 0.6276466244027284,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": [
+    2,
+    [
+     "1681/961",
+     "985/1542"
+    ]
+   ],
+   "mathematica_signature": [
+    2,
+    [
+     "1681/961",
+     "985/1542"
+    ]
+   ]
+  },
+  {
+   "id": "groebner-cyclic3",
+   "timing": "median_seconds",
+   "wolfsymb_s": 0.00026741124922409655,
+   "mathematica_s": 0.00012111999999999999,
+   "speedup": 0.45293532097633915,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": [
+    3,
+    [
+     "21168/26875",
+     "256/209",
+     "27036/12475"
+    ]
+   ],
+   "mathematica_signature": [
+    3,
+    [
+     "21168/26875",
+     "256/209",
+     "27036/12475"
+    ]
+   ]
+  },
+  {
+   "id": "groebner-4var-system",
+   "timing": "median_seconds",
+   "wolfsymb_s": 0.00038832167163491246,
+   "mathematica_s": 0.00043924,
+   "speedup": 1.131124096553023,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": [
+    4,
+    [
+     "-1416648472/339201655",
+     "16483602676/7096934309",
+     "7088240/5961989",
+     "92588299360/62394265253"
+    ]
+   ],
+   "mathematica_signature": [
+    4,
+    [
+     "-1416648472/339201655",
+     "16483602676/7096934309",
+     "7088240/5961989",
+     "92588299360/62394265253"
+    ]
+   ]
+  },
+  {
+   "id": "resultant-param-cubic-quadratic",
+   "timing": "median_seconds",
+   "wolfsymb_s": 1.1536250822246075e-05,
+   "mathematica_s": 0.00017274,
+   "speedup": 14.973668886159674,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "667716326531",
+   "mathematica_signature": "667716326531"
+  },
+  {
+   "id": "discriminant-param-quartic",
+   "timing": "median_seconds",
+   "wolfsymb_s": 9.70708904787898e-06,
+   "mathematica_s": 0.00039491,
+   "speedup": 40.6826390540106,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "328695560183",
+   "mathematica_signature": "328695560183"
+  },
+  {
+   "id": "minimalpolynomial-sqrt2+sqrt3+sqrt5",
+   "timing": "first_seconds",
+   "wolfsymb_s": 0.0001930419821292162,
+   "mathematica_s": 0.00057,
+   "speedup": 2.9527255870096694,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "-64/2151",
+   "mathematica_signature": "-64/2151"
+  },
+  {
+   "id": "minimalpolynomial-nested",
+   "timing": "first_seconds",
+   "wolfsymb_s": 0.00015404215082526207,
+   "mathematica_s": 0.000628,
+   "speedup": 4.076806228915699,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "mathematica_timeout": false,
+   "wolfsymb_signature": "9992/375983",
+   "mathematica_signature": "9992/375983"
+  },
+  {
+   "id": "rootreduce-sum-radicals",
+   "timing": null,
+   "wolfsymb_s": null,
+   "mathematica_s": 0.00072901,
+   "speedup": null,
+   "signatures_agree": false,
+   "wolfsymb_error": "KeyError: 'root'",
+   "mathematica_timeout": false,
+   "wolfsymb_signature": null,
+   "mathematica_signature": "29919718575"
+  }
+ ]
+}

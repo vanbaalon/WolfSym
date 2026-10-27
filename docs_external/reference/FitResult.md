@@ -1,6 +1,6 @@
 # FitResult
 
-> `FitResult`
+> `FitResult`  
 > Fitted coefficients and explicit numerical diagnostics.
 
 *Module:* `wolfsymb`

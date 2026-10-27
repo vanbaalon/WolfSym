@@ -1,6 +1,6 @@
 # find_minimum
 
-> `find_minimum(objective, variables, initial, *, constraints=(), bounds=None, digits=15, variable_scale=None, constraint_scale=None, tol=None, curvature_tol=None, max_iterations=200)`
+> `find_minimum(objective, variables, initial, *, constraints=(), bounds=None, digits=15, variable_scale=None, constraint_scale=None, tol=None, curvature_tol=None, max_iterations=200)`  
 > Find a local stationary candidate and independently check feasibility and tangent curvature.
 
 *Module:* `wolfsymb`

@@ -113,8 +113,9 @@ typename Engine<R>::NodeP Engine<R>::build_call(const Expr& e) {
                                          r.from_expr(side));
                     }
                 }
-                T a0 = regular_constant(a, "an inverse trigonometric function");
+                T a0 = regular_constant(a, "an inverse trigonometric function", true);
                 Expr a0e = r.to_expr(a0);
+                if (g_limit_strict) inverse_cut_check(b, a0e, a);
                 NodeP sq = times(a, a);
                 NodeP integrand;
                 Expr minus_half = number(ctx, Num(-1, 2));

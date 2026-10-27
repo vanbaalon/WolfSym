@@ -1,6 +1,6 @@
 # MinimumResult
 
-> `MinimumResult`
+> `MinimumResult`  
 > A local numerical candidate and independent diagnostics.
 
 *Module:* `wolfsymb`

@@ -1,0 +1,1373 @@
+{
+ "seed": 20261027,
+ "at": {
+  "x": "1/3",
+  "y": "2/7",
+  "z": "3/5",
+  "a": "3/2",
+  "b": "5/7",
+  "c": "2/5",
+  "m": "5",
+  "n": "7",
+  "t": "4/3"
+ },
+ "cases": [
+  {
+   "id": "sum-1/(k(k+1)(k+2))-n",
+   "op": "sum",
+   "e": "1/(k*(k+1)*(k+2))",
+   "lo": "1",
+   "hi": "n",
+   "wl_e": "1/(k*(k + 1)*(k + 2))",
+   "wl_lo": "1",
+   "wl_hi": "n"
+  },
+  {
+   "id": "sum-k^4-n",
+   "op": "sum",
+   "e": "k^4",
+   "lo": "1",
+   "hi": "n",
+   "wl_e": "k^4",
+   "wl_lo": "1",
+   "wl_hi": "n"
+  },
+  {
+   "id": "sum-k*2^k-n",
+   "op": "sum",
+   "e": "k*2^k",
+   "lo": "0",
+   "hi": "n",
+   "wl_e": "2^k*k",
+   "wl_lo": "0",
+   "wl_hi": "n"
+  },
+  {
+   "id": "sum-binomial(n,k)^2",
+   "op": "sum",
+   "e": "binomial(n,k)^2",
+   "lo": "0",
+   "hi": "n",
+   "wl_e": "Binomial[n, k]^2",
+   "wl_lo": "0",
+   "wl_hi": "n"
+  },
+  {
+   "id": "sum-k*k!-n",
+   "op": "sum",
+   "e": "k*factorial(k)",
+   "lo": "1",
+   "hi": "n",
+   "wl_e": "k*Factorial[k]",
+   "wl_lo": "1",
+   "wl_hi": "n"
+  },
+  {
+   "id": "sum-1/k^2-oo",
+   "op": "sum",
+   "e": "1/k^2",
+   "lo": "1",
+   "hi": "oo",
+   "wl_e": "1/k^2",
+   "wl_lo": "1",
+   "wl_hi": "Infinity"
+  },
+  {
+   "id": "sum-(-1)^k/(2k+1)-oo",
+   "op": "sum",
+   "e": "(-1)^k/(2*k+1)",
+   "lo": "0",
+   "hi": "oo",
+   "wl_e": "(-1)^k/(2*k + 1)",
+   "wl_lo": "0",
+   "wl_hi": "Infinity"
+  },
+  {
+   "id": "sum-k^2/2^k-oo",
+   "op": "sum",
+   "e": "k^2/2^k",
+   "lo": "1",
+   "hi": "oo",
+   "wl_e": "2^(-k)*k^2",
+   "wl_lo": "1",
+   "wl_hi": "Infinity"
+  },
+  {
+   "id": "sum-x^k/k!-oo",
+   "op": "sum",
+   "e": "x^k/factorial(k)",
+   "lo": "0",
+   "hi": "oo",
+   "wl_e": "x^k/Factorial[k]",
+   "wl_lo": "0",
+   "wl_hi": "Infinity"
+  },
+  {
+   "id": "sum-1/binomial(2k,k)-oo",
+   "op": "sum",
+   "e": "1/binomial(2*k,k)",
+   "lo": "1",
+   "hi": "oo",
+   "wl_e": "1/Binomial[2*k, k]",
+   "wl_lo": "1",
+   "wl_hi": "Infinity"
+  },
+  {
+   "id": "sum-1/(k^2(k+1)^2)-oo",
+   "op": "sum",
+   "e": "1/(k^2*(k+1)^2)",
+   "lo": "1",
+   "hi": "oo",
+   "wl_e": "1/(k^2*(k + 1)^2)",
+   "wl_lo": "1",
+   "wl_hi": "Infinity"
+  },
+  {
+   "id": "sum-k^2*x^k-oo",
+   "op": "sum",
+   "e": "k^2*x^k",
+   "lo": "0",
+   "hi": "oo",
+   "wl_e": "k^2*x^k",
+   "wl_lo": "0",
+   "wl_hi": "Infinity"
+  },
+  {
+   "id": "sum-1/(k^2+a^2)-oo",
+   "op": "sum",
+   "e": "1/(k^2+a^2)",
+   "lo": "1",
+   "hi": "oo",
+   "wl_e": "1/(a^2 + k^2)",
+   "wl_lo": "1",
+   "wl_hi": "Infinity"
+  },
+  {
+   "id": "sum-gamma-ratio-3F2",
+   "op": "sum",
+   "e": "pochhammer(1/2,k)*pochhammer(1/3,k)/(pochhammer(5/4,k)*factorial(k))*x^k",
+   "lo": "0",
+   "hi": "oo",
+   "wl_e": "x^k*Pochhammer[1/3, k]*Pochhammer[1/2, k]/(Factorial[k]*Pochhammer[5/4, k])",
+   "wl_lo": "0",
+   "wl_hi": "Infinity"
+  },
+  {
+   "id": "prod-(k+a)/(k+b)-n",
+   "op": "product",
+   "e": "(k+a)/(k+b)",
+   "lo": "1",
+   "hi": "n",
+   "wl_e": "(a + k)/(b + k)",
+   "wl_lo": "1",
+   "wl_hi": "n"
+  },
+  {
+   "id": "prod-(2k-1)-n",
+   "op": "product",
+   "e": "2*k-1",
+   "lo": "1",
+   "hi": "n",
+   "wl_e": "2*k - 1",
+   "wl_lo": "1",
+   "wl_hi": "n"
+  },
+  {
+   "id": "prod-1-1/k^2-oo",
+   "op": "product",
+   "e": "1-1/k^2",
+   "lo": "2",
+   "hi": "oo",
+   "wl_e": "1 - 1/k^2",
+   "wl_lo": "2",
+   "wl_hi": "Infinity"
+  },
+  {
+   "id": "prod-(1+1/k^2)-oo",
+   "op": "product",
+   "e": "1+1/k^2",
+   "lo": "1",
+   "hi": "oo",
+   "wl_e": "1/k^2 + 1",
+   "wl_lo": "1",
+   "wl_hi": "Infinity"
+  },
+  {
+   "id": "int-1/(1+x^2)^3-R",
+   "op": "integrate",
+   "e": "1/(1+x^2)^3",
+   "lo": "-oo",
+   "hi": "oo",
+   "wl_e": "1/(x^2 + 1)^3",
+   "wl_lo": "-Infinity",
+   "wl_hi": "Infinity"
+  },
+  {
+   "id": "int-x^2/(x^4+x^2+1)-0..oo",
+   "op": "integrate",
+   "e": "x^2/(x^4+x^2+1)",
+   "lo": "0",
+   "hi": "oo",
+   "wl_e": "x^2/(x^4 + x^2 + 1)",
+   "wl_lo": "0",
+   "wl_hi": "Infinity"
+  },
+  {
+   "id": "int-1/(5+4cos(x))-0..2pi",
+   "op": "integrate",
+   "e": "1/(5+4*cos(x))",
+   "lo": "0",
+   "hi": "2*pi",
+   "wl_e": "1/(4*Cos[x] + 5)",
+   "wl_lo": "0",
+   "wl_hi": "2*Pi"
+  },
+  {
+   "id": "int-cos(x)^4-0..2pi",
+   "op": "integrate",
+   "e": "cos(x)^4",
+   "lo": "0",
+   "hi": "2*pi",
+   "wl_e": "Cos[x]^4",
+   "wl_lo": "0",
+   "wl_hi": "2*Pi"
+  },
+  {
+   "id": "int-x^3*exp(-3x)-0..oo",
+   "op": "integrate",
+   "e": "x^3*exp(-3*x)",
+   "lo": "0",
+   "hi": "oo",
+   "wl_e": "x^3*Exp[-3*x]",
+   "wl_lo": "0",
+   "wl_hi": "Infinity"
+  },
+  {
+   "id": "int-x^4*exp(-x^2)-R",
+   "op": "integrate",
+   "e": "x^4*exp(-x^2)",
+   "lo": "-oo",
+   "hi": "oo",
+   "wl_e": "x^4*Exp[-x^2]",
+   "wl_lo": "-Infinity",
+   "wl_hi": "Infinity"
+  },
+  {
+   "id": "int-sqrt(x)*(1-x)^(1/3)-0..1",
+   "op": "integrate",
+   "e": "sqrt(x)*(1-x)^(1/3)",
+   "lo": "0",
+   "hi": "1",
+   "wl_e": "Sqrt[x]*(1 - x)^(1/3)",
+   "wl_lo": "0",
+   "wl_hi": "1"
+  },
+  {
+   "id": "int-x^3*(1-x)^4-0..1",
+   "op": "integrate",
+   "e": "x^3*(1-x)^4",
+   "lo": "0",
+   "hi": "1",
+   "wl_e": "x^3*(1 - x)^4",
+   "wl_lo": "0",
+   "wl_hi": "1"
+  },
+  {
+   "id": "int-log(x)/(1+x)^2-0..oo",
+   "op": "integrate",
+   "e": "log(x)/(1+x)^2",
+   "lo": "0",
+   "hi": "oo",
+   "wl_e": "Log[x]/(x + 1)^2",
+   "wl_lo": "0",
+   "wl_hi": "Infinity"
+  },
+  {
+   "id": "int-sin(x)/x-0..oo",
+   "op": "integrate",
+   "e": "sin(x)/x",
+   "lo": "0",
+   "hi": "oo",
+   "wl_e": "Sin[x]/x",
+   "wl_lo": "0",
+   "wl_hi": "Infinity"
+  },
+  {
+   "id": "int-exp(-x)*sin(x)-0..oo",
+   "op": "integrate",
+   "e": "exp(-x)*sin(x)",
+   "lo": "0",
+   "hi": "oo",
+   "wl_e": "Exp[-x]*Sin[x]",
+   "wl_lo": "0",
+   "wl_hi": "Infinity"
+  },
+  {
+   "id": "int-x^m*exp(-a*x)-0..oo",
+   "op": "integrate",
+   "e": "x^m*exp(-a*x)",
+   "lo": "0",
+   "hi": "oo",
+   "wl_e": "x^m*Exp[-a*x]",
+   "wl_lo": "0",
+   "wl_hi": "Infinity"
+  },
+  {
+   "id": "int-1/(x^2+a^2)-R",
+   "op": "integrate",
+   "e": "1/(x^2+a^2)",
+   "lo": "-oo",
+   "hi": "oo",
+   "wl_e": "1/(a^2 + x^2)",
+   "wl_lo": "-Infinity",
+   "wl_hi": "Infinity"
+  },
+  {
+   "id": "int-log(1+x)/x-0..1",
+   "op": "integrate",
+   "e": "log(1+x)/x",
+   "lo": "0",
+   "hi": "1",
+   "wl_e": "Log[x + 1]/x",
+   "wl_lo": "0",
+   "wl_hi": "1"
+  },
+  {
+   "id": "limit-(1+a/x)^(b*x)-oo",
+   "op": "limit",
+   "e": "(1+a/x)^(b*x)",
+   "v": "x",
+   "pt": "oo",
+   "wl_e": "(a/x + 1)^(b*x)",
+   "wl_pt": "Infinity"
+  },
+  {
+   "id": "limit-sqrt(x^2+x)-x-oo",
+   "op": "limit",
+   "e": "sqrt(x^2+x)-x",
+   "v": "x",
+   "pt": "oo",
+   "wl_e": "Sqrt[x^2 + x] - x",
+   "wl_pt": "Infinity"
+  },
+  {
+   "id": "limit-x*log((x+1)/x)-oo",
+   "op": "limit",
+   "e": "x*log((x+1)/x)",
+   "v": "x",
+   "pt": "oo",
+   "wl_e": "x*Log[(x + 1)/x]",
+   "wl_pt": "Infinity"
+  },
+  {
+   "id": "limit-seq-n!^(1/n)/n",
+   "op": "limit",
+   "e": "factorial(n)^(1/n)/n",
+   "v": "n",
+   "pt": "oo",
+   "wl_e": "Factorial[n]^(1/n)/n",
+   "wl_pt": "Infinity"
+  },
+  {
+   "id": "limit-seq-gamma(n+1/2)/(gamma(n)sqrt(n))",
+   "op": "limit",
+   "e": "Gamma(n+1/2)/(Gamma(n)*sqrt(n))",
+   "v": "n",
+   "pt": "oo",
+   "wl_e": "Gamma[n + 1/2]/(Sqrt[n]*Gamma[n])",
+   "wl_pt": "Infinity"
+  },
+  {
+   "id": "limit-seq-(2^n+3^n)^(1/n)",
+   "op": "limit",
+   "e": "(2^n+3^n)^(1/n)",
+   "v": "n",
+   "pt": "oo",
+   "wl_e": "(2^n + 3^n)^(1/n)",
+   "wl_pt": "Infinity"
+  },
+  {
+   "id": "limit-seq-n*(n^(1/n)-1)/log(n)",
+   "op": "limit",
+   "e": "n*(n^(1/n)-1)/log(n)",
+   "v": "n",
+   "pt": "oo",
+   "wl_e": "n*(n^(1/n) - 1)/Log[n]",
+   "wl_pt": "Infinity"
+  },
+  {
+   "id": "limit-seq-(1+1/n)^n*n^(1/n)",
+   "op": "limit",
+   "e": "(1+1/n)^n*n^(1/n)",
+   "v": "n",
+   "pt": "oo",
+   "wl_e": "n^(1/n)*(1/n + 1)^n",
+   "wl_pt": "Infinity"
+  },
+  {
+   "id": "limit-sin(a*x)/sin(b*x)-0",
+   "op": "limit",
+   "e": "sin(a*x)/sin(b*x)",
+   "v": "x",
+   "pt": "0",
+   "wl_e": "Sin[a*x]/Sin[b*x]",
+   "wl_pt": "0"
+  },
+  {
+   "id": "limit-(x^a-1)/(x^b-1)-1",
+   "op": "limit",
+   "e": "(x^a-1)/(x^b-1)",
+   "v": "x",
+   "pt": "1",
+   "wl_e": "(x^a - 1)/(x^b - 1)",
+   "wl_pt": "1"
+  },
+  {
+   "id": "limit-(1+a*x)^(1/x)-0",
+   "op": "limit",
+   "e": "(1+a*x)^(1/x)",
+   "v": "x",
+   "pt": "0",
+   "wl_e": "(a*x + 1)^(1/x)",
+   "wl_pt": "0"
+  },
+  {
+   "id": "limit-(a^x-b^x)/x-0",
+   "op": "limit",
+   "e": "(a^x-b^x)/x",
+   "v": "x",
+   "pt": "0",
+   "wl_e": "(a^x - b^x)/x",
+   "wl_pt": "0"
+  },
+  {
+   "id": "solve-x^2+a*x+b",
+   "op": "solve",
+   "eqs": [
+    "x^2+a*x+b"
+   ],
+   "vars": [
+    "x"
+   ],
+   "wl_eqs": [
+    "a*x + x^2 + b"
+   ]
+  },
+  {
+   "id": "solve-x^4-a*x^2+b",
+   "op": "solve",
+   "eqs": [
+    "x^4-a*x^2+b"
+   ],
+   "vars": [
+    "x"
+   ],
+   "wl_eqs": [
+    "x^4 - a*x^2 + b"
+   ]
+  },
+  {
+   "id": "solve-x+y=a,x*y=b",
+   "op": "solve",
+   "eqs": [
+    "x+y-a",
+    "x*y-b"
+   ],
+   "vars": [
+    "x",
+    "y"
+   ],
+   "wl_eqs": [
+    "x - a + y",
+    "x*y - b"
+   ]
+  },
+  {
+   "id": "solve-ellipse-line-param",
+   "op": "solve",
+   "eqs": [
+    "x^2+2*y^2-3*a",
+    "x-y-b"
+   ],
+   "vars": [
+    "x",
+    "y"
+   ],
+   "wl_eqs": [
+    "x^2 + 2*y^2 - 3*a",
+    "x - b - y"
+   ]
+  },
+  {
+   "id": "solve-circles-tangent-param",
+   "op": "solve",
+   "eqs": [
+    "x^2+y^2-1",
+    "(x-a)^2+y^2-1"
+   ],
+   "vars": [
+    "x",
+    "y"
+   ],
+   "wl_eqs": [
+    "x^2 + y^2 - 1",
+    "y^2 + (x - a)^2 - 1"
+   ]
+  },
+  {
+   "id": "solve-symmetric-3-radicals",
+   "op": "solve",
+   "eqs": [
+    "x^2+y^2+z^2-3",
+    "x+y+z-1",
+    "x*y*z-1"
+   ],
+   "vars": [
+    "x",
+    "y",
+    "z"
+   ],
+   "wl_eqs": [
+    "x^2 + y^2 + z^2 - 3",
+    "x + y + z - 1",
+    "x*y*z - 1"
+   ]
+  },
+  {
+   "id": "solve-cyclic-3",
+   "op": "solve",
+   "eqs": [
+    "x^2-y-1",
+    "y^2-z-1",
+    "z^2-x-1"
+   ],
+   "vars": [
+    "x",
+    "y",
+    "z"
+   ],
+   "wl_eqs": [
+    "x^2 - y - 1",
+    "y^2 - z - 1",
+    "z^2 - x - 1"
+   ]
+  },
+  {
+   "id": "solve-cubic-param",
+   "op": "solve",
+   "eqs": [
+    "x^3+a*x+b"
+   ],
+   "vars": [
+    "x"
+   ],
+   "wl_eqs": [
+    "x^3 + a*x + b"
+   ]
+  },
+  {
+   "id": "solve-linear-param-2x2",
+   "op": "solve",
+   "eqs": [
+    "a*x+y-1",
+    "x+b*y-2"
+   ],
+   "vars": [
+    "x",
+    "y"
+   ],
+   "wl_eqs": [
+    "a*x + y - 1",
+    "b*y + x - 2"
+   ]
+  },
+  {
+   "id": "solve-sqrt-equation",
+   "op": "solve",
+   "eqs": [
+    "sqrt(x+a)-x+1"
+   ],
+   "vars": [
+    "x"
+   ],
+   "wl_eqs": [
+    "Sqrt[a + x] - x + 1"
+   ]
+  },
+  {
+   "id": "series-1/(exp(x)-1)-8",
+   "op": "series",
+   "e": "1/(exp(x)-1)",
+   "n": 8,
+   "wl_e": "1/(Exp[x] - 1)"
+  },
+  {
+   "id": "series-log(x)*sin(x)-6",
+   "op": "series",
+   "e": "log(x)*sin(x)",
+   "n": 6,
+   "wl_e": "Log[x]*Sin[x]"
+  },
+  {
+   "id": "series-x^x-5",
+   "op": "series",
+   "e": "x^x",
+   "n": 5,
+   "wl_e": "x^x"
+  },
+  {
+   "id": "series-cot(x)/x^2-8",
+   "op": "series",
+   "e": "cot(x)/x^2",
+   "n": 8,
+   "wl_e": "Cot[x]/x^2"
+  },
+  {
+   "id": "series-sqrt(x)*exp(x)/(1-x)-6",
+   "op": "series",
+   "e": "sqrt(x)*exp(x)/(1-x)",
+   "n": 6,
+   "wl_e": "Sqrt[x]*Exp[x]/(1 - x)"
+  },
+  {
+   "id": "series-gamma(x)-5",
+   "op": "series",
+   "e": "Gamma(x)",
+   "n": 5,
+   "wl_e": "Gamma[x]"
+  },
+  {
+   "id": "series-(1+x)^(1/x)-5",
+   "op": "series",
+   "e": "(1+x)^(1/x)",
+   "n": 5,
+   "wl_e": "(x + 1)^(1/x)"
+  },
+  {
+   "id": "series-besselJ(0,x)/x^2-6",
+   "op": "series",
+   "e": "besselJ(0,x)/x^2",
+   "n": 6,
+   "wl_e": "BesselJ[0, x]/x^2"
+  },
+  {
+   "id": "series-x^2*log(x)/(1-cos(x))-4",
+   "op": "series",
+   "e": "x^2*log(x)/(1-cos(x))",
+   "n": 4,
+   "wl_e": "x^2*Log[x]/(1 - Cos[x])"
+  },
+  {
+   "id": "rsolve-fibonacci",
+   "op": "rsolve",
+   "rec": "a(n+2)-a(n+1)-a(n)",
+   "ics": [
+    "a(0)",
+    "a(1)-1"
+   ],
+   "wl_rec": "a[n + 2] - a[n] - a[n + 1]",
+   "wl_ics": [
+    "a[0]",
+    "a[1] - 1"
+   ]
+  },
+  {
+   "id": "rsolve-a(n+1)=2a(n)+n",
+   "op": "rsolve",
+   "rec": "a(n+1)-2*a(n)-n",
+   "ics": [
+    "a(0)-1"
+   ],
+   "wl_rec": "a[n + 1] - n - 2*a[n]",
+   "wl_ics": [
+    "a[0] - 1"
+   ]
+  },
+  {
+   "id": "rsolve-resonant-2^n",
+   "op": "rsolve",
+   "rec": "a(n+2)-3*a(n+1)+2*a(n)-2^n",
+   "ics": [
+    "a(0)",
+    "a(1)-1"
+   ],
+   "wl_rec": "2*a[n] - 2^n - 3*a[n + 1] + a[n + 2]",
+   "wl_ics": [
+    "a[0]",
+    "a[1] - 1"
+   ]
+  },
+  {
+   "id": "rsolve-a(n+1)=(n+1)a(n)",
+   "op": "rsolve",
+   "rec": "a(n+1)-(n+1)*a(n)",
+   "ics": [
+    "a(0)-1"
+   ],
+   "wl_rec": "a[n + 1] - a[n]*(n + 1)",
+   "wl_ics": [
+    "a[0] - 1"
+   ]
+  },
+  {
+   "id": "rsolve-a(n+1)=a(n)/(n+2)+1",
+   "op": "rsolve",
+   "rec": "a(n+1)-a(n)/(n+2)-1",
+   "ics": [
+    "a(0)-1"
+   ],
+   "wl_rec": "a[n + 1] - a[n]/(n + 2) - 1",
+   "wl_ics": [
+    "a[0] - 1"
+   ]
+  },
+  {
+   "id": "rsolve-a(n+2)=4a(n+1)-4a(n)+n",
+   "op": "rsolve",
+   "rec": "a(n+2)-4*a(n+1)+4*a(n)-n",
+   "ics": [
+    "a(0)-1",
+    "a(1)"
+   ],
+   "wl_rec": "4*a[n] - n - 4*a[n + 1] + a[n + 2]",
+   "wl_ics": [
+    "a[0] - 1",
+    "a[1]"
+   ]
+  },
+  {
+   "id": "eigenvalues-3x3-int",
+   "op": "eigenvalues",
+   "m": [
+    [
+     "2",
+     "1",
+     "0"
+    ],
+    [
+     "1",
+     "3",
+     "1"
+    ],
+    [
+     "0",
+     "1",
+     "4"
+    ]
+   ],
+   "wl_m": [
+    [
+     "2",
+     "1",
+     "0"
+    ],
+    [
+     "1",
+     "3",
+     "1"
+    ],
+    [
+     "0",
+     "1",
+     "4"
+    ]
+   ]
+  },
+  {
+   "id": "eigenvalues-4x4-int",
+   "op": "eigenvalues",
+   "m": [
+    [
+     "1",
+     "2",
+     "0",
+     "1"
+    ],
+    [
+     "2",
+     "1",
+     "1",
+     "0"
+    ],
+    [
+     "0",
+     "1",
+     "3",
+     "2"
+    ],
+    [
+     "1",
+     "0",
+     "2",
+     "3"
+    ]
+   ],
+   "wl_m": [
+    [
+     "1",
+     "2",
+     "0",
+     "1"
+    ],
+    [
+     "2",
+     "1",
+     "1",
+     "0"
+    ],
+    [
+     "0",
+     "1",
+     "3",
+     "2"
+    ],
+    [
+     "1",
+     "0",
+     "2",
+     "3"
+    ]
+   ]
+  },
+  {
+   "id": "eigenvalues-2x2-symbolic",
+   "op": "eigenvalues",
+   "m": [
+    [
+     "a",
+     "b"
+    ],
+    [
+     "b",
+     "c"
+    ]
+   ],
+   "wl_m": [
+    [
+     "a",
+     "b"
+    ],
+    [
+     "b",
+     "c"
+    ]
+   ]
+  },
+  {
+   "id": "eigenvectors-3x3-int",
+   "op": "eigenvectors",
+   "m": [
+    [
+     "2",
+     "1",
+     "0"
+    ],
+    [
+     "1",
+     "3",
+     "1"
+    ],
+    [
+     "0",
+     "1",
+     "4"
+    ]
+   ],
+   "wl_m": [
+    [
+     "2",
+     "1",
+     "0"
+    ],
+    [
+     "1",
+     "3",
+     "1"
+    ],
+    [
+     "0",
+     "1",
+     "4"
+    ]
+   ]
+  },
+  {
+   "id": "eigenvectors-2x2-symbolic",
+   "op": "eigenvectors",
+   "m": [
+    [
+     "a",
+     "b"
+    ],
+    [
+     "b",
+     "a"
+    ]
+   ],
+   "wl_m": [
+    [
+     "a",
+     "b"
+    ],
+    [
+     "b",
+     "a"
+    ]
+   ]
+  },
+  {
+   "id": "inverse-3x3-symbolic",
+   "op": "inverse",
+   "m": [
+    [
+     "a",
+     "b",
+     "c"
+    ],
+    [
+     "1",
+     "a",
+     "b"
+    ],
+    [
+     "0",
+     "1",
+     "a"
+    ]
+   ],
+   "wl_m": [
+    [
+     "a",
+     "b",
+     "c"
+    ],
+    [
+     "1",
+     "a",
+     "b"
+    ],
+    [
+     "0",
+     "1",
+     "a"
+    ]
+   ]
+  },
+  {
+   "id": "det-5x5-symbolic",
+   "op": "det",
+   "m": [
+    [
+     "1 + x*0",
+     "1 + x*1",
+     "1 + x*2",
+     "1 + x*0",
+     "1 + x*1"
+    ],
+    [
+     "1 + x*1",
+     "2 + x*2",
+     "3 + x*0",
+     "4 + x*1",
+     "5 + x*2"
+    ],
+    [
+     "1 + x*2",
+     "3 + x*0",
+     "5 + x*1",
+     "2 + x*2",
+     "4 + x*0"
+    ],
+    [
+     "1 + x*0",
+     "4 + x*1",
+     "2 + x*2",
+     "5 + x*0",
+     "3 + x*1"
+    ],
+    [
+     "1 + x*1",
+     "5 + x*2",
+     "4 + x*0",
+     "3 + x*1",
+     "2 + x*2"
+    ]
+   ],
+   "wl_m": [
+    [
+     "1",
+     "x + 1",
+     "2*x + 1",
+     "1",
+     "x + 1"
+    ],
+    [
+     "x + 1",
+     "2*x + 2",
+     "3",
+     "x + 4",
+     "2*x + 5"
+    ],
+    [
+     "2*x + 1",
+     "3",
+     "x + 5",
+     "2*x + 2",
+     "4"
+    ],
+    [
+     "1",
+     "x + 4",
+     "2*x + 2",
+     "5",
+     "x + 3"
+    ],
+    [
+     "x + 1",
+     "2*x + 5",
+     "4",
+     "x + 3",
+     "2*x + 2"
+    ]
+   ]
+  },
+  {
+   "id": "N30-besselJ",
+   "op": "N",
+   "e": "besselJ(0, 6/2)",
+   "d": 30,
+   "wl_e": "BesselJ[0, 3]"
+  },
+  {
+   "id": "N30-besselK",
+   "op": "N",
+   "e": "besselK(1/3, 19/7)",
+   "d": 30,
+   "wl_e": "BesselK[1/3, 19/7]"
+  },
+  {
+   "id": "N30-gamma",
+   "op": "N",
+   "e": "Gamma(9/2)",
+   "d": 30,
+   "wl_e": "Gamma[9/2]"
+  },
+  {
+   "id": "N30-zeta",
+   "op": "N",
+   "e": "zeta(17/2 + 1)",
+   "d": 30,
+   "wl_e": "Zeta[19/2]"
+  },
+  {
+   "id": "N30-polylog",
+   "op": "N",
+   "e": "polyLog(2, 1/3)",
+   "d": 30,
+   "wl_e": "PolyLog[2, 1/3]"
+  },
+  {
+   "id": "N30-hyp2f1",
+   "op": "N",
+   "e": "hypergeometric2F1(1/2, 1/3, 5/4, 1/6)",
+   "d": 30,
+   "wl_e": "Hypergeometric2F1[1/2, 1/3, 5/4, 1/6]"
+  },
+  {
+   "id": "N30-ellipticE",
+   "op": "N",
+   "e": "ellipticE(1/6)",
+   "d": 30,
+   "wl_e": "EllipticE[1/6]"
+  },
+  {
+   "id": "N30-erf",
+   "op": "N",
+   "e": "erf(28/4)",
+   "d": 30,
+   "wl_e": "Erf[7]"
+  },
+  {
+   "id": "N30-airyAi",
+   "op": "N",
+   "e": "airyAi(18/3)",
+   "d": 30,
+   "wl_e": "AiryAi[6]"
+  },
+  {
+   "id": "N30-zeta-complex",
+   "op": "N",
+   "e": "zeta(13/5 + I)",
+   "d": 30,
+   "wl_e": "Zeta[13/5 + I]"
+  },
+  {
+   "id": "N30-polygamma",
+   "op": "N",
+   "e": "polygamma(2, 24/4)",
+   "d": 30,
+   "wl_e": "PolyGamma[2, 6]"
+  },
+  {
+   "id": "N30-hurwitz",
+   "op": "N",
+   "e": "hurwitzZeta(2, 1/6)",
+   "d": 30,
+   "wl_e": "HurwitzZeta[2, 1/6]"
+  },
+  {
+   "id": "N30-lambertW",
+   "op": "N",
+   "e": "lambertW(23/4)",
+   "d": 30,
+   "wl_e": "ProductLog[23/4]"
+  },
+  {
+   "id": "N30-logGamma",
+   "op": "N",
+   "e": "logGamma(35/11)",
+   "d": 30,
+   "wl_e": "LogGamma[35/11]"
+  },
+  {
+   "id": "D-besselJ",
+   "op": "diff",
+   "e": "besselJ(2, x^2)",
+   "v": "x",
+   "wl_e": "BesselJ[2, x^2]"
+  },
+  {
+   "id": "D-gamma",
+   "op": "diff",
+   "e": "Gamma(x^2 + 1)",
+   "v": "x",
+   "wl_e": "Gamma[x^2 + 1]"
+  },
+  {
+   "id": "D-hurwitz",
+   "op": "diff",
+   "e": "hurwitzZeta(2, x^2)",
+   "v": "x",
+   "wl_e": "HurwitzZeta[2, x^2]"
+  },
+  {
+   "id": "D-polylog",
+   "op": "diff",
+   "e": "polyLog(3, x^2)",
+   "v": "x",
+   "wl_e": "PolyLog[3, x^2]"
+  },
+  {
+   "id": "D-hyp2f1",
+   "op": "diff",
+   "e": "hypergeometric2F1(1, 2, 3, x)",
+   "v": "x",
+   "wl_e": "Hypergeometric2F1[1, 2, 3, x]"
+  },
+  {
+   "id": "D-besselK",
+   "op": "diff",
+   "e": "besselK(1, sqrt(x))",
+   "v": "x",
+   "wl_e": "BesselK[1, Sqrt[x]]"
+  },
+  {
+   "id": "D-ellipticK",
+   "op": "diff",
+   "e": "ellipticK(x^2)",
+   "v": "x",
+   "wl_e": "EllipticK[x^2]"
+  },
+  {
+   "id": "D-polygamma",
+   "op": "diff",
+   "e": "polygamma(2, 2*x)",
+   "v": "x",
+   "wl_e": "PolyGamma[2, 2*x]"
+  },
+  {
+   "id": "together-3var",
+   "op": "together",
+   "e": "1/(x-y) + 1/(y-z) + 1/(z-x) + x/(x*y+z) - y/(x+y*z)",
+   "wl_e": "x/(x*y + z) - y/(y*z + x) + 1/(z - x) + 1/(x - y) + 1/(y - z)"
+  },
+  {
+   "id": "apart-param",
+   "op": "apart",
+   "e": "1/((x^2-a^2)*(x^2-b^2)*(x+c))",
+   "v": "x",
+   "wl_e": "1/((x^2 - a^2)*(x^2 - b^2)*(c + x))"
+  },
+  {
+   "id": "apart-2var",
+   "op": "apart",
+   "e": "(x^3+y)/((x-y)*(x+y)^2*(x^2+y^2))",
+   "v": "x",
+   "wl_e": "(x^3 + y)/((x^2 + y^2)*(x - y)*(x + y)^2)"
+  },
+  {
+   "id": "cancel-3var",
+   "op": "cancel",
+   "e": "(x^4-y^4)*(x+z)/((x^2-y^2)*(x^2+2*x*z+z^2))",
+   "wl_e": "(x^4 - y^4)*(x + z)/((x^2 + 2*x*z + z^2)*(x^2 - y^2))"
+  },
+  {
+   "id": "factor-x^6-y^6",
+   "op": "factor",
+   "e": "x^6 - y^6",
+   "wl_e": "x^6 - y^6"
+  },
+  {
+   "id": "factor-3var-symmetric",
+   "op": "factor",
+   "e": "x^3*y + x^3*z + x*y^3 + y^3*z + x*z^3 + y*z^3 - 2*x^2*y^2 - 2*x^2*z^2 - 2*y^2*z^2",
+   "wl_e": "x^3*y + x^3*z - 2*x^2*y^2 - 2*x^2*z^2 + x*y^3 + x*z^3 + y^3*z - 2*y^2*z^2 + y*z^3"
+  },
+  {
+   "id": "expand-trig-product",
+   "op": "expand",
+   "e": "(sin(x) + cos(x))^6*(cos(y) - sin(y))^4",
+   "wl_e": "(Cos[x] + Sin[x])^6*(Cos[y] - Sin[y])^4"
+  },
+  {
+   "id": "trigexpand-sin(5x)",
+   "op": "trig_expand",
+   "e": "sin(5*x) + cos(3*x + 2*y)",
+   "wl_e": "Cos[3*x + 2*y] + Sin[5*x]"
+  },
+  {
+   "id": "trigreduce-sin^4cos^3",
+   "op": "trig_reduce",
+   "e": "sin(x)^4*cos(x)^3 + sin(x)^2*cos(y)^2",
+   "wl_e": "Cos[x]^3*Sin[x]^4 + Cos[y]^2*Sin[x]^2"
+  },
+  {
+   "id": "polynomialreduce-2var",
+   "op": "polyreduce",
+   "f": "x^3*y + x*y^2 + y + x^5",
+   "polys": [
+    "x*y - 1",
+    "y^2 - x"
+   ],
+   "vars": [
+    "x",
+    "y"
+   ],
+   "wl_f": "x^5 + x^3*y + x*y^2 + y",
+   "wl_polys": [
+    "x*y - 1",
+    "y^2 - x"
+   ]
+  },
+  {
+   "id": "polynomialreduce-3var",
+   "op": "polyreduce",
+   "f": "x^4 + y^4 + z^4 + x*y*z",
+   "polys": [
+    "x^2 + y - z",
+    "y^2 + z - x",
+    "z^2 + x - y"
+   ],
+   "vars": [
+    "x",
+    "y",
+    "z"
+   ],
+   "wl_f": "x^4 + y^4 + z^4 + x*y*z",
+   "wl_polys": [
+    "x^2 + y - z",
+    "y^2 - x + z",
+    "z^2 + x - y"
+   ]
+  },
+  {
+   "id": "groebner-circle-hyperbola",
+   "op": "groebner",
+   "polys": [
+    "x^2 + y^2 - 1",
+    "x*y - 1/2"
+   ],
+   "vars": [
+    "x",
+    "y"
+   ],
+   "wl_polys": [
+    "x^2 + y^2 - 1",
+    "x*y - 1/2"
+   ]
+  },
+  {
+   "id": "groebner-cyclic3",
+   "op": "groebner",
+   "polys": [
+    "x + y + z",
+    "x*y + y*z + z*x",
+    "x*y*z - 1"
+   ],
+   "vars": [
+    "x",
+    "y",
+    "z"
+   ],
+   "wl_polys": [
+    "x + y + z",
+    "x*y + x*z + y*z",
+    "x*y*z - 1"
+   ]
+  },
+  {
+   "id": "groebner-4var-system",
+   "op": "groebner",
+   "polys": [
+    "x^2 + y*z - 1",
+    "y^2 + z*t - 2",
+    "z^2 + t*x - 3",
+    "t^2 + x*y - 4"
+   ],
+   "vars": [
+    "x",
+    "y",
+    "z",
+    "t"
+   ],
+   "wl_polys": [
+    "x^2 + y*z - 1",
+    "t*z + y^2 - 2",
+    "t*x + z^2 - 3",
+    "t^2 + x*y - 4"
+   ]
+  },
+  {
+   "id": "resultant-param-cubic-quadratic",
+   "op": "resultant",
+   "f": "x^3 + a*x + b",
+   "g": "x^2 + c*x + m",
+   "wl_f": "x^3 + a*x + b",
+   "wl_g": "c*x + x^2 + m"
+  },
+  {
+   "id": "discriminant-param-quartic",
+   "op": "discriminant",
+   "f": "x^4 + a*x^2 + b*x + c",
+   "wl_f": "x^4 + a*x^2 + b*x + c"
+  },
+  {
+   "id": "minimalpolynomial-sqrt2+sqrt3+sqrt5",
+   "op": "minpoly",
+   "e": "sqrt(2) + sqrt(3) + sqrt(5)",
+   "wl_e": "Sqrt[2] + Sqrt[3] + Sqrt[5]"
+  },
+  {
+   "id": "minimalpolynomial-nested",
+   "op": "minpoly",
+   "e": "sqrt(5 + 2*sqrt(6)) + 3^(1/3)",
+   "wl_e": "Sqrt[2*Sqrt[6] + 5] + 3^(1/3)"
+  },
+  {
+   "id": "rootreduce-sum-radicals",
+   "op": "rootreduce",
+   "e": "2^(1/3) + sqrt(3)",
+   "wl_e": "Sqrt[3] + 2^(1/3)"
+  }
+ ]
+}

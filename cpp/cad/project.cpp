@@ -8,103 +8,14 @@
 #include <algorithm>
 #include <optional>
 
+#include "cad/mpoly.hpp"
 #include "core/deadline.hpp"
 #include "core/error.hpp"
 
 namespace wolfsymb::cad {
 
-namespace {
-
-struct MP {
-    fmpz_mpoly_t v;
-    const fmpz_mpoly_ctx_struct* ctx;
-    explicit MP(const fmpz_mpoly_ctx_t c) : ctx(c) { fmpz_mpoly_init(v, ctx); }
-    MP(const MP& o) : ctx(o.ctx) { fmpz_mpoly_init(v, ctx); fmpz_mpoly_set(v, o.v, ctx); }
-    MP& operator=(const MP& o) { fmpz_mpoly_set(v, o.v, ctx); return *this; }
-    ~MP() { fmpz_mpoly_clear(v, ctx); }
-};
-
-class Projector {
-public:
-    Projector(int n) : n_(n) { fmpz_mpoly_ctx_init(ctx_, n, ORD_LEX); }
-    ~Projector() {
-        polys_.clear();
-        fmpz_mpoly_ctx_clear(ctx_);
-    }
-
-    int level(const fmpz_mpoly_t f) const {
-        for (int k = n_; k >= 1; --k)
-            if (fmpz_mpoly_degree_si(f, k - 1, ctx_) > 0) return k;
-        return 0;
-    }
-
-    // The id of the irreducible f (sign normalised: positive leading coefficient), added if new; -1 for a
-    // constant. *flip is set when f was negated.
-    int add(fmpz_mpoly_t f, bool* flip = nullptr) {
-        if (flip) *flip = false;
-        if (fmpz_mpoly_is_fmpz(f, ctx_)) return -1;
-        fmpz_t c;
-        fmpz_init(c);
-        fmpz_mpoly_get_term_coeff_fmpz(c, f, 0, ctx_);
-        if (fmpz_sgn(c) < 0) {
-            fmpz_mpoly_neg(f, f, ctx_);
-            if (flip) *flip = true;
-        }
-        fmpz_clear(c);
-        for (size_t i = 0; i < polys_.size(); ++i)
-            if (fmpz_mpoly_equal(polys_[i].v, f, ctx_)) return (int)i;
-        polys_.emplace_back(ctx_);
-        fmpz_mpoly_set(polys_.back().v, f, ctx_);
-        levels_.push_back(level(f));
-        return (int)polys_.size() - 1;
-    }
-
-    // Factor e and add its irreducible factors; returns their ids. sign/exps optional (atoms).
-    std::vector<int> add_factors(const fmpz_mpoly_t e, int* sign = nullptr, std::vector<int>* exps = nullptr) {
-        std::vector<int> out;
-        if (sign) *sign = fmpz_mpoly_is_zero(e, ctx_) ? 0 : 1;
-        if (fmpz_mpoly_is_zero(e, ctx_)) return out;
-        if (fmpz_mpoly_is_fmpz(e, ctx_)) {
-            if (sign) {
-                fmpz_t c;
-                fmpz_init(c);
-                fmpz_mpoly_get_fmpz(c, e, ctx_);
-                *sign = fmpz_sgn(c);
-                fmpz_clear(c);
-            }
-            return out;
-        }
-        check_deadline();
-        fmpz_mpoly_factor_t fac;
-        fmpz_mpoly_factor_init(fac, ctx_);
-        if (!fmpz_mpoly_factor(fac, e, ctx_)) {
-            fmpz_mpoly_factor_clear(fac, ctx_);
-            throw UnsupportedDomainError("cad: factorisation failed");
-        }
-        int s = fmpz_sgn(fac->constant);
-        for (slong i = 0; i < fac->num; ++i) {
-            bool flip = false;
-            int id = add(fac->poly + i, &flip);
-            long ex = fmpz_get_si(fac->exp + i);
-            if (id < 0) continue;
-            if (flip && (ex & 1)) s = -s;
-            if (std::find(out.begin(), out.end(), id) == out.end() || exps) {
-                out.push_back(id);
-                if (exps) exps->push_back((int)ex);
-            }
-        }
-        if (sign) *sign = s;
-        fmpz_mpoly_factor_clear(fac, ctx_);
-        return out;
-    }
-
-    int n_;
-    fmpz_mpoly_ctx_t ctx_;
-    std::vector<MP> polys_;
-    std::vector<int> levels_;
-};
-
-}  // namespace
+using detail::MP;
+using detail::Projector;
 
 Projection project(int n, const std::vector<Terms>& atoms, const std::vector<int>& ec_candidates, bool use_ec) {
     if (n < 1) throw UnsupportedDomainError("cad: no variables");
@@ -150,16 +61,31 @@ Projection project(int n, const std::vector<Terms>& atoms, const std::vector<int
     // equational constraint: an equation conjunct whose polynomial is a power of one irreducible of level n
     int ec = -1;
     if (use_ec && n > 1) {
+        // prefer a constraint with a constant coefficient in x_n: it vanishes identically nowhere, so it has no
+        // curtain and the reduced projection is never abandoned; then the lowest total degree, the fewest terms
         slong best_deg = 0, best_len = 0;
+        bool best_safe = false;
         for (int a : ec_candidates) {
             const auto& fs = out.atoms.at(a).second;
             if (fs.size() != 1 || P.levels_[fs[0].first] != n) continue;
             int id = fs[0].first;
             slong d = fmpz_mpoly_total_degree_si(P.polys_[id].v, ctx), len = fmpz_mpoly_length(P.polys_[id].v, ctx);
-            if (ec < 0 || d < best_deg || (d == best_deg && len < best_len)) {
+            bool safe = false;
+            {
+                slong var = n - 1, dn = fmpz_mpoly_degree_si(P.polys_[id].v, var, ctx);
+                MP C(ctx);
+                for (slong j = 0; j <= dn && !safe; ++j) {
+                    ulong e = (ulong)j;
+                    fmpz_mpoly_get_coeff_vars_ui(C.v, P.polys_[id].v, &var, &e, 1, ctx);
+                    safe = !fmpz_mpoly_is_zero(C.v, ctx) && fmpz_mpoly_is_fmpz(C.v, ctx);
+                }
+            }
+            if (ec < 0 || (safe && !best_safe) ||
+                (safe == best_safe && (d < best_deg || (d == best_deg && len < best_len)))) {
                 ec = id;
                 best_deg = d;
                 best_len = len;
+                best_safe = safe;
             }
         }
     }
@@ -192,15 +118,29 @@ Projection project(int n, const std::vector<Terms>& atoms, const std::vector<int
             slong d = fmpz_mpoly_degree_si(F.v, var, ctx);
             std::vector<std::optional<std::vector<int>>> chain(d + 1);
             MP C(ctx);
+            // the leading coefficient (Lazard); further coefficients are only scanned for a constant one
+            bool never_nullified = false, lead = true;
             for (slong j = d; j >= 0; --j) {
                 ulong e = (ulong)j;
                 fmpz_mpoly_get_coeff_vars_ui(C.v, F.v, &var, &e, 1, ctx);
                 if (fmpz_mpoly_is_zero(C.v, ctx)) continue;
                 if (fmpz_mpoly_is_fmpz(C.v, ctx)) {
                     chain[j] = std::vector<int>{};
+                    never_nullified = true;
                     break;
                 }
-                chain[j] = P.add_factors(C.v);
+                if (lead) chain[j] = P.add_factors(C.v);
+                lead = false;
+            }
+            // Lazard's projection also needs the trailing coefficient (the lowest nonzero coefficient in x_k), except
+            // for a polynomial that vanishes identically nowhere (a constant coefficient): C. W. Brown and S.
+            // McCallum, "Enhancements to Lazard's method for cylindrical algebraic decomposition", CASC 2020
+            for (slong j = 0; j <= d && !never_nullified; ++j) {
+                ulong e = (ulong)j;
+                fmpz_mpoly_get_coeff_vars_ui(C.v, F.v, &var, &e, 1, ctx);
+                if (fmpz_mpoly_is_zero(C.v, ctx)) continue;
+                if (!chain[j]) chain[j] = P.add_factors(C.v);
+                break;
             }
             std::vector<int> dfac;
             if (d >= 2) {

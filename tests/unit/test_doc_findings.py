@@ -166,7 +166,7 @@ def test_symbolic_bounds(src, expected):
     ("sum[k : 1 .. inf](1/k)", "diverges"),
     ("sum[k : 0 .. inf](2^k)", "diverges"),
     ("sum[k : 0 .. inf](1/k^2)", "pole at k = 0"),
-    ("sum[k : 1 .. inf](1/(k^2 + 1))", "linear factors"),
+    ("sum[k : 1 .. inf](1/(k^3 + 2))", "linear factors"),   # 1/(k^2 + 1) has a closed form since W7-1 (pi a coth(pi a))
 ])
 def test_sums_without_closed_form_say_why(src, message):
     with pytest.raises(ScriptError, match=message):

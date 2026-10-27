@@ -7,7 +7,7 @@
 
 ## Details
 
-- Rational functions of s by residues: a polynomial part gives derivatives of `dirac_delta`, every irreducible factor of the denominator over Q contributes exponentials times polynomials (repeated roots), trigonometric forms for complex pairs, and one `rootSum` for factors of degree >= 3. Factors exp(-a s) give `heaviside_theta(t - a)` times the shifted result. Table (Erdelyi 1954; Abramowitz-Stegun 29.3): s^-a, arctan, s^p exp(-a sqrt(s)) for 2p an integer (erfc and Gaussian kernels), log(s)/s^n and logs of ratios of linear and quadratic factors, s^p exp(+-a/s) (Bessel J_n, I_n, sine, cosine), s^j (s^2 +- w^2)^-(m + 1/2) and (sqrt(s^2 + w^2) - s)^n / (w^n sqrt(s^2 + w^2)) (Bessel J_m, I_m), (s + a)^-1/2, 1/(s sqrt(s + a)) (erf), exp(s^2/(4 w^2)) erfc(s/(2 w))/s^j.
+- Rational functions of s by residues: a polynomial part gives derivatives of `dirac_delta`, every irreducible factor of the denominator over Q contributes exponentials times polynomials (repeated roots), trigonometric forms for complex pairs, and one `rootSum` for factors of degree >= 3. Factors exp(-a s) give `heaviside_theta(t - a)` times the shifted result. Table (Erdelyi 1954; Abramowitz-Stegun 29.3): s^-a, (s + a)^-b, K_0(a s), asinh(s/w)/sqrt(s^2 + w^2), log(s)^2/s, arctan, s^p exp(-a sqrt(s)) for 2p an integer (erfc and Gaussian kernels), log(s)/s^n and logs of ratios of linear and quadratic factors, s^p exp(+-a/s) (Bessel J_n, I_n, sine, cosine), s^j (s^2 +- w^2)^-(m + 1/2) and (sqrt(s^2 + w^2) - s)^n / (w^n sqrt(s^2 + w^2)) (Bessel J_m, I_m), (s + a)^-1/2, 1/(s sqrt(s + a)) (erf), exp(s^2/(4 w^2)) erfc(s/(2 w))/s^j. Then: functions rational in sqrt(s + a) (partial fractions in sqrt(s + a); erf, erfc, erfi and exp(-k^2/(4t)) kernels), s^-rho exp(c/s^M) and s^-rho (s^M + c)^e term by term (Bessel, 1F1), a shift s -> s + b that makes a factor pure, and for a sum without termwise inverses its series at s = oo.
 
 ## Examples
 
@@ -127,6 +127,59 @@ inverse_laplace_transform(1/(s*sqrt(s + 1)), s, t)
 = erf(sqrt(t))
 ```
 
+### Algebraic in sqrt(s)
+
+```python
+inverse_laplace_transform(1/(sqrt(s) + 1), s, t)
+```
+```text
+= 1 / (sqrt(pi) * sqrt(t)) - erfc(sqrt(t)) * exp(t)
+```
+
+```python
+inverse_laplace_transform(1/(s**2*sqrt(s + 1)), s, t)
+```
+```text
+= t * erf(sqrt(t)) + sqrt(t) * exp(-t) / sqrt(pi) - erf(sqrt(t)) / 2
+```
+
+```python
+inverse_laplace_transform(sqrt(s)/(s + 1), s, t)
+```
+```text
+= 1 / (sqrt(pi) * sqrt(t)) - erfi(sqrt(t)) * exp(-t)
+```
+
+```python
+inverse_laplace_transform(exp(-sqrt(s))/(sqrt(s)*(sqrt(s) + 1)), s, t)
+```
+```text
+= erfc(sqrt(t) + 1 / (2 * sqrt(t))) * exp(t + 1)
+```
+
+```python
+inverse_laplace_transform(1/sqrt((s + 1)*(s + 2)), s, t)
+```
+```text
+= besselI(0, t / 2) * exp(-3 * t / 2)
+```
+
+```python
+inverse_laplace_transform((s**2 + 1)**rational(-1, 3), s, t)
+```
+```text
+= 2^(1/6) * sqrt(pi) * besselJ(-1/6, t) / (t^(1/6) * Gamma(1/3))
+```
+
+```python
+# the terms have no inverse one by one; the sum is one series at s = oo
+F = laplace_transform(besselJ(2, 3*sqrt(t)), t, s)
+inverse_laplace_transform(F, s, t)
+```
+```text
+= besselJ(2, 3 * sqrt(t))
+```
+
 ## Returns
 
 expression in t
@@ -150,6 +203,18 @@ expression in t
   for calculating integrals of hypergeometric type functions and its realization in REDUCE system*, ISSAC 1990, and
   K. Roach, *Meijer G function representations*, ISSAC 1997, as used by `integrate`.
 - Mathematica's `FourierParameters -> {a, b}` convention is reproduced exactly.
+- Single-series Meijer-G class (W7-3), after Adamchik-Marichev 1990: a kernel c t^g pFq(A; B; lam t^M) (Bessel J and I,
+  sin, cos, sinh, cosh, erf, erfi of w t^m) is transformed term by term to c Gamma(g + 1) s^(-g-1)
+  (p+M)Fq(A, (g+1)/M, ..., (g+M)/M; B; lam M^M/s^M) when that series converges (p + M <= q + 1), and the inverse
+  s^(-rho) pFq(A; B; lam/s^M) term by term to an entire function of t; closed forms by the hypergeometric special
+  cases and Gauss's contiguity relations (to 1F1(1/2; 3/2; z), erf). t^g exp(-b/t) through 2 (b/s)^(nu/2)
+  K_nu(2 sqrt(b s)) (DLMF 10.32.10, elementary for half-integer nu), erfc(c/sqrt(t)) and erfc(a sqrt(t) + k/(2 sqrt(t)))
+  (Abramowitz-Stegun 29.3.83, 29.3.89).
+- Inverse transforms rational in sqrt(s + a) (times exp(-k sqrt(s + a))): partial fractions in u = sqrt(s + a) and
+  the pairs 1/(sqrt(s) - r) (derivatives in r for repeated factors), (alpha u + beta)/(u^2 + c) (erf/erfi), A-S 29.3.37,
+  29.3.88. A sum whose terms have no inverse one by one is expanded at s = oo; when the coefficient ratio is a rational
+  function of the index (fitted on 16 terms, checked numerically against F at three points) it is a pFq in 1/s^h and
+  inverted term by term.
 
 ## Related functions
 

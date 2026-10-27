@@ -18,6 +18,7 @@
 #include <numeric>
 #include <type_traits>
 
+#include "cad/field.hpp"
 #include "core/deadline.hpp"
 
 namespace wolfsymb::cad {
@@ -193,7 +194,10 @@ Engine::Engine(int n, const std::vector<PolyInput>& polys, const std::vector<std
     nodes_.back().prec = WORD_MAX;
 }
 
-bool Engine::is_zero_at(const Node& nd, int poly) const { return (nd.zeros[poly >> 6] >> (poly & 63)) & 1; }
+bool Engine::is_zero_at(const Node& nd, int poly) const {
+    size_t w = (size_t)poly >> 6;
+    return w < nd.zeros.size() && ((nd.zeros[w] >> (poly & 63)) & 1);
+}
 
 bool Engine::any_zero(const Node& nd, const std::vector<int>& fs) const {
     for (int f : fs)
@@ -201,7 +205,11 @@ bool Engine::any_zero(const Node& nd, const std::vector<int>& fs) const {
     return false;
 }
 
-void Engine::set_zero(Node& nd, int poly) { nd.zeros[poly >> 6] |= uint64_t(1) << (poly & 63); }
+void Engine::set_zero(Node& nd, int poly) {
+    size_t w = (size_t)poly >> 6;
+    if (w >= nd.zeros.size()) nd.zeros.resize(w + 1, 0);
+    nd.zeros[w] |= uint64_t(1) << (poly & 63);
+}
 
 std::vector<int> Engine::path(int id) const {
     std::vector<int> p(nodes_[id].level);
@@ -277,74 +285,172 @@ void Engine::coord_ball(int id, slong prec) {
 // ------------------------------------------------------------------------------------------------ stacks
 
 std::vector<int> Engine::stack_polys(int id, bool& full) {
-    const Node& nd = nodes_[id];
-    int k = nd.level + 1;
+    int k = nodes_[id].level + 1;
+    auto nullified_here = [&](int p) {
+        const Poly& P = polys_[p];
+        for (int j = 0; j <= P.deg; ++j)
+            if (coef_state(P, j, nodes_[id]) != 1) return false;
+        return true;
+    };
     std::vector<int> ps;
     bool unlifted = false, nullified = false;
     for (int p : by_level_[k]) {
         if (!polys_[p].lifted) { unlifted = true; continue; }
         ps.push_back(p);
-        const Poly& P = polys_[p];
-        bool all = true;
-        for (int j = 0; j <= P.deg && all; ++j)
-            if (coef_state(P, j, nd) != 1) all = false;
-        if (all) nullified = true;
+        if (nullified_here(p)) nullified = true;
     }
     full = !unlifted;
-    if (unlifted && nullified) {
-        // an equational constraint vanishes identically: over a point every polynomial can be lifted
-        if (nd.dim > 0 && !complete) throw NotWellOriented(ps.empty() ? -1 : ps[0]);
+    if (unlifted && (nullified || nodes_[id].force_full)) {
+        // the equational constraint vanishes identically: over a point every polynomial is lifted (Davenport, Nair,
+        // Sankaran and Uncu, "Lazard-style CAD and equational constraints", ISSAC 2023, Thm 4.6); over a cell of
+        // positive dimension (a curtain) the reduced projection is not complete
+        if (nodes_[id].dim > 0) throw NotWellOriented(ps.empty() ? -1 : ps[0]);
+        nodes_[id].force_full = true;
         ps = by_level_[k];
         full = true;
     }
+    if (k < n_) {
+        // below the last level a nullified polynomial is replaced by its Lazard residue (the sections it delineates
+        // keep the cells Lazard invariant, which the next projection needs); at the last level it is just zero
+        std::vector<int> nul;
+        for (int p : ps)
+            if (nullified_here(p)) nul.push_back(p);
+        for (int p : nul) lazard_residue(id, p);
+    }
+    for (auto [p, g] : nodes_[id].subst)
+        std::replace(ps.begin(), ps.end(), p, g);
     return ps;
 }
 
-void Engine::lift(int id) {
-    if (nodes_[id].nchild >= 0) return;
-    check_deadline();
-    bool full = false;
-    std::vector<int> ps = stack_polys(id, full);
-    std::vector<Group> groups;
-    std::vector<int> nullified;
-    std::vector<Qb> vals;
+int Engine::lazard_residue(int id, int p) {
+    for (auto [q, g] : nodes_[id].subst)
+        if (q == p) return g;
+    if (!lazard) throw UnsupportedDomainError("cad: a polynomial vanishes identically and no Lazard evaluation is set");
+    auto terms = lazard(id, p);
+    int k = polys_[p].level;
+    std::string key = std::to_string(k);
+    for (const auto& [e, c] : terms) {
+        key += ';';
+        for (int x : e) key += std::to_string(x) + ',';
+        key += c;
+    }
+    int g;
+    auto it = residues_.find(key);
+    if (it != residues_.end()) {
+        g = it->second;
+    } else {
+        Poly P;
+        P.level = k;
+        int d = 0;
+        for (const auto& [e, c] : terms) {
+            if ((int)e.size() < k) throw UnsupportedDomainError("cad: bad Lazard residue");
+            d = std::max(d, e[k - 1]);
+        }
+        P.deg = d;
+        P.coef.resize(d + 1);
+        for (const auto& [e, c] : terms) {
+            Coef& cf = P.coef[e[k - 1]];
+            cf.e.insert(cf.e.end(), e.begin(), e.begin() + (k - 1));
+            cf.c.emplace_back();
+            if (fmpz_set_str(cf.c.back().v, c.c_str(), 10) != 0)
+                throw UnsupportedDomainError("cad: invalid integer coefficient");
+        }
+        P.czk.assign(d + 1, 0);
+        P.cz.assign(d + 1, {});
+        polys_.push_back(std::move(P));
+        g = (int)polys_.size() - 1;
+        residues_[key] = g;
+        ++stat_lazard;
+    }
+    nodes_[id].subst.push_back({p, g});
+    return g;
+}
+
+std::pair<int, std::vector<std::pair<std::vector<int>, std::string>>> Engine::poly_terms(int i) const {
+    const Poly& P = polys_.at(i);
+    std::vector<std::pair<std::vector<int>, std::string>> out;
+    int nv = P.level - 1;
+    for (int j = 0; j <= P.deg; ++j) {
+        const Coef& cf = P.coef[j];
+        for (size_t t = 0; t < cf.c.size(); ++t) {
+            std::vector<int> e(n_, 0);
+            for (int v = 0; v < nv; ++v) e[v] = cf.e[t * nv + v];
+            e[nv] = j;
+            char* cs = fmpz_get_str(nullptr, 10, cf.c[t].v);
+            out.push_back({e, std::string(cs)});
+            flint_free(cs);
+        }
+    }
+    return {P.level, out};
+}
+
+// The stack over node id: real roots of the polynomials ps grouped by value; the method used (with its precision).
+int Engine::compute_stack(int id, const std::vector<int>& ps, std::vector<Group>& groups, std::vector<int>& nullified,
+                          std::vector<Qb>& vals, slong& prec) {
     if (nodes_[id].rational) {
         rational_stack(id, ps, vals, groups, nullified);
         ++stat_rational;
-        make_children(id, groups, &vals, nullified, M_RATIONAL, 0, full);
-        return;
+        return M_RATIONAL;
     }
     // degenerate stacks are computed exactly over the field of the sample (a D5 tower over Q(alpha))
-    bool nf = true;
-    for (slong prec = kPrec0; prec <= kMaxPrec; prec *= 2) {
+    for (prec = kPrec0; prec <= kMaxPrec; prec *= 2) {
         groups.clear();
         nullified.clear();
-        Status s = numeric_stack(id, ps, prec, groups, nullified, nf);
+        Status s = numeric_stack(id, ps, prec, groups, nullified, true);
         if (s == OK) {
             ++stat_numeric;
-            make_children(id, groups, nullptr, nullified, M_NUMERIC, prec, full);
-            return;
+            return M_NUMERIC;
         }
         if (s == FALLBACK) break;
     }
-    if (nf) {
-        for (slong prec = kPrec0; prec <= kMaxPrec; prec *= 2) {
-            groups.clear();
-            nullified.clear();
-            Status st = field_stack(id, ps, prec, groups, nullified);
-            if (st == FALLBACK) break;
-            if (st == OK) {
-                ++stat_nf;
-                make_children(id, groups, nullptr, nullified, M_NF, prec, full);
-                return;
-            }
+    for (prec = kPrec0; prec <= kMaxPrec; prec *= 2) {
+        groups.clear();
+        nullified.clear();
+        Status st = field_stack(id, ps, prec, groups, nullified);
+        if (st == FALLBACK) break;
+        if (st == OK) {
+            ++stat_nf;
+            return M_NF;
         }
     }
     groups.clear();
     nullified.clear();
     exact_stack_groups(id, ps, vals, groups, nullified);
     ++stat_exact;
-    make_children(id, groups, &vals, nullified, M_EXACT, 0, full);
+    prec = 0;
+    return M_EXACT;
+}
+
+void Engine::lift(int id) {
+    if (nodes_[id].nchild >= 0) return;
+    check_deadline();
+    for (int round = 0;; ++round) {
+        bool full = false;
+        std::vector<int> ps = stack_polys(id, full);
+        std::vector<Group> groups;
+        std::vector<int> nullified;
+        std::vector<Qb> vals;
+        slong prec = 0;
+        int method = compute_stack(id, ps, groups, nullified, vals, prec);
+        // a polynomial found to vanish identically by the stack computation (no coefficient chain decided it)
+        bool again = false;
+        int k = nodes_[id].level + 1;
+        for (int p : nullified) {
+            if (k < n_) {
+                lazard_residue(id, p);
+                again = true;
+            } else if (!full) {
+                if (nodes_[id].dim > 0) throw NotWellOriented(p);
+                nodes_[id].force_full = true;
+                again = true;
+            }
+        }
+        if (again && round < 4) continue;
+        if (again) throw UnsupportedDomainError("cad: internal error (Lazard residue vanishes)");
+        make_children(id, groups, method == M_RATIONAL || method == M_EXACT ? &vals : nullptr, nullified, method,
+                      prec, full);
+        return;
+    }
 }
 
 namespace {
@@ -685,7 +791,6 @@ void Engine::sector_sample(fmpq_t out, const Group* lo, const Group* hi) {
 
 void Engine::make_children(int id, std::vector<Group>& groups, const std::vector<Qb>* exact,
                            const std::vector<int>& nullified, int method, slong prec, bool full) {
-    if (!nullified.empty() && nodes_[id].dim > 0 && !complete) throw NotWellOriented(nullified[0]);
     int m = (int)groups.size();
     std::map<int, int> cnt;
     std::vector<std::vector<std::pair<int, int>>> refs(m);
@@ -707,6 +812,7 @@ void Engine::make_children(int id, std::vector<Group>& groups, const std::vector
         c.nexact = par.nexact;
         c.nnum = par.nnum;
         for (int z : nullified) set_zero(c, z);
+        for (auto [z, g] : par.subst) set_zero(c, z);
         if (i % 2 == 0) {
             sector_sample(c.q.v, i > 0 ? &groups[i / 2 - 1] : nullptr, i / 2 < m ? &groups[i / 2] : nullptr);
             c.ck = RAT;
@@ -797,121 +903,15 @@ void Engine::refine_stack(int id, slong prec) {
 
 namespace {
 
-// Q(alpha) for an algebraic alpha with its (irreducible) minimal polynomial: a field (FLINT nf).
-struct F1 {
-    nf_t nf;
-    struct E {
-        nf_elem_t v;
-        const nf_struct* K;
-        explicit E(const nf_struct* k) : K(k) { nf_elem_init(v, K); }
-        E(const E& o) : K(o.K) { nf_elem_init(v, K); nf_elem_set(v, o.v, K); }
-        E& operator=(const E& o) { nf_elem_set(v, o.v, K); return *this; }
-        ~E() { nf_elem_clear(v, K); }
-    };
-    explicit F1(const fmpz_poly_t m) {
-        fmpq_poly_t q;
-        fmpq_poly_init(q);
-        fmpq_poly_set_fmpz_poly(q, m);
-        nf_init(nf, q);
-        fmpq_poly_clear(q);
-    }
-    ~F1() { nf_clear(nf); }
-    F1(const F1&) = delete;
-    F1& operator=(const F1&) = delete;
-    E zero() const { E r(nf); return r; }
-    E one() const { E r(nf); nf_elem_one(r.v, nf); return r; }
-    E from_poly(const fmpq_poly_t p) const { E r(nf); nf_elem_set_fmpq_poly(r.v, p, nf); return r; }
-    void add(E& r, const E& a, const E& b) const { nf_elem_add(r.v, a.v, b.v, nf); }
-    void sub(E& r, const E& a, const E& b) const { nf_elem_sub(r.v, a.v, b.v, nf); }
-    void mul(E& r, const E& a, const E& b) const { nf_elem_mul(r.v, a.v, b.v, nf); }
-    void mul_si(E& r, const E& a, slong c) const { nf_elem_scalar_mul_si(r.v, a.v, c, nf); }
-    void inv(E& r, const E& a) const { nf_elem_inv(r.v, a.v, nf); }
-    bool is_zero(const E& a) const { return nf_elem_is_zero(a.v, nf); }
-    void ball(arb_t out, const E& a, const arb_t alpha, slong prec) const {
-        fmpq_poly_t q;
-        fmpq_poly_init(q);
-        nf_elem_get_fmpq_poly(q, a.v, nf);
-        _arb_fmpz_poly_evaluate_arb(out, q->coeffs, q->length, alpha, prec);
-        arb_div_fmpz(out, out, q->den, prec);
-        fmpq_poly_clear(q);
-    }
-};
-
-template <class F> using Pol = std::vector<typename F::E>;
-
-template <class F> int pdeg(const Pol<F>& p) { return (int)p.size() - 1; }
-
-template <class F> void ptrim(const F& K, Pol<F>& p) {
-    while (!p.empty() && K.is_zero(p.back())) p.pop_back();
-}
-
-// A = Q B + R (the inverse of lc(B) may throw Split in a ring with zero divisors)
-template <class F> void pdivrem(const F& K, Pol<F>& Q, Pol<F>& R, const Pol<F>& A, const Pol<F>& B) {
-    R = A;
-    Q.assign(std::max(0, pdeg<F>(A) - pdeg<F>(B) + 1), K.zero());
-    auto inv = K.zero(), c = K.zero(), t = K.zero();
-    K.inv(inv, B.back());
-    while (pdeg<F>(R) >= pdeg<F>(B)) {
-        int sh = pdeg<F>(R) - pdeg<F>(B);
-        K.mul(c, R.back(), inv);
-        Q[sh] = c;
-        for (int i = 0; i + 1 < (int)B.size(); ++i) {
-            K.mul(t, c, B[i]);
-            K.sub(R[sh + i], R[sh + i], t);
-        }
-        R.pop_back();
-        ptrim(K, R);
-    }
-}
-
-template <class F> Pol<F> pgcd(const F& K, Pol<F> A, Pol<F> B) {
-    Pol<F> Q, R;
-    ptrim(K, A);
-    ptrim(K, B);
-    while (!B.empty()) {
-        pdivrem(K, Q, R, A, B);
-        A = std::move(B);
-        B = std::move(R);
-        check_deadline();
-    }
-    if (!A.empty()) {
-        auto inv = K.zero();
-        K.inv(inv, A.back());
-        for (auto& c : A) K.mul(c, c, inv);
-    }
-    return A;
-}
-
-template <class F> Pol<F> pdiv(const F& K, const Pol<F>& A, const Pol<F>& B) {
-    Pol<F> Q, R;
-    pdivrem(K, Q, R, A, B);
-    return Q;
-}
-
-template <class F> Pol<F> pderiv(const F& K, const Pol<F>& f) {
-    Pol<F> d;
-    for (int i = 1; i < (int)f.size(); ++i) {
-        d.push_back(K.zero());
-        K.mul_si(d.back(), f[i], i);
-    }
-    ptrim(K, d);
-    return d;
-}
-
-// Yun: f = prod g_i^i, g_i squarefree and pairwise coprime (characteristic 0).
-template <class F> std::vector<std::pair<Pol<F>, int>> psquarefree(const F& K, const Pol<F>& f) {
-    std::vector<std::pair<Pol<F>, int>> out;
-    Pol<F> c = pgcd(K, f, pderiv(K, f));
-    Pol<F> w = pdiv(K, f, c);
-    for (int i = 1; pdeg<F>(w) > 0; ++i) {
-        Pol<F> y = pgcd(K, w, c);
-        Pol<F> z = pdiv(K, w, y);
-        if (pdeg<F>(z) > 0) out.push_back({z, i});
-        w = std::move(y);
-        c = pdiv(K, c, w);
-    }
-    return out;
-}
+using detail::F1;
+using detail::Pol;
+using detail::pdeg;
+using detail::ptrim;
+using detail::pdivrem;
+using detail::pgcd;
+using detail::pdiv;
+using detail::pderiv;
+using detail::psquarefree;
 
 // The field of a sample with several irrational coordinates: Q(alpha)[beta_1]/(phi_1)...[beta_m]/(phi_m), alpha
 // exact (FLINT nf), each phi_l monic and squarefree over the level below with beta_l as a root. D5 (dynamic

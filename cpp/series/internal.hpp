@@ -20,6 +20,8 @@ struct Leading {
 Leading leading_term(const Expr& e, const Expr& var, const Expr& point, bool inf);
 
 void check_args(const Expr& e, const Expr& var, const Expr& point, bool inf);
+// False for a closed constant of built-in functions without a finite value (log(0), atan(I), tan(pi/2), Gamma(0)).
+bool closed_constant_finite(const Expr& e);
 Expr fresh_symbol(Context* ctx, const Expr& e, const std::string& base);
 
 }  // namespace wolfsymb::series_detail

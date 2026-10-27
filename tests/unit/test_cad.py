@@ -12,7 +12,7 @@ from wolfsymb.cad import (cylindrical_decomposition, decompose, find_instance_re
 from wolfsymb.algebraic import to_algnum
 from wolfsymb.script import run_text
 
-x, y, z, a, b, c, w, g, k = (symbol(s) for s in "xyzabcwgk")
+x, y, z, a, b, c, w, g, k, v = (symbol(s) for s in "xyzabcwgkv")
 
 
 class _Boundary(Exception):
@@ -211,13 +211,105 @@ def test_output_forms():
     assert all(v.kind == "number" and len(str(v)) <= 4 for v in wit.values())
 
 
-def test_not_well_oriented_falls_back_to_collins_hong():
-    # k y^2 + 2 g x y + k x^2 vanishes identically over g = k = 0 (a cell of positive dimension in (g, k, x))
+def test_not_well_oriented_inputs_use_lazard():
+    # k y^2 + 2 g x y + k x^2 vanishes identically over g = k = 0 (a cell of positive dimension in (g, k, x)): not
+    # well oriented for McCallum; the Lazard projection is complete (before wave 7: Collins-Hong fallback)
     r = resolve_real(parse("k*x^2 + 2*g*x*y + k*y^2 >= 0"), [("forAll", [x, y])], free=[g, k])
     same_set(r, parse("k >= g && k >= -g"), [g, k], n=200)
     r = resolve_real(parse("a*x^2 + 2*b*x*y + c*y^2 > 0 || (eq(x, 0) && eq(y, 0))"), [("forAll", [x, y])],
                      free=[a, b, c])
     same_set(r, parse("a > 0 && a*c - b^2 > 0"), [a, b, c], n=200)
+    # x y + z w - 1 vanishes identically over the curve x y = 1, z = 0: 4.9 s and 60000 cells with Collins-Hong,
+    # about 2900 nodes with Lazard (Mathematica 64 ms)
+    from wolfsymb import cad
+    F = parse("x^3 + y^3 + z^3 + w^3 < 1 && x*y + z*w > 1")
+    eng = cad._Engine(F, [x, y, z, w], use_ec=False)
+    eng.core.build(4)
+    assert eng.core.stats()["nodes"] < 5000
+    same_set(cylindrical_decomposition(F, [x, y, z, w]), F, [x, y, z, w], n=120)
+
+
+# a projection factor vanishes identically over a point below the last level: its Lazard residue (a derivative in
+# the lower variables) gives the sections that keep the cells Lazard invariant
+LAZARD = [
+    ("(x*z - y)*w > 0 && x^2 + y^2 + z^2 + w^2 < 4", "x y z w"),
+    ("(x*z + y*z - x)*w + z > 1 && w^2 < 2", "x y z w"),
+    ("(x^2*z + y^2*z - y)*w > x && w < z", "x y z w"),
+    ("eq((x*z - y)*w, 1) && x + y + z > 0", "x y z w"),
+]
+
+
+@pytest.mark.parametrize("f,vs", LAZARD)
+def test_lazard_residues(f, vs):
+    from wolfsymb import cad
+    F = parse(f)
+    V = [symbol(v) for v in vs.split()]
+    eng = cad._Engine(F, V, use_ec=False)
+    eng.core.build(len(V), False)
+    assert eng.core.stats()["lazard"] >= 1
+    same_set(cylindrical_decomposition(F, V), F, V, n=150)
+
+
+# closed formulas decided by the cylindrical algebraic covering, against the full CAD
+DECISIONS = [
+    ("x^2 + y^2 + z^2 >= x*y + y*z + z*x", [("forAll", "x y z")], True),
+    ("eq(x^2 + y^2 + z^2, 1) && x*y*z > 1/5", [("exists", "x y z")], False),
+    ("eq(x^2 + y^2 + z^2, 1) && x*y*z > 1/6", [("exists", "x y z")], True),
+    ("x^4*y^2 + x^2*y^4 - 3*x^2*y^2 + 1 >= 0", [("forAll", "x y")], True),
+    ("x*y^2 >= 0", [("exists", "x"), ("forAll", "y")], True),
+    ("eq(y^2, x + a)", [("forAll", "a x"), ("exists", "y")], False),
+    ("eq(x^2 + y^2, 1) && eq(z^2 + w^2, 1) && x*z + y*w > 1", [("exists", "x y z w")], False),
+    # exists-forall over six coefficients: 0.26 s as a CAD, about 1 ms as a covering (generic samples after a
+    # projection factor vanished identically over the first, all-zero, sample)
+    ("a*x^2 + 2*b*x*y + c*y^2 + 2*d*x + 2*e*y + f > 0", [("exists", "a b c d e f"), ("forAll", "x y")], True),
+]
+
+
+@pytest.mark.parametrize("f,prefix,expected", DECISIONS)
+def test_covering_decisions(f, prefix, expected):
+    from wolfsymb import cad
+    pre = [(q, [symbol(v) for v in vs.split()]) for q, vs in prefix]
+    assert str(resolve_real(parse(f), pre)) == ("true" if expected else "false")
+    V = [v for _q, vs in pre for v in vs]
+    quant = ["E" if q == "exists" else "A" for q, vs in pre for _v in vs]
+    r = cad._cover(cad._Formula(parse(f), V), V, quant)
+    assert r is not None and r[0] == expected
+    if len(V) <= 5:
+        eng = cad._Engine(parse(f), V, quant=quant)
+        assert eng.core.decide_root() == expected
+
+
+@pytest.mark.parametrize("f,vs", [
+    ("x*y + z*w > 1 && x^3 + y^3 + z^3 + w^3 < 1 && x + y + z + w > 1", "x y z w"),
+    ("eq(x^2 + y^2 + z^2 + w^2 + v^2, 1) && x*y*z*w*v > 1/400", "x y z w v"),
+    ("x^2 + y^2 + z^2 + w^2 + v^2 < 1 && x + y + z + w + v > 2", "x y z w v"),
+    ("eq(x^5 + y^5 - 5*x*y, 1) && x > 2", "x y"),
+])
+def test_covering_witnesses(f, vs):
+    V = [symbol(s) for s in vs.split()]
+    (wit,) = find_instance_real(parse(f), V)
+    assert exact_truth(parse(f), wit)
+
+
+@pytest.mark.parametrize("f,vs", [
+    ("x*y > 1 && x + y < 2 && x > 0", "x y"),
+    ("x^2 + y^2 + z^2 + w^2 < 1 && x + y + z + w > 2", "x y z w"),
+    ("eq(x^4 + y^4, 1) && x^2 + y^2 > 3/2", "x y"),
+    ("eq(x*y*z*w, 1) && x + y + z + w < 4 && x > 0 && y > 0 && z > 0", "x y z w"),
+])
+def test_covering_no_instance(f, vs):
+    V = [symbol(s) for s in vs.split()]
+    assert find_instance_real(parse(f), V) == []
+    assert str(cylindrical_decomposition(parse(f), V)) == "false"
+
+
+def test_linear_elimination_in_existential_blocks():
+    m, s = symbol("m"), symbol("s")
+    f = parse("eq(s, x + y) && x > m && y > m && eq(x*y, 1)")
+    r = resolve_real(f, [("exists", [x, y])], free=[m, s])
+    assert "y" not in str(r) and "x" not in str(r)
+    same_set(r, parse("(m < 1 && s >= 2 && (m <= 0 || m*s < m^2 + 1)) || (m < -1 && s <= -2 && m*s < m^2 + 1)"),
+             [m, s], n=200)
 
 
 def test_equational_constraint_with_quantifiers():

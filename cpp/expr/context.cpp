@@ -1,7 +1,10 @@
 // Contexts, interning tables, reference counting and declarations.
 #include <cctype>
 #include <cstdio>
+#include <new>
 #include <sstream>
+#include <stdexcept>
+#include <thread>
 
 #include "core/hash.hpp"
 #include "expr/expr.hpp"
@@ -25,36 +28,6 @@ uint32_t normalize_assumptions(uint32_t a) {
 }
 
 // ---------------------------------------------------------------- Expr
-
-Expr::Expr(const Node* n) : n_(n) {
-    if (n_) n_->rc.fetch_add(1, std::memory_order_relaxed);
-}
-
-Expr::Expr(const Expr& o) : n_(o.n_) {
-    if (n_) n_->rc.fetch_add(1, std::memory_order_relaxed);
-}
-
-Expr& Expr::operator=(const Expr& o) {
-    if (o.n_) o.n_->rc.fetch_add(1, std::memory_order_relaxed);
-    const Node* old = n_;
-    n_ = o.n_;
-    if (old && old->rc.fetch_sub(1, std::memory_order_acq_rel) == 1) old->ctx->dispose(old);
-    return *this;
-}
-
-Expr& Expr::operator=(Expr&& o) noexcept {
-    if (this != &o) {
-        const Node* old = n_;
-        n_ = o.n_;
-        o.n_ = nullptr;
-        if (old && old->rc.fetch_sub(1, std::memory_order_acq_rel) == 1) old->ctx->dispose(old);
-    }
-    return *this;
-}
-
-Expr::~Expr() {
-    if (n_ && n_->rc.fetch_sub(1, std::memory_order_acq_rel) == 1) n_->ctx->dispose(n_);
-}
 
 void check_same_context(const Expr& a, const Expr& b) {
     if (a.ctx() != b.ctx())
@@ -175,47 +148,68 @@ Builtin builtin_from_mathematica(const std::string& name) {
 }
 
 // ---------------------------------------------------------------- hashing
+//
+// The hash of a node depends only on its kind, children (their hashes) and payload. The key hashes below are what
+// compute_hash gives for the node that the key describes, so a key can be looked up before the node exists.
 
-static uint64_t compute_hash(const Node& n) {
-    uint64_t h = hash_combine(kHashSeed, (uint64_t)n.kind);
+namespace {
+
+uint64_t kind_seed(Kind k) { return hash_combine(kHashSeed, (uint64_t)k); }
+uint64_t hash_pow_key(const Expr& b, const Expr& e) {
+    return hash_combine(hash_combine(kind_seed(Kind::Pow), b.hash()), e.hash());
+}
+uint64_t hash_call_key(const Head* head, const std::vector<Expr>& args) {
+    uint64_t h = hash_combine(kind_seed(Kind::Call), head->hash);
+    for (auto& a : args) h = hash_combine(h, a.hash());
+    return h;
+}
+uint64_t hash_mul_key(const Num& coeff, const std::vector<Expr>& factors) {
+    uint64_t h = hash_combine(kind_seed(Kind::Mul), coeff.hash());
+    for (auto& f : factors) h = hash_combine(h, f.hash());
+    return h;
+}
+uint64_t hash_add_key(const Num& constant, const std::vector<Num>& coeffs, const std::vector<Expr>& terms) {
+    uint64_t h = hash_combine(kind_seed(Kind::Add), constant.hash());
+    for (size_t i = 0; i < terms.size(); ++i) h = hash_combine(hash_combine(h, coeffs[i].hash()), terms[i].hash());
+    return h;
+}
+uint64_t hash_symbol_key(const std::string& name, uint32_t assumptions) {
+    return hash_combine(hash_combine(kind_seed(Kind::Symbol), hash_bytes(name)), assumptions);
+}
+uint64_t hash_constant_key(ConstantId id) { return hash_combine(kind_seed(Kind::Constant), (uint64_t)id); }
+
+uint64_t compute_hash(const Node& n) {
     switch (n.kind) {
         case Kind::Number:
-            return hash_combine(h, static_cast<const NumberNode&>(n).value.hash());
+            return hash_combine(kind_seed(Kind::Number), static_cast<const NumberNode&>(n).value.hash());
         case Kind::Constant:
-            return hash_combine(h, (uint64_t)static_cast<const ConstantNode&>(n).id);
+            return hash_constant_key(static_cast<const ConstantNode&>(n).id);
         case Kind::Symbol: {
             auto& s = static_cast<const SymbolNode&>(n);
-            return hash_combine(hash_combine(h, hash_bytes(s.name)), s.assumptions);
+            return hash_symbol_key(s.name, s.assumptions);
         }
         case Kind::Call: {
             auto& c = static_cast<const CallNode&>(n);
-            h = hash_combine(h, c.head->hash);
-            for (auto& a : c.args) h = hash_combine(h, a.hash());
-            return h;
+            return hash_call_key(c.head, c.args);
         }
         case Kind::Pow: {
             auto& p = static_cast<const PowNode&>(n);
-            return hash_combine(hash_combine(h, p.base.hash()), p.exp.hash());
+            return hash_pow_key(p.base, p.exp);
         }
         case Kind::Mul: {
             auto& m = static_cast<const MulNode&>(n);
-            h = hash_combine(h, m.coeff.hash());
-            for (auto& f : m.factors) h = hash_combine(h, f.hash());
-            return h;
+            return hash_mul_key(m.coeff, m.factors);
         }
         case Kind::Add: {
             auto& a = static_cast<const AddNode&>(n);
-            h = hash_combine(h, a.constant.hash());
-            for (size_t i = 0; i < a.terms.size(); ++i)
-                h = hash_combine(hash_combine(h, a.coeffs[i].hash()), a.terms[i].hash());
-            return h;
+            return hash_add_key(a.constant, a.coeffs, a.terms);
         }
         default:
-            return h;
+            return kind_seed(n.kind);
     }
 }
 
-bool Context::NodeShallowEq::operator()(const Node* a, const Node* b) const {
+bool shallow_equal(const Node* a, const Node* b) {
     if (a == b) return true;
     if (a->kind != b->kind || a->hash != b->hash) return false;
     switch (a->kind) {
@@ -253,6 +247,96 @@ bool Context::NodeShallowEq::operator()(const Node* a, const Node* b) const {
     }
 }
 
+// Storage size of a node of kind k (the blocks of NodePool).
+size_t node_size(Kind k) {
+    switch (k) {
+        case Kind::Number: return sizeof(NumberNode);
+        case Kind::Constant: return sizeof(ConstantNode);
+        case Kind::Symbol: return sizeof(SymbolNode);
+        case Kind::Call: return sizeof(CallNode);
+        case Kind::Pow: return sizeof(PowNode);
+        case Kind::Mul: return sizeof(MulNode);
+        case Kind::Add: return sizeof(AddNode);
+        default: return sizeof(Node);
+    }
+}
+
+// Moves the content of `from` into a new node of the same kind built in `mem`.
+Node* relocate(Node& from, void* mem) {
+    switch (from.kind) {
+        case Kind::Number: return new (mem) NumberNode(std::move(static_cast<NumberNode&>(from).value));
+        case Kind::Constant: return new (mem) ConstantNode(static_cast<ConstantNode&>(from).id);
+        case Kind::Symbol: {
+            auto& s = static_cast<SymbolNode&>(from);
+            return new (mem) SymbolNode(std::move(s.name), s.assumptions);
+        }
+        case Kind::Call: {
+            auto& c = static_cast<CallNode&>(from);
+            return new (mem) CallNode(c.head, std::move(c.args));
+        }
+        case Kind::Pow: {
+            auto& p = static_cast<PowNode&>(from);
+            return new (mem) PowNode(std::move(p.base), std::move(p.exp));
+        }
+        case Kind::Mul: {
+            auto& m = static_cast<MulNode&>(from);
+            return new (mem) MulNode(std::move(m.coeff), std::move(m.factors));
+        }
+        case Kind::Add: {
+            auto& a = static_cast<AddNode&>(from);
+            return new (mem) AddNode(std::move(a.constant), std::move(a.coeffs), std::move(a.terms));
+        }
+        default:
+            throw std::logic_error("relocate: reserved node kind");
+    }
+}
+
+}  // namespace
+
+static_assert(sizeof(AddNode) <= NodePool::kGrain * NodePool::kClasses, "node storage classes too small");
+
+// ---------------------------------------------------------------- node storage
+
+void ShardLock::lock_slow() noexcept {
+    for (unsigned spins = 0;; ++spins) {
+        if (!flag_.load(std::memory_order_relaxed) && !flag_.exchange(true, std::memory_order_acquire)) return;
+        if (spins >= 64) std::this_thread::yield();
+    }
+}
+
+#if defined(__SANITIZE_ADDRESS__)
+#define WOLFSYMB_NODE_POOL_CAP 0
+#elif defined(__has_feature)
+#if __has_feature(address_sanitizer)
+#define WOLFSYMB_NODE_POOL_CAP 0
+#endif
+#endif
+#ifndef WOLFSYMB_NODE_POOL_CAP
+#define WOLFSYMB_NODE_POOL_CAP NodePool::kCap
+#endif
+
+void* NodePool::allocate(size_t bytes) {
+    size_t c = (bytes + kGrain - 1) / kGrain - 1;
+    if (Free* f = head_[c]) {
+        head_[c] = f->next;
+        --count_[c];
+        return f;
+    }
+    return ::operator new((c + 1) * kGrain);
+}
+
+void NodePool::release(void* p, size_t bytes) noexcept {
+    size_t c = (bytes + kGrain - 1) / kGrain - 1;
+    if (count_[c] >= WOLFSYMB_NODE_POOL_CAP) {
+        ::operator delete(p);
+        return;
+    }
+    Free* f = static_cast<Free*>(p);
+    f->next = head_[c];
+    head_[c] = f;
+    ++count_[c];
+}
+
 // ---------------------------------------------------------------- Context
 
 static std::string settings_key(const ContextSettings& s) {
@@ -262,7 +346,8 @@ static std::string settings_key(const ContextSettings& s) {
     return os.str();
 }
 
-Context::Context(ContextSettings s) : settings_(std::move(s)), shards_(new Shard[kShards]) {
+Context::Context(ContextSettings s)
+    : settings_(std::move(s)), shards_(new Shard[kShards]), pools_(new NodePool[kShards]) {
     std::string key = settings_key(settings_);
     id_hash_ = hash_bytes(key);
     char buf[32];
@@ -287,6 +372,7 @@ Context* Context::get(const ContextSettings& s) {
     c->one_ = number(c, Num(1));
     c->minus_one_ = number(c, Num(-1));
     c->half_ = number(c, Num(1, 2));
+    c->e_base_ = c->make_constant(ConstantId::E);
     return c;
 }
 
@@ -295,77 +381,165 @@ Context* Context::default_context() {
     return c;
 }
 
-Expr Context::intern(std::unique_ptr<Node> cand) {
-    if(cand->kind==Kind::Number) {
-        auto& value=static_cast<NumberNode&>(*cand).value;
-        if(value.is_integer() && !COEFF_IS_MPZ(*fmpq_numref(value.re())))
-            return intern_number(std::move(value));
+template <class Match, class Create>
+Expr Context::find_or_create(uint64_t hash, size_t bytes, Match&& match, Create&& create) {
+    const size_t i = hash % kShards;
+    Shard& s = shards_[i];
+    std::lock_guard<ShardLock> lock(s.mu);
+    if (auto it = s.table.find(hash, match)) {
+        const Node* ex = it->node;
+        uint32_t c = ex->rc.load(std::memory_order_relaxed);
+        while (c != 0)
+            if (ex->rc.compare_exchange_weak(c, c + 1, std::memory_order_acq_rel)) return Expr::adopt(ex);
+        s.table.erase(it);  // dying node: replace it (its disposer finds it gone by pointer identity)
     }
-    cand->ctx = this;
-    cand->hash = compute_hash(*cand);
-    Shard& s = shards_[cand->hash % kShards];
-    const Node* found = nullptr;
-    {
-        std::lock_guard<std::mutex> lock(s.mu);
-        auto it = s.table.find(cand.get());
-        if (it != s.table.end()) {
-            const Node* ex = *it;
-            uint32_t c = ex->rc.load(std::memory_order_relaxed);
-            while (c != 0) {
-                if (ex->rc.compare_exchange_weak(c, c + 1, std::memory_order_acq_rel)) {
-                    found = ex;
-                    break;
-                }
-            }
-            if (!found) s.table.erase(it);  // dying node: replace it
-        }
-        if (!found) {
-            const Node* n = cand.release();
-            n->rc.store(1, std::memory_order_relaxed);
-            s.table.insert(n);
-            return Expr::adopt(n);
-        }
+    NodePool& pool = pools_[i];
+    void* mem = pool.allocate(bytes);
+    Node* n;
+    try {
+        n = create(mem);  // copies or moves the key's parts; never releases a reference under the lock
+    } catch (...) {
+        pool.release(mem, bytes);
+        throw;
     }
-    // `cand` is destroyed here, outside the shard lock, because releasing its
-    // children may dispose of nodes in the same shard.
-    return Expr::adopt(found);
+    n->ctx = this;
+    n->hash = hash;
+    s.table.insert(n, hash);
+    return Expr::adopt(n);  // the constructor's count of 1
 }
 
+Expr Context::intern(std::unique_ptr<Node> cand) {
+    if (cand->kind == Kind::Number) return intern_number(std::move(static_cast<NumberNode&>(*cand).value));
+    uint64_t hash = compute_hash(*cand);
+    cand->hash = hash;
+    // `cand` (emptied on a miss) is destroyed after the shard lock is released, because releasing its children
+    // may dispose of nodes in the same shard.
+    return find_or_create(hash, node_size(cand->kind), [&](const Node* s) { return shallow_equal(s, cand.get()); },
+                          [&](void* mem) { return relocate(*cand, mem); });
+}
+
+Expr Context::make_pow(const Expr& base, const Expr& exp) {
+    return find_or_create(
+        hash_pow_key(base, exp), sizeof(PowNode),
+        [&](const Node* s) {
+            return s->kind == Kind::Pow && static_cast<const PowNode*>(s)->base == base &&
+                   static_cast<const PowNode*>(s)->exp == exp;
+        },
+        [&](void* mem) { return new (mem) PowNode(base, exp); });
+}
+
+namespace {
+auto call_match(const Head* head, const std::vector<Expr>& args) {
+    return [head, &args](const Node* s) {
+        return s->kind == Kind::Call && static_cast<const CallNode*>(s)->head == head &&
+               static_cast<const CallNode*>(s)->args == args;
+    };
+}
+auto mul_match(const Num& coeff, const std::vector<Expr>& factors) {
+    return [&coeff, &factors](const Node* s) {
+        return s->kind == Kind::Mul && static_cast<const MulNode*>(s)->factors == factors &&
+               static_cast<const MulNode*>(s)->coeff == coeff;
+    };
+}
+}  // namespace
+
+Expr Context::make_call(const Head* head, std::vector<Expr>&& args) {
+    return find_or_create(hash_call_key(head, args), sizeof(CallNode), call_match(head, args),
+                          [&](void* mem) { return new (mem) CallNode(head, std::move(args)); });
+}
+
+Expr Context::make_call(const Head* head, const std::vector<Expr>& args) {
+    return find_or_create(hash_call_key(head, args), sizeof(CallNode), call_match(head, args),
+                          [&](void* mem) { return new (mem) CallNode(head, args); });
+}
+
+Expr Context::make_mul(Num&& coeff, std::vector<Expr>&& factors) {
+    return find_or_create(hash_mul_key(coeff, factors), sizeof(MulNode), mul_match(coeff, factors),
+                          [&](void* mem) { return new (mem) MulNode(std::move(coeff), std::move(factors)); });
+}
+
+Expr Context::make_mul(const Num& coeff, const std::vector<Expr>& factors) {
+    return find_or_create(hash_mul_key(coeff, factors), sizeof(MulNode), mul_match(coeff, factors),
+                          [&](void* mem) { return new (mem) MulNode(coeff, factors); });
+}
+
+Expr Context::make_add(Num&& constant, std::vector<Num>&& coeffs, std::vector<Expr>&& terms) {
+    return find_or_create(
+        hash_add_key(constant, coeffs, terms), sizeof(AddNode),
+        [&](const Node* s) {
+            if (s->kind != Kind::Add) return false;
+            auto x = static_cast<const AddNode*>(s);
+            return x->terms == terms && x->coeffs == coeffs && x->constant == constant;
+        },
+        [&](void* mem) { return new (mem) AddNode(std::move(constant), std::move(coeffs), std::move(terms)); });
+}
+
+Expr Context::make_symbol(const std::string& name, uint32_t assumptions) {
+    return find_or_create(
+        hash_symbol_key(name, assumptions), sizeof(SymbolNode),
+        [&](const Node* s) {
+            return s->kind == Kind::Symbol && static_cast<const SymbolNode*>(s)->assumptions == assumptions &&
+                   static_cast<const SymbolNode*>(s)->name == name;
+        },
+        [&](void* mem) { return new (mem) SymbolNode(name, assumptions); });
+}
+
+Expr Context::make_constant(ConstantId id) {
+    return find_or_create(
+        hash_constant_key(id), sizeof(ConstantNode),
+        [&](const Node* s) { return s->kind == Kind::Constant && static_cast<const ConstantNode*>(s)->id == id; },
+        [&](void* mem) { return new (mem) ConstantNode(id); });
+}
+
+namespace {
+// Nodes whose count reached zero while another one is being destroyed (destruction is iterative: deep DAGs must
+// not overflow the stack). One thread-local object, so a disposal costs one thread-local lookup.
+struct DisposeQueue {
+    bool active = false;
+    std::vector<const Node*> pending;
+};
+thread_local DisposeQueue t_dispose;
+}  // namespace
+
 void Context::dispose(const Node* n) {
-    // Iterative destruction: deep DAGs must not overflow the stack.
-    thread_local bool active = false;
-    thread_local std::vector<const Node*> pending;
-    pending.push_back(n);
-    if (active) return;
-    active = true;
-    while (!pending.empty()) {
-        const Node* x = pending.back();
-        pending.pop_back();
+    DisposeQueue& q = t_dispose;
+    if (q.active) {
+        q.pending.push_back(n);
+        return;
+    }
+    q.active = true;
+    n->ctx->really_dispose(n);
+    while (!q.pending.empty()) {
+        const Node* x = q.pending.back();
+        q.pending.pop_back();
         x->ctx->really_dispose(x);
     }
-    active = false;
+    q.active = false;
 }
 
 void Context::really_dispose(const Node* n) {
-    Shard& s = shards_[n->hash % kShards];
-    {
-        std::lock_guard<std::mutex> lock(s.mu);
-        if (n->rc.load(std::memory_order_acquire) != 0) return;
-        if(n->kind==Kind::Number && static_cast<const NumberNode*>(n)->value.is_integer() &&
-           !COEFF_IS_MPZ(*fmpq_numref(static_cast<const NumberNode*>(n)->value.re()))) {
-            s.integers.erase(*fmpq_numref(static_cast<const NumberNode*>(n)->value.re()),n);
-        } else {
-            auto it = s.table.find(n);
-            if (it != s.table.end() && *it == n) s.table.erase(it);
-        }
+    const size_t i = n->hash % kShards;
+    Shard& s = shards_[i];
+    std::lock_guard<ShardLock> lock(s.mu);
+    if (n->rc.load(std::memory_order_acquire) != 0) return;
+    if (n->kind == Kind::Number && static_cast<const NumberNode*>(n)->value.is_integer() &&
+        !COEFF_IS_MPZ(*fmpq_numref(static_cast<const NumberNode*>(n)->value.re()))) {
+        s.integers.erase(*fmpq_numref(static_cast<const NumberNode*>(n)->value.re()), n);
+    } else if (auto it = s.table.find_node(n, n->hash)) {
+        s.table.erase(it);
     }
-    delete n;
+    // Destroyed under the lock so that the block goes straight back to this shard's free list: releasing the
+    // children only queues them (t_dispose is active), it takes no lock.
+    size_t bytes = node_size(n->kind);
+    Node* m = const_cast<Node*>(n);
+    m->~Node();
+    pools_[i].release(m, bytes);
 }
 
 size_t Context::live_nodes() const {
     size_t total = 0;
     for (size_t i = 0; i < kShards; ++i) {
-        std::lock_guard<std::mutex> lock(shards_[i].mu);
+        std::lock_guard<ShardLock> lock(shards_[i].mu);
         total += shards_[i].table.size() + shards_[i].integers.size();
     }
     return total;
@@ -377,21 +551,26 @@ static void validate_name(const std::string& name, const char* what) {
                                        "': use letters and digits, starting with a letter");
 }
 
-const Head* Context::builtin(Builtin b) {
+const Head* Context::declare_builtin(Builtin b) {
     std::lock_guard<std::mutex> lock(heads_mu_);
     std::string key = std::string("builtin:") + builtin_native_name(b);
     if (builtin_from_native(builtin_native_name(b)) != b)  // a name shared by arity: the later entries
         key += "/" + std::to_string(builtin_arity(b));
     auto it = heads_.find(key);
-    if (it != heads_.end()) return it->second.get();
-    auto h = std::make_unique<Head>();
-    h->name = builtin_native_name(b);
-    h->arity = builtin_arity(b);
-    h->builtin = b;
-    h->key = key;
-    h->hash = hash_bytes(key);
-    const Head* r = h.get();
-    heads_.emplace(key, std::move(h));
+    const Head* r;
+    if (it != heads_.end()) {
+        r = it->second.get();
+    } else {
+        auto h = std::make_unique<Head>();
+        h->name = builtin_native_name(b);
+        h->arity = builtin_arity(b);
+        h->builtin = b;
+        h->key = key;
+        h->hash = hash_bytes(key);
+        r = h.get();
+        heads_.emplace(key, std::move(h));
+    }
+    builtin_cache_[(uint8_t)b].store(r, std::memory_order_release);
     return r;
 }
 

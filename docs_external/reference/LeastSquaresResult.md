@@ -1,6 +1,6 @@
 # LeastSquaresResult
 
-> `LeastSquaresResult`
+> `LeastSquaresResult`  
 > Local residual candidate and Jacobian diagnostics.
 
 *Module:* `wolfsymb`

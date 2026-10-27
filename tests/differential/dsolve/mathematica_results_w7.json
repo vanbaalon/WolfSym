@@ -1,0 +1,290 @@
+[
+ {
+  "name": "weber-delta2",
+  "mathematica": "solved",
+  "mSeconds": 0.003,
+  "verdict": "agree",
+  "detail": "{\"agree\", \"agree\"}",
+  "mLeafCount": 37
+ },
+ {
+  "name": "weber-shift",
+  "mathematica": "solved",
+  "mSeconds": 0.003,
+  "verdict": "agree",
+  "detail": "{\"agree\", \"agree\"}",
+  "mLeafCount": 50
+ },
+ {
+  "name": "weber-neg",
+  "mathematica": "solved",
+  "mSeconds": 0.003,
+  "verdict": "agree",
+  "detail": "{\"agree\", \"agree\"}",
+  "mLeafCount": 38
+ },
+ {
+  "name": "weber-gauge",
+  "mathematica": "solved",
+  "mSeconds": 0.003,
+  "verdict": "agree",
+  "detail": "{\"agree\", \"agree\"}",
+  "mLeafCount": 69
+ },
+ {
+  "name": "hermite-half",
+  "mathematica": "solved",
+  "mSeconds": 0.003,
+  "verdict": "agree",
+  "detail": "{\"agree\", \"agree\"}",
+  "mLeafCount": 27
+ },
+ {
+  "name": "hermite-nu",
+  "mathematica": "solved",
+  "mSeconds": 0.003,
+  "verdict": "agree",
+  "detail": "{\"agree\", \"agree\"}",
+  "mLeafCount": 27
+ },
+ {
+  "name": "whit-1",
+  "mathematica": "solved",
+  "mSeconds": 0.003,
+  "verdict": "agree",
+  "detail": "{\"agree\", \"agree\"}",
+  "mLeafCount": 28
+ },
+ {
+  "name": "whit-2",
+  "mathematica": "solved",
+  "mSeconds": 0.003,
+  "verdict": "agree",
+  "detail": "{\"agree\", \"agree\"}",
+  "mLeafCount": 24
+ },
+ {
+  "name": "coulomb",
+  "mathematica": "solved",
+  "mSeconds": 0.003,
+  "verdict": "agree",
+  "detail": "{\"agree\", \"agree\"}",
+  "mLeafCount": 20
+ },
+ {
+  "name": "kummer-1",
+  "mathematica": "solved",
+  "mSeconds": 0.004,
+  "verdict": "agree",
+  "detail": "{\"agree\", \"agree\"}",
+  "mLeafCount": 38
+ },
+ {
+  "name": "kummer-2",
+  "mathematica": "solved",
+  "mSeconds": 0.013000000000000001,
+  "verdict": "agree",
+  "detail": "{\"agree\", \"agree\"}",
+  "mLeafCount": 51
+ },
+ {
+  "name": "kummer-shift",
+  "mathematica": "solved",
+  "mSeconds": 0.003,
+  "verdict": "agree",
+  "detail": "{\"agree\", \"agree\"}",
+  "mLeafCount": 46
+ },
+ {
+  "name": "laguerre-half",
+  "mathematica": "solved",
+  "mSeconds": 0.003,
+  "verdict": "agree",
+  "detail": "{\"agree\", \"agree\"}",
+  "mLeafCount": 23
+ },
+ {
+  "name": "gauss-K",
+  "mathematica": "solved",
+  "mSeconds": 0.003,
+  "verdict": "agree",
+  "detail": "{\"agree\", \"agree\"}",
+  "mLeafCount": 35
+ },
+ {
+  "name": "gauss-irr",
+  "mathematica": "solved",
+  "mSeconds": 0.016,
+  "verdict": "agree",
+  "detail": "{\"agree\", \"agree\"}",
+  "mLeafCount": 53
+ },
+ {
+  "name": "gauss-shift",
+  "mathematica": "solved",
+  "mSeconds": 0.019,
+  "verdict": "agree",
+  "detail": "{\"agree\", \"agree\"}",
+  "mLeafCount": 76
+ },
+ {
+  "name": "legendre-half",
+  "mathematica": "solved",
+  "mSeconds": 0.004,
+  "verdict": "agree",
+  "detail": "{\"agree\", \"agree\"}",
+  "mLeafCount": 22
+ },
+ {
+  "name": "legendre-assoc",
+  "mathematica": "solved",
+  "mSeconds": 0.025,
+  "verdict": "agree",
+  "detail": "{\"agree\", \"agree\"}",
+  "mLeafCount": 83
+ },
+ {
+  "name": "gegen-third",
+  "mathematica": "solved",
+  "mSeconds": 0.01,
+  "verdict": "agree",
+  "detail": "{\"agree\", \"agree\"}",
+  "mLeafCount": 115
+ },
+ {
+  "name": "cheb-third",
+  "mathematica": "solved",
+  "mSeconds": 0.025,
+  "verdict": "agree",
+  "detail": "{\"agree\", \"agree\"}",
+  "mLeafCount": 69
+ },
+ {
+  "name": "bessel-x2",
+  "mathematica": "solved",
+  "mSeconds": 0.034,
+  "verdict": "agree",
+  "detail": "{\"agree\", \"agree\"}",
+  "mLeafCount": 34
+ },
+ {
+  "name": "bessel-J1x",
+  "mathematica": "solved",
+  "mSeconds": 0.002,
+  "verdict": "agree",
+  "detail": "{\"agree\", \"agree\"}",
+  "mLeafCount": 24
+ },
+ {
+  "name": "bessel-xJ1",
+  "mathematica": "solved",
+  "mSeconds": 0.003,
+  "verdict": "agree",
+  "detail": "{\"agree\", \"agree\"}",
+  "mLeafCount": 20
+ },
+ {
+  "name": "bessel-sqrtx",
+  "mathematica": "solved",
+  "mSeconds": 0.006,
+  "verdict": "agree",
+  "detail": "{\"agree\", \"agree\"}",
+  "mLeafCount": 31
+ },
+ {
+  "name": "bessel-I13",
+  "mathematica": "solved",
+  "mSeconds": 0.004,
+  "verdict": "agree",
+  "detail": "{\"agree\", \"agree\"}",
+  "mLeafCount": 30
+ },
+ {
+  "name": "bessel-gen",
+  "mathematica": "solved",
+  "mSeconds": 0.011,
+  "verdict": "agree",
+  "detail": "{\"agree\", \"agree\"}",
+  "mLeafCount": 37
+ },
+ {
+  "name": "bessel-exp",
+  "mathematica": "solved",
+  "mSeconds": 0.007,
+  "verdict": "agree",
+  "detail": "{\"agree\", \"agree\"}",
+  "mLeafCount": 46
+ },
+ {
+  "name": "bessel-exp2",
+  "mathematica": "solved",
+  "mSeconds": 0.008,
+  "verdict": "agree",
+  "detail": "{\"agree\", \"agree\"}",
+  "mLeafCount": 36
+ },
+ {
+  "name": "airy-damped",
+  "mathematica": "solved",
+  "mSeconds": 0.002,
+  "verdict": "agree",
+  "detail": "{\"agree\", \"agree\"}",
+  "mLeafCount": 56
+ },
+ {
+  "name": "airy-lin",
+  "mathematica": "solved",
+  "mSeconds": 0.002,
+  "verdict": "agree",
+  "detail": "{\"agree\", \"agree\"}",
+  "mLeafCount": 48
+ },
+ {
+  "name": "airy-gauge",
+  "mathematica": "solved",
+  "mSeconds": 0.002,
+  "verdict": "agree",
+  "detail": "{\"agree\", \"agree\"}",
+  "mLeafCount": 46
+ },
+ {
+  "name": "kov3-klein-tetra",
+  "mathematica": "solved",
+  "mSeconds": 0.245,
+  "verdict": "m-uncomparable",
+  "detail": "{}",
+  "mLeafCount": 910
+ },
+ {
+  "name": "kov3-klein-octa",
+  "mathematica": "solved",
+  "mSeconds": 0.081,
+  "verdict": "m-uncomparable",
+  "detail": "{}",
+  "mLeafCount": 2086
+ },
+ {
+  "name": "kov3-klein-icosa",
+  "mathematica": "solved",
+  "mSeconds": 2.261,
+  "verdict": "m-uncomparable",
+  "detail": "{}",
+  "mLeafCount": 6094
+ },
+ {
+  "name": "kov3-klein-octa-i",
+  "mathematica": "solved",
+  "mSeconds": 1.428,
+  "verdict": "m-uncomparable",
+  "detail": "{}",
+  "mLeafCount": 3316
+ },
+ {
+  "name": "weber2",
+  "mathematica": "solved",
+  "mSeconds": 0.003,
+  "verdict": "agree",
+  "detail": "{\"agree\", \"agree\"}",
+  "mLeafCount": 38
+ }
+]

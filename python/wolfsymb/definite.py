@@ -672,6 +672,47 @@ def _safe(fn):
     return g
 
 
+def _rational_poles(R, x):
+    """Numerical poles (mpmath complex) of a rational function R of x with numeric coefficients, else None."""
+    import mpmath as mp
+    try:
+        num, den = fraction(together(R))
+        if depends(num, x) is False and depends(den, x) is False:
+            return None
+        cn, cd = coefficients(expand(num), [x]), coefficients(expand(den), [x])
+        if not cd or any(k[0] < 0 for k in cd) or any(k[0] < 0 for k in cn):
+            return None
+        dn, dd = max(k[0] for k in cn), max(k[0] for k in cd)
+        if dn > dd or dd < 1:
+            return None
+        coeffs = [numval(cd.get((j,), number(0))) for j in range(dd, -1, -1)]
+        return list(mp.polyroots([mp.mpc(c.real, c.imag) for c in coeffs], maxsteps=200, extraprec=60))
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def _fast_tail(Rt, poles, kappa, start, mp):
+    """Integral of Rt(t) exp(i kappa t) over [start, oo) with Rt rational and decaying (Jordan), by rotating the
+    contour to t = start +- i s (exponential decay, a few quadrature nodes) when Rt has no pole in the quarter plane
+    swept (Re t > start on the side of the rotation); None when it does or the poles are unknown. Replaces mpmath's
+    quadosc (Levin extrapolation over ~60 quadratures) for undamped Fourier tails: 0.2 s -> ~5 ms."""
+    if poles is None or kappa == 0:
+        return None
+    up = kappa > 0
+    eps = mp.mpf(10) ** -12
+    for p in poles:
+        in_sector = (p.imag > -eps) if up else (p.imag < eps)       # on the axis or on the rotation side
+        if p.real >= start - eps and in_sector:
+            return None
+    sg = 1 if up else -1
+    ph = mp.expj(kappa * start)
+
+    def h(s):
+        t = start + sg * 1j * s
+        return Rt(t) * mp.exp(-abs(kappa) * s)
+    return sg * 1j * ph * mp.quad(h, [0, 1, 5, mp.inf])
+
+
 def _oscillatory(f, x, lo, hi, dps):
     """sum R_k(x) exp(I k x) over an infinite interval: the core [-L, L] (or [lo, L]) by quadrature of f,
     each tail component by mpmath.quadosc (k != 0) or quad (k = 0)."""
@@ -692,11 +733,19 @@ def _oscillatory(f, x, lo, hi, dps):
     for k, R in parts.items():
         g = mpcallable(R * api.exp(I * k * x), x)
         kv = abs(numval(k))
+        Rf = mpcallable(R, x) if kv != 0 else None
+        poles = _rational_poles(R, x) if kv != 0 else None
         for side in ([1] if not mp.isinf(lo) else ([-1] if not mp.isinf(hi) else [1, -1])):
             if side == 1:
                 h, start = g, b0
             else:
                 h, start = (lambda t, g=g: g(-t)), -a0
+            if kv != 0 and poles is not None:
+                kap = numval(k).real * side                       # exp(I k x) = exp(I kap t) with t = side * x
+                fast = _fast_tail((lambda t, Rf=Rf, side=side: Rf(side * t)), [side * p for p in poles], kap, start, mp)
+                if fast is not None:
+                    tail += fast
+                    continue
             if kv == 0:
                 tail += mp.quad(h, [start, mp.inf])
             else:

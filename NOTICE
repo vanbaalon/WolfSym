@@ -13,3 +13,8 @@ The text syntax follows the FacetIR specification
 
 Numerical-method attribution and optional numerical backend acknowledgments:
 docs_external/development/numerical-methods-credits.md
+
+The e-graph of cpp/rewrite/egraph.* follows the design of egg (https://github.com/egraphs-good/egg) and egglog
+(https://github.com/egraphs-good/egglog), both MIT-licensed: union-find of e-classes, hash-consed e-nodes and
+deferred rebuilding (Willsey et al., POPL 2021; Zhang et al., PLDI 2023). It is a reimplementation from the papers;
+no egg or egglog source is included. egg and egglog: Copyright (c) the egg and egglog contributors, MIT License.

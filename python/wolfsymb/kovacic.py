@@ -13,8 +13,11 @@ infinity:
   sqrt(U) exp(+- (K/2) int dx/U) with U = exp(int phi) = P prod (x - c)^(e_c/2) and K^2 = Delta U^2 a constant
   (Delta = 4r - 2 phi' - phi^2), a trigonometric pair when K^2 < 0;
 * case 3 (finite primitive Galois group, n = 4, 6, 12): the sets E_c and the recursion for P_i are run and
-  the polynomial of degree n satisfied by w is returned in the result, but not turned into an expression
-  (the algebraic function of degree n has no useful closed form): dsolve reports it.
+  the polynomial of degree n satisfied by w is returned in the result; the solutions are written out by Klein's
+  theorem as 2F1 of a rational pullback z = f(x) of the standard hypergeometric equation of the group (exponent
+  differences 1/2, 1/3 and 1/3, 1/4 or 1/5): f = lam (S h)^-3, lam S^2 h^3 or lam (S h^3)^-1 from the semi-invariant
+  S of degree n and its Hessian S^2 h (h rational: n(n-1)(L' + L^2 - n r) - (n-1)^2 L^2, L = S'/S), lam from one
+  sample point, the identity r = -Q(f) f'^2 - {f, x}/2 checked exactly (over Q, or Q(i) with a real f).
 
 A second solution after case 1 is the reduction of order y1 int dx / y1^2, kept as an unevaluated integral
 `integral(f, x)` when the integrator does not close it. Every solution is checked against the equation before
@@ -33,6 +36,9 @@ Algorithms and credits:
     (the exponent sets of case 2 and the construction of the solutions from U and a constant, the bounds on d).
   van Hoeij, M. and Weil, J.-A., "An algorithm for computing invariants of differential Galois groups",
     J. Pure Appl. Algebra 117-118 (1997) 353-379 (the case structure by the possible groups).
+  van Hoeij, M. and Weil, J.-A., "Solving second order linear differential equations with Klein's theorem",
+    ISSAC 2005, 340-347 (case 3 as a pullback of the standard equation; the map from invariants).
+  Klein, F., "Vorlesungen ueber das Ikosaeder" (1884) (the invariants and the quotient maps of the groups).
   Smith, J. A., "A discussion and implementation of Kovacic's algorithm for ordinary differential
     equations", thesis, 2015 (pole-order necessary conditions and the search organisation).
 Complexity: with k poles, p distinct values of d and degree bound D, case 1 and 2 cost O(k * v) for the
@@ -1098,6 +1104,180 @@ def _case3(r, poles, o, g, max_degree, sign=-1, max_tries=100):
     return None
 
 
+# ---------------------------------------------------------------- case 3 written out: Klein's pullback
+
+_KLEIN = {          # group: (degree n of the semi-invariant S, (a, b) with f = lam S^a h^b, exponent differences)
+    # tetrahedral: (Phi / Hess Phi)^3 = 1/(S h)^3 (Phi of degree 4, its Hessian the conjugate semi-invariant)
+    "tetrahedral": (4, (-3, -3), (Fr(1, 3), Fr(1, 2), Fr(1, 3))),
+    # octahedral: W^3 / t^4 = S^2 h^3 (t of degree 6, W = Hess t of degree 8)
+    "octahedral": (6, (2, 3), (Fr(1, 3), Fr(1, 2), Fr(1, 4))),
+    # icosahedral: I^5 / H^3 = 1/(S h^3) (I of degree 12, H = Hess I of degree 20)
+    "icosahedral": (12, (-1, -3), (Fr(1, 5), Fr(1, 2), Fr(1, 3))),
+}
+
+
+def _semi_invariants(r, poles, o, g, n, max_degree, want=2, max_tries=60):
+    """Logarithmic derivatives (RF) of up to `want` distinct semi-invariants of degree n of u'' = r u: values
+    P prod (x - c)^(n e_c / 12) of a homogeneous polynomial of degree n in a basis whose logarithmic derivative is
+    rational (the n-th symmetric power has a hyperexponential solution; Kovacic's case-3 recursion for P,
+    Ulmer-Weil 1996 section 4)."""
+    cs = sorted(poles)
+    S = RF([1])
+    for c in cs:
+        S = S * _lin(c)
+    Sp = S.der()
+    slots = []
+    for c in cs:
+        if poles[c] == 1:
+            slots.append([(_rat(12), (c, 12))])
+        else:
+            sig = _rad(1 + 4 * _laurent(r, c, 2)[-2])
+            vals = {v for v in (_int_value(_radadd(_rat(6), sig, Fraction_(12 * k, n))) for k in range(-n // 2, n // 2 + 1))
+                    if v is not None}
+            if not vals:
+                return []
+            slots.append([(_rat(v), (c, v)) for v in sorted(vals)])
+    sig = _rad(1 + 4 * g(-2)) if o == 2 else _rad(Fraction_(1))
+    einf = {v for v in (_int_value(_radadd(_rat(6), sig, Fraction_(12 * k, n))) for k in range(-n // 2, n // 2 + 1))
+            if v is not None}
+    cand = []
+    for key, fams in _families(slots).items():
+        s = _int_value(key)
+        if s is None:
+            continue
+        for ei in einf:
+            t = Fraction_(n * (ei - s), 12)
+            if t.denominator == 1 and 0 <= t <= max_degree:
+                cand.extend((int(t), f) for f in fams)
+    cand.sort(key=lambda t: t[0])
+    out = []
+    for dd, f in cand[:max_tries]:
+        if _Search.expired():
+            break
+        theta = RF([0])
+        for c, e in f:
+            theta = theta + RF([Fr(n * e, 12)]) * _lin(c).inv()
+
+        def chain(P, theta=theta):
+            Pi = {n: RF([0]) - RF(P), n + 1: RF([0])}
+            for i in range(n, -1, -1):
+                Pi[i - 1] = (RF([0]) - S * Pi[i].der() + ((Sp * (n - i)) - S * theta) * Pi[i]
+                             - S * S * r * Pi[i + 1] * ((n - i) * (i + 1)))
+            return Pi
+        P = _solve_monic_apply(lambda P_: chain(P_)[-1], dd)
+        if P is None:
+            continue
+        ld = theta + RF(_pder(P), P)
+        if all((ld - o_).n for o_ in out):
+            out.append(ld)
+            if len(out) >= want:
+                break
+    return out
+
+
+def _hg_q(l, m, nn, z):
+    """Q(z) of the normal form y'' + Q y = 0 of Gauss's equation with exponent differences l, m, nn at 0, 1, oo."""
+    return (RF([1 - l * l]) * (_mono(2) * 4).inv() + RF([1 - m * m]) * (_lin(1) * _lin(1) * 4).inv()
+            + RF([l * l + m * m - nn * nn - 1]) * (_mono(1) * _lin(1) * 4).inv())
+
+
+def _compose(q, f):
+    """q(f(x)) for rational functions q, f (RF)."""
+    def peval(p):
+        out = RF([0])
+        for c in reversed(p):
+            out = out * f + RF([c])
+        return out
+    return peval(q.n) / peval(q.d)
+
+
+def _schwarzian(f):
+    f1 = f.der()
+    f2, f3 = f1.der(), f1.der().der()
+    return f3 / f1 - (f2 / f1) * (f2 / f1) * Fraction_(3, 2)
+
+
+def _klein_pullback(r, poles, o, g, group, max_degree):
+    """f (RF) with u'' = r u the pullback of the standard equation of the group by f (Klein's theorem; van Hoeij and
+    Weil, "Solving second order linear differential equations with Klein's theorem", ISSAC 2005), and the exponent
+    differences (l, m, nn) at 0, 1, oo of that standard equation; None when the invariants are not found. f is a
+    product of powers of a semi-invariant S and of its Hessian (degree 0) times a constant lam fixed by r = -Q(f) f'^2 - {f, x}/2,
+    verified exactly as an identity of rational functions."""
+    n, (ka, kb), diffs = _KLEIN[group]
+    lds = _semi_invariants(r, poles, o, g, n, max_degree, want=1)
+    if not lds:
+        return None
+    L = lds[0]
+    # the Hessian of the form at a basis of Wronskian 1: Hess = S^2 h, h = n(n-1)(L' + L^2 - n r) - (n-1)^2 L^2
+    h = (L.der() + L * L - r * n) * (n * (n - 1)) - L * L * ((n - 1) * (n - 1))
+    if h.is_zero():
+        return None
+    L = L * ka + h.der() / h * kb                         # logarithmic derivative of f / lam
+    poly, polar = _split(L)
+    if poly or any(set(parts) != {1} for parts in polar.values()):
+        return None                                       # exp(int L) is not rational
+    F = RF([1])
+    for c, parts in polar.items():
+        e = _real(parts[1])
+        if e.denominator != 1:
+            return None
+        F = F * _lin(c) ** int(e)
+    target = RF([0]) - r - _schwarzian(F) * Fraction_(1, 2)          # = Q(lam F) lam^2 F'^2
+    F1sq = F.der() * F.der()
+    import itertools
+    for l, m, nn in set(itertools.permutations(diffs)):
+        Q = _hg_q(l, m, nn, None)
+        # at a sample point the identity is a polynomial equation in lam
+        for x0 in (Fraction_(3, 7), Fraction_(5, 11), Fraction_(-7, 13)):
+            try:
+                a, b, c_ = _peval(F.n, x0) / _peval(F.d, x0), _peval(F1sq.n, x0) / _peval(F1sq.d, x0), \
+                    _peval(target.n, x0) / _peval(target.d, x0)
+            except ZeroDivisionError:
+                continue
+            if a == 0 or b == 0:
+                continue
+            break
+        else:
+            continue
+        # Q(z) = A/z^2 + B/(z-1)^2 + C/(z(z-1)), lam^2 b Q(lam a) = c_ at the sample point
+        A, B, C = Fraction_(1 - l * l, 4), Fraction_(1 - m * m, 4), Fraction_(l * l + m * m - nn * nn - 1, 4)
+        # polynomial in lam: b (A (a lam - 1)^2 + B a^2 lam^2 + C a lam (a lam - 1)) - c_ a^2 (a lam - 1)^2 = 0
+        p2 = b * (A * a * a + B * a * a + C * a * a) - c_ * a * a * a * a
+        p1 = b * (-2 * A * a - C * a) + 2 * c_ * a * a * a
+        p0 = b * A - c_ * a * a
+        roots = []
+        if p2 == 0:
+            if p1 != 0:
+                roots = [-p0 / p1]
+        else:
+            sq = _ratsqrt(p1 * p1 - 4 * p2 * p0)          # in the field (Q, or Q(i) for poles at +- i s)
+            if sq is not None:
+                roots = [(-p1 + sq) / (2 * p2), (-p1 - sq) / (2 * p2)]
+        for lam in roots:
+            if lam == 0:
+                continue
+            f = (F * lam).reduced()
+            if any(isinstance(v, GQ) and v.im for v in f.n + f.d):
+                continue                                  # a non-real pullback: not written out
+            if (_compose(Q, f) * f.der() * f.der() - target).reduced().is_zero():
+                return f, (l, m, nn)
+    return None
+
+
+def _klein_basis(f, diffs, halfa, x):
+    """The two solutions exp(int halfa) (f')^(-1/2) z^((1-l)/2) (1-z)^((1-m)/2) 2F1(a, b; 1-l; z), z = f(x), and the
+    one with z^((1+l)/2) 2F1(a+l, b+l; 1+l; z) (Riemann's P-symbol of the standard equation)."""
+    from .api import hypergeometric2F1, rational
+    l, m, nn = diffs
+    q = lambda v: rational(v.numerator, v.denominator)
+    z = _rf_expr(f, x)
+    a, b = (1 - l - m + nn) / 2, (1 - l - m - nn) / 2
+    pre = _exp_int(halfa, x) * _rf_expr(f.der(), x) ** rational(-1, 2) * (1 - z) ** q((1 - m) / 2)
+    y1 = pre * z ** q((1 - l) / 2) * hypergeometric2F1(q(a), q(b), q(1 - l), z)
+    y2 = pre * z ** q((1 + l) / 2) * hypergeometric2F1(q(a + l), q(b + l), q(1 + l), z)
+    return [y1, y2]
+
+
 # ---------------------------------------------------------------- driver
 
 class KovacicResult:
@@ -1234,7 +1414,12 @@ def _run(a, b, x, max_degree, cases):
         if res:
             n, Pp, coeffs = res
             grp = {4: "tetrahedral", 6: "octahedral", 12: "icosahedral"}[n]
-            return KovacicResult(3, None, grp, [_rf_expr(c, x) for c in coeffs], n,
+            omega = [_rf_expr(c, x) for c in coeffs]
+            kl = _klein_pullback(r, poles, o, g, grp, max_degree)
+            if kl is not None:
+                return KovacicResult(3, _klein_basis(kl[0], kl[1], halfa, x), grp, omega, n,
+                                     f"{grp} Galois group: Klein pullback z = {_rf_expr(kl[0], x)} of Gauss's equation")
+            return KovacicResult(3, None, grp, omega, n,
                                  f"w = y'/y is a root of a polynomial of degree {n} ({grp} Galois group)")
     if not _Search.complete:
         raise UnsupportedDomainError("kovacic: no Liouvillian solution found, but the search was cut off (degree "
@@ -1301,6 +1486,8 @@ def kovacic_try(b1, c1, x, **kw):
         return None, UnsupportedDomainError(
             "dsolve: Kovacic's algorithm proves that there is no Liouvillian solution (case 4: no solution in "
             "terms of exponentials, integrals and algebraic functions)")
+    if res.case == 3 and res.basis:
+        return res.basis, None                            # 2F1 of Klein's pullback (checked in dsolve)
     if res.case == 3:
         return None, UnsupportedDomainError(
             f"dsolve: Liouvillian solutions exist but are algebraic of degree {res.n} (Kovacic case 3, "

@@ -82,8 +82,9 @@ def test_fourier_default_and_parameters():
 def test_fourier_rules():
     assert eq(F(x*exp(-x**2/2), x, k), ws.I*k*exp(-k**2/2))        # x^n: derivative in k
     assert eq(F(ws.cos(3*x)*exp(-x**2), x, k), (exp(-(k - 3)**2/4) + exp(-(k + 3)**2/4))/(2*sqrt(2)))
-    r = F(1/(x**2 + 2*x + 2), x, k)
-    assert "piecewise" in str(r)                                     # not even in k
+    r = F(1/(x**2 + 2*x + 2), x, k)                                  # not even in k: exp(-i k - |k|), as Mathematica
+    assert "piecewise" not in str(r) and eq(r, sqrt(pi/2)*exp(-I_*k - api.modulus(k)))
+    assert eq(IF(r, k, x), 1/(x**2 + 2*x + 2))
 
 
 def test_mellin_pairs_and_conditions():
@@ -119,8 +120,12 @@ def test_script_bindings():
 
 
 def test_corpus_runs_and_round_trips():
-    sys.path.insert(0, str(Path(__file__).parents[1] / "differential" / "transforms"))
-    import run as corpus_run
+    import importlib.util          # a unique module name: other harnesses (limits_fuzz) also have a run.py
+    path = Path(__file__).parents[1] / "differential" / "transforms" / "run.py"
+    sys.path.insert(0, str(path.parent))
+    spec = importlib.util.spec_from_file_location("transforms_corpus_run", path)
+    corpus_run = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(corpus_run)
     rows = corpus_run.run_all()
     bad = [r for r in rows if r["result"].startswith("ERROR") or r.get("round_trip", "").startswith("differs")]
     assert not bad, bad
@@ -178,3 +183,35 @@ def test_fourier_rational_even_odd_fast_path():
 
 
 I_ = api.I
+
+
+def test_laplace_power_argument_kernels():
+    """W7-3: exp(-b/t) through K_nu, erfc(c/sqrt(t)), series kernels of c t^m (Bessel, trig, erf) term by term."""
+    assert eq(L(a*exp(-a**2/(4*t))/(2*sqrt(pi)*t**api.rational(3, 2)), t, s), exp(-a*sqrt(s)))
+    assert eq(L(api.erfc(a/(2*sqrt(t))), t, s), exp(-a*sqrt(s))/s)
+    assert eq(L(api.besselJ(0, 2*sqrt(a*t)), t, s), exp(-a/s)/s)
+    assert eq(L(api.erf(sqrt(t)), t, s), 1/(s*sqrt(s + 1)))
+    assert eq(L(sin(sqrt(t)), t, s), sqrt(pi)*exp(-1/(4*s))/(2*s**api.rational(3, 2)))
+    r = L(cos(sqrt(t)), t, s)                                        # contiguous to 1F1(1/2; 3/2): erfi
+    assert "erfi" in str(r) and "hypergeometric" not in str(r)
+    assert eq(L(api.besselY(0, t), t, s), -2*api.asinh(s)/(pi*sqrt(s**2 + 1)))
+    assert eq(L(heaviside_theta(t - 1)/sqrt(t**2 - 1), t, s), api.besselK(0, s))
+    assert eq(L(exp(t + 1)*api.erfc((t + api.rational(1, 2))/sqrt(t)), t, s), exp(-sqrt(s))/(sqrt(s)*(sqrt(s) + 1)))
+
+
+def test_inverse_laplace_sqrt_rational_and_series():
+    """W7-3: rational functions of sqrt(s + a) by partial fractions in sqrt(s + a); single-series inversion."""
+    assert eq(IL(1/(sqrt(s)*(s - 1)), s, t), api.erf(sqrt(t))*exp(t))
+    assert eq(IL(1/(s**api.rational(3, 2)*(s + 1)), s, t), 2*sqrt(t/pi) - api.erfi(sqrt(t))*exp(-t))
+    assert eq(IL(1/(s**2*sqrt(s + 1)), s, t), api.erf(sqrt(t))*(2*t - 1)/2 + sqrt(t)*exp(-t)/sqrt(pi))
+    assert eq(IL(1/sqrt((s + 1)*(s + 2)), s, t), api.besselI(0, t/2)*exp(-3*t/2))
+    assert eq(IL(1/(s + a)**b, s, t), t**(b - 1)*exp(-a*t)/api.gamma(b))
+    assert eq(IL(api.besselK(0, s), s, t), heaviside_theta(t - 1)/sqrt(t**2 - 1))
+    # a sum whose terms have no inverse one by one (delta parts cancel): one series at s = oo
+    F_ = L(api.besselJ(2, 3*sqrt(t)), t, s)
+    assert eq(IL(F_, s, t), api.besselJ(2, 3*sqrt(t)))
+
+
+def test_fourier_principal_value():
+    assert eq(F(1/x, x, k), I_*sqrt(pi/2)*api.sign(k))
+    assert eq(IF(F(1/x**2, x, k), k, x), 1/x**2)

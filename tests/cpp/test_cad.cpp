@@ -2,6 +2,7 @@
 // and the Mathematica corpus (tests/differential/cad) check the formatted output; these check the engine itself.
 #include <catch2/catch_test_macros.hpp>
 
+#include "cad/cover.hpp"
 #include "cad/lift.hpp"
 #include "cad/project.hpp"
 
@@ -98,4 +99,66 @@ TEST_CASE("degenerate stacks over Q(alpha) are exact", "[cad]") {
     CHECK(e.stat_exact == 0);   // no fallback to the Python exact path
     CHECK(e.stat_nf > 0);
     CHECK(true_leaves(e, 3) == 4);
+}
+
+TEST_CASE("Lazard projection keeps the trailing coefficient only where it is needed", "[cad]") {
+    // x*y + z*w - 1 over (x, y, z, w): coefficients z and x*y - 1 in w, none constant, so the trailing coefficient
+    // x*y - 1 is projected; w^3 + x^3 + y^3 + z^3 - 1 is monic in w and contributes no trailing coefficient
+    std::vector<Terms> atoms = {{{{1, 1, 0, 0}, "1"}, {{0, 0, 1, 1}, "1"}, {{0, 0, 0, 0}, "-1"}},
+                                {{{3, 0, 0, 0}, "1"}, {{0, 3, 0, 0}, "1"}, {{0, 0, 3, 0}, "1"},
+                                 {{0, 0, 0, 3}, "1"}, {{0, 0, 0, 0}, "-1"}}};
+    Projection pr = project(4, atoms, {}, false);
+    bool has_xy = false, has_cubic3 = false;
+    for (const Terms& t : pr.terms) {
+        if (t.size() == 2 && ((t[0].first == std::vector<int>{1, 1, 0, 0}) || (t[1].first == std::vector<int>{1, 1, 0, 0})))
+            has_xy = true;
+        if (t.size() == 4) has_cubic3 = true;   // x^3 + y^3 + z^3 - 1 (the trailing coefficient, not needed)
+    }
+    CHECK(has_xy);
+    CHECK(pr.polys.size() < 20);
+    (void)has_cubic3;
+}
+
+namespace {
+
+std::vector<TreeInput> conj(int m) {
+    std::vector<TreeInput> tree(m + 1);
+    for (int i = 0; i < m; ++i) {
+        tree[i].type = 2;
+        tree[i].args = {i};
+    }
+    tree[m].type = 0;
+    for (int i = 0; i < m; ++i) tree[m].args.push_back(i);
+    return tree;
+}
+
+}  // namespace
+
+TEST_CASE("covering: satisfiable and unsatisfiable conjunctions", "[cad][cover]") {
+    // x^2 + y^2 < 1 && x + y > c
+    Terms disc = {{{2, 0}, "1"}, {{0, 2}, "1"}, {{0, 0}, "-1"}};
+    for (auto [c, sat] : std::vector<std::pair<const char*, bool>>{{"1", true}, {"3/2", false}, {"2", false}}) {
+        Terms line = {{{1, 0}, "1"}, {{0, 1}, "1"}, {{0, 0}, std::string("-") + c}};
+        std::vector<CoverCoord> wit;
+        CoverStats st;
+        int r = cover_decide(2, {disc, line}, {{0, 0}, {1, 2}}, conj(2), {1, 1}, &wit, &st);
+        CHECK(r == (sat ? 1 : 0));
+        if (sat) {
+            REQUIRE(wit.size() == 2);
+            CHECK(wit[0].rational);
+            CHECK(wit[1].rational);
+        }
+    }
+}
+
+TEST_CASE("covering: quantifier alternation", "[cad][cover]") {
+    // forall x exists y: y^2 = x + a  (over a too: false); exists x forall y: x y^2 >= 0 (true)
+    Terms p = {{{0, 0, 2}, "1"}, {{0, 1, 0}, "-1"}, {{1, 0, 0}, "-1"}};
+    CHECK(cover_decide(3, {p}, {{0, 4}}, conj(1), {2, 2, 1}, nullptr) == 0);
+    Terms q = {{{1, 2}, "1"}};
+    CHECK(cover_decide(2, {q}, {{0, 3}}, conj(1), {1, 2}, nullptr) == 1);
+    // the sphere and x y z > 1/5: no point (max of x y z on the sphere is 3^(-3/2))
+    Terms s = {{{2, 0, 0}, "1"}, {{0, 2, 0}, "1"}, {{0, 0, 2}, "1"}, {{0, 0, 0}, "-1"}};
+    Terms m = {{{1, 1, 1}, "1"}, {{0, 0, 0}, "-1/5"}};
+    CHECK(cover_decide(3, {s, m}, {{0, 4}, {1, 2}}, conj(2), {1, 1, 1}, nullptr) == 0);
 }

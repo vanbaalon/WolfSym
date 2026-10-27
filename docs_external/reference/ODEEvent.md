@@ -1,6 +1,6 @@
 # ODEEvent
 
-> `ODEEvent(function, terminal=False, direction=0, name="event", detection="auto")`
+> `ODEEvent(function, terminal=False, direction=0, name="event", detection="auto")`  
 > Continuous real scalar zero event for an ODE solution.
 
 *Module:* `wolfsymb`

@@ -5,7 +5,7 @@
  "results": [
   {
    "id": "cad01",
-   "mma_seconds": 0.00034700000000000003,
+   "mma_seconds": 0.0003944,
    "check": "True",
    "mma_leaves": 35,
    "ws_leaves": 35,
@@ -14,7 +14,7 @@
   },
   {
    "id": "cad02",
-   "mma_seconds": 0.000458,
+   "mma_seconds": 0.00051225,
    "check": "True",
    "mma_leaves": 50,
    "ws_leaves": 35,
@@ -23,7 +23,7 @@
   },
   {
    "id": "cad03",
-   "mma_seconds": 0.0004907000000000001,
+   "mma_seconds": 0.00056615,
    "check": "True",
    "mma_leaves": 44,
    "ws_leaves": 44,
@@ -32,7 +32,7 @@
   },
   {
    "id": "cad04",
-   "mma_seconds": 0.0006684,
+   "mma_seconds": 0.0007376500000000001,
    "check": "True",
    "mma_leaves": 160,
    "ws_leaves": 87,
@@ -41,7 +41,7 @@
   },
   {
    "id": "cad05",
-   "mma_seconds": 0.00047910000000000004,
+   "mma_seconds": 0.00060715,
    "check": "True",
    "mma_leaves": 43,
    "ws_leaves": 43,
@@ -50,7 +50,7 @@
   },
   {
    "id": "cad06",
-   "mma_seconds": 0.0008568,
+   "mma_seconds": 0.0009163,
    "check": "True",
    "mma_leaves": 91,
    "ws_leaves": 91,
@@ -59,7 +59,7 @@
   },
   {
    "id": "cad07",
-   "mma_seconds": 0.0004932,
+   "mma_seconds": 0.0005393,
    "check": "True",
    "mma_leaves": 35,
    "ws_leaves": 35,
@@ -68,7 +68,7 @@
   },
   {
    "id": "cad08",
-   "mma_seconds": 0.00146505,
+   "mma_seconds": 0.0016153500000000002,
    "check": "True",
    "mma_leaves": 205,
    "ws_leaves": 178,
@@ -77,7 +77,7 @@
   },
   {
    "id": "cad09",
-   "mma_seconds": 0.00033665,
+   "mma_seconds": 0.00036585000000000003,
    "check": "True",
    "mma_leaves": 27,
    "ws_leaves": 27,
@@ -86,7 +86,7 @@
   },
   {
    "id": "cad10",
-   "mma_seconds": 0.0011639999999999999,
+   "mma_seconds": 0.00135905,
    "check": "True",
    "mma_leaves": 104,
    "ws_leaves": 106,
@@ -95,7 +95,7 @@
   },
   {
    "id": "cad11",
-   "mma_seconds": 0.0006023500000000001,
+   "mma_seconds": 0.0006647000000000001,
    "check": "True",
    "mma_leaves": 73,
    "ws_leaves": 73,
@@ -104,7 +104,7 @@
   },
   {
    "id": "cad12",
-   "mma_seconds": 0.0081228,
+   "mma_seconds": 0.008775400000000001,
    "check": "True",
    "mma_leaves": 1025,
    "ws_leaves": 748,
@@ -113,7 +113,7 @@
   },
   {
    "id": "cad13",
-   "mma_seconds": 0.00630125,
+   "mma_seconds": 0.00679375,
    "check": "True",
    "mma_leaves": 417,
    "ws_leaves": 417,
@@ -122,7 +122,7 @@
   },
   {
    "id": "cad14",
-   "mma_seconds": 0.0011001000000000001,
+   "mma_seconds": 0.0012043000000000002,
    "check": "True",
    "mma_leaves": 89,
    "ws_leaves": 89,
@@ -131,7 +131,7 @@
   },
   {
    "id": "qe01",
-   "mma_seconds": 0.001117,
+   "mma_seconds": 0.0014035000000000002,
    "check": "True",
    "mma_leaves": 49,
    "ws_leaves": 27,
@@ -140,7 +140,7 @@
   },
   {
    "id": "qe02",
-   "mma_seconds": 0.0006758000000000001,
+   "mma_seconds": 0.00066965,
    "check": "True",
    "mma_leaves": 7,
    "ws_leaves": 7,
@@ -149,7 +149,7 @@
   },
   {
    "id": "qe03",
-   "mma_seconds": 0.00083745,
+   "mma_seconds": 0.0010428,
    "check": "True",
    "mma_leaves": 10,
    "ws_leaves": 11,
@@ -158,7 +158,7 @@
   },
   {
    "id": "qe04",
-   "mma_seconds": 0.0005718499999999999,
+   "mma_seconds": 0.0007667500000000001,
    "check": "True",
    "mma_leaves": 13,
    "ws_leaves": 9,
@@ -167,7 +167,7 @@
   },
   {
    "id": "qe05",
-   "mma_seconds": 0.00062225,
+   "mma_seconds": 0.00083015,
    "check": "True",
    "mma_leaves": 16,
    "ws_leaves": 8,
@@ -176,7 +176,7 @@
   },
   {
    "id": "qe06",
-   "mma_seconds": 0.0016170000000000002,
+   "mma_seconds": 0.00213905,
    "check": "True",
    "mma_leaves": 32,
    "ws_leaves": 32,
@@ -185,7 +185,7 @@
   },
   {
    "id": "qe07",
-   "mma_seconds": 0.00103885,
+   "mma_seconds": 0.001182,
    "check": "True",
    "mma_leaves": 6,
    "ws_leaves": 4,
@@ -194,7 +194,7 @@
   },
   {
    "id": "qe08",
-   "mma_seconds": 0.00020935,
+   "mma_seconds": 0.00024935,
    "check": "True",
    "mma_leaves": 1,
    "ws_leaves": 1,
@@ -203,7 +203,7 @@
   },
   {
    "id": "qe09",
-   "mma_seconds": 0.0005692000000000001,
+   "mma_seconds": 0.0006464000000000001,
    "check": "True",
    "mma_leaves": 1,
    "ws_leaves": 1,
@@ -212,7 +212,7 @@
   },
   {
    "id": "qe10",
-   "mma_seconds": 0.00072105,
+   "mma_seconds": 0.0008181000000000001,
    "check": "True",
    "mma_leaves": 21,
    "ws_leaves": 21,
@@ -221,7 +221,7 @@
   },
   {
    "id": "fi01",
-   "mma_seconds": 0.001384,
+   "mma_seconds": 0.0014447000000000002,
    "check": "True",
    "mma_leaves": 18,
    "ws_leaves": 18,
@@ -230,7 +230,7 @@
   },
   {
    "id": "fi02",
-   "mma_seconds": 0.00060535,
+   "mma_seconds": 0.00081985,
    "check": "True",
    "mma_leaves": 14,
    "ws_leaves": 14,
@@ -239,7 +239,7 @@
   },
   {
    "id": "fi03",
-   "mma_seconds": 0.0009892500000000001,
+   "mma_seconds": 0.00127735,
    "check": "True",
    "mma_leaves": 17,
    "ws_leaves": 17,
@@ -248,7 +248,7 @@
   },
   {
    "id": "fi04",
-   "mma_seconds": 0.00043145,
+   "mma_seconds": 0.0004974000000000001,
    "check": "True",
    "mma_leaves": 1,
    "ws_leaves": 1,
@@ -257,7 +257,7 @@
   },
   {
    "id": "fi05",
-   "mma_seconds": 0.00073165,
+   "mma_seconds": 0.0008486000000000001,
    "check": "True",
    "mma_leaves": 22,
    "ws_leaves": 22,
@@ -271,7 +271,7 @@
    "ws_leaves": 84,
    "mma": "(cadW`x == -1 && cadW`y == 0) || (Inequality[-1, Less, cadW`x, Less, 0] && (cadW`y == -Sqrt[cadW`x^2 + cadW`x^3] || cadW`y == Sqrt[cadW`x^2 + cadW`x^3])) || (cadW`x == 0 && cadW`y == 0) || (cadW`x > 0 && (cadW`y == -Sqrt[cadW`x^2 + cadW`x^3] || cadW`y == Sqrt[cadW`x^2 + cadW`x^3]))",
    "ws": "((-1 == x && 0 == y || 0 == x && 0 == y) || (-1 < x && x < 0) && (y == Sqrt[x^3 + x^2] || y == -Sqrt[x^3 + x^2])) || 0 < x && (y == Sqrt[x^3 + x^2] || y == -Sqrt[x^3 + x^2])",
-   "mma_seconds": 0.0009209000000000001
+   "mma_seconds": 0.0009084000000000001
   },
   {
    "id": "cad16",
@@ -280,7 +280,7 @@
    "ws_leaves": 145,
    "mma": "(Inequality[-Sqrt[2], Less, cadW`x, Less, 0] && Inequality[Root[-2*cadW`x^2 + cadW`x^4 + (2 + 2*cadW`x^2)*#1^2 + #1^4 & , 1], Less, cadW`y, Less, Root[-2*cadW`x^2 + cadW`x^4 + (2 + 2*cadW`x^2)*#1^2 + #1^4 & , 2]]) || (Inequality[0, Less, cadW`x, Less, Sqrt[2]] && Inequality[Root[-2*cadW`x^2 + cadW`x^4 + (2 + 2*cadW`x^2)*#1^2 + #1^4 & , 1], Less, cadW`y, Less, Root[-2*cadW`x^2 + cadW`x^4 + (2 + 2*cadW`x^2)*#1^2 + #1^4 & , 2]])",
    "ws": "((0 < x && x < Sqrt[2]) && y < indexedRoot[x^4 + 2*x^2*y^2 + y^4 - 2*x^2 + 2*y^2, y, 2]) && indexedRoot[x^4 + 2*x^2*y^2 + y^4 - 2*x^2 + 2*y^2, y, 1] < y || ((x < 0 && y < indexedRoot[x^4 + 2*x^2*y^2 + y^4 - 2*x^2 + 2*y^2, y, 2]) && indexedRoot[x^4 + 2*x^2*y^2 + y^4 - 2*x^2 + 2*y^2, y, 1] < y) && -Sqrt[2] < x",
-   "mma_seconds": 0.0009507500000000001
+   "mma_seconds": 0.0009214500000000001
   },
   {
    "id": "cad17",
@@ -289,7 +289,7 @@
    "ws_leaves": 140,
    "mma": "(cadW`x <= 0 && cadW`y == Root[cadW`x^3 - 3*cadW`x*#1 + #1^3 & , 1]) || (Inequality[0, Less, cadW`x, Less, Root[-4 + #1^3 & , 1, 0]] && (cadW`y == Root[cadW`x^3 - 3*cadW`x*#1 + #1^3 & , 1] || cadW`y == Root[cadW`x^3 - 3*cadW`x*#1 + #1^3 & , 2] || cadW`y == Root[cadW`x^3 - 3*cadW`x*#1 + #1^3 & , 3])) || (cadW`x == Root[-4 + #1^3 & , 1, 0] && (cadW`y == Root[cadW`x^3 - 3*cadW`x*#1 + #1^3 & , 1] || cadW`y == Root[cadW`x^3 - 3*cadW`x*#1 + #1^3 & , 2])) || (cadW`x > Root[-4 + #1^3 & , 1, 0] && cadW`y == Root[cadW`x^3 - 3*cadW`x*#1 + #1^3 & , 1])",
    "ws": "((x == 2^(2/3) && (y == 2^(1/3) || y == -2*2^(1/3)) || y == indexedRoot[x^3 + y^3 - 3*x*y, y, 1] && x <= 0) || y == indexedRoot[x^3 + y^3 - 3*x*y, y, 1] && 2^(2/3) < x) || (0 < x && x < 2^(2/3)) && ((y == indexedRoot[x^3 + y^3 - 3*x*y, y, 1] || y == indexedRoot[x^3 + y^3 - 3*x*y, y, 2]) || y == indexedRoot[x^3 + y^3 - 3*x*y, y, 3])",
-   "mma_seconds": 0.00114035
+   "mma_seconds": 0.00120015
   },
   {
    "id": "cad18",
@@ -298,7 +298,7 @@
    "ws_leaves": 33,
    "mma": "(cadW`x == 0 && cadW`y == 0) || (cadW`x > 0 && (cadW`y == -Sqrt[cadW`x^3] || cadW`y == Sqrt[cadW`x^3]))",
    "ws": "0 == x && 0 == y || 0 < x && (y == Sqrt[x^3] || y == -Sqrt[x^3])",
-   "mma_seconds": 0.0003633
+   "mma_seconds": 0.00036945
   },
   {
    "id": "cad19",
@@ -307,7 +307,7 @@
    "ws_leaves": 51,
    "mma": "Inequality[Root[-1 + #1^2 + #1^4 & , 1, 0], Less, cadW`x, Less, Root[-1 + #1^2 + #1^4 & , 2, 0]] && Inequality[cadW`x^2, Less, cadW`y, Less, Sqrt[1 - cadW`x^2]]",
    "ws": "((x < Root[#^4+#^2-1&, 2] && y < Sqrt[1 - x^2]) && Root[#^4+#^2-1&, 1] < x) && x^2 < y",
-   "mma_seconds": 0.0006925
+   "mma_seconds": 0.0006947
   },
   {
    "id": "cad20",
@@ -316,7 +316,7 @@
    "ws_leaves": 66,
    "mma": "(cadW`x == Root[-1 + #1^2 + #1^3 & , 1, 0] && cadW`y == Root[{-1 + #1^2 + #1^3 & , -1 + #1^2 + #2^2 & }, {1, 1}]) || (cadW`x == Root[-1 + #1^2 + #1^3 & , 1, 0] && cadW`y == Root[{-1 + #1^2 + #1^3 & , -1 + #1^2 + #2^2 & }, {1, 2}])",
    "ws": "x == Root[#^3+#^2-1&, 1] && (y == Root[#^6-2*#^4+3*#^2-1&, 1] || y == Root[#^6-2*#^4+3*#^2-1&, 2])",
-   "mma_seconds": 0.0005717
+   "mma_seconds": 0.0006568
   },
   {
    "id": "cad21",
@@ -325,7 +325,7 @@
    "ws_leaves": 102,
    "mma": "(cadW`x < 0 && (cadW`y < -(Sqrt[(-1 + 2*cadW`x^3)/cadW`x]/Sqrt[6]) || cadW`y > Sqrt[(-1 + 2*cadW`x^3)/cadW`x]/Sqrt[6])) || (cadW`x > Root[-1 + 2*#1^3 & , 1, 0] && Inequality[-(Sqrt[(-1 + 2*cadW`x^3)/cadW`x]/Sqrt[6]), Less, cadW`y, Less, Sqrt[(-1 + 2*cadW`x^3)/cadW`x]/Sqrt[6]])",
    "ws": "x < 0 && (y < Sqrt[12*x^4 - 6*x]/(6*x) || -Sqrt[12*x^4 - 6*x]/(6*x) < y) || (y < Sqrt[12*x^4 - 6*x]/(6*x) && 2^(2/3)/2 < x) && -Sqrt[12*x^4 - 6*x]/(6*x) < y",
-   "mma_seconds": 0.0007554
+   "mma_seconds": 0.0007737
   },
   {
    "id": "cad22",
@@ -334,7 +334,7 @@
    "ws_leaves": 98,
    "mma": "(cadW`x < 0 && cadW`y < (-2 + 2*cadW`x)/(-2 + cadW`x) && cadW`z == Sqrt[cadW`x^2 + cadW`y^2]) || (cadW`x == 0 && ((cadW`y < 0 && cadW`z == Sqrt[cadW`y^2]) || (Inequality[0, Less, cadW`y, Less, 1] && cadW`z == Sqrt[cadW`y^2]))) || (Inequality[0, Less, cadW`x, Less, 2] && cadW`y < (-2 + 2*cadW`x)/(-2 + cadW`x) && cadW`z == Sqrt[cadW`x^2 + cadW`y^2])",
    "ws": "(0 == x && ((z == Sqrt[y^2] && 0 < y) && y < 1 || z == Sqrt[y^2] && y < 0) || ((z == Sqrt[x^2 + y^2] && 0 < x) && x < 2) && y < (2*x - 2)/(x - 2)) || (z == Sqrt[x^2 + y^2] && x < 0) && y < (2*x - 2)/(x - 2)",
-   "mma_seconds": 0.0017590499999999998
+   "mma_seconds": 0.0017953
   },
   {
    "id": "cad23",
@@ -343,7 +343,7 @@
    "ws_leaves": 47,
    "mma": "(cadW`x == -1 && cadW`y == 0 && cadW`z == 1) || (Inequality[-1, Less, cadW`x, Less, 1] && ((cadW`y == -Sqrt[1 - cadW`x^2] && cadW`z == 1) || (Inequality[-Sqrt[1 - cadW`x^2], Less, cadW`y, Less, Sqrt[1 - cadW`x^2]] && Inequality[cadW`x^2 + cadW`y^2, LessEqual, cadW`z, LessEqual, 1]) || (cadW`y == Sqrt[1 - cadW`x^2] && cadW`z == 1))) || (cadW`x == 1 && cadW`y == 0 && cadW`z == 1)",
    "ws": "((((-1 <= x && x <= 1) && y <= Sqrt[1 - x^2]) && z <= 1) && -Sqrt[1 - x^2] <= y) && x^2 + y^2 <= z",
-   "mma_seconds": 0.0010105
+   "mma_seconds": 0.0010198000000000002
   },
   {
    "id": "cad24",
@@ -352,7 +352,7 @@
    "ws_leaves": 115,
    "mma": "(cadW`x <= -Sqrt[2] && cadW`y < cadW`x/2 && Inequality[2/cadW`x, Less, cadW`z, Less, cadW`y^(-1)]) || (Inequality[-Sqrt[2], Less, cadW`x, Less, 0] && cadW`y < cadW`x^(-1) && Inequality[2/cadW`x, Less, cadW`z, Less, cadW`y^(-1)]) || (Inequality[0, Less, cadW`x, Less, Sqrt[2]] && cadW`y > cadW`x^(-1) && Inequality[cadW`y^(-1), Less, cadW`z, Less, 2/cadW`x]) || (cadW`x >= Sqrt[2] && cadW`y > cadW`x/2 && Inequality[cadW`y^(-1), Less, cadW`z, Less, 2/cadW`x])",
    "ws": "(((((x <= Sqrt[2] && 0 < x) && z < 2/x) && 1/x < y) && 1/y < z || ((x <= -Sqrt[2] && y < x/2) && z < 1/y) && 2/x < z) || (((x < 0 && y < 1/x) && z < 1/y) && -Sqrt[2] < x) && 2/x < z) || ((z < 2/x && Sqrt[2] < x) && 1/y < z) && x/2 < y",
-   "mma_seconds": 0.00134945
+   "mma_seconds": 0.00141745
   },
   {
    "id": "cad25",
@@ -361,7 +361,7 @@
    "ws_leaves": 121,
    "mma": "Inequality[-1, Less, cadW`x, Less, 1] && Inequality[-Sqrt[1 - cadW`x^2], Less, cadW`y, Less, Sqrt[1 - cadW`x^2]] && Inequality[-Sqrt[1 - cadW`x^2 - cadW`y^2], Less, cadW`z, Less, Sqrt[1 - cadW`x^2 - cadW`y^2]] && Inequality[-Sqrt[1 - cadW`x^2 - cadW`y^2 - cadW`z^2], Less, cadW`w, Less, Sqrt[1 - cadW`x^2 - cadW`y^2 - cadW`z^2]]",
    "ws": "((((((-1 < x && w < Sqrt[1 - x^2 - y^2 - z^2]) && x < 1) && y < Sqrt[1 - x^2]) && z < Sqrt[1 - x^2 - y^2]) && -Sqrt[1 - x^2] < y) && -Sqrt[1 - x^2 - y^2] < z) && -Sqrt[1 - x^2 - y^2 - z^2] < w",
-   "mma_seconds": 0.0009452500000000001
+   "mma_seconds": 0.0009629
   },
   {
    "id": "cad26",
@@ -370,7 +370,7 @@
    "ws_leaves": 1364,
    "mma": "(cadW`x == -1 && cadW`y == 0 && cadW`z == 0 && cadW`w == 0) || (Inequality[-1, Less, cadW`x, Less, -(1/Sqrt[2])] && ((cadW`y == -Sqrt[1 - cadW`x^2] && cadW`z == -Sqrt[1 - cadW`x^2 - cadW`y^2] && cadW`w == -Sqrt[1 - cadW`x^2 - cadW`y^2 - cadW`z^2]) || (Inequality[-Sqrt[1 - cadW`x^2], Less, cadW`y, Less, Sqrt[1 - cadW`x^2]] && ((cadW`z == -Sqrt[1 - cadW`x^2 - cadW`y^2] && cadW`w == -Sqrt[1 - cadW`x^2 - cadW`y^2 - cadW`z^2]) || (Inequality[-Sqrt[1 - cadW`x^2 - cadW`y^2], Less, cadW`z, Less, Sqrt[1 - cadW`x^2 - cadW`y^2]] && (cadW`w == -Sqrt[1 - cadW`x^2 - cadW`y^2 - cadW`z^2] || cadW`w == Sqrt[1 - cadW`x^2 - cadW`y^2 - cadW`z^2])) || (cadW`z == Sqrt[1 - cadW`x^2 - cadW`y^2] && cadW`w == -Sqrt[1 - cadW`x^2 - cadW`y^2 - cadW`z^2]))) || (cadW`y == Sqrt[1 - cadW`x^2] && cadW`z == -Sqrt[1 - cadW`x^2 - cadW`y^2] && cadW`w == -Sqrt[1 - cadW`x^2 - cadW`y^2 - cadW`z^2]))) || (cadW`x == -(1/Sqrt[2]) && ((cadW`y == -Sqrt[1 - cadW`x^2] && cadW`z == -Sqrt[1 - cadW`x^2 - cadW`y^2] && cadW`w == -Sqrt[1 - cadW`x^2 - cadW`y^2 - cadW`z^2]) || (Inequality[-Sqrt[1 - cadW`x^2], Less, cadW`y, Less, -Sqrt[1 - 2*cadW`x^2]] && ((cadW`z == -Sqrt[1 - cadW`x^2 - cadW`y^2] && cadW`w == -Sqrt[1 - cadW`x^2 - cadW`y^2 - cadW`z^2]) || (Inequality[-Sqrt[1 - cadW`x^2 - cadW`y^2], Less, cadW`z, Less, Sqrt[1 - cadW`x^2 - cadW`y^2]] && (cadW`w == -Sqrt[1 - cadW`x^2 - cadW`y^2 - cadW`z^2] || cadW`w == Sqrt[1 - cadW`x^2 - cadW`y^2 - cadW`z^2])) || (cadW`z == Sqrt[1 - cadW`x^2 - cadW`y^2] && cadW`w == -Sqrt[1 - cadW`x^2 - cadW`y^2 - cadW`z^2]))) || (cadW`y == -Sqrt[1 - 2*cadW`x^2] && ((cadW`z == -Sqrt[1 - cadW`x^2 - cadW`y^2] && cadW`w == -Sqrt[1 - cadW`x^2 - cadW`y^2 - cadW`z^2]) || (Inequality[-Sqrt[1 - cadW`x^2 - cadW`y^2], Less, cadW`z, Less, -Sqrt[1 - 2*cadW`x^2 - cadW`y^2]] && (cadW`w == -Sqrt[1 - cadW`x^2 - cadW`y^2 - cadW`z^2] || cadW`w == Sqrt[1 - cadW`x^2 - cadW`y^2 - cadW`z^2])) || (cadW`z == -Sqrt[1 - 2*cadW`x^2 - cadW`y^2] && cadW`w == Sqrt[1 - cadW`x^2 - cadW`y^2 - cadW`z^2]) || (Inequality[-Sqrt[1 - 2*cadW`x^2 - cadW`y^2], Less, cadW`z, Less, Sqrt[1 - cadW`x^2 - cadW`y^2]] && (cadW`w == -Sqrt[1 - cadW`x^2 - cadW`y^2 - cadW`z^2] || cadW`w == Sqrt[1 - cadW`x^2 - cadW`y^2 - cadW`z^2])) || (cadW`z == Sqrt[1 - cadW`x^2 - cadW`y^2] && cadW`w == -Sqrt[1 - cadW`x^2 - cadW`y^2 - cadW`z^2]))) || (Inequality[-Sqrt[1 - 2*cadW`x^2], Less, cadW`y, Less, Sqrt[1 - cadW`x^2]] && ((cadW`z == -Sqrt[1 - cadW`x^2 - cadW`y^2] && cadW`w == -Sqrt[1 - cadW`x^2 - cadW`y^2 - cadW`z^2]) || (Inequality[-Sqrt[1 - cadW`x^2 - cadW`y^2], Less, cadW`z, Less, Sqrt[1 - cadW`x^2 - cadW`y^2]] && (cadW`w == -Sqrt[1 - cadW`x^2 - cadW`y^2 - cadW`z^2] || cadW`w == Sqrt[1 - cadW`x^2 - cadW`y^2 - cadW`z^2])) || (cadW`z == Sqrt[1 - cadW`x^2 - cadW`y^2] && cadW`w == -Sqrt[1 - cadW`x^2 - cadW`y^2 - cadW`z^2]))) || (cadW`y == Sqrt[1 - cadW`x^2] && cadW`z == -Sqrt[1 - cadW`x^2 - cadW`y^2] && cadW`w == -Sqrt[1 - cadW`x^2 - cadW`y^2 - cadW`z^2]))) || (Inequality[-(1/Sqrt[2]), Less, cadW`x, Less, 0] && ((cadW`y == -Sqrt[1 - cadW`x^2] && cadW`z == -Sqrt[1 - cadW`x^2 - cadW`y^2] && cadW`w == -Sqrt[1 - cadW`x^2 - cadW`y^2 - cadW`z^2]) || (Inequality[-Sqrt[1 - cadW`x^2], Less, cadW`y, Less, -Sqrt[1 - 2*cadW`x^2]] && ((cadW`z == -Sqrt[1 - cadW`x^2 - cadW`y^2] && cadW`w == -Sqrt[1 - cadW`x^2 - cadW`y^2 - cadW`z^2]) || (Inequality[-Sqrt[1 - cadW`x^2 - cadW`y^2], Less, cadW`z, Less, Sqrt[1 - cadW`x^2 - cadW`y^2]] && (cadW`w == -Sqrt[1 - cadW`x^2 - cadW`y^2 - cadW`z^2] || cadW`w == Sqrt[1 - cadW`x^2 - cadW`y^2 - cadW`z^2])) || (cadW`z == Sqrt[1 - cadW`x^2 - cadW`y^2] && cadW`w == -Sqrt[1 - cadW`x^2 - cadW`y^2 - cadW`z^2]))) || (cadW`y == -Sqrt[1 - 2*cadW`x^2] && ((cadW`z == -Sqrt[1 - cadW`x^2 - cadW`y^2] && cadW`w == -Sqrt[1 - cadW`x^2 - cadW`y^2 - cadW`z^2]) || (Inequality[-Sqrt[1 - cadW`x^2 - cadW`y^2], Less, cadW`z, Less, -Sqrt[1 - 2*cadW`x^2 - cadW`y^2]] && (cadW`w == -Sqrt[1 - cadW`x^2 - cadW`y^2 - cadW`z^2] || cadW`w == Sqrt[1 - cadW`x^2 - cadW`y^2 - cadW`z^2])) || (cadW`z == -Sqrt[1 - 2*cadW`x^2 - cadW`y^2] && cadW`w == Sqrt[1 - cadW`x^2 - cadW`y^2 - cadW`z^2]) || (Inequality[-Sqrt[1 - 2*cadW`x^2 - cadW`y^2], Less, cadW`z, Less, Sqrt[1 - cadW`x^2 - cadW`y^2]] && (cadW`w == -Sqrt[1 - cadW`x^2 - cadW`y^2 - cadW`z^2] || cadW`w == Sqrt[1 - cadW`x^2 - cadW`y^2 - cadW`z^2])) || (cadW`z == Sqrt[1 - cadW`x^2 - cadW`y^2] && cadW`w == -Sqrt[1 - cadW`x^2 - cadW`y^2 - cadW`z^2]))) || (Inequality[-Sqrt[1 - 2*cadW`x^2], Less, cadW`y, Less, Sqrt[1 - 2*cadW`x^2]] && ((cadW`z == -Sqrt[1 - cadW`x^2 - cadW`y^2] && cadW`w == -Sqrt[1 - cadW`x^2 - cadW`y^2 - cadW`z^2]) || (Inequality[-Sqrt[1 - cadW`x^2 - cadW`y^2], Less, cadW`z, Less, -Sqrt[1 - 2*cadW`x^2 - cadW`y^2]] && (cadW`w == -Sqrt[1 - cadW`x^2 - cadW`y^2 - cadW`z^2] || cadW`w == Sqrt[1 - cadW`x^2 - cadW`y^2 - cadW`z^2])) || (Inequality[-Sqrt[1 - 2*cadW`x^2 - cadW`y^2], LessEqual, cadW`z, LessEqual, Sqrt[1 - 2*cadW`x^2 - cadW`y^2]] && cadW`w == Sqrt[1 - cadW`x^2 - cadW`y^2 - cadW`z^2]) || (Inequality[Sqrt[1 - 2*cadW`x^2 - cadW`y^2], Less, cadW`z, Less, Sqrt[1 - cadW`x^2 - cadW`y^2]] && (cadW`w == -Sqrt[1 - cadW`x^2 - cadW`y^2 - cadW`z^2] || cadW`w == Sqrt[1 - cadW`x^2 - cadW`y^2 - cadW`z^2])) || (cadW`z == Sqrt[1 - cadW`x^2 - cadW`y^2] && cadW`w == -Sqrt[1 - cadW`x^2 - cadW`y^2 - cadW`z^2]))) || (cadW`y == Sqrt[1 - 2*cadW`x^2] && ((cadW`z == -Sqrt[1 - cadW`x^2 - cadW`y^2] && cadW`w == -Sqrt[1 - cadW`x^2 - cadW`y^2 - cadW`z^2]) || (Inequality[-Sqrt[1 - cadW`x^2 - cadW`y^2], Less, cadW`z, Less, -Sqrt[1 - 2*cadW`x^2 - cadW`y^2]] && (cadW`w == -Sqrt[1 - cadW`x^2 - cadW`y^2 - cadW`z^2] || cadW`w == Sqrt[1 - cadW`x^2 - cadW`y^2 - cadW`z^2])) || (cadW`z == -Sqrt[1 - 2*cadW`x^2 - cadW`y^2] && cadW`w == Sqrt[1 - cadW`x^2 - cadW`y^2 - cadW`z^2]) || (Inequality[-Sqrt[1 - 2*cadW`x^2 - cadW`y^2], Less, cadW`z, Less, Sqrt[1 - cadW`x^2 - cadW`y^2]] && (cadW`w == -Sqrt[1 - cadW`x^2 - cadW`y^2 - cadW`z^2] || cadW`w == Sqrt[1 - cadW`x^2 - cadW`y^2 - cadW`z^2])) || (cadW`z == Sqrt[1 - cadW`x^2 - cadW`y^2] && cadW`w == -Sqrt[1 - cadW`x^2 - cadW`y^2 - cadW`z^2]))) || (Inequality[Sqrt[1 - 2*cadW`x^2], Less, cadW`y, Less, Sqrt[1 - cadW`x^2]] && ((cadW`z == -Sqrt[1 - cadW`x^2 - cadW`y^2] && cadW`w == -Sqrt[1 - cadW`x^2 - cadW`y^2 - cadW`z^2]) || (Inequality[-Sqrt[1 - cadW`x^2 - cadW`y^2], Less, cadW`z, Less, Sqrt[1 - cadW`x^2 - cadW`y^2]] && (cadW`w == -Sqrt[1 - cadW`x^2 - cadW`y^2 - cadW`z^2] || cadW`w == Sqrt[1 - cadW`x^2 - cadW`y^2 - cadW`z^2])) || (cadW`z == Sqrt[1 - cadW`x^2 - cadW`y^2] && cadW`w == -Sqrt[1 - cadW`x^2 - cadW`y^2 - cadW`z^2]))) || (cadW`y == Sqrt[1 - cadW`x^2] && cadW`z == -Sqrt[1 - cadW`x^2 - cadW`y^2] && cadW`w == -Sqrt[1 - cadW`x^2 - cadW`y^2 - cadW`z^2]))) || (Inequality[0, LessEqual, cadW`x, Less, 1/Sqrt[2]] && Inequality[-Sqrt[1 - 2*cadW`x^2], Less, cadW`y, Less, Sqrt[1 - 2*cadW`x^2]] && Inequality[-Sqrt[1 - 2*cadW`x^2 - cadW`y^2], Less, cadW`z, Less, Sqrt[1 - 2*cadW`x^2 - cadW`y^2]] && cadW`w == Sqrt[1 - cadW`x^2 - cadW`y^2 - cadW`z^2])",
    "ws": "((((-1 == x && 0 == w) && 0 == y) && 0 == z || (((((w == Sqrt[1 - x^2 - y^2 - z^2] && 0 <= x) && x < Sqrt[2]/2) && y < Sqrt[1 - 2*x^2]) && z < Sqrt[1 - 2*x^2 - y^2]) && -Sqrt[1 - 2*x^2] < y) && -Sqrt[1 - 2*x^2 - y^2] < z) || (-Sqrt[2]/2 <= x && x < 0) && (((((w == -Sqrt[1 - x^2 - y^2 - z^2] && y == Sqrt[1 - x^2]) && z == -Sqrt[1 - x^2 - y^2] || (w == -Sqrt[1 - x^2 - y^2 - z^2] && y == -Sqrt[1 - x^2]) && z == -Sqrt[1 - x^2 - y^2]) || (y <= Sqrt[1 - 2*x^2] && -Sqrt[1 - 2*x^2] <= y) && (((((w == Sqrt[1 - x^2 - y^2 - z^2] && z <= Sqrt[1 - 2*x^2 - y^2]) && -Sqrt[1 - 2*x^2 - y^2] <= z || w == -Sqrt[1 - x^2 - y^2 - z^2] && z == Sqrt[1 - x^2 - y^2]) || w == -Sqrt[1 - x^2 - y^2 - z^2] && z == -Sqrt[1 - x^2 - y^2]) || (z < Sqrt[1 - x^2 - y^2] && Sqrt[1 - 2*x^2 - y^2] < z) && (w == Sqrt[1 - x^2 - y^2 - z^2] || w == -Sqrt[1 - x^2 - y^2 - z^2])) || (z < -Sqrt[1 - 2*x^2 - y^2] && -Sqrt[1 - x^2 - y^2] < z) && (w == Sqrt[1 - x^2 - y^2 - z^2] || w == -Sqrt[1 - x^2 - y^2 - z^2]))) || (y < Sqrt[1 - x^2] && Sqrt[1 - 2*x^2] < y) && ((w == -Sqrt[1 - x^2 - y^2 - z^2] && z == Sqrt[1 - x^2 - y^2] || w == -Sqrt[1 - x^2 - y^2 - z^2] && z == -Sqrt[1 - x^2 - y^2]) || (z < Sqrt[1 - x^2 - y^2] && -Sqrt[1 - x^2 - y^2] < z) && (w == Sqrt[1 - x^2 - y^2 - z^2] || w == -Sqrt[1 - x^2 - y^2 - z^2]))) || (y < -Sqrt[1 - 2*x^2] && -Sqrt[1 - x^2] < y) && ((w == -Sqrt[1 - x^2 - y^2 - z^2] && z == Sqrt[1 - x^2 - y^2] || w == -Sqrt[1 - x^2 - y^2 - z^2] && z == -Sqrt[1 - x^2 - y^2]) || (z < Sqrt[1 - x^2 - y^2] && -Sqrt[1 - x^2 - y^2] < z) && (w == Sqrt[1 - x^2 - y^2 - z^2] || w == -Sqrt[1 - x^2 - y^2 - z^2])))) || (-1 < x && x < -Sqrt[2]/2) && (((w == -Sqrt[1 - x^2 - y^2 - z^2] && y == Sqrt[1 - x^2]) && z == -Sqrt[1 - x^2 - y^2] || (w == -Sqrt[1 - x^2 - y^2 - z^2] && y == -Sqrt[1 - x^2]) && z == -Sqrt[1 - x^2 - y^2]) || (y < Sqrt[1 - x^2] && -Sqrt[1 - x^2] < y) && ((w == -Sqrt[1 - x^2 - y^2 - z^2] && z == Sqrt[1 - x^2 - y^2] || w == -Sqrt[1 - x^2 - y^2 - z^2] && z == -Sqrt[1 - x^2 - y^2]) || (z < Sqrt[1 - x^2 - y^2] && -Sqrt[1 - x^2 - y^2] < z) && (w == Sqrt[1 - x^2 - y^2 - z^2] || w == -Sqrt[1 - x^2 - y^2 - z^2])))",
-   "mma_seconds": 0.01687595
+   "mma_seconds": 0.01765165
   },
   {
    "id": "cad27",
@@ -379,7 +379,7 @@
    "ws_leaves": 46,
    "mma": "Inequality[0, Less, cadW`x, Less, 1] && Inequality[0, Less, cadW`y, Less, 1 - cadW`x] && Inequality[0, Less, cadW`z, Less, 1 - cadW`x - cadW`y] && Inequality[0, Less, cadW`w, Less, 1 - cadW`x - cadW`y - cadW`z]",
    "ws": "((((((0 < w && 0 < x) && 0 < y) && 0 < z) && w < 1 - x - y - z) && x < 1) && y < 1 - x) && z < 1 - x - y",
-   "mma_seconds": 0.0006040500000000001
+   "mma_seconds": 0.0006434
   },
   {
    "id": "cad28",
@@ -388,7 +388,7 @@
    "ws_leaves": 1349,
    "mma": "(Inequality[Root[27 - 125*#1^2 + 75*#1^4 - 15*#1^6 + #1^8 & , 1, 0], Less, cadW`x, Less, Root[27 - 125*#1^2 + 75*#1^4 - 15*#1^6 + #1^8 & , 2, 0]] && ((Inequality[Root[2 + (-5*cadW`x + cadW`x^3)*#1 + cadW`x*#1^3 & , 1], Less, cadW`y, Less, Root[2 + (-5*cadW`x + cadW`x^3)*#1 + cadW`x*#1^3 & , 2]] && ((Inequality[Root[1 + (-5*cadW`x^2*cadW`y^2 + cadW`x^4*cadW`y^2 + cadW`x^2*cadW`y^4)*#1^2 + cadW`x^2*cadW`y^2*#1^4 & , 1], Less, cadW`z, Less, Root[1 + (-5*cadW`x^2*cadW`y^2 + cadW`x^4*cadW`y^2 + cadW`x^2*cadW`y^4)*#1^2 + cadW`x^2*cadW`y^2*#1^4 & , 2]] && Inequality[-Sqrt[5 - cadW`x^2 - cadW`y^2 - cadW`z^2], Less, cadW`w, Less, 1/(cadW`x*cadW`y*cadW`z)]) || (Inequality[Root[1 + (-5*cadW`x^2*cadW`y^2 + cadW`x^4*cadW`y^2 + cadW`x^2*cadW`y^4)*#1^2 + cadW`x^2*cadW`y^2*#1^4 & , 3], Less, cadW`z, Less, Root[1 + (-5*cadW`x^2*cadW`y^2 + cadW`x^4*cadW`y^2 + cadW`x^2*cadW`y^4)*#1^2 + cadW`x^2*cadW`y^2*#1^4 & , 4]] && Inequality[1/(cadW`x*cadW`y*cadW`z), Less, cadW`w, Less, Sqrt[5 - cadW`x^2 - cadW`y^2 - cadW`z^2]]))) || (Inequality[Root[-2 + (-5*cadW`x + cadW`x^3)*#1 + cadW`x*#1^3 & , 2], Less, cadW`y, Less, Root[-2 + (-5*cadW`x + cadW`x^3)*#1 + cadW`x*#1^3 & , 3]] && ((Inequality[Root[1 + (-5*cadW`x^2*cadW`y^2 + cadW`x^4*cadW`y^2 + cadW`x^2*cadW`y^4)*#1^2 + cadW`x^2*cadW`y^2*#1^4 & , 1], Less, cadW`z, Less, Root[1 + (-5*cadW`x^2*cadW`y^2 + cadW`x^4*cadW`y^2 + cadW`x^2*cadW`y^4)*#1^2 + cadW`x^2*cadW`y^2*#1^4 & , 2]] && Inequality[1/(cadW`x*cadW`y*cadW`z), Less, cadW`w, Less, Sqrt[5 - cadW`x^2 - cadW`y^2 - cadW`z^2]]) || (Inequality[Root[1 + (-5*cadW`x^2*cadW`y^2 + cadW`x^4*cadW`y^2 + cadW`x^2*cadW`y^4)*#1^2 + cadW`x^2*cadW`y^2*#1^4 & , 3], Less, cadW`z, Less, Root[1 + (-5*cadW`x^2*cadW`y^2 + cadW`x^4*cadW`y^2 + cadW`x^2*cadW`y^4)*#1^2 + cadW`x^2*cadW`y^2*#1^4 & , 4]] && Inequality[-Sqrt[5 - cadW`x^2 - cadW`y^2 - cadW`z^2], Less, cadW`w, Less, 1/(cadW`x*cadW`y*cadW`z)]))))) || (Inequality[Root[27 - 125*#1^2 + 75*#1^4 - 15*#1^6 + #1^8 & , 3, 0], Less, cadW`x, Less, Root[27 - 125*#1^2 + 75*#1^4 - 15*#1^6 + #1^8 & , 4, 0]] && ((Inequality[Root[-2 + (-5*cadW`x + cadW`x^3)*#1 + cadW`x*#1^3 & , 1], Less, cadW`y, Less, Root[-2 + (-5*cadW`x + cadW`x^3)*#1 + cadW`x*#1^3 & , 2]] && ((Inequality[Root[1 + (-5*cadW`x^2*cadW`y^2 + cadW`x^4*cadW`y^2 + cadW`x^2*cadW`y^4)*#1^2 + cadW`x^2*cadW`y^2*#1^4 & , 1], Less, cadW`z, Less, Root[1 + (-5*cadW`x^2*cadW`y^2 + cadW`x^4*cadW`y^2 + cadW`x^2*cadW`y^4)*#1^2 + cadW`x^2*cadW`y^2*#1^4 & , 2]] && Inequality[1/(cadW`x*cadW`y*cadW`z), Less, cadW`w, Less, Sqrt[5 - cadW`x^2 - cadW`y^2 - cadW`z^2]]) || (Inequality[Root[1 + (-5*cadW`x^2*cadW`y^2 + cadW`x^4*cadW`y^2 + cadW`x^2*cadW`y^4)*#1^2 + cadW`x^2*cadW`y^2*#1^4 & , 3], Less, cadW`z, Less, Root[1 + (-5*cadW`x^2*cadW`y^2 + cadW`x^4*cadW`y^2 + cadW`x^2*cadW`y^4)*#1^2 + cadW`x^2*cadW`y^2*#1^4 & , 4]] && Inequality[-Sqrt[5 - cadW`x^2 - cadW`y^2 - cadW`z^2], Less, cadW`w, Less, 1/(cadW`x*cadW`y*cadW`z)]))) || (Inequality[Root[2 + (-5*cadW`x + cadW`x^3)*#1 + cadW`x*#1^3 & , 2], Less, cadW`y, Less, Root[2 + (-5*cadW`x + cadW`x^3)*#1 + cadW`x*#1^3 & , 3]] && ((Inequality[Root[1 + (-5*cadW`x^2*cadW`y^2 + cadW`x^4*cadW`y^2 + cadW`x^2*cadW`y^4)*#1^2 + cadW`x^2*cadW`y^2*#1^4 & , 1], Less, cadW`z, Less, Root[1 + (-5*cadW`x^2*cadW`y^2 + cadW`x^4*cadW`y^2 + cadW`x^2*cadW`y^4)*#1^2 + cadW`x^2*cadW`y^2*#1^4 & , 2]] && Inequality[-Sqrt[5 - cadW`x^2 - cadW`y^2 - cadW`z^2], Less, cadW`w, Less, 1/(cadW`x*cadW`y*cadW`z)]) || (Inequality[Root[1 + (-5*cadW`x^2*cadW`y^2 + cadW`x^4*cadW`y^2 + cadW`x^2*cadW`y^4)*#1^2 + cadW`x^2*cadW`y^2*#1^4 & , 3], Less, cadW`z, Less, Root[1 + (-5*cadW`x^2*cadW`y^2 + cadW`x^4*cadW`y^2 + cadW`x^2*cadW`y^4)*#1^2 + cadW`x^2*cadW`y^2*#1^4 & , 4]] && Inequality[1/(cadW`x*cadW`y*cadW`z), Less, cadW`w, Less, Sqrt[5 - cadW`x^2 - cadW`y^2 - cadW`z^2]])))))",
    "ws": "(x < Root[#^8-15*#^6+75*#^4-125*#^2+27&, 2] && Root[#^8-15*#^6+75*#^4-125*#^2+27&, 1] < x) && ((y < indexedRoot[x^3*y + x*y^3 - 5*x*y - 2, y, 3] && indexedRoot[x^3*y + x*y^3 - 5*x*y - 2, y, 2] < y) && (((w < Sqrt[5 - x^2 - y^2 - z^2] && z < indexedRoot[x^4*y^2*z^2 + x^2*y^4*z^2 + x^2*y^2*z^4 - 5*x^2*y^2*z^2 + 1, z, 2]) && indexedRoot[x^4*y^2*z^2 + x^2*y^4*z^2 + x^2*y^2*z^4 - 5*x^2*y^2*z^2 + 1, z, 1] < z) && 1/(x*y*z) < w || ((w < 1/(x*y*z) && z < indexedRoot[x^4*y^2*z^2 + x^2*y^4*z^2 + x^2*y^2*z^4 - 5*x^2*y^2*z^2 + 1, z, 4]) && indexedRoot[x^4*y^2*z^2 + x^2*y^4*z^2 + x^2*y^2*z^4 - 5*x^2*y^2*z^2 + 1, z, 3] < z) && -Sqrt[5 - x^2 - y^2 - z^2] < w) || (y < indexedRoot[x^3*y + x*y^3 - 5*x*y + 2, y, 2] && indexedRoot[x^3*y + x*y^3 - 5*x*y + 2, y, 1] < y) && (((w < Sqrt[5 - x^2 - y^2 - z^2] && z < indexedRoot[x^4*y^2*z^2 + x^2*y^4*z^2 + x^2*y^2*z^4 - 5*x^2*y^2*z^2 + 1, z, 4]) && indexedRoot[x^4*y^2*z^2 + x^2*y^4*z^2 + x^2*y^2*z^4 - 5*x^2*y^2*z^2 + 1, z, 3] < z) && 1/(x*y*z) < w || ((w < 1/(x*y*z) && z < indexedRoot[x^4*y^2*z^2 + x^2*y^4*z^2 + x^2*y^2*z^4 - 5*x^2*y^2*z^2 + 1, z, 2]) && indexedRoot[x^4*y^2*z^2 + x^2*y^4*z^2 + x^2*y^2*z^4 - 5*x^2*y^2*z^2 + 1, z, 1] < z) && -Sqrt[5 - x^2 - y^2 - z^2] < w)) || (x < Root[#^8-15*#^6+75*#^4-125*#^2+27&, 4] && Root[#^8-15*#^6+75*#^4-125*#^2+27&, 3] < x) && ((y < indexedRoot[x^3*y + x*y^3 - 5*x*y - 2, y, 2] && indexedRoot[x^3*y + x*y^3 - 5*x*y - 2, y, 1] < y) && (((w < Sqrt[5 - x^2 - y^2 - z^2] && z < indexedRoot[x^4*y^2*z^2 + x^2*y^4*z^2 + x^2*y^2*z^4 - 5*x^2*y^2*z^2 + 1, z, 2]) && indexedRoot[x^4*y^2*z^2 + x^2*y^4*z^2 + x^2*y^2*z^4 - 5*x^2*y^2*z^2 + 1, z, 1] < z) && 1/(x*y*z) < w || ((w < 1/(x*y*z) && z < indexedRoot[x^4*y^2*z^2 + x^2*y^4*z^2 + x^2*y^2*z^4 - 5*x^2*y^2*z^2 + 1, z, 4]) && indexedRoot[x^4*y^2*z^2 + x^2*y^4*z^2 + x^2*y^2*z^4 - 5*x^2*y^2*z^2 + 1, z, 3] < z) && -Sqrt[5 - x^2 - y^2 - z^2] < w) || (y < indexedRoot[x^3*y + x*y^3 - 5*x*y + 2, y, 3] && indexedRoot[x^3*y + x*y^3 - 5*x*y + 2, y, 2] < y) && (((w < Sqrt[5 - x^2 - y^2 - z^2] && z < indexedRoot[x^4*y^2*z^2 + x^2*y^4*z^2 + x^2*y^2*z^4 - 5*x^2*y^2*z^2 + 1, z, 4]) && indexedRoot[x^4*y^2*z^2 + x^2*y^4*z^2 + x^2*y^2*z^4 - 5*x^2*y^2*z^2 + 1, z, 3] < z) && 1/(x*y*z) < w || ((w < 1/(x*y*z) && z < indexedRoot[x^4*y^2*z^2 + x^2*y^4*z^2 + x^2*y^2*z^4 - 5*x^2*y^2*z^2 + 1, z, 2]) && indexedRoot[x^4*y^2*z^2 + x^2*y^4*z^2 + x^2*y^2*z^4 - 5*x^2*y^2*z^2 + 1, z, 1] < z) && -Sqrt[5 - x^2 - y^2 - z^2] < w))",
-   "mma_seconds": 0.02442075
+   "mma_seconds": 0.024644150000000004
   },
   {
    "id": "qe11",
@@ -397,7 +397,7 @@
    "ws_leaves": 6,
    "mma": "cadW`a == 0 || Inequality[-1/2, LessEqual, cadW`a, LessEqual, 1/2]",
    "ws": "Abs[a] <= 1/2",
-   "mma_seconds": 0.0030804000000000005
+   "mma_seconds": 0.0023073
   },
   {
    "id": "qe12",
@@ -406,7 +406,7 @@
    "ws_leaves": 1,
    "mma": "True",
    "ws": "True",
-   "mma_seconds": 0.0005977500000000001
+   "mma_seconds": 0.0005861500000000001
   },
   {
    "id": "qe13",
@@ -415,7 +415,7 @@
    "ws_leaves": 7,
    "mma": "cadW`c <= 0 || cadW`c^2 <= 2",
    "ws": "c <= Sqrt[2]",
-   "mma_seconds": 0.001167
+   "mma_seconds": 0.00122385
   },
   {
    "id": "qe14",
@@ -424,7 +424,7 @@
    "ws_leaves": 48,
    "mma": "(cadW`a == 0 && cadW`b != 0) || (cadW`a == 0 && cadW`c == 0) || (cadW`a != 0 && -cadW`b^2 + 4*cadW`a*cadW`c <= 0)",
    "ws": "(0 == a && (0 == b && 0 == c || 0 != b) || c <= b^2/(4*a) && 0 < a) || b^2/(4*a) <= c && a < 0",
-   "mma_seconds": 0.0006408
+   "mma_seconds": 0.00069455
   },
   {
    "id": "qe15",
@@ -433,7 +433,7 @@
    "ws_leaves": 4,
    "mma": "Inequality[-2, LessEqual, cadW`a, LessEqual, 2]",
    "ws": "Abs[a] <= 2",
-   "mma_seconds": 0.0012887
+   "mma_seconds": 0.0012299
   },
   {
    "id": "qe16",
@@ -442,7 +442,7 @@
    "ws_leaves": 3,
    "mma": "cadW`a >= 1",
    "ws": "1 <= a",
-   "mma_seconds": 0.0019403
+   "mma_seconds": 0.00214015
   },
   {
    "id": "qe17",
@@ -451,7 +451,7 @@
    "ws_leaves": 1,
    "mma": "True",
    "ws": "True",
-   "mma_seconds": 0.0008140500000000001
+   "mma_seconds": 0.0008768500000000001
   },
   {
    "id": "qe18",
@@ -460,7 +460,7 @@
    "ws_leaves": 1,
    "mma": "True",
    "ws": "True",
-   "mma_seconds": 0.00095105
+   "mma_seconds": 0.00104225
   },
   {
    "id": "qe19",
@@ -469,7 +469,7 @@
    "ws_leaves": 3,
    "mma": "cadW`a > 2",
    "ws": "2 < a",
-   "mma_seconds": 0.0010380500000000002
+   "mma_seconds": 0.0010829000000000001
   },
   {
    "id": "qe20",
@@ -478,7 +478,7 @@
    "ws_leaves": 7,
    "mma": "cadW`a < Sqrt[3]",
    "ws": "a < Sqrt[3]",
-   "mma_seconds": 0.010873550000000001
+   "mma_seconds": 0.011037600000000002
   },
   {
    "id": "ph01",
@@ -487,7 +487,7 @@
    "ws_leaves": 13,
    "mma": "(cadW`a > 0 && cadW`b == 0 && cadW`c >= 0 && -cadW`b^2 + cadW`a*cadW`c > 0) || (cadW`a > 0 && cadW`c > 0 && -cadW`b^2 + cadW`a*cadW`c > 0)",
    "ws": "0 < a && b^2/a < c",
-   "mma_seconds": 0.0032175000000000003
+   "mma_seconds": 0.0029395500000000004
   },
   {
    "id": "ph02",
@@ -496,7 +496,7 @@
    "ws_leaves": 15,
    "mma": "cadW`a > 0 && cadW`b > 0 && Inequality[0, Less, cadW`c, Less, cadW`a*cadW`b]",
    "ws": "((0 < a && 0 < b) && 0 < c) && c < a*b",
-   "mma_seconds": 0.0004825000000000001
+   "mma_seconds": 0.00035145
   },
   {
    "id": "ph03",
@@ -505,7 +505,7 @@
    "ws_leaves": 65,
    "mma": "(cadW`p < 0 && ((cadW`q < 0 && cadW`r > -(cadW`p/cadW`q)) || cadW`q == 0 || (cadW`q > 0 && cadW`r < -(cadW`p/cadW`q)))) || (Inequality[0, LessEqual, cadW`p, Less, 1] && ((cadW`q < 0 && cadW`r > -(cadW`p/cadW`q)) || (cadW`q > 0 && cadW`r < -(cadW`p/cadW`q))))",
    "ws": "(0 <= p && p < 1) && (0 < q && r < -p/q || q < 0 && -p/q < r) || p < 0 && ((0 < q && r < -p/q || q < 0 && -p/q < r) || 0 == q)",
-   "mma_seconds": 0.0009549500000000001
+   "mma_seconds": 0.0009624000000000001
   },
   {
    "id": "ph04",
@@ -514,7 +514,7 @@
    "ws_leaves": 27,
    "mma": "cadW`a < Root[27*cadW`b^2 + 8*#1^3 & , 1]",
    "ws": "a < 0 && Abs[b] < 2*Sqrt[6]*Sqrt[-a^3]/9",
-   "mma_seconds": 0.0044036
+   "mma_seconds": 0.0044913
   },
   {
    "id": "ph05",
@@ -523,7 +523,7 @@
    "ws_leaves": 73,
    "mma": "Inequality[-1, Less, cadW`a, Less, 1] && Inequality[-1, Less, cadW`b, Less, 1] && Inequality[cadW`a*cadW`b - Sqrt[1 - cadW`a^2 - cadW`b^2 + cadW`a^2*cadW`b^2], Less, cadW`c, Less, cadW`a*cadW`b + Sqrt[1 - cadW`a^2 - cadW`b^2 + cadW`a^2*cadW`b^2]]",
    "ws": "((((-1 < a && -1 < b) && a < 1) && b < 1) && c < a*b + Sqrt[a^2*b^2 - a^2 - b^2 + 1]) && a*b - Sqrt[a^2*b^2 - a^2 - b^2 + 1] < c",
-   "mma_seconds": 0.0008378999999999999
+   "mma_seconds": 0.0007685000000000001
   },
   {
    "id": "ph06",
@@ -532,7 +532,7 @@
    "ws_leaves": 17,
    "mma": "(cadW`g == 0 && cadW`k == 0) || (cadW`k > 0 && cadW`g^2 - cadW`k^2 <= 0)",
    "ws": "g <= 0 && -g <= k || g <= k && 0 < g",
-   "mma_seconds": 0.0016121
+   "mma_seconds": 0.0017700500000000002
   },
   {
    "id": "ph07",
@@ -541,7 +541,7 @@
    "ws_leaves": 3,
    "mma": "cadW`e > 2",
    "ws": "2 < e",
-   "mma_seconds": 0.0011275
+   "mma_seconds": 0.0012816
   },
   {
    "id": "fi06",
@@ -550,7 +550,7 @@
    "ws_leaves": 22,
    "mma": "{{cadW`x -> 2*Sqrt[5/133], cadW`y -> 3*Sqrt[5/133], cadW`z -> 2*Sqrt[7/95], cadW`w -> 12/Sqrt[665]}}",
    "ws": "{{x -> 1/2, y -> 1/2, z -> 1/2, w -> 1/2}}",
-   "mma_seconds": 0.0014755000000000002
+   "mma_seconds": 0.0015817000000000001
   },
   {
    "id": "fi07",
@@ -559,7 +559,7 @@
    "ws_leaves": 1,
    "mma": "{}",
    "ws": "{}",
-   "mma_seconds": 0.00220205
+   "mma_seconds": 0.0025036
   },
   {
    "id": "fi08",
@@ -568,7 +568,7 @@
    "ws_leaves": 18,
    "mma": "{{cadW`x -> 3/2, cadW`y -> Sqrt[19]/4}}",
    "ws": "{{x -> 3/2, y -> Sqrt[19]/4}}",
-   "mma_seconds": 0.00113655
+   "mma_seconds": 0.0013739
   },
   {
    "id": "fi09",
@@ -576,8 +576,8 @@
    "mma_leaves": 10,
    "ws_leaves": 10,
    "mma": "{{cadW`x -> 1, cadW`y -> 29/32}}",
-   "ws": "{{x -> 10/11, y -> 1}}",
-   "mma_seconds": 0.0010628
+   "ws": "{{x -> 1, y -> 10/11}}",
+   "mma_seconds": 0.0011018
   },
   {
    "id": "fi10",
@@ -586,7 +586,331 @@
    "ws_leaves": 42,
    "mma": "{{cadW`x -> Root[-1 + #1^2 + #1^3 & , 1, 0], cadW`y -> Sqrt[1 - Root[-1 + #1^2 + #1^3 & , 1, 0]^2]}}",
    "ws": "{{x -> Root[#^3+#^2-1&, 1], y -> Root[#^6-2*#^4+3*#^2-1&, 1]}}",
-   "mma_seconds": 0.0012594
+   "mma_seconds": 0.0011157500000000002
+  },
+  {
+   "id": "nw01",
+   "check": "True (FindInstance)",
+   "mma_leaves": 1964,
+   "ws_leaves": 1964,
+   "mma": "(cadW`x < 0 && ((cadW`y < cadW`x^(-1) && ((cadW`z <= Root[1 - 3*cadW`x*cadW`y + 3*cadW`x^2*cadW`y^2 - cadW`x^3*cadW`y^3 + (-1 + cadW`x^3 + cadW`y^3)*#1^3 + #1^6 & , 1] && cadW`w < (1 - cadW`x*cadW`y)/cadW`z) || (Inequality[Root[1 - 3*cadW`x*cadW`y + 3*cadW`x^2*cadW`y^2 - cadW`x^3*cadW`y^3 + (-1 + cadW`x^3 + cadW`y^3)*#1^3 + #1^6 & , 1], Less, cadW`z, LessEqual, 0] && cadW`w < Root[-1 + cadW`x^3 + cadW`y^3 + cadW`z^3 + #1^3 & , 1]) || (Inequality[0, Less, cadW`z, Less, Root[1 - 3*cadW`x*cadW`y + 3*cadW`x^2*cadW`y^2 - cadW`x^3*cadW`y^3 + (-1 + cadW`x^3 + cadW`y^3)*#1^3 + #1^6 & , 2]] && Inequality[(1 - cadW`x*cadW`y)/cadW`z, Less, cadW`w, Less, Root[-1 + cadW`x^3 + cadW`y^3 + cadW`z^3 + #1^3 & , 1]]))) || (cadW`y == cadW`x^(-1) && ((cadW`z < 0 && cadW`w < (1 - cadW`x*cadW`y)/cadW`z) || (Inequality[0, Less, cadW`z, Less, Root[-1 + cadW`x^3 + cadW`y^3 + #1^3 & , 1]] && Inequality[(1 - cadW`x*cadW`y)/cadW`z, Less, cadW`w, Less, Root[-1 + cadW`x^3 + cadW`y^3 + cadW`z^3 + #1^3 & , 1]]))) || (Inequality[cadW`x^(-1), Less, cadW`y, Less, Root[-3 - 2*cadW`x^3 + cadW`x^6 + 12*cadW`x*#1 - 12*cadW`x^2*#1^2 + (-2 + 6*cadW`x^3)*#1^3 + #1^6 & , 1]] && ((cadW`z < 0 && cadW`w < (1 - cadW`x*cadW`y)/cadW`z) || (Inequality[Root[1 - 3*cadW`x*cadW`y + 3*cadW`x^2*cadW`y^2 - cadW`x^3*cadW`y^3 + (-1 + cadW`x^3 + cadW`y^3)*#1^3 + #1^6 & , 1], Less, cadW`z, Less, Root[1 - 3*cadW`x*cadW`y + 3*cadW`x^2*cadW`y^2 - cadW`x^3*cadW`y^3 + (-1 + cadW`x^3 + cadW`y^3)*#1^3 + #1^6 & , 2]] && Inequality[(1 - cadW`x*cadW`y)/cadW`z, Less, cadW`w, Less, Root[-1 + cadW`x^3 + cadW`y^3 + cadW`z^3 + #1^3 & , 1]]))) || (Inequality[Root[-3 - 2*cadW`x^3 + cadW`x^6 + 12*cadW`x*#1 - 12*cadW`x^2*#1^2 + (-2 + 6*cadW`x^3)*#1^3 + #1^6 & , 1], LessEqual, cadW`y, LessEqual, Root[-3 - 2*cadW`x^3 + cadW`x^6 + 12*cadW`x*#1 - 12*cadW`x^2*#1^2 + (-2 + 6*cadW`x^3)*#1^3 + #1^6 & , 2]] && cadW`z < 0 && cadW`w < (1 - cadW`x*cadW`y)/cadW`z) || (cadW`y > Root[-3 - 2*cadW`x^3 + cadW`x^6 + 12*cadW`x*#1 - 12*cadW`x^2*#1^2 + (-2 + 6*cadW`x^3)*#1^3 + #1^6 & , 2] && ((cadW`z <= Root[1 - 3*cadW`x*cadW`y + 3*cadW`x^2*cadW`y^2 - cadW`x^3*cadW`y^3 + (-1 + cadW`x^3 + cadW`y^3)*#1^3 + #1^6 & , 1] && cadW`w < (1 - cadW`x*cadW`y)/cadW`z) || (Inequality[Root[1 - 3*cadW`x*cadW`y + 3*cadW`x^2*cadW`y^2 - cadW`x^3*cadW`y^3 + (-1 + cadW`x^3 + cadW`y^3)*#1^3 + #1^6 & , 1], Less, cadW`z, Less, Root[1 - 3*cadW`x*cadW`y + 3*cadW`x^2*cadW`y^2 - cadW`x^3*cadW`y^3 + (-1 + cadW`x^3 + cadW`y^3)*#1^3 + #1^6 & , 2]] && cadW`w < Root[-1 + cadW`x^3 + cadW`y^3 + cadW`z^3 + #1^3 & , 1]) || (Inequality[Root[1 - 3*cadW`x*cadW`y + 3*cadW`x^2*cadW`y^2 - cadW`x^3*cadW`y^3 + (-1 + cadW`x^3 + cadW`y^3)*#1^3 + #1^6 & , 2], LessEqual, cadW`z, Less, 0] && cadW`w < (1 - cadW`x*cadW`y)/cadW`z))))) || (cadW`x == 0 && ((cadW`y < -1 && ((cadW`z < 0 && cadW`w < cadW`z^(-1)) || (Inequality[Root[1 + (-1 + cadW`y^3)*#1^3 + #1^6 & , 1], Less, cadW`z, Less, Root[1 + (-1 + cadW`y^3)*#1^3 + #1^6 & , 2]] && Inequality[cadW`z^(-1), Less, cadW`w, Less, Root[-1 + cadW`y^3 + cadW`z^3 + #1^3 & , 1]]))) || (Inequality[-1, LessEqual, cadW`y, LessEqual, Root[-3 + #1^3 & , 1, 0]] && cadW`z < 0 && cadW`w < cadW`z^(-1)) || (cadW`y > Root[-3 + #1^3 & , 1, 0] && ((cadW`z <= Root[1 + (-1 + cadW`y^3)*#1^3 + #1^6 & , 1] && cadW`w < cadW`z^(-1)) || (Inequality[Root[1 + (-1 + cadW`y^3)*#1^3 + #1^6 & , 1], Less, cadW`z, Less, Root[1 + (-1 + cadW`y^3)*#1^3 + #1^6 & , 2]] && cadW`w < Root[-1 + cadW`y^3 + cadW`z^3 + #1^3 & , 1]) || (Inequality[Root[1 + (-1 + cadW`y^3)*#1^3 + #1^6 & , 2], LessEqual, cadW`z, Less, 0] && cadW`w < cadW`z^(-1)))))) || (cadW`x > 0 && ((cadW`y < Root[-3 - 2*cadW`x^3 + cadW`x^6 + 12*cadW`x*#1 - 12*cadW`x^2*#1^2 + (-2 + 6*cadW`x^3)*#1^3 + #1^6 & , 1] && ((cadW`z < 0 && cadW`w < (1 - cadW`x*cadW`y)/cadW`z) || (Inequality[Root[1 - 3*cadW`x*cadW`y + 3*cadW`x^2*cadW`y^2 - cadW`x^3*cadW`y^3 + (-1 + cadW`x^3 + cadW`y^3)*#1^3 + #1^6 & , 1], Less, cadW`z, Less, Root[1 - 3*cadW`x*cadW`y + 3*cadW`x^2*cadW`y^2 - cadW`x^3*cadW`y^3 + (-1 + cadW`x^3 + cadW`y^3)*#1^3 + #1^6 & , 2]] && Inequality[(1 - cadW`x*cadW`y)/cadW`z, Less, cadW`w, Less, Root[-1 + cadW`x^3 + cadW`y^3 + cadW`z^3 + #1^3 & , 1]]))) || (Inequality[Root[-3 - 2*cadW`x^3 + cadW`x^6 + 12*cadW`x*#1 - 12*cadW`x^2*#1^2 + (-2 + 6*cadW`x^3)*#1^3 + #1^6 & , 1], LessEqual, cadW`y, LessEqual, Root[-3 - 2*cadW`x^3 + cadW`x^6 + 12*cadW`x*#1 - 12*cadW`x^2*#1^2 + (-2 + 6*cadW`x^3)*#1^3 + #1^6 & , 2]] && cadW`z < 0 && cadW`w < (1 - cadW`x*cadW`y)/cadW`z) || (Inequality[Root[-3 - 2*cadW`x^3 + cadW`x^6 + 12*cadW`x*#1 - 12*cadW`x^2*#1^2 + (-2 + 6*cadW`x^3)*#1^3 + #1^6 & , 2], Less, cadW`y, Less, cadW`x^(-1)] && ((cadW`z <= Root[1 - 3*cadW`x*cadW`y + 3*cadW`x^2*cadW`y^2 - cadW`x^3*cadW`y^3 + (-1 + cadW`x^3 + cadW`y^3)*#1^3 + #1^6 & , 1] && cadW`w < (1 - cadW`x*cadW`y)/cadW`z) || (Inequality[Root[1 - 3*cadW`x*cadW`y + 3*cadW`x^2*cadW`y^2 - cadW`x^3*cadW`y^3 + (-1 + cadW`x^3 + cadW`y^3)*#1^3 + #1^6 & , 1], Less, cadW`z, Less, Root[1 - 3*cadW`x*cadW`y + 3*cadW`x^2*cadW`y^2 - cadW`x^3*cadW`y^3 + (-1 + cadW`x^3 + cadW`y^3)*#1^3 + #1^6 & , 2]] && cadW`w < Root[-1 + cadW`x^3 + cadW`y^3 + cadW`z^3 + #1^3 & , 1]) || (Inequality[Root[1 - 3*cadW`x*cadW`y + 3*cadW`x^2*cadW`y^2 - cadW`x^3*cadW`y^3 + (-1 + cadW`x^3 + cadW`y^3)*#1^3 + #1^6 & , 2], LessEqual, cadW`z, Less, 0] && cadW`w < (1 - cadW`x*cadW`y)/cadW`z))) || (cadW`y == cadW`x^(-1) && ((cadW`z <= Root[-1 + cadW`x^3 + cadW`y^3 + #1^3 & , 1] && cadW`w < (1 - cadW`x*cadW`y)/cadW`z) || (Inequality[Root[-1 + cadW`x^3 + cadW`y^3 + #1^3 & , 1], Less, cadW`z, Less, 0] && cadW`w < Root[-1 + cadW`x^3 + cadW`y^3 + cadW`z^3 + #1^3 & , 1]))) || (cadW`y > cadW`x^(-1) && ((cadW`z <= Root[1 - 3*cadW`x*cadW`y + 3*cadW`x^2*cadW`y^2 - cadW`x^3*cadW`y^3 + (-1 + cadW`x^3 + cadW`y^3)*#1^3 + #1^6 & , 1] && cadW`w < (1 - cadW`x*cadW`y)/cadW`z) || (Inequality[Root[1 - 3*cadW`x*cadW`y + 3*cadW`x^2*cadW`y^2 - cadW`x^3*cadW`y^3 + (-1 + cadW`x^3 + cadW`y^3)*#1^3 + #1^6 & , 1], Less, cadW`z, LessEqual, 0] && cadW`w < Root[-1 + cadW`x^3 + cadW`y^3 + cadW`z^3 + #1^3 & , 1]) || (Inequality[0, Less, cadW`z, Less, Root[1 - 3*cadW`x*cadW`y + 3*cadW`x^2*cadW`y^2 - cadW`x^3*cadW`y^3 + (-1 + cadW`x^3 + cadW`y^3)*#1^3 + #1^6 & , 2]] && Inequality[(1 - cadW`x*cadW`y)/cadW`z, Less, cadW`w, Less, Root[-1 + cadW`x^3 + cadW`y^3 + cadW`z^3 + #1^3 & , 1]])))))",
+   "ws": "(0 == x && ((((y <= indexedRoot[y^6 - 2*y^3 - 3, y, 2] && indexedRoot[y^6 - 2*y^3 - 3, y, 1] <= y) && w < 1/z) && z < 0 || y < indexedRoot[y^6 - 2*y^3 - 3, y, 1] && (((w < indexedRoot[w^3 + y^3 + z^3 - 1, w, 1] && z < indexedRoot[z^3 - y^3*z^3 - z^6 - 1, z, 2]) && indexedRoot[z^3 - y^3*z^3 - z^6 - 1, z, 1] < z) && 1/z < w || w < 1/z && z < 0)) || indexedRoot[y^6 - 2*y^3 - 3, y, 2] < y && ((z <= indexedRoot[z^3 - y^3*z^3 - z^6 - 1, z, 1] && w < 1/z || (z <= indexedRoot[z^3 - y^3*z^3 - z^6 - 1, z, 2] && w < indexedRoot[w^3 + y^3 + z^3 - 1, w, 1]) && indexedRoot[z^3 - y^3*z^3 - z^6 - 1, z, 1] < z) || (w < 1/z && z < 0) && indexedRoot[z^3 - y^3*z^3 - z^6 - 1, z, 2] < z)) || 0 < x && ((((y == 1/x && (z <= indexedRoot[x^3 + y^3 + z^3 - 1, z, 1] && w < (1 - x*y)/z || (w < indexedRoot[w^3 + x^3 + y^3 + z^3 - 1, w, 1] && z < 0) && indexedRoot[x^3 + y^3 + z^3 - 1, z, 1] < z) || ((y <= indexedRoot[x^6 + 6*x^3*y^3 + y^6 - 12*x^2*y^2 - 2*x^3 - 2*y^3 + 12*x*y - 3, y, 2] && indexedRoot[x^6 + 6*x^3*y^3 + y^6 - 12*x^2*y^2 - 2*x^3 - 2*y^3 + 12*x*y - 3, y, 1] <= y) && w < (1 - x*y)/z) && z < 0) || y < indexedRoot[x^6 + 6*x^3*y^3 + y^6 - 12*x^2*y^2 - 2*x^3 - 2*y^3 + 12*x*y - 3, y, 1] && (((w < indexedRoot[w^3 + x^3 + y^3 + z^3 - 1, w, 1] && z < indexedRoot[x^3*y^3 - x^3*z^3 - y^3*z^3 - z^6 - 3*x^2*y^2 + z^3 + 3*x*y - 1, z, 2]) && indexedRoot[x^3*y^3 - x^3*z^3 - y^3*z^3 - z^6 - 3*x^2*y^2 + z^3 + 3*x*y - 1, z, 1] < z) && (1 - x*y)/z < w || w < (1 - x*y)/z && z < 0)) || (y < 1/x && indexedRoot[x^6 + 6*x^3*y^3 + y^6 - 12*x^2*y^2 - 2*x^3 - 2*y^3 + 12*x*y - 3, y, 2] < y) && ((z <= indexedRoot[x^3*y^3 - x^3*z^3 - y^3*z^3 - z^6 - 3*x^2*y^2 + z^3 + 3*x*y - 1, z, 1] && w < (1 - x*y)/z || (z <= indexedRoot[x^3*y^3 - x^3*z^3 - y^3*z^3 - z^6 - 3*x^2*y^2 + z^3 + 3*x*y - 1, z, 2] && w < indexedRoot[w^3 + x^3 + y^3 + z^3 - 1, w, 1]) && indexedRoot[x^3*y^3 - x^3*z^3 - y^3*z^3 - z^6 - 3*x^2*y^2 + z^3 + 3*x*y - 1, z, 1] < z) || (w < (1 - x*y)/z && z < 0) && indexedRoot[x^3*y^3 - x^3*z^3 - y^3*z^3 - z^6 - 3*x^2*y^2 + z^3 + 3*x*y - 1, z, 2] < z)) || 1/x < y && (((z <= 0 && w < indexedRoot[w^3 + x^3 + y^3 + z^3 - 1, w, 1]) && indexedRoot[x^3*y^3 - x^3*z^3 - y^3*z^3 - z^6 - 3*x^2*y^2 + z^3 + 3*x*y - 1, z, 1] < z || z <= indexedRoot[x^3*y^3 - x^3*z^3 - y^3*z^3 - z^6 - 3*x^2*y^2 + z^3 + 3*x*y - 1, z, 1] && w < (1 - x*y)/z) || ((0 < z && w < indexedRoot[w^3 + x^3 + y^3 + z^3 - 1, w, 1]) && z < indexedRoot[x^3*y^3 - x^3*z^3 - y^3*z^3 - z^6 - 3*x^2*y^2 + z^3 + 3*x*y - 1, z, 2]) && (1 - x*y)/z < w))) || x < 0 && ((((y == 1/x && (((0 < z && w < indexedRoot[w^3 + x^3 + y^3 + z^3 - 1, w, 1]) && z < indexedRoot[x^3 + y^3 + z^3 - 1, z, 1]) && (1 - x*y)/z < w || w < (1 - x*y)/z && z < 0) || ((y <= indexedRoot[x^6 + 6*x^3*y^3 + y^6 - 12*x^2*y^2 - 2*x^3 - 2*y^3 + 12*x*y - 3, y, 2] && indexedRoot[x^6 + 6*x^3*y^3 + y^6 - 12*x^2*y^2 - 2*x^3 - 2*y^3 + 12*x*y - 3, y, 1] <= y) && w < (1 - x*y)/z) && z < 0) || (y < indexedRoot[x^6 + 6*x^3*y^3 + y^6 - 12*x^2*y^2 - 2*x^3 - 2*y^3 + 12*x*y - 3, y, 1] && 1/x < y) && (((w < indexedRoot[w^3 + x^3 + y^3 + z^3 - 1, w, 1] && z < indexedRoot[x^3*y^3 - x^3*z^3 - y^3*z^3 - z^6 - 3*x^2*y^2 + z^3 + 3*x*y - 1, z, 2]) && indexedRoot[x^3*y^3 - x^3*z^3 - y^3*z^3 - z^6 - 3*x^2*y^2 + z^3 + 3*x*y - 1, z, 1] < z) && (1 - x*y)/z < w || w < (1 - x*y)/z && z < 0)) || y < 1/x && (((z <= 0 && w < indexedRoot[w^3 + x^3 + y^3 + z^3 - 1, w, 1]) && indexedRoot[x^3*y^3 - x^3*z^3 - y^3*z^3 - z^6 - 3*x^2*y^2 + z^3 + 3*x*y - 1, z, 1] < z || z <= indexedRoot[x^3*y^3 - x^3*z^3 - y^3*z^3 - z^6 - 3*x^2*y^2 + z^3 + 3*x*y - 1, z, 1] && w < (1 - x*y)/z) || ((0 < z && w < indexedRoot[w^3 + x^3 + y^3 + z^3 - 1, w, 1]) && z < indexedRoot[x^3*y^3 - x^3*z^3 - y^3*z^3 - z^6 - 3*x^2*y^2 + z^3 + 3*x*y - 1, z, 2]) && (1 - x*y)/z < w)) || indexedRoot[x^6 + 6*x^3*y^3 + y^6 - 12*x^2*y^2 - 2*x^3 - 2*y^3 + 12*x*y - 3, y, 2] < y && ((z <= indexedRoot[x^3*y^3 - x^3*z^3 - y^3*z^3 - z^6 - 3*x^2*y^2 + z^3 + 3*x*y - 1, z, 1] && w < (1 - x*y)/z || (z <= indexedRoot[x^3*y^3 - x^3*z^3 - y^3*z^3 - z^6 - 3*x^2*y^2 + z^3 + 3*x*y - 1, z, 2] && w < indexedRoot[w^3 + x^3 + y^3 + z^3 - 1, w, 1]) && indexedRoot[x^3*y^3 - x^3*z^3 - y^3*z^3 - z^6 - 3*x^2*y^2 + z^3 + 3*x*y - 1, z, 1] < z) || (w < (1 - x*y)/z && z < 0) && indexedRoot[x^3*y^3 - x^3*z^3 - y^3*z^3 - z^6 - 3*x^2*y^2 + z^3 + 3*x*y - 1, z, 2] < z))",
+   "mma_seconds": 0.06251
+  },
+  {
+   "id": "nw02",
+   "check": "True",
+   "mma_leaves": 85,
+   "ws_leaves": 85,
+   "mma": "Inequality[-1, Less, cadW`x, Less, 1] && Inequality[-Sqrt[1 - cadW`x^2], Less, cadW`y, Less, Sqrt[1 - cadW`x^2]] && Inequality[-Sqrt[1 - cadW`x^2 - cadW`y^2], Less, cadW`z, Less, Sqrt[1 - cadW`x^2 - cadW`y^2]] && Inequality[-cadW`y + cadW`x*cadW`z, Less, cadW`w, Less, 1]",
+   "ws": "((((((-1 < x && w < 1) && x < 1) && y < Sqrt[1 - x^2]) && z < Sqrt[1 - x^2 - y^2]) && -Sqrt[1 - x^2] < y) && -Sqrt[1 - x^2 - y^2] < z) && x*z - y < w",
+   "mma_seconds": 0.0025375000000000003
+  },
+  {
+   "id": "nw03",
+   "check": "True",
+   "mma_leaves": 48,
+   "ws_leaves": 41,
+   "mma": "(cadW`a == 0 && cadW`b != -1 && cadW`b != 0 && cadW`b != 1 && cadW`b^2 > 1) || (cadW`a != 0 && cadW`b != 0 && cadW`a^2 + cadW`b^2 == 0) || (cadW`a != 0 && cadW`a^2 + cadW`b^2 > 1)",
+   "ws": "(Abs[a] <= 1 && (b < -Sqrt[1 - a^2] || Sqrt[1 - a^2] < b) || 1 < a) || a < -1",
+   "mma_seconds": 0.0026433000000000003
+  },
+  {
+   "id": "nw04",
+   "check": "True",
+   "mma_leaves": 37,
+   "ws_leaves": 27,
+   "mma": "(cadW`a == 0 && cadW`b == 0 && cadW`c >= 0) || (cadW`a >= 0 && cadW`b == 0 && cadW`c >= 0) || (cadW`a > 0 && -cadW`b^2 + 4*cadW`a*cadW`c >= 0)",
+   "ws": "(0 == a && 0 == b) && 0 <= c || b^2/(4*a) <= c && 0 < a",
+   "mma_seconds": 0.0017516
+  },
+  {
+   "id": "nw05",
+   "mma_leaves": 14285,
+   "ws_leaves": 6268,
+   "mma": "(Inequality[Root[1 - 4*#1^2 + #1^4 & , 1, 0], Less, cadW`x, LessEqual, -Sqrt[2]] && Inequality[Root[1 - 4*cadW`x^2 + cadW`x^4 + (-4 + 2*cadW`x^2)*#1^2 + #1^4 & , 1], Less, cadW`y, Less, Root[1 - 4*cadW`x^2 + cadW`x^4 + (-4 + 2*cadW`x^2)*#1^2 + #1^4 & , 2]] && Inequality[cadW`y/(cadW`x^2 + cadW`y^2) - Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2], Less, cadW`z, Less, cadW`y/(cadW`x^2 + cadW`y^2) + Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2]] && Inequality[-Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2], Less, cadW`w, Less, (1 - cadW`y*cadW`z)/cadW`x]) || (Inequality[-Sqrt[2], Less, cadW`x, Less, Root[1 - 4*#1^2 + #1^4 & , 2, 0]] && ((Inequality[Root[1 - 4*cadW`x^2 + cadW`x^4 + (-4 + 2*cadW`x^2)*#1^2 + #1^4 & , 1], Less, cadW`y, LessEqual, Root[1 + (-4 + cadW`x^2)*#1^2 + #1^4 & , 1]] && Inequality[cadW`y/(cadW`x^2 + cadW`y^2) - Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2], Less, cadW`z, Less, cadW`y/(cadW`x^2 + cadW`y^2) + Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2]] && Inequality[-Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2], Less, cadW`w, Less, (1 - cadW`y*cadW`z)/cadW`x]) || (Inequality[Root[1 + (-4 + cadW`x^2)*#1^2 + #1^4 & , 1], Less, cadW`y, Less, Root[1 + (-4 + cadW`x^2)*#1^2 + #1^4 & , 2]] && ((Inequality[-Sqrt[4 - cadW`x^2 - cadW`y^2], Less, cadW`z, Less, cadW`y/(cadW`x^2 + cadW`y^2) - Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2]] && Inequality[-Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2], Less, cadW`w, Less, Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2]]) || (Inequality[cadW`y/(cadW`x^2 + cadW`y^2) - Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2], LessEqual, cadW`z, Less, cadW`y/(cadW`x^2 + cadW`y^2) + Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2]] && Inequality[-Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2], Less, cadW`w, Less, (1 - cadW`y*cadW`z)/cadW`x]))) || (cadW`y == Root[1 + (-4 + cadW`x^2)*#1^2 + #1^4 & , 2] && Inequality[-Sqrt[4 - cadW`x^2 - cadW`y^2], Less, cadW`z, Less, cadW`y/(cadW`x^2 + cadW`y^2) + Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2]] && Inequality[-Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2], Less, cadW`w, Less, (1 - cadW`y*cadW`z)/cadW`x]) || (Inequality[Root[1 + (-4 + cadW`x^2)*#1^2 + #1^4 & , 2], Less, cadW`y, LessEqual, Root[1 + (-4 + cadW`x^2)*#1^2 + #1^4 & , 3]] && Inequality[cadW`y/(cadW`x^2 + cadW`y^2) - Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2], Less, cadW`z, Less, cadW`y/(cadW`x^2 + cadW`y^2) + Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2]] && Inequality[-Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2], Less, cadW`w, Less, (1 - cadW`y*cadW`z)/cadW`x]) || (Inequality[Root[1 + (-4 + cadW`x^2)*#1^2 + #1^4 & , 3], Less, cadW`y, Less, Root[1 + (-4 + cadW`x^2)*#1^2 + #1^4 & , 4]] && ((Inequality[cadW`y/(cadW`x^2 + cadW`y^2) - Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2], Less, cadW`z, LessEqual, cadW`y/(cadW`x^2 + cadW`y^2) + Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2]] && Inequality[-Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2], Less, cadW`w, Less, (1 - cadW`y*cadW`z)/cadW`x]) || (Inequality[cadW`y/(cadW`x^2 + cadW`y^2) + Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2], Less, cadW`z, Less, Sqrt[4 - cadW`x^2 - cadW`y^2]] && Inequality[-Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2], Less, cadW`w, Less, Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2]]))) || (cadW`y == Root[1 + (-4 + cadW`x^2)*#1^2 + #1^4 & , 4] && Inequality[cadW`y/(cadW`x^2 + cadW`y^2) - Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2], Less, cadW`z, Less, Sqrt[4 - cadW`x^2 - cadW`y^2]] && Inequality[-Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2], Less, cadW`w, Less, (1 - cadW`y*cadW`z)/cadW`x]) || (Inequality[Root[1 + (-4 + cadW`x^2)*#1^2 + #1^4 & , 4], Less, cadW`y, Less, Root[1 - 4*cadW`x^2 + cadW`x^4 + (-4 + 2*cadW`x^2)*#1^2 + #1^4 & , 2]] && Inequality[cadW`y/(cadW`x^2 + cadW`y^2) - Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2], Less, cadW`z, Less, cadW`y/(cadW`x^2 + cadW`y^2) + Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2]] && Inequality[-Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2], Less, cadW`w, Less, (1 - cadW`y*cadW`z)/cadW`x]))) || (cadW`x == Root[1 - 4*#1^2 + #1^4 & , 2, 0] && ((Inequality[Root[1 - 4*cadW`x^2 + cadW`x^4 + (-4 + 2*cadW`x^2)*#1^2 + #1^4 & , 1], Less, cadW`y, Less, Root[1 + (-4 + cadW`x^2)*#1^2 + #1^4 & , 1]] && Inequality[cadW`y/(cadW`x^2 + cadW`y^2) - Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2], Less, cadW`z, Less, cadW`y/(cadW`x^2 + cadW`y^2) + Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2]] && Inequality[-Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2], Less, cadW`w, Less, (1 - cadW`y*cadW`z)/cadW`x]) || (cadW`y == Root[1 + (-4 + cadW`x^2)*#1^2 + #1^4 & , 1] && Inequality[-Sqrt[4 - cadW`x^2 - cadW`y^2], Less, cadW`z, Less, cadW`y/(cadW`x^2 + cadW`y^2) + Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2]] && Inequality[-Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2], Less, cadW`w, Less, (1 - cadW`y*cadW`z)/cadW`x]) || (Inequality[Root[1 + (-4 + cadW`x^2)*#1^2 + #1^4 & , 1], Less, cadW`y, Less, Root[1 + (-4 + cadW`x^2)*#1^2 + #1^4 & , 2]] && ((Inequality[-Sqrt[4 - cadW`x^2 - cadW`y^2], Less, cadW`z, Less, cadW`y/(cadW`x^2 + cadW`y^2) - Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2]] && Inequality[-Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2], Less, cadW`w, Less, Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2]]) || (Inequality[cadW`y/(cadW`x^2 + cadW`y^2) - Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2], LessEqual, cadW`z, Less, cadW`y/(cadW`x^2 + cadW`y^2) + Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2]] && Inequality[-Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2], Less, cadW`w, Less, (1 - cadW`y*cadW`z)/cadW`x]))) || (cadW`y == Root[1 + (-4 + cadW`x^2)*#1^2 + #1^4 & , 2] && Inequality[-Sqrt[4 - cadW`x^2 - cadW`y^2], Less, cadW`z, Less, cadW`y/(cadW`x^2 + cadW`y^2) + Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2]] && Inequality[-Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2], Less, cadW`w, Less, (1 - cadW`y*cadW`z)/cadW`x]) || (Inequality[Root[1 + (-4 + cadW`x^2)*#1^2 + #1^4 & , 2], Less, cadW`y, Less, Root[1 - 4*cadW`x^2 + cadW`x^4 + (-4 + 2*cadW`x^2)*#1^2 + #1^4 & , 2]] && Inequality[cadW`y/(cadW`x^2 + cadW`y^2) - Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2], Less, cadW`z, Less, cadW`y/(cadW`x^2 + cadW`y^2) + Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2]] && Inequality[-Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2], Less, cadW`w, Less, (1 - cadW`y*cadW`z)/cadW`x]) || (Inequality[Root[1 - 4*cadW`x^2 + cadW`x^4 + (-4 + 2*cadW`x^2)*#1^2 + #1^4 & , 2], Less, cadW`y, Less, Root[1 + (-4 + cadW`x^2)*#1^2 + #1^4 & , 3]] && Inequality[cadW`y/(cadW`x^2 + cadW`y^2) - Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2], Less, cadW`z, Less, cadW`y/(cadW`x^2 + cadW`y^2) + Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2]] && Inequality[-Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2], Less, cadW`w, Less, (1 - cadW`y*cadW`z)/cadW`x]) || (cadW`y == Root[1 + (-4 + cadW`x^2)*#1^2 + #1^4 & , 3] && Inequality[cadW`y/(cadW`x^2 + cadW`y^2) - Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2], Less, cadW`z, Less, Sqrt[4 - cadW`x^2 - cadW`y^2]] && Inequality[-Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2], Less, cadW`w, Less, (1 - cadW`y*cadW`z)/cadW`x]) || (Inequality[Root[1 + (-4 + cadW`x^2)*#1^2 + #1^4 & , 3], Less, cadW`y, Less, Root[1 + (-4 + cadW`x^2)*#1^2 + #1^4 & , 4]] && ((Inequality[cadW`y/(cadW`x^2 + cadW`y^2) - Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2], Less, cadW`z, LessEqual, cadW`y/(cadW`x^2 + cadW`y^2) + Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2]] && Inequality[-Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2], Less, cadW`w, Less, (1 - cadW`y*cadW`z)/cadW`x]) || (Inequality[cadW`y/(cadW`x^2 + cadW`y^2) + Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2], Less, cadW`z, Less, Sqrt[4 - cadW`x^2 - cadW`y^2]] && Inequality[-Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2], Less, cadW`w, Less, Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2]]))) || (cadW`y == Root[1 + (-4 + cadW`x^2)*#1^2 + #1^4 & , 4] && Inequality[cadW`y/(cadW`x^2 + cadW`y^2) - Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2], Less, cadW`z, Less, Sqrt[4 - cadW`x^2 - cadW`y^2]] && Inequality[-Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2], Less, cadW`w, Less, (1 - cadW`y*cadW`z)/cadW`x]) || (Inequality[Root[1 + (-4 + cadW`x^2)*#1^2 + #1^4 & , 4], Less, cadW`y, Less, Root[1 - 4*cadW`x^2 + cadW`x^4 + (-4 + 2*cadW`x^2)*#1^2 + #1^4 & , 4]] && Inequality[cadW`y/(cadW`x^2 + cadW`y^2) - Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2], Less, cadW`z, Less, cadW`y/(cadW`x^2 + cadW`y^2) + Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2]] && Inequality[-Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2], Less, cadW`w, Less, (1 - cadW`y*cadW`z)/cadW`x]))) || (Inequality[Root[1 - 4*#1^2 + #1^4 & , 2, 0], Less, cadW`x, Less, 0] && ((Inequality[Root[1 - 4*cadW`x^2 + cadW`x^4 + (-4 + 2*cadW`x^2)*#1^2 + #1^4 & , 1], Less, cadW`y, Less, Root[1 + (-4 + cadW`x^2)*#1^2 + #1^4 & , 1]] && Inequality[cadW`y/(cadW`x^2 + cadW`y^2) - Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2], Less, cadW`z, Less, cadW`y/(cadW`x^2 + cadW`y^2) + Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2]] && Inequality[-Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2], Less, cadW`w, Less, (1 - cadW`y*cadW`z)/cadW`x]) || (cadW`y == Root[1 + (-4 + cadW`x^2)*#1^2 + #1^4 & , 1] && Inequality[-Sqrt[4 - cadW`x^2 - cadW`y^2], Less, cadW`z, Less, cadW`y/(cadW`x^2 + cadW`y^2) + Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2]] && Inequality[-Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2], Less, cadW`w, Less, (1 - cadW`y*cadW`z)/cadW`x]) || (Inequality[Root[1 + (-4 + cadW`x^2)*#1^2 + #1^4 & , 1], Less, cadW`y, Less, Root[1 + (-4 + cadW`x^2)*#1^2 + #1^4 & , 2]] && ((Inequality[-Sqrt[4 - cadW`x^2 - cadW`y^2], Less, cadW`z, Less, cadW`y/(cadW`x^2 + cadW`y^2) - Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2]] && Inequality[-Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2], Less, cadW`w, Less, Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2]]) || (Inequality[cadW`y/(cadW`x^2 + cadW`y^2) - Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2], LessEqual, cadW`z, Less, cadW`y/(cadW`x^2 + cadW`y^2) + Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2]] && Inequality[-Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2], Less, cadW`w, Less, (1 - cadW`y*cadW`z)/cadW`x]))) || (cadW`y == Root[1 + (-4 + cadW`x^2)*#1^2 + #1^4 & , 2] && Inequality[-Sqrt[4 - cadW`x^2 - cadW`y^2], Less, cadW`z, Less, cadW`y/(cadW`x^2 + cadW`y^2) + Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2]] && Inequality[-Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2], Less, cadW`w, Less, (1 - cadW`y*cadW`z)/cadW`x]) || (Inequality[Root[1 + (-4 + cadW`x^2)*#1^2 + #1^4 & , 2], Less, cadW`y, Less, Root[1 - 4*cadW`x^2 + cadW`x^4 + (-4 + 2*cadW`x^2)*#1^2 + #1^4 & , 2]] && Inequality[cadW`y/(cadW`x^2 + cadW`y^2) - Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2], Less, cadW`z, Less, cadW`y/(cadW`x^2 + cadW`y^2) + Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2]] && Inequality[-Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2], Less, cadW`w, Less, (1 - cadW`y*cadW`z)/cadW`x]) || (Inequality[Root[1 - 4*cadW`x^2 + cadW`x^4 + (-4 + 2*cadW`x^2)*#1^2 + #1^4 & , 3], Less, cadW`y, Less, Root[1 + (-4 + cadW`x^2)*#1^2 + #1^4 & , 3]] && Inequality[cadW`y/(cadW`x^2 + cadW`y^2) - Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2], Less, cadW`z, Less, cadW`y/(cadW`x^2 + cadW`y^2) + Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2]] && Inequality[-Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2], Less, cadW`w, Less, (1 - cadW`y*cadW`z)/cadW`x]) || (cadW`y == Root[1 + (-4 + cadW`x^2)*#1^2 + #1^4 & , 3] && Inequality[cadW`y/(cadW`x^2 + cadW`y^2) - Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2], Less, cadW`z, Less, Sqrt[4 - cadW`x^2 - cadW`y^2]] && Inequality[-Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2], Less, cadW`w, Less, (1 - cadW`y*cadW`z)/cadW`x]) || (Inequality[Root[1 + (-4 + cadW`x^2)*#1^2 + #1^4 & , 3], Less, cadW`y, Less, Root[1 + (-4 + cadW`x^2)*#1^2 + #1^4 & , 4]] && ((Inequality[cadW`y/(cadW`x^2 + cadW`y^2) - Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2], Less, cadW`z, LessEqual, cadW`y/(cadW`x^2 + cadW`y^2) + Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2]] && Inequality[-Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2], Less, cadW`w, Less, (1 - cadW`y*cadW`z)/cadW`x]) || (Inequality[cadW`y/(cadW`x^2 + cadW`y^2) + Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2], Less, cadW`z, Less, Sqrt[4 - cadW`x^2 - cadW`y^2]] && Inequality[-Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2], Less, cadW`w, Less, Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2]]))) || (cadW`y == Root[1 + (-4 + cadW`x^2)*#1^2 + #1^4 & , 4] && Inequality[cadW`y/(cadW`x^2 + cadW`y^2) - Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2], Less, cadW`z, Less, Sqrt[4 - cadW`x^2 - cadW`y^2]] && Inequality[-Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2], Less, cadW`w, Less, (1 - cadW`y*cadW`z)/cadW`x]) || (Inequality[Root[1 + (-4 + cadW`x^2)*#1^2 + #1^4 & , 4], Less, cadW`y, Less, Root[1 - 4*cadW`x^2 + cadW`x^4 + (-4 + 2*cadW`x^2)*#1^2 + #1^4 & , 4]] && Inequality[cadW`y/(cadW`x^2 + cadW`y^2) - Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2], Less, cadW`z, Less, cadW`y/(cadW`x^2 + cadW`y^2) + Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2]] && Inequality[-Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2], Less, cadW`w, Less, (1 - cadW`y*cadW`z)/cadW`x]))) || (cadW`x == 0 && ((Inequality[Root[1 - 4*#1^2 + #1^4 & , 1, 0], Less, cadW`y, Less, Root[1 - 4*#1^2 + #1^4 & , 2, 0]] && Inequality[-Sqrt[4 - cadW`y^2], Less, cadW`z, Less, cadW`y^(-1)] && Inequality[-Sqrt[4 - cadW`y^2 - cadW`z^2], Less, cadW`w, Less, Sqrt[4 - cadW`y^2 - cadW`z^2]]) || (Inequality[Root[1 - 4*#1^2 + #1^4 & , 3, 0], Less, cadW`y, Less, Root[1 - 4*#1^2 + #1^4 & , 4, 0]] && Inequality[cadW`y^(-1), Less, cadW`z, Less, Sqrt[4 - cadW`y^2]] && Inequality[-Sqrt[4 - cadW`y^2 - cadW`z^2], Less, cadW`w, Less, Sqrt[4 - cadW`y^2 - cadW`z^2]]))) || (Inequality[0, Less, cadW`x, Less, Root[1 - 4*#1^2 + #1^4 & , 3, 0]] && ((Inequality[Root[1 - 4*cadW`x^2 + cadW`x^4 + (-4 + 2*cadW`x^2)*#1^2 + #1^4 & , 1], Less, cadW`y, Less, Root[1 + (-4 + cadW`x^2)*#1^2 + #1^4 & , 1]] && Inequality[cadW`y/(cadW`x^2 + cadW`y^2) - Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2], Less, cadW`z, Less, cadW`y/(cadW`x^2 + cadW`y^2) + Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2]] && Inequality[(1 - cadW`y*cadW`z)/cadW`x, Less, cadW`w, Less, Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2]]) || (cadW`y == Root[1 + (-4 + cadW`x^2)*#1^2 + #1^4 & , 1] && Inequality[-Sqrt[4 - cadW`x^2 - cadW`y^2], Less, cadW`z, Less, cadW`y/(cadW`x^2 + cadW`y^2) + Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2]] && Inequality[(1 - cadW`y*cadW`z)/cadW`x, Less, cadW`w, Less, Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2]]) || (Inequality[Root[1 + (-4 + cadW`x^2)*#1^2 + #1^4 & , 1], Less, cadW`y, Less, Root[1 + (-4 + cadW`x^2)*#1^2 + #1^4 & , 2]] && ((Inequality[-Sqrt[4 - cadW`x^2 - cadW`y^2], Less, cadW`z, Less, cadW`y/(cadW`x^2 + cadW`y^2) - Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2]] && Inequality[-Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2], Less, cadW`w, Less, Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2]]) || (Inequality[cadW`y/(cadW`x^2 + cadW`y^2) - Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2], LessEqual, cadW`z, Less, cadW`y/(cadW`x^2 + cadW`y^2) + Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2]] && Inequality[(1 - cadW`y*cadW`z)/cadW`x, Less, cadW`w, Less, Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2]]))) || (cadW`y == Root[1 + (-4 + cadW`x^2)*#1^2 + #1^4 & , 2] && Inequality[-Sqrt[4 - cadW`x^2 - cadW`y^2], Less, cadW`z, Less, cadW`y/(cadW`x^2 + cadW`y^2) + Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2]] && Inequality[(1 - cadW`y*cadW`z)/cadW`x, Less, cadW`w, Less, Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2]]) || (Inequality[Root[1 + (-4 + cadW`x^2)*#1^2 + #1^4 & , 2], Less, cadW`y, Less, Root[1 - 4*cadW`x^2 + cadW`x^4 + (-4 + 2*cadW`x^2)*#1^2 + #1^4 & , 2]] && Inequality[cadW`y/(cadW`x^2 + cadW`y^2) - Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2], Less, cadW`z, Less, cadW`y/(cadW`x^2 + cadW`y^2) + Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2]] && Inequality[(1 - cadW`y*cadW`z)/cadW`x, Less, cadW`w, Less, Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2]]) || (Inequality[Root[1 - 4*cadW`x^2 + cadW`x^4 + (-4 + 2*cadW`x^2)*#1^2 + #1^4 & , 3], Less, cadW`y, Less, Root[1 + (-4 + cadW`x^2)*#1^2 + #1^4 & , 3]] && Inequality[cadW`y/(cadW`x^2 + cadW`y^2) - Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2], Less, cadW`z, Less, cadW`y/(cadW`x^2 + cadW`y^2) + Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2]] && Inequality[(1 - cadW`y*cadW`z)/cadW`x, Less, cadW`w, Less, Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2]]) || (cadW`y == Root[1 + (-4 + cadW`x^2)*#1^2 + #1^4 & , 3] && Inequality[cadW`y/(cadW`x^2 + cadW`y^2) - Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2], Less, cadW`z, Less, Sqrt[4 - cadW`x^2 - cadW`y^2]] && Inequality[(1 - cadW`y*cadW`z)/cadW`x, Less, cadW`w, Less, Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2]]) || (Inequality[Root[1 + (-4 + cadW`x^2)*#1^2 + #1^4 & , 3], Less, cadW`y, Less, Root[1 + (-4 + cadW`x^2)*#1^2 + #1^4 & , 4]] && ((Inequality[cadW`y/(cadW`x^2 + cadW`y^2) - Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2], Less, cadW`z, LessEqual, cadW`y/(cadW`x^2 + cadW`y^2) + Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2]] && Inequality[(1 - cadW`y*cadW`z)/cadW`x, Less, cadW`w, Less, Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2]]) || (Inequality[cadW`y/(cadW`x^2 + cadW`y^2) + Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2], Less, cadW`z, Less, Sqrt[4 - cadW`x^2 - cadW`y^2]] && Inequality[-Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2], Less, cadW`w, Less, Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2]]))) || (cadW`y == Root[1 + (-4 + cadW`x^2)*#1^2 + #1^4 & , 4] && Inequality[cadW`y/(cadW`x^2 + cadW`y^2) - Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2], Less, cadW`z, Less, Sqrt[4 - cadW`x^2 - cadW`y^2]] && Inequality[(1 - cadW`y*cadW`z)/cadW`x, Less, cadW`w, Less, Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2]]) || (Inequality[Root[1 + (-4 + cadW`x^2)*#1^2 + #1^4 & , 4], Less, cadW`y, Less, Root[1 - 4*cadW`x^2 + cadW`x^4 + (-4 + 2*cadW`x^2)*#1^2 + #1^4 & , 4]] && Inequality[cadW`y/(cadW`x^2 + cadW`y^2) - Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2], Less, cadW`z, Less, cadW`y/(cadW`x^2 + cadW`y^2) + Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2]] && Inequality[(1 - cadW`y*cadW`z)/cadW`x, Less, cadW`w, Less, Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2]]))) || (cadW`x == Root[1 - 4*#1^2 + #1^4 & , 3, 0] && ((Inequality[Root[1 - 4*cadW`x^2 + cadW`x^4 + (-4 + 2*cadW`x^2)*#1^2 + #1^4 & , 1], Less, cadW`y, Less, Root[1 + (-4 + cadW`x^2)*#1^2 + #1^4 & , 1]] && Inequality[cadW`y/(cadW`x^2 + cadW`y^2) - Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2], Less, cadW`z, Less, cadW`y/(cadW`x^2 + cadW`y^2) + Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2]] && Inequality[(1 - cadW`y*cadW`z)/cadW`x, Less, cadW`w, Less, Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2]]) || (cadW`y == Root[1 + (-4 + cadW`x^2)*#1^2 + #1^4 & , 1] && Inequality[-Sqrt[4 - cadW`x^2 - cadW`y^2], Less, cadW`z, Less, cadW`y/(cadW`x^2 + cadW`y^2) + Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2]] && Inequality[(1 - cadW`y*cadW`z)/cadW`x, Less, cadW`w, Less, Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2]]) || (Inequality[Root[1 + (-4 + cadW`x^2)*#1^2 + #1^4 & , 1], Less, cadW`y, Less, Root[1 + (-4 + cadW`x^2)*#1^2 + #1^4 & , 2]] && ((Inequality[-Sqrt[4 - cadW`x^2 - cadW`y^2], Less, cadW`z, Less, cadW`y/(cadW`x^2 + cadW`y^2) - Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2]] && Inequality[-Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2], Less, cadW`w, Less, Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2]]) || (Inequality[cadW`y/(cadW`x^2 + cadW`y^2) - Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2], LessEqual, cadW`z, Less, cadW`y/(cadW`x^2 + cadW`y^2) + Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2]] && Inequality[(1 - cadW`y*cadW`z)/cadW`x, Less, cadW`w, Less, Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2]]))) || (cadW`y == Root[1 + (-4 + cadW`x^2)*#1^2 + #1^4 & , 2] && Inequality[-Sqrt[4 - cadW`x^2 - cadW`y^2], Less, cadW`z, Less, cadW`y/(cadW`x^2 + cadW`y^2) + Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2]] && Inequality[(1 - cadW`y*cadW`z)/cadW`x, Less, cadW`w, Less, Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2]]) || (Inequality[Root[1 + (-4 + cadW`x^2)*#1^2 + #1^4 & , 2], Less, cadW`y, Less, Root[1 - 4*cadW`x^2 + cadW`x^4 + (-4 + 2*cadW`x^2)*#1^2 + #1^4 & , 2]] && Inequality[cadW`y/(cadW`x^2 + cadW`y^2) - Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2], Less, cadW`z, Less, cadW`y/(cadW`x^2 + cadW`y^2) + Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2]] && Inequality[(1 - cadW`y*cadW`z)/cadW`x, Less, cadW`w, Less, Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2]]) || (Inequality[Root[1 - 4*cadW`x^2 + cadW`x^4 + (-4 + 2*cadW`x^2)*#1^2 + #1^4 & , 2], Less, cadW`y, Less, Root[1 + (-4 + cadW`x^2)*#1^2 + #1^4 & , 3]] && Inequality[cadW`y/(cadW`x^2 + cadW`y^2) - Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2], Less, cadW`z, Less, cadW`y/(cadW`x^2 + cadW`y^2) + Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2]] && Inequality[(1 - cadW`y*cadW`z)/cadW`x, Less, cadW`w, Less, Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2]]) || (cadW`y == Root[1 + (-4 + cadW`x^2)*#1^2 + #1^4 & , 3] && Inequality[cadW`y/(cadW`x^2 + cadW`y^2) - Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2], Less, cadW`z, Less, Sqrt[4 - cadW`x^2 - cadW`y^2]] && Inequality[(1 - cadW`y*cadW`z)/cadW`x, Less, cadW`w, Less, Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2]]) || (Inequality[Root[1 + (-4 + cadW`x^2)*#1^2 + #1^4 & , 3], Less, cadW`y, Less, Root[1 + (-4 + cadW`x^2)*#1^2 + #1^4 & , 4]] && ((Inequality[cadW`y/(cadW`x^2 + cadW`y^2) - Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2], Less, cadW`z, LessEqual, cadW`y/(cadW`x^2 + cadW`y^2) + Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2]] && Inequality[(1 - cadW`y*cadW`z)/cadW`x, Less, cadW`w, Less, Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2]]) || (Inequality[cadW`y/(cadW`x^2 + cadW`y^2) + Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2], Less, cadW`z, Less, Sqrt[4 - cadW`x^2 - cadW`y^2]] && Inequality[-Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2], Less, cadW`w, Less, Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2]]))) || (cadW`y == Root[1 + (-4 + cadW`x^2)*#1^2 + #1^4 & , 4] && Inequality[cadW`y/(cadW`x^2 + cadW`y^2) - Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2], Less, cadW`z, Less, Sqrt[4 - cadW`x^2 - cadW`y^2]] && Inequality[(1 - cadW`y*cadW`z)/cadW`x, Less, cadW`w, Less, Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2]]) || (Inequality[Root[1 + (-4 + cadW`x^2)*#1^2 + #1^4 & , 4], Less, cadW`y, Less, Root[1 - 4*cadW`x^2 + cadW`x^4 + (-4 + 2*cadW`x^2)*#1^2 + #1^4 & , 4]] && Inequality[cadW`y/(cadW`x^2 + cadW`y^2) - Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2], Less, cadW`z, Less, cadW`y/(cadW`x^2 + cadW`y^2) + Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2]] && Inequality[(1 - cadW`y*cadW`z)/cadW`x, Less, cadW`w, Less, Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2]]))) || (Inequality[Root[1 - 4*#1^2 + #1^4 & , 3, 0], Less, cadW`x, Less, Sqrt[2]] && ((Inequality[Root[1 - 4*cadW`x^2 + cadW`x^4 + (-4 + 2*cadW`x^2)*#1^2 + #1^4 & , 1], Less, cadW`y, Less, Root[1 + (-4 + cadW`x^2)*#1^2 + #1^4 & , 1]] && Inequality[cadW`y/(cadW`x^2 + cadW`y^2) - Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2], Less, cadW`z, Less, cadW`y/(cadW`x^2 + cadW`y^2) + Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2]] && Inequality[(1 - cadW`y*cadW`z)/cadW`x, Less, cadW`w, Less, Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2]]) || (cadW`y == Root[1 + (-4 + cadW`x^2)*#1^2 + #1^4 & , 1] && Inequality[-Sqrt[4 - cadW`x^2 - cadW`y^2], Less, cadW`z, Less, cadW`y/(cadW`x^2 + cadW`y^2) + Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2]] && Inequality[(1 - cadW`y*cadW`z)/cadW`x, Less, cadW`w, Less, Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2]]) || (Inequality[Root[1 + (-4 + cadW`x^2)*#1^2 + #1^4 & , 1], Less, cadW`y, Less, Root[1 + (-4 + cadW`x^2)*#1^2 + #1^4 & , 2]] && ((Inequality[-Sqrt[4 - cadW`x^2 - cadW`y^2], Less, cadW`z, Less, cadW`y/(cadW`x^2 + cadW`y^2) - Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2]] && Inequality[-Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2], Less, cadW`w, Less, Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2]]) || (Inequality[cadW`y/(cadW`x^2 + cadW`y^2) - Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2], LessEqual, cadW`z, Less, cadW`y/(cadW`x^2 + cadW`y^2) + Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2]] && Inequality[(1 - cadW`y*cadW`z)/cadW`x, Less, cadW`w, Less, Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2]]))) || (cadW`y == Root[1 + (-4 + cadW`x^2)*#1^2 + #1^4 & , 2] && Inequality[-Sqrt[4 - cadW`x^2 - cadW`y^2], Less, cadW`z, Less, cadW`y/(cadW`x^2 + cadW`y^2) + Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2]] && Inequality[(1 - cadW`y*cadW`z)/cadW`x, Less, cadW`w, Less, Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2]]) || (Inequality[Root[1 + (-4 + cadW`x^2)*#1^2 + #1^4 & , 2], Less, cadW`y, Less, Root[1 + (-4 + cadW`x^2)*#1^2 + #1^4 & , 3]] && Inequality[cadW`y/(cadW`x^2 + cadW`y^2) - Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2], Less, cadW`z, Less, cadW`y/(cadW`x^2 + cadW`y^2) + Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2]] && Inequality[(1 - cadW`y*cadW`z)/cadW`x, Less, cadW`w, Less, Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2]]) || (cadW`y == Root[1 + (-4 + cadW`x^2)*#1^2 + #1^4 & , 3] && Inequality[cadW`y/(cadW`x^2 + cadW`y^2) - Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2], Less, cadW`z, Less, Sqrt[4 - cadW`x^2 - cadW`y^2]] && Inequality[(1 - cadW`y*cadW`z)/cadW`x, Less, cadW`w, Less, Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2]]) || (Inequality[Root[1 + (-4 + cadW`x^2)*#1^2 + #1^4 & , 3], Less, cadW`y, Less, Root[1 + (-4 + cadW`x^2)*#1^2 + #1^4 & , 4]] && ((Inequality[cadW`y/(cadW`x^2 + cadW`y^2) - Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2], Less, cadW`z, LessEqual, cadW`y/(cadW`x^2 + cadW`y^2) + Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2]] && Inequality[(1 - cadW`y*cadW`z)/cadW`x, Less, cadW`w, Less, Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2]]) || (Inequality[cadW`y/(cadW`x^2 + cadW`y^2) + Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2], Less, cadW`z, Less, Sqrt[4 - cadW`x^2 - cadW`y^2]] && Inequality[-Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2], Less, cadW`w, Less, Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2]]))) || (cadW`y == Root[1 + (-4 + cadW`x^2)*#1^2 + #1^4 & , 4] && Inequality[cadW`y/(cadW`x^2 + cadW`y^2) - Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2], Less, cadW`z, Less, Sqrt[4 - cadW`x^2 - cadW`y^2]] && Inequality[(1 - cadW`y*cadW`z)/cadW`x, Less, cadW`w, Less, Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2]]) || (Inequality[Root[1 + (-4 + cadW`x^2)*#1^2 + #1^4 & , 4], Less, cadW`y, Less, Root[1 - 4*cadW`x^2 + cadW`x^4 + (-4 + 2*cadW`x^2)*#1^2 + #1^4 & , 2]] && Inequality[cadW`y/(cadW`x^2 + cadW`y^2) - Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2], Less, cadW`z, Less, cadW`y/(cadW`x^2 + cadW`y^2) + Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2]] && Inequality[(1 - cadW`y*cadW`z)/cadW`x, Less, cadW`w, Less, Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2]]))) || (cadW`x == Sqrt[2] && ((Inequality[Root[1 - 4*cadW`x^2 + cadW`x^4 + (-4 + 2*cadW`x^2)*#1^2 + #1^4 & , 1], Less, cadW`y, Less, Root[1 + (-4 + cadW`x^2)*#1^2 + #1^4 & , 1]] && Inequality[cadW`y/(cadW`x^2 + cadW`y^2) - Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2], Less, cadW`z, Less, cadW`y/(cadW`x^2 + cadW`y^2) + Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2]] && Inequality[(1 - cadW`y*cadW`z)/cadW`x, Less, cadW`w, Less, Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2]]) || (cadW`y == Root[1 + (-4 + cadW`x^2)*#1^2 + #1^4 & , 1] && Inequality[-Sqrt[4 - cadW`x^2 - cadW`y^2], Less, cadW`z, Less, cadW`y/(cadW`x^2 + cadW`y^2) + Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2]] && Inequality[(1 - cadW`y*cadW`z)/cadW`x, Less, cadW`w, Less, Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2]]) || (Inequality[Root[1 + (-4 + cadW`x^2)*#1^2 + #1^4 & , 1], Less, cadW`y, Less, Root[1 + (-4 + cadW`x^2)*#1^2 + #1^4 & , 3]] && Inequality[cadW`y/(cadW`x^2 + cadW`y^2) - Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2], Less, cadW`z, Less, cadW`y/(cadW`x^2 + cadW`y^2) + Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2]] && Inequality[(1 - cadW`y*cadW`z)/cadW`x, Less, cadW`w, Less, Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2]]) || (cadW`y == Root[1 + (-4 + cadW`x^2)*#1^2 + #1^4 & , 3] && Inequality[cadW`y/(cadW`x^2 + cadW`y^2) - Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2], Less, cadW`z, Less, Sqrt[4 - cadW`x^2 - cadW`y^2]] && Inequality[(1 - cadW`y*cadW`z)/cadW`x, Less, cadW`w, Less, Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2]]) || (Inequality[Root[1 + (-4 + cadW`x^2)*#1^2 + #1^4 & , 3], Less, cadW`y, Less, Root[1 - 4*cadW`x^2 + cadW`x^4 + (-4 + 2*cadW`x^2)*#1^2 + #1^4 & , 2]] && Inequality[cadW`y/(cadW`x^2 + cadW`y^2) - Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2], Less, cadW`z, Less, cadW`y/(cadW`x^2 + cadW`y^2) + Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2]] && Inequality[(1 - cadW`y*cadW`z)/cadW`x, Less, cadW`w, Less, Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2]]))) || (Inequality[Sqrt[2], Less, cadW`x, Less, Root[1 - 4*#1^2 + #1^4 & , 4, 0]] && Inequality[Root[1 - 4*cadW`x^2 + cadW`x^4 + (-4 + 2*cadW`x^2)*#1^2 + #1^4 & , 1], Less, cadW`y, Less, Root[1 - 4*cadW`x^2 + cadW`x^4 + (-4 + 2*cadW`x^2)*#1^2 + #1^4 & , 2]] && Inequality[cadW`y/(cadW`x^2 + cadW`y^2) - Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2], Less, cadW`z, Less, cadW`y/(cadW`x^2 + cadW`y^2) + Sqrt[(-cadW`x^2 + 4*cadW`x^4 - cadW`x^6 + 4*cadW`x^2*cadW`y^2 - 2*cadW`x^4*cadW`y^2 - cadW`x^2*cadW`y^4)/(cadW`x^2 + cadW`y^2)^2]] && Inequality[(1 - cadW`y*cadW`z)/cadW`x, Less, cadW`w, Less, Sqrt[4 - cadW`x^2 - cadW`y^2 - cadW`z^2]])",
+   "ws": "(((((0 == x && (((((w < Sqrt[4 - y^2 - z^2] && y < indexedRoot[y^4 - 4*y^2 + 1, y, 2]) && z < 1/y) && indexedRoot[y^4 - 4*y^2 + 1, y, 1] < y) && -Sqrt[4 - y^2] < z) && -Sqrt[4 - y^2 - z^2] < w || ((((w < Sqrt[4 - y^2 - z^2] && y < indexedRoot[y^4 - 4*y^2 + 1, y, 4]) && z < Sqrt[4 - y^2]) && indexedRoot[y^4 - 4*y^2 + 1, y, 3] < y) && 1/y < z) && -Sqrt[4 - y^2 - z^2] < w) || (x <= Root[#^4-4*#^2+1&, 3] && 0 < x) && (((((((((y <= indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 1] && w < Sqrt[4 - x^2 - y^2 - z^2]) && z < (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2)) && indexedRoot[x^4 + 2*x^2*y^2 + y^4 - 4*x^2 - 4*y^2 + 1, y, 1] < y) && (1 - y*z)/x < w) && (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z || ((((y <= indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 3] && w < Sqrt[4 - x^2 - y^2 - z^2]) && z < (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2)) && indexedRoot[x^4 + 2*x^2*y^2 + y^4 - 4*x^2 - 4*y^2 + 1, y, 3] < y) && (1 - y*z)/x < w) && (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z) || ((((indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 2] <= y && w < Sqrt[4 - x^2 - y^2 - z^2]) && y < indexedRoot[x^4 + 2*x^2*y^2 + y^4 - 4*x^2 - 4*y^2 + 1, y, 2]) && z < (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2)) && (1 - y*z)/x < w) && (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z) || ((((indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 4] <= y && w < Sqrt[4 - x^2 - y^2 - z^2]) && y < indexedRoot[x^4 + 2*x^2*y^2 + y^4 - 4*x^2 - 4*y^2 + 1, y, 4]) && z < (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2)) && (1 - y*z)/x < w) && (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z) || (y < indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 2] && indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 1] < y) && (((z <= (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) && w < Sqrt[4 - x^2 - y^2 - z^2]) && -Sqrt[4 - x^2 - y^2] < z) && -Sqrt[4 - x^2 - y^2 - z^2] < w || ((w < Sqrt[4 - x^2 - y^2 - z^2] && z < (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2)) && (1 - y*z)/x < w) && (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z)) || (y < indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 4] && indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 3] < y) && (((z <= (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) && w < Sqrt[4 - x^2 - y^2 - z^2]) && (1 - y*z)/x < w) && (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z || ((w < Sqrt[4 - x^2 - y^2 - z^2] && z < Sqrt[4 - x^2 - y^2]) && -Sqrt[4 - x^2 - y^2 - z^2] < w) && (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z))) || ((((((x <= -Sqrt[2] && w < (1 - y*z)/x) && y < indexedRoot[x^4 + 2*x^2*y^2 + y^4 - 4*x^2 - 4*y^2 + 1, y, 2]) && z < (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2)) && indexedRoot[x^4 + 2*x^2*y^2 + y^4 - 4*x^2 - 4*y^2 + 1, y, 1] < y) && Root[#^4-4*#^2+1&, 1] < x) && -Sqrt[4 - x^2 - y^2 - z^2] < w) && (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z) || (Root[#^4-4*#^2+1&, 2] <= x && x < 0) && (((((((((y <= indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 1] && w < (1 - y*z)/x) && z < (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2)) && indexedRoot[x^4 + 2*x^2*y^2 + y^4 - 4*x^2 - 4*y^2 + 1, y, 1] < y) && -Sqrt[4 - x^2 - y^2 - z^2] < w) && (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z || ((((y <= indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 3] && w < (1 - y*z)/x) && z < (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2)) && indexedRoot[x^4 + 2*x^2*y^2 + y^4 - 4*x^2 - 4*y^2 + 1, y, 3] < y) && -Sqrt[4 - x^2 - y^2 - z^2] < w) && (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z) || ((((indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 2] <= y && w < (1 - y*z)/x) && y < indexedRoot[x^4 + 2*x^2*y^2 + y^4 - 4*x^2 - 4*y^2 + 1, y, 2]) && z < (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2)) && -Sqrt[4 - x^2 - y^2 - z^2] < w) && (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z) || ((((indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 4] <= y && w < (1 - y*z)/x) && y < indexedRoot[x^4 + 2*x^2*y^2 + y^4 - 4*x^2 - 4*y^2 + 1, y, 4]) && z < (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2)) && -Sqrt[4 - x^2 - y^2 - z^2] < w) && (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z) || (y < indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 2] && indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 1] < y) && (((z <= (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) && w < Sqrt[4 - x^2 - y^2 - z^2]) && -Sqrt[4 - x^2 - y^2] < z) && -Sqrt[4 - x^2 - y^2 - z^2] < w || ((w < (1 - y*z)/x && z < (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2)) && -Sqrt[4 - x^2 - y^2 - z^2] < w) && (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z)) || (y < indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 4] && indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 3] < y) && (((z <= (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) && w < (1 - y*z)/x) && -Sqrt[4 - x^2 - y^2 - z^2] < w) && (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z || ((w < Sqrt[4 - x^2 - y^2 - z^2] && z < Sqrt[4 - x^2 - y^2]) && -Sqrt[4 - x^2 - y^2 - z^2] < w) && (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z))) || ((((((Sqrt[2] <= x && w < Sqrt[4 - x^2 - y^2 - z^2]) && x < Root[#^4-4*#^2+1&, 4]) && y < indexedRoot[x^4 + 2*x^2*y^2 + y^4 - 4*x^2 - 4*y^2 + 1, y, 2]) && z < (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2)) && indexedRoot[x^4 + 2*x^2*y^2 + y^4 - 4*x^2 - 4*y^2 + 1, y, 1] < y) && (1 - y*z)/x < w) && (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z) || (x < Root[#^4-4*#^2+1&, 2] && -Sqrt[2] < x) && ((((((((y <= indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 1] && w < (1 - y*z)/x) && z < (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2)) && indexedRoot[x^4 + 2*x^2*y^2 + y^4 - 4*x^2 - 4*y^2 + 1, y, 1] < y) && -Sqrt[4 - x^2 - y^2 - z^2] < w) && (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z || ((((y <= indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 3] && indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 2] <= y) && w < (1 - y*z)/x) && z < (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2)) && -Sqrt[4 - x^2 - y^2 - z^2] < w) && (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z) || ((((indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 4] <= y && w < (1 - y*z)/x) && y < indexedRoot[x^4 + 2*x^2*y^2 + y^4 - 4*x^2 - 4*y^2 + 1, y, 2]) && z < (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2)) && -Sqrt[4 - x^2 - y^2 - z^2] < w) && (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z) || (y < indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 2] && indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 1] < y) && (((z <= (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) && w < Sqrt[4 - x^2 - y^2 - z^2]) && -Sqrt[4 - x^2 - y^2] < z) && -Sqrt[4 - x^2 - y^2 - z^2] < w || ((w < (1 - y*z)/x && z < (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2)) && -Sqrt[4 - x^2 - y^2 - z^2] < w) && (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z)) || (y < indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 4] && indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 3] < y) && (((z <= (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) && w < (1 - y*z)/x) && -Sqrt[4 - x^2 - y^2 - z^2] < w) && (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z || ((w < Sqrt[4 - x^2 - y^2 - z^2] && z < Sqrt[4 - x^2 - y^2]) && -Sqrt[4 - x^2 - y^2 - z^2] < w) && (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z))) || (x < Sqrt[2] && Root[#^4-4*#^2+1&, 3] < x) && ((((((((y <= indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 1] && w < Sqrt[4 - x^2 - y^2 - z^2]) && z < (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2)) && indexedRoot[x^4 + 2*x^2*y^2 + y^4 - 4*x^2 - 4*y^2 + 1, y, 1] < y) && (1 - y*z)/x < w) && (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z || ((((y <= indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 3] && indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 2] <= y) && w < Sqrt[4 - x^2 - y^2 - z^2]) && z < (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2)) && (1 - y*z)/x < w) && (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z) || ((((indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 4] <= y && w < Sqrt[4 - x^2 - y^2 - z^2]) && y < indexedRoot[x^4 + 2*x^2*y^2 + y^4 - 4*x^2 - 4*y^2 + 1, y, 2]) && z < (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2)) && (1 - y*z)/x < w) && (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z) || (y < indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 2] && indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 1] < y) && (((z <= (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) && w < Sqrt[4 - x^2 - y^2 - z^2]) && -Sqrt[4 - x^2 - y^2] < z) && -Sqrt[4 - x^2 - y^2 - z^2] < w || ((w < Sqrt[4 - x^2 - y^2 - z^2] && z < (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2)) && (1 - y*z)/x < w) && (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z)) || (y < indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 4] && indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 3] < y) && (((z <= (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) && w < Sqrt[4 - x^2 - y^2 - z^2]) && (1 - y*z)/x < w) && (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z || ((w < Sqrt[4 - x^2 - y^2 - z^2] && z < Sqrt[4 - x^2 - y^2]) && -Sqrt[4 - x^2 - y^2 - z^2] < w) && (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z))",
+   "mma_seconds": 0.108316,
+   "check": "True (FindInstance)"
+  },
+  {
+   "id": "nw06",
+   "check": "True",
+   "mma_leaves": 135,
+   "ws_leaves": 14,
+   "mma": "(cadW`a == 0 && cadW`c == 0) || (cadW`c == 0 && cadW`a^2 + cadW`b^2 - cadW`c^2 > 0) || (cadW`a != 0 && cadW`a^2 + cadW`b^2 - cadW`c^2 >= 0) || (cadW`a == 0 && cadW`a^2 + cadW`b^2 == 0 && cadW`c == 0) || (cadW`a == 0 && cadW`b != 0 && cadW`b^2 - cadW`c^2 >= 0) || (cadW`a != 0 && cadW`a^2 + cadW`b^2 == 0 && cadW`a - cadW`c == 0) || (cadW`a != 0 && cadW`a^2 + cadW`b^2 == 0 && cadW`a + cadW`c == 0) || (cadW`a != 0 && cadW`b != 0 && cadW`a^2 + cadW`b^2 == 0 && cadW`c != 0)",
+   "ws": "Abs[c] <= Sqrt[a^2 + b^2]",
+   "mma_seconds": 0.0028519500000000002
+  },
+  {
+   "id": "nw07",
+   "check": "True",
+   "mma_leaves": 20,
+   "ws_leaves": 18,
+   "mma": "{{cadW`x -> 261/128, cadW`y -> 3/4, cadW`z -> 7/32, cadW`w -> -2}}",
+   "ws": "{{x -> 0, y -> -2, z -> 3/2, w -> 5/3}}",
+   "mma_seconds": 0.06879
+  },
+  {
+   "id": "nw08",
+   "check": "True",
+   "mma_leaves": 1,
+   "ws_leaves": 1,
+   "mma": "True",
+   "ws": "True",
+   "mma_seconds": 0.007187150000000001
+  },
+  {
+   "id": "hd01",
+   "check": "True",
+   "mma_leaves": 284,
+   "ws_leaves": 288,
+   "mma": "(Inequality[Root[-1 + 2*#1^3 + #1^6 & , 1, 0], Less, cadW`x, LessEqual, -1] && (Inequality[Root[-1 + cadW`x^6 - 3*cadW`x^2*#1^2 + #1^6 & , 1], Less, cadW`y, Less, Root[-1 + cadW`x^6 - 3*cadW`x^2*#1^2 + #1^6 & , 2]] || Inequality[Root[-1 + cadW`x^6 - 3*cadW`x^2*#1^2 + #1^6 & , 3], Less, cadW`y, Less, Root[-1 + cadW`x^6 - 3*cadW`x^2*#1^2 + #1^6 & , 4]])) || (Inequality[-1, Less, cadW`x, Less, 1] && Inequality[Root[-1 + cadW`x^6 - 3*cadW`x^2*#1^2 + #1^6 & , 1], Less, cadW`y, Less, Root[-1 + cadW`x^6 - 3*cadW`x^2*#1^2 + #1^6 & , 2]]) || (Inequality[1, LessEqual, cadW`x, Less, Root[-1 - 2*#1^3 + #1^6 & , 2, 0]] && (Inequality[Root[-1 + cadW`x^6 - 3*cadW`x^2*#1^2 + #1^6 & , 1], Less, cadW`y, Less, Root[-1 + cadW`x^6 - 3*cadW`x^2*#1^2 + #1^6 & , 2]] || Inequality[Root[-1 + cadW`x^6 - 3*cadW`x^2*#1^2 + #1^6 & , 3], Less, cadW`y, Less, Root[-1 + cadW`x^6 - 3*cadW`x^2*#1^2 + #1^6 & , 4]]))",
+   "ws": "((1 <= x && x < Root[#^6-2*#^3-1&, 2]) && (y < indexedRoot[x^6 + y^6 - 3*x^2*y^2 - 1, y, 2] && indexedRoot[x^6 + y^6 - 3*x^2*y^2 - 1, y, 1] < y || y < indexedRoot[x^6 + y^6 - 3*x^2*y^2 - 1, y, 4] && indexedRoot[x^6 + y^6 - 3*x^2*y^2 - 1, y, 3] < y) || (x <= -1 && Root[#^6+2*#^3-1&, 1] < x) && (y < indexedRoot[x^6 + y^6 - 3*x^2*y^2 - 1, y, 2] && indexedRoot[x^6 + y^6 - 3*x^2*y^2 - 1, y, 1] < y || y < indexedRoot[x^6 + y^6 - 3*x^2*y^2 - 1, y, 4] && indexedRoot[x^6 + y^6 - 3*x^2*y^2 - 1, y, 3] < y)) || ((-1 < x && x < 1) && y < indexedRoot[x^6 + y^6 - 3*x^2*y^2 - 1, y, 2]) && indexedRoot[x^6 + y^6 - 3*x^2*y^2 - 1, y, 1] < y",
+   "mma_seconds": 0.00640805
+  },
+  {
+   "id": "hd02",
+   "check": "True",
+   "mma_leaves": 341,
+   "ws_leaves": 205,
+   "mma": "(Inequality[-1, Less, cadW`x, Less, Root[-1 + 4*#1^5 & , 1, 0]] && Inequality[Root[-1 + 4*cadW`x^5 - 8*cadW`x^2*#1^2 + 4*#1^4 & , 1], Less, cadW`y, Less, Root[-1 + 4*cadW`x^5 - 8*cadW`x^2*#1^2 + 4*#1^4 & , 2]]) || (cadW`x == Root[-1 + 4*#1^5 & , 1, 0] && (Inequality[Root[-1 + 4*cadW`x^5 - 8*cadW`x^2*#1^2 + 4*#1^4 & , 1], Less, cadW`y, Less, Root[-1 + 4*cadW`x^5 - 8*cadW`x^2*#1^2 + 4*#1^4 & , 2]] || Inequality[Root[-1 + 4*cadW`x^5 - 8*cadW`x^2*#1^2 + 4*#1^4 & , 2], Less, cadW`y, Less, Root[-1 + 4*cadW`x^5 - 8*cadW`x^2*#1^2 + 4*#1^4 & , 4]])) || (Inequality[Root[-1 + 4*#1^5 & , 1, 0], Less, cadW`x, Less, Root[-1 - 4*#1^4 + 4*#1^5 & , 1, 0]] && (Inequality[Root[-1 + 4*cadW`x^5 - 8*cadW`x^2*#1^2 + 4*#1^4 & , 1], Less, cadW`y, Less, Root[-1 + 4*cadW`x^5 - 8*cadW`x^2*#1^2 + 4*#1^4 & , 2]] || Inequality[Root[-1 + 4*cadW`x^5 - 8*cadW`x^2*#1^2 + 4*#1^4 & , 3], Less, cadW`y, Less, Root[-1 + 4*cadW`x^5 - 8*cadW`x^2*#1^2 + 4*#1^4 & , 4]]))",
+   "ws": "(2^(3/5)/2 <= x && x < Root[4*#^5-4*#^4-1&, 1]) && (y < indexedRoot[4*x^5 - 8*x^2*y^2 + 4*y^4 - 1, y, 2] && indexedRoot[4*x^5 - 8*x^2*y^2 + 4*y^4 - 1, y, 1] < y || y < indexedRoot[4*x^5 - 8*x^2*y^2 + 4*y^4 - 1, y, 4] && indexedRoot[4*x^5 - 8*x^2*y^2 + 4*y^4 - 1, y, 3] < y) || ((-1 < x && x < 2^(3/5)/2) && y < indexedRoot[4*x^5 - 8*x^2*y^2 + 4*y^4 - 1, y, 2]) && indexedRoot[4*x^5 - 8*x^2*y^2 + 4*y^4 - 1, y, 1] < y",
+   "mma_seconds": 0.0020874
+  },
+  {
+   "id": "hd03",
+   "check": "True",
+   "mma_leaves": 21,
+   "ws_leaves": 21,
+   "mma": "{{cadW`x -> 4, cadW`y -> Root[1023 - 20*#1 + #1^5 & , 1, 0]}}",
+   "ws": "{{x -> 3, y -> Root[#^5-15*#+242&, 1]}}",
+   "mma_seconds": 0.0015935000000000003
+  },
+  {
+   "id": "hd04",
+   "check": "True",
+   "mma_leaves": 522,
+   "ws_leaves": 422,
+   "mma": "(cadW`x == -4/(3*Sqrt[3]) && (cadW`y == Root[cadW`x^6 + (-4*cadW`x^2 + 3*cadW`x^4)*#1^2 + 3*cadW`x^2*#1^4 + #1^6 & , 1] || cadW`y == Root[cadW`x^6 + (-4*cadW`x^2 + 3*cadW`x^4)*#1^2 + 3*cadW`x^2*#1^4 + #1^6 & , 3])) || (Inequality[-4/(3*Sqrt[3]), Less, cadW`x, Less, 0] && (cadW`y == Root[cadW`x^6 + (-4*cadW`x^2 + 3*cadW`x^4)*#1^2 + 3*cadW`x^2*#1^4 + #1^6 & , 1] || cadW`y == Root[cadW`x^6 + (-4*cadW`x^2 + 3*cadW`x^4)*#1^2 + 3*cadW`x^2*#1^4 + #1^6 & , 2] || cadW`y == Root[cadW`x^6 + (-4*cadW`x^2 + 3*cadW`x^4)*#1^2 + 3*cadW`x^2*#1^4 + #1^6 & , 3] || cadW`y == Root[cadW`x^6 + (-4*cadW`x^2 + 3*cadW`x^4)*#1^2 + 3*cadW`x^2*#1^4 + #1^6 & , 4])) || (cadW`x == 0 && cadW`y == 0) || (Inequality[0, Less, cadW`x, Less, 4/(3*Sqrt[3])] && (cadW`y == Root[cadW`x^6 + (-4*cadW`x^2 + 3*cadW`x^4)*#1^2 + 3*cadW`x^2*#1^4 + #1^6 & , 1] || cadW`y == Root[cadW`x^6 + (-4*cadW`x^2 + 3*cadW`x^4)*#1^2 + 3*cadW`x^2*#1^4 + #1^6 & , 2] || cadW`y == Root[cadW`x^6 + (-4*cadW`x^2 + 3*cadW`x^4)*#1^2 + 3*cadW`x^2*#1^4 + #1^6 & , 3] || cadW`y == Root[cadW`x^6 + (-4*cadW`x^2 + 3*cadW`x^4)*#1^2 + 3*cadW`x^2*#1^4 + #1^6 & , 4])) || (cadW`x == 4/(3*Sqrt[3]) && (cadW`y == Root[cadW`x^6 + (-4*cadW`x^2 + 3*cadW`x^4)*#1^2 + 3*cadW`x^2*#1^4 + #1^6 & , 1] || cadW`y == Root[cadW`x^6 + (-4*cadW`x^2 + 3*cadW`x^4)*#1^2 + 3*cadW`x^2*#1^4 + #1^6 & , 3]))",
+   "ws": "(((0 == x && 0 == y || x == -4*Sqrt[3]/9 && (y == -2*Sqrt[6]/9 || y == 2*Sqrt[6]/9)) || x == 4*Sqrt[3]/9 && (y == -2*Sqrt[6]/9 || y == 2*Sqrt[6]/9)) || (0 < x && x < 4*Sqrt[3]/9) && (((y == indexedRoot[x^6 + 3*x^4*y^2 + 3*x^2*y^4 + y^6 - 4*x^2*y^2, y, 1] || y == indexedRoot[x^6 + 3*x^4*y^2 + 3*x^2*y^4 + y^6 - 4*x^2*y^2, y, 2]) || y == indexedRoot[x^6 + 3*x^4*y^2 + 3*x^2*y^4 + y^6 - 4*x^2*y^2, y, 3]) || y == indexedRoot[x^6 + 3*x^4*y^2 + 3*x^2*y^4 + y^6 - 4*x^2*y^2, y, 4])) || (x < 0 && -4*Sqrt[3]/9 < x) && (((y == indexedRoot[x^6 + 3*x^4*y^2 + 3*x^2*y^4 + y^6 - 4*x^2*y^2, y, 1] || y == indexedRoot[x^6 + 3*x^4*y^2 + 3*x^2*y^4 + y^6 - 4*x^2*y^2, y, 2]) || y == indexedRoot[x^6 + 3*x^4*y^2 + 3*x^2*y^4 + y^6 - 4*x^2*y^2, y, 3]) || y == indexedRoot[x^6 + 3*x^4*y^2 + 3*x^2*y^4 + y^6 - 4*x^2*y^2, y, 4])",
+   "mma_seconds": 0.0033593
+  },
+  {
+   "id": "hd05",
+   "check": "True",
+   "mma_leaves": 267,
+   "ws_leaves": 130,
+   "mma": "(Inequality[Root[-2985984 + 3125*#1^6 & , 1, 0], Less, cadW`b, Less, 0] && Inequality[Root[-46656 + 3125*cadW`b^6 + 27000*cadW`b^3*#1 + 34992*#1^2 - 1350*cadW`b^3*#1^3 - 8748*#1^4 + 108*cadW`b^3*#1^5 + 729*#1^6 & , 1], Less, cadW`a, Less, Root[-46656 + 3125*cadW`b^6 + 27000*cadW`b^3*#1 + 34992*#1^2 - 1350*cadW`b^3*#1^3 - 8748*#1^4 + 108*cadW`b^3*#1^5 + 729*#1^6 & , 2]]) || (cadW`b == 0 && Inequality[-2, Less, cadW`a, Less, 2]) || (Inequality[0, Less, cadW`b, Less, Root[-2985984 + 3125*#1^6 & , 2, 0]] && Inequality[Root[-46656 + 3125*cadW`b^6 + 27000*cadW`b^3*#1 + 34992*#1^2 - 1350*cadW`b^3*#1^3 - 8748*#1^4 + 108*cadW`b^3*#1^5 + 729*#1^6 & , 1], Less, cadW`a, Less, Root[-46656 + 3125*cadW`b^6 + 27000*cadW`b^3*#1 + 34992*#1^2 - 1350*cadW`b^3*#1^3 - 8748*#1^4 + 108*cadW`b^3*#1^5 + 729*#1^6 & , 2]])",
+   "ws": "(-2 == a && b < indexedRoot[3125*b^6 - 46656*b^3, b, 4]) && indexedRoot[3125*b^6 - 46656*b^3, b, 1] < b || ((b < indexedRoot[108*a^5*b^3 + 729*a^6 - 1350*a^3*b^3 + 3125*b^6 - 8748*a^4 + 27000*a*b^3 + 34992*a^2 - 46656, b, 2] && Abs[a] < 2*Sqrt[5]) && indexedRoot[108*a^5*b^3 + 729*a^6 - 1350*a^3*b^3 + 3125*b^6 - 8748*a^4 + 27000*a*b^3 + 34992*a^2 - 46656, b, 1] < b) && -2 != a",
+   "mma_seconds": 0.0082901
+  },
+  {
+   "id": "v501",
+   "check": "True",
+   "mma_leaves": 179,
+   "ws_leaves": 179,
+   "mma": "Inequality[-1, Less, cadW`x, Less, 1] && Inequality[-Sqrt[1 - cadW`x^2], Less, cadW`y, Less, Sqrt[1 - cadW`x^2]] && Inequality[-Sqrt[1 - cadW`x^2 - cadW`y^2], Less, cadW`z, Less, Sqrt[1 - cadW`x^2 - cadW`y^2]] && Inequality[-Sqrt[1 - cadW`x^2 - cadW`y^2 - cadW`z^2], Less, cadW`w, Less, Sqrt[1 - cadW`x^2 - cadW`y^2 - cadW`z^2]] && Inequality[-Sqrt[1 - cadW`w^2 - cadW`x^2 - cadW`y^2 - cadW`z^2], Less, cadW`v, Less, Sqrt[1 - cadW`w^2 - cadW`x^2 - cadW`y^2 - cadW`z^2]]",
+   "ws": "((((((((-1 < x && v < Sqrt[1 - w^2 - x^2 - y^2 - z^2]) && w < Sqrt[1 - x^2 - y^2 - z^2]) && x < 1) && y < Sqrt[1 - x^2]) && z < Sqrt[1 - x^2 - y^2]) && -Sqrt[1 - w^2 - x^2 - y^2 - z^2] < v) && -Sqrt[1 - x^2] < y) && -Sqrt[1 - x^2 - y^2] < z) && -Sqrt[1 - x^2 - y^2 - z^2] < w",
+   "mma_seconds": 0.00133755
+  },
+  {
+   "id": "v502",
+   "check": "True",
+   "mma_leaves": 51,
+   "ws_leaves": 33,
+   "mma": "{{cadW`x -> -10/Sqrt[669], cadW`y -> -5*Sqrt[3/223], cadW`z -> -14/Sqrt[669], cadW`w -> -4*Sqrt[3/223], cadW`v -> 2/Sqrt[669]}}",
+   "ws": "{{x -> -1/2, y -> -1/2, z -> -1/2, w -> -1/3, v -> Sqrt[5]/6}}",
+   "mma_seconds": 0.0016952
+  },
+  {
+   "id": "v503",
+   "check": "True",
+   "mma_leaves": 27,
+   "ws_leaves": 27,
+   "mma": "{{cadW`x -> 3/8, cadW`y -> 1/2, cadW`z -> 1/2, cadW`w -> 1/2, cadW`v -> 1/4}}",
+   "ws": "{{x -> 1/2, y -> 1/2, z -> 1/2, w -> 1/3, v -> 1/3}}",
+   "mma_seconds": 0.00538395
+  },
+  {
+   "id": "v504",
+   "check": "True",
+   "mma_leaves": 65,
+   "ws_leaves": 65,
+   "mma": "Inequality[0, Less, cadW`x, Less, 1] && Inequality[0, Less, cadW`y, Less, 1 - cadW`x] && Inequality[0, Less, cadW`z, Less, 1 - cadW`x - cadW`y] && Inequality[0, Less, cadW`w, Less, 1 - cadW`x - cadW`y - cadW`z] && Inequality[0, Less, cadW`v, Less, 1 - cadW`w - cadW`x - cadW`y - cadW`z]",
+   "ws": "((((((((0 < v && 0 < w) && 0 < x) && 0 < y) && 0 < z) && v < 1 - w - x - y - z) && w < 1 - x - y - z) && x < 1) && y < 1 - x) && z < 1 - x - y",
+   "mma_seconds": 0.0008007500000000001
+  },
+  {
+   "id": "dc01",
+   "check": "True",
+   "mma_leaves": 1,
+   "ws_leaves": 1,
+   "mma": "True",
+   "ws": "True",
+   "mma_seconds": 0.0012246000000000002
+  },
+  {
+   "id": "dc02",
+   "check": "True",
+   "mma_leaves": 1,
+   "ws_leaves": 1,
+   "mma": "False",
+   "ws": "False",
+   "mma_seconds": 0.00343015
+  },
+  {
+   "id": "dc03",
+   "check": "True",
+   "mma_leaves": 1,
+   "ws_leaves": 1,
+   "mma": "True",
+   "ws": "True",
+   "mma_seconds": 0.00128925
+  },
+  {
+   "id": "dc04",
+   "check": "True",
+   "mma_leaves": 1,
+   "ws_leaves": 1,
+   "mma": "True",
+   "ws": "True",
+   "mma_seconds": 0.0014138
+  },
+  {
+   "id": "dc05",
+   "check": "True",
+   "mma_leaves": 1,
+   "ws_leaves": 1,
+   "mma": "False",
+   "ws": "False",
+   "mma_seconds": 0.00075225
+  },
+  {
+   "id": "dc06",
+   "check": "True",
+   "mma_leaves": 1,
+   "ws_leaves": 1,
+   "mma": "True",
+   "ws": "True",
+   "mma_seconds": 0.00107
+  },
+  {
+   "id": "dc07",
+   "check": "True",
+   "mma_leaves": 1,
+   "ws_leaves": 1,
+   "mma": "True",
+   "ws": "True",
+   "mma_seconds": 0.0047507
+  },
+  {
+   "id": "dc08",
+   "check": "True",
+   "mma_leaves": 1,
+   "ws_leaves": 1,
+   "mma": "False",
+   "ws": "False",
+   "mma_seconds": 0.0122143
+  },
+  {
+   "id": "fn01",
+   "check": "True",
+   "mma_leaves": 1,
+   "ws_leaves": 1,
+   "mma": "{}",
+   "ws": "{}",
+   "mma_seconds": 0.0009326
+  },
+  {
+   "id": "fn02",
+   "check": "True",
+   "mma_leaves": 1,
+   "ws_leaves": 1,
+   "mma": "{}",
+   "ws": "{}",
+   "mma_seconds": 0.0025487
+  },
+  {
+   "id": "fn03",
+   "check": "True",
+   "mma_leaves": 1,
+   "ws_leaves": 1,
+   "mma": "{}",
+   "ws": "{}",
+   "mma_seconds": 0.0035178
+  },
+  {
+   "id": "fn04",
+   "check": "True",
+   "mma_leaves": 1,
+   "ws_leaves": 1,
+   "mma": "{}",
+   "ws": "{}",
+   "mma_seconds": 0.0012241500000000002
+  },
+  {
+   "id": "fn05",
+   "check": "True",
+   "mma_leaves": 1,
+   "ws_leaves": 1,
+   "mma": "{}",
+   "ws": "{}",
+   "mma_seconds": 0.0045391500000000005
+  },
+  {
+   "id": "ph08",
+   "check": "True",
+   "mma_leaves": 14,
+   "ws_leaves": 14,
+   "mma": "cadW`a3 > 0 && cadW`a2 > 0 && cadW`a1 > cadW`a3/cadW`a2",
+   "ws": "(0 < a2 && 0 < a3) && a3/a2 < a1",
+   "mma_seconds": 0.0003085
+  },
+  {
+   "id": "ph09",
+   "check": "True",
+   "mma_leaves": 17,
+   "ws_leaves": 17,
+   "mma": "cadW`m > 0 && cadW`e == Sqrt[cadW`m^2 + cadW`p^2]",
+   "ws": "e == Sqrt[m^2 + p^2] && 0 < m",
+   "mma_seconds": 0.00045680000000000004
+  },
+  {
+   "id": "ph10",
+   "check": "True",
+   "mma_leaves": 38,
+   "ws_leaves": 13,
+   "mma": "(cadW`c == 0 && cadW`k >= 0 && cadW`m > 0 && cadW`c^2 - cadW`k*cadW`m < 0) || (cadW`k > 0 && cadW`m > 0 && cadW`c^2 - cadW`k*cadW`m < 0)",
+   "ws": "0 < m && c^2/m < k",
+   "mma_seconds": 0.0027958500000000003
+  },
+  {
+   "id": "ph11",
+   "check": "True",
+   "mma_leaves": 15,
+   "ws_leaves": 7,
+   "mma": "cadW`r > 1 || (cadW`r > 0 && cadW`r^2 > 1/2)",
+   "ws": "Sqrt[2]/2 < r",
+   "mma_seconds": 0.0017997500000000001
+  },
+  {
+   "id": "ph12",
+   "check": "True",
+   "mma_leaves": 25,
+   "ws_leaves": 55,
+   "mma": "2*cadW`m - cadW`s < 0 && cadW`s^2 >= 4 && cadW`m^2 - cadW`m*cadW`s > -1",
+   "ws": "((-1 <= m && 2 <= s) && m <= 0 || ((2 <= s && 0 < m) && m < 1) && s < (m^2 + 1)/m) || m < -1 && (s <= -2 && (m^2 + 1)/m < s || 2 <= s)",
+   "mma_seconds": 0.0011023
+  },
+  {
+   "id": "ph13",
+   "check": "True",
+   "mma_leaves": 32,
+   "ws_leaves": 32,
+   "mma": "cadW`a > Root[27 + 4*cadW`b^3 - 18*cadW`b*#1 - cadW`b^2*#1^2 + 4*#1^3 & , 1]",
+   "ws": "indexedRoot[4*a^3 - a^2*b^2 + 4*b^3 - 18*a*b + 27, b, 1] < b",
+   "mma_seconds": 0.0022032
   }
  ]
 }

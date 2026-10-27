@@ -8,6 +8,7 @@
 ## Details
 
 - Mathematica: `Resolve[ForAll[x, Exists[y, f]], Reals]`. Partial CAD: quantified levels are lifted lazily and a stack stops at the first witness (exists) or counterexample (forAll).
+- Closed formulas (no free variables) are decided by a cylindrical algebraic covering, which builds only the cells around the samples it tries (an exists-forall over eight variables: about 1 ms).
 - The answer is in Reduce style: symmetric bounds as `abs(a) <= c`, two open pieces around one excluded point as `a != c`.
 
 ## Examples
@@ -49,6 +50,13 @@ cad.resolve_real(parse('eq(x^2 + y^2, 1) && eq(x + y, a)'), exists=[x, y], free=
 = abs(a) <= sqrt(2)
 ```
 
+```python
+cad.resolve_real(parse('a*x^2 + 2*b*x*y + c*y^2 > 0'), [('exists', [a, b, c]), ('forAll', [x, y])])
+```
+```text
+= false
+```
+
 ```ws
 resolve(x^2 + a*x + 1 = 0, {{"exists", {x}}})
 ```
@@ -66,12 +74,21 @@ resolve(x^2 + a*x + 1 = 0, {{"exists", {x}}})
 
 ## Algorithms and credits
 
-- Projection (C++ on FLINT `fmpz_mpoly`): S. McCallum, *An improved projection operation for cylindrical algebraic
-  decomposition*, 1988 and 1998, with the coefficient chains of C. W. Brown, *Improved projection for cylindrical
-  algebraic decomposition*, J. Symbolic Comput. 32 (2001); equational constraints: S. McCallum, *On projection in
-  CAD-based quantifier elimination with equational constraints*, ISSAC 1999. Inputs that are not well oriented fall
-  back to the projection of G. E. Collins with H. Hong's improvement, *An improvement of the projection operator in
-  cylindrical algebraic decomposition*, ISSAC 1990.
+- Projection (C++ on FLINT `fmpz_mpoly`): D. Lazard, *An improved projection for cylindrical algebraic
+  decomposition*, 1994, valid for every input (S. McCallum, A. Parusinski, L. Paunescu, *Validity proof of Lazard's
+  method for CAD construction*, J. Symbolic Comput. 92 (2019)): leading and trailing coefficients, discriminants,
+  resultants; the trailing coefficient only for polynomials that can vanish identically (C. W. Brown, S. McCallum,
+  *Enhancements to Lazard's method for cylindrical algebraic decomposition*, CASC 2020). Lazard lifting: a polynomial
+  that vanishes identically over a sample is replaced by its Lazard residue (lex-least valuation: S. McCallum,
+  H. Hong, *On Lazard's valuation and CAD construction*, arXiv 1501.06563). Equational constraints: S. McCallum,
+  ISSAC 1999; J. H. Davenport, A. S. Nair, G. K. Sankaran, A. K. Uncu, *Lazard-style CAD and equational
+  constraints*, ISSAC 2023. Up to wave 6: McCallum's projection with C. W. Brown's coefficient chains (J. Symbolic
+  Comput. 32 (2001)) and H. Hong's improvement of Collins' projection (ISSAC 1990) as a fallback.
+- Decisions and single witnesses: cylindrical algebraic coverings, E. Abraham, J. H. Davenport, M. England,
+  G. Kremer, *Deciding the consistency of non-linear real arithmetic constraints with a conflict driven search using
+  cylindrical algebraic coverings*, J. Log. Algebr. Methods Program. 119 (2021); quantifiers and Boolean structure:
+  J. Nalbach, G. Kremer, *Extensions of the cylindrical algebraic covering method for quantifiers*, arXiv 2411.03070.
+  Projection factors that vanish identically over a sample hand the problem to the Lazard CAD.
 - Lifting with validated numerics: A. Strzebonski, *Cylindrical algebraic decomposition using validated numerics*,
   J. Symbolic Comput. 41 (2006). Sample coordinates are rationals, exact FLINT `qqbar` numbers (F. Johansson,
   *Calcium*, ISSAC 2021) or Arb balls refined on demand; real roots of stack polynomials are isolated in ball
@@ -88,6 +105,8 @@ resolve(x^2 + a*x + 1 = 0, {{"exists", {x}}})
 - Quantifier elimination: G. E. Collins, *Quantifier elimination for real closed fields by cylindrical algebraic
   decomposition*, LNCS 33, 1975; G. E. Collins and H. Hong, *Partial cylindrical algebraic decomposition for
   quantifier elimination*, J. Symbolic Comput. 12 (1991).
+- Linear equations with a constant coefficient in an existential block are substituted first (V. Weispfenning,
+  *The complexity of linear problems in fields*, J. Symbolic Comput. 5 (1988)).
 - Reimplemented from the papers; no QEPCAD, Redlog, SyNRAC, Tarski, cvc5 or libpoly code is used.
 
 ## Related functions

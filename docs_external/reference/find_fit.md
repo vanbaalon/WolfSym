@@ -1,6 +1,6 @@
 # find_fit
 
-> `find_fit(data, model, parameters, variable, *, initial=None, bounds=None, digits=15, weights=None, max_evaluations=1000, tol=1e-10, source_error=None)`
+> `find_fit(data, model, parameters, variable, *, initial=None, bounds=None, digits=15, weights=None, max_evaluations=1000, tol=1e-10, source_error=None)`  
 > Fit a real scalar model to (x,y) samples.
 
 *Module:* `wolfsymb`

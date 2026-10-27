@@ -1,6 +1,7 @@
 #include "core/deadline.hpp"
 #include "core/pool.hpp"
 #include "expr/ops.hpp"
+#include "expr/small_vector.hpp"
 #include "physics/special.hpp"
 
 #include <exception>
@@ -286,9 +287,9 @@ Expr builtin_partial(const CallNode& c, size_t k, Context* ctx) {
     if (physics::is_special(c.head)) if (Expr v = physics::partial(c, k, ctx)) return v;
     const Expr& x = c.args[0];
     auto B = [&](Builtin b, const Expr& a) { return call(ctx->builtin(b), {a}, ctx); };
-    auto one = ctx->one();
-    auto half = ctx->half();
-    auto mhalf = number(ctx, Num(-1, 2));
+    const Expr& one = ctx->one();
+    const Expr& half = ctx->half();
+    auto mhalf = [ctx] { return number(ctx, Num(-1, 2)); };  // interned only where a rule needs it
     switch (c.head->builtin) {
         case Builtin::Exp: return B(Builtin::Exp, x);
         case Builtin::Log: return pow(x, ctx->minus_one());
@@ -304,11 +305,11 @@ Expr builtin_partial(const CallNode& c, size_t k, Context* ctx) {
         case Builtin::Sech: return neg(mul(B(Builtin::Sech, x), B(Builtin::Tanh, x)));    // sech' = -sech tanh
         case Builtin::Csch: return neg(mul(B(Builtin::Csch, x), B(Builtin::Coth, x)));    // csch' = -csch coth
         case Builtin::Coth: return neg(pow(B(Builtin::Csch, x), integer(ctx, 2)));        // coth' = -csch^2
-        case Builtin::ASin: return pow(sub(one, pow_si(x, 2)), mhalf);
-        case Builtin::ACos: return neg(pow(sub(one, pow_si(x, 2)), mhalf));
+        case Builtin::ASin: return pow(sub(one, pow_si(x, 2)), mhalf());
+        case Builtin::ACos: return neg(pow(sub(one, pow_si(x, 2)), mhalf()));
         case Builtin::ATan: return pow(add(one, pow_si(x, 2)), ctx->minus_one());
-        case Builtin::ASinh: return pow(add(pow_si(x, 2), one), mhalf);
-        case Builtin::ACosh: return mul(ctx, {pow(sub(x, one), mhalf), pow(add(x, one), mhalf)});
+        case Builtin::ASinh: return pow(add(pow_si(x, 2), one), mhalf());
+        case Builtin::ACosh: return mul(ctx, {pow(sub(x, one), mhalf()), pow(add(x, one), mhalf())});
         case Builtin::ATanh: return pow(sub(one, pow_si(x, 2)), ctx->minus_one());
         case Builtin::Gamma:
             return mul(B(Builtin::Gamma, x), call(ctx->builtin(Builtin::PolyGamma), {ctx->zero(), x}, ctx));
@@ -316,7 +317,7 @@ Expr builtin_partial(const CallNode& c, size_t k, Context* ctx) {
             if (k == 1) return call(c.head, {add(c.args[0], one), c.args[1]}, ctx);
             break;
         case Builtin::Erf: case Builtin::Erfc: {  // erf' = 2/sqrt(pi) exp(-x^2)
-            Expr d = mul(ctx, {integer(ctx, 2), pow(constant(ctx, ConstantId::Pi), mhalf), B(Builtin::Exp, neg(pow_si(x, 2)))});
+            Expr d = mul(ctx, {integer(ctx, 2), pow(constant(ctx, ConstantId::Pi), mhalf()), B(Builtin::Exp, neg(pow_si(x, 2)))});
             return c.head->builtin == Builtin::Erf ? d : neg(d);
         }
         case Builtin::BesselJ: case Builtin::BesselY: case Builtin::BesselI: case Builtin::BesselK: {
@@ -344,7 +345,7 @@ Expr builtin_partial(const CallNode& c, size_t k, Context* ctx) {
         case Builtin::CoshIntegral: return mul(B(Builtin::Cosh, x), pow(x, ctx->minus_one()));
         case Builtin::LogIntegral: return pow(B(Builtin::Log, x), ctx->minus_one());
         case Builtin::Erfi:  // erfi' = 2/sqrt(pi) exp(x^2)
-            return mul(ctx, {integer(ctx, 2), pow(constant(ctx, ConstantId::Pi), mhalf), B(Builtin::Exp, pow_si(x, 2))});
+            return mul(ctx, {integer(ctx, 2), pow(constant(ctx, ConstantId::Pi), mhalf()), B(Builtin::Exp, pow_si(x, 2))});
         case Builtin::FresnelS: case Builtin::FresnelC: {  // S' = sin(pi x^2/2), C' = cos(pi x^2/2)
             Expr a = mul(ctx, {half, constant(ctx, ConstantId::Pi), pow_si(x, 2)});
             return B(c.head->builtin == Builtin::FresnelS ? Builtin::Sin : Builtin::Cos, a);
@@ -412,16 +413,21 @@ Expr builtin_partial(const CallNode& c, size_t k, Context* ctx) {
 }
 
 // Node -> derivative memo of one differentiation: open addressing on the (hash-consed) node pointer, so a
-// lookup is a pointer comparison and no entry allocates (an ExprMap allocated once per node).
+// lookup is a pointer comparison and no entry allocates (an ExprMap allocated once per node). The first kInline
+// slots live in the object itself, so differentiating an expression of up to kInline/2 nodes allocates nothing
+// here. The keys are nodes of the expression being differentiated, which the caller keeps alive.
 class DiffMemo {
 public:
+    DiffMemo() = default;
+    DiffMemo(const DiffMemo&) = delete;
+    DiffMemo& operator=(const DiffMemo&) = delete;
+
     void reserve(size_t n) {
-        size_t cap = 32;
+        size_t cap = kInline;
         while (cap < 2 * n) cap <<= 1;
-        if (cap > keys_.size()) rehash(cap);
+        if (cap > cap_) rehash(cap);
     }
     const Expr* find(const Expr& k) const {
-        if (keys_.empty()) return nullptr;
         for (size_t h = slot(k.get()); keys_[h]; h = (h + 1) & mask_)
             if (keys_[h] == k.get()) return &vals_[h];
         return nullptr;
@@ -432,19 +438,19 @@ public:
         return *v;
     }
     void emplace(const Expr& k, Expr v) {
-        if (2 * (used_ + 1) > keys_.size()) rehash(std::max<size_t>(32, 2 * keys_.size()));
+        if (2 * (used_ + 1) > cap_) rehash(2 * cap_);
         size_t h = slot(k.get());
         while (keys_[h]) {
             if (keys_[h] == k.get()) return;
             h = (h + 1) & mask_;
         }
         keys_[h] = k.get();
-        own_.push_back(k);  // keeps the key node alive
         vals_[h] = std::move(v);
         ++used_;
     }
 
 private:
+    static constexpr size_t kInline = 64;
     size_t slot(const Node* p) const {
         auto u = (uint64_t)(uintptr_t)p;
         u ^= u >> 17;
@@ -454,21 +460,30 @@ private:
     void rehash(size_t cap) {
         std::vector<const Node*> keys(cap, nullptr);
         std::vector<Expr> vals(cap);
+        const Node** old_keys = keys_;
+        Expr* old_vals = vals_;
+        size_t old_cap = cap_;
         mask_ = cap - 1;
-        for (size_t i = 0; i < keys_.size(); ++i) {
-            if (!keys_[i]) continue;
-            size_t h = slot(keys_[i]);
+        for (size_t i = 0; i < old_cap; ++i) {
+            if (!old_keys[i]) continue;
+            size_t h = slot(old_keys[i]);
             while (keys[h]) h = (h + 1) & mask_;
-            keys[h] = keys_[i];
-            vals[h] = std::move(vals_[i]);
+            keys[h] = old_keys[i];
+            vals[h] = std::move(old_vals[i]);
         }
-        keys_.swap(keys);
-        vals_.swap(vals);
+        heap_keys_.swap(keys);
+        heap_vals_.swap(vals);
+        keys_ = heap_keys_.data();
+        vals_ = heap_vals_.data();
+        cap_ = cap;
     }
-    std::vector<const Node*> keys_;
-    std::vector<Expr> vals_;
-    std::vector<Expr> own_;
-    size_t mask_ = 0, used_ = 0;
+    const Node* inline_keys_[kInline] = {};
+    Expr inline_vals_[kInline];
+    std::vector<const Node*> heap_keys_;
+    std::vector<Expr> heap_vals_;
+    const Node** keys_ = inline_keys_;
+    Expr* vals_ = inline_vals_;
+    size_t cap_ = kInline, mask_ = kInline - 1, used_ = 0;
 };
 
 size_t kid_count(const Expr& n) {
@@ -510,9 +525,7 @@ public:
         if (is_boolean(root) && depends_on(root, x_))
             throw UnsupportedDomainError("diff: a predicate depending on the variable is a step function "
                                          "without a derivative here; write the expression with piecewise");
-        memo_.reserve(16);
-        std::vector<std::pair<const Expr*, size_t>> stack;
-        stack.reserve(32);
+        SmallVector<std::pair<const Expr*, size_t>, 32> stack;
         stack.push_back({&root, 0});
         while (!stack.empty()) {
             auto& [n, i] = stack.back();
@@ -636,11 +649,14 @@ private:
                 auto& m = as<MulNode>(n);
                 std::vector<Expr> parts;
                 parts.reserve(m.factors.size());
+                // the coefficient as a leading factor (a unit coefficient is left out: mul ignores it)
+                std::vector<Expr> prod;
+                prod.reserve(m.factors.size() + 1);
+                if (!m.coeff.is_one()) prod.push_back(number(ctx_, m.coeff));
+                const size_t lead = prod.size();
                 for (size_t i = 0; i < m.factors.size(); ++i) {
                     if (!dep(m.factors[i])) continue;
-                    std::vector<Expr> prod;
-                    prod.reserve(m.factors.size() + 1);
-                    prod.push_back(number(ctx_, m.coeff));
+                    prod.resize(lead);
                     for (size_t j = 0; j < m.factors.size(); ++j)
                         prod.push_back(j == i ? memo_.at(m.factors[i]) : m.factors[j]);
                     parts.push_back(mul(ctx_, prod));

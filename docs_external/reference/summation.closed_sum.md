@@ -79,6 +79,13 @@ closed_sum(k*gamma(k + 1), k, 0, n)
 = factorial(n + 1) - 1
 ```
 
+```python
+closed_sum(1/(k**2 + a**2), k, 1, oo)
+```
+```text
+= (pi * a * coth(pi * a) / 2 - 1/2) / a^2
+```
+
 ### Options
 
 ```python

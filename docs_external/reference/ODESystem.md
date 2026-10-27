@@ -1,6 +1,6 @@
 # ODESystem
 
-> `ODESystem(rhs, states=None, time=None, *, parameters=None, dimension=None, precision="machine", jacobian=None)`
+> `ODESystem(rhs, states=None, time=None, *, parameters=None, dimension=None, precision="machine", jacobian=None)`  
 > Prepare y'=f(t,y), from symbolic expressions or a numerical callback.
 
 *Module:* `wolfsymb`

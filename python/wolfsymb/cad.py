@@ -18,24 +18,46 @@ projected first. This is Mathematica's convention for ``CylindricalDecomposition
 
 **Algorithm.**
 
-* *Projection* (C++, ``cpp/cad/project.cpp`` on FLINT ``fmpz_mpoly``; McCallum, "An improved projection operation
-  for cylindrical algebraic decomposition of three-dimensional space", J. Symbolic Comput. 5, 1988, and "An improved
-  projection operation for CAD", 1998: leading coefficients, discriminants, resultants, order-invariance instead of
-  Collins' subresultant coefficients), with the treatment of vanishing leading coefficients of C. W. Brown,
-  "Improved projection for cylindrical algebraic decomposition", J. Symbolic Comput. 32 (2001): a polynomial
-  contributes the irreducible factors of its coefficients from the leading one down to the first constant. Every set
-  is a set of irreducible, primitive, pairwise distinct factors of Z[x1..xk], so the projection never contains a
-  repeated factor. McCallum's projection needs well-orientedness: when a projection factor vanishes identically over
-  a cell of positive dimension the lifting reports it and the computation is repeated with the projection of Collins
-  improved by H. Hong ("An improvement of the projection operator in cylindrical algebraic decomposition", ISSAC
-  1990: leading coefficients and principal subresultant coefficients of all reducta), which is always complete.
-* *Equational constraints* (S. McCallum, "On projection in CAD-based quantifier elimination with equational
-  constraints", ISSAC 1999): when the formula is a conjunction containing an equation f = 0 with f irreducible
-  and involving the last variable, the first projection keeps only the coefficients and the discriminant of f
-  and the resultants res(f, g) with the other polynomials g (no res(g, h)), and only f is lifted at the last level:
-  every cell there is truth-invariant (false off f = 0, constant on its sections), for decompositions and for
-  quantifier elimination alike. If f vanishes identically over a cell of positive dimension the reduced projection
-  is not used.
+* *Projection* (C++, ``cpp/cad/project.cpp`` on FLINT ``fmpz_mpoly``): Lazard's projection (D. Lazard, "An
+  improved projection for cylindrical algebraic decomposition", Algebraic Geometry and its Applications, 1994;
+  validity proved by S. McCallum, A. Parusinski and L. Paunescu, "Validity proof of Lazard's method for CAD
+  construction", J. Symbolic Comput. 92, 2019): leading coefficients, trailing coefficients (the lowest nonzero
+  coefficient in the main variable), discriminants and pairwise resultants. The trailing coefficient is left out for a
+  polynomial with a constant coefficient, which vanishes identically nowhere (C. W. Brown and S. McCallum,
+  "Enhancements to Lazard's method for cylindrical algebraic decomposition", CASC 2020). Every set is a set of
+  irreducible, primitive, pairwise distinct factors of Z[x1..xk]. Unlike McCallum's projection ("An improved
+  projection operation for cylindrical algebraic decomposition", 1988/1998, used up to wave 6 with C. W. Brown's
+  coefficient chains, J. Symbolic Comput. 32, 2001, and the Collins-Hong projection as a fallback) it needs no
+  well-orientedness: a polynomial may vanish identically over a cell of any dimension.
+* *Lazard lifting.* Over a sample where a projection polynomial below the last level vanishes identically, its
+  *Lazard residue* is lifted instead: differentiate in x_i while the polynomial still vanishes identically after
+  x_1..x_i are substituted (the orders are the lex-least valuation, S. McCallum and H. Hong, "On Lazard's valuation
+  and CAD construction", arXiv 1501.06563); over the cell the valuation is constant, so the real roots of the
+  derivative are the sections there (written ``indexedRoot`` of the derivative). At the last level a vanishing
+  polynomial is just zero.
+* *Equational constraints* (S. McCallum, ISSAC 1999; for Lazard's projection J. H. Davenport, A. S. Nair,
+  G. K. Sankaran and A. K. Uncu, "Lazard-style CAD and equational constraints", ISSAC 2023): when the formula is a
+  conjunction containing an equation f = 0 with f irreducible and involving the last variable, the first projection
+  keeps only PL(f) and the resultants res(f, g) with the other polynomials g (no res(g, h)), and only f is lifted at
+  the last level: every cell there is truth-invariant (false off f = 0, constant on its sections). Over a point where
+  f vanishes identically every polynomial is lifted; if f vanishes identically over a cell of positive dimension (a
+  curtain) the computation is repeated with the full projection. An equation with a constant coefficient in the last
+  variable (no curtain possible) is preferred.
+* *Cylindrical algebraic coverings* (C++, ``cpp/cad/cover.cpp``; E. Abraham, J. H. Davenport, M. England and
+  G. Kremer, "Deciding the consistency of non-linear real arithmetic constraints with a conflict driven search using
+  cylindrical algebraic coverings", J. Log. Algebr. Methods Program. 119, 2021; quantifiers and Boolean structure as
+  in J. Nalbach and G. Kremer, "Extensions of the cylindrical algebraic covering method for quantifiers", arXiv
+  2411.03070): closed formulas (``resolve``/``reduce_real`` without free variables) and single witnesses
+  (``find_instance_real`` with ``n=1``) are decided without a full projection. Samples are extended one variable at a
+  time; an answer below comes back with intervals whose characterisation (discriminants, required coefficients,
+  resultants of the bounding polynomials) generalises it to an interval around the sample, until an existential
+  level finds a true interval, a universal one a false interval, or the intervals cover R. Roots over algebraic
+  samples use validated numerics (Newton inclusion, a double root located by the first subresultant, equal roots of
+  two polynomials decided by their resultant and S_1; exact roots only through norms matched to isolating balls).
+  McCallum's theory needs projection factors that do not vanish identically over a sample: there the search is
+  repeated once with generic samples, and then the Lazard CAD decides (also when a stack needs exact arithmetic).
+* *Linear equations* in the innermost existential block with a constant coefficient are solved and substituted
+  first (exists y (c y + r = 0 and phi) is phi[y = -r/c]), as Mathematica's Reduce does.
 * *Lifting with validated numerics* (C++, ``cpp/cad/lift.cpp``; A. Strzebonski, "Cylindrical algebraic
   decomposition using validated numerics", J. Symbolic Comput. 41, 2006, Mathematica's own method). A sample
   coordinate is a rational, an exact FLINT ``qqbar`` number, or an Arb ball that provably isolates a real root of a
@@ -57,7 +79,8 @@ projected first. This is Mathematica's convention for ``CylindricalDecomposition
 * *Quantifier elimination.* Collins and Hong, "Partial cylindrical algebraic decomposition for quantifier
   elimination", J. Symbolic Comput. 12 (1991): the free variables come first, the quantified ones are lifted
   lazily and the search stops at the first witness of an exists (the first counterexample of a forall), so
-  the stacks above most cells are never built completely. ``find_instance_real`` is the same lazy search.
+  the stacks above most cells are never built completely. ``find_instance_real`` with several witnesses is the same
+  lazy search (one witness and closed formulas: the covering above).
 * *Simplification of the output.* Adjacent cells of a stack whose descriptions are equal (the same bounding
   roots, compared by polynomial and root number, also across a section that degenerates, such as the
   ends -1 and 1 of the disc) are merged into one interval, giving ``-1 <= x <= 1`` and ``x < -1 || x > 1``.
@@ -65,7 +88,8 @@ projected first. This is Mathematica's convention for ``CylindricalDecomposition
   (``0 < x < 1 && (y == f || y == g)``); a section over a point is written as its exact value (``x == 1 && y == 0``),
   rational section values are substituted into the inner bounds; quantifier elimination answers are in Reduce style
   (``abs(a) <= c`` for symmetric bounds, ``a != c`` for two open pieces around a point).
-* Reimplemented from the papers; no QEPCAD, Redlog, SyNRAC, Tarski, cvc5 or libpoly code was consulted. G. E. Collins, "Quantifier
+* Reimplemented from the papers; no QEPCAD, Redlog, SyNRAC, Tarski or libpoly code was consulted (for the coverings
+  only a summary of the structure of cvc5's BSD-licensed module, no code). G. E. Collins, "Quantifier
   elimination for real closed fields by cylindrical algebraic decomposition", Automata Theory and Formal
   Languages, LNCS 33, 1975, is the original algorithm.
 
@@ -229,14 +253,6 @@ def _factor_list(e):
     return out
 
 
-def _canon(f):
-    """The sign-normalised expanded form and its key."""
-    f = expand(f)
-    g = expand(-f)
-    a, b = str(f), str(g)
-    return (f, a) if a <= b else (g, b)
-
-
 def _fr(e):
     return Fraction(e.to_python())
 
@@ -248,7 +264,7 @@ class _Poly:
 
     __slots__ = ("_expr", "key", "level", "deg", "terms", "cof", "id", "cz", "disc", "lifted", "vars", "bounds")
 
-    def __init__(self, expr, key, vars_, terms=None):
+    def __init__(self, expr, key, vars_, terms=None, level=None):
         self._expr, self.key, self.vars = expr, key, vars_
         self.bounds = {}
         if terms is None:
@@ -260,6 +276,8 @@ class _Poly:
             for i, e in enumerate(k):
                 if e and i + 1 > lev:
                     lev = i + 1
+        if level is not None:
+            lev = level
         self.level = lev
         self.deg = max((k[lev - 1] for k, _c in self.terms), default=0) if lev else 0
         self.cof = {}
@@ -666,228 +684,79 @@ _QCODE = {None: 0, "E": 1, "A": 2}
 _OPCODE = {"<": 0, "<=": 1, ">": 2, ">=": 3, "==": 4, "!=": 5}
 
 
-def _signed_factors(e):
-    """(sign of the constant factor, [(irreducible factor, exponent)]) with e = constant * prod factor^exponent."""
-    e = api.factor(e)
-    sign, out = 1, []
-    for t in (list(e.args) if e.kind == "mul" else [e]):
-        if t.is_number():
-            if Fraction(t.to_python()) < 0:
-                sign = -sign
+def _core_inputs(F, vs):
+    """(atom polynomials as term lists, atom specs (polynomial, operator), formula tree) for the C++ engines."""
+    n = len(vs)
+    atoms = []
+    for p in F.polys:
+        if p.is_number():
+            q = _fr(p)
+            atoms.append([((0,) * n, f"{q.numerator}/{q.denominator}")])
             continue
-        if t.kind == "pow" and t.args[1].is_number():
-            out.append((t.args[0], int(t.args[1].to_python())))
+        terms = []
+        for k, c in api.coefficients(p, vs).items():
+            q = _fr(c)
+            terms.append((tuple(k), f"{q.numerator}/{q.denominator}"))
+        atoms.append(terms)
+    tree, specs, amap = [], [], {}
+
+    def flat(t):
+        h = t[0]
+        if h == "atom":
+            key = (t[1], t[2])
+            if key not in amap:
+                amap[key] = len(specs)
+                specs.append((t[1], _OPCODE[t[2]]))
+            tree.append((2, [amap[key]]))
+        elif h == "const":
+            tree.append((3, [1 if t[1] else 0]))
         else:
-            out.append((t, 1))
-    return sign, out
+            ch = [flat(u) for u in t[1]]
+            tree.append((0 if h == "and" else 1, ch))
+        return len(tree) - 1
+    flat(F.tree)
+    return atoms, specs, tree
+
+
+def _cover(F, vs, quant, witness=False):
+    """The cylindrical algebraic covering (C++ ``cad_cover``): (truth, witness values or None, stats); None when the
+    covering cannot generalise a sample (a polynomial vanishes identically there) and the CAD must decide."""
+    atoms, specs, tree = _core_inputs(F, vs)
+    try:
+        truth, wit, stats = _core.cad_cover(len(vs), atoms, specs, tree, [_QCODE[q] for q in quant], witness)
+    except UnsupportedDomainError as ex:
+        if "covering failed" not in str(ex):
+            raise
+        return None
+    pts = None
+    if witness and truth and wit:
+        pts = tuple(Fraction(int(w[1]), int(w[2])) if w[0] == 0 else _norm(w[1]) for w in wit)
+    return bool(truth), pts, stats
 
 
 class _Engine:
-    """Projection (Python, FLINT factorisation through the kernel) and lifting (C++ ``CadEngine``)."""
+    """Projection and lifting in C++ (``CadEngine``); exact fallbacks and Lazard residues in Python."""
 
-    def __init__(self, formula, vars_, quant=None, use_ec=True, complete=False):
+    def __init__(self, formula, vars_, quant=None, use_ec=True):
         self.vars = list(vars_)
         self.n = len(self.vars)
         self.F = formula if isinstance(formula, _Formula) else _Formula(formula, self.vars)
         self.quant = quant or ["E"] * self.n          # quantifier of each variable beyond the free ones
         self.P: list = [[] for _ in range(self.n + 2)]
         self.pds: list = []
-        self._bykey: dict = {}
-        self.res: list = []
         self._exact: dict = {}
         self._info: dict = {}
         # an equational constraint makes every cell of the last level truth-invariant (false off the equation,
         # constant on its sections), which is all that both decomposition and quantifier elimination need
-        self.use_ec = use_ec and not complete
-        self.complete = complete
-        if complete:
-            self._project()
-            self._make_core()
-        else:
-            self._project_core()
+        self.use_ec = use_ec
+        self._project_core()
 
-    # ---- projection
-    def _level(self, f):
-        lev = 0
-        for i, v in enumerate(self.vars):
-            if api.degree(f, v) > 0:
-                lev = i + 1
-        return lev
-
-    def _add(self, f):
-        """The projection polynomial for the irreducible f (added if new), or None for a constant."""
-        if f.is_number():
-            return None
-        g, key = _canon(f)
-        pd = self._bykey.get(key)
-        if pd is not None:
-            return pd
-        lev = self._level(g)
-        if lev == 0:
-            return None
-        pd = _Poly(g, key, self.vars)
-        pd.id = len(self.pds)
-        pd.cz = None
-        pd.disc = None
-        pd.lifted = True
-        self.pds.append(pd)
-        self._bykey[key] = pd
-        self.P[lev].append(pd)
-        return pd
-
-    def _add_factors(self, e):
-        """Ids of the irreducible factors of e (added to the projection)."""
-        if e.is_number():
-            return []
-        out = []
-        for base, _ex in _factor_list(e):
-            pd = self._add(base)
-            if pd is not None and pd.id not in out:
-                out.append(pd.id)
-        return out
-
-    def _project(self):
-        n = self.n
-        self.atoms = []
-        for p in self.F.polys:
-            if p.is_number():
-                self.atoms.append((_sgn(_fr(p)), []))
-                continue
-            sign, fl = _signed_factors(p)
-            facs = []
-            for base, ex in fl:
-                pd = self._add(base)
-                if pd is None:      # a constant factor (cannot happen after factor)
-                    continue
-                if str(expand(base)) != pd.key:
-                    sign = sign * (-1) ** ex
-                facs.append((pd.id, ex))
-            self.atoms.append((sign, facs))
-        ec = self._pick_ec() if self.use_ec else None
-        self.ec = ec
-        if self.complete:
-            self._project_hong()
-            return
-        for k in range(n, 1, -1):
-            xk = self.vars[k - 1]
-            polys = list(self.P[k])
-            ecs = [f for f in polys if ec is not None and k == n and f.key == ec]
-            for f in polys:
-                if ecs and f is not ecs[0]:
-                    f.lifted = False
-                    continue
-                cs = api.coefficients(f.expr, xk)
-                cz = [None] * (f.deg + 1)
-                for j in sorted(cs, reverse=True):
-                    c = cs[j]
-                    if c.is_number():
-                        cz[j] = []
-                        break
-                    cz[j] = self._add_factors(c)
-                f.cz = cz
-                f.disc = self._add_factors(api.discriminant(f.expr, xk)) if f.deg >= 2 else []
-            if ecs:
-                e0 = ecs[0]
-                for g in polys:
-                    if g is not e0:
-                        self.res.append((e0.id, g.id, self._add_factors(api.resultant(e0.expr, g.expr, xk))))
-            else:
-                for i in range(len(polys)):
-                    for j in range(i + 1, len(polys)):
-                        self.res.append((polys[i].id, polys[j].id,
-                                         self._add_factors(api.resultant(polys[i].expr, polys[j].expr, xk))))
-        for pd in self.P[1]:
-            pd.cz = [[] if j == pd.deg else None for j in range(pd.deg + 1)]
-            pd.disc = []
-
-    def _project_hong(self):
-        """Collins' projection with Hong's improvement (H. Hong, "An improvement of the projection operator in
-        cylindrical algebraic decomposition", ISSAC 1990): the leading coefficients and the principal subresultant
-        coefficients of all reducta. It needs no well-orientedness (nullified polynomials are allowed), so it is
-        the fallback when a McCallum projection factor vanishes identically over a cell of positive dimension."""
-        from .polytools import subresultants
-        for k in range(self.n, 1, -1):
-            xk = self.vars[k - 1]
-            polys = list(self.P[k])
-            red = {}
-            for f in polys:
-                cs = api.coefficients(f.expr, xk)
-                f.cz = [self._add_factors(cs[j]) if j in cs else [] for j in range(f.deg + 1)]
-                f.disc = self._add_factors(api.discriminant(f.expr, xk)) if f.deg >= 2 else []
-                B, rs = f.expr, []
-                while True:
-                    d = api.degree(B, xk)
-                    if d < 1:
-                        break
-                    rs.append(B)
-                    if d >= 2:
-                        for c in subresultants(B, api.diff(B, xk), xk):
-                            self._add_factors(c)
-                    B = expand(B - api.coefficients(B, xk)[d] * xk ** d)
-                red[f.id] = rs
-            for i in range(len(polys)):
-                for j in range(len(polys)):
-                    if i == j:
-                        continue
-                    f, g = polys[i], polys[j]
-                    for B in red[f.id]:
-                        for c in subresultants(B, g.expr, xk):
-                            self._add_factors(c)
-                    if i < j:
-                        self.res.append((f.id, g.id, self._add_factors(api.resultant(f.expr, g.expr, xk))))
-        for pd in self.P[1]:
-            pd.cz = [[] if j == pd.deg else None for j in range(pd.deg + 1)]
-            pd.disc = []
-
-    def _pick_ec(self):
-        """Key of an equation conjunct f = 0 with f irreducible involving the last variable."""
-        best = None
-        for t in self.F.conjuncts():
-            if t[0] == "atom" and t[2] == "==":
-                p = self.F.polys[t[1]]
-                if p.is_number():
-                    continue
-                fl = _factor_list(p)
-                if len(fl) == 1 and self._level(fl[0][0]) == self.n and self.n > 1:
-                    key = _canon(fl[0][0])[1]
-                    if best is None or len(key) < len(best):
-                        best = key
-        return best
-
-    # ---- projection and lifting in C++ (the McCallum projection; the Collins-Hong one is computed above)
+    # ---- Lazard projection and lifting in C++
     def _project_core(self):
         F = self.F
         vs = list(self.vars)
-        atoms = []
-        for p in F.polys:
-            if p.is_number():
-                q = _fr(p)
-                atoms.append([((0,) * self.n, f"{q.numerator}/{q.denominator}")])
-                continue
-            d = api.coefficients(p, vs)
-            terms = []
-            for k, c in d.items():
-                q = _fr(c)
-                terms.append((tuple(k), f"{q.numerator}/{q.denominator}"))
-            atoms.append(terms)
+        atoms, specs, tree = _core_inputs(F, vs)
         ec_cand = [t[1] for t in F.conjuncts() if t[0] == "atom" and t[2] == "=="] if self.use_ec else []
-        tree, specs, amap = [], [], {}
-
-        def flat(t):
-            h = t[0]
-            if h == "atom":
-                key = (t[1], t[2])
-                if key not in amap:
-                    amap[key] = len(specs)
-                    specs.append((t[1], _OPCODE[t[2]]))
-                tree.append((2, [amap[key]]))
-            elif h == "const":
-                tree.append((3, [1 if t[1] else 0]))
-            else:
-                ch = [flat(u) for u in t[1]]
-                tree.append((0 if h == "and" else 1, ch))
-            return len(tree) - 1
-        flat(F.tree)
         quant = [_QCODE[q] for q in self.quant]
         self.core, info, ec = _core.CadEngine.create(self.n, atoms, ec_cand, bool(self.use_ec), specs, tree, quant)
         for i, (level, deg, terms, lifted) in enumerate(info):
@@ -898,44 +767,25 @@ class _Engine:
             self.P[level].append(pd)
         self.ec = ec if ec >= 0 else None
         _LAST.ec = self.ec
-        self.core.set_callbacks(self._exact_stack, self._exact_sign)
+        self.core.set_callbacks(self._exact_stack, self._exact_sign, self._lazard)
 
-    # ---- the C++ lifting engine on the Python projection
-    def _make_core(self):
-        polys = []
-        for pd in self.pds:
-            k = pd.level
-            den = 1
-            for _ex, c in pd.terms:
-                den = lcm(den, c.denominator)
-            coef = []
-            for j in range(pd.deg + 1):
-                coef.append([(tuple(ex), str(int(c * den))) for ex, c in pd.cof.get(j, ())])
-            polys.append((k, coef, pd.cz or [], pd.disc, bool(pd.lifted)))
-        tree: list = []
-        atoms: list = []
-        amap: dict = {}
+    def sync(self):
+        """Python views of the Lazard residues the lifting added to the polynomial list."""
+        m = self.core.num_polys()
+        while len(self.pds) < m:
+            i = len(self.pds)
+            level, terms = self.core.poly_terms(i)
+            pd = _Poly(None, ("lazard", i), self.vars, [(tuple(ex), Fraction(int(c))) for ex, c in terms], level)
+            pd.id = i
+            pd.lifted = True
+            self.pds.append(pd)
+            self.P[level].append(pd)
+            _VARS_FOR[id(pd)] = self.vars[level - 1]
 
-        def flat(t):
-            h = t[0]
-            if h == "atom":
-                key = (t[1], t[2])
-                if key not in amap:
-                    s, facs = self.atoms[t[1]]
-                    amap[key] = len(atoms)
-                    atoms.append((s, facs, _OPCODE[t[2]]))
-                tree.append((2, [amap[key]]))
-            elif h == "const":
-                tree.append((3, [1 if t[1] else 0]))
-            else:
-                ch = [flat(s) for s in t[1]]
-                tree.append((0 if h == "and" else 1, ch))
-            return len(tree) - 1
-        flat(self.F.tree)
-        quant = [_QCODE[q] for q in self.quant]
-        self.core = _core.CadEngine(self.n, polys, self.res, atoms, tree, quant)
-        self.core.set_complete(self.complete)
-        self.core.set_callbacks(self._exact_stack, self._exact_sign)
+    def _pd(self, pid):
+        if pid >= len(self.pds):
+            self.sync()
+        return self.pds[pid]
 
     def level1_value(self, pid, j):
         """The exact value of root j of the level-1 polynomial pid (a section of the first stack)."""
@@ -973,7 +823,7 @@ class _Engine:
             v = _norm(c[1])
         else:
             pid, j = refs[0]
-            pd = self.pds[pid]
+            pd = self._pd(pid)
             roots = _uni_roots([_eval_terms(pd.cof.get(i, ()), pre) for i in range(pd.deg + 1)])
             v = None
             cnt = 0
@@ -991,20 +841,46 @@ class _Engine:
         pre = self.exact_point(node)
         out = []
         for pid in pids:
-            pd = self.pds[pid]
+            pd = self._pd(pid)
             roots = _uni_roots([_eval_terms(pd.cof.get(i, ()), pre) for i in range(pd.deg + 1)])
             out.append(None if roots is None else [(_a(v), m) for v, m in roots])
         return out
 
     def _exact_sign(self, node, pid):
         pre = self.exact_point(node)
-        return _sgn(_eval_terms(self.pds[pid].terms, pre))
+        return _sgn(_eval_terms(self._pd(pid).terms, pre))
+
+    def _lazard(self, node, pid):
+        """The Lazard residue of the projection polynomial pid, which vanishes identically over the sample of node
+        (x_1..x_(k-1) = a): for i = 1..k-1, differentiate in x_i while the polynomial vanishes identically after
+        x_1..x_i = a_1..a_i are substituted (the order of vanishing in x_i - a_i is the i-th component of the lex-least
+        valuation, and the residue there is the derivative divided by a factorial). Terms over x_1..x_k with integer
+        coefficients."""
+        pd = self._pd(pid)
+        k = pd.level
+        pre = self.exact_point(node)
+        g = {ex[:k]: c for ex, c in pd.terms}
+        for i in range(k - 1):
+            while True:
+                groups: dict = {}
+                for ex, c in g.items():
+                    groups.setdefault(ex[i + 1:], []).append((ex[:i + 1], c))
+                if any(not _is_zero(_eval_terms(ts, pre[:i + 1])) for ts in groups.values()):
+                    break
+                g = {ex[:i] + (ex[i] - 1,) + ex[i + 1:]: c * ex[i] for ex, c in g.items() if ex[i]}
+                if not g:
+                    raise UnsupportedDomainError("cad: internal error (Lazard residue)")
+        den = lcm(*[c.denominator for c in g.values()])
+        ints = {ex: int(c * den) for ex, c in g.items()}
+        cont = gcd(*ints.values())
+        return [(list(ex) + [0] * (self.n - k), str(v // cont)) for ex, v in sorted(ints.items())]
 
     # ---- driving the lifting
     def nodes_tree(self, m, prune=True):
         """Python nodes of the first m levels (after ``core.build(m)``); a subtree without a true leaf is one node
         whose region is False."""
         rows = {r[0]: r for r in self.core.tree(m, prune)}
+        self.sync()
         pds = self.pds
 
         def mk(i):
@@ -1379,19 +1255,15 @@ def _trivial(F):
 
 
 def _well_oriented(make):
-    """Run ``make(use_ec, complete)``. An equational constraint that vanishes identically over a cell of positive
-    dimension makes the reduced projection incomplete, so the computation is repeated with the full McCallum
-    projection; if a McCallum projection factor vanishes identically there (the input is not well oriented), with
-    the Collins-Hong projection, which is always complete."""
-    for ec, complete in ((True, False), (False, False), (False, True)):
-        if ec is False and not complete and getattr(_LAST, "ec", 0) is None:
-            continue                  # no equational constraint was used: the full projection would fail the same way
-        try:
-            return make(ec, complete)
-        except UnsupportedDomainError as ex:
-            if complete or "not well oriented" not in str(ex):
-                raise
-    raise AssertionError("unreachable")
+    """Run ``make(use_ec)``. An equational constraint that vanishes identically over a cell of positive dimension (a
+    curtain) makes the reduced projection incomplete, so the computation is repeated with the full Lazard
+    projection, which is complete for every input."""
+    try:
+        return make(True)
+    except UnsupportedDomainError as ex:
+        if "not well oriented" not in str(ex) or getattr(_LAST, "ec", None) is None:
+            raise
+    return make(False)
 
 
 _LAST = threading.local()
@@ -1403,8 +1275,8 @@ def decompose(formula, vars_, *, equational=True) -> list:
     vs = _vars(vars_)
     n = len(vs)
 
-    def make(ec, complete):
-        eng = _Engine(formula, vs, use_ec=equational and ec, complete=complete)
+    def make(ec):
+        eng = _Engine(formula, vs, use_ec=equational and ec)
         _register(eng)
         eng.core.build(n, False)
         return eng, eng.nodes_tree(n, prune=False)
@@ -1430,8 +1302,8 @@ def decompose(formula, vars_, *, equational=True) -> list:
     return cells
 
 
-def _prepare(formula, vs, quant, free_m, use_ec=True, complete=False):
-    eng = _Engine(formula, vs, quant=quant, use_ec=use_ec, complete=complete)
+def _prepare(formula, vs, quant, free_m, use_ec=True):
+    eng = _Engine(formula, vs, quant=quant, use_ec=use_ec)
     _register(eng)
     return eng
 
@@ -1449,8 +1321,8 @@ def cylindrical_decomposition(formula, vars_) -> Expr:
     if _trivial(F):
         return _TRUE() if F.tree[1] else _FALSE()
 
-    def make(ec, complete):
-        eng = _prepare(F, vs, None, n, use_ec=ec, complete=complete)
+    def make(ec):
+        eng = _prepare(F, vs, None, n, use_ec=ec)
         eng.core.build(n)
         return eng, eng.nodes_tree(n)
     eng, top = _well_oriented(make)
@@ -1495,7 +1367,49 @@ def resolve_real(formula, prefix=None, *, exists=(), forall=(), free=None) -> Ex
     return _reduce(formula, free, pre, None)
 
 
+def _eliminate_linear(formula, prefix):
+    """Gaussian elimination of the innermost existential block: exists y (c*y + r == 0 && phi) is phi[y := -r/c]
+    when c is a nonzero number and r is free of y (the step of Weispfenning's virtual substitution for a linear
+    equation with a constant coefficient; Mathematica's Reduce/Resolve do the same first). Returns the new formula
+    and prefix."""
+    if not prefix or not prefix[-1][0].lower().startswith("e"):
+        return formula, prefix
+    if isinstance(formula, (list, tuple)):
+        formula = api.and_(*formula)
+    elif isinstance(formula, str):
+        formula = api.parse(formula)
+    block = [v for v in _vars(prefix[-1][1])]
+    changed = True
+    while changed and block:
+        changed = False
+        if not (isinstance(formula, Expr) and formula.kind == "call"):
+            break
+        conj = list(formula.args) if formula.name == "and" else [formula]
+        for i, c in enumerate(conj):
+            if not (c.kind == "call" and c.name == "eq"):
+                continue
+            p = expand(c.args[0] - c.args[1])
+            for y in block:
+                if api.degree(p, y) != 1:
+                    continue
+                cs = api.coefficients(p, y)
+                lead = cs.get(1)
+                if lead is None or not lead.is_number() or lead.to_python() == 0:
+                    continue
+                val = expand(-cs.get(0, number(0)) / lead)
+                rest = conj[:i] + conj[i + 1:]
+                formula = api.substitute(api.and_(*rest), {y: val}) if rest else _TRUE()
+                block = [v for v in block if str(v) != str(y)]
+                changed = True
+                break
+            if changed:
+                break
+    prefix = list(prefix[:-1]) + ([(prefix[-1][0], block)] if block else [])
+    return formula, prefix
+
+
 def _reduce(formula, vars_, prefix, free):
+    formula, prefix = _eliminate_linear(formula, prefix)
     fv = _vars(vars_) if vars_ is not None and not (isinstance(vars_, (list, tuple)) and not vars_) else []
     quant = []
     qv = []
@@ -1511,9 +1425,14 @@ def _reduce(formula, vars_, prefix, free):
         return _TRUE() if F.tree[1] else _FALSE()
     m = len(fv)
     quants = [None] * m + quant
+    if m == 0:
+        # a closed formula: the cylindrical algebraic covering decides it without a full decomposition
+        r = _cover(F, allv, quant)
+        if r is not None:
+            return _TRUE() if r[0] else _FALSE()
 
-    def make(ec, complete):
-        eng = _prepare(F, allv, quants, m, use_ec=ec, complete=complete)
+    def make(ec):
+        eng = _prepare(F, allv, quants, m, use_ec=ec)
         if m == 0:
             return eng, eng.core.decide_root()
         eng.core.build(m)
@@ -1533,9 +1452,13 @@ def find_instance_real(formula, vars_, n=1) -> list:
     if _trivial(F):
         return [{v: number(0) for v in vs}] if F.tree[1] else []
     want = int(n)
+    if want == 1:
+        r = _cover(F, vs, ["E"] * len(vs), witness=True)
+        if r is not None:
+            return [{v: _expr_of(x) for v, x in zip(vs, r[1])}] if r[0] else []
 
-    def make(ec, complete):
-        eng = _prepare(F, vs, None, len(vs), use_ec=ec, complete=complete)
+    def make(ec):
+        eng = _prepare(F, vs, None, len(vs), use_ec=ec)
         return eng, eng.core.search(want)
     eng, leaves = _well_oriented(make)
     pts = [eng.exact_point(leaf) for leaf in leaves]

@@ -28,6 +28,7 @@ from __future__ import annotations
 from fractions import Fraction
 
 from . import _core, api
+from ._core import Expr
 from .errors import UnsupportedDomainError, UsageError
 
 __all__ = ["solve_transcendental", "TranscendentalSolutions", "product_log", "product_log_numeric",
@@ -1287,12 +1288,15 @@ def _radical(f, ctx, original):
         basis = groebner_basis(polys, gens, order="lex", probabilistic=False)
     except Exception as e:
         raise _unsupported(f"elimination of radicals failed ({e})")
-    uni = [p for p in basis if api.free_symbols(p) <= {x}]
+    params = api.free_symbols(f) - {x}             # parameters stay coefficients (sqrt(x + a) = x - 1)
+    uni = [p for p in basis if api.free_symbols(p) <= {x} | params and x in api.free_symbols(p)]
     if not uni:
         raise _unsupported("elimination of radicals left no univariate polynomial")
     p = uni[-1]
-    if api.free_symbols(p) != {x}:
+    if api.free_symbols(p) == params:
         return []
+    if params:
+        return _radical_parametric(p, x, params, original)
     from .algebraic import roots as _roots
     try:
         cand = [r for r, _m in _roots(p, x)]
@@ -1300,6 +1304,48 @@ def _radical(f, ctx, original):
         raise _unsupported("candidates of the radical equation are not rational-coefficient roots")
     ctx.verify = True
     return [(r, (), 0) for r in cand]
+
+
+_PARAM_SAMPLES = (Fraction(3, 2), Fraction(2), Fraction(5, 7), Fraction(13, 3), Fraction(-7, 6), Fraction(-1, 2), Fraction(-3))
+
+
+def _radical_parametric(p, x, params, form):
+    """Candidates of a radical equation with parameters: the roots of the eliminant p (radicals in the parameters,
+    from the polynomial solver). A candidate that satisfies the original equation at every one of several rational
+    parameter samples (positive and negative; certified Arb enclosures) is kept as is, one that fails at every sample
+    is dropped, and one that holds at some samples only is kept with the condition that it satisfies the original
+    equation (its validity depends on the parameters, as for sqrt(x + a) = x - 1 with a < -1)."""
+    from .solve import solve as _solve
+    try:
+        cand = [s[x] for s in _solve([p], [x]).exact()]
+    except UnsupportedDomainError:
+        raise _unsupported("candidates of the radical equation with parameters are not expressible in radicals")
+    except Exception as e:  # noqa: BLE001
+        raise _unsupported(f"candidates of the radical equation with parameters: {e}")
+    names = sorted(params, key=str)
+    keep = []
+    for v in cand:
+        if not isinstance(v, Expr):
+            raise _unsupported("candidates of the radical equation with parameters are algebraic numbers")
+        ok = []
+        for i in range(len(_PARAM_SAMPLES)):
+            pt = {n: _rationalise(_PARAM_SAMPLES[(i + j) % len(_PARAM_SAMPLES)]) for j, n in enumerate(names)}
+            try:
+                b = api.evaluate(api.substitute(api.substitute(form, {x: v}), pt), backend="arb", digits=30)
+                ok.append(abs(float(b.real)) < 1e-12 and abs(float(b.imag)) < 1e-12 and float(b.radius) < 1e-12)
+            except Exception:  # noqa: BLE001
+                ok.append(None)
+        if all(o is True for o in ok):
+            keep.append((v, (), 0))
+        elif all(o is False for o in ok):
+            continue
+        else:
+            keep.append((v, (api.eq(api.substitute(form, {x: v}), 0),), 0))
+    return keep
+
+
+def _rationalise(q):
+    return api.rational(q.numerator, q.denominator)
 
 
 # ---------------------------------------------------------------------------------------------- driver

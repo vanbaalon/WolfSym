@@ -744,13 +744,31 @@ def _holds_on_region(F, g, t, x, region, xv, smp, tol=1e-9):
         gp = api.substitute(g, par) if par else g
         for k in range(len(pts) - 1):
             a, b = pts[k], pts[k + 1]
-            q = complex(integrate_numeric(gp, t, api.rational(a.numerator, a.denominator),
-                                          api.rational(b.numerator, b.denominator), 15))
+            q = _quick_quadrature(gp, t, a, b, tol)     # ~1 ms instead of 7 ms; None when its error estimate is large
+            if q is None:
+                q = complex(integrate_numeric(gp, t, api.rational(a.numerator, a.denominator),
+                                              api.rational(b.numerator, b.denominator), 15))
             if abs(vals[k + 1] - vals[k] - q) > tol * max(1.0, abs(q)):
                 return False
     except Exception:  # noqa: BLE001
         return False
     return True
+
+
+def _quick_quadrature(g, t, a, b, tol):
+    """int_a^b g dt by the double-exponential rule (_core.integrate_de, an estimate with its error bound, ~1 ms),
+    or None when the estimated error is above tol/100 (relative): the caller then runs the certified quadrature
+    (integrate_numeric, ~7 ms). _holds_on_region asks whether F's increment is the integral or a branch of F jumps
+    in between; a jump is of order |F|, far above the estimate's error."""
+    from .integration import _core as _c
+    try:
+        r = _c.integrate_de(g, t, api.rational(a.numerator, a.denominator), api.rational(b.numerator, b.denominator), 15)
+    except Exception:  # noqa: BLE001
+        return None
+    q = complex(r[2], r[3])
+    if not (r[4] == r[4]) or r[4] > tol / 100 * max(1.0, abs(q)):
+        return None
+    return q
 
 
 def _amplitudes_ok(v, x, region, sample, N=64):

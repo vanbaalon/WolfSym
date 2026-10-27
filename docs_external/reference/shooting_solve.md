@@ -1,6 +1,6 @@
 # shooting_solve
 
-> `shooting_solve(factory, initial_state, boundary, interval, parameter_guess, *, digits=15, nodes=None, state_guesses=None, max_iterations=30, residual_tolerance=None, max_amplification=1000000, ode_options=None)`
+> `shooting_solve(factory, initial_state, boundary, interval, parameter_guess, *, digits=15, nodes=None, state_guesses=None, max_iterations=30, residual_tolerance=None, max_amplification=1000000, ode_options=None)`  
 > Solve boundary and normalization equations with single or multiple shooting.
 
 *Module:* `wolfsymb`

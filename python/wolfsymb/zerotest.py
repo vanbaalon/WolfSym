@@ -154,6 +154,107 @@ def is_zero(e, seconds: float | None = 20.0):
     return zero_test(e, seconds)[0]
 
 
+# -- cheap necessary tests for callers that only use a proof of zero (W6-11) ---------------------------------------------
+# An identity proved by the ladder (or by trig.trig_identity) holds at every point of the symbols' assumption domain
+# (the flags of cpp/expr/expr.hpp: real, positive, negative, nonnegative, nonzero, integer) where the expression is
+# defined. So an Arb ball at one such point that excludes zero proves that no rung can return True: the caller may skip
+# the ladder. The point is generic (distinct rationals per symbol, inside the flags); a pole, an unevaluable head or a
+# ball containing zero gives no conclusion and the caller runs the ladder as before. Only ever used to *skip* a proof
+# attempt, never to claim one.
+_FLAG_BITS = 63
+_GENERIC = ((37, 53), (41, 67), (29, 71), (43, 59), (31, 73), (47, 61), (53, 79), (59, 83), (61, 89), (67, 97))
+_GENERIC_INT = (3, 5, 7, 11, 13, 17, 19, 23, 29, 31)
+_NZ_CACHE: dict = {}
+_PT_CACHE: dict = {}
+
+
+def _generic_value(s, i, shift):
+    bits = s.assumptions
+    if bits & ~_FLAG_BITS:
+        return None
+    j = (i + shift) % len(_GENERIC)
+    if bits & 32:
+        v = _GENERIC_INT[j] + (i // len(_GENERIC))
+        return api.number(-v if bits & 4 else v)
+    p, q = _GENERIC[j]
+    p += q * (i // len(_GENERIC))
+    return api.rational(-p if bits & 4 else p, q)
+
+
+def _generic_point(syms, shift=0):
+    key = (syms, shift)
+    got = _PT_CACHE.get(key)
+    if got is None:
+        got = {}
+        for i, s in enumerate(syms):
+            v = _generic_value(s, i, shift)
+            if v is None:
+                got = None
+                break
+            got[s] = v
+        if len(_PT_CACHE) > 512:
+            _PT_CACHE.clear()
+        _PT_CACHE[key] = got
+    return got
+
+
+def _ball_at(d, shift=0):
+    """(re, im, radius) of d at the generic point ``shift``, or None (no point, a pole, an unevaluable head)."""
+    syms = tuple(sorted(api.free_symbols(d), key=lambda s: s.name))
+    pt = _generic_point(syms, shift) if syms else {}
+    if pt is None:
+        return None
+    try:
+        v = _core.evaluate_arb(api.substitute(d, pt) if pt else d, 15)
+    except Exception:  # noqa: BLE001  (any failure is "no conclusion")
+        return None
+    if not v[5]:
+        return None
+    re_d, im_d, rad = v[2], v[3], v[4]
+    if not (rad == rad and re_d == re_d and im_d == im_d) or rad == float("inf"):
+        return None
+    return re_d, im_d, rad
+
+
+def point_nonzero(d) -> bool:
+    """True when ``d`` is proved nonzero at a generic point of its symbols' domain (so no exact rung can prove
+    ``d == 0``); False means no conclusion."""
+    got = _NZ_CACHE.get(d)
+    if got is None:
+        b = _ball_at(d)
+        got = b is not None and max(abs(b[0]), abs(b[1])) > 2 * b[2] and (b[0] != 0 or b[1] != 0)
+        if len(_NZ_CACHE) > 4096:
+            _NZ_CACHE.clear()
+        _NZ_CACHE[d] = got
+    return got
+
+
+def point_nonconstant(d) -> bool:
+    """True when ``d`` takes provably different values at two generic points (so it is not a constant function);
+    False means no conclusion."""
+    key = ("nonconstant", d)
+    got = _NZ_CACHE.get(key)
+    if got is None:
+        got = False
+        if api.free_symbols(d):
+            a, b = _ball_at(d), _ball_at(d, 1)
+            if a is not None and b is not None:
+                dr, di = abs(a[0] - b[0]), abs(a[1] - b[1])
+                got = max(dr, di) > 2 * (a[2] + b[2]) + 1e-12 * (abs(a[0]) + abs(a[1]) + abs(b[0]) + abs(b[1]))
+        _NZ_CACHE[key] = got
+    return got
+
+
+def proved_zero(d, seconds: float | None = 20.0) -> bool:
+    """``is_zero(d, seconds) is True``, with the ladder skipped when ``point_nonzero`` already excludes a proof."""
+    d = api._as_expr(d)
+    if d == 0:
+        return True
+    if point_nonzero(d):
+        return False
+    return zero_test(d, seconds)[0] is True
+
+
 def equivalent(a, b, seconds: float | None = 20.0):
     """True, False or None (unknown) for ``a == b``; True only by an exact decision."""
     a = api._as_expr(a)

@@ -91,6 +91,17 @@ def _ball_sign(c):
     raise _Fail("sign of a constant")
 
 
+def _const_nonzero(c):
+    """True when the closed constant c is provably nonzero (exact number, or a certified enclosure / zero test)."""
+    if c.kind == "number":
+        return c != 0
+    try:
+        z = _core().constant_is_zero(c)
+    except Exception:  # noqa: BLE001
+        return None
+    return None if z is None else not z
+
+
 def _const_free(c, x, osc):
     """No x and no oscillation parameter."""
     return not _depends(c, x) and not (osc and any(s in _core().free_symbols(c) for s in osc))
@@ -184,6 +195,8 @@ def _prep(e, ctx):
         if n.kind == "pow":
             b, p = n.args
             if _depends(p, x):
+                if not _depends(b, x) and _const_nonzero(b) is not True:
+                    raise _Fail("variable power of zero or of an undecided constant")   # 0^(1/x) = 0, not 1
                 return _exp(p * _log(b))
             return n
         if n.kind != "call" or not _depends(n, x):
@@ -437,6 +450,22 @@ def _is_zero_coef(co, ctx):
     raise _Fail("zero test of a coefficient undecided")
 
 
+def _w_valuation(a, w, A, ctx):
+    """The rational exponent k of the leading term c w^k of a (a w-free factor c), or None."""
+    try:
+        s = _api.series(a, w, 0, terms=1)
+        if hasattr(s, "parts"):
+            return None
+        alpha, _rest = _w_exponent(s.prefactor, w, A, ctx)
+        ts = list(s.terms())
+        if not ts or alpha.kind != "number":
+            return None
+        k = alpha + _api.rational(ts[0][0].numerator, ts[0][0].denominator)
+        return k if k.kind == "number" and Fraction(k.to_python()).denominator < 10 ** 6 else None
+    except (_Fail, UnsupportedDomainError, ArithmeticError, ValueError, TypeError):
+        return None
+
+
 def _rewrite(e, Omega, ctx):
     """e in terms of w = exp(-A); returns (E, w, A)."""
     x = ctx.x
@@ -480,6 +509,16 @@ def _rewrite(e, Omega, ctx):
                     c = c + f.args[1]
                 else:
                     rest = rest * f
+            # log(a) with a ~ c w^k (a sum such as 1/w + 1): k log w + log(a w^-k). Without this the series
+            # engine turns exp(-log(1/w + 1)) into w (its own log t), while compensating terms of the same class
+            # stay in the coefficient (exp(-x) for w = exp(-x)): the w-exponent of the leading term is then wrong
+            # (limit(exp(x log(x + 1) - x)^(1/x)/x, x, oo) was oo, the value is 1/e). log(w^k u) = k log w + log u
+            # holds for every real k (w > 0), so a misjudged k costs effectiveness, never correctness.
+            if _depends(rest, w):
+                k = _w_valuation(rest, w, A, ctx)
+                if k is not None and k != 0:
+                    c = c + k
+                    rest = rest * w ** (-k)
             if c != 0:
                 return c * Lw + (_log(rest) if rest != 1 else 0)
         return n
@@ -518,6 +557,119 @@ def _lim(e, ctx):
     return r
 
 
+_REAL_OF_REAL = frozenset(("exp", "sin", "cos", "atan", "tanh", "sinh", "cosh", "coth", "asinh", "abs"))
+
+
+def _real_number(e):
+    try:
+        e.to_python()
+        return True
+    except (TypeError, ValueError):
+        return False
+
+
+def is_eventually_real(e, x, ctx=None, positive=None):
+    """True when e is provably real for all large real x (False: not proved). Gruntz's algorithm and the rewrites it
+    relies on (log(exp(h)) = h, exp(h)^p = exp(p h), sin(g) bounded by 1) hold for real functions only: with
+    log(x + 2) at x -> -oo, exp(x log(x + 2))^(1/x) is |x + 2| e^(i theta / x), not x + 2. Positivity of a log
+    argument or of the base of a non-integer power is structural (exp, x, positive constants) or, with ``ctx``, the
+    eventual sign of the limit."""
+    memo = {}
+
+    def pos(b):
+        if b.kind == "number":
+            try:
+                return Fraction(b.to_python()) > 0
+            except (TypeError, ValueError):
+                return False
+        if b.kind == "constant":
+            return str(b) in ("pi", "EulerGamma", "catalan", "e")
+        if b == x:
+            return True
+        if positive is not None and b in positive:
+            return True
+        if b.kind == "call" and b.name == "exp":
+            return real(b.args[0])
+        if b.kind in ("mul", "add") and all(pos(a) for a in b.args):
+            return True
+        if b.kind == "pow" and pos(b.args[0]) and real(b.args[1]):
+            return True
+        if ctx is None or not real(b):
+            return False
+        try:
+            if not _depends(b, x):
+                return _ball_sign(b) > 0
+            return _lim(b, ctx)[1] == 1
+        except (_Fail, RecursionError, UnsupportedDomainError, ArithmeticError, ZeroDivisionError):
+            return False
+
+    def inside(nm, a):
+        """The argument tends to a point inside the real domain: (1, oo] for acosh, (-1, 1) for the others."""
+        try:
+            v = _lim(a, ctx)[0] if _depends(a, x) else a
+            if v == _PLUS:
+                return nm == "acosh"
+            if v == _MINUS:
+                return False
+            if nm == "acosh":
+                return _ball_sign(v - 1) > 0
+            return _ball_sign(1 - v) > 0 and _ball_sign(v + 1) > 0
+        except (_Fail, RecursionError, UnsupportedDomainError, ArithmeticError, ZeroDivisionError):
+            return False
+
+    def real(e):
+        if e in memo:
+            return memo[e]
+        k = e.kind
+        if k == "number":
+            r = _real_number(e)
+        elif k == "constant":
+            r = True
+        elif k == "symbol":
+            r = e == x or (ctx is not None and e in ctx.osc)
+        elif k in ("add", "mul"):
+            r = all(real(a) for a in e.args)
+        elif k == "pow":
+            b, p = e.args
+            if not (real(b) and real(p)):
+                r = False
+            elif p.kind == "number" and Fraction(p.to_python()).denominator == 1:
+                r = True
+            else:
+                r = pos(b)
+        elif k == "call":
+            nm = e.name
+            if len(e.args) != 1 or not e.head.is_builtin or not real(e.args[0]):
+                r = False
+            elif nm in _REAL_OF_REAL:
+                r = True
+            elif nm == "log":
+                r = pos(e.args[0])
+            elif nm == "tan":
+                r = True
+            elif nm in ("acosh", "atanh", "asin", "acos") and ctx is not None:
+                r = inside(nm, e.args[0])
+            else:
+                r = False
+        else:
+            r = False
+        memo[e] = r
+        return r
+
+    return real(e)
+
+
+def _check_lower(co, Omega, ctx):
+    """Gruntz's invariant: the leading coefficient of the w-expansion lies in a strictly lower comparability class
+    than w. If the rewriting left a factor of w's class in it (exp(-x) for w = exp(-x)), the w-exponent found is not
+    the true order of the expression, so the step is not justified."""
+    if not _depends(co, ctx.x):
+        return
+    m = _mrv(_prep(co, ctx), ctx)
+    if m and _compare(m[0], Omega[0], ctx) != "<":
+        raise _Fail("leading coefficient in the class of w")
+
+
 def _const_result(c, ctx):
     if any(s in _core().free_symbols(c) for s in ctx.osc):
         return c, None
@@ -546,6 +698,7 @@ def _lim_core(e, ctx):
         e = e2
     E, w, A, Lw = _rewrite(e, Omega, ctx)
     ex, co = _leading(E, w, A, Lw, ctx)
+    _check_lower(co, Omega, ctx)
     s = _ball_sign(ex)
     if s > 0:
         try:    # the limit is 0 whatever the oscillation parameters in co; its sign may be unknown
@@ -605,13 +758,34 @@ def gruntz_limit(expr, x, point, side=0):
         return None
 
 
+_SCALE_FUNCTIONS = frozenset(("exp", "log", "sin", "cos", "tan", "sinh", "cosh", "tanh", "coth", "asinh", "acosh",
+                              "atanh", "atan", "asin", "acos", "abs"))
+
+
+def _builtin_calls_only(e):
+    """Every call head is a kernel built-in: a user function that shares a name (acot, gamma) is opaque."""
+    if e.kind in ("number", "symbol", "constant"):
+        return True
+    if e.kind == "call" and not e.head.is_builtin:
+        return False
+    return all(_builtin_calls_only(a) for a in e.args)
+
+
 def _one(expr, x):
     ctx = _Ctx(x)
     try:
+        # A function outside the exp-log scale (gamma, factorial, binomial, ...) is not an MRV candidate: the
+        # multiseries would treat it as opaque and drop it (limit(gamma(n+1)/(sqrt(2 pi n)(n/e)^n) - 1) was -1,
+        # the true value is 0). Those go to the Stirling rewrite of wolfsymb.limitprep instead.
+        if any(nm not in _SCALE_FUNCTIONS for nm in _core().function_names(expr)) or not _builtin_calls_only(expr):
+            raise _Fail("a function outside the exp-log scale")
+        if not is_eventually_real(expr, x, ctx):
+            raise _Fail("not provably real for large x")
         v, _ = _lim(expr, ctx)
         return _finish(v, ctx)
     except (_Fail, RecursionError, UnsupportedDomainError, ArithmeticError, ZeroDivisionError):
-        return None
+        from .limitprep import rewrite_limit      # sums of exponentials, Stirling for gamma/factorial/binomial
+        return rewrite_limit(expr, x)
 
 
 # ----------------------------------------------------------------------------------- leading terms
@@ -652,6 +826,7 @@ def _leadterm(e, ctx):
         return _tidy(_api.substitute(t, {x: _log(x)}))
     E, w, A, Lw = _rewrite(e, Omega, ctx)
     ex, co = _leading(E, w, A, Lw, ctx)
+    _check_lower(co, Omega, ctx)
     t = _leadterm(co, ctx)
     if _ball_sign(ex) != 0:
         t = t * _exp(-ex * A)

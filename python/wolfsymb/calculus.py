@@ -2422,6 +2422,10 @@ def _log_parts(t: Expr):
 def _linear_second_order(a: Expr, b: Expr, c: Expr, rhs: Expr, x: Expr, C1, C2):
     """a y'' + b y' + c y = rhs."""
     b1, c1 = together(b / a), together(c / a)
+    if not (_is_rational(b1, x) and _is_rational(c1, x)):
+        sol = _exponential_change(b1, c1, together(rhs / a), x, C1, C2)
+        if sol is not None:
+            return sol
     m = symbol("wsRoot")
     basis = None
     if not _depends(b1, x) and not _depends(c1, x):
@@ -2431,11 +2435,15 @@ def _linear_second_order(a: Expr, b: Expr, c: Expr, rhs: Expr, x: Expr, C1, C2):
         beta, gamma = together(x * b1), together(x ** 2 * c1)
         if not _depends(beta, x) and not _depends(gamma, x):
             basis = _basis(_solve_for(m * (m - 1) + beta * m + gamma, m), x, euler=True)
+    origin = None                                   # "special" / "hg": a basis in final form, checked cheaply below
     if basis is None:
         basis = _special_second_order(b1, c1, x)
-        if basis is not None and "bessel" in _core.to_text(basis[0], "surface"):
+        origin = "special" if basis is not None else None
+        if basis is not None and _half_integer_bessel(basis[0]):
             from .kovacic import prefer_elementary          # half-integer order: elementary (C7)
-            basis = prefer_elementary(basis, b1, c1, x)
+            kb = prefer_elementary(basis, b1, c1, x)
+            if kb is not basis:
+                basis, origin = kb, None
     poly_error = None
     poly_basis = False
     if basis is None:
@@ -2446,25 +2454,36 @@ def _linear_second_order(a: Expr, b: Expr, c: Expr, rhs: Expr, x: Expr, C1, C2):
             poly_error = err
     if basis is None:
         basis = _hypergeometric_basis([c1, b1, number(1)], x)
+        origin = "hg" if basis is not None else None
     if basis is None:                               # Kovacic's algorithm: Liouvillian solutions (C7)
         from .kovacic import VERIFIED, kovacic_try
         basis, kov_error = kovacic_try(b1, c1, x)
-        if basis is not None:
-            VERIFIED.set(True)
-        elif kov_error is not None:
+        if basis is not None and not any(_has_hypergeometric(v) for v in basis):
+            VERIFIED.set(True)                      # (a case-3 Klein pullback in 2F1 is checked below)
+        elif basis is None and kov_error is not None:
             raise kov_error
     if basis is None and poly_error is not None:
         raise poly_error
     if basis is None:
         raise UnsupportedDomainError("dsolve: second-order linear equation with non-constant coefficients "
                                      "(try frobenius for series solutions)")
+    f = together(rhs / a)
+    if origin is not None and f == 0:
+        # Bessel/Airy/Weber formulas (power-expanded) and HG-11 bases (closed heads, each checked by substitution
+        # in ode_basis): no simplifier pass; the special formulas get dsolve's certified numerical residual check
+        from .kovacic import VERIFIED
+        if origin == "hg":
+            VERIFIED.set(True)
+            basis = [simplify_full(v, True) for v in basis]      # the arguments in factored form, (x - 1)/2
+        else:
+            _NUMERIC_OK.set(True)
+        return _common_factor_form(C1, basis[0], C2, basis[1])
     if poly_basis:                                  # y1 factored, y2 simplified in _polynomial_basis
         y1, y2 = basis
         _NUMERIC_OK.set(True)
     else:
         y1, y2 = [simplify_full(v, True) if "integral" not in _names(v) else v for v in basis]
     hom = C1 * y1 + C2 * y2
-    f = together(rhs / a)
     if f == 0:
         return hom
     from .kovacic import VERIFIED
@@ -2473,6 +2492,76 @@ def _linear_second_order(a: Expr, b: Expr, c: Expr, rhs: Expr, x: Expr, C1, C2):
     yp = -y1 * integrate(simplify_full(y2 * f / W), x) + y2 * integrate(simplify_full(y1 * f / W), x)
     yp = simplify_full(trig_reduce(expand(yp)), True) if _has_trig(yp) else simplify_full(yp, True)
     return hom + yp
+
+
+def _exponential_change(b1: Expr, c1: Expr, f: Expr, x: Expr, C1, C2):
+    """y'' + b1 y' + c1 y = f with coefficients rational in E = exp(lam x) (lam the gcd of the exponents): the
+    change z = E, y(x) = w(z), w'' + (lam + b1)/(lam z) w' + c1/(lam^2 z^2) w = f/(lam^2 z^2) (Kamke 2.162:
+    y'' + (exp(2x) - nu^2) y = 0 is Bessel's equation in exp(x)); the result is substituted back. None when
+    the coefficients are not of this kind or the z-equation is not solved without unevaluated integrals."""
+    from fractions import Fraction
+    from math import gcd
+    calls = [n for n in _subexpressions(b1, c1, f) if n.kind == "call" and n.name == "exp"]
+    if not calls:
+        return None
+    ps = []
+    for n in calls:
+        lin = _linear(n.args[0], x)
+        if lin is None or not lin[0].is_number():
+            return None
+        try:
+            ps.append(Fraction(lin[0].to_python()))
+        except (TypeError, ValueError):
+            return None
+    num = 0
+    den = 1
+    for p in ps:
+        num = gcd(num, p.numerator)
+        den = den * p.denominator // gcd(den, p.denominator)
+    lam = Fraction(num, den)
+    if lam == 0:
+        return None
+    z = symbol("wsZexp")
+    rep = {}
+    for n in calls:
+        lin = _linear(n.args[0], x)
+        k = Fraction(lin[0].to_python()) / lam
+        rep[n] = exp(lin[1]) * z ** rational(k.numerator, k.denominator)
+    from .api import replace
+    def sub(e):
+        for n_, v in rep.items():
+            e = replace(e, n_, v)
+        return together(e)
+    B, Cc, F = sub(b1), sub(c1), sub(f)
+    if any(_depends(v, x) for v in (B, Cc, F)):
+        return None
+    L = rational(lam.numerator, lam.denominator)
+    try:
+        sol = _linear_second_order(number(1), together((L + B) / (L * z)), together(Cc / (L ** 2 * z ** 2)),
+                                   together(F / (L ** 2 * z ** 2)), z, C1, C2)
+    except UnsupportedDomainError:
+        return None
+    if "integral" in _names(sol):
+        return None
+    from .kovacic import VERIFIED
+    VERIFIED.set(False)                                 # check the solution in x as well
+    sol = power_expand(sol)
+    for n in _subexpressions(sol):                      # z^q -> exp(q lam x)
+        if n.kind == "pow" and n.args[0] == z and not _depends(n.args[1], z):
+            sol = replace(sol, n, exp(n.args[1] * L * x))
+    return substitute(sol, {z: exp(L * x)})
+
+
+def _subexpressions(*es):
+    out, stack, seen = [], list(es), set()
+    while stack:
+        n = stack.pop()
+        if n in seen:
+            continue
+        seen.add(n)
+        out.append(n)
+        stack.extend(n.args)
+    return out
 
 
 _SPECIAL_HEADS = ("besselJ", "besselY", "besselI", "besselK", "airyAi", "airyBi", "airyAiPrime", "airyBiPrime",
@@ -2540,7 +2629,7 @@ def _special_second_order(b1: Expr, c1: Expr, x: Expr):
         lin = _linear(c1, x)
         if lin is not None and lin[0] != 0:
             k, m = -lin[0], -lin[1]
-            z = k ** rational(1, 3) * (x + m / k) if m != 0 else k ** rational(1, 3) * x
+            z = _real_cbrt(k) * (x + m / k) if m != 0 else _real_cbrt(k) * x
             return [airyAi(z), airyBi(z)]
         # y'' = A x^m y (m rational, not 0, 1, -2): sqrt(x) Z_(+-nu)(2 sqrt(|A|) x^((m+2)/2) / |m + 2|), nu = 1/|m + 2|
         # (I and K for A > 0, J and Y for A < 0; the +-nu pair unless nu is an integer); Watson, Bessel Functions 4.31
@@ -2563,7 +2652,167 @@ def _special_second_order(b1: Expr, c1: Expr, x: Expr):
                     if (1 / w).denominator == 1:
                         return [sqrt(x) * fam[0](nu, z), sqrt(x) * fam[1](nu, z)]
                     return [sqrt(x) * fam[0](nu, z), sqrt(x) * fam[0](-nu, z)]
-    return None
+    return _normal_form_special(b1, c1, x)
+
+
+def _common_factor_form(C1, y1: Expr, C2, y2: Expr) -> Expr:
+    """C1 y1 + C2 y2 with the factors common to y1 and y2 taken out: x^2 exp(x/2) (C1 M(..) + C2 U(..))."""
+    f1 = list(y1.args) if y1.kind == "mul" else [y1]
+    f2 = list(y2.args) if y2.kind == "mul" else [y2]
+    common = []
+    for f in f1:
+        if f in f2 and (not f.is_number() or f.kind == "number"):
+            common.append(f)
+            f2.remove(f)
+    if not common:
+        return C1 * y1 + C2 * y2
+    r1 = list(f1)
+    for f in common:
+        r1.remove(f)
+    prod = lambda fs: _reduce_mul(fs)
+    return prod(common) * (C1 * prod(r1) + C2 * prod(f2))
+
+
+def _reduce_mul(fs):
+    out = number(1)
+    for f in fs:
+        out = out * f
+    return out
+
+
+def _half_integer_bessel(e: Expr) -> bool:
+    """A Bessel function of order 1/2 + n in e (only then is the Bessel equation, also after x -> c x^k,
+    Liouvillian: Kovacic's algorithm is run for the elementary form), or an order that is not a number."""
+    from fractions import Fraction
+    for n in _subexpressions(e):
+        if n.kind == "call" and n.name in ("besselJ", "besselY", "besselI", "besselK"):
+            nu = n.args[0]
+            if not nu.is_number():
+                return True
+            try:
+                v = Fraction(nu.to_python())
+            except (TypeError, ValueError):
+                continue
+            if v.denominator == 2:
+                return True
+    return False
+
+
+def _real_cbrt(k: Expr) -> Expr:
+    """The real cube root of a number k (-(-k)^(1/3) for k < 0), k^(1/3) otherwise."""
+    if k.is_number():
+        from .api import evaluate
+        try:
+            v = complex(evaluate(k, backend="arb", digits=15))
+        except Exception:  # noqa: BLE001
+            v = 0j
+        if v.imag == 0 and v.real < 0:
+            return -((-k) ** rational(1, 3))
+    return k ** rational(1, 3)
+
+
+def _normal_form_special(b1: Expr, c1: Expr, x: Expr):
+    """y'' + b1 y' + c1 y = 0 with rational b1, c1 through the normal form u'' = r u, y = exp(-1/2 int b1) u,
+    r = b1^2/4 + b1'/2 - c1, when r is one of the standard forms (X = x - x0):
+
+    * r = k x + m (Airy): Ai, Bi of k^(1/3) (x + m/k), the real cube root;
+    * r = alpha X^2 + delta (Weber; parabolic cylinder functions written with Kummer's 1F1, DLMF 12.4, 12.7.12):
+      exp(-mu X^2/2) 1F1((1 + delta/mu)/4; 1/2; mu X^2) and X exp(-mu X^2/2) 1F1((3 + delta/mu)/4; 3/2; mu X^2),
+      mu = sqrt(alpha) (imaginary for alpha < 0: the pair is still real on the real line by Kummer's
+      transformation); only when neither series terminates (otherwise the solutions are Liouvillian and
+      Kovacic's algorithm gives them in closed form);
+    * r = A X^m + C / X^2, m != -2 (Lommel's generalized Bessel equation, Watson 4.31): sqrt(X) Z_nu(beta X^((m+2)/2)),
+      beta = 2 sqrt(|A|) / |m + 2|, nu = sqrt(1 + 4 C) / |m + 2|, J and Y for A < 0, I and K for A > 0.
+
+    Returns two independent solutions or None. Credits: the pullback-matching idea for second-order equations
+    with special-function solutions is that of Debeerst, van Hoeij and Koepf (ISSAC 2008, Bessel) and Imamoglu and
+    van Hoeij (JSC 83, 2017, 2F1 and Whittaker); here only pullbacks x -> c (x - x0)^k with these standard forms."""
+    from fractions import Fraction
+    from .api import (airyAi, airyBi, besselI, besselJ, besselK, besselY, coefficients, degree, denominator,
+                      hypergeometric1F1, numerator, I)
+    if not (_is_rational(b1, x) and _is_rational(c1, x)):
+        return None
+    r = together(b1 ** 2 / 4 + diff(b1, x) / 2 - c1)
+    if r == 0:
+        return None
+    try:
+        from .kovacic import _exp_int, _to_rf
+        gauge = power_expand(_exp_int(_to_rf(-b1 / 2, x), x)) if b1 != 0 else number(1)
+    except (UnsupportedDomainError, TypeError, ValueError, KeyError, ZeroDivisionError):
+        return None
+    N, Dn = numerator(r), denominator(r)
+
+    def frac(e):
+        if not e.is_number():
+            return None
+        try:
+            v = e.to_python()
+        except (TypeError, ValueError):
+            return None
+        return Fraction(v) if isinstance(v, (int, Fraction)) else None
+    out = None
+    if not _depends(Dn, x) and _is_polynomial(N, x):
+        cs = coefficients(expand(r), x)
+        deg = max(cs)
+        if deg == 1:
+            k, m = cs[1], cs.get(0, number(0))
+            z = expand(_real_cbrt(k) * (x + m / k))
+            out = [airyAi(z), airyBi(z)]
+        elif deg == 2:
+            al, be, ga = cs[2], cs.get(1, number(0)), cs.get(0, number(0))
+            alf = frac(al)
+            if alf is None:
+                return None
+            x0 = -be / (2 * al)
+            delta = together(ga - be ** 2 / (4 * al))
+            mu = power_expand(sqrt(al)) if alf > 0 else I * power_expand(sqrt(-al))
+            X = x - x0 if x0 != 0 else x
+            a1 = together((1 + delta / mu) / 4)
+            for p in (a1, a1 + rational(1, 2)):
+                pf = frac(p)
+                if pf is not None and pf <= 0 and pf.denominator == 1:
+                    return None                         # a terminating series: Liouvillian (Kovacic's algorithm)
+            if delta == 0:
+                return None                             # Bessel I_(+-1/4): the power path
+            ex = exp(-mu * X ** 2 / 2)
+            out = [ex * hypergeometric1F1(a1, rational(1, 2), mu * X ** 2),
+                   X * ex * hypergeometric1F1(a1 + rational(1, 2), rational(3, 2), mu * X ** 2)]
+    else:
+        # one pole x0 (rational): r(X + x0) = A X^m + C X^-2
+        fac = factor(Dn)
+        base = None
+        for f_ in (fac.args if fac.kind == "mul" else [fac]):
+            b_ = f_.args[0] if f_.kind == "pow" else f_
+            if _depends(b_, x):
+                if base is not None and together(b_ - base) != 0:
+                    return None
+                base = b_
+        lin = _linear(base, x) if base is not None else None
+        if lin is None:
+            return None
+        x0 = together(-lin[1] / lin[0])
+        Xs = symbol("wsX")
+        rX = expand(together(substitute(r, {x: Xs + x0}) * Xs ** 2))
+        if not _is_polynomial(rX, Xs):
+            return None
+        cs = {k_: v for k_, v in coefficients(rX, Xs).items() if v != 0}
+        if len(cs) != 2 or 0 not in cs:
+            return None
+        C = cs[0]
+        mm = max(cs) - 2
+        A = cs[max(cs)]
+        Af, Cf = frac(A), frac(C)
+        if Af is None or Cf is None:
+            return None
+        w = abs(mm + 2)
+        X = x - x0 if x0 != 0 else x
+        nu = power_expand(sqrt(1 + 4 * C)) / w
+        z = 2 * power_expand(sqrt(A if Af > 0 else -A)) * X ** rational(mm + 2, 2) / w
+        fam = (besselI, besselK) if Af > 0 else (besselJ, besselY)
+        out = [sqrt(X) * fam[0](nu, z), sqrt(X) * fam[1](nu, z)]
+    if out is None:
+        return None
+    return [power_expand(gauge * v) for v in out]
 
 
 def _power_coefficient(c1: Expr, x: Expr):

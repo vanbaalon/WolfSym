@@ -1,6 +1,6 @@
 # interpolation
 
-> `interpolation(knots, values=None, *, derivatives=None, method=None, extrapolation="error", source_error=None, interpolation_error=None)`
+> `interpolation(knots, values=None, *, derivatives=None, method=None, extrapolation="error", source_error=None, interpolation_error=None)`  
 > Construct a one-dimensional interpolant with a declared polynomial method.
 
 *Module:* `wolfsymb`

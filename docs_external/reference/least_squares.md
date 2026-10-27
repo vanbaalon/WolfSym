@@ -1,6 +1,6 @@
 # least_squares
 
-> `least_squares(residuals, variables, initial, *, bounds=None, digits=15, max_evaluations=1000, tol=1e-10)`
+> `least_squares(residuals, variables, initial, *, bounds=None, digits=15, max_evaluations=1000, tol=1e-10)`  
 > Minimize the squared norm of real residuals locally.
 
 *Module:* `wolfsymb`

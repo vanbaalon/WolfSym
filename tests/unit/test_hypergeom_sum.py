@@ -158,7 +158,7 @@ def test_divergent_and_unsplit():
     with pytest.raises(UnsupportedDomainError, match="diverges"):
         closed_sum(F(k) * api.number(2) ** k, k, w.number(0), oo)
     with pytest.raises(UnsupportedDomainError, match="linear factors"):
-        closed_sum(1 / (k ** 2 + 1), k, w.number(1), oo)                         # the rational route's message
+        closed_sum(1 / (k ** 3 + 2), k, w.number(1), oo)                         # the rational route's message (k^2 + d is supported since wave 7)
 
 
 # ---------------------------------------------------------------------------------------------- building blocks

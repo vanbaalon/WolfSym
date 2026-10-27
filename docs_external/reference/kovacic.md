@@ -10,7 +10,7 @@
 
 ## Details
 
-- The equation is reduced to u'' = r u with r = a²/4 + a'/2 − b. Case 1 gives solutions P ∏(x − c)^α exp(∫ rational); case 2 gives sqrt(U) exp(± (K/2) ∫ dx/U) with U algebraic (a real pair cos, sin when K² < 0); case 3 reports the group (n = 4, 6, 12) and the degree of the polynomial for y'/y, the solutions themselves are algebraic functions of degree n and are not written out. Case 4 proves that no solution in terms of exponentials, integrals and algebraic functions exists (Airy, Weber, Bessel of non-half-integer order).
+- The equation is reduced to u'' = r u with r = a²/4 + a'/2 − b. Case 1 gives solutions P ∏(x − c)^α exp(∫ rational); case 2 gives sqrt(U) exp(± (K/2) ∫ dx/U) with U algebraic (a real pair cos, sin when K² < 0); case 3 (group tetrahedral, octahedral or icosahedral: n = 4, 6, 12, the polynomial for y'/y in `omega_polynomial`) writes the solutions out as 2F1 of Klein's rational pullback z = f(x) of the standard hypergeometric equation of the group (exponent differences 1/2, 1/3 and 1/3, 1/4 or 1/5), when the poles lie in Q or Q(i): far smaller than the algebraic function of degree n (Mathematica's DSolve answers with exp(∫ Root[...])). Case 4 proves that no solution in terms of exponentials, integrals and algebraic functions exists (Airy, Weber, Bessel of non-half-integer order).
 - Solutions may contain `integral(f, x)`, the unevaluated indefinite integral of reduction of order, when the integrator has no closed form.
 - `dsolve` calls it for the second-order linear equations that its other solvers (constant coefficients, Euler, Bessel and Airy, polynomial and hypergeometric solutions) do not recognise, and uses it in place of Bessel functions of half-integer order, which are elementary.
 
@@ -68,6 +68,23 @@ r = kovacic(0, 3/(16*x**2) + 2/(9*(x - 1)**2) - 3/(16*x*(x - 1)), x)
 = (3, 'tetrahedral', 4)
 ```
 
+```python
+# case 3 written out: the octahedral equation pulled back by 4 x (1 - x); Klein's pullback found back
+q = (Fraction(3, 4)*x**4 - Fraction(3, 2)*x**3 + Fraction(223, 144)*x**2 - Fraction(115, 144)*x + Fraction(3, 16))/(x**2*(2*x - 1)**2*(x - 1)**2)
+r = kovacic(0, q, x)
+(r.group, r.detail)
+```
+```text
+= ('octahedral', "octahedral Galois group: Klein pullback z = 4 * x^2 - 4 * x + 1 of Gauss's equation")
+```
+
+```python
+dsolve(diff(y(x), x, 2) + q*y(x), y(x))
+```
+```text
+= (C2 * hypergeometric2F1(13/24, 7/24, 4/3, (2 * x - 1)^2) * ((2 * x - 1)^2)^(2/3) + C1 * hypergeometric2F1(5/24, -1/24, 2/3, (2 * x - 1)^2) * ((2 * x - 1)^2)^(1/3)) * (4 * x - 4 * x^2)^(1/4) / sqrt(8 * x - 4)
+```
+
 ### Options
 
 ```python
@@ -83,7 +100,7 @@ a KovacicResult: case (1, 2, 3 or 4), basis (two expressions), group, and for ca
 
 ## Errors
 
-- `E_UNSUPPORTED_DOMAIN`: no Liouvillian solution (case 4, a proof), algebraic solutions of case 3, poles that are roots of irreducible polynomials of degree > 1 over Q (or > 2 over Q(i)), irrational exponents, or a search cut off by its caps
+- `E_UNSUPPORTED_DOMAIN`: no Liouvillian solution (case 4, a proof), case 3 without a rational Klein pullback over Q or Q(i), poles that are roots of irreducible polynomials of degree > 1 over Q (or > 2 over Q(i)), irrational exponents, or a search cut off by its caps
 
 ## Algorithms and credits
 
@@ -99,6 +116,14 @@ a KovacicResult: case (1, 2, 3 or 4), basis (two expressions), group, and for ca
   [doi:10.1016/S0022-4049(97)00018-5](https://doi.org/10.1016/S0022-4049(97)00018-5). The necessary conditions on the pole
   orders and the organisation of the search follow J. A. Smith, *A discussion and implementation of Kovacic's
   algorithm for ordinary differential equations*, thesis (2015).
+- Case 3 written out (W7-3): Klein's theorem, every equation with a finite primitive group is a pullback of the
+  standard hypergeometric equation of its group; the pullback is computed from one semi-invariant S of degree n
+  (Kovacic's case-3 polynomial) and its Hessian S^2 h, h = n(n-1)(L' + L^2 - n r) - (n-1)^2 L^2 (L = S'/S, a basis of
+  Wronskian 1), as f = lam (S h)^-3 (tetrahedral), lam S^2 h^3 (octahedral), lam (S h^3)^-1 (icosahedral), with lam
+  from one sample point and the identity r = -Q(f) f'^2 - {f, x}/2 checked exactly: M. van Hoeij, J.-A. Weil,
+  *Solving second order linear differential equations with Klein's theorem*, ISSAC 2005,
+  [doi:10.1145/1073884.1073920](https://doi.org/10.1145/1073884.1073920); F. Klein, *Vorlesungen über das Ikosaeder*
+  (1884) for the invariants. The solutions are (f')^(-1/2) times Riemann's P-functions in 2F1 of the standard equation.
 - Implementation: exact arithmetic over Q (over Q(i) when i is needed) with own dense polynomials; the families of
   exponents are combined by a dynamic programme over the sums d (families with equal sums are merged), only d ∈ Z≥0 up to a cap
   are tried, every linear system for P is first decided modulo p = 2^61 - 1 and only passing candidates are solved over

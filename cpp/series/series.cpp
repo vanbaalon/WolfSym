@@ -200,6 +200,30 @@ long floor_index(const Num& order, long den) {
 
 namespace series_detail {
 
+// Singular closed values stay unevaluated (log(0), atan(I), tan(pi/2), Gamma(0), zeta(1)): false when a closed
+// constant made of built-in functions has no finite enclosure and is not provably 0 (log 6 - log 2 - log 3 has no
+// relative accuracy). Constants with parameters or user functions count as finite.
+bool closed_constant_finite(const Expr& e) {
+    if (e.kind() == Kind::Number || !free_symbols(e).empty()) return true;
+    bool calls = false;
+    for (const Expr& m : postorder(e)) {
+        if (m.kind() == Kind::Call) {
+            if (as<CallNode>(m).head->builtin == Builtin::None) return true;
+            calls = true;
+        }
+        if (m.kind() == Kind::Pow && is_number(as<PowNode>(m).base) && num_of(as<PowNode>(m).base).is_zero()) return false;
+    }
+    if (!calls) return true;
+    try {
+        BallResult b = evaluate_arb(e, 15);
+        auto bad = [](const std::string& v) { return v.find("nan") != std::string::npos || v.find("inf") != std::string::npos; };
+        return !bad(b.real) && !bad(b.imag);
+    } catch (const Error&) {
+        std::optional<bool> z = constant_is_zero(e);
+        return z && *z;
+    }
+}
+
 Expr fresh_symbol(Context* ctx, const Expr& e, const std::string& base) {
     std::vector<Expr> fs = free_symbols(e);
     for (int i = 0;; ++i) {
@@ -220,6 +244,11 @@ void check_args(const Expr& e, const Expr& var, const Expr& point, bool inf) {
 }
 
 Leading leading_term(const Expr& e, const Expr& var, const Expr& point, bool inf) {
+    struct Strict {
+        bool prev = g_limit_strict;
+        Strict() { g_limit_strict = true; }
+        ~Strict() { g_limit_strict = prev; }
+    } strict;
     Leading out;
     Raw raw = run_engine(e, var, point, inf, 4, [&](auto& E, auto* root) {
         Raw r;

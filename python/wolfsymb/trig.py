@@ -25,6 +25,12 @@ degrees 1 and 2 searched); J. H. Conway and A. J. Jones, "Trigonometric diophant
 of roots of unity)", Acta Arith. 30 (1976) (rational combinations of few cos(q pi) are rare, so a failed search is
 final in practice, never claimed as a proof of non-existence). Cost: one mpmath evaluation plus one cyclotomic
 reduction, O(phi(n)^2) in the common denominator n.
+
+Cheap decisions first (W6-11): a polynomial in sin and cos of Q-linear arguments has a unique Fourier form (sums of sin
+and cos of multiple angles, ``_core.trig_reduce_fourier``), so it is identically zero or constant exactly when that form
+is 0 or a number (``fourier_constant``, also for quotients through proportional forms); and an identity cannot hold
+when the expression is nonzero at one point of the domain (``zerotest.point_nonzero``, an Arb ball), so those inputs skip
+the exponential substitution.
 """
 
 from __future__ import annotations
@@ -36,6 +42,8 @@ from math import lcm
 from . import _core
 from ._core import Expr
 from .api import I, _as_expr, cos, exp, expand, free_symbols, number, pi, rebuild, sin, symbol, together
+from .simprules import heads as _heads_memo
+from .zerotest import point_nonconstant, point_nonzero
 
 __all__ = ["trig_expand", "trig_reduce", "trig_to_exp", "exp_to_trig", "trig_simplify", "trig_identity"]
 
@@ -43,16 +51,22 @@ _TRIG = ("sin", "cos", "tan", "sinh", "cosh", "tanh", "exp", "sec", "csc", "cot"
 _CIRCULAR = ("sin", "cos", "tan", "sec", "csc", "cot")
 
 
+_CIRCULAR_EXP = {"sin": lambda ep, em: (ep - em) / (2 * I), "cos": lambda ep, em: (ep + em) / 2,
+                 "tan": lambda ep, em: (ep - em) / (I * (ep + em)), "sec": lambda ep, em: 2 / (ep + em),
+                 "csc": lambda ep, em: 2 * I / (ep - em), "cot": lambda ep, em: I * (ep + em) / (ep - em)}
+_HYPERBOLIC_EXP = {"sinh": lambda ep, em: (ep - em) / 2, "cosh": lambda ep, em: (ep + em) / 2,
+                   "tanh": lambda ep, em: (ep - em) / (ep + em), "sech": lambda ep, em: 2 / (ep + em),
+                   "csch": lambda ep, em: 2 / (ep - em), "coth": lambda ep, em: (ep + em) / (ep - em)}
+
+
 def _circular_exp(name, ep, em):
-    """sin, cos, tan, sec, csc, cot through ep = exp(i a), em = exp(-i a)."""
-    return {"sin": (ep - em) / (2 * I), "cos": (ep + em) / 2, "tan": (ep - em) / (I * (ep + em)),
-            "sec": 2 / (ep + em), "csc": 2 * I / (ep - em), "cot": I * (ep + em) / (ep - em)}[name]
+    """sin, cos, tan, sec, csc, cot through ep = exp(i a), em = exp(-i a) (only the requested form is built)."""
+    return _CIRCULAR_EXP[name](ep, em)
 
 
 def _hyperbolic_exp(name, ep, em):
     """sinh, cosh, tanh, sech, csch, coth through ep = exp(a), em = exp(-a)."""
-    return {"sinh": (ep - em) / 2, "cosh": (ep + em) / 2, "tanh": (ep - em) / (ep + em),
-            "sech": 2 / (ep + em), "csch": 2 / (ep - em), "coth": (ep + em) / (ep - em)}[name]
+    return _HYPERBOLIC_EXP[name](ep, em)
 
 
 # ---------------------------------------------------------------- numbers and linear arguments
@@ -164,6 +178,10 @@ def _cos_sin(arg: Expr):
     return C, S
 
 
+_EXPANDED = {"sin": lambda c, s: s, "cos": lambda c, s: c, "tan": lambda c, s: s / c, "sec": lambda c, s: 1 / c,
+             "csc": lambda c, s: 1 / s, "cot": lambda c, s: c / s}
+
+
 def trig_expand(expr):
     """sin, cos and tan of sums and integer multiples written through sin and cos of the
     atoms (Mathematica: TrigExpand); tan = sin/cos. Rational non-integer multiples stay."""
@@ -176,7 +194,7 @@ def trig_expand(expr):
         if x.kind == "call" and x.head.name in _CIRCULAR and len(x.args) == 1:
             arg = walk(x.args[0])
             c, s = _cos_sin(arg)
-            out = {"sin": s, "cos": c, "tan": s / c, "sec": 1 / c, "csc": 1 / s, "cot": c / s}[x.head.name]
+            out = _EXPANDED[x.head.name](c, s)      # only the requested form is built
         elif x.args and x.kind in ("add", "mul", "pow", "call"):
             out = rebuild(x, [walk(a) for a in x.args])
         else:
@@ -269,10 +287,24 @@ def _exp_variables(expr, info=None):
     primitive 2L-th root of unity)."""
     e = _as_expr(expr)
     args = []
-    if _trig_under_binder(e):
+    hs = _heads_memo(e)
+    if (hs is None or not hs.isdisjoint(_BINDERS)) and _trig_under_binder(e):
         return None  # exp(t z) under rootSum(f, g, z) depends on the bound z: a fresh variable would be wrong
+    lin_memo = {}
+
+    def lin(a):     # _linear of each argument once per call (a pure function)
+        r = lin_memo.get(a)
+        if r is None:
+            r = lin_memo[a] = _linear(a)
+        return r
+    visited = set()
 
     def collect(x):
+        # a repeated subtree adds the same (name, argument) pairs again; dens below is an lcm per key, so they change
+        # neither its values nor its key order
+        if x in visited:
+            return
+        visited.add(x)
         if x.kind == "call" and x.head.name in _TRIG and len(x.args) == 1:
             args.append((x.head.name, x.args[0]))
         for a in x.args if x.kind in ("add", "mul", "pow", "call") else ():
@@ -286,7 +318,7 @@ def _exp_variables(expr, info=None):
     def note(m, kind, q: Fraction):
         dens[(m, kind)] = lcm(dens.get((m, kind), 1), q.denominator)
     for name, arg in args:
-        parts, const, pic = _linear(arg)
+        parts, const, pic = lin(arg)
         trig = name in _CIRCULAR
         for m, c in list(parts.items()) + ([(number(1), const)] if const != 0 else []):
             re_c, im_c = _gauss(c)
@@ -332,7 +364,7 @@ def _exp_variables(expr, info=None):
 
     def E(beta: Expr) -> Expr:
         """exp(beta) as a product of the variables (beta Q(i)-linear)."""
-        parts, const, pic = _linear(beta)
+        parts, const, pic = lin(beta)
         out = number(1)
         for m, c in list(parts.items()) + ([(number(1), const)] if const != 0 else []):
             re_c, im_c = _gauss(c)
@@ -389,7 +421,14 @@ def trig_identity(lhs, rhs=0):
     """True when lhs = rhs follows from the exponential forms (see the module docstring),
     else None (undecided here: not a proof of inequality)."""
     d = _as_expr(lhs) - _as_expr(rhs)
-    if d == 0 or together(d) == 0:
+    if d == 0:
+        return True
+    if point_nonzero(d):        # nonzero at a point of the domain: no identity to find (cheap necessary test)
+        return None
+    f = _core.trig_reduce_fourier(d)    # a polynomial in sin, cos of Q-linear arguments: Fourier form 0 is a proof
+    if f is not None and f == 0:
+        return True
+    if together(d) == 0:
         return True
     info = {}
     r = _exp_variables(d, info)
@@ -459,6 +498,45 @@ def _cyclotomic_zero(N: Expr, z: Expr, m: int) -> bool:
     return all(together(v) == 0 for v in acc.values())
 
 
+_SIN_COS = frozenset(("sin", "cos"))
+_CONSTANTS: dict = {}      # e -> fourier_constant(e) for one top-level simplify call (simplifyext.top_call)
+NOT_CONSTANT = object()
+
+
+def fourier_constant(e):
+    """For ``e`` a polynomial in sin and cos of Q-linear arguments, or a quotient N/D of two: the rational number r when
+    e = r identically, NOT_CONSTANT when e is not constant, else None (not of that form, or no rational value).
+
+    ``_core.trig_reduce_fourier`` writes such a polynomial in its canonical Fourier form (sums of sin and cos of
+    multiple angles, cpp/tools/trig.cpp), so e is constant exactly when that form is a number; for a quotient,
+    N = r D exactly when the two canonical forms are proportional, which ``together`` of their quotient decides."""
+    h = _heads_memo(e)
+    if h is None or not h or not h <= _SIN_COS:
+        return None
+    got = _CONSTANTS.get(e, _UNSET)
+    if got is _UNSET:
+        if len(_CONSTANTS) > 4096:
+            _CONSTANTS.clear()
+        got = _CONSTANTS[e] = _fourier_constant(e)
+    return got
+
+
+def _fourier_constant(e):
+    four = _core.trig_reduce_fourier
+    f = four(e)
+    if f is None:
+        num, den = _core.fraction(e)
+        if den.kind == "number":
+            return None
+        fn, fd = four(num), four(den)
+        if fn is None or fd is None or fd == 0:
+            return None
+        f = together(fn / fd)
+    if f.kind == "number":
+        return f if isinstance(f.to_python(), (int, Fraction)) else None
+    return NOT_CONSTANT if free_symbols(f) else None
+
+
 def _constant_value(e: Expr):
     """The value of e when e is a constant function of its symbols (shown by trig_identity against its value at
     a point), else None."""
@@ -466,6 +544,8 @@ def _constant_value(e: Expr):
     syms = list(free_symbols(e))
     if not syms:
         return None
+    if fourier_constant(e) is NOT_CONSTANT or point_nonconstant(e):
+        return None             # different values at two points, or a non-constant Fourier form: not a constant
     for pt in (pi / 3, pi / 4, rational(1, 3)):
         try:
             c = together(substitute(e, {s: pt for s in syms}))
@@ -575,12 +655,36 @@ def trig_simplify(expr):
     if c is not None:
         return c
     cands = [e]
-    for f in (trig_expand, trig_reduce):
+    for f in (_trig_expand_fast, trig_reduce):
         try:
             cands.append(f(e))
         except Exception:
             pass
     return min(cands, key=lambda c: (leaf_count(c), str(c)))
+
+
+def _sin_cos_of_symbols(e) -> bool:
+    """True when every circular call in e is sin or cos of a symbol (trig_expand maps each to itself)."""
+    stack, seen = [e], set()
+    while stack:
+        x = stack.pop()
+        if x in seen:
+            continue
+        seen.add(x)
+        k = x.kind
+        if k == "call":
+            name = x.head.name
+            if name in _CIRCULAR and (name not in ("sin", "cos") or len(x.args) != 1 or x.args[0].kind != "symbol"):
+                return False
+            stack.extend(x.args)
+        elif k in ("add", "mul", "pow"):
+            stack.extend(x.args)
+    return True
+
+
+def _trig_expand_fast(e):
+    """trig_expand(e); when the circular calls are sin and cos of symbols the walk changes nothing, so it is expand(e)."""
+    return expand(e) if _sin_cos_of_symbols(e) else trig_expand(e)
 
 
 # ---------------------------------------------------------------- exact values (simplify level)
@@ -621,8 +725,39 @@ def _tables():
     return _TABLES
 
 
+def _has_pi(e) -> bool:
+    stack = [e]
+    while stack:
+        x = stack.pop()
+        k = x.kind
+        if k == "constant":
+            if x == pi:
+                return True
+        elif k in ("add", "mul", "pow", "call"):
+            stack.extend(x.args)
+    return False
+
+
+_PI_FRACTIONS: dict = {}     # arg -> _pi_fraction(arg) for one top-level simplify call (simplifyext.top_call)
+_UNSET = object()
+
+
 def _pi_fraction(arg: Expr):
     """q with arg = q pi (q rational), else None."""
+    if arg.kind == "symbol":
+        return None
+    got = _PI_FRACTIONS.get(arg, _UNSET)
+    if got is _UNSET:
+        got = _pi_fraction_of(arg)
+        if len(_PI_FRACTIONS) > 4096:
+            _PI_FRACTIONS.clear()
+        _PI_FRACTIONS[arg] = got
+    return got
+
+
+def _pi_fraction_of(arg: Expr):
+    if not _has_pi(arg):        # no pi coefficient: only an argument that expands to 0 is a multiple (0) of pi
+        return Fraction(0) if expand(arg) == 0 else None
     parts, const, pic = _linear(arg)
     if parts or const != 0:
         return None

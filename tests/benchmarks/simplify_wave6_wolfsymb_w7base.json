@@ -1,0 +1,555 @@
+{
+ "schema": "wolfsymb-simplify-wave6/1",
+ "system": "WolfSymb",
+ "python": "3.14.6",
+ "machine": "arm64",
+ "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+ "results": [
+  {
+   "id": "rat-plus-symbol",
+   "mean_first_call_seconds": 3.430206561461091e-05,
+   "runs_seconds": [
+    3.782905405387282e-05,
+    3.430206561461091e-05,
+    3.422506852075457e-05
+   ],
+   "result": "x + y - 3",
+   "leaf_count": 4,
+   "input_leaf_count": 13,
+   "signature": "-9333333333"
+  },
+  {
+   "id": "rat-plus-sin",
+   "mean_first_call_seconds": 0.0003916334710083902,
+   "runs_seconds": [
+    0.0004219917114824057,
+    0.0003916334710083902,
+    0.00037923752097412944
+   ],
+   "result": "x + sin(y) - 3",
+   "leaf_count": 5,
+   "input_leaf_count": 14,
+   "signature": "-9816301969"
+  },
+  {
+   "id": "rat-plus-log-exp",
+   "mean_first_call_seconds": 0.0004758564522489905,
+   "runs_seconds": [
+    0.0004758564522489905,
+    0.00047809167299419644,
+    0.0004560270579531789
+   ],
+   "result": "x + log(exp(y)) - 3",
+   "leaf_count": 7,
+   "input_leaf_count": 16,
+   "signature": "-9333333333"
+  },
+  {
+   "id": "cubic-over-linear",
+   "mean_first_call_seconds": 0.0003304874058812857,
+   "runs_seconds": [
+    0.00037665412528440354,
+    0.0003304874058812857,
+    0.00032492285827174784
+   ],
+   "result": "x * (x + 3) + 9",
+   "leaf_count": 7,
+   "input_leaf_count": 11,
+   "signature": "151600000000"
+  },
+  {
+   "id": "difference-of-fractions",
+   "mean_first_call_seconds": 0.0002753917477093637,
+   "runs_seconds": [
+    0.0002753917477093637,
+    0.00026655620895326136,
+    0.0002937334589660168
+   ],
+   "result": "6 / (x^2 - 9)",
+   "leaf_count": 9,
+   "input_leaf_count": 13,
+   "signature": "-8522727273"
+  },
+  {
+   "id": "quadratic-over-linear",
+   "mean_first_call_seconds": 2.141469158232212e-05,
+   "runs_seconds": [
+    2.2885121870785953e-05,
+    2.141469158232212e-05,
+    2.1143595222383738e-05
+   ],
+   "result": "x + 3",
+   "leaf_count": 3,
+   "input_leaf_count": 14,
+   "signature": "44000000000"
+  },
+  {
+   "id": "square-difference",
+   "mean_first_call_seconds": 2.0770763512700796e-05,
+   "runs_seconds": [
+    2.18189787119627e-05,
+    2.0770763512700796e-05,
+    2.0764663349837065e-05
+   ],
+   "result": "12 * x",
+   "leaf_count": 3,
+   "input_leaf_count": 13,
+   "signature": "168000000000"
+  },
+  {
+   "id": "fractions-plus-cos",
+   "mean_first_call_seconds": 0.0003815873176790774,
+   "runs_seconds": [
+    0.0004090811591595411,
+    0.0003674603998661041,
+    0.0003815873176790774
+   ],
+   "result": "cos(y) + 1",
+   "leaf_count": 4,
+   "input_leaf_count": 17,
+   "signature": "17858872608"
+  },
+  {
+   "id": "two-variable-quotient",
+   "mean_first_call_seconds": 4.3166661635041236e-05,
+   "runs_seconds": [
+    4.669793415814638e-05,
+    4.3166661635041236e-05,
+    4.208124009892344e-05
+   ],
+   "result": "a + 3 * b",
+   "leaf_count": 5,
+   "input_leaf_count": 17,
+   "signature": "45000000000"
+  },
+  {
+   "id": "nested-fraction",
+   "mean_first_call_seconds": 0.0010201375349424779,
+   "runs_seconds": [
+    0.0010201375349424779,
+    0.0010867500444874168,
+    0.0010137270321138204
+   ],
+   "result": "-6 / (x - 3) - 1",
+   "leaf_count": 9,
+   "input_leaf_count": 17,
+   "signature": "27500000000"
+  },
+  {
+   "id": "partial-fraction-sum",
+   "mean_first_call_seconds": 0.0005171603523194789,
+   "runs_seconds": [
+    0.0005023061647079885,
+    0.0005171603523194789,
+    0.0005179563304409385
+   ],
+   "result": "1 / (3 * x)",
+   "leaf_count": 7,
+   "input_leaf_count": 19,
+   "signature": "2380952381"
+  },
+  {
+   "id": "rat-times-exp",
+   "mean_first_call_seconds": 0.0004459540592506528,
+   "runs_seconds": [
+    0.0004559250082820654,
+    0.0004459540592506528,
+    0.0004442123812623322
+   ],
+   "result": "exp(y) * (x + 3)",
+   "leaf_count": 7,
+   "input_leaf_count": 14,
+   "signature": "85700297806"
+  },
+  {
+   "id": "pythagoras-plus-k",
+   "mean_first_call_seconds": 1.230622874572873e-05,
+   "runs_seconds": [
+    1.4004181139171124e-05,
+    1.230622874572873e-05,
+    1.2226833496242761e-05
+   ],
+   "result": "4",
+   "leaf_count": 1,
+   "input_leaf_count": 10,
+   "signature": "40000000000"
+  },
+  {
+   "id": "pythagoras-scaled",
+   "mean_first_call_seconds": 1.4370761346071958e-05,
+   "runs_seconds": [
+    1.4926993753761052e-05,
+    1.4370761346071958e-05,
+    1.4356232713907958e-05
+   ],
+   "result": "3",
+   "leaf_count": 1,
+   "input_leaf_count": 13,
+   "signature": "30000000000"
+  },
+  {
+   "id": "double-angle-quotient",
+   "mean_first_call_seconds": 0.00028984375530853866,
+   "runs_seconds": [
+    0.00034030007664114236,
+    0.00028984375530853866,
+    0.00028294987278059124
+   ],
+   "result": "2 * cos(x) / 3",
+   "leaf_count": 6,
+   "input_leaf_count": 12,
+   "signature": "1133114286"
+  },
+  {
+   "id": "cos4-minus-sin4",
+   "mean_first_call_seconds": 0.0012711687944829465,
+   "runs_seconds": [
+    0.001311798021197319,
+    0.001262164581567049,
+    0.0012711687944829465
+   ],
+   "result": "3 * cos(2 * x)",
+   "leaf_count": 6,
+   "input_leaf_count": 13,
+   "signature": "-28266670220"
+  },
+  {
+   "id": "tan-times-cos",
+   "mean_first_call_seconds": 0.00017816872568801045,
+   "runs_seconds": [
+    0.00018687283154577016,
+    0.00016399794258177282,
+    0.00017816872568801045
+   ],
+   "result": "sin(x) + 3",
+   "leaf_count": 4,
+   "input_leaf_count": 7,
+   "signature": "39854497300"
+  },
+  {
+   "id": "one-minus-cos2",
+   "mean_first_call_seconds": 0.00036427276208996775,
+   "runs_seconds": [
+    0.00039241863414645194,
+    0.00036427276208996775,
+    0.0003624748787842691
+   ],
+   "result": "4 * sin(x)^2",
+   "leaf_count": 6,
+   "input_leaf_count": 14,
+   "signature": "38844446813"
+  },
+  {
+   "id": "cosh2-minus-sinh2",
+   "mean_first_call_seconds": 2.7808325830847026e-05,
+   "runs_seconds": [
+    3.963324707001448e-05,
+    2.7808325830847026e-05,
+    2.725629601627588e-05
+   ],
+   "result": "4",
+   "leaf_count": 1,
+   "input_leaf_count": 12,
+   "signature": "40000000000"
+  },
+  {
+   "id": "sin-addition",
+   "mean_first_call_seconds": 0.0005992416176013648,
+   "runs_seconds": [
+    0.0006039437022991479,
+    0.0005992416176013648,
+    0.0005841979873366654
+   ],
+   "result": "3 * sin(x + y)",
+   "leaf_count": 6,
+   "input_leaf_count": 13,
+   "signature": "26386648129"
+  },
+  {
+   "id": "half-angle",
+   "mean_first_call_seconds": 3.3316737972199914e-05,
+   "runs_seconds": [
+    3.6691594868898394e-05,
+    3.3316737972199914e-05,
+    3.2639550045132634e-05
+   ],
+   "result": "2/3",
+   "leaf_count": 3,
+   "input_leaf_count": 16,
+   "signature": "6666666667"
+  },
+  {
+   "id": "sec-tan",
+   "mean_first_call_seconds": 3.671455197036266e-05,
+   "runs_seconds": [
+    5.757081089541316e-05,
+    3.671455197036266e-05,
+    3.615407040342688e-05
+   ],
+   "result": "4",
+   "leaf_count": 1,
+   "input_leaf_count": 12,
+   "signature": "40000000000"
+  },
+  {
+   "id": "log-power",
+   "mean_first_call_seconds": 0.00012720607919618486,
+   "runs_seconds": [
+    0.00014088121242821215,
+    0.0001206562272273004,
+    0.00012720607919618486
+   ],
+   "result": "3 * log(x)",
+   "leaf_count": 4,
+   "input_leaf_count": 4,
+   "signature": "10094167099"
+  },
+  {
+   "id": "exp-log-sum",
+   "mean_first_call_seconds": 9.336478542536497e-05,
+   "runs_seconds": [
+    9.336478542536497e-05,
+    9.08438116312027e-05,
+    9.729148587211967e-05
+   ],
+   "result": "x * exp(3)",
+   "leaf_count": 5,
+   "input_leaf_count": 5,
+   "signature": "281197516925"
+  },
+  {
+   "id": "log-quotient",
+   "mean_first_call_seconds": 8.177702547982336e-05,
+   "runs_seconds": [
+    8.177702547982336e-05,
+    7.827290100976824e-05,
+    8.769998094066977e-05
+   ],
+   "result": "log(3)",
+   "leaf_count": 2,
+   "input_leaf_count": 9,
+   "signature": "10986122887"
+  },
+  {
+   "id": "sqrt-square",
+   "mean_first_call_seconds": 0.00010397704318165779,
+   "runs_seconds": [
+    9.733135811984539e-05,
+    0.00012822068529203535,
+    0.00010397704318165779
+   ],
+   "result": "x + 3",
+   "leaf_count": 3,
+   "input_leaf_count": 9,
+   "signature": "44000000000"
+  },
+  {
+   "id": "exp-k-log",
+   "mean_first_call_seconds": 1.367101212963462e-05,
+   "runs_seconds": [
+    1.5423016157001258e-05,
+    1.367101212963462e-05,
+    1.3633270282298326e-05
+   ],
+   "result": "x^3",
+   "leaf_count": 3,
+   "input_leaf_count": 3,
+   "signature": "27440000000"
+  },
+  {
+   "id": "log-exp-real",
+   "mean_first_call_seconds": 5.349994171410799e-05,
+   "runs_seconds": [
+    6.0958287212997676e-05,
+    5.349994171410799e-05,
+    5.338126793503761e-05
+   ],
+   "result": "3 * y",
+   "leaf_count": 3,
+   "input_leaf_count": 6,
+   "signature": "20000000000"
+  },
+  {
+   "id": "sqrt-k2-x2",
+   "mean_first_call_seconds": 6.839570123702287e-05,
+   "runs_seconds": [
+    6.938752485439182e-05,
+    6.839570123702287e-05,
+    6.213558372110128e-05
+   ],
+   "result": "3 * x",
+   "leaf_count": 3,
+   "input_leaf_count": 9,
+   "signature": "42000000000"
+  },
+  {
+   "id": "abs-positive",
+   "mean_first_call_seconds": 5.546055035665631e-05,
+   "runs_seconds": [
+    5.546055035665631e-05,
+    6.04853848926723e-05,
+    5.173105746507645e-05
+   ],
+   "result": "4 * x",
+   "leaf_count": 3,
+   "input_leaf_count": 6,
+   "signature": "56000000000"
+  },
+  {
+   "id": "power-of-power",
+   "mean_first_call_seconds": 5.192492390051484e-05,
+   "runs_seconds": [
+    5.210830131545663e-05,
+    4.4556206557899716e-05,
+    5.192492390051484e-05
+   ],
+   "result": "x",
+   "leaf_count": 1,
+   "input_leaf_count": 7,
+   "signature": "14000000000"
+  },
+  {
+   "id": "conjugate-product",
+   "mean_first_call_seconds": 0.000428347906563431,
+   "runs_seconds": [
+    0.0004502146854065359,
+    0.000428347906563431,
+    0.0004123542341403663
+   ],
+   "result": "x - 3",
+   "leaf_count": 3,
+   "input_leaf_count": 25,
+   "signature": "-16000000000"
+  },
+  {
+   "id": "rationalize-denominator",
+   "mean_first_call_seconds": 0.000515864638146013,
+   "runs_seconds": [
+    0.000515864638146013,
+    0.0005291292793117464,
+    0.0004935000324621797
+   ],
+   "result": "sqrt(3) + 2",
+   "leaf_count": 7,
+   "input_leaf_count": 11,
+   "signature": "37320508076"
+  },
+  {
+   "id": "sqrt-perfect-square",
+   "mean_first_call_seconds": 0.0003146352944895625,
+   "runs_seconds": [
+    0.00031534585868939755,
+    0.0003146352944895625,
+    0.00030967710772529246
+   ],
+   "result": "x + 3",
+   "leaf_count": 3,
+   "input_leaf_count": 12,
+   "signature": "44000000000"
+  },
+  {
+   "id": "cube-root-cubed",
+   "mean_first_call_seconds": 1.1470797471702098e-05,
+   "runs_seconds": [
+    1.2270838487893343e-05,
+    1.1470797471702098e-05,
+    1.1441705282777548e-05
+   ],
+   "result": "x + 3",
+   "leaf_count": 3,
+   "input_leaf_count": 3,
+   "signature": "44000000000"
+  },
+  {
+   "id": "lorentz-gamma",
+   "mean_first_call_seconds": 0.0017999374074861407,
+   "runs_seconds": [
+    0.0018169708200730383,
+    0.0017620478640310467,
+    0.0017999374074861407
+   ],
+   "result": "3 * sqrt(c^2 - v^2) / sqrt(1 - v^2 / c^2)",
+   "leaf_count": 29,
+   "input_leaf_count": 29,
+   "signature": "110000000000"
+  },
+  {
+   "id": "gamma-squared",
+   "mean_first_call_seconds": 2.2460287436842918e-05,
+   "runs_seconds": [
+    2.2460287436842918e-05,
+    1.7268757801502943e-05,
+    2.5160354562103747e-05
+   ],
+   "result": "4",
+   "leaf_count": 1,
+   "input_leaf_count": 1,
+   "signature": "40000000000"
+  },
+  {
+   "id": "energy-momentum",
+   "mean_first_call_seconds": 5.938948597759008e-05,
+   "runs_seconds": [
+    5.938948597759008e-05,
+    5.9083232190459964e-05,
+    6.57084514386952e-05
+   ],
+   "result": "9 * m^2",
+   "leaf_count": 5,
+   "input_leaf_count": 5,
+   "signature": "160000000000"
+  },
+  {
+   "id": "oscillator-energy",
+   "mean_first_call_seconds": 0.0007470790296792984,
+   "runs_seconds": [
+    0.0007708271499723196,
+    0.0007381416857242584,
+    0.0007470790296792984
+   ],
+   "result": "3 * m * w^2 / 2",
+   "leaf_count": 8,
+   "input_leaf_count": 21,
+   "signature": "55555555556"
+  },
+  {
+   "id": "propagator-difference",
+   "mean_first_call_seconds": 4.0254148188978434e-05,
+   "runs_seconds": [
+    4.433330614119768e-05,
+    4.0254148188978434e-05,
+    3.996671875938773e-05
+   ],
+   "result": "-2 * m^2",
+   "leaf_count": 5,
+   "input_leaf_count": 44,
+   "signature": "-35555555556"
+  },
+  {
+   "id": "kinetic-plus-potential",
+   "mean_first_call_seconds": 2.0883476827293636e-05,
+   "runs_seconds": [
+    2.216034336015582e-05,
+    2.0883476827293636e-05,
+    2.084784209728241e-05
+   ],
+   "result": "0",
+   "leaf_count": 1,
+   "input_leaf_count": 25,
+   "signature": "0"
+  },
+  {
+   "id": "breit-wigner-sum",
+   "mean_first_call_seconds": 0.0026565604028292,
+   "runs_seconds": [
+    0.0025001477682963015,
+    0.0028430291102267803,
+    0.0026565604028292
+   ],
+   "result": "(2 * M^2 + s) / (9 * M^2 + (s - M^2)^2)",
+   "leaf_count": 25,
+   "input_leaf_count": 48,
+   "signature": "3374028857"
+  }
+ ]
+}

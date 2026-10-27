@@ -90,6 +90,48 @@ CASES = [
     ("fi08", "fi", "eq(x^3 - 2*y^2, 1) && y > 0 && x < 2", "x y", None, "FindInstance[x^3 - 2 y^2 == 1 && y > 0 && x < 2, {x, y}, Reals]"),
     ("fi09", "fi", "(x - 1)^2 + (y - 1)^2 < 1/100 && x*y < 1", "x y", None, "FindInstance[(x - 1)^2 + (y - 1)^2 < 1/100 && x y < 1, {x, y}, Reals]"),
     ("fi10", "fi", "eq(x^2 + y^2, 1) && eq(y^2, x^3)", "x y", None, "FindInstance[x^2 + y^2 == 1 && y^2 == x^3, {x, y}, Reals]"),
+    # wave 7: inputs that are not well oriented for McCallum's projection (Lazard projection; covering for decisions)
+    ("nw01", "cd", "x^3 + y^3 + z^3 + w^3 < 1 && x*y + z*w > 1", "x y z w", None, "CylindricalDecomposition[x^3 + y^3 + z^3 + w^3 < 1 && x y + z w > 1, {x, y, z, w}]"),
+    ("nw02", "cd", "x*z - y < w && w < 1 && x^2 + y^2 + z^2 < 1", "x y z w", None, "CylindricalDecomposition[x z - y < w && w < 1 && x^2 + y^2 + z^2 < 1, {x, y, z, w}]"),
+    ("nw03", "qe", "eq(a*x + b*y, 1) && x^2 + y^2 < 1", "a b", [("exists", "x y")], "Resolve[Exists[{x, y}, a x + b y == 1 && x^2 + y^2 < 1], Reals]"),
+    ("nw04", "qe", "a*x^2 + b*x*y + c*y^2 >= 0", "a b c", [("forAll", "x y")], "Resolve[ForAll[{x, y}, a x^2 + b x y + c y^2 >= 0], Reals]"),
+    ("nw05", "cd", "x*w + y*z > 1 && x^2 + y^2 + z^2 + w^2 < 4", "x y z w", None, "CylindricalDecomposition[x w + y z > 1 && x^2 + y^2 + z^2 + w^2 < 4, {x, y, z, w}]"),
+    ("nw06", "qe", "eq(a*x + b*y + c, 0) && eq(x^2 + y^2, 1)", "a b c", [("exists", "x y")], "Resolve[Exists[{x, y}, a x + b y + c == 0 && x^2 + y^2 == 1], Reals]"),
+    ("nw07", "fi", "x*y + z*w > 1 && x^3 + y^3 + z^3 + w^3 < 1 && x + y + z + w > 1", "x y z w", None, "FindInstance[x y + z w > 1 && x^3 + y^3 + z^3 + w^3 < 1 && x + y + z + w > 1, {x, y, z, w}, Reals]"),
+    ("nw08", "qe", "a*x^2 + 2*b*x*y + c*y^2 + 2*d*x + 2*e*y + f > 0", "", [("exists", "a b c d e f"), ("forAll", "x y")], "Resolve[Exists[{a,b,c,d,e,f}, ForAll[{x, y}, a x^2 + 2 b x y + c y^2 + 2 d x + 2 e y + f > 0]], Reals]"),
+    # wave 7: higher degrees
+    ("hd01", "cd", "x^6 + y^6 - 3*x^2*y^2 < 1", "x y", None, "CylindricalDecomposition[x^6 + y^6 - 3 x^2 y^2 < 1, {x, y}]"),
+    ("hd02", "cd", "y^4 - 2*x^2*y^2 + x^5 < 1/4 && x > -1", "x y", None, "CylindricalDecomposition[y^4 - 2 x^2 y^2 + x^5 < 1/4 && x > -1, {x, y}]"),
+    ("hd03", "fi", "eq(x^5 + y^5 - 5*x*y, 1) && x > 2", "x y", None, "FindInstance[x^5 + y^5 - 5 x y == 1 && x > 2, {x, y}, Reals]"),
+    ("hd04", "cd", "eq((x^2 + y^2)^3, 4*x^2*y^2)", "x y", None, "CylindricalDecomposition[(x^2 + y^2)^3 == 4 x^2 y^2, {x, y}]"),
+    ("hd05", "qe", "x^6 + a*x^3 + b*x + 1 > 0", "a b", [("forAll", "x")], "Resolve[ForAll[x, x^6 + a x^3 + b x + 1 > 0], Reals]"),
+    # wave 7: five variables
+    ("v501", "cd", "x^2 + y^2 + z^2 + w^2 + v^2 < 1", "x y z w v", None, "CylindricalDecomposition[x^2 + y^2 + z^2 + w^2 + v^2 < 1, {x, y, z, w, v}]"),
+    ("v502", "fi", "eq(x^2 + y^2 + z^2 + w^2 + v^2, 1) && x*y*z*w*v > 1/400", "x y z w v", None, "FindInstance[x^2 + y^2 + z^2 + w^2 + v^2 == 1 && x y z w v > 1/400, {x, y, z, w, v}, Reals]"),
+    ("v503", "fi", "x^2 + y^2 + z^2 + w^2 + v^2 < 1 && x + y + z + w + v > 2", "x y z w v", None, "FindInstance[x^2 + y^2 + z^2 + w^2 + v^2 < 1 && x + y + z + w + v > 2, {x, y, z, w, v}, Reals]"),
+    ("v504", "cd", "x + y + z + w + v < 1 && x > 0 && y > 0 && z > 0 && w > 0 && v > 0", "x y z w v", None, "CylindricalDecomposition[x + y + z + w + v < 1 && x > 0 && y > 0 && z > 0 && w > 0 && v > 0, {x, y, z, w, v}]"),
+    # wave 7: decision problems (closed formulas: cylindrical algebraic covering)
+    ("dc01", "qe", "x^4*y^2 + x^2*y^4 - 3*x^2*y^2 + 1 >= 0", "", [("forAll", "x y")], "Resolve[ForAll[{x, y}, x^4 y^2 + x^2 y^4 - 3 x^2 y^2 + 1 >= 0], Reals]"),
+    ("dc02", "qe", "eq(x^2 + y^2 + z^2, 1) && x*y*z > 1/5", "", [("exists", "x y z")], "Resolve[Exists[{x, y, z}, x^2 + y^2 + z^2 == 1 && x y z > 1/5], Reals]"),
+    ("dc03", "qe", "x^2 + y^2 + z^2 >= x*y + y*z + z*x", "", [("forAll", "x y z")], "Resolve[ForAll[{x, y, z}, x^2 + y^2 + z^2 >= x y + y z + z x], Reals]"),
+    ("dc04", "qe", "x <= 0 || y <= 0 || z <= 0 || x^3 + y^3 + z^3 >= 3*x*y*z", "", [("forAll", "x y z")], "Resolve[ForAll[{x, y, z}, x <= 0 || y <= 0 || z <= 0 || x^3 + y^3 + z^3 >= 3 x y z], Reals]"),
+    ("dc05", "qe", "x^2 + y^2 < 1 && x^3 + y^3 > 1", "", [("exists", "x y")], "Resolve[Exists[{x, y}, x^2 + y^2 < 1 && x^3 + y^3 > 1], Reals]"),
+    ("dc06", "qe", "eq(x*y*z, 1) && x + y + z < 3", "", [("exists", "x y z")], "Resolve[Exists[{x, y, z}, x y z == 1 && x + y + z < 3], Reals]"),
+    ("dc07", "qe", "x^2*y^2 + y^2*z^2 + z^2*x^2 + 1 > 2*x*y*z", "", [("forAll", "x y z")], "Resolve[ForAll[{x, y, z}, x^2 y^2 + y^2 z^2 + z^2 x^2 + 1 > 2 x y z], Reals]"),
+    ("dc08", "qe", "eq(x^2 + y^2, 1) && eq(z^2 + w^2, 1) && x*z + y*w > 1", "", [("exists", "x y z w")], "Resolve[Exists[{x, y, z, w}, x^2 + y^2 == 1 && z^2 + w^2 == 1 && x z + y w > 1], Reals]"),
+    # wave 7: findInstance without a solution
+    ("fn01", "fi", "x*y > 1 && x + y < 2 && x > 0", "x y", None, "FindInstance[x y > 1 && x + y < 2 && x > 0, {x, y}, Reals]"),
+    ("fn02", "fi", "x^2 + y^2 + z^2 + w^2 < 1 && x + y + z + w > 2", "x y z w", None, "FindInstance[x^2 + y^2 + z^2 + w^2 < 1 && x + y + z + w > 2, {x, y, z, w}, Reals]"),
+    ("fn03", "fi", "eq(x^2 + y^2 + z^2, 1) && x*y*z > 1/5", "x y z", None, "FindInstance[x^2 + y^2 + z^2 == 1 && x y z > 1/5, {x, y, z}, Reals]"),
+    ("fn04", "fi", "eq(x^4 + y^4, 1) && x^2 + y^2 > 3/2", "x y", None, "FindInstance[x^4 + y^4 == 1 && x^2 + y^2 > 3/2, {x, y}, Reals]"),
+    ("fn05", "fi", "eq(x*y*z*w, 1) && x + y + z + w < 4 && x > 0 && y > 0 && z > 0", "x y z w", None, "FindInstance[x y z w == 1 && x + y + z + w < 4 && x > 0 && y > 0 && z > 0, {x, y, z, w}, Reals]"),
+    # wave 7: Stage-9-style physics constraints
+    ("ph08", "cd", "a3 > 0 && a2 > 0 && a1 > 0 && a2*a1 > a3", "a3 a2 a1", None, "CylindricalDecomposition[a3 > 0 && a2 > 0 && a1 > 0 && a2 a1 > a3, {a3, a2, a1}]"),
+    ("ph09", "cd", "eq(e^2 - p^2, m^2) && e > 0 && m > 0", "m p e", None, "CylindricalDecomposition[e^2 - p^2 == m^2 && e > 0 && m > 0, {m, p, e}]"),
+    ("ph10", "qe", "m*x^2 + 2*c*x*y + k*y^2 > 0 || (eq(x, 0) && eq(y, 0))", "m c k", [("forAll", "x y")], "Resolve[ForAll[{x, y}, m x^2 + 2 c x y + k y^2 > 0 || (x == 0 && y == 0)], Reals]"),
+    ("ph11", "qe", "eq(x^2 + y^2, r^2) && x + y > 1 && r > 0", "r", [("exists", "x y")], "Resolve[Exists[{x, y}, x^2 + y^2 == r^2 && x + y > 1 && r > 0], Reals]"),
+    ("ph12", "qe", "eq(s, x + y) && x > m && y > m && eq(x*y, 1)", "m s", [("exists", "x y")], "Resolve[Exists[{x, y}, s == x + y && x > m && y > m && x y == 1], Reals]"),
+    ("ph13", "qe", "t <= 0 || t^3 + a*t^2 + b*t + 1 > 0", "a b", [("forAll", "t")], "Resolve[ForAll[t, t > 0 \\[Implies] t^3 + a t^2 + b t + 1 > 0], Reals]"),
 ]
 
 
@@ -147,7 +189,7 @@ def compare():
             continue
         check = m["check"] if m.get("ws") in (None, w.get("result_mma")) else "stale"
         sp = m["mma_seconds"] / w["seconds"] if w.get("seconds") and m.get("mma_seconds") else None
-        ok += check == "True"
+        ok += check.startswith("True")
         small += m["ws_leaves"] <= m["mma_leaves"] and check != "stale"
         if sp:
             ratios.append(sp)

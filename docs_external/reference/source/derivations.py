@@ -336,11 +336,17 @@ ENTRIES = [
                    "Solutions with `root` objects are checked numerically (50 digits), the others exactly.",
                    "New classes (core plan C7, `wolfsymb.kovacic` and `wolfsymb.odeclasses`): second-order linear equations with "
                    "rational coefficients by Kovacic's algorithm (Liouvillian solutions: exponentials of rational functions, "
-                   "algebraic solutions of the dihedral case, a proof of none for Airy- and Weber-type equations; the second "
+                   "algebraic solutions of the dihedral case, the tetrahedral, octahedral and icosahedral case 3 as 2F1 of Klein's "
+                   "rational pullback; the second "
                    "solution by reduction of order, an `integral(f, x)` when it is not closed; Bessel functions of half-integer "
                    "order come out elementary), and first-order Riccati (by linearisation or a known solution), exact equations "
                    "with integrating factors, Bernoulli of any exponent, homogeneous and Clairaut equations. Implicit solutions "
                    "F(x, y) = C1 are returned as equations. See `kovacic`, `riccati`.",
+                   "Special functions through the normal form u'' = r u (W7-3): r linear (Airy, after the gauge exp(−∫a/2)), "
+                   "r = αX² + δ (Weber's equation: parabolic cylinder functions written as exp(−μX²/2) 1F1((1 + δ/μ)/4; 1/2; μX²) "
+                   "and its odd partner, μ = √α, real on the real line also for α < 0), r = A X^m + C/X² (Lommel's generalized "
+                   "Bessel equation: √X Z_ν(β X^((m+2)/2))); coefficients rational in exp(λx) by z = exp(λx) (Bessel of exp(x)). "
+                   "These solutions get a certified numerical residual check at rational points.",
                    "Integration constants are C1, C2, … (names already in the equation are skipped). Several branches "
                    "are returned as a list. Each solution is substituted into the equation and checked."],
           setup=SETUP,
@@ -356,7 +362,13 @@ ENTRIES = [
                         "# logarithmic case a = b = 1/2, c = 1\ndsolve(x*(1 - x)*diff(y(x), x, 2) + (1 - 2*x)*diff(y(x), x) - y(x)/4, y(x))",
                         "# Legendre's equation of non-integer degree: 2F1 in x^2\n"
                         "dsolve((1 - x**2)*diff(y(x), x, 2) - 2*x*diff(y(x), x) + Fraction(4, 9)*y(x), y(x))",
-                        "# third order: 0F2 in x^4/64\ndsolve(diff(y(x), x, 3) - x*y(x), y(x))"]},
+                        "# third order: 0F2 in x^4/64\ndsolve(diff(y(x), x, 3) - x*y(x), y(x))"],
+                    "Special functions": [
+                        "# Weber's equation (Mathematica: ParabolicCylinderD): Kummer's 1F1 with complex parameters, real on the real line\n"
+                        "dsolve(diff(y(x), x, 2) + (x**2 + 1)*y(x), y(x))",
+                        "dsolve(diff(y(x), x, 2) + diff(y(x), x) + x*y(x), y(x))",
+                        "dsolve(x**2*diff(y(x), x, 2) + x*diff(y(x), x) + (4*x**4 - Fraction(4, 9))*y(x), y(x))",
+                        "dsolve(diff(y(x), x, 2) + (exp(2*x) - Fraction(1, 9))*y(x), y(x))"]},
           related=["integrate", "power_recurrence", "substitute_function", "hyper_simplify", "kovacic", "riccati"], guides=G),
     entry("power_recurrence", [("power_recurrence(eq, y(x))", "{j: c_j(m)} with L[x^m] = Σ_j c_j(m) x^(m+j) for the linear operator L of the equation.")],
           module="wolfsymb",

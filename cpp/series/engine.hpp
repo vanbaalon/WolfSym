@@ -102,6 +102,68 @@ inline bool has_closed_atoms(const Expr& a) {
     return false;
 }
 
+// Cheap structural realness of a coefficient (symbols such as L = log t count as real): real numbers and constants,
+// sums, products, integer powers, real powers of positive terms, exp/sin/cos/atan/tanh/sinh/cosh of real terms and
+// logs of positive ones. False means "not shown", never "complex".
+inline bool obviously_positive(const Expr& e);
+inline bool obviously_real(const Expr& e) {
+    switch (e.kind()) {
+        case Kind::Number: return num_of(e).is_real();
+        case Kind::Symbol: case Kind::Constant: return true;
+        case Kind::Add: {
+            auto& a = as<AddNode>(e);
+            if (!a.constant.is_real()) return false;
+            for (size_t i = 0; i < a.terms.size(); ++i)
+                if (!a.coeffs[i].is_real() || !obviously_real(a.terms[i])) return false;
+            return true;
+        }
+        case Kind::Mul: {
+            auto& m = as<MulNode>(e);
+            if (!m.coeff.is_real()) return false;
+            for (auto& f : m.factors)
+                if (!obviously_real(f)) return false;
+            return true;
+        }
+        case Kind::Pow: {
+            auto& p = as<PowNode>(e);
+            if (!obviously_real(p.base) || !obviously_real(p.exp)) return false;
+            return is_integer_number(p.exp) || obviously_positive(p.base);
+        }
+        case Kind::Call: {
+            auto& c = as<CallNode>(e);
+            if (c.args.size() != 1 || !obviously_real(c.args[0])) return false;
+            switch (c.head->builtin) {
+                case Builtin::Exp: case Builtin::Sin: case Builtin::Cos: case Builtin::ATan: case Builtin::Tanh:
+                case Builtin::Sinh: case Builtin::Cosh:
+                    return true;
+                case Builtin::Log: return obviously_positive(c.args[0]);
+                default: return false;
+            }
+        }
+        default: return false;
+    }
+}
+inline bool obviously_positive(const Expr& e) {
+    switch (e.kind()) {
+        case Kind::Number: return num_of(e).is_positive_real();
+        case Kind::Constant: return true;  // pi, E, EulerGamma, Catalan
+        case Kind::Mul: {
+            auto& m = as<MulNode>(e);
+            if (!m.coeff.is_positive_real()) return false;
+            for (auto& f : m.factors)
+                if (!obviously_positive(f)) return false;
+            return true;
+        }
+        case Kind::Pow: return obviously_positive(as<PowNode>(e).base) && obviously_real(as<PowNode>(e).exp);
+        case Kind::Call: {
+            auto& c = as<CallNode>(e);
+            if (c.args.size() != 1 || !obviously_real(c.args[0])) return false;
+            return c.head->builtin == Builtin::Exp || c.head->builtin == Builtin::Cosh;
+        }
+        default: return false;
+    }
+}
+
 inline bool special_zero(const Expr& a) {
     if (!has_closed_atoms(a)) return false;
     std::optional<bool> z = constant_is_zero(a);
@@ -263,6 +325,10 @@ private:
 // Products and powers of prefactors: exponents of exp() are expanded so
 // that exp(u log u) / exp(u log u - u) becomes exp(u).
 inline thread_local int g_series_side = 1;
+// Set while leading_term works for a limit: a coefficient that is a function of L = log t must grow at most like a
+// power of L, or the leading index is not the true order (x - sin(i log x) ~ x - i x/2 was taken for x; Gamma(log x)
+// outgrows x). Series output keeps such coefficients (sin(log x)); limits refuse them.
+inline thread_local bool g_limit_strict = false;
 
 
 inline Expr combine_prefactors(const Expr& p) {
@@ -301,6 +367,7 @@ public:
     long lo = 0;        // every index below lo is zero (a lower bound, raised by trim)
     std::vector<T> c;   // coefficients of indices base(), base()+1, ...
     Expr pre;           // non-analytic prefactor (1 if none)
+    Expr src;           // the expression the node was built from (first one, when shared), or null
 
     // Storage is anchored at the initial lower bound: recurrence nodes index
     // their own history by position, so it never moves.
@@ -383,24 +450,197 @@ public:
     // a = |t|^va (lead + c_k s^k |t|^(k-va) + ...) with s the sign of t (audit A1); a symbolic
     // imaginary part is undecidable. Coefficients without an explicit i count as real.
     int cut_side(Node<R>* a, long va) {
-        if (den != 1) return 1;
+        // t^(k/den) > 0 for t > 0; on the left side (t < 0) only integer powers keep a real sign.
+        // A node built from an expression that is real for t > 0 never reaches the cut from below; this also saves
+        // computing 40 symbolic coefficients for leads such as -atan(tanh(1)).
+        if (!left() && a->src && real_for_t_positive(a->src)) return 1;
+        if (den != 1 && left())
+            throw UnsupportedDomainError("series: side of a branch cut with fractional powers of a negative t");
         int sgn_t = left() ? -1 : 1;
         for (long k = va + 1; k <= va + 40; ++k) {
             Expr c = r.to_expr(a->at(k));
             if (wolfsymb::is_zero(c)) continue;
+            int im = 0;
             if (!is_number(c)) {
-                if (has_imaginary(c))
-                    throw UnsupportedDomainError("series: the side of the branch cut depends on the sign of the imaginary part of " +
-                                                 print_text(c, "surface"));
-                continue;
+                if (has_imaginary(c) || free_symbols(c).empty()) im = imaginary_sign(c);
+                if (im == 0) continue;
+            } else {
+                const Num& v = num_of(c);
+                if (v.is_real()) continue;
+                im = fmpq_sgn(v.im());
             }
-            const Num& v = num_of(c);
-            if (v.is_real()) continue;
-            int im = fmpq_sgn(v.im());
             if (sgn_t < 0 && (k % 2)) im = -im;
             return im > 0 ? 1 : -1;
         }
         return 1;
+    }
+    // Sign of the imaginary part of a coefficient: 0 when it is real (a closed constant whose enclosure has an exactly
+    // zero imaginary part and no explicit i, such as log 2), +-1 when the enclosure decides; otherwise the side of the
+    // cut is unknown (cos(sqrt(3 + i s^(1/2)))^(1/2) from below was taken above the cut).
+    int imaginary_sign(const Expr& c) const {
+        if (obviously_real(c)) return 0;
+        std::vector<Expr> fs = free_symbols(c);
+        if (!fs.empty()) {
+            // A polynomial in L = log t (real, -> -infinity) with closed coefficients: the imaginary part of the
+            // highest power of L that has one decides (i pi - log t + 1 lies above the axis).
+            if constexpr (R::symbolic) {
+                if (fs.size() == 1 && fs[0] == r.L) {
+                    Expr q = expand(c);
+                    long d = -1;
+                    try {
+                        d = degree(q, r.L);
+                    } catch (const Error&) {
+                        d = -1;
+                    }
+                    for (long k = d; k >= 0; --k) {
+                        Expr ck = k == 0 ? substitute(q, ExprMap<Expr>{{r.L, ctx->zero()}})
+                                         : coeff(q, k == 1 ? r.L : pow(r.L, integer(ctx, k)));
+                        if (depends_on(ck, r.L)) break;
+                        if (wolfsymb::is_zero(ck)) continue;
+                        int s = imaginary_sign(ck);
+                        if (s != 0) return (k % 2) ? -s : s;
+                        if (k == 0) return 0;
+                    }
+                }
+            }
+            throw UnsupportedDomainError("series: the side of the branch cut depends on the sign of the imaginary part of " +
+                                         print_text(c, "surface"));
+        }
+        try {
+            BallResult b = evaluate_arb(c, 30);
+            if (std::abs(b.imag_d) > 10 * b.radius && b.imag_d != 0) return b.imag_d > 0 ? 1 : -1;
+            if (b.imag_d == 0 && !has_imaginary(c)) return 0;
+        } catch (const Error&) {
+        }
+        throw UnsupportedDomainError("series: the side of the branch cut is undecided for " + print_text(c, "surface"));
+    }
+    // Limits: the value a0 of the argument of an inverse trigonometric/hyperbolic function must not lie on its
+    // branch cut (atan(log(x - 1)) at 0+ approaches atan(i pi) from Re < 0, the other side of the cut); a complex
+    // function of log t is refused as well. Undecided closed values throw too.
+    void inverse_cut_check(Builtin b, const Expr& a0, Node<R>* a) const {
+        // a real argument moving along a real-axis cut stays on it: asin(2 + x) -> asin(2) (principal on both)
+        bool real_cut = b == Builtin::ASin || b == Builtin::ACos || b == Builtin::ATanh || b == Builtin::ACosh;
+        if (real_cut && !left() && a->src && real_for_t_positive(a->src)) return;
+        if constexpr (R::symbolic)
+            if (depends_on(a0, r.L)) {
+                if (!obviously_real(a0)) throw UnsupportedDomainError("series: an inverse function of a complex function of log t");
+                return;
+            }
+        if (!free_symbols(a0).empty()) return;
+        if (is_number(a0) && num_of(a0).is_real() && b != Builtin::ASin && b != Builtin::ACos && b != Builtin::ATanh &&
+            b != Builtin::ACosh)
+            return;
+        BallResult v;
+        try {
+            v = evaluate_arb(a0, 30);
+        } catch (const Error&) {
+            throw UnsupportedDomainError("series: cannot place the argument of an inverse function");
+        }
+        double eps = 10 * v.radius + 1e-25;
+        bool re0 = std::abs(v.real_d) <= eps, im0 = std::abs(v.imag_d) <= eps;
+        bool on = false;
+        switch (b) {
+            // strictly inside the cut: at the branch points (+-1, +-i) both sides have the same limit
+            case Builtin::ATan: case Builtin::ASinh: on = re0 && std::abs(v.imag_d) > 1 + eps; break;
+            case Builtin::ATanh: case Builtin::ASin: case Builtin::ACos: on = im0 && std::abs(v.real_d) > 1 + eps; break;
+            case Builtin::ACosh: on = im0 && v.real_d < 1 - eps; break;
+            default: break;
+        }
+        if (on) throw UnsupportedDomainError("series: the argument of an inverse function tends to its branch cut");
+    }
+    // A leading coefficient on the negative real axis (the cut): exact negative numbers and closed constants such as
+    // cos(sqrt(3)) (decided by an enclosure; an undecided closed constant throws). Leads with parameters count as off
+    // the axis, as before.
+    bool negative_real(const Expr& c) const {
+        if (is_number(c)) return num_of(c).is_negative_real();
+        if (!free_symbols(c).empty()) return false;
+        try {
+            BallResult b = evaluate_arb(c, 30);
+            if (b.real_d > 10 * b.radius) return false;                                  // right half plane
+            if (std::abs(b.imag_d) > 10 * b.radius && b.imag_d != 0) return false;       // off the real axis
+            if (b.imag_d == 0 && !has_imaginary(c) && b.real_d < -10 * b.radius) return true;
+        } catch (const Error&) {
+        }
+        throw UnsupportedDomainError("series: cannot decide whether " + print_text(c, "surface") + " lies on a branch cut");
+    }
+    // Structural realness of an expression in the variable for t > 0 small (x -> +oo, or x -> a from above): real
+    // numbers and constants, x, sums, products, integer powers of real terms, real powers and logs of positive terms,
+    // exp/sin/cos/atan/tanh of real terms; closed subexpressions by an enclosure with an exactly real midpoint.
+    bool real_for_t_positive(const Expr& e) const {
+        if (!depends_on(e, var)) {
+            if (is_number(e)) return num_of(e).is_real();
+            if (!free_symbols(e).empty() || has_imaginary(e)) return false;
+            try {
+                BallResult b = evaluate_arb(e, 30);
+                return b.imag_d == 0;
+            } catch (const Error&) {
+                return false;
+            }
+        }
+        switch (e.kind()) {
+            case Kind::Symbol: return e == var;
+            case Kind::Add: {
+                auto& a = as<AddNode>(e);
+                if (!a.constant.is_real()) return false;
+                for (size_t i = 0; i < a.terms.size(); ++i)
+                    if (!a.coeffs[i].is_real() || !real_for_t_positive(a.terms[i])) return false;
+                return true;
+            }
+            case Kind::Mul: {
+                auto& m = as<MulNode>(e);
+                if (!m.coeff.is_real()) return false;
+                for (auto& f : m.factors)
+                    if (!real_for_t_positive(f)) return false;
+                return true;
+            }
+            case Kind::Pow: {
+                auto& p = as<PowNode>(e);
+                if (!real_for_t_positive(p.exp) || !real_for_t_positive(p.base)) return false;
+                return is_integer_number(p.exp) || positive_for_t_positive(p.base);
+            }
+            case Kind::Call: {
+                auto& c = as<CallNode>(e);
+                if (c.args.size() != 1 || !real_for_t_positive(c.args[0])) return false;
+                switch (c.head->builtin) {
+                    case Builtin::Exp: case Builtin::Sin: case Builtin::Cos: case Builtin::ATan: case Builtin::Tanh:
+                    case Builtin::Sinh: case Builtin::Cosh:
+                        return true;
+                    case Builtin::Log: return positive_for_t_positive(c.args[0]);
+                    default: return false;
+                }
+            }
+            default: return false;
+        }
+    }
+    bool positive_for_t_positive(const Expr& e) const {
+        if (!depends_on(e, var)) {
+            if (is_number(e)) return num_of(e).is_positive_real();
+            if (!free_symbols(e).empty() || has_imaginary(e)) return false;
+            try {
+                BallResult b = evaluate_arb(e, 30);
+                return b.imag_d == 0 && b.real_d > 10 * b.radius;
+            } catch (const Error&) {
+                return false;
+            }
+        }
+        if (e == var) return inf || (!left() && positive_for_t_positive(point));
+        if (!inf && !left() && e == t_expr()) return true;
+        switch (e.kind()) {
+            case Kind::Mul: {
+                auto& m = as<MulNode>(e);
+                if (!m.coeff.is_positive_real()) return false;
+                for (auto& f : m.factors)
+                    if (!positive_for_t_positive(f)) return false;
+                return true;
+            }
+            case Kind::Pow: {
+                auto& p = as<PowNode>(e);
+                return positive_for_t_positive(p.base) && real_for_t_positive(p.exp);
+            }
+            case Kind::Call:
+                return as<CallNode>(e).head->builtin == Builtin::Exp && real_for_t_positive(as<CallNode>(e).args[0]);
+            default: return false;
+        }
     }
     // e^(i pi q): the phase of (x - a)^q = (a - x)^q e^(i pi q) for x < a.
     Expr half_turn(const Num& q) const {
@@ -452,13 +692,16 @@ public:
     }
 
     // Constant term of a node with no negative indices (error otherwise).
-    T regular_constant(NodeP a, const char* what) {
+    T regular_constant(NodeP a, const char* what, bool log_ok = false) {
         if (a->pre != ctx->one()) throw UnsupportedDomainError(std::string("series: ") + what + " of a non-analytic factor");
         a->ensure(1);
         for (long k = a->lo; k < 0; ++k)
             if (!r.is_zero(a->at(k)))
                 throw UnsupportedDomainError(std::string("series: ") + what +
                                              " has an essential singularity at the expansion point");
+        if constexpr (R::symbolic)
+            if (g_limit_strict && !log_ok && depends_on(r.to_expr(a->at(0)), r.L))
+                throw UnsupportedDomainError(std::string("series: ") + what + " of log t (growth not bounded by a power)");
         return a->at(0);
     }
 
@@ -660,7 +903,7 @@ public:
         {
             Expr le = (va_ != 0 && e.left()) ? mul(lead, e.half_turn(Num(va_, (unsigned long)e.den))) : lead;
             bool integer_alpha = is_integer_number(alpha);
-            if (!integer_alpha && is_number(le) && num_of(le).is_negative_real() && e.cut_side(a, va_) < 0)
+            if (!integer_alpha && e.negative_real(le) && e.cut_side(a, va_) < 0)
                 below_phase = call(e.ctx->builtin(Builtin::Exp),
                                    {mul(e.ctx, {integer(e.ctx, -2), imaginary_unit(e.ctx), wolfsymb::constant(e.ctx, ConstantId::Pi), alpha})}, e.ctx);
         }
@@ -784,7 +1027,9 @@ template <class R>
 class LogNode : public Node<R> {
 public:
     using T = typename R::T;
-    LogNode(Engine<R>& e, Node<R>* a) : Node<R>(e), a_(a) {
+    // `pre` (when given) replaces a's prefactor: Engine::log_of passes the prefactor without its exp(P) factor.
+    LogNode(Engine<R>& e, Node<R>* a, Expr pre = Expr()) : Node<R>(e), a_(a) {
+        if (!pre) pre = a->pre;
         auto& r = e.r;
         va_ = a->valuation();
         T a0 = a->at(va_);
@@ -795,11 +1040,11 @@ public:
         if (va_ != 0 && e.left()) lead = mul(lead, e.half_turn(q));
         constant_ = r.from_expr(call(e.ctx->builtin(Builtin::Log), {lead}, e.ctx));
         // On the cut from below: log = log|lead| - i pi instead of the principal + i pi.
-        if (is_number(lead) && num_of(lead).is_negative_real() && e.cut_side(a, va_) < 0)
+        if (e.negative_real(lead) && e.cut_side(a, va_) < 0)
             constant_ = r.sub(constant_, r.from_expr(mul(e.ctx, {integer(e.ctx, 2), imaginary_unit(e.ctx),
                                                                   wolfsymb::constant(e.ctx, ConstantId::Pi)})));
         if (va_ != 0) constant_ = r.add(constant_, r.scale(r.log_t(), q));
-        if (a->pre != e.ctx->one()) constant_ = r.add(constant_, log_of_prefactor(a->pre));
+        if (pre != e.ctx->one()) constant_ = r.add(constant_, log_of_prefactor(pre));
         this->lo = 0;
     }
 
@@ -824,6 +1069,11 @@ private:
     T log_of_prefactor(const Expr& p) {
         auto& E = this->E;
         auto& r = E.r;
+        if (p.kind() == Kind::Mul && as<MulNode>(p).coeff.is_one()) {  // x^b t^c: every factor is positive
+            T s = r.zero();
+            for (const Expr& f : as<MulNode>(p).factors) s = r.add(s, log_of_prefactor(f));
+            return s;
+        }
         if (p.kind() == Kind::Pow) {
             const Expr& base = as<PowNode>(p).base;
             const Expr& b = as<PowNode>(p).exp;
@@ -852,9 +1102,13 @@ public:
     using T = typename R::T;
     TrigNode(Engine<R>& e, Node<R>* a, TrigKind kind) : Node<R>(e), a_(a), kind_(kind) {
         auto& r = e.r;
-        T c0 = e.regular_constant(a, "a trigonometric function");
+        T c0 = e.regular_constant(a, "a trigonometric function", true);
         Expr ce = r.to_expr(c0);
         bool hyp = kind == TrigKind::Sinh || kind == TrigKind::Cosh;
+        // sin, cos of a real function of log t are bounded; sinh, cosh of log t, or sin of i log t, grow like t^-1.
+        if constexpr (R::symbolic)
+            if (g_limit_strict && depends_on(ce, r.L) && (hyp || !obviously_real(ce)))
+                throw UnsupportedDomainError("series: a trigonometric function of log t that is not bounded");
         s0_ = r.from_expr(call(e.ctx->builtin(hyp ? Builtin::Sinh : Builtin::Sin), {ce}, e.ctx));
         c0_ = r.from_expr(call(e.ctx->builtin(hyp ? Builtin::Cosh : Builtin::Cos), {ce}, e.ctx));
         S_.push_back(r.zero());
@@ -1048,8 +1302,36 @@ typename Engine<R>::NodeP Engine<R>::power(NodeP a, const Expr& alpha) {
 template <class R>
 typename Engine<R>::NodeP Engine<R>::exp_of(NodeP a) { return make<ExpNode<R>>(a); }
 
+// log(exp(P) g) = P + log(g) for a real principal part P (exp(P) > 0 does not change the argument of g), so that
+// log(exp(x log(x + 1) - x)) and exp(x log(x + 1) - x)^(1/x) expand; a complex P (log(-x) inside) stays unsupported.
 template <class R>
-typename Engine<R>::NodeP Engine<R>::log_of(NodeP a) { return make<LogNode<R>>(a); }
+typename Engine<R>::NodeP Engine<R>::log_of(NodeP a) {
+    if (a->pre != ctx->one() && !left()) {
+        const Expr& p = a->pre;
+        std::vector<Expr> fs, rest;
+        bool unit = true;
+        if (p.kind() == Kind::Mul) {
+            unit = as<MulNode>(p).coeff.is_one();
+            fs = as<MulNode>(p).factors;
+        } else {
+            fs.push_back(p);
+        }
+        std::vector<Expr> P;
+        for (const Expr& f : fs) {
+            if (f.kind() == Kind::Call && as<CallNode>(f).head->builtin == Builtin::Exp) P.push_back(as<CallNode>(f).args[0]);
+            else rest.push_back(f);
+        }
+        if (unit && !P.empty()) {
+            Expr Pe = add(ctx, P);
+            if (real_for_t_positive(Pe)) {
+                NodeP l = make<LogNode<R>>(a, rest.empty() ? ctx->one() : mul(ctx, rest));
+                std::vector<std::pair<NodeP, T>> parts{{build(Pe), r.one()}, {l, r.one()}};
+                return make<SumNode<R>>(parts, r.zero());
+            }
+        }
+    }
+    return make<LogNode<R>>(a);
+}
 
 template <class R>
 typename Engine<R>::NodeP Engine<R>::compose(NodeP a, std::function<Expr(long)> coeff) {
@@ -1117,6 +1399,14 @@ typename Engine<R>::NodeP Engine<R>::build(const Expr& e) {
     if (it != memo_.end()) return it->second;
     NodeP n = nullptr;
     if (!depends(e)) {
+        // log(0) and 0^p stay unevaluated as expressions; as coefficients they would be taken for finite numbers.
+        for (const Expr& m : postorder(e))
+            if ((m.kind() == Kind::Call && as<CallNode>(m).head->builtin == Builtin::Log && as<CallNode>(m).args.size() == 1 &&
+                 is_number(as<CallNode>(m).args[0]) && num_of(as<CallNode>(m).args[0]).is_zero()) ||
+                (m.kind() == Kind::Pow && is_number(as<PowNode>(m).base) && num_of(as<PowNode>(m).base).is_zero()))
+                throw UnsupportedDomainError("series: log(0) or a power of 0 in a coefficient");
+        if (!closed_constant_finite(e))
+            throw UnsupportedDomainError("series: the constant " + print_text(e, "surface") + " is not finite");
         n = constant(r.from_expr(e));
     } else {
         switch (e.kind()) {
@@ -1147,8 +1437,16 @@ typename Engine<R>::NodeP Engine<R>::build(const Expr& e) {
             }
             case Kind::Pow: {
                 auto& p = as<PowNode>(e);
-                if (!depends(p.exp)) n = power(build(p.base), p.exp);
-                else n = exp_of(build(mul(p.exp, call(ctx->builtin(Builtin::Log), {p.base}, ctx))));
+                if (!depends(p.exp)) {
+                    n = power(build(p.base), p.exp);
+                } else {
+                    if (!depends(p.base)) {
+                        // c^g = exp(g log c) needs c != 0: 0^(1/x) is 0 for x > 0, not exp(log(0)/x) -> 1.
+                        std::optional<bool> z = constant_is_zero(p.base);
+                        if (!z || *z) throw UnsupportedDomainError("series: a variable power of zero or of an undecided constant");
+                    }
+                    n = exp_of(build(mul(p.exp, call(ctx->builtin(Builtin::Log), {p.base}, ctx))));
+                }
                 break;
             }
             case Kind::Call:
@@ -1158,6 +1456,7 @@ typename Engine<R>::NodeP Engine<R>::build(const Expr& e) {
                 throw UnsupportedDomainError("series: unsupported expression");
         }
     }
+    if (n && !n->src) n->src = e;
     memo_.emplace(e, n);
     return n;
 }

@@ -448,6 +448,54 @@ def _simplify_root(v):
     return t if len(str(t)) <= len(str(expand(v))) else expand(v)
 
 
+def _linear_parametric(polys, xs, params):
+    """ParametricSolutions of a system linear in the unknowns with a unique generic solution (coefficients in
+    Q(parameters)): one fraction-free elimination (algebra.solve_linear, ~30 us) in place of the lex Groebner basis of
+    the general parametric path (~1 ms). The generic locus is the vanishing of the denominators of the solution; None
+    when the system is not linear, has free unknowns or is inconsistent (the general path then decides)."""
+    from .api import coefficients, expand, factor, free_symbols, numerator, together
+    if len(polys) != len(xs):
+        return None
+    for e in polys:
+        try:
+            cs = coefficients(expand(e), list(xs))
+        except UnsupportedDomainError:
+            return None
+        if any(sum(k) > 1 for k in cs):
+            return None
+    from .algebra import solve_linear
+    try:
+        sol = solve_linear(polys, xs)
+    except Exception:  # noqa: BLE001
+        return None
+    if not sol.consistent or sol.free:
+        return None
+    vals = {x: together(sol[x]) for x in xs}
+    conditions, seen = [], set()
+    for v in vals.values():
+        den = _core.denominator(v) if hasattr(_core, "denominator") else None
+        if den is None:
+            from .api import denominator
+            den = denominator(v)
+        if not free_symbols(den):
+            continue
+        fac = factor(den)
+        for g in (fac.args if fac.kind == "mul" else [fac]):
+            g = g.args[0] if g.kind == "pow" else g
+            if free_symbols(g) and g not in seen:
+                seen.add(g)
+                conditions.append(g)
+    t_val = together(sum((vals[x] for x in xs), number(0)))
+    f = [-numerator(t_val), _core.denominator(t_val) if hasattr(_core, "denominator") else _denominator(t_val)]
+    comp = (f, {x: ([vals[x]], number(1)) for x in xs})
+    return ParametricSolutions(polys, xs, params, [], [comp], conditions, 0, params, {x: number(1) for x in xs})
+
+
+def _denominator(e):
+    from .api import denominator
+    return denominator(e)
+
+
 def _parametric(polys, xs, params) -> ParametricSolutions:
     from .algebra import groebner_basis, ideal_dimension
     from .api import coefficients, expand, factor, free_symbols, substitute, together
@@ -466,7 +514,11 @@ def _parametric(polys, xs, params) -> ParametricSolutions:
     weights += [{x: number(k + 1 + attempt * k * k) for k, x in enumerate(rest)} for attempt in range(4)]
     for wts in weights:
         form = T - sum((w * x for x, w in wts.items()), number(0))
-        G = groebner_basis(list(polys) + [form], rest + [T], order="lex")
+        if len(rest) == 1 and len(polys) == 1 and not free and list(wts) == rest and wts[rest[0]] == 1:
+            # one polynomial equation in one unknown: the lex basis is {x - T, p(T)} (no Groebner computation)
+            G = [rest[0] - T, substitute(polys[0], {rest[0]: T})]
+        else:
+            G = groebner_basis(list(polys) + [form], rest + [T], order="lex")
         if G == [number(1)]:
             return ParametricSolutions(polys, xs, allparams, free, [], [], d, params, wts)
         univ = [g for g in G if not (set(free_symbols(g)) & set(rest))]
@@ -697,6 +749,9 @@ def _solve_unscoped(equations, unknowns):
         polys.append(_as_expr(e))
     params = sorted({s for e in polys for s in _core.free_symbols(e)} - set(xs), key=str)
     if params:
+        lin = _linear_parametric(polys, xs, params)       # Cramer-type elimination instead of a Groebner basis
+        if lin is not None:
+            return lin
         return _parametric(polys, xs, params)
     try:
         rur = _core.rur(polys, xs)

@@ -12,6 +12,7 @@
 #include <nanobind/stl/vector.h>
 
 #include "algebraic/algebraic.hpp"
+#include "cad/cover.hpp"
 #include "cad/lift.hpp"
 #include "cad/project.hpp"
 
@@ -20,10 +21,6 @@ using namespace wolfsymb;
 using wolfsymb::cad::Engine;
 
 namespace {
-
-using CoefIn = std::vector<std::vector<std::pair<std::vector<int>, std::string>>>;
-using PolyTuple = std::tuple<int, CoefIn, std::vector<std::optional<std::vector<int>>>, std::optional<std::vector<int>>, bool>;
-using AtomTuple = std::tuple<int, std::vector<std::pair<int, int>>, int>;
 
 std::string zstr(const fmpz_t z) {
     char* c = fmpz_get_str(nullptr, 10, z);
@@ -41,39 +38,41 @@ nb::object alg(const qqbar_t v) {
 }  // namespace
 
 void bind_cad(nb::module_& m) {
+    m.def("cad_cover",
+          [](int n, const std::vector<cad::Terms>& atom_polys, const std::vector<std::pair<int, int>>& specs,
+             const std::vector<std::pair<int, std::vector<int>>>& tree, const std::vector<int>& quant, bool want) {
+              // cylindrical algebraic covering: (truth, witness [(0, num, den) | (1, AlgNum)], stats)
+              std::vector<cad::TreeInput> ts(tree.size());
+              for (size_t i = 0; i < tree.size(); ++i) {
+                  ts[i].type = tree[i].first;
+                  ts[i].args = tree[i].second;
+              }
+              std::vector<cad::CoverCoord> wit;
+              cad::CoverStats st;
+              int r = cad::cover_decide(n, atom_polys, specs, ts, quant, want ? &wit : nullptr, &st);
+              nb::list w;
+              for (auto& c : wit) {
+                  if (c.rational) w.append(nb::make_tuple(0, zstr(fmpq_numref(c.q.v)), zstr(fmpq_denref(c.q.v))));
+                  else w.append(nb::make_tuple(1, alg(c.a.v)));
+              }
+              nb::dict d;
+              d["samples"] = st.samples;
+              d["intervals"] = st.intervals;
+              d["characterizations"] = st.characterizations;
+              d["rational_roots"] = st.rational_roots;
+              d["numeric_roots"] = st.numeric_roots;
+              d["exact_roots"] = st.exact_roots;
+              d["upgrades"] = st.upgrades;
+              d["field_roots"] = st.field_roots;
+              return nb::make_tuple(r, w, d);
+          });
     nb::class_<Engine>(m, "CadEngine")
-        .def("__init__",
-             [](Engine* self, int n, const std::vector<PolyTuple>& polys,
-                const std::vector<std::tuple<int, int, std::vector<int>>>& res, const std::vector<AtomTuple>& atoms,
-                const std::vector<std::pair<int, std::vector<int>>>& tree, const std::vector<int>& quant) {
-                 std::vector<cad::PolyInput> ps(polys.size());
-                 for (size_t i = 0; i < polys.size(); ++i) {
-                     const auto& [level, coef, cz, disc, lifted] = polys[i];
-                     ps[i].level = level;
-                     ps[i].coef = coef;
-                     ps[i].cz = cz;
-                     ps[i].disc = disc;
-                     ps[i].lifted = lifted;
-                 }
-                 std::vector<cad::AtomInput> as(atoms.size());
-                 for (size_t i = 0; i < atoms.size(); ++i) {
-                     as[i].sign = std::get<0>(atoms[i]);
-                     as[i].factors = std::get<1>(atoms[i]);
-                     as[i].op = std::get<2>(atoms[i]);
-                 }
-                 std::vector<cad::TreeInput> ts(tree.size());
-                 for (size_t i = 0; i < tree.size(); ++i) {
-                     ts[i].type = tree[i].first;
-                     ts[i].args = tree[i].second;
-                 }
-                 new (self) Engine(n, ps, res, as, ts, quant);
-             })
         .def_static(
             "create",
             [](int n, const std::vector<cad::Terms>& atom_polys, const std::vector<int>& ec_candidates, bool use_ec,
                const std::vector<std::pair<int, int>>& atom_specs, const std::vector<std::pair<int, std::vector<int>>>& tree,
                const std::vector<int>& quant) {
-                // McCallum projection in C++ and the engine on it; returns (engine, [(level, degree, terms)], ec)
+                // Lazard projection in C++ and the engine on it; returns (engine, [(level, degree, terms)], ec)
                 cad::Projection pr = cad::project(n, atom_polys, ec_candidates, use_ec);
                 std::vector<cad::AtomInput> as;
                 for (auto [ai, op] : atom_specs) {
@@ -96,7 +95,7 @@ void bind_cad(nb::module_& m) {
                 return nb::make_tuple(nb::cast(e, nb::rv_policy::take_ownership), info, pr.ec);
             })
         .def("set_callbacks",
-             [](Engine& e, nb::object stack_fn, nb::object sign_fn) {
+             [](Engine& e, nb::object stack_fn, nb::object sign_fn, nb::object lazard_fn) {
                  e.exact_stack = [stack_fn](int node, const std::vector<int>& polys) {
                      nb::object r = stack_fn(node, polys);
                      std::vector<std::optional<std::vector<std::pair<cad::Qb, int>>>> out;
@@ -118,8 +117,12 @@ void bind_cad(nb::module_& m) {
                      return out;
                  };
                  e.exact_sign = [sign_fn](int node, int poly) { return nb::cast<int>(sign_fn(node, poly)); };
+                 e.lazard = [lazard_fn](int node, int poly) {
+                     return nb::cast<std::vector<std::pair<std::vector<int>, std::string>>>(lazard_fn(node, poly));
+                 };
              })
-        .def("set_complete", [](Engine& e, bool c) { e.complete = c; })
+        .def("num_polys", &Engine::num_polys)
+        .def("poly_terms", &Engine::poly_terms)
         .def("build", &Engine::build, nb::arg("m"), nb::arg("early") = true)
         .def("decide_root", &Engine::decide_root)
         .def("search", &Engine::search)
@@ -193,6 +196,7 @@ void bind_cad(nb::module_& m) {
             d["rational"] = e.stat_rational;
             d["refine"] = e.stat_refine;
             d["callback_sign"] = e.stat_callback_sign;
+            d["lazard"] = e.stat_lazard;
             d["nodes"] = e.size();
             return d;
         });

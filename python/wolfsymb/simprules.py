@@ -138,9 +138,40 @@ def _compare(facts, op, a, b):
     return bool(hi <= 0)
 
 
+_HOLDS: dict = {}      # (facts object, predicate) -> holds; emptied per top-level simplify call (simplifyext.top_call)
+_ASKS: dict = {}       # (facts object, predicate) -> facts.ask(predicate); the same lifetime
+
+
+def ask(facts, pred):
+    """``facts.ask(pred)`` memoised for the current top-level simplify call (Assumptions objects are immutable, so the
+    answer is a function of the object and the predicate). Exceptions are not stored."""
+    key = (facts, pred)
+    try:
+        return _ASKS[key]
+    except KeyError:
+        pass
+    got = facts.ask(pred)
+    if len(_ASKS) > 4096:
+        _ASKS.clear()
+    _ASKS[key] = got
+    return got
+
+
 def holds(facts, pred) -> bool:
     """True when the predicate expression is proved under ``facts``; never guesses."""
     pred = api._as_expr(pred)
+    f = _ACTIVE.stack[-1] if isinstance(facts, _ActiveFacts) else facts
+    key = (f, pred)
+    got = _HOLDS.get(key)
+    if got is None:
+        got = _holds(f, pred)
+        if len(_HOLDS) > 4096:
+            _HOLDS.clear()
+        _HOLDS[key] = got
+    return got
+
+
+def _holds(facts, pred) -> bool:
     if pred == api.true:
         return True
     if pred.kind != "call":
@@ -350,6 +381,9 @@ def _triggers():
 
 def _relevant(e):
     heads = _triggers()
+    prof = profile(e)
+    if prof is not None:
+        return not prof[0].isdisjoint(heads) or bool(prof[1] & (F_POW_BASE_POW | F_POW_BASE_NEG1 | F_HALF_OF_SUM))
     stack, seen = [e], set()
     while stack:
         x = stack.pop()
@@ -423,8 +457,32 @@ def _indexed(e, which, rules=None, heads=None):
     return [rules[i] for i in got] if rules is not None else [shared_rule(which, i) for i in got]
 
 
+_RAW: dict = {}
+
+
+class _RawList(list):
+    """A list of engine rules (``rewrite._rules`` output), passed to the engine as is."""
+
+
+def _indexed_raw(e, which, heads=None):
+    """``_indexed(e, which)`` as the engine's rule objects, the list kept per (which, heads) (the same rules in the same
+    order; ``rewrite._rules`` would rebuild it on every call)."""
+    heads = _heads_of(e) if heads is None else heads
+    key = (which, heads)
+    got = _RAW.get(key)
+    if got is None:
+        from .rewrite import _rules
+        got = _RawList(_rules(_indexed(e, which, heads=heads)))
+        if len(_RAW) > 512:
+            _RAW.clear()
+        _RAW[key] = got
+    return got
+
+
 def _run(e, rules):
     try:
+        if type(rules) is _RawList:     # the engine's rule objects already (rewrite_fixpoint without the list rebuild)
+            return api._core.rw_rewrite(e, rules, True, _MAX_STEPS)[0]
         return rewrite_fixpoint(e, rules, _MAX_STEPS)
     except Exception as exc:  # a cycle or budget overrun: leave the expression alone
         if "REPLACE_LIMIT" in str(exc) or type(exc).__name__ == "ReplacementLimitError":
@@ -446,17 +504,18 @@ def apply_rules(expr, facts=None, assumptions=None):
         return _contiguous(e)
     bind(facts)
     try:
-        if _has(e, _is_pi) and api._has_heads(e, _SHIFTED):
+        prof = profile(e)
+        if (_has(e, _is_pi) if prof is None else prof[1] & F_PI) and has_heads(e, _SHIFTED):
             from .trig import shift_reduce  # multiples of pi/2 in the arguments of sin, cos, tan, ...
             e = shift_reduce(e, facts)
-        e = _run(e, _indexed(e, 0))
+        e = _run(e, _indexed_raw(e, 0) if INDEXED else _indexed(e, 0))
         heads = _heads_of(e)
         if "atan" in heads:
             e = _atan_linear(e)
             heads = _heads_of(e)
-        cand = _run(e, _indexed(e, 1, heads=heads))
+        cand = _run(e, _indexed_raw(e, 1, heads) if INDEXED else _indexed(e, 1, heads=heads))
         if cand != e:
-            cand = _run(cand, _indexed(cand, 0))
+            cand = _run(cand, _indexed_raw(cand, 0) if INDEXED else _indexed(cand, 0))
             lc = api.leaf_count(e)
             if api.leaf_count(cand) >= lc and api.leaf_count(cand) <= 4 * lc:
                 try:                   # the expansion may cancel only after the terms are put over a common denominator
@@ -474,14 +533,161 @@ _CONTIGUOUS_HEADS = ("besselJ", "besselY", "besselI", "besselK", "hurwitzZeta", 
 
 
 def _contiguous(e):
-    if api._has_heads(e, _CONTIGUOUS_HEADS):
+    if has_heads(e, _CONTIGUOUS_HEADS):
         from .contiguous import contiguous_simplify
         return contiguous_simplify(e)
     return e
 
 
 def _heads_of(e):
-    return _calls_of(e)
+    h = heads(e)
+    return _calls_of(e) if h is None else h
+
+
+# Function heads and structural flags per node, memoised for one top-level simplify call (simplifyext.top_call empties
+# it): the stages ask "does e contain one of these heads / a power of a power / a fractional power ..." many times
+# about the same nodes (pre pass, kernel result, rule index, post pass, rule search), each question a traversal of its
+# own before (refine_needed, scan, _relevant, has_powsimp_candidates, _shape, _has(e, _is_pi)). ``profile(e)`` answers
+# them all from one traversal. None for an expression with an ordered or super product (reserved kinds), where the
+# callers keep their own traversal.
+_HEADS_MEMO: dict = {}
+_NOHEADS = frozenset()
+_ATOMS = frozenset(("number", "symbol", "constant"))
+_INNER = frozenset(("add", "mul", "pow", "call"))
+F_POW_BASE_POW = 1        # a power whose base is a power
+F_POW_BASE_NEG1 = 2       # (-1)^...
+F_HALF_OF_SUM = 4         # (sum or product)^(1/2)
+F_HALF_OF_POW = 8         # (power)^(1/2)
+F_FRAC_EXP = 16           # a power with a real non-integer numeric exponent
+F_NONINT_EXP = 32         # a power whose exponent is not an integer number (symbolic or fractional)
+F_CPLX_EXP = 64           # a power with a non-real numeric exponent
+F_POW_BASE_MUL = 128      # (product)^...
+F_MUL_TWO_POWS = 256      # a product with at least two power factors
+F_MUL_HALF_POW = 512      # a product with a power factor of exponent denominator 2
+F_PI = 1024               # the constant pi
+_HALF_Q = Fraction(1, 2)
+_NOPROF = (_NOHEADS, 0)
+
+
+_EXP_FLAGS: dict = {}
+
+
+def _exp_flags(ex):
+    """(flags of a power with this exponent, its Fraction or None); kept per exponent (a pure function of it)."""
+    got = _EXP_FLAGS.get(ex)
+    if got is None:
+        if len(_EXP_FLAGS) > 1024:
+            _EXP_FLAGS.clear()
+        got = _EXP_FLAGS[ex] = _exp_flags_of(ex)
+    return got
+
+
+def _exp_flags_of(ex):
+    if ex.kind != "number":
+        return F_NONINT_EXP, None
+    try:
+        v = ex.to_python()
+    except (TypeError, ValueError, AttributeError):
+        return F_NONINT_EXP | F_CPLX_EXP, None
+    if isinstance(v, complex):
+        return F_NONINT_EXP | F_CPLX_EXP, None
+    q = Fraction(v)
+    return (0 if q.denominator == 1 else F_FRAC_EXP | F_NONINT_EXP), q
+
+
+def profile(e):
+    """(heads, flags) of ``e``: the function head names occurring in it and the F_* flags of its nodes; None (see
+    above)."""
+    memo = _HEADS_MEMO
+    got = memo.get(e)
+    if got is not None:
+        return got
+    k = e.kind
+    if k in _ATOMS:
+        return (_NOHEADS, F_PI) if k == "constant" and e == api.pi else _NOPROF
+    if k not in _INNER:
+        return None
+    if len(memo) > 20000:
+        memo.clear()
+    stack = [(e, None)]
+    while stack:
+        x, args = stack.pop()
+        if args is None:
+            if x in memo:
+                continue
+            args = x.args
+            stack.append((x, args))
+            for a in args:
+                ka = a.kind
+                if ka in _INNER:
+                    if a not in memo:
+                        stack.append((a, None))
+                elif ka not in _ATOMS:
+                    return None
+        else:
+            hs, flags = [], 0
+            for a in args:
+                got = memo.get(a)
+                if got is not None:
+                    if got[0]:
+                        hs.append(got[0])
+                    flags |= got[1]
+                elif a.kind == "constant" and a == api.pi:
+                    flags |= F_PI
+            kx = x.kind
+            if kx == "pow":
+                b, ex = args
+                bk = b.kind
+                f, q = _exp_flags(ex)
+                flags |= f
+                if bk == "pow":
+                    flags |= F_POW_BASE_POW
+                    if q == _HALF_Q:
+                        flags |= F_HALF_OF_POW
+                elif bk == "mul":
+                    flags |= F_POW_BASE_MUL
+                    if q == _HALF_Q:
+                        flags |= F_HALF_OF_SUM
+                elif bk == "add":
+                    if q == _HALF_Q:
+                        flags |= F_HALF_OF_SUM
+                elif b == _MINUS_ONE:
+                    flags |= F_POW_BASE_NEG1
+            elif kx == "mul":
+                npow = 0
+                for a in args:
+                    if a.kind == "pow":
+                        npow += 1
+                        q = _exp_flags(a.args[1])[1]
+                        if q is not None and q.denominator == 2:
+                            flags |= F_MUL_HALF_POW
+                if npow >= 2:
+                    flags |= F_MUL_TWO_POWS
+            if kx == "call":
+                out = frozenset([x.head.name]).union(*hs)
+            elif not hs:
+                out = _NOHEADS
+            elif len(hs) == 1:
+                out = hs[0]
+            else:
+                out = frozenset().union(*hs)
+            memo[x] = (out, flags)
+    return memo[e]
+
+
+def heads(e):
+    """The set of function head names occurring in ``e`` (frozenset), or None (see above)."""
+    p = profile(e)
+    return None if p is None else p[0]
+
+
+TRIG_HEADS = frozenset(("sin", "cos", "tan", "sinh", "cosh", "tanh", "exp", "sec", "csc", "cot", "sech", "csch", "coth"))
+
+
+def has_heads(e, names):
+    """``api._has_heads(e, names)`` through the per-call head memo."""
+    h = heads(e)
+    return api._has_heads(e, names) if h is None else not h.isdisjoint(names)
 
 
 # ------------------------------------------------------------------------------------------ arctangent sums

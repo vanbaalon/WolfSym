@@ -1715,6 +1715,11 @@ def series(expr, x: Expr, point=0, order=6, *, terms: int | None = None, side: i
         parts = _core.series_parts_minus_infinity(expr, x, order)
         return parts[0] if len(parts) == 1 else SeriesSum(parts)
     p, inf = _point(point, x.context)
+    if p is not None and not inf and "gamma" in _core.function_names(expr):
+        from .series_gamma import gamma_series_rewrite     # gamma(g(x)) at a regular point or a pole (Laurent series)
+        _g = gamma_series_rewrite(expr, x, p, order if terms is None else terms)
+        if _g is not None:
+            expr = _g
     if terms is not None:
         return _core.series_terms(expr, x, p if p is not None else 0, inf, terms)
     parts = _core.series_parts(expr, x, p if p is not None else 0, inf, order, side)
@@ -2232,7 +2237,7 @@ def _has_trig(e) -> bool:
 
 def simplify(expr, propose=None, estimate=None, measure: str = "leaf_count",
              budget: Budget | None = None, max_states: int = 200, max_candidates: int = 64,
-             patience: int = 50, report: bool = False, assumptions=None,
+             patience: int | str = "auto", report: bool = False, assumptions=None,
              denest: bool = True, rationalize=None, gamma: bool = True, powsimp: bool = True, modulo=None,
              moves: bool = True, full: bool = False):
     """Refine under scoped assumptions, then run bounded exact simplification search.
@@ -2242,6 +2247,11 @@ def simplify(expr, propose=None, estimate=None, measure: str = "leaf_count",
     symbolic radicals with conditions; False off); ``gamma`` (default True) reduces Gamma, factorial, binomial,
     pochhammer and beta ratios (wolfsymb.denest, wolfsymb.gammasimp); ``powsimp`` (default True) merges
     ``a^n b^n`` and sums of logarithms when the bases are positive (wolfsymb.powsimp).
+
+    ``patience`` (default "auto") ends the kernel search at a plateau: after max(8, n, 1.5 s) expanded states without
+    improvement, n being the leaf count of the input and s the number of states it took to reach the current best form
+    (status "plateau" in the report; wolfsymb.simplifyext.kernel_patience); an integer k stops after k states without
+    improvement (the earlier default was 50; 0 never stops).
 
     ``modulo`` (equations: strings ``"a == b"``, ``eq`` expressions or a list of them) reduces the result by the
     Groebner basis of the equations (wolfsymb.modsimp.simplify_modulo).
@@ -2257,14 +2267,15 @@ def simplify(expr, propose=None, estimate=None, measure: str = "leaf_count",
     Results are memoised (wolfsymb.simplifyext.memo_get: key, bounds and bypass rules are documented there).
     """
     if not (report or propose or estimate or modulo is not None or budget is not None) and isinstance(expr, Expr):
-        from .simplifyext import memo_get, memo_put
+        from .simplifyext import memo_get, memo_put, top_call
         _mk = (expr, measure, max_states, max_candidates, patience, denest, rationalize, gamma, powsimp, moves, full)
         _hit = memo_get(_mk, assumptions)
         if _hit is not None:
             return _hit[0]
         _t0 = _time.perf_counter()
-        _val = _simplify_impl(expr, propose, estimate, measure, budget, max_states, max_candidates, patience, report,
-                              assumptions, denest, rationalize, gamma, powsimp, modulo, moves, full)
+        with top_call:      # per-call caches of the stages (wolfsymb.simplifyext)
+            _val = _simplify_impl(expr, propose, estimate, measure, budget, max_states, max_candidates, patience,
+                                  report, assumptions, denest, rationalize, gamma, powsimp, modulo, moves, full)
         memo_put(_mk, assumptions, _val, _time.perf_counter() - _t0)
         return _val
     return _simplify_impl(expr, propose, estimate, measure, budget, max_states, max_candidates, patience, report,
@@ -2275,7 +2286,13 @@ def _simplify_impl(expr, propose, estimate, measure, budget, max_states, max_can
                    assumptions, denest, rationalize, gamma, powsimp, modulo, moves, full, value_only=False):
     from .assumptions import Assumptions, current_assumptions, _refine, _report, symbol_substitutions
     original = _as_expr(expr)
-    facts = current_assumptions() if assumptions is None else Assumptions(current_assumptions(), assumptions)
+    from .simplifyext import facts_for as _facts_for       # cached Assumptions(current_assumptions(), assumptions)
+    facts = _facts_for(assumptions)
+    if not (report or propose or estimate or modulo is not None) and measure == "leaf_count":
+        from .simplifyext import early_value as _early_value    # a constant polynomial in sin, cos (one kernel call)
+        _ev = _early_value(original, facts)
+        if _ev is not None:
+            return _ev
     from .simplifyext import refine_needed as _refine_needed, symbol_subs as _symbol_subs
     e = _refine(original, facts) if _refine_needed(original) else original
     _ext = dict(denest=denest, rationalize=rationalize, gamma=gamma, powsimp=powsimp, facts=facts)
@@ -2327,7 +2344,7 @@ def _simplify_impl(expr, propose, estimate, measure, budget, max_states, max_can
 
 def _simplify_search(expr, propose=None, estimate=None, measure: str = "leaf_count",
              budget: Budget | None = None, max_states: int = 200, max_candidates: int = 64,
-             patience: int = 50, report: bool = False, conditions: bool = True):
+             patience: int | str = 50, report: bool = False, conditions: bool = True):
     """The simplest equal form found by a best-first search over exact moves (an Expr).
 
     The search is deterministic: it is bounded by ``max_states`` expanded states
@@ -2343,7 +2360,7 @@ def _simplify_search(expr, propose=None, estimate=None, measure: str = "leaf_cou
 
     ``report=True`` returns ``{"value", "cost_before", "cost_after", "trace",
     "states", "status", "trust", "conditions"}``: ``status`` is "complete",
-    "stalled", "budget" (states), "time" or "optimal" (the best form reached a proved lower
+    "stalled", "plateau" (patience "auto"), "budget" (states), "time" or "optimal" (the best form reached a proved lower
     bound of the measure, so the rest of the search could not change it); ``conditions`` lists the factors whose
     nonvanishing the result assumes (denominators cancelled along the way, e.g.
     x - 1 for (x^2 - 1)/(x - 1) -> x + 1); ``trust`` is "certified" (every step is an
@@ -2351,6 +2368,8 @@ def _simplify_search(expr, propose=None, estimate=None, measure: str = "leaf_cou
     """
     e = _as_expr(expr)
     seconds = budget.seconds if budget is not None and budget.seconds is not None else 60.0
+    from .simplifyext import kernel_patience as _kernel_patience
+    from .simprules import TRIG_HEADS as _TRIG_HEADS, has_heads as _has_heads     # per-call head memo (same answers)
     from .specialvalues import call_heads as _sv_heads, special_values as _special_values
     if _has_heads(e, _sv_heads()):
         e = _special_values(e)      # registry of special values (wolfsymb.specialvalues, plan C4)
@@ -2358,20 +2377,21 @@ def _simplify_search(expr, propose=None, estimate=None, measure: str = "leaf_cou
         # exact values with nested radicals (sin(pi/12), atan(2 - sqrt(3)), polygamma(1, 1/4)): wolfsymb.trig
         from .trig import exact_values
         e = exact_values(e)
+    patience = _kernel_patience(patience, e)    # "auto" -> the kernel's plateau rule (cpp/tools/simplify.cpp)
     r = _core.simplify(e, propose, estimate, measure, float(seconds),
                        int(max_states), int(max_candidates), int(patience))
     if measure == "leaf_count" and _has_heads(r["value"], _RECIPROCAL_TRIG):
         # sec, csc, cot (and the hyperbolic ones) through sin and cos for the search; kept when shorter
         alt = _core.simplify(_reciprocal_to_sin_cos(r["value"]), propose, estimate, measure, float(seconds),
                              int(max_states), int(max_candidates), int(patience))["value"]
-        if _has_trig(alt):
+        if _has_heads(alt, _TRIG_HEADS):
             from .trig import trig_simplify
             t = trig_simplify(alt)
             alt = t if leaf_count(t) < leaf_count(alt) else alt
         if leaf_count(alt) < leaf_count(r["value"]):
             r["trace"] = list(r["trace"]) + [{"action": "reciprocal_trig", "result": alt}]
             r["value"] = alt
-    if measure == "leaf_count" and _has_trig(r["value"]):
+    if measure == "leaf_count" and _has_heads(r["value"], _TRIG_HEADS):
         # Trigonometric forms: expansion, reduction and the exponential zero test (wolfsymb.trig).
         from .trig import trig_simplify
         t = trig_simplify(r["value"])

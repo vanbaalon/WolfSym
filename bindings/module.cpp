@@ -925,7 +925,7 @@ NB_MODULE(_core, m) {
     m.def(
         "simplify",
         [](const Expr& e, nb::object propose, nb::object estimate, const std::string& measure_name, double seconds,
-           long max_states, long max_candidates, long patience) {
+           long max_states, long max_candidates, long patience, long egraph) {
             SimplifyStrategy st;
             // Python callbacks run with the GIL; the search itself releases it.
             if (!propose.is_none())
@@ -948,6 +948,7 @@ NB_MODULE(_core, m) {
             o.max_states = max_states;
             o.max_candidates = max_candidates;
             o.patience = patience;
+            o.egraph = egraph;
             SimplifyResult r;
             {
                 nb::gil_scoped_release release;
@@ -970,11 +971,12 @@ NB_MODULE(_core, m) {
             d["states"] = r.states;
             d["status"] = r.status;
             d["trust"] = r.trust;
+            if (r.egraph_rounds) d["egraph"] = nb::make_tuple(r.egraph_nodes, r.egraph_classes, r.egraph_rounds);
             return d;
         },
         nb::arg("expr"), nb::arg("propose").none() = nb::none(), nb::arg("estimate").none() = nb::none(),
         nb::arg("measure") = "leaf_count", nb::arg("seconds") = 1.0, nb::arg("max_states") = 2000,
-        nb::arg("max_candidates") = 64, nb::arg("patience") = 200);
+        nb::arg("max_candidates") = 64, nb::arg("patience") = 200, nb::arg("egraph") = 0);
 
     bind_algebra(m);
     bind_polylog(m);

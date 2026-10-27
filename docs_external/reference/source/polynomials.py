@@ -676,13 +676,16 @@ ENTRIES = [
                    "through `trig_simplify` (constants detected: sec² − tan² → 1). Constant products and sums of circular functions at "
                    "rational multiples of π are evaluated exactly when they are rational or √r times a rational "
                    "(cos(π/9)cos(2π/9)cos(4π/9) = 1/8), proved by cyclotomic reduction.",
-                   "Deterministic: the search is bounded by `max_states` (200) expanded states and `patience` (50 expansions "
-                   "without improvement), never by the clock, so the result is the same on every machine. "
+                   "Deterministic: the search is bounded by `max_states` (200) expanded states and `patience`, never by the "
+                   "clock, so the result is the same on every machine. `patience=\"auto\"` (default) stops at a plateau: "
+                   "max(8, n, 1.5 s) expansions without improvement, n the leaf count of the input and s the expansions it "
+                   "took to reach the current best form (status `\"plateau\"`); `patience=k` (an integer) stops after k "
+                   "expansions without improvement (the default was 50; 0 never stops). "
                    "`budget=Budget(seconds=s)` is only a hard abort (default 60 s), reported as status `\"time\"`.",
                    "Domain conditions: cancelling a common factor drops points where it vanishes; `report=True` lists those "
                    "factors in `conditions` (the result equals the input wherever they are nonzero).",
                    "Report keys: `value`, `cost_before`, `cost_after`, `trace` (`{action, result, cost}` from the input to `value`), "
-                   "`states`, `status` (`\"complete\"`, `\"stalled\"`, `\"budget\"`, `\"time\"`), `trust` (`\"certified\"`: "
+                   "`states`, `status` (`\"complete\"`, `\"stalled\"`, `\"plateau\"`, `\"optimal\"`, `\"budget\"`, `\"time\"`), `trust` (`\"certified\"`: "
                    "every step is an exact kernel operation) and `conditions`.",
                    "Options: `measure` (`\"leaf_count\"` default, `\"tree_size\"`, `\"dag_size\"`, `\"term_count\"`, `\"depth\"`), "
                    "`max_candidates` (64 default moves per state). Moves are dicts `{path, op, indices, inner_op, var, prior}` "
@@ -728,6 +731,8 @@ ENTRIES = [
                                 "n = symbol('n')\nsimplify(parse('(1/2)^n*(1 + sqrt(5))^n')), simplify(parse('(1/2)^n*(1 + sqrt(5))^n'), powsimp=False)",
                                 "# moves: equivalence cancellation proves the two terms equal (b > 0 and b < 1); moves=False skips it:",
                                 "simplify(parse('sqrt((1 + b)/(1 - b)) - (1 + b)/sqrt(1 - b^2)'), assumptions='b > 0 && b < 1'), simplify(parse('sqrt((1 + b)/(1 - b)) - (1 + b)/sqrt(1 - b^2)'), assumptions='b > 0 && b < 1', moves=False)",
+                                "# patience: the default 'auto' ends the search at a plateau; an integer is a fixed number of states without improvement:",
+                                "simplify(parse('(1/x + 1/y)/(1/x - 1/y)')), simplify(parse('(1/x + 1/y)/(1/x - 1/y)'), patience=50)",
                                 "# full=True: the larger budget of fullSimplify for the second stage:",
                                 "simplify(parse('cosh(log(x)) - (x + 1/x)/2'), assumptions='x > 0', full=True)",
                                 "# modulo: reduce by equations (wolfsymb.modsimp):",

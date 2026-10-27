@@ -25,7 +25,8 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [Simplification modulo equations and zero recognition](guide-simplification-modulo-zero.md) — simplify_modulo reduces an expression by the Groebner basis of equation assumptions (trigonometric and exponential atoms become polynomial variables); is_zero and the script functions isZero and equivalent decide whether a constant or expression is zero by an exact ladder and never answer True from numerics alone.
 - [Number fields and factoring over extensions](guide-number-fields.md) — Factor a polynomial over Q(a) or Q(a, b, ...) for algebraic numbers a, b (radicals, I, root objects), find a primitive element, work with elements of a number field and compute splitting fields of small degree.
 - [Integers and number theory](guide-number-theory.md) — Exact integer functions on FLINT: factorisation, primality, arithmetic functions, Jacobi and Kronecker symbols, modular arithmetic, digits and continued fractions. Integers of any size; symbolic input stays unevaluated, invalid input raises a coded error.
-- [Numerical ODEs, events and shooting](guide-numeric-odes.md) — Reusable dense IVP solutions, explicit precision contracts, events, breakpoints and boundary-value shooting.
+- [Numerical fitting and least squares](guide-numeric-fitting.md) — SVD linear fits and bounded machine nonlinear residual minimization.
+- [Numerical ODEs, events and shooting](guide-numeric-odes.md) — Reusable dense IVP solutions, endpoint or interior initial data, nonsingular coupled highest derivatives, explicit algebraic outputs, precision contracts, events and boundary-value shooting.
 - [Numerical integration and observables](guide-numeric-quadrature.md) — Scalar, vector, contour, nested and low-dimensional numerical integrals with separate error evidence.
 - [Numerical spectra and matrix functions](guide-numeric-spectra.md) — Dense and sparse eigenpairs, homogeneous pencils, matrix exponentials and numerical rank.
 - [Numerical functions, local roots and interpolation](guide-numeric-workflows.md) — Explicit approximate data, precision contracts, local nonlinear solves and one-dimensional interpolants.
@@ -270,10 +271,13 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`factorial`](factorial.md) — n! for a non-negative integer n; Gamma(n + 1) for a rational n.
 - [`fderiv`](fderiv.md) — the derivative of u of orders k1, k2, ... at the point (a1, a2, ...).
 - [`fields`](fields.md) — the fields of the object as a list of rules a -> value.
+- [`find_fit`](find_fit.md) — Fit a real scalar model to (x,y) samples.
 - [`find_instance`](find_instance.md) — Return exact witnesses with explicit exhaustion and budget status.
+- [`find_maximum`](find_maximum.md) — Find a local maximum candidate with original-objective signs.
 - [`find_minimum`](find_minimum.md) — Find a local stationary candidate and independently check feasibility and tangent curvature.
 - [`find_root`](find_root.md) — Solve a local scalar equation or square nonlinear system.
 - [`first`](first.md) — the first element of list (or the first term or factor of a sum or product).
+- [`FitResult`](FitResult.md) — Fitted coefficients and explicit numerical diagnostics.
 - [`flatten`](flatten.md) — list with all nested lists spliced into one flat list.
 - [`floor`](floor.md) — the greatest integer ≤ x.
 - [`fold`](fold.md) — f applied successively: f(f(f(x, e1), e2), e3), ...
@@ -433,7 +437,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`integrate`](integrate.md) — an antiderivative of f in x (no constant).
 - [`integration.integrate_numeric`](integration.integrate_numeric.md) — the definite integral as a `Ball`, certified by Arb where possible.
 - [`interpolating_polynomial`](interpolating_polynomial.md) — the polynomial of degree below n through the values at x = 1, ..., n.
-- [`interpolation`](interpolation.md) — Construct a one-dimensional linear or cubic Hermite interpolant.
+- [`interpolation`](interpolation.md) — Construct a one-dimensional interpolant with a declared polynomial method.
 - [`interrupt_all`](interrupt_all.md) — makes every running kernel operation, in any thread, stop at its next check.
 - [`intersection`](intersection.md) — the sorted distinct elements common to all the lists.
 - [`inverse`](inverse.md) — the inverse of a square matrix of expressions (a list of rows).
@@ -463,6 +467,8 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`lattice_reduce`](lattice_reduce.md) — FLINT LLL reduction of an integer row lattice.
 - [`lcm`](lcm.md) — the least common multiple of integers or rationals.
 - [`leaf_count`](leaf_count.md) — Mathematica's LeafCount of `e`.
+- [`least_squares`](least_squares.md) — Minimize the squared norm of real residuals locally.
+- [`LeastSquaresResult`](LeastSquaresResult.md) — Local residual candidate and Jacobian diagnostics.
 - [`legendreP`](legendreP.md) — the Legendre function of the first kind P_n(x).
 - [`legendreQ`](legendreQ.md) — the Legendre function of the second kind Q_n(x).
 - [`length`](length.md) — the number of elements of a list, or of arguments of an expression (0 for an atom).
@@ -500,6 +506,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`matrix_transpose`](matrix_transpose.md) — transposes a rank-two exact matrix, retaining sparse storage.
 - [`matrixExp`](matrixExp.md) — the exact matrix exponential of a square matrix whose characteristic polynomial factors into linear and quadratic factors.
 - [`max_limit`](max_limit.md) — the upper limit (lim sup) of f as x → a (a finite point, `oo` or `-oo`).
+- [`MaximumResult`](MaximumResult.md) — Local maximum candidate with signed stability evidence.
 - [`measure`](measure.md) — a complexity measure of e: `"leaf_count"` (default), `"tree_size"`, `"dag_size"`, `"term_count"` or `"depth"`.
 - [`mellin_transform`](mellin_transform.md) — the integral of x^(s-1) f(x) over (0, oo) (Mathematica's MellinTransform).
 - [`memberQ`](memberQ.md) — true when x equals one of the elements of list.
@@ -1004,7 +1011,3 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`zeta_expr`](zeta_expr.md) — exp(2 pi i/n) in nested radicals of rational numbers.
 - [`zeta_reduce`](zeta_reduce.md) — rewrites every multiple zeta value in e (expression or series) in the Data Mine basis.
 - [`zoo`](zoo.md) — complex infinity: |f| → ∞ with no known direction (a limit value).
-
-[New: numerical fitting and least squares](guide-numeric-fitting.md), with
-[local numerical maxima](find_maximum.md) and
-[declared interpolation methods](interpolation.md).

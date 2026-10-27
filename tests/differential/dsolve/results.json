@@ -19,7 +19,7 @@
    null
   ],
   "integral": false,
-  "seconds": 0.025
+  "seconds": 0.013
  },
  {
   "name": "ric-shift",
@@ -41,7 +41,7 @@
    null
   ],
   "integral": false,
-  "seconds": 0.02
+  "seconds": 0.006
  },
  {
   "name": "ric-2overx2",
@@ -107,7 +107,7 @@
    null
   ],
   "integral": false,
-  "seconds": 0.021
+  "seconds": 0.012
  },
  {
   "name": "ric-x2y2",
@@ -129,7 +129,7 @@
    null
   ],
   "integral": false,
-  "seconds": 0.023
+  "seconds": 0.01
  },
  {
   "name": "ric-airy",
@@ -151,7 +151,7 @@
    null
   ],
   "integral": false,
-  "seconds": 0.008
+  "seconds": 0.004
  },
  {
   "name": "ric-expcoef",
@@ -173,7 +173,7 @@
    null
   ],
   "integral": false,
-  "seconds": 0.011
+  "seconds": 0.005
  },
  {
   "name": "ric-spherical",
@@ -195,7 +195,7 @@
    null
   ],
   "integral": false,
-  "seconds": 0.025
+  "seconds": 0.01
  },
  {
   "name": "ber-n3",
@@ -221,7 +221,7 @@
    null
   ],
   "integral": false,
-  "seconds": 0.006
+  "seconds": 0.003
  },
  {
   "name": "ber-n2",
@@ -269,7 +269,7 @@
    null
   ],
   "integral": false,
-  "seconds": 0.004
+  "seconds": 0.002
  },
  {
   "name": "ber-sqrt",
@@ -291,7 +291,7 @@
    "0 < C1*Exp[x/2] - x - 2"
   ],
   "integral": false,
-  "seconds": 0.012
+  "seconds": 0.005
  },
  {
   "name": "ber-log",
@@ -313,7 +313,7 @@
    null
   ],
   "integral": false,
-  "seconds": 0.008
+  "seconds": 0.004
  },
  {
   "name": "ber-n32",
@@ -361,7 +361,7 @@
    null
   ],
   "integral": false,
-  "seconds": 0.005
+  "seconds": 0.003
  },
  {
   "name": "hom-tan",
@@ -377,7 +377,7 @@
   ],
   "implicit": true,
   "integral": false,
-  "seconds": 0.014
+  "seconds": 0.011
  },
  {
   "name": "hom-sqrt",
@@ -393,7 +393,7 @@
   ],
   "implicit": true,
   "integral": false,
-  "seconds": 0.004
+  "seconds": 0.003
  },
  {
   "name": "hom-ratio",
@@ -425,7 +425,7 @@
   ],
   "implicit": true,
   "integral": false,
-  "seconds": 0.007
+  "seconds": 0.006
  },
  {
   "name": "hom-quad2",
@@ -485,7 +485,7 @@
   ],
   "implicit": true,
   "integral": false,
-  "seconds": 0.011
+  "seconds": 0.004
  },
  {
   "name": "exa-cubic",
@@ -543,7 +543,7 @@
    null
   ],
   "integral": false,
-  "seconds": 0.01
+  "seconds": 0.005
  },
  {
   "name": "mu-y",
@@ -559,7 +559,7 @@
   ],
   "implicit": true,
   "integral": false,
-  "seconds": 0.006
+  "seconds": 0.003
  },
  {
   "name": "mu-power",
@@ -601,7 +601,7 @@
    null
   ],
   "integral": false,
-  "seconds": 0.006
+  "seconds": 0.005
  },
  {
   "name": "mu-xplusy",
@@ -627,7 +627,7 @@
    null
   ],
   "integral": false,
-  "seconds": 0.008
+  "seconds": 0.006
  },
  {
   "name": "cla-quad",
@@ -683,7 +683,7 @@
    null
   ],
   "integral": false,
-  "seconds": 0.002
+  "seconds": 0.001
  },
  {
   "name": "hermite2",
@@ -705,7 +705,7 @@
    null
   ],
   "integral": false,
-  "seconds": 0.018
+  "seconds": 0.013
  },
  {
   "name": "hermite3",
@@ -727,7 +727,7 @@
    null
   ],
   "integral": false,
-  "seconds": 0.069
+  "seconds": 0.04
  },
  {
   "name": "legendre2",
@@ -749,7 +749,7 @@
    null
   ],
   "integral": false,
-  "seconds": 0.012
+  "seconds": 0.006
  },
  {
   "name": "legendre3",
@@ -771,7 +771,7 @@
    null
   ],
   "integral": false,
-  "seconds": 0.017
+  "seconds": 0.007
  },
  {
   "name": "laguerre2",
@@ -793,7 +793,7 @@
    null
   ],
   "integral": false,
-  "seconds": 0.052
+  "seconds": 0.026
  },
  {
   "name": "chebyshev3",
@@ -815,7 +815,7 @@
    null
   ],
   "integral": false,
-  "seconds": 0.082
+  "seconds": 0.013
  },
  {
   "name": "sph-bessel0",
@@ -837,7 +837,7 @@
    null
   ],
   "integral": false,
-  "seconds": 0.004
+  "seconds": 0.003
  },
  {
   "name": "sph-bessel1",
@@ -859,7 +859,7 @@
    null
   ],
   "integral": false,
-  "seconds": 0.01
+  "seconds": 0.007
  },
  {
   "name": "sph-bessel2",
@@ -881,7 +881,7 @@
    null
   ],
   "integral": false,
-  "seconds": 0.016
+  "seconds": 0.009
  },
  {
   "name": "mod-sph-bessel",
@@ -903,7 +903,7 @@
    null
   ],
   "integral": false,
-  "seconds": 0.004
+  "seconds": 0.003
  },
  {
   "name": "bessel-half",
@@ -925,7 +925,7 @@
    null
   ],
   "integral": false,
-  "seconds": 0.007
+  "seconds": 0.005
  },
  {
   "name": "bessel-3half",
@@ -947,7 +947,7 @@
    null
   ],
   "integral": false,
-  "seconds": 0.012
+  "seconds": 0.008
  },
  {
   "name": "mod-bessel-half",
@@ -969,7 +969,7 @@
    null
   ],
   "integral": false,
-  "seconds": 0.003
+  "seconds": 0.002
  },
  {
   "name": "kamke-xex",
@@ -1079,7 +1079,7 @@
    null
   ],
   "integral": false,
-  "seconds": 0.005
+  "seconds": 0.003
  },
  {
   "name": "integral-nonelem",
@@ -1101,7 +1101,7 @@
    null
   ],
   "integral": false,
-  "seconds": 0.014
+  "seconds": 0.009
  },
  {
   "name": "harmonic-damped",
@@ -1123,7 +1123,7 @@
    null
   ],
   "integral": false,
-  "seconds": 0.009
+  "seconds": 0.005
  },
  {
   "name": "euler-rat",
@@ -1167,7 +1167,7 @@
    null
   ],
   "integral": false,
-  "seconds": 0.018
+  "seconds": 0.01
  },
  {
   "name": "kov2-dihedral-1",
@@ -1189,7 +1189,7 @@
    null
   ],
   "integral": false,
-  "seconds": 0.019
+  "seconds": 0.01
  },
  {
   "name": "kov2-dihedral-2",
@@ -1211,7 +1211,7 @@
    null
   ],
   "integral": false,
-  "seconds": 0.019
+  "seconds": 0.01
  },
  {
   "name": "kov2-gauss",
@@ -1233,7 +1233,7 @@
    null
   ],
   "integral": false,
-  "seconds": 0.012
+  "seconds": 0.008
  },
  {
   "name": "bessel-sqrt",
@@ -1255,7 +1255,7 @@
    null
   ],
   "integral": false,
-  "seconds": 0.006
+  "seconds": 0.003
  },
  {
   "name": "kov3-tetra",
@@ -1277,7 +1277,7 @@
    null
   ],
   "integral": false,
-  "seconds": 0.011
+  "seconds": 0.008
  },
  {
   "name": "kov3-octa",
@@ -1299,7 +1299,7 @@
    null
   ],
   "integral": false,
-  "seconds": 0.02
+  "seconds": 0.01
  },
  {
   "name": "kov3-icosa",
@@ -1321,7 +1321,7 @@
    null
   ],
   "integral": false,
-  "seconds": 0.019
+  "seconds": 0.01
  },
  {
   "name": "airy",
@@ -1343,7 +1343,7 @@
    null
   ],
   "integral": false,
-  "seconds": 0.001
+  "seconds": 0.0
  },
  {
   "name": "airy-shift",
@@ -1365,7 +1365,7 @@
    null
   ],
   "integral": false,
-  "seconds": 0.001
+  "seconds": 0.0
  },
  {
   "name": "bessel0",
@@ -1387,7 +1387,7 @@
    null
   ],
   "integral": false,
-  "seconds": 0.005
+  "seconds": 0.003
  },
  {
   "name": "bessel-third",
@@ -1409,7 +1409,7 @@
    null
   ],
   "integral": false,
-  "seconds": 0.005
+  "seconds": 0.002
  },
  {
   "name": "weber",
@@ -1431,16 +1431,29 @@
    null
   ],
   "integral": false,
-  "seconds": 0.006
+  "seconds": 0.001
  },
  {
   "name": "weber2",
   "class": "none",
   "expect": "unsupported",
   "eq": "y[x]*(x^2 + 1) + Derivative[2][y][x]",
-  "status": "unsupported",
-  "message": "dsolve: Kovacic's algorithm proves that there is no Liouvillian solution (case 4: no solution in terms of exponentials, integrals and algebraic functions)",
-  "seconds": 0.001
+  "status": "solved",
+  "solutions": [
+   "exp(-1/2 * I * x^2) * (C2 * x * hypergeometric1F1(3/4 + 1/4 * I, 3/2, I * x^2) + C1 * hypergeometric1F1(1/4 + 1/4 * I, 1/2, I * x^2))"
+  ],
+  "wl": [
+   "Exp[-1/2*I*x^2]*(C2*x*Hypergeometric1F1[3/4 + 1/4*I, 3/2, I*x^2] + C1*Hypergeometric1F1[1/4 + 1/4*I, 1/2, I*x^2])"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "domain": [
+   null
+  ],
+  "integral": false,
+  "seconds": 0.002
  },
  {
   "name": "special-x3",
@@ -1462,7 +1475,7 @@
    null
   ],
   "integral": false,
-  "seconds": 0.006
+  "seconds": 0.002
  },
  {
   "name": "none-1overx6",
@@ -1484,6 +1497,776 @@
    null
   ],
   "integral": false,
+  "seconds": 0.001
+ },
+ {
+  "name": "weber-delta2",
+  "class": "weber",
+  "expect": "solved",
+  "eq": "Derivative[2][y][x] - y[x]*(x^2 + 2)",
+  "status": "solved",
+  "solutions": [
+   "exp(-x^2 / 2) * (C2 * x * hypergeometric1F1(5/4, 3/2, x^2) + C1 * hypergeometric1F1(3/4, 1/2, x^2))"
+  ],
+  "wl": [
+   "Exp[-x^2/2]*(C2*x*Hypergeometric1F1[5/4, 3/2, x^2] + C1*Hypergeometric1F1[3/4, 1/2, x^2])"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "domain": [
+   null
+  ],
+  "integral": false,
+  "seconds": 0.002
+ },
+ {
+  "name": "weber-shift",
+  "class": "weber",
+  "expect": "solved",
+  "eq": "Derivative[2][y][x] - y[x]*(x^2 + 2*x + 3)",
+  "status": "solved",
+  "solutions": [
+   "exp(-(x + 1)^2 / 2) * (C2 * hypergeometric1F1(5/4, 3/2, (x + 1)^2) * (x + 1) + C1 * hypergeometric1F1(3/4, 1/2, (x + 1)^2))"
+  ],
+  "wl": [
+   "Exp[-(x + 1)^2/2]*(C2*Hypergeometric1F1[5/4, 3/2, (x + 1)^2]*(x + 1) + C1*Hypergeometric1F1[3/4, 1/2, (x + 1)^2])"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "domain": [
+   null
+  ],
+  "integral": false,
+  "seconds": 0.002
+ },
+ {
+  "name": "weber-neg",
+  "class": "weber",
+  "expect": "solved",
+  "eq": "y[x]*(x^2 - 3) + Derivative[2][y][x]",
+  "status": "solved",
+  "solutions": [
+   "exp(-1/2 * I * x^2) * (C2 * x * hypergeometric1F1(3/4 - 3/4 * I, 3/2, I * x^2) + C1 * hypergeometric1F1(1/4 - 3/4 * I, 1/2, I * x^2))"
+  ],
+  "wl": [
+   "Exp[-1/2*I*x^2]*(C2*x*Hypergeometric1F1[3/4 - 3/4*I, 3/2, I*x^2] + C1*Hypergeometric1F1[1/4 - 3/4*I, 1/2, I*x^2])"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "domain": [
+   null
+  ],
+  "integral": false,
+  "seconds": 0.002
+ },
+ {
+  "name": "weber-gauge",
+  "class": "weber",
+  "expect": "solved",
+  "eq": "2*x*Derivative[1][y][x] + y[x]*(2*x^2 + 3) + Derivative[2][y][x]",
+  "status": "solved",
+  "solutions": [
+   "exp((-1/2 - 1/2 * I) * x^2) * (C2 * x * hypergeometric1F1(3/4 + 1/2 * I, 3/2, I * x^2) + C1 * hypergeometric1F1(1/4 + 1/2 * I, 1/2, I * x^2))"
+  ],
+  "wl": [
+   "Exp[(-1/2 - 1/2*I)*x^2]*(C2*x*Hypergeometric1F1[3/4 + 1/2*I, 3/2, I*x^2] + C1*Hypergeometric1F1[1/4 + 1/2*I, 1/2, I*x^2])"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "domain": [
+   null
+  ],
+  "integral": false,
+  "seconds": 0.002
+ },
+ {
+  "name": "hermite-half",
+  "class": "weber",
+  "expect": "solved",
+  "eq": "y[x] - 2*x*Derivative[1][y][x] + Derivative[2][y][x]",
+  "status": "solved",
+  "solutions": [
+   "C2 * x * hypergeometric1F1(1/4, 3/2, x^2) + C1 * hypergeometric1F1(-1/4, 1/2, x^2)"
+  ],
+  "wl": [
+   "C2*x*Hypergeometric1F1[1/4, 3/2, x^2] + C1*Hypergeometric1F1[-1/4, 1/2, x^2]"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "domain": [
+   null
+  ],
+  "integral": false,
+  "seconds": 0.001
+ },
+ {
+  "name": "hermite-nu",
+  "class": "weber",
+  "expect": "solved",
+  "eq": "2*y[x]/3 - 2*x*Derivative[1][y][x] + Derivative[2][y][x]",
+  "status": "solved",
+  "solutions": [
+   "C2 * x * hypergeometric1F1(1/3, 3/2, x^2) + C1 * hypergeometric1F1(-1/6, 1/2, x^2)"
+  ],
+  "wl": [
+   "C2*x*Hypergeometric1F1[1/3, 3/2, x^2] + C1*Hypergeometric1F1[-1/6, 1/2, x^2]"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "domain": [
+   null
+  ],
+  "integral": false,
+  "seconds": 0.002
+ },
+ {
+  "name": "whit-1",
+  "class": "whittaker",
+  "expect": "solved",
+  "eq": "Derivative[2][y][x] - y[x]*(2/x^2 - 1/(2*x) + 1/4)",
+  "status": "solved",
+  "solutions": [
+   "x^2 * exp(x / 2) * (C1 * hypergeometric1F1(5/2, 4, -x) + C2 * hypergeometricU(5/2, 4, -x))"
+  ],
+  "wl": [
+   "x^2*Exp[x/2]*(C1*Hypergeometric1F1[5/2, 4, -x] + C2*HypergeometricU[5/2, 4, -x])"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "domain": [
+   null
+  ],
+  "integral": false,
+  "seconds": 0.007
+ },
+ {
+  "name": "whit-2",
+  "class": "whittaker",
+  "expect": "solved",
+  "eq": "x^2*Derivative[2][y][x] + y[x]*(x - x^2/4 + 5/36)",
+  "status": "solved",
+  "solutions": [
+   "exp(x / 2) * (C1 * x^(5/6) * hypergeometric1F1(11/6, 5/3, -x) + C2 * x^(1/6) * hypergeometric1F1(7/6, 1/3, -x))"
+  ],
+  "wl": [
+   "Exp[x/2]*(C1*x^(5/6)*Hypergeometric1F1[11/6, 5/3, -x] + C2*x^(1/6)*Hypergeometric1F1[7/6, 1/3, -x])"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "domain": [
+   null
+  ],
+  "integral": false,
+  "seconds": 0.005
+ },
+ {
+  "name": "coulomb",
+  "class": "whittaker",
+  "expect": "solved",
+  "eq": "y[x]*(1 - 2/x - 2/x^2) + Derivative[2][y][x]",
+  "status": "solved",
+  "solutions": [
+   "x^2 * exp(-I * x) * (C1 * hypergeometric1F1(2 - I, 4, 2 * I * x) + C2 * hypergeometricU(2 - I, 4, 2 * I * x))"
+  ],
+  "wl": [
+   "x^2*Exp[-I*x]*(C1*Hypergeometric1F1[2 - I, 4, 2*I*x] + C2*HypergeometricU[2 - I, 4, 2*I*x])"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "domain": [
+   null
+  ],
+  "integral": false,
+  "seconds": 0.011
+ },
+ {
+  "name": "kummer-1",
+  "class": "kummer",
+  "expect": "solved",
+  "eq": "x*Derivative[2][y][x] + Derivative[1][y][x]*(1/2 - x) - y[x]/3",
+  "status": "solved",
+  "solutions": [
+   "C2 * sqrt(x) * hypergeometric1F1(5/6, 3/2, x) + C1 * hypergeometric1F1(1/3, 1/2, x)"
+  ],
+  "wl": [
+   "C2*Sqrt[x]*Hypergeometric1F1[5/6, 3/2, x] + C1*Hypergeometric1F1[1/3, 1/2, x]"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "domain": [
+   null
+  ],
+  "integral": false,
+  "seconds": 0.003
+ },
+ {
+  "name": "kummer-2",
+  "class": "kummer",
+  "expect": "solved",
+  "eq": "x*Derivative[2][y][x] + Derivative[1][y][x]*(2 - x) - y[x]/2",
+  "status": "solved",
+  "solutions": [
+   "C1 * hypergeometric1F1(1/2, 2, x) + C2 * hypergeometricU(1/2, 2, x)"
+  ],
+  "wl": [
+   "C1*Hypergeometric1F1[1/2, 2, x] + C2*HypergeometricU[1/2, 2, x]"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "domain": [
+   null
+  ],
+  "integral": false,
+  "seconds": 0.004
+ },
+ {
+  "name": "kummer-shift",
+  "class": "kummer",
+  "expect": "solved",
+  "eq": "Derivative[1][y][x]*(3/2 - x) + Derivative[2][y][x]*(x - 1) - y[x]/3",
+  "status": "solved",
+  "solutions": [
+   "C2 * hypergeometric1F1(5/6, 3/2, x - 1) * sqrt(x - 1) + C1 * hypergeometric1F1(1/3, 1/2, x - 1)"
+  ],
+  "wl": [
+   "C2*Hypergeometric1F1[5/6, 3/2, x - 1]*Sqrt[x - 1] + C1*Hypergeometric1F1[1/3, 1/2, x - 1]"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "domain": [
+   null
+  ],
+  "integral": false,
+  "seconds": 0.004
+ },
+ {
+  "name": "laguerre-half",
+  "class": "kummer",
+  "expect": "solved",
+  "eq": "x*Derivative[2][y][x] + Derivative[1][y][x]*(1 - x) + y[x]/2",
+  "status": "solved",
+  "solutions": [
+   "C1 * hypergeometric1F1(-1/2, 1, x) + C2 * hypergeometricU(-1/2, 1, x)"
+  ],
+  "wl": [
+   "C1*Hypergeometric1F1[-1/2, 1, x] + C2*HypergeometricU[-1/2, 1, x]"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "domain": [
+   null
+  ],
+  "integral": false,
+  "seconds": 0.005
+ },
+ {
+  "name": "gauss-K",
+  "class": "gauss",
+  "expect": "solved",
+  "eq": "x*Derivative[2][y][x]*(1 - x) + Derivative[1][y][x]*(1 - 2*x) - y[x]/4",
+  "status": "solved",
+  "solutions": [
+   "2 * (C1 * ellipticK(x) + C2 * ellipticK(1 - x)) / pi"
+  ],
+  "wl": [
+   "2*(C1*EllipticK[x] + C2*EllipticK[1 - x])/Pi"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "domain": [
+   null
+  ],
+  "integral": false,
+  "seconds": 0.005
+ },
+ {
+  "name": "gauss-irr",
+  "class": "gauss",
+  "expect": "solved",
+  "eq": "x*Derivative[2][y][x]*(1 - x) + Derivative[1][y][x]*(1 - 3*x) - y[x]/2",
+  "status": "solved",
+  "solutions": [
+   "C1 * x^(-sqrt(2) / 2 - 1) * hypergeometric2F1(sqrt(2) / 2 + 1, sqrt(2) / 2 + 1, sqrt(2) + 1, 1 / x) + C2 * x^(sqrt(2) / 2 - 1) * hypergeometric2F1(1 - sqrt(2) / 2, 1 - sqrt(2) / 2, 1 - sqrt(2), 1 / x)"
+  ],
+  "wl": [
+   "C1*x^(-Sqrt[2]/2 - 1)*Hypergeometric2F1[Sqrt[2]/2 + 1, Sqrt[2]/2 + 1, Sqrt[2] + 1, 1/x] + C2*x^(Sqrt[2]/2 - 1)*Hypergeometric2F1[1 - Sqrt[2]/2, 1 - Sqrt[2]/2, 1 - Sqrt[2], 1/x]"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "domain": [
+   null
+  ],
+  "integral": false,
+  "seconds": 0.025
+ },
+ {
+  "name": "gauss-shift",
+  "class": "gauss",
+  "expect": "solved",
+  "eq": "Derivative[1][y][x]*(2*x + 1/3) + Derivative[2][y][x]*(x^2 - 1) - 2*y[x]/9",
+  "status": "solved",
+  "solutions": [
+   "C2 * hypergeometric2F1(2/3 - sqrt(17) / 6, sqrt(17) / 6 + 2/3, 7/6, x / 2 + 1/2) * (x / 2 + 1/2)^(1/6) + C1 * hypergeometric2F1(1/2 - sqrt(17) / 6, sqrt(17) / 6 + 1/2, 5/6, x / 2 + 1/2)"
+  ],
+  "wl": [
+   "C2*Hypergeometric2F1[2/3 - Sqrt[17]/6, Sqrt[17]/6 + 2/3, 7/6, x/2 + 1/2]*(x/2 + 1/2)^(1/6) + C1*Hypergeometric2F1[1/2 - Sqrt[17]/6, Sqrt[17]/6 + 1/2, 5/6, x/2 + 1/2]"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "domain": [
+   null
+  ],
+  "integral": false,
+  "seconds": 0.017
+ },
+ {
+  "name": "legendre-half",
+  "class": "legendre",
+  "expect": "solved",
+  "eq": "Derivative[2][y][x]*(1 - x^2) - 2*x*Derivative[1][y][x] + 3*y[x]/4",
+  "status": "solved",
+  "solutions": [
+   "C2 * x * hypergeometric2F1(1/4, 5/4, 3/2, x^2) + C1 * hypergeometric2F1(-1/4, 3/4, 1/2, x^2)"
+  ],
+  "wl": [
+   "C2*x*Hypergeometric2F1[1/4, 5/4, 3/2, x^2] + C1*Hypergeometric2F1[-1/4, 3/4, 1/2, x^2]"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "domain": [
+   null
+  ],
+  "integral": false,
+  "seconds": 0.009
+ },
+ {
+  "name": "legendre-assoc",
+  "class": "legendre",
+  "expect": "solved",
+  "eq": "y[x]*(3/4 - 1/(1 - x^2)) - 2*x*Derivative[1][y][x] + Derivative[2][y][x]*(1 - x^2)",
+  "status": "solved",
+  "solutions": [
+   "(C1 * hypergeometric2F1(5/2, 1/2, 2, (x + 1) / 2) + C2 * hypergeometric2F1(5/2, 1/2, 2, -(x - 1) / 2)) * sqrt(1 - x) * sqrt(x + 1) / 2"
+  ],
+  "wl": [
+   "(C1*Hypergeometric2F1[5/2, 1/2, 2, (x + 1)/2] + C2*Hypergeometric2F1[5/2, 1/2, 2, -(x - 1)/2])*Sqrt[1 - x]*Sqrt[x + 1]/2"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "domain": [
+   null
+  ],
+  "integral": false,
+  "seconds": 0.011
+ },
+ {
+  "name": "gegen-third",
+  "class": "legendre",
+  "expect": "solved",
+  "eq": "Derivative[2][y][x]*(1 - x^2) - 3*x*Derivative[1][y][x] + y[x]/3",
+  "status": "solved",
+  "solutions": [
+   "C2 * x * hypergeometric2F1(sqrt(3) / 3 + 1, 1 - sqrt(3) / 3, 3/2, x^2) + C1 * hypergeometric2F1(sqrt(3) / 3 + 1/2, 1/2 - sqrt(3) / 3, 1/2, x^2)"
+  ],
+  "wl": [
+   "C2*x*Hypergeometric2F1[Sqrt[3]/3 + 1, 1 - Sqrt[3]/3, 3/2, x^2] + C1*Hypergeometric2F1[Sqrt[3]/3 + 1/2, 1/2 - Sqrt[3]/3, 1/2, x^2]"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "domain": [
+   null
+  ],
+  "integral": false,
+  "seconds": 0.008
+ },
+ {
+  "name": "cheb-third",
+  "class": "legendre",
+  "expect": "solved",
+  "eq": "Derivative[2][y][x]*(1 - x^2) - x*Derivative[1][y][x] + y[x]/9",
+  "status": "solved",
+  "solutions": [
+   "C2 * x * hypergeometric2F1(1/3, 2/3, 3/2, x^2) + C1 * hypergeometric2F1(-1/6, 1/6, 1/2, x^2)"
+  ],
+  "wl": [
+   "C2*x*Hypergeometric2F1[1/3, 2/3, 3/2, x^2] + C1*Hypergeometric2F1[-1/6, 1/6, 1/2, x^2]"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "domain": [
+   null
+  ],
+  "integral": false,
   "seconds": 0.006
+ },
+ {
+  "name": "bessel-x2",
+  "class": "bessel",
+  "expect": "solved",
+  "eq": "x^2*Derivative[2][y][x] + x*Derivative[1][y][x] + y[x]*(4*x^4 - 4/9)",
+  "status": "solved",
+  "solutions": [
+   "C1 * besselJ(1/3, x^2) + C2 * besselY(1/3, x^2)"
+  ],
+  "wl": [
+   "C1*BesselJ[1/3, x^2] + C2*BesselY[1/3, x^2]"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "domain": [
+   null
+  ],
+  "integral": false,
+  "seconds": 0.003
+ },
+ {
+  "name": "bessel-J1x",
+  "class": "bessel",
+  "expect": "solved",
+  "eq": "x*y[x] + x*Derivative[2][y][x] + 3*Derivative[1][y][x]",
+  "status": "solved",
+  "solutions": [
+   "(C1 * besselJ(1, x) + C2 * besselY(1, x)) / x"
+  ],
+  "wl": [
+   "(C1*BesselJ[1, x] + C2*BesselY[1, x])/x"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "domain": [
+   null
+  ],
+  "integral": false,
+  "seconds": 0.003
+ },
+ {
+  "name": "bessel-xJ1",
+  "class": "bessel",
+  "expect": "solved",
+  "eq": "x*y[x] + x*Derivative[2][y][x] - Derivative[1][y][x]",
+  "status": "solved",
+  "solutions": [
+   "x * (C1 * besselJ(1, x) + C2 * besselY(1, x))"
+  ],
+  "wl": [
+   "x*(C1*BesselJ[1, x] + C2*BesselY[1, x])"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "domain": [
+   null
+  ],
+  "integral": false,
+  "seconds": 0.003
+ },
+ {
+  "name": "bessel-sqrtx",
+  "class": "bessel",
+  "expect": "solved",
+  "eq": "x*Derivative[2][y][x] + y[x] + Derivative[1][y][x]",
+  "status": "solved",
+  "solutions": [
+   "C1 * besselJ(0, 2 * sqrt(x)) + C2 * besselY(0, 2 * sqrt(x))"
+  ],
+  "wl": [
+   "C1*BesselJ[0, 2*Sqrt[x]] + C2*BesselY[0, 2*Sqrt[x]]"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "domain": [
+   null
+  ],
+  "integral": false,
+  "seconds": 0.003
+ },
+ {
+  "name": "bessel-I13",
+  "class": "bessel",
+  "expect": "solved",
+  "eq": "Derivative[2][y][x] - y[x]*(1/(9*x^2) + 1) + Derivative[1][y][x]/x",
+  "status": "solved",
+  "solutions": [
+   "C1 * besselI(1/3, x) + C2 * besselK(1/3, x)"
+  ],
+  "wl": [
+   "C1*BesselI[1/3, x] + C2*BesselK[1/3, x]"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "domain": [
+   null
+  ],
+  "integral": false,
+  "seconds": 0.002
+ },
+ {
+  "name": "bessel-gen",
+  "class": "bessel",
+  "expect": "solved",
+  "eq": "x^2*Derivative[2][y][x] + 3*x*Derivative[1][y][x] + y[x]*(x + 1)",
+  "status": "solved",
+  "solutions": [
+   "(C1 * besselJ(0, 2 * sqrt(x)) + C2 * besselY(0, 2 * sqrt(x))) / x"
+  ],
+  "wl": [
+   "(C1*BesselJ[0, 2*Sqrt[x]] + C2*BesselY[0, 2*Sqrt[x]])/x"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "domain": [
+   null
+  ],
+  "integral": false,
+  "seconds": 0.003
+ },
+ {
+  "name": "bessel-exp",
+  "class": "expcoef",
+  "expect": "solved",
+  "eq": "y[x]*(Exp[2*x] - 1/9) + Derivative[2][y][x]",
+  "status": "solved",
+  "solutions": [
+   "C1 * besselJ(1/3, exp(x)) + C2 * besselY(1/3, exp(x))"
+  ],
+  "wl": [
+   "C1*BesselJ[1/3, Exp[x]] + C2*BesselY[1/3, Exp[x]]"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "domain": [
+   null
+  ],
+  "integral": false,
+  "seconds": 0.003
+ },
+ {
+  "name": "bessel-exp2",
+  "class": "expcoef",
+  "expect": "solved",
+  "eq": "y[x]*(Exp[x] - 1) + Derivative[2][y][x]",
+  "status": "solved",
+  "solutions": [
+   "C1 * besselJ(2, 2 * exp(x / 2)) + C2 * besselY(2, 2 * exp(x / 2))"
+  ],
+  "wl": [
+   "C1*BesselJ[2, 2*Exp[x/2]] + C2*BesselY[2, 2*Exp[x/2]]"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "domain": [
+   null
+  ],
+  "integral": false,
+  "seconds": 0.004
+ },
+ {
+  "name": "airy-damped",
+  "class": "airy",
+  "expect": "solved",
+  "eq": "x*y[x] + Derivative[1][y][x] + Derivative[2][y][x]",
+  "status": "solved",
+  "solutions": [
+   "exp(-x / 2) * (C1 * airyAi(1/4 - x) + C2 * airyBi(1/4 - x))"
+  ],
+  "wl": [
+   "Exp[-x/2]*(C1*AiryAi[1/4 - x] + C2*AiryBi[1/4 - x])"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "domain": [
+   null
+  ],
+  "integral": false,
+  "seconds": 0.001
+ },
+ {
+  "name": "airy-lin",
+  "class": "airy",
+  "expect": "solved",
+  "eq": "y[x]*(2*x + 3) + Derivative[2][y][x]",
+  "status": "solved",
+  "solutions": [
+   "C1 * airyAi(-2^(1/3) * (x + 3/2)) + C2 * airyBi(-2^(1/3) * (x + 3/2))"
+  ],
+  "wl": [
+   "C1*AiryAi[-2^(1/3)*(x + 3/2)] + C2*AiryBi[-2^(1/3)*(x + 3/2)]"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "domain": [
+   null
+  ],
+  "integral": false,
+  "seconds": 0.0
+ },
+ {
+  "name": "airy-gauge",
+  "class": "airy",
+  "expect": "solved",
+  "eq": "y[x]*(x^2 + x - 1) - 2*x*Derivative[1][y][x] + Derivative[2][y][x]",
+  "status": "solved",
+  "solutions": [
+   "exp(x^2 / 2) * (C1 * airyAi(-x) + C2 * airyBi(-x))"
+  ],
+  "wl": [
+   "Exp[x^2/2]*(C1*AiryAi[-x] + C2*AiryBi[-x])"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "domain": [
+   null
+  ],
+  "integral": false,
+  "seconds": 0.001
+ },
+ {
+  "name": "kov3-klein-tetra",
+  "class": "kov3",
+  "expect": "solved",
+  "eq": "y[x]*(5*x^4/9 - 10*x^3/9 + 47*x^2/36 - 3*x/4 + 3/16)/(4*x^6 - 12*x^5 + 13*x^4 - 6*x^3 + x^2) + Derivative[2][y][x]",
+  "status": "solved",
+  "solutions": [
+   "(C2 * hypergeometric2F1(7/12, 1/4, 4/3, 1 / (2 * x - 1)^2) * (1 / (2 * x - 1)^2)^(2/3) + C1 * hypergeometric2F1(1/4, -1/12, 2/3, 1 / (2 * x - 1)^2) * (1 / (2 * x - 1)^2)^(1/3)) * (1 - 1 / (2 * x - 1)^2)^(1/4) / (2 * sqrt(-1 / (2 * x - 1)^3))"
+  ],
+  "wl": [
+   "(C2*Hypergeometric2F1[7/12, 1/4, 4/3, 1/(2*x - 1)^2]*(1/(2*x - 1)^2)^(2/3) + C1*Hypergeometric2F1[1/4, -1/12, 2/3, 1/(2*x - 1)^2]*(1/(2*x - 1)^2)^(1/3))*(1 - 1/(2*x - 1)^2)^(1/4)/(2*Sqrt[-1/(2*x - 1)^3])"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "domain": [
+   null
+  ],
+  "integral": false,
+  "seconds": 0.031
+ },
+ {
+  "name": "kov3-klein-octa",
+  "class": "kov3",
+  "expect": "solved",
+  "eq": "y[x]*(3*x^4/4 - 3*x^3/2 + 223*x^2/144 - 115*x/144 + 3/16)/(4*x^6 - 12*x^5 + 13*x^4 - 6*x^3 + x^2) + Derivative[2][y][x]",
+  "status": "solved",
+  "solutions": [
+   "(C2 * hypergeometric2F1(13/24, 7/24, 4/3, (2 * x - 1)^2) * ((2 * x - 1)^2)^(2/3) + C1 * hypergeometric2F1(5/24, -1/24, 2/3, (2 * x - 1)^2) * ((2 * x - 1)^2)^(1/3)) * (4 * x - 4 * x^2)^(1/4) / sqrt(8 * x - 4)"
+  ],
+  "wl": [
+   "(C2*Hypergeometric2F1[13/24, 7/24, 4/3, (2*x - 1)^2]*((2*x - 1)^2)^(2/3) + C1*Hypergeometric2F1[5/24, -1/24, 2/3, (2*x - 1)^2]*((2*x - 1)^2)^(1/3))*(4*x - 4*x^2)^(1/4)/Sqrt[8*x - 4]"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "domain": [
+   null
+  ],
+  "integral": false,
+  "seconds": 0.032
+ },
+ {
+  "name": "kov3-klein-icosa",
+  "class": "kov3",
+  "expect": "solved",
+  "eq": "y[x]*(21*x^4/25 - 42*x^3/25 + 299*x^2/180 - 739*x/900 + 3/16)/(4*x^6 - 12*x^5 + 13*x^4 - 6*x^3 + x^2) + Derivative[2][y][x]",
+  "status": "solved",
+  "solutions": [
+   "(C2 * hypergeometric2F1(31/60, 11/60, 6/5, 1 / (2 * x - 1)^2) * (1 / (2 * x - 1)^2)^(3/5) + C1 * hypergeometric2F1(19/60, -1/60, 4/5, 1 / (2 * x - 1)^2) * (1 / (2 * x - 1)^2)^(2/5)) * (1 - 1 / (2 * x - 1)^2)^(1/4) / (2 * sqrt(-1 / (2 * x - 1)^3))"
+  ],
+  "wl": [
+   "(C2*Hypergeometric2F1[31/60, 11/60, 6/5, 1/(2*x - 1)^2]*(1/(2*x - 1)^2)^(3/5) + C1*Hypergeometric2F1[19/60, -1/60, 4/5, 1/(2*x - 1)^2]*(1/(2*x - 1)^2)^(2/5))*(1 - 1/(2*x - 1)^2)^(1/4)/(2*Sqrt[-1/(2*x - 1)^3])"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "domain": [
+   null
+  ],
+  "integral": false,
+  "seconds": 0.061
+ },
+ {
+  "name": "kov3-klein-octa-i",
+  "class": "kov3",
+  "expect": "solved",
+  "eq": "y[x]*(15*x^8/64 + 155*x^7/288 - 71*x^6/36 + 869*x^5/288 - 407*x^4/288 + 869*x^3/288 - 71*x^2/36 + 155*x/288 + 15/64)/(x^10 - 2*x^6 + x^2) + Derivative[2][y][x]",
+  "status": "solved",
+  "solutions": [
+   "(2^(11/12) * C1 * hypergeometric2F1(5/24, -1/24, 2/3, -(x + 1 / x - 2) / 2) * (-(x + 1 / x - 2))^(1/3) + 2^(7/12) * C2 * hypergeometric2F1(13/24, 7/24, 4/3, -(x + 1 / x - 2) / 2) * (-(x + 1 / x - 2))^(2/3)) * (x + 1 / x)^(1/4) / (2 * sqrt(1 / x^2 - 1))"
+  ],
+  "wl": [
+   "(2^(11/12)*C1*Hypergeometric2F1[5/24, -1/24, 2/3, -(x + 1/x - 2)/2]*(-(x + 1/x - 2))^(1/3) + 2^(7/12)*C2*Hypergeometric2F1[13/24, 7/24, 4/3, -(x + 1/x - 2)/2]*(-(x + 1/x - 2))^(2/3))*(x + 1/x)^(1/4)/(2*Sqrt[1/x^2 - 1])"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "domain": [
+   null
+  ],
+  "integral": false,
+  "seconds": 0.25
  }
 ]

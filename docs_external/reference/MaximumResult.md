@@ -1,6 +1,6 @@
 # MaximumResult
 
-> `MaximumResult`
+> `MaximumResult`  
 > Local maximum candidate with signed stability evidence.
 
 *Module:* `wolfsymb`

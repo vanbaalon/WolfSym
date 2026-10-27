@@ -1,6 +1,7 @@
 #include "tools/simplify.hpp"
 
 #include <algorithm>
+#include <cmath>
 #include <cstdlib>
 #include <iterator>
 #include <map>
@@ -8,11 +9,13 @@
 #include <queue>
 #include <stdexcept>
 #include <unordered_map>
+#include <unordered_set>
 
 #include "core/deadline.hpp"
 #include "expr/ops.hpp"
 #include "poly/factor_product.hpp"
 #include "poly/poly.hpp"
+#include "rewrite/egraph.hpp"
 #include "tools/apart_fast.hpp"
 #include "tools/rewrite.hpp"
 #include "tools/tools.hpp"
@@ -457,6 +460,41 @@ Expr apart_shared(const Expr& t, const Expr& v, SearchCache& cache) {
     return memo(cache, key, [&] { return apart_fraction(num, den, v, true); });
 }
 
+// Shapes on which the rational moves are known in advance (checked on 8000 random cases against the kernel
+// operations; atoms are symbols, constants and calls other than exp, coefficients rational):
+//   monomial  c * a1^k1 * ... (integer k): expand, together, factor and factor_terms return it unchanged;
+//   linear    c0 + c1 a1 + ... (distinct atoms): factor is factor_terms (a linear polynomial is irreducible
+//             up to its content).
+bool plain_atom(const Expr& a) {
+    Kind k = a.kind();
+    return k == Kind::Symbol || k == Kind::Constant ||
+           (k == Kind::Call && as<CallNode>(a).head->builtin != Builtin::Exp);
+}
+bool rational_num(const Num& v) { return v.is_real(); }
+bool plain_power(const Expr& f) {
+    if (plain_atom(f)) return true;
+    if (f.kind() != Kind::Pow) return false;
+    auto& p = as<PowNode>(f);
+    return plain_atom(p.base) && is_integer_number(p.exp);
+}
+bool plain_monomial(const Expr& t) {
+    if (t.kind() == Kind::Pow) return plain_power(t);
+    if (t.kind() != Kind::Mul) return false;
+    auto& m = as<MulNode>(t);
+    if (!rational_num(m.coeff)) return false;
+    for (const Expr& f : m.factors)
+        if (!plain_power(f)) return false;
+    return true;
+}
+bool plain_linear(const Expr& t) {
+    if (t.kind() != Kind::Add) return false;
+    auto& a = as<AddNode>(t);
+    if (!rational_num(a.constant)) return false;
+    for (size_t i = 0; i < a.terms.size(); ++i)
+        if (!rational_num(a.coeffs[i]) || !plain_atom(a.terms[i])) return false;
+    return true;
+}
+
 // apply_op memoised per (node, operation, variable); cancel is together (poly.cpp), so they share entries.
 Expr op_cached(const Expr& target, const std::string& op_in, const Expr& var, SearchCache& cache) {
     const std::string& op = op_in == "cancel" ? std::string("together") : op_in;
@@ -466,7 +504,10 @@ Expr op_cached(const Expr& target, const std::string& op_in, const Expr& var, Se
     if (it == cache.moves.end()) {
         MoveResult r;
         try {
-            if (op == "factor") r.value = factor_shared(target, cache);
+            if ((op == "expand" || op == "together" || op == "factor" || op == "factor_terms") && plain_monomial(target))
+                r.value = target;
+            else if (op == "factor" && plain_linear(target)) r.value = op_cached(target, "factor_terms", Expr(), cache);
+            else if (op == "factor") r.value = factor_shared(target, cache);
             else if (op == "apart") r.value = apart_shared(target, var, cache);
             else if (op == "collect" && var) {   // collect expands first: share the expand move's value
                 check_same_context(target, var);
@@ -725,6 +766,176 @@ bool formal_move(const Expr& e, const Action& a, SearchCache& cache) {
     return rational_node(n);
 }
 
+// ---------------------------------------------------------------- equality-saturation stage
+//
+// The moves of the search as analysis-backed rewrites on an e-graph (cpp/rewrite/egraph.hpp): every e-node that is
+// a sum, product or power gets the search's local moves once (expand, factor_terms, collect in up to three symbols,
+// the pairwise merges of a sum; trig/hyperbolic Pythagorean rewrites at sums with such squares and at the root;
+// assumption rules at the root), and every rational canonical form gets together, factor and apart once (when the
+// generators are simple these depend only on the canonical form: canonical_key). Each result is added and merged
+// into the node's class. Rounds run until no new e-node appears (saturated) or a limit is hit; the cheapest member
+// of the root class is then extracted. Where the search revisits whole-expression states that differ in one
+// subterm, the e-graph applies each move once per subterm and lets extraction combine the choices.
+struct EgraphRun {
+    Expr best;
+    double cost = 0;
+    bool saturated = false;
+    long nodes = 0, classes = 0, rounds = 0;
+};
+
+EgraphRun egraph_run(const Expr& e, const SimplifyOptions& o, SearchCache& cache) {
+    eg::EGraph g;
+    const eg::Id root = g.add(e);
+    const double floor = measure_floor(e, "leaf_count", &cache);
+    std::vector<char> done;
+    std::unordered_set<MoveKey, MoveKeyHash> canon_done;
+    ExprSet seen_best;   // root representatives already given the whole-expression moves
+    static const std::string kExpand = "expand", kTogether = "together", kFactor = "factor", kTerms = "factor_terms",
+                             kApart = "apart", kCollect = "collect";
+    EgraphRun run;
+    auto lc = [&](const Expr& v) { return (double)leaf_count_cached(v, cache.leaves); };
+    Expr optimal;   // a member of the root class that reaches the lower bound: the search can stop
+    // The moves of one operand x in class c. `whole`: x represents the root class (whole-expression moves).
+    auto process = [&](const Expr& x, eg::Id c, bool whole) {
+        const Kind k = x.kind();
+        if (optimal || !(k == Kind::Add || k == Kind::Mul || k == Kind::Pow)) return;
+        check_deadline();
+        auto put = [&](const Expr& v) {
+            if (!v || v == x) return;
+            g.merge(c, g.add(v));
+            if (!optimal && g.find(c) == g.find(root) && lc(v) <= floor) optimal = v;
+        };
+        auto op = [&](const std::string& name, const Expr& var) {
+            if (optimal) return;
+            try {
+                put(op_cached(x, name, var, cache));
+            } catch (const TimeBudgetExceeded&) {
+                throw;
+            } catch (const OperationAborted&) {
+                throw;
+            } catch (const std::exception&) {
+            }
+        };
+        const std::vector<Expr>& syms = cache.free_syms(x);
+        // Canonical moves: once per canonical form (per operand when the generators are not simple).
+        MoveKey ck = canonical_key(x, cache);
+        if (ck.gens < 0 || canon_done.insert(ck).second) {
+            op(kTogether, Expr());
+            op(kFactor, Expr());
+            for (size_t s = 0; s < syms.size() && s < 3; ++s) op(kApart, syms[s]);
+        } else {
+            put(ck.target);   // the canonical form joins this class with the one that had the moves
+        }
+        op(kExpand, Expr());
+        op(kTerms, Expr());
+        if (k == Kind::Add) {
+            for (size_t s = 0; s < syms.size() && s < 3; ++s) op(kCollect, syms[s]);
+            // Pairwise merges of terms with denominators, or sharing a symbol (as the search proposes them).
+            const std::vector<Expr>& a = cache.args(x);
+            int pairs = 0;
+            for (size_t p = 0; p < a.size() && pairs < 10; ++p)
+                for (size_t q = p + 1; q < a.size() && pairs < 10; ++q) {
+                    bool fractions = cache.has_denominator(a[p]) || cache.has_denominator(a[q]);
+                    bool shared = false;
+                    for (auto& s : cache.free_syms(a[p]))
+                        if (depends_on(a[q], s)) { shared = true; break; }
+                    if (!fractions && !shared) continue;
+                    ++pairs;
+                    for (const std::string* inner : {&kTogether, &kFactor}) {
+                        if (inner == &kFactor && fractions) continue;
+                        try {
+                            Expr merged = op_cached(add(x.ctx(), {a[p], a[q]}), *inner, Expr(), cache);
+                            std::vector<Expr> rest;
+                            for (size_t r = 0; r < a.size(); ++r)
+                                if (r != p && r != q) rest.push_back(a[r]);
+                            rest.push_back(merged);
+                            put(add(x.ctx(), rest));
+                        } catch (const TimeBudgetExceeded&) {
+                            throw;
+                        } catch (const OperationAborted&) {
+                            throw;
+                        } catch (const std::exception&) {
+                        }
+                    }
+                }
+        }
+        const uint8_t f = cache.flags(x);
+        if ((f & kTrig) && (k == Kind::Add || whole)) {
+            op("trig_sin", Expr());
+            op("trig_cos", Expr());
+        }
+        if ((f & kHyper) && (k == Kind::Add || whole)) {
+            op("trig_sinh", Expr());
+            op("trig_cosh", Expr());
+        }
+        if ((f & kAssume) && whole) op("assumptions", Expr());
+    };
+    std::vector<eg::Extracted> best;
+    auto extract = [&] {
+        best = g.extract(lc);
+        return best[g.find(root)];
+    };
+    ExprSet processed;
+    for (long round = 0; round < o.egraph_iterations; ++round) {
+        const size_t n = g.num_nodes();
+        run.rounds = round + 1;
+        if (o.egraph_all_nodes) {
+            // Textbook saturation: every e-node's own expression is an operand.
+            done.resize(n, 0);
+            for (size_t i = 0; i < n; ++i) {
+                if (done[i] || !g.node(i).alive) continue;
+                done[i] = 1;
+                const Expr x = g.node(i).expr;
+                process(x, g.class_of(i), g.class_of(i) == g.find(root));
+            }
+        } else {
+            // Operands: the cheapest member of every class (extraction so far), and every e-node of the root class
+            // (each whole-expression form, as each state is one in the search: chains of moves through forms that
+            // are not the cheapest -- together, then a Pythagorean rewrite, then together again -- need them).
+            extract();
+            std::vector<std::pair<Expr, eg::Id>> todo;
+            for (size_t c = 0; c < best.size(); ++c)
+                if (best[c].expr && g.find((eg::Id)c) == (eg::Id)c && processed.insert(best[c].expr).second)
+                    todo.push_back({best[c].expr, (eg::Id)c});
+            for (size_t i = 0; i < n; ++i)
+                if (g.node(i).alive && g.class_of(i) == g.find(root) && processed.insert(g.node(i).expr).second)
+                    todo.push_back({g.node(i).expr, g.find(root)});
+            // The root first, then the other classes from the latest (top-down), as the search's breadth-first order.
+            std::stable_sort(todo.begin(), todo.end(), [&](const auto& p, const auto& q) {
+                bool rp = g.find(p.second) == g.find(root), rq = g.find(q.second) == g.find(root);
+                if (rp != rq) return rp;
+                return p.second > q.second;
+            });
+            for (auto& [x, c] : todo) process(x, c, g.find(c) == g.find(root));
+        }
+        // The root's cheapest member so far gets the moves as a whole expression: it combines choices made in
+        // different classes, which no single e-node's own expression shows (sqrt((x + 3)^2) under x > 0, trig
+        // squares in one sum).
+        g.rebuild();
+        if (optimal) break;
+        eg::Extracted r = extract();
+        if (r.expr && r.cost <= floor) break;   // no expression is cheaper than the bound: optimal
+        if (r.expr && seen_best.insert(r.expr).second) {
+            process(r.expr, g.find(root), true);
+            g.rebuild();
+        }
+        bool fresh = false;
+        for (size_t i = n; i < g.num_nodes() && !fresh; ++i) fresh = g.node(i).alive;
+        if (!fresh) {
+            run.saturated = true;
+            break;
+        }
+        if ((long)g.num_alive() > o.egraph_nodes) break;
+    }
+    eg::Extracted r = optimal ? eg::Extracted{optimal, lc(optimal), 0} : extract();
+    if (r.expr && r.cost <= floor) run.saturated = true;   // proved optimal
+    run.best = r.expr ? r.expr : e;
+    run.cost = r.expr ? r.cost : lc(e);
+    run.nodes = (long)g.num_alive();
+    run.classes = (long)g.num_classes();
+    return run;
+}
+
 struct QueueItem {
     double key;      // cost + estimate
     double prior;
@@ -766,6 +977,29 @@ SimplifyResult simplify(const Expr& e, const SimplifyStrategy& strategy, const S
     if(strategy.apply)res.trust="executor_asserted";
     res.cost_before = c0;
     res.status = "complete";
+    // Equality-saturation stage (default strategy and leaf count only).
+    const bool use_egraph = cached && options.egraph > 0 && options.measure == "leaf_count" && !strategy.propose &&
+                            !strategy.estimate && !strategy.apply && !strategy.accept && !strategy.tie_key &&
+                            strategy.default_on_empty;
+    EgraphRun egr;
+    if (use_egraph) {
+        try {
+            egr = egraph_run(e, options, cache);
+        } catch (const TimeBudgetExceeded&) {
+            egr = EgraphRun{};
+        }
+        res.egraph_nodes = egr.nodes;
+        res.egraph_classes = egr.classes;
+        res.egraph_rounds = egr.rounds;
+        if (options.egraph == 1 && egr.saturated) {
+            res.status = "saturated";
+            res.value = egr.cost < c0 ? egr.best : e;
+            res.cost_after = std::min(egr.cost, c0);
+            res.best_checked = res.value;
+            if (res.value != e) res.trace.push_back(Step{Action{{}, "egraph", {}, "", Expr(), 0}, res.value, res.cost_after});
+            return res;
+        }
+    }
     try {
         if(options.zero_seconds_is_limit && options.seconds<=0)res.status="time";
         while (!frontier.empty() && !(options.zero_seconds_is_limit && options.seconds<=0)) {
@@ -778,6 +1012,20 @@ SimplifyResult simplify(const Expr& e, const SimplifyStrategy& strategy, const S
             if (options.patience > 0 && res.states - best_at >= options.patience) {
                 res.status = "stalled";
                 break;
+            }
+            if (options.patience < 0) {
+                // "auto" patience, encoded as -(10000 m + 1000 f + 10 k) (f, k < 10): a plateau is
+                // max(m, f * c0, k * best_at) expansions without improvement (m = 8 when 0; c0 the measure of the
+                // input, best_at the expansion that found the best form): a larger input or a best form found late
+                // gets a longer search
+                const long code = -options.patience, m = code / 10000 ? code / 10000 : 8;
+                const double f = (double)((code / 100) % 100) / 10.0, k = (double)(code % 100) / 10.0;
+                const long plateau = std::max<long>(std::max<long>(m, (long)std::ceil(f * c0)),
+                                                    (long)std::ceil(k * (double)best_at));
+                if (res.states - best_at >= plateau) {
+                    res.status = "plateau";
+                    break;
+                }
             }
             if (cached && !strategy.accept && res.states > 0 && states[best].cost <= floor) {
                 // Sound early exit: no expression measures less than `floor`, and a later state replaces
@@ -846,9 +1094,15 @@ SimplifyResult simplify(const Expr& e, const SimplifyStrategy& strategy, const S
                 if (cost < states[best].cost) {  // first found wins ties: deterministic
                     best = idx;
                     best_at = res.states;
+                    if (cached && !strategy.accept && cost <= floor) {
+                        // The "optimal" exit below, taken without computing the rest of this state's moves: no
+                        // later state can be strictly cheaper than the bound, so the answer is the same.
+                        res.status = "optimal";
+                        break;
+                    }
                 }
             }
-            if(res.status=="budget")break;
+            if(res.status=="budget" || res.status=="optimal")break;
         }
         exhausted=frontier.empty();
     } catch (const TimeBudgetExceeded&) {
@@ -864,6 +1118,11 @@ SimplifyResult simplify(const Expr& e, const SimplifyStrategy& strategy, const S
     for (long s = best; states[s].parent >= 0; s = states[s].parent)
         rev.push_back(Step{states[s].action, states[s].expr, states[s].cost});
     res.trace.assign(rev.rbegin(), rev.rend());
+    if (use_egraph && egr.best && egr.cost < res.cost_after) {   // the e-graph found a strictly cheaper form
+        res.value = res.best_checked = egr.best;
+        res.cost_after = egr.cost;
+        res.trace.assign(1, Step{Action{{}, "egraph", {}, "", Expr(), 0}, egr.best, egr.cost});
+    }
     return res;
 }
 

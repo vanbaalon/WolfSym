@@ -7,6 +7,7 @@
 
 #include <atomic>
 #include <cstdint>
+#include <initializer_list>
 #include <map>
 #include <memory>
 #include <mutex>
@@ -63,7 +64,7 @@ public:
     Expr(Expr&& o) noexcept : n_(o.n_) { o.n_ = nullptr; }
     Expr& operator=(const Expr& o);
     Expr& operator=(Expr&& o) noexcept;
-    ~Expr();
+    ~Expr();  // inline below Context: drops the reference, disposing of the node at zero
 
     // Adopt a node whose reference count was already incremented for us.
     static Expr adopt(const Node* n) { Expr e; e.n_ = n; return e; }
@@ -249,6 +250,38 @@ struct ContextSettings {
     std::map<std::string, std::string> conventions;  // no silent defaults (PLAN-V4 §3.6)
 };
 
+// Lock of an interning shard: a test-and-test-and-set spin lock. The critical sections are a few probes of a
+// hash table, so the uncontended cost (one atomic exchange, inline) matters; std::mutex went through
+// pthread_mutex_lock/unlock. Waiters yield after a short spin (lock_slow).
+class ShardLock {
+public:
+    void lock() noexcept {
+        if (flag_.exchange(true, std::memory_order_acquire)) lock_slow();
+    }
+    void unlock() noexcept { flag_.store(false, std::memory_order_release); }
+
+private:
+    void lock_slow() noexcept;
+    std::atomic<bool> flag_{false};
+};
+
+// Storage of interned nodes: free blocks per size class (16-byte steps), kept by an interning shard and used under
+// its lock. A dead node's block goes back to its shard (the shard of its hash, the one it was allocated from) and
+// is reused by the next node created there, so creating and freeing nodes rarely reaches malloc. At most kCap
+// blocks per class are kept; beyond that they are freed. Builds with AddressSanitizer keep none (every block goes
+// back to the allocator, so use after free is still detected).
+class NodePool {
+public:
+    static constexpr size_t kGrain = 16, kClasses = 8, kCap = 128;
+    void* allocate(size_t bytes);
+    void release(void* p, size_t bytes) noexcept;
+
+private:
+    struct Free { Free* next; };
+    Free* head_[kClasses] = {};
+    uint32_t count_[kClasses] = {};
+};
+
 // Immutable context: settings plus the interning tables and declarations.
 // Contexts are registered by content and live for the whole process, so
 // context(settings) is idempotent and nodes never outlive their context.
@@ -264,6 +297,18 @@ public:
     // Interning: returns the canonical node equal to `cand`, consuming it.
     Expr intern(std::unique_ptr<Node> cand);
     Expr intern_number(Num value);  // stack lookup; allocate only on a miss
+    // Interning without a candidate node: the key (kind, children, payload) is hashed and looked up first, and a
+    // node is created, from the shard's free blocks, only when no equal node exists. The vector arguments are
+    // moved into the node on a miss; the overloads taking const references copy them only then. The node is
+    // built exactly as given (no L0 rules: the builders in build.cpp apply them).
+    Expr make_pow(const Expr& base, const Expr& exp);
+    Expr make_call(const Head* head, std::vector<Expr>&& args);
+    Expr make_call(const Head* head, const std::vector<Expr>& args);
+    Expr make_mul(Num&& coeff, std::vector<Expr>&& factors);
+    Expr make_mul(const Num& coeff, const std::vector<Expr>& factors);
+    Expr make_add(Num&& constant, std::vector<Num>&& coeffs, std::vector<Expr>&& terms);
+    Expr make_symbol(const std::string& name, uint32_t assumptions);
+    Expr make_constant(ConstantId id);
     void dispose(const Node* n);  // called when a node's refcount reaches zero
     size_t live_nodes() const;
     struct InternStats { size_t nodes=0, buckets=0, used=0, max_chain=0;
@@ -272,7 +317,11 @@ public:
 
     // Declarations.
     const Head* function(const std::string& name, int arity);  // idempotent
-    const Head* builtin(Builtin b);
+    const Head* builtin(Builtin b) {
+        // heads are immortal: after the first declaration a lock-free array lookup
+        if (const Head* h = builtin_cache_[(uint8_t)b].load(std::memory_order_acquire)) return h;
+        return declare_builtin(b);
+    }
     const Head* derivative(const Head* base, const std::vector<int>& orders);
     const Head* find_function(const std::string& name, int arity) const;
 
@@ -281,21 +330,23 @@ public:
     const Expr& one() const { return one_; }
     const Expr& minus_one() const { return minus_one_; }
     const Expr& half() const { return half_; }
+    // The internal base E of exponentials in products (exp(a) = E^a while a product is built; never a result).
+    const Expr& e_base() const { return e_base_; }
 
 private:
     explicit Context(ContextSettings s);
     void really_dispose(const Node* n);
+    const Head* declare_builtin(Builtin b);
+    // The node equal to the key (hash, match), else the one create(memory) builds in a block of `bytes`.
+    template <class Match, class Create>
+    Expr find_or_create(uint64_t hash, size_t bytes, Match&& match, Create&& create);
 
-    struct NodePtrHash {
-        size_t operator()(const Node* n) const { return n->hash; }
-    };
-    struct NodeShallowEq {
-        bool operator()(const Node* a, const Node* b) const;
-    };
     static constexpr size_t kShards = 64;
-    struct Shard {
-        std::mutex mu;
-        NodeSet<Node, NodePtrHash, NodeShallowEq> table;
+    // One cache line per shard (no false sharing of the locks); the free blocks, used only when a node is created
+    // or destroyed, are kept apart (pools_[i] belongs to shards_[i] and is guarded by its lock).
+    struct alignas(128) Shard {
+        mutable ShardLock mu;
+        NodeSet<Node> table;
         IntegerInternTable integers;
     };
 
@@ -303,10 +354,39 @@ private:
     std::string id_;
     uint64_t id_hash_ = 0;
     std::unique_ptr<Shard[]> shards_;
+    std::unique_ptr<NodePool[]> pools_;
     mutable std::mutex heads_mu_;
     std::map<std::string, std::unique_ptr<Head>> heads_;
-    Expr zero_, one_, minus_one_, half_;
+    std::atomic<const Head*> builtin_cache_[256] = {};
+    Expr zero_, one_, minus_one_, half_, e_base_;
 };
+
+// Reference counting, inline (copies and destructions of handles are the most frequent kernel operations).
+inline Expr::Expr(const Node* n) : n_(n) {
+    if (n_) n_->rc.fetch_add(1, std::memory_order_relaxed);
+}
+inline Expr::Expr(const Expr& o) : n_(o.n_) {
+    if (n_) n_->rc.fetch_add(1, std::memory_order_relaxed);
+}
+inline Expr& Expr::operator=(const Expr& o) {
+    if (o.n_) o.n_->rc.fetch_add(1, std::memory_order_relaxed);
+    const Node* old = n_;
+    n_ = o.n_;
+    if (old && old->rc.fetch_sub(1, std::memory_order_acq_rel) == 1) old->ctx->dispose(old);
+    return *this;
+}
+inline Expr& Expr::operator=(Expr&& o) noexcept {
+    if (this != &o) {
+        const Node* old = n_;
+        n_ = o.n_;
+        o.n_ = nullptr;
+        if (old && old->rc.fetch_sub(1, std::memory_order_acq_rel) == 1) old->ctx->dispose(old);
+    }
+    return *this;
+}
+inline Expr::~Expr() {
+    if (n_ && n_->rc.fetch_sub(1, std::memory_order_acq_rel) == 1) n_->ctx->dispose(n_);
+}
 
 void check_same_context(const Expr& a, const Expr& b);
 
@@ -322,6 +402,8 @@ bool valid_identifier(const std::string& name);  // [A-Za-z][A-Za-z0-9]*, Greek/
 bool is_known_real(const Expr& e, int depth = 0);
 Expr add(Context* ctx, const std::vector<Expr>& args);
 Expr mul(Context* ctx, const std::vector<Expr>& args);
+Expr add(Context* ctx, std::initializer_list<Expr> args);  // add(ctx, {a, b}) without a temporary vector
+Expr mul(Context* ctx, std::initializer_list<Expr> args);
 Expr pow(const Expr& base, const Expr& exp);
 Expr call(const Head* head, const std::vector<Expr>& args, Context* ctx);
 
