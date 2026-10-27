@@ -4130,6 +4130,11 @@ from .numerics.ode_script import SCRIPT_FUNCTIONS as _NUMERIC_ODES
 BUILTINS.update(_NUMERIC_ODES)
 from .numerics.quadrature_script import SCRIPT_FUNCTIONS as _NUMERIC_QUADRATURE
 BUILTINS.update(_NUMERIC_QUADRATURE)
+from .constraints_script import SPECIAL_FUNCTIONS as _CONSTRAINT_SPECIAL, SCRIPT_FUNCTIONS as _CONSTRAINT_FUNCTIONS
+SPECIAL.update(_CONSTRAINT_SPECIAL)
+BUILTINS.update(_CONSTRAINT_FUNCTIONS)
+_NOT_LISTABLE.update(_CONSTRAINT_FUNCTIONS)
+_VARIABLE_POSITIONS['multistartMinimum'] = (1,)
 from .numerics.quadrature_script import held_nintegrate
 SPECIAL["nintegrate"]=held_nintegrate
 _NOT_LISTABLE.update(_NUMERIC_QUADRATURE)

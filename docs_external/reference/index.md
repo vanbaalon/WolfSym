@@ -8,6 +8,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [Commutative quotients and noncommutative algebras](guide-algebras.md) — Algebras with relations: commutative quotient rings over ℚ(i)(parameters) with canonical normal
 - [Assumptions and conditional calculation](guide-assumptions.md) — Conservative real/complex, sign, integer and rational-interval facts. Unknown inference stays unknown; unsupported conditions are retained. No general quantifier elimination.
 - [Calculus, series, limits and numerics](guide-calculus.md) — Exact differentiation on the shared expression graph (forward mode, all orders at once by Leibniz'
+- [Admissibility and local optimization](guide-constraints-optimization.md) — Exact real sets, bounded integer witnesses and numerical local minima with separate feasibility and stability evidence.
 - [Expressions, syntax and contexts](guide-core.md) — The scalar kernel: immutable, hash-consed expressions over exact numbers in Q(i), built through
 - [Radicals and Gamma ratios in simplify](guide-simplification-radicals-gamma.md) — Exact denesting of square and cube roots, canonical rationalisation of numeric algebraic denominators (with opt-in symbolic conjugates), and reduction of Gamma, factorial, binomial, pochhammer and beta ratios. All three run inside simplify (options denest, rationalize, gamma) and are available as functions; Mathematica's Simplify does none of them.
 - [Integration, differential equations and variational calculus](guide-derivations.md) — The calculus used in derivations: antiderivatives and definite integrals, ordinary differential equations
@@ -122,6 +123,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`christoffel`](christoffel.md) — the Christoffel symbols as a nested list G[a][b][c] = Gamma^a_bc.
 - [`clamp`](clamp.md) — x limited to the interval [lo, hi]: min(hi, max(lo, x)).
 - [`class`](class.md) — a class of immutable objects (in scripts).
+- [`classify_extremum`](classify_extremum.md) — Check scaled stationarity, feasibility and constrained Lagrangian curvature.
 - [`clear`](clear.md) — the names lose their values and definitions and are plain symbols again.
 - [`clifford_algebra`](clifford_algebra.md) — the Clifford algebra {g_i, g_j} = 2·metric[i][j] on generators g0, g1, ….
 - [`clip`](clip.md) — x limited to the interval [lo, hi] (Mathematica's argument layout).
@@ -259,6 +261,8 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`factorial`](factorial.md) — n! for a non-negative integer n; Gamma(n + 1) for a rational n.
 - [`fderiv`](fderiv.md) — the derivative of u of orders k1, k2, ... at the point (a1, a2, ...).
 - [`fields`](fields.md) — the fields of the object as a list of rules a -> value.
+- [`find_instance`](find_instance.md) — Return exact witnesses with explicit exhaustion and budget status.
+- [`find_minimum`](find_minimum.md) — Find a local stationary candidate and independently check feasibility and tangent curvature.
 - [`find_root`](find_root.md) — Solve a local scalar equation or square nonlinear system.
 - [`first`](first.md) — the first element of list (or the first term or factor of a sum or product).
 - [`flatten`](flatten.md) — list with all nested lists spliced into one flat list.
@@ -496,6 +500,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`min_limit`](min_limit.md) — the lower limit (lim inf) of f as x → a; see `max_limit`.
 - [`minimal_polynomial`](minimal_polynomial.md) — the minimal polynomial over the rationals of an algebraic number, in x.
 - [`minimum`](minimum.md) — the least of real values.
+- [`MinimumResult`](MinimumResult.md) — A local numerical candidate and independent diagnostics.
 - [`mixed`](mixed.md) — T^a_b from T_ab: the first index raised.
 - [`mod`](mod.md) — a modulo b for integers or rationals, with the sign of b (floor convention).
 - [`module`](module.md) — runs another script and returns its exports as a namespace.
@@ -504,6 +509,8 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`most`](most.md) — list without its last element.
 - [`mpl`](mpl.md) — Goncharov's multiple polylogarithm G(a₁,…,a_n; y) as an expression.
 - [`mul`](mul.md) — the product of the factors in one step.
+- [`multistart_minimum`](multistart_minimum.md) — Run reproducible local searches and return labeled candidates.
+- [`MultistartResult`](MultistartResult.md) — A reproducible collection of local search results.
 - [`mzv`](mzv.md) — the multiple zeta value or Euler sum with indices s (negative = alternating slot); depth 1 keeps the alternating meaning.
 - [`N`](N.md) — e as a certified numerical enclosure with 20 digits (symbolic parts stay exact).
 - [`names`](names.md) — the function names matching a glob pattern (`*`, `?`), case-insensitive, aliases included.
@@ -621,8 +628,11 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`rationalize_denominator`](rationalize_denominator.md) — write numeric algebraic denominators over a rational denominator.
 - [`re`](re.md) — the real part of z.
 - [`realform.real_continuous`](realform.real_continuous.md) — the antiderivative F of a real integrand f, made real and continuous where f is.
+- [`RealInterval`](RealInterval.md) — A closed/open interval or isolated point.
+- [`RealSet`](RealSet.md) — An exact union of ordered disjoint real intervals.
 - [`reap`](reap.md) — list(value of e, list(list(sown values))), the values passed to sow(x) while e ran.
 - [`rebuild`](rebuild.md) — a node of the same kind (and head) as `like` built from a new argument list.
+- [`reduce_real`](reduce_real.md) — Return the exact real solution set of a univariate rational-polynomial predicate.
 - [`refine`](refine.md) — applies domain-proved identities without requiring a shorter result.
 - [`relations.check_relation`](relations.check_relation.md) — "rejected" if the ball of Σ aᵢxᵢ excludes zero (a proof the relation is false), else "consistent".
 - [`relations.find_integer_relation`](relations.find_integer_relation.md) — a candidate integer relation Σ aᵢxᵢ = 0 among numerical constants (LLL).
@@ -714,6 +724,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`splitting_field`](splitting_field.md) — the splitting field of p over Q as a number field.
 - [`sqrt`](sqrt.md) — the principal square root z^(1/2) (a power, not a function head).
 - [`sqrtDet`](sqrtDet.md) — sqrt(|det g|), the volume element of the metric g, with the perfect squares taken out.
+- [`StabilityResult`](StabilityResult.md) — Separate numerical feasibility, KKT and tangent curvature evidence.
 - [`stats`](stats.md) — structural statistics of `e` from one traversal, without rendering it.
 - [`stieltjesGamma`](stieltjesGamma.md) — the Stieltjes constant γ_n, the coefficients of the Laurent series ζ(s) = 1/(s − 1) + Σ (−1)^n γ_n (s − 1)^n / n!.
 - [`stringJoin`](stringJoin.md) — the concatenation of its arguments written as text.
@@ -971,6 +982,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`while`](while.md) — evaluates body repeatedly while c is true.
 - [`whittaker_w`](whittaker_w.md) — Principal Whittaker W via exp(-z/2)*z^(m+1/2)*U(m-k+1/2,1+2*m,z).
 - [`with`](with.md) — a copy of the object with fields replaced.
+- [`WitnessResult`](WitnessResult.md) — Exact witnesses and explicit search completion evidence.
 - [`zeroForm`](zeroForm.md) — the expression lhs - rhs of an equation (an expression is returned as is).
 - [`zeta`](zeta.md) — the Riemann zeta function ζ(s).
 - [`zeta_basis`](zeta_basis.md) — the irreducible MZVs of weight ≤ w used by zeta_reduce, as index tuples.

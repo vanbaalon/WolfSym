@@ -722,6 +722,26 @@
    "page": "operators.md"
   },
   {
+   "name": "N",
+   "summary": "e as a certified numerical enclosure with 20 digits (symbolic parts stay exact).",
+   "usage": [
+    [
+     "N(e)",
+     "e as a certified numerical enclosure with 20 digits (symbolic parts stay exact)."
+    ],
+    [
+     "N(e, digits)",
+     "the same with the given number of digits."
+    ],
+    [
+     "N({e1, e2, ...}, digits)",
+     "N applied to each element of a list."
+    ]
+   ],
+   "example": "N(pi)\nN(sqrt(2), 40)",
+   "page": "N.md"
+  },
+  {
    "name": "abort",
    "summary": "Requests a targeted cooperative stop of the running calculation; the session keeps its state.",
    "usage": [
@@ -1902,19 +1922,7 @@
    "page": "cos.md"
   },
   {
-   "name": "cosh",
-   "summary": "the hyperbolic cosine.",
-   "usage": [
-    [
-     "cosh(z)",
-     "the hyperbolic cosine."
-    ]
-   ],
-   "example": "series(cosh(x), x, 0, 4)",
-   "page": "cosh.md"
-  },
-  {
-   "name": "coshIntegral",
+   "name": "cosIntegral",
    "summary": "the sine integral Si(z) = ∫₀ᶻ sin(t)/t dt (entire).",
    "usage": [
     [
@@ -1934,7 +1942,19 @@
    "page": "sinIntegral.md"
   },
   {
-   "name": "cosIntegral",
+   "name": "cosh",
+   "summary": "the hyperbolic cosine.",
+   "usage": [
+    [
+     "cosh(z)",
+     "the hyperbolic cosine."
+    ]
+   ],
+   "example": "series(cosh(x), x, 0, 4)",
+   "page": "cosh.md"
+  },
+  {
+   "name": "coshIntegral",
    "summary": "the sine integral Si(z) = ∫₀ᶻ sin(t)/t dt (entire).",
    "usage": [
     [
@@ -2274,18 +2294,6 @@
    "page": "discriminant.md"
   },
   {
-   "name": "divisors",
-   "summary": "the positive divisors of |n| in increasing order.",
-   "usage": [
-    [
-     "divisors(n)",
-     "the positive divisors of |n| in increasing order."
-    ]
-   ],
-   "example": "divisors(12)",
-   "page": "divisors.md"
-  },
-  {
    "name": "divisorSigma",
    "summary": "the sum of the k-th powers of the divisors of |n|.",
    "usage": [
@@ -2296,6 +2304,18 @@
    ],
    "example": "divisor_sigma(1, 12)",
    "page": "divisor_sigma.md"
+  },
+  {
+   "name": "divisors",
+   "summary": "the positive divisors of |n| in increasing order.",
+   "usage": [
+    [
+     "divisors(n)",
+     "the positive divisors of |n| in increasing order."
+    ]
+   ],
+   "example": "divisors(12)",
+   "page": "divisors.md"
   },
   {
    "name": "do",
@@ -2646,38 +2666,6 @@
    "page": "exp.md"
   },
   {
-   "name": "expand",
-   "summary": "distributes products and positive integer powers of sums (over Q(i)).",
-   "usage": [
-    [
-     "expand(e)",
-     "distributes products and positive integer powers of sums (over Q(i))."
-    ],
-    [
-     "expand(e, max_terms=n)",
-     "raises `ExpansionBudgetExceeded` instead of producing more than n terms."
-    ],
-    [
-     "expand(e, modulus=p)",
-     "expands over F_p for a word-size prime p."
-    ]
-   ],
-   "example": "# raises: modulo p the expression must be a polynomial\nexpand(1/(x + 1), modulus=7)",
-   "page": "expand.md"
-  },
-  {
-   "name": "expandNumerator",
-   "summary": "e with the numerator of each rational part expanded, denominator kept as is.",
-   "usage": [
-    [
-     "expandNumerator(e)",
-     "e with the numerator of each rational part expanded, denominator kept as is."
-    ]
-   ],
-   "example": "expandNumerator((x + 1)^2/(x - 1)^2)",
-   "page": "expandNumerator.md"
-  },
-  {
    "name": "expIntegralE",
    "summary": "the exponential integral Ei(z) = −PV∫_{−z}^∞ e^(−t)/t dt.",
    "usage": [
@@ -2708,6 +2696,50 @@
    ],
    "example": "diff(expIntegralE(3, x), x)",
    "page": "expIntegralEi.md"
+  },
+  {
+   "name": "expToTrig",
+   "summary": "exponentials with imaginary exponents combined into cos and sin.",
+   "usage": [
+    [
+     "exp_to_trig(expr)",
+     "exponentials with imaginary exponents combined into cos and sin."
+    ]
+   ],
+   "example": "exp_to_trig(exp(I*x))",
+   "page": "exp_to_trig.md"
+  },
+  {
+   "name": "expand",
+   "summary": "distributes products and positive integer powers of sums (over Q(i)).",
+   "usage": [
+    [
+     "expand(e)",
+     "distributes products and positive integer powers of sums (over Q(i))."
+    ],
+    [
+     "expand(e, max_terms=n)",
+     "raises `ExpansionBudgetExceeded` instead of producing more than n terms."
+    ],
+    [
+     "expand(e, modulus=p)",
+     "expands over F_p for a word-size prime p."
+    ]
+   ],
+   "example": "# raises: modulo p the expression must be a polynomial\nexpand(1/(x + 1), modulus=7)",
+   "page": "expand.md"
+  },
+  {
+   "name": "expandNumerator",
+   "summary": "e with the numerator of each rational part expanded, denominator kept as is.",
+   "usage": [
+    [
+     "expandNumerator(e)",
+     "e with the numerator of each rational part expanded, denominator kept as is."
+    ]
+   ],
+   "example": "expandNumerator((x + 1)^2/(x - 1)^2)",
+   "page": "expandNumerator.md"
   },
   {
    "name": "explain",
@@ -2766,18 +2798,6 @@
    "page": "expressionGraph.md"
   },
   {
-   "name": "expToTrig",
-   "summary": "exponentials with imaginary exponents combined into cos and sin.",
-   "usage": [
-    [
-     "exp_to_trig(expr)",
-     "exponentials with imaginary exponents combined into cos and sin."
-    ]
-   ],
-   "example": "exp_to_trig(exp(I*x))",
-   "page": "exp_to_trig.md"
-  },
-  {
    "name": "extendedGCD",
    "summary": "(g, coefficients) with g = gcd = sum of coefficient*argument.",
    "usage": [
@@ -2808,18 +2828,6 @@
    ],
    "example": "factor(x^2 - 1)",
    "page": "factor.md"
-  },
-  {
-   "name": "factorial",
-   "summary": "n! for a non-negative integer n; Gamma(n + 1) for a rational n.",
-   "usage": [
-    [
-     "factorial(n)",
-     "n! for a non-negative integer n; Gamma(n + 1) for a rational n."
-    ]
-   ],
-   "example": "factorial(5)\nfactorial(20)",
-   "page": "factorial.md"
   },
   {
    "name": "factorInteger",
@@ -2854,6 +2862,18 @@
    "page": "factor_square_free.md"
   },
   {
+   "name": "factorial",
+   "summary": "n! for a non-negative integer n; Gamma(n + 1) for a rational n.",
+   "usage": [
+    [
+     "factorial(n)",
+     "n! for a non-negative integer n; Gamma(n + 1) for a rational n."
+    ]
+   ],
+   "example": "factorial(5)\nfactorial(20)",
+   "page": "factorial.md"
+  },
+  {
    "name": "fderiv",
    "summary": "the derivative of u of orders k1, k2, ... at the point (a1, a2, ...).",
    "usage": [
@@ -2876,6 +2896,30 @@
    ],
    "example": "Pair := class(\"Two numbers.\", fields(a, b := 1), ratio := a / b, scaled(k) := k ratio)\np := Pair(a := 3, b := 4)\nfields(p)\nfields(Pair(7))",
    "page": "fields.md"
+  },
+  {
+   "name": "findInstance",
+   "summary": "Return exact witnesses with explicit exhaustion and budget status.",
+   "usage": [
+    [
+     "find_instance(condition, variables, *, domain=\"reals\", bounds=None, count=1, parameters=None, excluded=(), max_candidates=100000, time_limit=None)",
+     "Return exact witnesses with explicit exhaustion and budget status."
+    ]
+   ],
+   "example": "",
+   "page": "find_instance.md"
+  },
+  {
+   "name": "findMinimum",
+   "summary": "Find a local stationary candidate and independently check feasibility and tangent curvature.",
+   "usage": [
+    [
+     "find_minimum(objective, variables, initial, *, constraints=(), bounds=None, digits=15, variable_scale=None, constraint_scale=None, tol=None, curvature_tol=None, max_iterations=200)",
+     "Find a local stationary candidate and independently check feasibility and tangent curvature."
+    ]
+   ],
+   "example": "findMinimum((x-2)^2,{x,0})",
+   "page": "find_minimum.md"
   },
   {
    "name": "findRoot",
@@ -3414,130 +3458,6 @@
    "page": "hypergeom.fast.hyper_fast_eval.md"
   },
   {
-   "name": "hypergeometric0F1",
-   "summary": "the confluent hypergeometric limit function ₀F₁(; b; z) = Σ zᵏ/((b)ₖ k!).",
-   "usage": [
-    [
-     "hypergeometric0F1(b, z)",
-     "the confluent hypergeometric limit function ₀F₁(; b; z) = Σ zᵏ/((b)ₖ k!)."
-    ]
-   ],
-   "example": "hypergeometric0F1(b, 0)",
-   "page": "hypergeometric0F1.md"
-  },
-  {
-   "name": "hypergeometric0F1Regularized",
-   "summary": "₀F₁(; b; z)/Γ(b), entire in b and z.",
-   "usage": [
-    [
-     "hypergeometric0F1Regularized(b, z)",
-     "₀F₁(; b; z)/Γ(b), entire in b and z."
-    ]
-   ],
-   "example": "hypergeometric0F1Regularized(-2, 0)",
-   "page": "hypergeometric0F1Regularized.md"
-  },
-  {
-   "name": "hypergeometric1F1",
-   "summary": "Kummer's confluent hypergeometric function M(a, b, z) = ₁F₁(a; b; z).",
-   "usage": [
-    [
-     "hypergeometric1F1(a, b, z)",
-     "Kummer's confluent hypergeometric function M(a, b, z) = ₁F₁(a; b; z)."
-    ]
-   ],
-   "example": "diff(hypergeometric1F1(a, b, x), x)",
-   "page": "hypergeometric1F1.md"
-  },
-  {
-   "name": "hypergeometric1F1Regularized",
-   "summary": "₁F₁(a; b; z)/Γ(b), entire in a, b and z.",
-   "usage": [
-    [
-     "hypergeometric1F1Regularized(a, b, z)",
-     "₁F₁(a; b; z)/Γ(b), entire in a, b and z."
-    ]
-   ],
-   "example": "diff(hypergeometric1F1Regularized(a, b, x), x)",
-   "page": "hypergeometric1F1Regularized.md"
-  },
-  {
-   "name": "hypergeometric2F1",
-   "summary": "Gauss's hypergeometric function ₂F₁(a, b; c; z) = Σ (a)ₖ(b)ₖ/(c)ₖ zᵏ/k!.",
-   "usage": [
-    [
-     "hypergeometric2F1(a, b, c, z)",
-     "Gauss's hypergeometric function ₂F₁(a, b; c; z) = Σ (a)ₖ(b)ₖ/(c)ₖ zᵏ/k!."
-    ]
-   ],
-   "example": "hypergeometric2F1(a, b, c, 0)",
-   "page": "hypergeometric2F1.md"
-  },
-  {
-   "name": "hypergeometric2F1Regularized",
-   "summary": "₂F₁(a, b; c; z)/Γ(c), entire in a, b and c.",
-   "usage": [
-    [
-     "hypergeometric2F1Regularized(a, b, c, z)",
-     "₂F₁(a, b; c; z)/Γ(c), entire in a, b and c."
-    ]
-   ],
-   "example": "hypergeometric2F1Regularized(a, b, -2, 0)",
-   "page": "hypergeometric2F1Regularized.md"
-  },
-  {
-   "name": "hypergeometricPFQ",
-   "summary": "the generalized hypergeometric function ₚF_q(a₁…aₚ; b₁…b_q; z) = Σ ∏(aᵢ)ₖ/∏(bⱼ)ₖ zᵏ/k!.",
-   "usage": [
-    [
-     "hypergeometricPFQ(a_list, b_list, z)",
-     "the generalized hypergeometric function ₚF_q(a₁…aₚ; b₁…b_q; z) = Σ ∏(aᵢ)ₖ/∏(bⱼ)ₖ zᵏ/k!."
-    ]
-   ],
-   "example": "hypergeometricPFQ({1, 2, 3}, {4, 5}, x)\nN(hypergeometricPFQ({1, 2, 3}, {5/2, 7/2}, 1/3), 15)",
-   "page": "hypergeometricPFQ.md"
-  },
-  {
-   "name": "hypergeometricPFQDerivative",
-   "summary": "Parameter derivatives of pFq as a node (HG4 head, Mathematica Derivative[{μ..}, {ν..}, 0][HypergeometricPFQ]).",
-   "usage": [
-    [
-     "hypergeom.pfq_derivative_node(mu, nu, a_list, b_list, z)",
-     "∂^μ1/∂a1^μ1 ⋯ ∂^νq/∂bq^νq pFq(a; b; z) as the derivative node hypergeometricPFQDerivative (the fixed heads' derivative heads for 0F1, 1F1, 2F1)."
-    ],
-    [
-     "hypergeom.derivative_target(e)",
-     "(a list, b list, z, mu orders, nu orders, z order) of a parameter-derivative node, or None."
-    ]
-   ],
-   "example": "to_mathematica(D)",
-   "page": "hypergeom.pfq_derivative_node.md"
-  },
-  {
-   "name": "hypergeometricPFQRegularized",
-   "summary": "ₚF_q(a; b; z)/∏Γ(bⱼ), finite at the lower-parameter poles.",
-   "usage": [
-    [
-     "hypergeometricPFQRegularized(a_list, b_list, z)",
-     "ₚF_q(a; b; z)/∏Γ(bⱼ), finite at the lower-parameter poles."
-    ]
-   ],
-   "example": "N(hypergeometricPFQRegularized({1, 2, 3}, {4, -1}, 1/2), 15)",
-   "page": "hypergeometricPFQRegularized.md"
-  },
-  {
-   "name": "hypergeometricU",
-   "summary": "Tricomi's confluent hypergeometric function U(a, b, z), the solution of Kummer's ODE with U ~ z^(−a) at infinity.",
-   "usage": [
-    [
-     "hypergeometricU(a, b, z)",
-     "Tricomi's confluent hypergeometric function U(a, b, z), the solution of Kummer's ODE with U ~ z^(−a) at infinity."
-    ]
-   ],
-   "example": "diff(hypergeometricU(a, b, x), x)",
-   "page": "hypergeometricU.md"
-  },
-  {
    "name": "hyperGerm",
    "summary": "Germs of hypergeometric functions on the principal sheet (HGE §4.3, §8.3).",
    "usage": [
@@ -3724,6 +3644,130 @@
    ],
    "example": "hyper_simplify(hypergeometricU(Fraction(1, 2), Fraction(1, 2), x))",
    "page": "hyper_simplify.md"
+  },
+  {
+   "name": "hypergeometric0F1",
+   "summary": "the confluent hypergeometric limit function ₀F₁(; b; z) = Σ zᵏ/((b)ₖ k!).",
+   "usage": [
+    [
+     "hypergeometric0F1(b, z)",
+     "the confluent hypergeometric limit function ₀F₁(; b; z) = Σ zᵏ/((b)ₖ k!)."
+    ]
+   ],
+   "example": "hypergeometric0F1(b, 0)",
+   "page": "hypergeometric0F1.md"
+  },
+  {
+   "name": "hypergeometric0F1Regularized",
+   "summary": "₀F₁(; b; z)/Γ(b), entire in b and z.",
+   "usage": [
+    [
+     "hypergeometric0F1Regularized(b, z)",
+     "₀F₁(; b; z)/Γ(b), entire in b and z."
+    ]
+   ],
+   "example": "hypergeometric0F1Regularized(-2, 0)",
+   "page": "hypergeometric0F1Regularized.md"
+  },
+  {
+   "name": "hypergeometric1F1",
+   "summary": "Kummer's confluent hypergeometric function M(a, b, z) = ₁F₁(a; b; z).",
+   "usage": [
+    [
+     "hypergeometric1F1(a, b, z)",
+     "Kummer's confluent hypergeometric function M(a, b, z) = ₁F₁(a; b; z)."
+    ]
+   ],
+   "example": "diff(hypergeometric1F1(a, b, x), x)",
+   "page": "hypergeometric1F1.md"
+  },
+  {
+   "name": "hypergeometric1F1Regularized",
+   "summary": "₁F₁(a; b; z)/Γ(b), entire in a, b and z.",
+   "usage": [
+    [
+     "hypergeometric1F1Regularized(a, b, z)",
+     "₁F₁(a; b; z)/Γ(b), entire in a, b and z."
+    ]
+   ],
+   "example": "diff(hypergeometric1F1Regularized(a, b, x), x)",
+   "page": "hypergeometric1F1Regularized.md"
+  },
+  {
+   "name": "hypergeometric2F1",
+   "summary": "Gauss's hypergeometric function ₂F₁(a, b; c; z) = Σ (a)ₖ(b)ₖ/(c)ₖ zᵏ/k!.",
+   "usage": [
+    [
+     "hypergeometric2F1(a, b, c, z)",
+     "Gauss's hypergeometric function ₂F₁(a, b; c; z) = Σ (a)ₖ(b)ₖ/(c)ₖ zᵏ/k!."
+    ]
+   ],
+   "example": "hypergeometric2F1(a, b, c, 0)",
+   "page": "hypergeometric2F1.md"
+  },
+  {
+   "name": "hypergeometric2F1Regularized",
+   "summary": "₂F₁(a, b; c; z)/Γ(c), entire in a, b and c.",
+   "usage": [
+    [
+     "hypergeometric2F1Regularized(a, b, c, z)",
+     "₂F₁(a, b; c; z)/Γ(c), entire in a, b and c."
+    ]
+   ],
+   "example": "hypergeometric2F1Regularized(a, b, -2, 0)",
+   "page": "hypergeometric2F1Regularized.md"
+  },
+  {
+   "name": "hypergeometricPFQ",
+   "summary": "the generalized hypergeometric function ₚF_q(a₁…aₚ; b₁…b_q; z) = Σ ∏(aᵢ)ₖ/∏(bⱼ)ₖ zᵏ/k!.",
+   "usage": [
+    [
+     "hypergeometricPFQ(a_list, b_list, z)",
+     "the generalized hypergeometric function ₚF_q(a₁…aₚ; b₁…b_q; z) = Σ ∏(aᵢ)ₖ/∏(bⱼ)ₖ zᵏ/k!."
+    ]
+   ],
+   "example": "hypergeometricPFQ({1, 2, 3}, {4, 5}, x)\nN(hypergeometricPFQ({1, 2, 3}, {5/2, 7/2}, 1/3), 15)",
+   "page": "hypergeometricPFQ.md"
+  },
+  {
+   "name": "hypergeometricPFQDerivative",
+   "summary": "Parameter derivatives of pFq as a node (HG4 head, Mathematica Derivative[{μ..}, {ν..}, 0][HypergeometricPFQ]).",
+   "usage": [
+    [
+     "hypergeom.pfq_derivative_node(mu, nu, a_list, b_list, z)",
+     "∂^μ1/∂a1^μ1 ⋯ ∂^νq/∂bq^νq pFq(a; b; z) as the derivative node hypergeometricPFQDerivative (the fixed heads' derivative heads for 0F1, 1F1, 2F1)."
+    ],
+    [
+     "hypergeom.derivative_target(e)",
+     "(a list, b list, z, mu orders, nu orders, z order) of a parameter-derivative node, or None."
+    ]
+   ],
+   "example": "to_mathematica(D)",
+   "page": "hypergeom.pfq_derivative_node.md"
+  },
+  {
+   "name": "hypergeometricPFQRegularized",
+   "summary": "ₚF_q(a; b; z)/∏Γ(bⱼ), finite at the lower-parameter poles.",
+   "usage": [
+    [
+     "hypergeometricPFQRegularized(a_list, b_list, z)",
+     "ₚF_q(a; b; z)/∏Γ(bⱼ), finite at the lower-parameter poles."
+    ]
+   ],
+   "example": "N(hypergeometricPFQRegularized({1, 2, 3}, {4, -1}, 1/2), 15)",
+   "page": "hypergeometricPFQRegularized.md"
+  },
+  {
+   "name": "hypergeometricU",
+   "summary": "Tricomi's confluent hypergeometric function U(a, b, z), the solution of Kummer's ODE with U ~ z^(−a) at infinity.",
+   "usage": [
+    [
+     "hypergeometricU(a, b, z)",
+     "Tricomi's confluent hypergeometric function U(a, b, z), the solution of Kummer's ODE with U ~ z^(−a) at infinity."
+    ]
+   ],
+   "example": "diff(hypergeometricU(a, b, x), x)",
+   "page": "hypergeometricU.md"
   },
   {
    "name": "identity",
@@ -5018,24 +5062,16 @@
    "page": "mpl.md"
   },
   {
-   "name": "N",
-   "summary": "e as a certified numerical enclosure with 20 digits (symbolic parts stay exact).",
+   "name": "multistartMinimum",
+   "summary": "Run reproducible local searches and return labeled candidates.",
    "usage": [
     [
-     "N(e)",
-     "e as a certified numerical enclosure with 20 digits (symbolic parts stay exact)."
-    ],
-    [
-     "N(e, digits)",
-     "the same with the given number of digits."
-    ],
-    [
-     "N({e1, e2, ...}, digits)",
-     "N applied to each element of a list."
+     "multistart_minimum(objective, variables, *, bounds, starts, seed, **options)",
+     "Run reproducible local searches and return labeled candidates."
     ]
    ],
-   "example": "N(pi)\nN(sqrt(2), 40)",
-   "page": "N.md"
+   "example": "",
+   "page": "multistart_minimum.md"
   },
   {
    "name": "nabla",
@@ -5218,18 +5254,6 @@
    "page": "numerator.md"
   },
   {
-   "name": "numericalRank",
-   "summary": "Tolerance-dependent rank from singular values, separate from exact matrix_rank.",
-   "usage": [
-    [
-     "numerical_rank(matrix, *, digits=15, tolerance=None, report=False)",
-     "Tolerance-dependent rank from singular values, separate from exact matrix_rank."
-    ]
-   ],
-   "example": "numericalRank({{1,0},{0,1/10^20}},15)",
-   "page": "numerical_rank.md"
-  },
-  {
    "name": "numericEigensystem",
    "summary": "Numerical right eigenpairs and diagnostics for A v = lambda B v.",
    "usage": [
@@ -5312,6 +5336,18 @@
    ],
    "example": "{numericQ(pi),numericQ(x),numericQ(true)}",
    "page": "numericQ.md"
+  },
+  {
+   "name": "numericalRank",
+   "summary": "Tolerance-dependent rank from singular values, separate from exact matrix_rank.",
+   "usage": [
+    [
+     "numerical_rank(matrix, *, digits=15, tolerance=None, report=False)",
+     "Tolerance-dependent rank from singular values, separate from exact matrix_rank."
+    ]
+   ],
+   "example": "numericalRank({{1,0},{0,1/10^20}},15)",
+   "page": "numerical_rank.md"
   },
   {
    "name": "oddQ",
@@ -5618,18 +5654,6 @@
    "page": "pochhammer.md"
   },
   {
-   "name": "polygamma",
-   "summary": "the polygamma function ψ⁽ᵐ⁾(z) = dᵐ⁺¹ log Γ(z)/dzᵐ⁺¹; polygamma(0, z) is the digamma ψ(z).",
-   "usage": [
-    [
-     "polygamma(m, z)",
-     "the polygamma function ψ⁽ᵐ⁾(z) = dᵐ⁺¹ log Γ(z)/dzᵐ⁺¹; polygamma(0, z) is the digamma ψ(z)."
-    ]
-   ],
-   "example": "polygamma(0, 1)",
-   "page": "polygamma.md"
-  },
-  {
    "name": "polyLog",
    "summary": "the polylogarithm Li_s(z) = Σ_{k≥1} zᵏ/kˢ, order first; polyLog(2, z) is the dilogarithm.",
    "usage": [
@@ -5640,6 +5664,18 @@
    ],
    "example": "polyLog(2, 1)",
    "page": "polyLog.md"
+  },
+  {
+   "name": "polygamma",
+   "summary": "the polygamma function ψ⁽ᵐ⁾(z) = dᵐ⁺¹ log Γ(z)/dzᵐ⁺¹; polygamma(0, z) is the digamma ψ(z).",
+   "usage": [
+    [
+     "polygamma(m, z)",
+     "the polygamma function ψ⁽ᵐ⁾(z) = dᵐ⁺¹ log Γ(z)/dzᵐ⁺¹; polygamma(0, z) is the digamma ψ(z)."
+    ]
+   ],
+   "example": "polygamma(0, 1)",
+   "page": "polygamma.md"
   },
   {
    "name": "polynomialGCD",
@@ -6046,6 +6082,18 @@
    "page": "reap.md"
   },
   {
+   "name": "reduceReal",
+   "summary": "Return the exact real solution set of a univariate rational-polynomial predicate.",
+   "usage": [
+    [
+     "reduce_real(condition, variable, *, parameters=None, excluded=(), max_degree=64, max_atoms=128)",
+     "Return the exact real solution set of a univariate rational-polynomial predicate."
+    ]
+   ],
+   "example": "reduceReal(x^2 <= 4 && x != 0,x)",
+   "page": "reduce_real.md"
+  },
+  {
    "name": "refine",
    "summary": "applies domain-proved identities without requiring a shorter result.",
    "usage": [
@@ -6274,18 +6322,6 @@
    "page": "root_reduce.md"
   },
   {
-   "name": "roots",
-   "summary": "all roots of the polynomial p in x with multiplicities, exact, in root order.",
-   "usage": [
-    [
-     "roots(p, x, radicals=True)",
-     "all roots of the polynomial p in x with multiplicities, exact, in root order."
-    ]
-   ],
-   "example": "solve(x^5 - x + 1 = 0, x)",
-   "page": "roots.md"
-  },
-  {
    "name": "rootSum",
    "summary": "Sum over the roots of a polynomial (Mathematica's RootSum).",
    "usage": [
@@ -6296,6 +6332,18 @@
    ],
    "example": "rootSum(t^2 - 3 t + 2, t^3, t)\nintegrate(1/(x^3 + x + 1), x)",
    "page": "root_sum.md"
+  },
+  {
+   "name": "roots",
+   "summary": "all roots of the polynomial p in x with multiplicities, exact, in root order.",
+   "usage": [
+    [
+     "roots(p, x, radicals=True)",
+     "all roots of the polynomial p in x with multiplicities, exact, in root order."
+    ]
+   ],
+   "example": "solve(x^5 - x + 1 = 0, x)",
+   "page": "roots.md"
   },
   {
    "name": "round",
@@ -6610,19 +6658,7 @@
    "page": "sin.md"
   },
   {
-   "name": "sinh",
-   "summary": "the hyperbolic sine.",
-   "usage": [
-    [
-     "sinh(z)",
-     "the hyperbolic sine."
-    ]
-   ],
-   "example": "series(sinh(x) / x, x, 0, 4)",
-   "page": "sinh.md"
-  },
-  {
-   "name": "sinhIntegral",
+   "name": "sinIntegral",
    "summary": "the sine integral Si(z) = ∫₀ᶻ sin(t)/t dt (entire).",
    "usage": [
     [
@@ -6642,7 +6678,19 @@
    "page": "sinIntegral.md"
   },
   {
-   "name": "sinIntegral",
+   "name": "sinh",
+   "summary": "the hyperbolic sine.",
+   "usage": [
+    [
+     "sinh(z)",
+     "the hyperbolic sine."
+    ]
+   ],
+   "example": "series(sinh(x) / x, x, 0, 4)",
+   "page": "sinh.md"
+  },
+  {
+   "name": "sinhIntegral",
    "summary": "the sine integral Si(z) = ∫₀ᶻ sin(t)/t dt (entire).",
    "usage": [
     [
@@ -7134,22 +7182,6 @@
    "page": "timesList.md"
   },
   {
-   "name": "together",
-   "summary": "the canonical rational form: one fraction, numerator and denominator coprime over Q(i).",
-   "usage": [
-    [
-     "together(e)",
-     "the canonical rational form: one fraction, numerator and denominator coprime over Q(i)."
-    ],
-    [
-     "together(e, modulus=p)",
-     "the canonical form over F_p (monic denominator)."
-    ]
-   ],
-   "example": "together(1/x + 1/y)",
-   "page": "together.md"
-  },
-  {
    "name": "toRadicals",
    "summary": "replace each root object by an exact expression in radicals when one is found.",
    "usage": [
@@ -7172,6 +7204,22 @@
    ],
    "example": "toString(x^2 + 1)\ntoString({1, 2})",
    "page": "toString.md"
+  },
+  {
+   "name": "together",
+   "summary": "the canonical rational form: one fraction, numerator and denominator coprime over Q(i).",
+   "usage": [
+    [
+     "together(e)",
+     "the canonical rational form: one fraction, numerator and denominator coprime over Q(i)."
+    ],
+    [
+     "together(e, modulus=p)",
+     "the canonical form over F_p (monic denominator)."
+    ]
+   ],
+   "example": "together(1/x + 1/y)",
+   "page": "together.md"
   },
   {
    "name": "total",

@@ -1,0 +1,94 @@
+{
+  "read_only": true,
+  "evaluated": false,
+  "notes": "Pinned local source bytes. Notebook conversion warnings retained. Authored reductions do not reproduce full vacua or the complete flux lattice; latest paper versions may differ.",
+  "sources": [
+    {
+      "source": {
+        "file": "/Users/k0959535/Dropbox/Programming/2026 WolfSymb/wolf_neural_module/local/arxiv-hep-th-notebooks/2403.07065/MSSS_classicality_check_-_sol_14.nb",
+        "sha256": "cd156a6938b4fadcc46736eb3c9c0c9bcce968d831727164ff25b34a3fb63b9b",
+        "bytes": 486793,
+        "origin": "disk"
+      },
+      "conversion": {
+        "format": "nb",
+        "evaluated": false,
+        "failed": false,
+        "warnings": {
+          "latexUnavailable": 34,
+          "plainOutputs": 34,
+          "unknownBoxes": 7,
+          "parseRecoveries": 5,
+          "unknownHeadList": [
+            "TemplateBox"
+          ]
+        },
+        "unrendered_graphics": 0
+      },
+      "cells": [
+        {
+          "cellNumber": 56,
+          "value": "(*INPUT*)\n\nS0=(T10[1]-6gs*Ns1*LL^2/(r3 *r4 *r5*r6))^2+ (T10[2]-6gs*Ns2*LL^2/(r1 *r2 *r5*r6))^2 +(T10[3]-6gs*Ns3*LL^2/(r3 *r4 *r1*r2))^2 +(F1[5]-gs*N51*LL/r5)^2 +(Fo1-gs *No1*LL/(r1*r4*r6))^2 +(Fo2-gs *No2*LL/(r2*r3*r5))^2+(f[1,4,6]+N1*r1*LL*2*Pi/(r4*r6))^2+(f[2,3,5]-N2*r2*LL*2*Pi/(r3*r5))^2+(f[3,2,5]-N3*r3*LL*2*Pi/(r2*r5))^2+(f[6,1,4]-N6*r6*LL*2*Pi/(r1*r4))^2+ (*( N2*N3-(ArcCosh[n1] /(2*Pi))^2)^2 + (N3/N2-n3/n2)^2 + (n1^2-n2*n3-1)^2+*)(N1*N6+n4^2)^2+(N2*N3+n1^2)^2;\nS=S0/.solvar2;\nvar3={gs,r1,r2,r3,r4,r5,r6,Ns1,Ns2,Ns3,N51,No1,No2,N1,N2,N3,N6,LL,n1,(*n2,n3,*)n4}\n\nrmin=0.00001;\nconstraints={Ns3<= -1 , gs >0 ,gs<= 1 ,r1>=rmin , r2>=rmin , r3>=rmin , r4>=rmin , r5>=rmin , r6>=rmin, Ns1<=16 , Ns2<=16 , Abs[N51]>=1,Abs[No1]>=1, Abs[No2]>=1 ,n1>=1(*,n2>=1,n3>=1*), n4>=1,\nLL>0};\n\n(*Search for solutions*)\nAbsoluteTiming[solution=\nNMinimize[{S, constraints},var3,Method -> {\"\\<RandomSearch\\>\",\"\\<SearchPoints\\>\"->200,\"\\<Tolerance\\>\" -> 0}]]",
+          "metadata": {
+            "virtualCellId": "vcell_cd156a6938b4fadc_56"
+          }
+        }
+      ]
+    },
+    {
+      "source": {
+        "file": "/Users/k0959535/Dropbox/Programming/2026 WolfSymb/wolf_neural_module/local/arxiv-hep-th-notebooks/2503.16599/dS1_9vfinal.nb",
+        "sha256": "06834aeaf657c4b778cfc861961a41b3b68cf421cf5652b4264ce026f2346298",
+        "bytes": 294459,
+        "origin": "disk"
+      },
+      "conversion": {
+        "format": "nb",
+        "evaluated": false,
+        "failed": false,
+        "warnings": {
+          "dynamicOutputs": 2,
+          "graphicsOutputs": 1,
+          "latexUnavailable": 90,
+          "plainOutputs": 89,
+          "unknownBoxes": 1,
+          "parseRecoveries": 53,
+          "unknownHeadList": [
+            "TemplateBox"
+          ]
+        },
+        "unrendered_graphics": 1
+      },
+      "cells": [
+        {
+          "cellNumber": 21,
+          "value": "ω=Exp[2π ⅈ/3]//ComplexExpand;\nintmat=3^10Table[Product[KroneckerDelta[chia[[j]]+chib[[j]]-3](1-ω^chib[[j]]),{j,9}],{chia,Ωls},{chib,Ωls}];",
+          "metadata": {
+            "virtualCellId": "vcell_06834aeaf657c4b7_21"
+          }
+        },
+        {
+          "cellNumber": 65,
+          "value": "FH[G_]:=Module[{H=-D[G,δτ],F},{G+(ω+δτ) H,H}];\nTadpole[G_]:=Module[{fh=FH[G]},fh[[1]].intmat.fh[[2]]]",
+          "metadata": {
+            "virtualCellId": "vcell_06834aeaf657c4b7_65"
+          }
+        },
+        {
+          "cellNumber": 88,
+          "value": "chis={{1,1,1,1,1,1,2,2,2}};\nns=Array[n,2];\nG3=IntBasisFlux[chis,ns]/.{n[1]->1,n[2]->0}\nTadpole[Vec[G3]]//Simplify",
+          "metadata": {
+            "virtualCellId": "vcell_06834aeaf657c4b7_88"
+          }
+        },
+        {
+          "cellNumber": 97,
+          "value": "rks={};\nDo[\ninds=list[[i]];\n(* a flux *)\nchis={{1,1,1,1,1,1,2,2,2},Ω21[[inds[[1]]]],Ω21[[inds[[2]]]],Ω21[[inds[[3]]]]};\nG3=IntBasisFlux[chis,ns];\n\n(* tadpole equal to twelve *)\ntadpole=Tadpole[Vec[G3]]//Simplify;\nsol=FindInstance[tadpole==12,ns,Integers][[1]];\n\n(* Matrix rank *);\nddW=D[W[G3/.sol,2],{coors},{coors}]//Chop;\nrk=MatrixRank[ddW];\nPrint[{i,rk}];\nAppendTo[rks,rk];\n\n,{i,1,Length[list]}]",
+          "metadata": {
+            "virtualCellId": "vcell_06834aeaf657c4b7_97"
+          }
+        }
+      ]
+    }
+  ]
+}

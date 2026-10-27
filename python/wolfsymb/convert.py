@@ -300,6 +300,34 @@ def conv(t, ctx=None):
         if head=='MatrixExp' and len(args)!=1:return _unsupported(head,t,'MatrixExp action on a vector is unsupported','evaluation')
         names={'Eigenvalues':'eigenvalues','Eigenvectors':'eigenvectors','Eigensystem':'eigensystem','MatrixExp':'matrixExp'}
         return C(names[head],matrix_numeric_data(args[0]),*[conv(x) for x in args[1:]])
+    if head in ('Reduce','FindInstance'):
+        maxargs=3 if head=='Reduce' else 4
+        if not 3<=len(args)<=maxargs:
+            return _unsupported(head,t,'an explicit Reals or Integers domain is required','option')
+        domain=args[2].get('value','').removeprefix('System`') if len(args)>2 else 'Reals'
+        if domain not in ('Reals','Integers') or head=='Reduce' and domain!='Reals':
+            return _unsupported(head,t,'only univariate real Reduce and bounded integer/real FindInstance are supported','domain')
+        if head=='Reduce': call=C('reduceReal',conv(args[0]),conv(args[1]))
+        else: call=C('findInstance',conv(args[0]),conv(args[1]),{'atom':'str','value':domain.lower()},*[conv(a) for a in args[3:]])
+        return _with_source_domain(head,args,call)
+    if head=='NMinimize':
+        return _unsupported(head,t,'global optimization is unsupported; use multistartMinimum with explicit bounds, starts and seed for labeled local candidates','evaluation')
+    if head=='FindMinimum':
+        if len(args)<2:return _unsupported(head,t,'starting points required','evaluation')
+        specs=[];options=[];seen=set()
+        for a in args[1:]:
+            if a.get('head')=='List' and not options:
+                specs.append(conv(a));continue
+            if a.get('head')!='Rule' or a['args'][0].get('value') not in ('WorkingPrecision','AccuracyGoal','MaxIterations') or a['args'][1].get('atom')!='int':
+                return _unsupported(head,t,'unsupported local minimization option','option')
+            name=a['args'][0]['value']
+            if name in seen:return _unsupported(head,t,'duplicate option','option')
+            seen.add(name);options.append(C('->',{'atom':'str','value':name},conv(a['args'][1])))
+        # Do not silently turn low-precision parameters into high-precision data.
+        def has_real(node):return node.get('atom')=='real' or any(has_real(a) for a in node.get('args',[]))
+        wp=next((int(a['args'][1]['value']) for a in args[1:] if a.get('head')=='Rule' and a['args'][0].get('value')=='WorkingPrecision'),15)
+        if wp>15 and (has_real(args[0]) or any(a.get('head')=='List' and len(a['args'])==4 and any(has_real(b) for b in a['args'][2:]) for a in args[1:])):return _unsupported(head,t,'high precision requires exact objective and constraint parameters','precision')
+        return _with_source_domain(head,args,C('findMinimum',conv(args[0]),*specs,*options))
     if head == 'NIntegrate':
         return nintegrate_(args)
     if head in ('NDSolve','NDSolveValue'):
@@ -447,7 +475,7 @@ def _source_restrictions(t):
 
 def _with_source_domain(head, args, translated):
     if head not in ("Simplify", "FullSimplify", "Refine", "Solve", "Integrate", "LinearSolve", "NullSpace",
-                    "MatrixRank", "RowReduce", "MatrixPower", "Inverse", "Det") or not args:
+                    "MatrixRank", "RowReduce", "MatrixPower", "Inverse", "Det", "Reduce", "FindInstance", "FindMinimum") or not args:
         return translated
     operand = C("List", *args[:2]) if head == "LinearSolve" else args[0]
     restrictions = _source_restrictions(operand)

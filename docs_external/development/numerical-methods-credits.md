@@ -159,3 +159,33 @@ The accompanying probe calls existing mpmath/SciPy/WolfSymb routines and perform
 an authored exact separable reduction. It does not implement those research
 algorithms or establish new Mathematica speedups. Its source, accuracy checks,
 environment and numerical results are linked from the review.
+
+## Stage 9: exact constraints and local optimization
+
+- FLINT contributors and Fredrik Johansson supply exact QQbar algebraic arithmetic,
+  root isolation and real ordering through the existing WolfSymb algebraic engine.
+  [FLINT QQbar documentation](https://flintlib.org/doc/qqbar.html).
+  WolfSymb's rational sign-chart assembly and bounded integer enumeration are
+  classical constructions; no new CAD algorithm is claimed.
+- Dieter Kraft (1988), [A Software Package for Sequential Quadratic Programming](https://degenerateconic.com/uploads/2018/03/DFVLR_FB_88_28.pdf),
+  DFVLR-FB 88-28, underlies the machine backend called through
+  [SciPy SLSQP](https://docs.scipy.org/doc/scipy/reference/optimize.minimize-slsqp.html).
+  SciPy/NumPy contributors supply constrained least squares, Cholesky, nullspaces
+  and symmetric spectra; mpmath contributors supply the multiprecision arithmetic.
+  Projected damped Newton, KKT tests and Lagrangian tangent-space second-order
+  tests are established methods, independently composed here. Weak active
+  inequalities and rank/zero-mode ambiguities are left unresolved.
+- David Andriot and Fabian Ruehle,
+  [On classical de Sitter solutions and parametric control](https://arxiv.org/abs/2403.07065),
+  provide the vacuum residual channels and admissibility inequalities. Our
+  two-variable fixed-parameter slice is not a complete vacuum reconstruction.
+- Shi Chen, Damian van de Heisteeg and Cumrun Vafa,
+  [Symmetries and M-theory-like Vacua in Four Dimensions](https://arxiv.org/abs/2503.16599),
+  provide the intersection matrix, F.H pairing and saved tadpole-27 flux example.
+  Only a bounded integer scaling family of that pinned example is reconstructed;
+  no full-lattice nonexistence or latest-version tadpole admissibility is inferred.
+- Wolfram Research supplies independent Reduce, FindInstance, FindMinimum and
+  RootReduce checks through the existing Wolfbook kernel. The
+  [Stage 9 report](physics-stage9-report.md) records all timings, remaining slower
+  cases, parameter restrictions and source hashes. Downloaded notebooks are read
+  without execution. No borrowed source implementation or GPU acceleration is claimed.

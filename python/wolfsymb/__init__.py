@@ -46,6 +46,9 @@ from .polytools import (RootInterval, decompose, factor_square_free, interpolati
                         polynomial_lcm, polynomial_quotient, polynomial_quotient_remainder, polynomial_reduce,
                         polynomial_remainder, root_intervals, subresultants)   # core plan C2
 from .geometry import Metric
+from .constraints import reduce_real, find_instance, RealSet, RealInterval, WitnessResult
+from .numerics.optimize import (find_minimum, multistart_minimum, classify_extremum,
+                                MinimumResult, MultistartResult, StabilityResult)
 from .numerics import (NumericValue, NumericArray, approx, numeric_array, NumericOptions,
                        NumericFunction, JacobianEstimate, numeric_function, RootResult, find_root,
                        InterpolatingFunction, interpolation, eigensystem, eigenvalues, eigenvectors,

@@ -472,6 +472,17 @@ integration. High requested digits do not compensate for inaccurate interpolated
 
 ## Stage 9 — admissibility constraints and local optimization
 
+**Status (2026-10-27): implemented and validated within the documented subset.**
+Exact Q-rational univariate sign charts, real/bounded integer witnesses, scaled
+local minimization, reproducible multistart candidates and Lagrangian tangent
+stability checks are available. MP optimization supports unconstrained/box
+objectives; symbolic parameter case splitting and NMinimize remain unsupported.
+Both pinned notebook reductions pass; all nine Mathematica checks pass, with
+seven faster measured calls and two retained performance gaps. See the
+[Stage 9 report](physics-stage9-report.md),
+[public guide](../reference/guide-constraints-optimization.md) and
+[credits](numerical-methods-credits.md).
+
 **Performance follow-up before further numerical expansion:** the
 [post-Stage-8 literature review](physics-optimization-literature-2026-10-27.md)
 prioritizes reusable quadrature rules, exact separability/representation integrals,

@@ -1,0 +1,64 @@
+# find_minimum
+
+> `find_minimum(objective, variables, initial, *, constraints=(), bounds=None, digits=15, variable_scale=None, constraint_scale=None, tol=None, curvature_tol=None, max_iterations=200)`  
+> Find a local stationary candidate and independently check feasibility and tangent curvature.
+
+*Module:* `wolfsymb`
+
+## Details
+
+- Real symbolic objectives with symbolic first/second derivatives. Closed smooth eq/le/ge constraints at machine precision; strict inequalities, disjunctions and unsupported derivative heads fail. Explicit bounds have positive width; initial points must lie in bounds.
+- Machine path: SciPy SLSQP with analytic derivatives, plus up to three interior Newton refinements within the iteration budget. Exactly quadratic positive-definite objectives with affine equalities use a checked Cholesky solve when the candidate respects bounds. Other cases retain SLSQP.
+- At 16..200 digits, only unconstrained/box-constrained objectives are supported: projected damped Newton, descent fallback, at most 60 backtracks per iteration. Exact bounds/scales are needed at high precision. Machine starting guesses locate a solution and are allowed.
+- Variables scale by finite box width or max(1,abs(initial)); user variable_scale overrides. Constraints scale by max(1,initial magnitude,scaled gradient components); constraint_scale overrides. tol tests the scaled KKT residual and scaled violation, default 1e-8 at machine precision or 10^(-floor(digits/2)). curvature_tol uses relative spectral scale with a floor of 1; default 10^(-floor(digits/2)).
+- converged means feasibility and stationarity pass and no definite negative tangent curvature was detected. Unresolved zero modes, critical cones and rank remain explicit in stability; converged alone is not proof of a minimum. Values have working digits but no guaranteed accuracy/enclosure.
+- Converted FindMinimum accepts {objective,constraints}, separate {x,start} or {x,start,lo,hi} specs, WorkingPrecision, AccuracyGoal and MaxIterations. AccuracyGoal maps to absolute scaled KKT tolerance; Wolfram stopping semantics are not identical. Source exclusions need an explicit closed-domain reformulation. The plain converted result requires strict_local_minimum; unresolved candidates raise so their diagnostics are not hidden.
+
+## Examples
+
+### Basic examples
+
+```python
+r=find_minimum(x*x+y*y,[x,y],[0,0],constraints=[eq(x+y,1)])
+float(r.value),r.converged,r.stability.classification
+```
+```text
+= (0.5, True, 'strict_local_minimum')
+```
+
+```ws
+findMinimum((x-2)^2,{x,0})
+```
+```text
+{1.97215226305253e-31, {x -> 2}}
+```
+
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `constraints` |  | `'()'` |  |
+| `bounds` |  | `None` |  |
+| `digits` |  | `15` | correct significant digits of numerical results |
+| `variable_scale` |  | `None` |  |
+| `constraint_scale` |  | `None` |  |
+| `tol` |  | `None` |  |
+| `curvature_tol` |  | `None` |  |
+| `max_iterations` |  | `200` |  |
+
+## Errors
+
+- `E_UNSUPPORTED_DOMAIN`: unsupported expression, domain, constraint or precision
+- `E_NUMERICAL_PRECISION`: converted local minimization did not meet independent checks
+
+## Algorithms and credits
+
+FLINT QQbar supplies exact algebraic roots and comparisons. Local machine optimization uses Dieter Kraft’s SLSQP through SciPy; quadratic solves use Cholesky, and the bounded multiprecision path uses mpmath projected damped Newton. See [Stage 9](../development/physics-stage9-report.md) and [credits](../development/numerical-methods-credits.md).
+
+## Related functions
+
+[`reduce_real`](reduce_real.md) · [`find_instance`](find_instance.md) · [`find_minimum`](find_minimum.md) · [`multistart_minimum`](multistart_minimum.md) · [`classify_extremum`](classify_extremum.md)
+
+## Guides
+
+[Admissibility and local optimization](guide-constraints-optimization.md)
