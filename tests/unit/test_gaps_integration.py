@@ -383,3 +383,146 @@ def test_quadrature_with_an_interior_branch_point_is_fast():
     assert time.perf_counter() - t0 < 1.0
     assert abs(complex(v) - complex(mp.quad(lambda s: 1 / mp.sqrt((mp.mpf(7) / 5 - s) * (mp.mpf(11) / 6 - s) * (s - mp.mpf(13) / 9)),
                                             [mp.mpf(13) / 9, mp.mpf(11) / 6, mp.mpf(17) / 7]))) < 1e-6
+
+
+# ---------------------------------------------------------------- 11 wrong answers found by the Mathematica benchmark (2026-10)
+
+def _dnum(F, f, pt):
+    """(F'(pt), f(pt)) as complex numbers."""
+    return num(w.diff(F, x), pt), num(f, pt)
+
+
+@pytest.mark.parametrize("f", [w.sqrt(w.cos(x)), w.cos(x) ** r(3, 2), w.cos(x) ** r(5, 2), w.sqrt(w.cos(x)) / w.cos(x),
+                               w.sqrt(w.cos(x)) / w.cos(x) ** 2], ids=lambda f: str(f))
+def test_cos_powers_are_antiderivatives_on_both_sides_of_zero(f):
+    # the antiderivative of sqrt(cos x) was odd where it must be even: F' = -f on (-pi/2, 0)
+    F = w.integrate(f, x)
+    for xv in (r(-3, 2), r(-4, 5), r(-2, 5), r(-1, 10), r(1, 10), r(2, 5), r(4, 5), r(3, 2),
+               r(13, 2), r(-13, 2), r(6), r(-6)):          # also one period away (cos > 0 there)
+        d, fv = _dnum(F, f, {x: xv})
+        assert abs(d - fv) < 1e-18 * max(1, abs(fv)), xv
+    # complex points near the real axis (sin x has positive real part: the branch of the sign factor)
+    for z in (w.rational(1, 2) + w.I / 10, w.rational(3, 5) + w.I / 7):
+        d, fv = _dnum(F, f, {x: z})
+        assert abs(d - fv) < 1e-18 * max(1, abs(fv))
+    # continuity at x = 0 (the odd/even matching constant) and the sign of F
+    assert abs(num(F, {x: r(1, 1000)}) + num(F, {x: r(-1, 1000)})) < 1e-12
+    assert abs(num(F, {x: r(1, 10)}) - num(F, {x: r(-1, 10)}) * -1) < 1e-12
+
+
+def test_sin_powers_on_both_sides_of_pi_over_2():
+    f = w.sqrt(w.sin(x)) * w.cos(x) ** 2
+    F = w.integrate(f, x)
+    for xv in (r(1, 3), r(1), r(3, 2), r(2), r(5, 2), r(3)):      # sin > 0 on (0, pi)
+        d, fv = _dnum(F, f, {x: xv})
+        assert abs(d - fv) < 1e-18 * max(1, abs(fv)), xv
+    # shifted and scaled argument: sqrt(cos(2 x + 1)) has cos > 0 on (-pi/4 - 1/2, pi/4 - 1/2)
+    g = w.sqrt(w.cos(3 * x))
+    G = w.integrate(g, x)
+    for xv in (r(-1, 2), r(-1, 5), r(1, 5), r(1, 2)):
+        d, gv = _dnum(G, g, {x: xv})
+        assert abs(d - gv) < 1e-18
+
+
+def _positive_params(names, rng, n_points=6):
+    for _ in range(n_points):
+        yield {nm: r(rng.randint(1, 24), rng.randint(2, 6)) for nm in names}
+
+
+def _check_piecewise_or_refused(f, names, seed, region_point=None):
+    """The generic antiderivative of f is either refused or conditioned: at every parameter point and x where f is real
+    and the conditions hold, F' = f; where they fail the value is not a wrong number (the default branch)."""
+    import random
+    rng = random.Random(seed)
+    try:
+        F = w.integrate(f, x)
+    except UnsupportedDomainError:
+        return "refused"
+    assert F.kind == "call" and F.name == "piecewise"
+    val, cond, default = F.args
+    dF = w.diff(val, x)
+    held = 0
+    for pars in _positive_params(names, rng, 25):
+        for xv in (r(1, 7), r(-1, 3), r(2, 3), r(-3, 2), r(5, 2), r(-6), r(1, 2)):
+            pt = {**pars, x: xv}
+            ok = api.truth(cond, pt)
+            try:
+                fv = num(f, pt)
+            except Exception:  # noqa: BLE001
+                continue
+            if abs(fv.imag) > 1e-12 or abs(fv) > 1e4:
+                continue
+            if ok is True:
+                held += 1
+                assert abs(num(dF, pt) - fv) < 1e-14 * max(1, abs(fv)), pt
+    if region_point is not None:                                # the failing point of the benchmark is outside
+        assert api.truth(cond, region_point) is not True
+    return held
+
+
+def test_i060_parameter_region():
+    # ((e x)^(5/2) sqrt(c - d x^2))/(a - b x^2): the Carlson/Pi form holds for a d > b c; it was returned for all a, b, c, d
+    A, Bs, c, d, e = w.symbols("a b c d e")
+    f = (e * x) ** r(5, 2) * w.sqrt(c - d * x ** 2) / (A - Bs * x ** 2)
+    out = _check_piecewise_or_refused(f, [A, Bs, c, d, e], 3, {A: r(1), Bs: r(2), c: r(5), d: r(1), e: r(3), x: r(1, 7)})
+    assert out == "refused" or out > 0
+
+
+def test_i048_sqrt_of_a_square_has_a_sign_condition():
+    # (d + e x)^(3/2)/((a + b x)^2)^(3/2): the reduction takes ((a + b x)^2)^(3/2) = (a + b x)^3, true for a + b x > 0 only
+    A, Bs, d, e = w.symbols("a b d e")
+    f = (d + e * x) ** r(3, 2) / ((A + Bs * x) ** 2) ** r(3, 2)
+    out = _check_piecewise_or_refused(f, [A, Bs, d, e], 5, {A: r(1), Bs: r(1), d: r(3), e: r(1), x: r(-2)})
+    assert out == "refused" or out > 0
+    # without parameters the real answer is the same on its whole real domain, and complex points with Re(1 + x) > 0 agree
+    g = (1 + x) ** r(3, 2) / ((1 + x) ** 2) ** r(3, 2)
+    G = w.integrate(g, x)
+    for xv in (r(-9, 10), r(-1, 3), r(1, 2), r(7), w.rational(1, 2) + w.I, w.rational(3, 2) - w.I / 3):
+        d_, gv = _dnum(G, g, {x: xv})
+        assert abs(d_ - gv) < 1e-18
+
+
+def test_i087_sign_of_x_in_the_radicand():
+    # (d + e x)^(7/2)/(b x + c x^2)^(3/2): the Carlson R_F, R_D arguments d (c x + b)/x hold for x > 0, c x + b > 0
+    bb, c, d, e = w.symbols("b c d e")
+    f = (d + e * x) ** r(7, 2) / (bb * x + c * x ** 2) ** r(3, 2)
+    out = _check_piecewise_or_refused(f, [bb, c, d, e], 11, {bb: r(11, 5), c: r(11, 3), d: r(3), e: r(4, 3), x: r(-3, 2)})
+    assert out == "refused" or out > 0
+
+
+def test_euler_family_parameter_region():
+    # int (x^2 - 1)/((x^2 + 1) sqrt(x^4 + a x^2 + 1)) = -atan(x sqrt(2 - a)/sqrt(Q))/sqrt(2 - a) is real for a < 2 only:
+    # for a > 2 the same formula had the wrong sign
+    A = w.symbol("a")
+    f = (x ** 2 - 1) / ((x ** 2 + 1) * w.sqrt(x ** 4 + A * x ** 2 + 1))
+    F = w.integrate(f, x)
+    assert "piecewise" in heads(F)
+    assert api.truth(F.args[1], {A: r(7, 2), x: r(1, 3)}) is not True
+    assert api.truth(F.args[1], {A: r(1, 2), x: r(1, 3)}) is True
+    for av in (r(-3), r(1, 2), r(7, 5)):
+        for xv in (r(1, 3), r(2), r(-5, 2)):
+            d, fv = _dnum(F.args[0], f, {A: av, x: xv})
+            assert abs(d - fv) < 1e-18
+
+
+def test_definite_endpoint_singularities_at_both_ends():
+    # the radical vanishes at both ends: the one-sided limits of the antiderivative, no numerical identification
+    import warnings
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        assert w.integrate(1 / w.sqrt(1 - x ** 2), x, -1, 1) == w.pi
+        assert w.integrate(1 / w.sqrt(1 - x ** 2), x, 0, 1) == w.pi / 2
+        assert w.integrate(1 / w.sqrt(1 - x ** 2), x, -1, 0) == w.pi / 2
+        assert w.integrate(1 / w.sqrt(x * (1 - x)), x, 0, 1) == w.pi
+        assert w.integrate(x ** 2 / w.sqrt(1 - x ** 2), x, -1, 1) == w.pi / 2
+        assert w.integrate(w.sqrt(1 - x ** 2), x, -1, 1) == w.pi / 2
+    assert abs(num(w.integrate(1 / w.sqrt(1 - x ** 2), x, r(-1, 2), 1)) - 2 * mp.pi / 3) < 1e-14
+
+
+def test_parametric_antiderivative_checked_on_other_parameter_points():
+    # a result that is not valid for all positive parameters is conditioned, not returned bare: sqrt(a - x^2) type
+    # integrands that hold everywhere stay plain
+    A = w.symbol("a")
+    for g in (1 / w.sqrt(A - x ** 2), 1 / (x ** 2 + A)):
+        F = w.integrate(g, x)
+        assert "piecewise" not in heads(F)

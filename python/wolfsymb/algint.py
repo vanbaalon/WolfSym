@@ -907,7 +907,7 @@ def pseudoelliptic(f, x, sample=None):
     _DECISIONS.append(rec)
     try:
         if sample is None:
-            F = _algebraic_antiderivative(f, x, None)
+            F = _algebraic_antiderivative(f, x, None, guard=False)
         else:
             F = integrate_algebraic(f, x, sample)
     finally:
@@ -2383,7 +2383,20 @@ def _trig_argument(f, x):
     return arg
 
 
+_NO_REFLECT = []         # integrate_trig with an interval in progress: the one-sided forms are wanted (definite integrals)
+
+
 def integrate_trig(f, x, sample, interval=None):
+    if interval is None:
+        return _integrate_trig(f, x, sample, None)
+    _NO_REFLECT.append(1)
+    try:
+        return _integrate_trig(f, x, sample, interval)
+    finally:
+        _NO_REFLECT.pop()
+
+
+def _integrate_trig(f, x, sample, interval=None):
     """An antiderivative of an algebraic function of sin, cos (tan, cot, sec, csc) of c x, by t = sin(c x),
     cos(c x), tan(c x) or tan(c x / 2), valid on the interval around sample[x] where the substitution is
     monotone (|c x| < pi/2 for sin and tan, 0 < c x < pi for cos, |c x| < pi for tan(c x / 2), shifted by
@@ -2446,7 +2459,7 @@ def integrate_trig(f, x, sample, interval=None):
             if lo < wlo - 1e-12 or hi > whi + 1e-12:
                 continue
         try:
-            F = _trig_substitute(f, x, arg, c, t, kind, sample, sv, cv)
+            F = _trig_substitute(f, x, arg, c, t, kind, sample, sv, cv, reflect=not _NO_REFLECT)
         except _NotElliptic:
             F = None
         except Exception:  # noqa: BLE001 - another substitution
@@ -2458,17 +2471,81 @@ def integrate_trig(f, x, sample, interval=None):
     return best
 
 
-def _trig_substitute(f, x, arg, c, t, kind, sample, sv, cv):
+integrate_trig.__doc__ = _integrate_trig.__doc__
+
+
+def _trig_substitute(f, x, arg, c, t, kind, sample, sv, cv, reflect=True):
+    F = _trig_substitute_branch(f, x, arg, c, t, kind, sample, sv, cv, None)
+    if F is None or kind not in ("sin", "cos") or not reflect:
+        return F
+    return _cos_reflect(F, f, x, arg, c, t, sample, sv, cv, kind)
+
+
+def _cos_reflect(F, f, x, arg, c, t, sample, sv, cv, kind):
+    """F from t = cos(arg) is the antiderivative on the window where sin(arg) has the sign of the sample (sin =
+    sig sqrt(1 - t^2)). When the integrand depends on cos(arg) only (the substituted integrand changes sign with sig,
+    so the reflection arg -> 2 k pi - arg leaves f unchanged), F is odd about the zero arg0 of sin next to the
+    sample: sig sgn(sin arg) (F - F(arg0)) is an antiderivative on the whole interval around arg0 as well (the
+    plain F has F' = -f on the other side: sqrt(cos x) on (-pi/2, 0))."""
+    import math
+    sig = (1 if sv > 0 else -1) if kind == "cos" else (1 if cv > 0 else -1)
+    try:
+        other = _trig_substitute_branch(f, x, arg, c, t, kind, sample, sv, cv, -sig, raw=True)
+        mine = _trig_substitute_branch(f, x, arg, c, t, kind, sample, sv, cv, sig, raw=True)
+        if other is None or mine is None:
+            return F
+        smp = {k: v for k, v in sample.items() if k != x}
+        for tv in (api.rational(3, 10), api.rational(11, 20), api.rational(7, 10)):
+            a = complex(api.evaluate(api.substitute(mine + other, {**smp, t: tv}), backend="arb", digits=20))
+            b = complex(api.evaluate(api.substitute(mine, {**smp, t: tv}), backend="arb", digits=20))
+            if abs(a) > 1e-12 * max(1.0, abs(b)):
+                return F
+    except Exception:  # noqa: BLE001 - keep the one-sided form
+        return F
+    coef = api.coefficients(api.expand(arg), x)
+    if kind == "cos":                                   # the zero of sin next to the sample
+        k = round(_value(arg, sample).real / math.pi)
+        x0 = (k * api.pi - coef.get(0, api._as_expr(0))) / coef[1]
+        S = api.sin(arg)
+    else:                                               # the zero of cos
+        k = round(_value(arg, sample).real / math.pi - 0.5)
+        x0 = ((2 * k + 1) * api.pi / 2 - coef.get(0, api._as_expr(0))) / coef[1]
+        S = api.cos(arg)
+    try:
+        c1 = coef[1]
+        u = api.rational(1, 20) / (c1 if _value(c1, sample).real > 0 else -c1)
+        smp = {k_: v for k_, v in sample.items() if k_ != x}
+        x0n = api.substitute(x0, smp)
+        vp, vm = (complex(api.evaluate(api.substitute(F, {**smp, x: x0n + sg * u}), backend="arb", digits=20))
+                  for sg in (1, -1))
+        if abs(vp - vm) > 1e-12 * max(1.0, abs(vp)):         # not even about arg0: F is analytic across it (asin(sin x) = x)
+            return F
+    except Exception:  # noqa: BLE001
+        return F
+    try:
+        F0 = api.substitute(F, {x: x0})
+        v0 = complex(api.evaluate(F0, backend="arb", digits=20))
+        if not (abs(v0.real) < 1e300 and abs(v0.imag) < 1e300) or v0 != v0:
+            return sig * S / api.sqrt(S ** 2) * F
+        F0 = api.simplify(F0)
+        if F0 != 0:
+            F = F - F0
+    except Exception:  # noqa: BLE001 - no finite value at the zero of sin: no continuity to keep
+        pass
+    return sig * S / api.sqrt(S ** 2) * F
+
+
+def _trig_substitute_branch(f, x, arg, c, t, kind, sample, sv, cv, force_sig, raw=False):
     one = api._as_expr(1)
     S, C, dx = None, None, None
     sq = api.sqrt(1 - t ** 2)
     if kind == "sin":                                   # cos = sig sqrt(1 - t^2), dx = dt / (c cos)
-        sig = 1 if cv > 0 else -1
+        sig = force_sig if force_sig is not None else (1 if cv > 0 else -1)
         S, C = t, sig * sq
         dx = 1 / (c * C)
         tv = api.sin(arg)
     elif kind == "cos":                                 # sin = sig sqrt(1 - t^2), dx = -dt / (c sin)
-        sig = 1 if sv > 0 else -1
+        sig = force_sig if force_sig is not None else (1 if sv > 0 else -1)
         S, C = sig * sq, t
         dx = -1 / (c * S)
         tv = api.cos(arg)
@@ -2492,6 +2569,8 @@ def _trig_substitute(f, x, arg, c, t, kind, sample, sv, cv):
     g = _walk(f, visit, {}) * dx
     if x in api.free_symbols(g):                        # x outside the trigonometric functions (sin(x)/x): not this route
         return None
+    if raw:
+        return g
     smp = dict(sample)
     smp[t] = tv if not sample else api.substitute(tv, sample)
     G = integrate_algebraic(g, t, smp)

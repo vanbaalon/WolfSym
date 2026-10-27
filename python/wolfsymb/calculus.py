@@ -1656,10 +1656,14 @@ def _integrate_unscoped(f, x, a=None, b=None, backend: str = "exact", digits: in
     if F is None and a is None:
         F = _algebraic_antiderivative(f, x, assume)
         if F is not None:
-            if not _has_I(f) and "log" in _names(F):
+            if not _has_I(f) and "log" in _names(F) and "piecewise" not in _names(F):
                 from .realform import real_continuous
                 F = real_continuous(F, f, x)     # logarithms of sign-changing algebraic functions made real
             return F
+    if F is None and a is not None:
+        v = _definite_algebraic(f, x, a, b)           # the antiderivative of an algebraic or trigonometric integrand
+        if v is not None:                             # at the interval (endpoints where the radicals vanish included)
+            return v
     holonomic = False
     if F is None and _has_holonomic_special(f, x):
         from .besselint import holonomicAntiderivative
@@ -1692,6 +1696,38 @@ def _integrate_unscoped(f, x, a=None, b=None, backend: str = "exact", digits: in
         from .api import and_, function, piecewise
         return piecewise([(value, and_(*conditions))], default=function("divergent", 0)())
     return value
+
+
+def _definite_algebraic(f, x, a, b):
+    """int_a^b f for an algebraic or trigonometric-algebraic f without parameters, by the antiderivative of
+    wolfsymb.algint built around the midpoint of the interval and its one-sided limits at the ends (the radicals
+    may vanish there: int_-1^1 dx/sqrt(1 - x^2) = pi); checked against the numerical integral. None when the
+    route does not apply or the check fails."""
+    from .algint import integrate_algebraic, integrate_trig, _TRIG
+    from .api import evaluate
+    from .elliptic import _calls
+    from .errors import WolfSymbError
+    if free_symbols(f) - {x} or _is_inf(a) or _is_inf(b) or free_symbols(a) or free_symbols(b):
+        return None
+    try:
+        av = complex(evaluate(a, backend="arb", digits=20)).real
+        bv = complex(evaluate(b, backend="arb", digits=20)).real
+        if not av < bv:
+            return None
+        from fractions import Fraction
+        mid = Fraction((av + bv) / 2).limit_denominator(1 << 16)
+        sample = {x: rational(mid.numerator, mid.denominator)}
+        trig = any(n.name in _TRIG for n in _calls(f))
+        F = integrate_trig(f, x, sample, (a, b)) if trig else integrate_algebraic(f, x, sample)
+        if F is None or "integral" in _names(F):
+            return None
+        conditions = []
+        value = simplify_full(_at(F, x, b, "-", conditions) - _at(F, x, a, "+", conditions))
+        if conditions:
+            return None
+        return _verified(value, f, x, a, b)
+    except (WolfSymbError, ArithmeticError, ValueError, TypeError):
+        return None
 
 
 def _has_holonomic_special(f: Expr, x: Expr) -> bool:
@@ -1818,13 +1854,13 @@ def _relations(assume):
     return out
 
 
-def _assumption_sample(assume, syms):
+def _assumption_sample(assume, syms, seed=20261025):
     """Rational values of syms satisfying the assumed inequalities (deterministic search)."""
     import random
     from .api import evaluate
     rels = _relations(assume)
     syms = sorted(syms, key=str)
-    rng = random.Random(20261025)
+    rng = random.Random(seed)
     def ok(vals):
         for l, r, strict in rels:
             try:
@@ -1842,7 +1878,182 @@ def _assumption_sample(assume, syms):
     raise UnsupportedDomainError(f"integrate: no sample point satisfies the assumptions {assume}")
 
 
-def _algebraic_antiderivative(f, x, assume):
+_REGION_BUDGET = 5.0       # seconds per scan of _check_parameter_region
+
+
+def _region_points(fx, x, grid, xconds, pars, per):
+    """Up to `per` points of the grid, spread over those where f is real (and the conditions on x hold)."""
+    from .api import evaluate, truth
+    good = []
+    for xv in grid:
+        try:
+            if xconds and not all(truth(c, {**pars, x: xv + k}) is True for c in xconds for k in (rational(-1, 500), 0, rational(1, 500))):
+                continue
+            fv = complex(evaluate(substitute(fx, {x: xv}), backend="arb", digits=15))
+        except Exception:  # noqa: BLE001
+            continue
+        if abs(fv.imag) <= 1e-12 * max(1.0, abs(fv)) and abs(fv) <= 1e6:
+            good.append(xv)
+    def smooth(xv):          # f real and of comparable size at 10 h away: the stencil (h = 1/1000) is accurate there
+        try:
+            base = abs(complex(evaluate(substitute(fx, {x: xv}), backend="arb", digits=15)))
+            for sg in (-1, 1):
+                v = complex(evaluate(substitute(fx, {x: xv + sg * rational(1, 100)}), backend="arb", digits=15))
+                if abs(v.imag) > 1e-12 * max(1.0, abs(v)) or not 0.2 * base <= abs(v) <= 5 * base + 1e-9:
+                    return False
+        except Exception:  # noqa: BLE001
+            return False
+        return True
+    order = [round(i * (len(good) - 1) / (per - 1)) for i in range(per)] if len(good) > per else range(len(good))
+    out, used = [], set()
+    for i in order:
+        for j in sorted(range(len(good)), key=lambda j: abs(j - i)):
+            if j not in used and smooth(good[j]):
+                used.add(j)
+                out.append(good[j])
+                break
+    return out
+
+
+def _region_scan(F, f, x, cands, grid, want, conds, per=6):
+    """('fail', description) at the first parameter point where the derivative of F (a five-point stencil, h = 1/1000)
+    disagrees with f at a point x where f is real, else ('ok', n): n comparisons made, at most `want`, within the
+    time budget. For each parameter candidate `per` points are taken from the grid, spread over the real set of f
+    (the components of the real line where f is real are all visited), and the comparisons run breadth first (a
+    slow Arb evaluation of an elliptic integral costs one candidate, not all). Candidates where the conditions on
+    the parameters do not hold are skipped."""
+    from .api import evaluate, truth
+    import time
+    n = 0
+    h = rational(1, 1000)
+    stop = time.perf_counter() + _REGION_BUDGET
+    pconds = [c for c in (conds or []) if x not in free_symbols(c)]
+    xconds = [c for c in (conds or []) if x in free_symbols(c)]
+    live = []
+    for pars in cands:
+        if len(live) >= want:
+            break
+        try:
+            if pconds and not all(truth(c, pars) is True for c in pconds):
+                continue
+        except Exception:  # noqa: BLE001
+            continue
+        fx = substitute(f, pars)
+        pts = _region_points(fx, x, grid, xconds, pars, per)
+        if pts:
+            live.append((pars, fx, substitute(F, pars), pts))
+    for k in range(per):
+        for pars, fx, Fx, pts in live:
+            if k >= len(pts):
+                continue
+            if n >= want or time.perf_counter() > stop:
+                return "ok", n
+            xv = pts[k]
+            try:
+                fv = complex(evaluate(substitute(fx, {x: xv}), backend="arb", digits=20))
+                v = [complex(evaluate(substitute(Fx, {x: xv + j * h}), backend="arb", digits=16)) for j in (-2, -1, 1, 2)]
+            except Exception:  # noqa: BLE001 - not evaluable: nothing to compare
+                continue
+            d = (v[0] - 8 * v[1] + 8 * v[2] - v[3]) / (12 * 0.001)
+            n += 1
+            if abs(d - fv) > 1e-4 * max(1.0, abs(fv)):
+                return "fail", ", ".join(f"{k_} = {v_}" for k_, v_ in pars.items()) + f", x = {xv}"
+    return "ok", n
+
+
+def _region_conditions(F, x, par):
+    """Conditions on the parameters under which the radicals of F that involve parameters only have the sign they
+    have at the sample (sqrt(a d - b c) with a d > b c, ...)."""
+    from .api import evaluate, gt, lt
+    from .elliptic import _pows
+    conds, seen = [], set()
+    for n in _pows(F):
+        if n.kind != "pow" or n.args[1].is_number() and float(complex(evaluate(n.args[1], backend="arb", digits=10)).real) % 1 == 0:
+            continue
+        base = n.args[0]
+        fs = free_symbols(base)
+        if not fs or x in fs or str(base) in seen or not fs <= set(par):
+            continue
+        seen.add(str(base))
+        try:
+            v = complex(evaluate(substitute(base, par), backend="arb", digits=15)).real
+        except Exception:  # noqa: BLE001
+            continue
+        if v > 0:
+            conds.append(gt(base, rational(0, 1)))
+        elif v < 0:
+            conds.append(lt(base, rational(0, 1)))
+    return conds
+
+
+def _square_conditions(f, x, sample, odd=False):
+    """The orientation of sqrt(g^2) = +-g taken at the sample for the factors g (of the radicands of f) that
+    appear to an even power: g > 0 or g < 0 as it is there (the reduction keeps g with that sign; the other side
+    of g = 0 needs the other sign)."""
+    from .api import evaluate, gt, lt
+    from .elliptic import _pows
+    conds, seen = [], set()
+    for n in _pows(f):
+        if n.kind != "pow" or x not in free_symbols(n.args[0]) or n.args[1].is_number() and \
+                float(complex(evaluate(n.args[1], backend="arb", digits=10)).real) % 1 == 0:
+            continue
+        t = factor(together(n.args[0]))
+        for g in (t.args if t.kind == "mul" else [t]):
+            m = 1
+            if g.kind == "pow" and g.args[1].is_number():
+                g, m = g.args[0], int(g.args[1].to_python())
+            if (m % 2 and not odd) or x not in free_symbols(g) or str(g) in seen:
+                continue
+            seen.add(str(g))
+            try:
+                v = complex(evaluate(substitute(g, sample), backend="arb", digits=15)).real
+            except Exception:  # noqa: BLE001
+                continue
+            conds.append(gt(g, rational(0, 1)) if v > 0 else lt(g, rational(0, 1)))
+    return conds
+
+
+def _check_parameter_region(F, f, x, par, assume, trig, sample):
+    """F was built at one sample of the parameters; the formulas of the elliptic, Carlson and Euler reductions are
+    real only on a region of the parameters (the order of a d and b c, the sign of 2 - a). Compare F with the
+    numerical integral at other parameter points (positive ones, or satisfying assume). None when F holds at all of
+    them; else the conditions on the parameters (the signs of the parameter-only radicals at the sample) under
+    which it holds at every point tried; UnsupportedDomainError when no such conditions are found: a wrong answer
+    is worse than none."""
+    import random
+    syms = sorted(par, key=str)
+    rng = random.Random(7919)
+    xs = ([rational(k, 10) for k in range(-70, 71) if k] if trig else
+          [rational(1, 7), rational(-1, 7)] + [rational(k, 2) for k in range(-60, 61) if k])
+    cands = []
+    for trial in range(120):
+        if assume is not None:
+            try:
+                alt = _assumption_sample(assume, set(syms) | {x}, seed=1000 + trial)
+            except UnsupportedDomainError:
+                break
+            if trial < 12 and x in alt and alt[x] not in xs:
+                xs = list(xs) + [alt[x]]
+            alt = {k: v for k, v in alt.items() if k != x}
+        else:
+            alt = {s_: rational(rng.randint(1, 24), rng.randint(2, 6)) for s_ in syms}
+        if all(k in alt for k in syms):
+            cands.append(alt)
+    st, info = _region_scan(F, f, x, cands[:10], xs, 40, None)
+    if st == "ok":
+        return None
+    for odd in (True,):      # the sign of every factor of the radicands (sqrt(g^2) = g included) as at the sample
+        conds = _region_conditions(F, x, par) + _square_conditions(f, x, sample, odd)
+        if conds:
+            st2, n = _region_scan(F, f, x, cands, xs, 16, conds)
+            if st2 == "ok" and n >= 2:
+                return conds
+    raise UnsupportedDomainError(
+        f"integrate: the antiderivative found is not valid for all values of the parameters (it fails at {info}); "
+        "give assume= with the region of the parameters wanted")
+
+
+def _algebraic_antiderivative(f, x, assume, guard=True):
     """Algebraic and trigonometric-algebraic integrands (wolfsymb.algint, elliptic integrals included): an
     antiderivative valid on the interval of x around a sample point (from assume, else 7/10 for trigonometric
     integrands or a point where f is real and finite), checked there against the numerical integral."""
@@ -1901,6 +2112,11 @@ def _algebraic_antiderivative(f, x, assume):
     if abs(d - q) > 1e-12 * max(1.0, abs(q)) + tol:
         raise UnsupportedDomainError(f"integrate: the antiderivative {F} disagrees with the numerical integral "
                                      "(internal error; please report)")
+    if par and guard and "integral" not in _names(F):
+        conds = _check_parameter_region(F, f, x, par, assume, trig, sample)
+        if conds:                                   # F holds on a region of the parameters only
+            from .api import and_, function, piecewise
+            return piecewise([(F, and_(*conds))], default=function("integral", 2)(f, x))
     if assume is None and not trig and not par and "integral" not in _names(F):
         from .algint import piecewise_antiderivative
         try:

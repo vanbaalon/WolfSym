@@ -305,7 +305,9 @@ def test_kubert_pseudo_elliptic_member():
 def test_euler_family_with_parameter():
     # int (x^2 - 1)/((x^2 + 1) sqrt(x^4 + a x^2 + 1)) dx = -atan(x (2 - a)/(sqrt(2 - a) sqrt(x^4 + a x^2 + 1)))/sqrt(2 - a)
     f = (x ** 2 - 1) / ((x ** 2 + 1) * w.sqrt(x ** 4 + a_ * x ** 2 + 1))
-    F = integrate(f, x)
+    G = integrate(f, x)           # the atan form is real for a < 2 only: conditioned (never silently wrong for a > 2)
+    assert "piecewise" in heads(G)
+    F = integrate(f, x, assume="a < 2")
     assert w.leaf_count(F) < 60 and "atan" in heads(F)
     for av in (q(1, 2), q(-3), q(7, 5)):
         for xv in (q(1, 3), q(2), q(-5, 2)):

@@ -364,6 +364,22 @@ Reproduce:
 3. `python -m tests.benchmarks.bench_hpl run`
 4. `python -m tests.benchmarks.bench_hpl report`
 
+## Integration against Mathematica
+
+A mixed corpus of 450 indefinite integrals (a seeded sample of an open integration test suite, symbolic exponents excluded) and 160 definite integrals (classics and standard forms) ran on both systems against Mathematica 15.0.1. Each side had 30 s per integral. An indefinite result counts as correct when its derivative equals the integrand, symbolically or at three random complex points (30 digits). A definite result is compared with certified quadrature. Both sides are held to the same test.
+
+| | records | WolfSymb correct | Mathematica correct | both | WolfSymb only | Mathematica only | neither |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| indefinite | 450 | 200 | 413 | 196 | 4 | 217 | 33 |
+| definite | 160 | 132 | 158 | 131 | 1 | 27 | 1 |
+| all | 610 | 332 | 571 | 327 | 5 | 244 | 34 |
+
+- **Mathematica solves far more of this suite.** The indefinite part is a hard suite built for rule-based integrators, so 44% against 92% says little about everyday integrals; on the section closest to them (independent test problems) WolfSymb solves 40 of 45 and Mathematica 44.
+- **Where WolfSymb loses**, by size: answers that need the polylogarithm (inverse functions or logarithms times rational functions); integrands with inverse trigonometric or hyperbolic functions; integrands that are themselves special functions (none of those 35 is solved); Gaussian and incomplete-Gamma answers, where WolfSymb proves "not elementary" but returns no special function; trigonometric integrands with square roots; algebraic integrands outside the radical-of-a-quartic route, and definite integrals over endpoints where the radical vanishes.
+- **Wrong answers: 0 of 450 indefinite, 0 of 160 definite** (6 of 450 indefinite before the fixes of 27 October: an antiderivative of `sqrt(cos x)` that was odd where it must be even, and parameter-region errors in a few algebraic results, now returned as conditioned results). Mathematica returned none. A further 10 results differ from the integrand only by a branch at complex points and hold on the real domain.
+- **Where WolfSymb is ahead.** Median time on the 327 shared answers is 32 ms against 68 ms (definite integrals: 13 ms against 115 ms), and no WolfSymb answer took more than 10 s while 15 of Mathematica's did. Of 413 solved indefinite integrals of real integrands, 58 of Mathematica's contain `I` and 0 of WolfSymb's. WolfSymb solved 5 records Mathematica returned unevaluated or timed out on. Result size on shared answers: median leaf-count ratio 1.00, with 62% within 1.1x and 20 results more than 5x larger (mostly trigonometric integrands with parameters).
+- Of the 132 definite results, 17 come from numerical identification and are flagged "not proved".
+
 ## Notes
 
 - **Slower than Mathematica:**
