@@ -8,7 +8,8 @@ import random
 from functools import lru_cache
 from .. import api
 from ..errors import UnsupportedDomainError
-from .functions import NumericFunction
+from .functions import NumericFunction, _walk
+from .cache import caches, context_key, assumption_key, _MISSING
 from .values import context, scalar, from_point, input_precision
 
 
@@ -98,10 +99,31 @@ class _Prepared:
         return tuple(values[i] for i in self.layout)
 
 
+def _prepared_derivatives(expression,variables,ctx):
+    """Reuse immutable derivative layouts/constants, never iteration state or answers.
+
+    Key the whole derivative bundle by its source expression, so a warm lookup
+    does not hash a dense n*n Hessian tuple on every solve.
+    """
+    api.check_abort()
+    contexts=tuple(dict.fromkeys(e.context for e in (expression,)+variables))
+    key=(expression,variables,contexts,context_key(ctx),assumption_key())
+    cache=caches()[1];bundle=cache.get(key)
+    if bundle is _MISSING:
+        g,h,quadratic=_derivatives(expression,variables)
+        bundle=(g,h,quadratic,_Prepared(expression,variables,ctx),
+                _Prepared(g,variables,ctx),_Prepared(h,variables,ctx))
+        nodes=set(n for e in set((expression,)+g+h) for n in _walk(e))
+        weight=1024+24*(1+len(g)+len(h))+96*len(nodes)+16*len(variables)
+        api.check_abort()
+        cache.put(key,bundle,weight)
+    return bundle
+
+
 class _Problem:
     def __init__(self, objective, variables, initial, bounds, constraints, digits, variable_scale, constraint_scale):
         if not isinstance(digits,int) or isinstance(digits,bool) or not 15 <= digits <= 200: raise ValueError('digits must be 15..200')
-        self.digits = digits; self.ctx = context(digits if digits<=15 else digits+10)
+        self.digits = digits; self.ctx = context(digits if digits<=15 else digits+10,shared=True)
         c = self.ctx
         self.variables = (variables,) if isinstance(variables,api.Expr) else tuple(variables)
         self.n = len(self.variables)
@@ -130,13 +152,11 @@ class _Problem:
         if any(s<=0 for s in self.scale): raise ValueError('scales must be positive')
         self.relations = _relations(constraints)
         if digits>15 and self.relations: raise UnsupportedDomainError('multiprecision local optimization currently supports unconstrained or box-constrained objectives')
-        self.gexpr,self.hexpr,self.quadratic = _derivatives(objective,self.variables)
-        def prepare(e):return _Prepared(e,self.variables,c)
-        self.f=prepare(objective);self.g=prepare(self.gexpr);self.h=prepare(self.hexpr)
-        derivatives=[_derivatives(e,self.variables) for _,e in self.relations]
-        self.cf=[prepare(e) for _,e in self.relations]
-        self.cg=[prepare(d[0]) for d in derivatives]
-        self.ch=[prepare(d[1]) for d in derivatives]
+        self.gexpr,self.hexpr,self.quadratic,self.f,self.g,self.h = _prepared_derivatives(objective,self.variables,c)
+        derivatives=[_prepared_derivatives(e,self.variables,c) for _,e in self.relations]
+        self.cf=[d[3] for d in derivatives]
+        self.cg=[d[4] for d in derivatives]
+        self.ch=[d[5] for d in derivatives]
         self.evaluations = 0
         self.cscale = tuple(real(s) for s in constraint_scale) if constraint_scale is not None else tuple(max(c.mpf(1),abs(self.eval(f,self.x0)[0]), *(abs(g*s) for g,s in zip(self.eval(j,self.x0),self.scale))) for f,j in zip(self.cf,self.cg))
         if len(self.cscale)!=len(self.relations) or any(s<=0 for s in self.cscale): raise ValueError('one positive scale per constraint')

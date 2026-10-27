@@ -1,0 +1,139 @@
+{
+  "parent_commit": "e37bc722c24520857dd9d3b9c6a503fa8dd5d44a",
+  "native_sha256": "79222797d1d442fb04cecd740e443821d0d67afc86e882c6934a681893fe9cd4",
+  "methodology": "Same script and frozen native extension, separate parent/implementation processes; seven warm samples. Fresh Mathematica FindMinimum; WolfSymb includes independent KKT/curvature validation, Mathematica validates outside timer. No universal speedup claim.",
+  "rows": [
+    {
+      "name": "quadratic20",
+      "before_seconds": 0.0017710409592837095,
+      "after_seconds": 0.0002745420206338167,
+      "speedup": 6.45089212644034,
+      "mathematica_seconds": 0.000266,
+      "mathematica_over_wolfsymb": 0.9688862906519872,
+      "before_first_call": 0.004136833129450679,
+      "after_first_call": 0.004221542039886117,
+      "before_warm_compilations": 21,
+      "after_warm_compilations": 0
+    },
+    {
+      "name": "quadratic63",
+      "before_seconds": 0.006005875067785382,
+      "after_seconds": 0.0009489168878644705,
+      "speedup": 6.329189778992714,
+      "mathematica_seconds": 0.000759,
+      "mathematica_over_wolfsymb": 0.7998593024391453,
+      "before_first_call": 0.009083750192075968,
+      "after_first_call": 0.0089975839946419,
+      "before_warm_compilations": 64,
+      "after_warm_compilations": 0
+    },
+    {
+      "name": "quadratic64",
+      "before_seconds": 0.006167750107124448,
+      "after_seconds": 0.0009534580167382956,
+      "speedup": 6.468821908093902,
+      "mathematica_seconds": 0.000893,
+      "mathematica_over_wolfsymb": 0.9365907930114032,
+      "before_first_call": 0.009162416914477944,
+      "after_first_call": 0.009085542056709528,
+      "before_warm_compilations": 65,
+      "after_warm_compilations": 0
+    },
+    {
+      "name": "quadratic65",
+      "before_seconds": 0.009110875194892287,
+      "after_seconds": 0.0010412500705569983,
+      "speedup": 8.749939570250003,
+      "mathematica_seconds": 0.00098,
+      "mathematica_over_wolfsymb": 0.9411764068124061,
+      "before_first_call": 0.014251625165343285,
+      "after_first_call": 0.009410958038643003,
+      "before_warm_compilations": 131,
+      "after_warm_compilations": 0
+    },
+    {
+      "name": "quadratic100",
+      "before_seconds": 0.01607487490400672,
+      "after_seconds": 0.0019654170610010624,
+      "speedup": 8.178861994725521,
+      "mathematica_seconds": 0.001551,
+      "mathematica_over_wolfsymb": 0.7891454850860082,
+      "before_first_call": 0.023449291940778494,
+      "after_first_call": 0.017457333160564303,
+      "before_warm_compilations": 201,
+      "after_warm_compilations": 0
+    },
+    {
+      "name": "quadratic300",
+      "before_seconds": 0.08230512496083975,
+      "after_seconds": 0.012540250085294247,
+      "speedup": 6.5632762027096785,
+      "mathematica_seconds": 0.013701,
+      "mathematica_over_wolfsymb": 1.0925619430881164,
+      "before_first_call": 0.14851829200051725,
+      "after_first_call": 0.1164012080989778,
+      "before_warm_compilations": 601,
+      "after_warm_compilations": 0
+    },
+    {
+      "name": "chain100",
+      "before_seconds": 0.025467625120654702,
+      "after_seconds": 0.0020395000465214252,
+      "speedup": 12.48719026218819,
+      "mathematica_seconds": 0.003945,
+      "mathematica_over_wolfsymb": 1.9342975778444322,
+      "before_first_call": 0.033620124915614724,
+      "after_first_call": 0.02337866695597768,
+      "before_warm_compilations": 201,
+      "after_warm_compilations": 0
+    },
+    {
+      "name": "chain300",
+      "before_seconds": 0.12466587498784065,
+      "after_seconds": 0.013147749938070774,
+      "speedup": 9.481917101789161,
+      "mathematica_seconds": 0.03085,
+      "mathematica_over_wolfsymb": 2.3464090924539405,
+      "before_first_call": 0.20412129210308194,
+      "after_first_call": 0.14340945798903704,
+      "before_warm_compilations": 601,
+      "after_warm_compilations": 0
+    },
+    {
+      "name": "vacuum15",
+      "before_seconds": 0.0009003751911222935,
+      "after_seconds": 0.0004724168684333563,
+      "speedup": 1.9058912822231477,
+      "mathematica_seconds": 0.004591,
+      "mathematica_over_wolfsymb": 9.718111919298773,
+      "before_first_call": 0.0014693750999867916,
+      "after_first_call": 0.0016672499477863312,
+      "before_warm_compilations": 6,
+      "after_warm_compilations": 0
+    },
+    {
+      "name": "vacuum50",
+      "before_seconds": 0.0028258340898901224,
+      "after_seconds": 0.0018460419960319996,
+      "speedup": 1.5307528734254965,
+      "mathematica_seconds": 0.004437,
+      "mathematica_over_wolfsymb": 2.4035206184567692,
+      "before_first_call": 0.0029765840154141188,
+      "after_first_call": 0.003279375145211816,
+      "before_warm_compilations": 6,
+      "after_warm_compilations": 0
+    },
+    {
+      "name": "cancellation70",
+      "before_seconds": 0.00037554092705249786,
+      "after_seconds": 0.00013608415611088276,
+      "speedup": 2.7596227054272453,
+      "mathematica_seconds": 8.6e-05,
+      "mathematica_over_wolfsymb": 0.6319618863633641,
+      "before_first_call": 0.0005614170804619789,
+      "after_first_call": 0.0010740000288933516,
+      "before_warm_compilations": 2,
+      "after_warm_compilations": 0
+    }
+  ]
+}

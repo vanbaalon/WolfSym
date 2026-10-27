@@ -1,0 +1,471 @@
+{
+  "python": "3.14.6",
+  "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+  "native_sha256": "79222797d1d442fb04cecd740e443821d0d67afc86e882c6934a681893fe9cd4",
+  "methodology": "Fresh public solves: cold preparation, seven warm samples, compilation counts.\n\nRun this same script against the parent and implementation Python trees. No\nmonkeypatch optimization or answer cache; the compile spy runs outside timers.\n",
+  "memory": "Cumulative macOS process peak RSS; cache accounted bytes are conservative storage estimates, not a strict heap/RSS bound.",
+  "rows": [
+    {
+      "name": "quadratic20",
+      "digits": 15,
+      "first_call_seconds": 0.004221542039886117,
+      "seconds": 0.0002745420206338167,
+      "samples": [
+        0.00030204211361706257,
+        0.00025575002655386925,
+        0.0002582920715212822,
+        0.00027520908042788506,
+        0.0002999589778482914,
+        0.0002745420206338167,
+        0.00026975013315677643
+      ],
+      "warm_compilations": 0,
+      "point_error": "0.0",
+      "value": "6.31088724176809e-30",
+      "stationarity": "7.105427357601e-15",
+      "scaled_violation": "0",
+      "classification": "strict_local_minimum",
+      "cache": [
+        {
+          "entries": 21,
+          "accounted_bytes": 50814,
+          "budget_bytes": 16777216,
+          "hits": 348,
+          "misses": 21,
+          "evictions": 0,
+          "bypasses": 0
+        },
+        {
+          "entries": 1,
+          "accounted_bytes": 27864,
+          "budget_bytes": 8388608,
+          "hits": 8,
+          "misses": 1,
+          "evictions": 0,
+          "bypasses": 0
+        }
+      ],
+      "process_peak_rss_bytes": 128548864
+    },
+    {
+      "name": "quadratic63",
+      "digits": 15,
+      "first_call_seconds": 0.0089975839946419,
+      "seconds": 0.0009489168878644705,
+      "samples": [
+        0.0009980001486837864,
+        0.0010592909529805183,
+        0.0009679999202489853,
+        0.000934917014092207,
+        0.0009168749675154686,
+        0.0009137499146163464,
+        0.0009489168878644705
+      ],
+      "warm_compilations": 0,
+      "point_error": "0.0",
+      "value": "4.92914806246692e-29",
+      "stationarity": "2.8421709430404e-14",
+      "scaled_violation": "0",
+      "classification": "strict_local_minimum",
+      "cache": [
+        {
+          "entries": 64,
+          "accounted_bytes": 180810,
+          "budget_bytes": 16777216,
+          "hits": 1079,
+          "misses": 64,
+          "evictions": 0,
+          "bypasses": 0
+        },
+        {
+          "entries": 1,
+          "accounted_bytes": 150376,
+          "budget_bytes": 8388608,
+          "hits": 8,
+          "misses": 1,
+          "evictions": 0,
+          "bypasses": 0
+        }
+      ],
+      "process_peak_rss_bytes": 129826816
+    },
+    {
+      "name": "quadratic64",
+      "digits": 15,
+      "first_call_seconds": 0.009085542056709528,
+      "seconds": 0.0009534580167382956,
+      "samples": [
+        0.000979917123913765,
+        0.0009534580167382956,
+        0.0009399999398738146,
+        0.0011294581927359104,
+        0.0009883330203592777,
+        0.0009427089244127274,
+        0.0009347088634967804
+      ],
+      "warm_compilations": 0,
+      "point_error": "0.0",
+      "value": "5.24469242455532e-29",
+      "stationarity": "2.8421709430404e-14",
+      "scaled_violation": "0",
+      "classification": "strict_local_minimum",
+      "cache": [
+        {
+          "entries": 65,
+          "accounted_bytes": 184218,
+          "budget_bytes": 16777216,
+          "hits": 1096,
+          "misses": 65,
+          "evictions": 0,
+          "bypasses": 0
+        },
+        {
+          "entries": 1,
+          "accounted_bytes": 154232,
+          "budget_bytes": 8388608,
+          "hits": 8,
+          "misses": 1,
+          "evictions": 0,
+          "bypasses": 0
+        }
+      ],
+      "process_peak_rss_bytes": 130023424
+    },
+    {
+      "name": "quadratic65",
+      "digits": 15,
+      "first_call_seconds": 0.009410958038643003,
+      "seconds": 0.0010412500705569983,
+      "samples": [
+        0.0010857079178094864,
+        0.0010101250372827053,
+        0.0009813329670578241,
+        0.000976458890363574,
+        0.001259207958355546,
+        0.0013050001580268145,
+        0.0010412500705569983
+      ],
+      "warm_compilations": 0,
+      "point_error": "0.0",
+      "value": "5.56516716730136e-29",
+      "stationarity": "2.8421709430404e-14",
+      "scaled_violation": "0",
+      "classification": "strict_local_minimum",
+      "cache": [
+        {
+          "entries": 66,
+          "accounted_bytes": 187634,
+          "budget_bytes": 16777216,
+          "hits": 1113,
+          "misses": 66,
+          "evictions": 0,
+          "bypasses": 0
+        },
+        {
+          "entries": 1,
+          "accounted_bytes": 158232,
+          "budget_bytes": 8388608,
+          "hits": 8,
+          "misses": 1,
+          "evictions": 0,
+          "bypasses": 0
+        }
+      ],
+      "process_peak_rss_bytes": 130285568
+    },
+    {
+      "name": "quadratic100",
+      "digits": 15,
+      "first_call_seconds": 0.017457333160564303,
+      "seconds": 0.0019654170610010624,
+      "samples": [
+        0.0019619169179350138,
+        0.00190100003965199,
+        0.002169916871935129,
+        0.0019654170610010624,
+        0.001980166882276535,
+        0.001910791965201497,
+        0.0020575840026140213
+      ],
+      "warm_compilations": 0,
+      "point_error": "0.0",
+      "value": "1.01590493450493e-28",
+      "stationarity": "5.6843418860808e-14",
+      "scaled_violation": "0",
+      "classification": "strict_local_minimum",
+      "cache": [
+        {
+          "entries": 101,
+          "accounted_bytes": 317418,
+          "budget_bytes": 16777216,
+          "hits": 1708,
+          "misses": 101,
+          "evictions": 0,
+          "bypasses": 0
+        },
+        {
+          "entries": 1,
+          "accounted_bytes": 326744,
+          "budget_bytes": 8388608,
+          "hits": 8,
+          "misses": 1,
+          "evictions": 0,
+          "bypasses": 0
+        }
+      ],
+      "process_peak_rss_bytes": 131465216
+    },
+    {
+      "name": "quadratic300",
+      "digits": 15,
+      "first_call_seconds": 0.1164012080989778,
+      "seconds": 0.012540250085294247,
+      "samples": [
+        0.012571708066388965,
+        0.012513458961620927,
+        0.012554708868265152,
+        0.012424458982422948,
+        0.012764166109263897,
+        0.012540250085294247,
+        0.012325917137786746
+      ],
+      "warm_compilations": 0,
+      "point_error": "0.0",
+      "value": "1.02422495186469e-27",
+      "stationarity": "1.13686837721616e-13",
+      "scaled_violation": "0",
+      "classification": "strict_local_minimum",
+      "cache": [
+        {
+          "entries": 301,
+          "accounted_bytes": 1435018,
+          "budget_bytes": 16777216,
+          "hits": 5108,
+          "misses": 301,
+          "evictions": 0,
+          "bypasses": 0
+        },
+        {
+          "entries": 1,
+          "accounted_bytes": 2417944,
+          "budget_bytes": 8388608,
+          "hits": 8,
+          "misses": 1,
+          "evictions": 0,
+          "bypasses": 0
+        }
+      ],
+      "process_peak_rss_bytes": 146178048
+    },
+    {
+      "name": "chain100",
+      "digits": 15,
+      "first_call_seconds": 0.02337866695597768,
+      "seconds": 0.0020395000465214252,
+      "samples": [
+        0.002139375079423189,
+        0.0020395000465214252,
+        0.002129583153873682,
+        0.002150916028767824,
+        0.00201029097661376,
+        0.0020003339741379023,
+        0.0019802500028163195
+      ],
+      "warm_compilations": 0,
+      "point_error": "0.0",
+      "value": "1.34833585034573e-28",
+      "stationarity": "5.6843418860808e-14",
+      "scaled_violation": "0",
+      "classification": "strict_local_minimum",
+      "cache": [
+        {
+          "entries": 101,
+          "accounted_bytes": 440888,
+          "budget_bytes": 16777216,
+          "hits": 1708,
+          "misses": 101,
+          "evictions": 0,
+          "bypasses": 0
+        },
+        {
+          "entries": 1,
+          "accounted_bytes": 364952,
+          "budget_bytes": 8388608,
+          "hits": 8,
+          "misses": 1,
+          "evictions": 0,
+          "bypasses": 0
+        }
+      ],
+      "process_peak_rss_bytes": 146210816
+    },
+    {
+      "name": "chain300",
+      "digits": 15,
+      "first_call_seconds": 0.14340945798903704,
+      "seconds": 0.013147749938070774,
+      "samples": [
+        0.013147749938070774,
+        0.012899500085040927,
+        0.01290195807814598,
+        0.014333958039060235,
+        0.013398166047409177,
+        0.013118040980771184,
+        0.013645374914631248
+      ],
+      "warm_compilations": 0,
+      "point_error": "0.0",
+      "value": "1.13957120734997e-27",
+      "stationarity": "2.27373675443232e-13",
+      "scaled_violation": "0",
+      "classification": "strict_local_minimum",
+      "cache": [
+        {
+          "entries": 301,
+          "accounted_bytes": 1808472,
+          "budget_bytes": 16777216,
+          "hits": 5108,
+          "misses": 301,
+          "evictions": 0,
+          "bypasses": 0
+        },
+        {
+          "entries": 1,
+          "accounted_bytes": 2532952,
+          "budget_bytes": 8388608,
+          "hits": 8,
+          "misses": 1,
+          "evictions": 0,
+          "bypasses": 0
+        }
+      ],
+      "process_peak_rss_bytes": 149848064
+    },
+    {
+      "name": "vacuum15",
+      "digits": 15,
+      "first_call_seconds": 0.0016672499477863312,
+      "seconds": 0.0004724168684333563,
+      "samples": [
+        0.0005308748222887516,
+        0.0006282920949161053,
+        0.0005577499978244305,
+        0.0004724168684333563,
+        0.0004566248971968889,
+        0.000458915950730443,
+        0.00044808280654251575
+      ],
+      "warm_compilations": 0,
+      "point_error": "0.0",
+      "value": "0",
+      "stationarity": "0",
+      "scaled_violation": "0",
+      "classification": "strict_local_minimum",
+      "cache": [
+        {
+          "entries": 6,
+          "accounted_bytes": 18202,
+          "budget_bytes": 16777216,
+          "hits": 570,
+          "misses": 6,
+          "evictions": 0,
+          "bypasses": 0
+        },
+        {
+          "entries": 1,
+          "accounted_bytes": 5448,
+          "budget_bytes": 8388608,
+          "hits": 8,
+          "misses": 1,
+          "evictions": 0,
+          "bypasses": 0
+        }
+      ],
+      "process_peak_rss_bytes": 149897216
+    },
+    {
+      "name": "vacuum50",
+      "digits": 50,
+      "first_call_seconds": 0.003279375145211816,
+      "seconds": 0.0018460419960319996,
+      "samples": [
+        0.0017554580699652433,
+        0.0020527502056211233,
+        0.0023239159490913153,
+        0.002287958050146699,
+        0.0017202910967171192,
+        0.0018460419960319996,
+        0.0017439580988138914
+      ],
+      "warm_compilations": 0,
+      "point_error": "4.70605729773082806999999999999999999999999999999999999999998474823378045728800675122532723e-33",
+      "value": "6.0420343683420507305001041350007514204313410223949e-66",
+      "stationarity": "2.5743748208408736263296907157747431352830646070986e-32",
+      "scaled_violation": "0.0",
+      "classification": "strict_local_minimum",
+      "cache": [
+        {
+          "entries": 6,
+          "accounted_bytes": 19930,
+          "budget_bytes": 16777216,
+          "hits": 840,
+          "misses": 6,
+          "evictions": 0,
+          "bypasses": 0
+        },
+        {
+          "entries": 1,
+          "accounted_bytes": 5448,
+          "budget_bytes": 8388608,
+          "hits": 8,
+          "misses": 1,
+          "evictions": 0,
+          "bypasses": 0
+        }
+      ],
+      "process_peak_rss_bytes": 149946368
+    },
+    {
+      "name": "cancellation70",
+      "digits": 70,
+      "first_call_seconds": 0.0010740000288933516,
+      "seconds": 0.00013608415611088276,
+      "samples": [
+        0.00016170903109014034,
+        0.00013608415611088276,
+        0.00012699980288743973,
+        0.00012695812620222569,
+        0.00012512505054473877,
+        0.0001546249259263277,
+        0.00015604193322360516
+      ],
+      "warm_compilations": 0,
+      "point_error": "0.0",
+      "value": "0.0",
+      "stationarity": "0.0",
+      "scaled_violation": "0",
+      "classification": "strict_local_minimum",
+      "cache": [
+        {
+          "entries": 2,
+          "accounted_bytes": 3402,
+          "budget_bytes": 16777216,
+          "hits": 25,
+          "misses": 2,
+          "evictions": 0,
+          "bypasses": 0
+        },
+        {
+          "entries": 1,
+          "accounted_bytes": 1880,
+          "budget_bytes": 8388608,
+          "hits": 8,
+          "misses": 1,
+          "evictions": 0,
+          "bypasses": 0
+        }
+      ],
+      "process_peak_rss_bytes": 150061056
+    }
+  ]
+}

@@ -237,3 +237,15 @@ certificate, production cache change or GPU acceleration is delivered by this re
   solver/extrapolated results are excluded. Only authored benchmark code was
   evaluated; downloaded notebook sources were read without execution. No GPU,
   WolfNum, fast uncoupling implementation or universal Mathematica speedup is claimed.
+
+## Post-roadmap numerical preparation
+
+The [preparation/cache follow-up](physics-preparation-cache.md) uses independently
+implemented weighted LRU eviction and Python `collections.OrderedDict` and
+`threading.local`. It reuses the existing exact derivative engine, numerical DAG
+lowering, mpmath contexts and SciPy solvers. It introduces no new optimization
+algorithm and does not implement the CasADi/trlib/OSQP candidates discussed above.
+Their existing attribution and the Stage 9 physics-source credits remain in force.
+Wolfram Research provides the fresh independent FindMinimum timings via Wolfbook;
+all benchmark expressions are authored fixtures. No external cache implementation,
+GPU acceleration, solved-answer caching or weakened accuracy criteria is claimed.

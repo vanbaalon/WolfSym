@@ -1,5 +1,7 @@
 # Numerical acceleration after Stage 5
 
+**27 October 2026 follow-up:** [numerical preparation and cache reuse](physics-preparation-cache.md) removes the 64-entry program-cache cliff and reuses local-optimization derivative bundles. These are new measurements; earlier tables below remain unchanged.
+
 The implementation order is native batched interpolation, native bracketed roots
 with method comparisons, safeguarded Taylor-mode Halley, then mixed-precision and
 sparse system solves. Each completed part is committed independently.

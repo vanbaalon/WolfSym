@@ -1,5 +1,7 @@
 # Ten-stage plan: practical theoretical-physics calculations
 
+**Post-roadmap performance work:** [numerical preparation and cache reuse](physics-preparation-cache.md) implements the first Stage 9 optimization priority, with fresh Mathematica comparisons and explicit remaining slower cases.
+
 Date: 26 October 2026. Status: **Stages 1–10 verified within their documented scope; original-package workflow reproduction gaps remain**.
 
 Source: [notebook gap analysis](notebook-gap-analysis-2026-10-26.md),

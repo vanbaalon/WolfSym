@@ -1,5 +1,7 @@
 """Shape, domain and precision contracts for scalar/vector numerical functions."""
 from dataclasses import dataclass
+import sys
+from .cache import caches, context_key, assumption_key, _MISSING
 from fractions import Fraction
 from .. import api
 from ..errors import UnsupportedDomainError
@@ -41,7 +43,6 @@ class NumericFunction:
         self._jac_callback=jacobian
         self._expressions=None
         self._compiled=None
-        self._lowered={}
         if isinstance(function,api.Expr) or isinstance(function,(list,tuple)):
             self.shape,exprs=flatten(function)
             if len(self.shape)>1:raise ValueError('NumericFunction outputs must be scalar or a vector')
@@ -108,27 +109,36 @@ class NumericFunction:
                 if p is not None and p<digits:raise UnsupportedDomainError('callback returned insufficient-precision data')
 
     def _eval_expr(self,e,xs,ctx,digits):
-        # A prepared DAG program avoids recompiling C or rebuilding substitutions
+        # A prepared DAG program avoids repeated lowering or rebuilding substitutions
         # during each nonlinear iteration. Unsupported heads use the Arb engine.
-        key=(e,ctx.prec,id(ctx) if ctx.dps>15 else None)
-        if key not in self._lowered:
-            if len(self._lowered)>=64:self._lowered.clear()
-            nodes=list(_walk(e));positions={n:i for i,n in enumerate(nodes)};program=[]
+        api.check_abort()
+        key=(e.context,e,self.variables,context_key(ctx),assumption_key())
+        cache=caches()[0];program=cache.get(key)
+        if program is _MISSING:
+            nodes=list(_walk(e));positions={n:i for i,n in enumerate(nodes)};instructions=[]
+            inputs={v:i for i,v in enumerate(self.variables)}
             for n in nodes:
-                if n in self.variables:program.append(('input',self.variables.index(n)));continue
-                if not api.free_symbols(n):program.append(('constant',scalar(n,ctx)));continue
+                api.check_abort()
+                if n in inputs:instructions.append(('input',inputs[n]));continue
+                if not api.free_symbols(n):instructions.append(('constant',scalar(n,ctx)));continue
                 args=[positions[a] for a in n.args]
-                if n.kind in ('add','mul','pow'):program.append((n.kind,args));continue
+                if n.kind in ('add','mul','pow'):instructions.append((n.kind,args));continue
                 names={'Gamma':'gamma','polygamma':'polygamma','zeta':'zeta','hurwitzZeta':'zeta',
                        'barnesG':'barnesg','harmonicNumber':'harmonic','conjugate':'conj','abs':'fabs'}
                 name=names.get(n.name,n.name)
                 fn=getattr(ctx,name,None) if n.kind=='call' and n.head.is_builtin and not n.head.orders else None
                 if n.name=='harmonicNumber' and len(n.args)==2:fn=None
                 if fn is None:
-                    self._lowered[key]=None;break
-                program.append(('call',(fn,args)))
-            else:self._lowered[key]=_compile_program(program,ctx)
-        program=self._lowered[key]
+                    program=None;break
+                instructions.append(('call',(fn,args)))
+            else:program=_compile_program(instructions,ctx)
+            # Include retained expression/key references, code and converted constants.
+            weight=512+96*len(nodes)+8*len(self.variables)
+            if program is not None:
+                weight+=sys.getsizeof(program.__code__)+len(program.__code__.co_code)
+                weight+=sum(sys.getsizeof(v)+sys.getsizeof(getattr(v,'_mpf_',())) for v in program.__globals__['constants'])
+            api.check_abort()
+            cache.put(key,program,weight)
         if program is None:
             subs={v:_point_expr(x,e.context) for v,x in zip(self.variables,xs)}
             b=api.evaluate(e,subs,backend='arb',digits=digits)
