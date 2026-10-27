@@ -59,7 +59,7 @@ dsolve(diff(y(x), x, 2) + y(x) - cos(x), y(x))
 dsolve(diff(y(t), t) - sqrt(k/y(t)), y(t))
 ```
 ```text
-= 2^(1/3) * 3^(2/3) * k * ((C1 + t) / k)^(2/3) / 2
+= 2^(1/3) * k * ((3 * C1 + 3 * t) / k)^(2/3) / 2
 ```
 
 ### Hypergeometric equations

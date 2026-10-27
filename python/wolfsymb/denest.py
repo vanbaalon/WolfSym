@@ -790,9 +790,14 @@ def simplify_pass(e, denest_on=True, rationalize=None):
     if denest_on:
         e = denest(e)
     if rationalize:
+        before = e
         e = _rationalize(e, rationalize is True or rationalize == "always", conditions)
         if denest_on:
             e = denest(e)
+        # numeric rationalisation is kept only when it does not make the expression larger
+        # (1/(sqrt(2)+1) -> sqrt(2)-1 shrinks; 1/(2^(1/3)+1) and 1/(1+sqrt(2)+sqrt(3)) grow and stay as written)
+        if rationalize != "always" and rationalize is not True and api.leaf_count(e) > api.leaf_count(before):
+            e = before
     return e, conditions
 
 

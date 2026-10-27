@@ -56,7 +56,7 @@ evaluate(sin(1), backend='arb', digits=25)
 simplify(sin(pi/12)), simplify(sin(pi/5))
 ```
 ```text
-= (sqrt(2) * (sqrt(3) - 1) / 4, sqrt(10 - 2 * sqrt(5)) / 4)
+= ((sqrt(6) - sqrt(2)) / 4, sqrt(10 - 2 * sqrt(5)) / 4)
 ```
 
 ### Possible issues

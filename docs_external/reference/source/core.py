@@ -1074,7 +1074,8 @@ ENTRIES = [
           examples={
               "Basic examples": ["equivalent((x + 1)**2, x**2 + 2*x + 1)", "equivalent((x + 1)**2, x**2 + 1)",
                                  "equivalent(x + 1, x + 2), equivalent(sin(x) + 1, sin(x))",
-                                 "equivalent(sin(x)**2 + cos(x)**2, 1)"],
+                                 "equivalent(sin(x)**2 + cos(x)**2, 1)",
+                                 "%ws\nequivalent(sqrt(8), 2*sqrt(2))"],
               "Options": ["equivalent((x + 1)**2, x**2 + 1, evidence=True)",
                           "equivalent(1/(x - 1) - 1/(x + 1), 2/(x**2 - 1), evidence=True)['method']"],
               "Scope": ["equivalent(sin(x)*(x + 1), x*sin(x) + sin(x))", "equivalent(exp(2*x), exp(x)**2)",

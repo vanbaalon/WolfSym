@@ -127,6 +127,27 @@ simplify(parse('gamma(x + 1)/gamma(x)')), simplify(parse('gamma(x + 1)/gamma(x)'
 = (gamma(x + 1) / gamma(x), gamma(x + 1) / gamma(x))
 ```
 
+powsimp: (1/2)^n (1 + sqrt(5))^n = ((1 + sqrt(5))/2)^n unless powsimp=False:
+
+
+```python
+n = symbol('n')
+simplify(parse('(1/2)^n*(1 + sqrt(5))^n')), simplify(parse('(1/2)^n*(1 + sqrt(5))^n'), powsimp=False)
+```
+```text
+= ((sqrt(5) / 2 + 1/2)^n, (1/2)^n * (sqrt(5) + 1)^n)
+```
+
+modulo: reduce by equations (wolfsymb.modsimp):
+
+
+```python
+simplify(parse('sin(x)^2'), modulo=['cos(x) == 1/2'])
+```
+```text
+= 3/4
+```
+
 A strategy that only proposes factor at the root:
 
 
@@ -204,7 +225,7 @@ simplify(log(p**3))
 simplify(sin(pi/12)), simplify(cos(pi/5)), simplify(atan(2 - sqrt(3)))
 ```
 ```text
-= (sqrt(2) * (sqrt(3) - 1) / 4, (sqrt(5) + 1) / 4, pi / 12)
+= ((sqrt(6) - sqrt(2)) / 4, (sqrt(5) + 1) / 4, pi / 12)
 ```
 
 ```python
@@ -246,6 +267,8 @@ x + 1
 | `denest` | bool | `True` | True (default): replace sqrt(a + b sqrt(c)) and cube roots of a + b sqrt(c) by their denested form when it is proved equal (exact squaring or cubing, principal branch checked with certified numerics) and has no more leaves, for example sqrt(3 + 2 sqrt(2)) -> 1 + sqrt(2); False leaves nested radicals alone. |
 | `rationalize` |  | `None` | None (default, same as 'numeric'): write numeric algebraic denominators over a rational denominator (1/(1 + sqrt(2)) -> sqrt(2) - 1, 1/(sqrt(2) + sqrt(3) + sqrt(5)), 1/(1 + 2^(1/3))), whatever the size. True or 'always' also multiplies symbolic radical denominators by the conjugate (1/(sqrt(x) + sqrt(y)) -> (sqrt(x) - sqrt(y))/(x - y)) and reports the new denominator's nonvanishing under report=True; False disables rationalising. |
 | `gamma` | bool | `True` | True (default): reduce products and ratios of Gamma, factorial, binomial, pochhammer and beta factors collected by argument class modulo the integers (Gamma(x+1)/Gamma(x) -> x, reflection, duplication, pochhammer for a symbolic integer shift, polygamma shifts in sums). The identities hold wherever the input is defined; report=True lists the poles of the input factors. False disables the pass. |
+| `powsimp` | bool | `True` | True (default): merge a^n b^n into (a b)^n and sums of logarithms when the bases are positive (constants, or proved by the assumptions), and absorb positive factors into square roots, for example (1/2)^n (1 + sqrt(5))^n -> ((1 + sqrt(5))/2)^n and log(2) + log(3) -> log(6); False leaves them as the search produced them (wolfsymb.powsimp). |
+| `modulo` |  | `None` | ``modulo`` (equations: strings ``"a == b"``, ``eq`` expressions or a list of them) reduces the result by the Groebner basis of the equations (wolfsymb.modsimp.simplify_modulo). Assumptions accepts native predicates, strings or Assumptions. |
 
 ## Algorithms and credits
 

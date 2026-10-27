@@ -1,3 +1,5 @@
+#include <mutex>
+#include <unordered_map>
 #include "algebraic/algebraic.hpp"
 
 #include <flint/acb.h>
@@ -101,7 +103,34 @@ AlgNum AlgNum::imaginary_unit() {
     return r;
 }
 
+namespace {
+// Roots in root order, by coefficient list: isolating all the roots (factoring first) costs far more than building an
+// expression from them, and the same polynomials recur (root objects are rebuilt from their coefficients on every use).
+std::mutex roots_cache_mutex;
+std::unordered_map<std::string, std::vector<AlgNum>>& roots_cache() {
+    static std::unordered_map<std::string, std::vector<AlgNum>> c;
+    return c;
+}
+}  // namespace
+
 std::vector<AlgNum> AlgNum::all_roots(const std::vector<std::string>& coeffs) {
+    std::string key;
+    for (const auto& c : coeffs) { key += c; key += ','; }
+    {
+        std::lock_guard<std::mutex> lock(roots_cache_mutex);
+        auto it = roots_cache().find(key);
+        if (it != roots_cache().end()) return it->second;
+    }
+    std::vector<AlgNum> all = all_roots_uncached(coeffs);
+    {
+        std::lock_guard<std::mutex> lock(roots_cache_mutex);
+        if (roots_cache().size() >= 256) roots_cache().clear();
+        roots_cache().emplace(std::move(key), all);
+    }
+    return all;
+}
+
+std::vector<AlgNum> AlgNum::all_roots_uncached(const std::vector<std::string>& coeffs) {
     ZPoly P;
     set_poly(P, coeffs);
     if (fmpz_poly_degree(P.p) < 1) throw UnsupportedDomainError("root: the polynomial must be nonconstant");
@@ -266,6 +295,25 @@ long index_by_enclosures(const qqbar_t v) {
     fmpz_poly_init(f);
     fmpz_poly_set(f, QQBAR_POLY(v));  // shallow-safe copy
     long result = 0;
+    if (qqbar_is_real(v)) {
+        // A real number comes after no non-real root: its index is its place among the (sorted) real roots, which is
+        // far cheaper than isolating all d complex roots.
+        for (slong prec = 64; prec <= 1024 && result == 0; prec *= 4) {
+            arb_ptr R = _arb_vec_init(d);
+            slong nr = arb_fmpz_poly_real_roots(R, f, 0, prec);
+            acb_t z;
+            acb_init(z);
+            qqbar_get_acb(z, v, prec);
+            slong self = -1;
+            int unique = 1;
+            for (slong i = 0; i < nr; ++i)
+                if (arb_overlaps(R + i, acb_realref(z))) { if (self >= 0) unique = 0; self = i; }
+            if (unique && self >= 0) result = (long)self + 1;
+            acb_clear(z);
+            _arb_vec_clear(R, d);
+        }
+        if (result) { fmpz_poly_clear(f); return result; }
+    }
     for (slong prec = 64; prec <= 1024 && result == 0; prec *= 4) {
         acb_ptr R = _acb_vec_init(d);
         arb_fmpz_poly_complex_roots(R, f, 0, prec);

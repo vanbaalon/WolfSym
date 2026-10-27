@@ -52,7 +52,7 @@ sqrt(pi) * erf(x) / 2
 >>> closed_sum(1/k**2, k, 1, oo)
 pi^2 / 6
 >>> simplify(sin(pi/12)), diff(sec(x), x)
-(sqrt(2) * (sqrt(3) - 1) / 4, sec(x) * tan(x))
+((sqrt(6) - sqrt(2)) / 4, sec(x) * tan(x))
 >>> xp, xm, g = symbols("xp xm g")             # Zhukovsky variables
 >>> R = quotient_ring([xp, xm], [g*xp**2 - (u + I/2)*xp + g, g*xm**2 - (u - I/2)*xm + g])
 >>> R.reduce(xp + 1/xp)

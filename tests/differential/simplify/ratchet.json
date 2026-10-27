@@ -1,0 +1,6 @@
+{
+ "min_leq_mma_fraction": 0.8,
+ "enforce": false,
+ "note": "plan-core C3 target; recorded, not enforced yet",
+ "min_nontrivial_leq_mma_fraction": 0.8
+}

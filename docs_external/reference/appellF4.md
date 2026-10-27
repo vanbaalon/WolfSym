@@ -34,7 +34,7 @@ evaluate(appellF4(R(1, 3), R(2, 5), R(3, 4), R(5, 6), -3, -2), backend='arb', di
 hyper_simplify(appellF4(R(1, 3), R(2, 5), R(3, 4), R(59, 60), R(-1, 2), R(1, 5)))
 ```
 ```text
-= hypergeometric2F1(1/3, 2/5, 3/4, (3/10 - sqrt(11) * sqrt(19) / 10) / 2) * hypergeometric2F1(1/3, 2/5, 59/60, (17/10 - sqrt(11) * sqrt(19) / 10) / 2)
+= hypergeometric2F1(1/3, 2/5, 3/4, (3/10 - sqrt(209) / 10) / 2) * hypergeometric2F1(1/3, 2/5, 59/60, (17/10 - sqrt(209) / 10) / 2)
 ```
 
 ### Scripts

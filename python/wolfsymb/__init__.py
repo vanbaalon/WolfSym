@@ -61,6 +61,7 @@ from .numbertheory import (factor_integer, prime_q, next_prime, prime, prime_pi,
 from .rsolve import rsolve, generating_function, series_coefficient   # C7 recurrences
 from .denest import rationalize_denominator, denest as denest_radicals   # C1b-lite: denesting, rationalising
 from .gammasimp import gamma_simplify   # C3.5
+from .powsimp import power_simplify   # C3 power and log merging
 from .script import run_script
 from .api import (
     add,

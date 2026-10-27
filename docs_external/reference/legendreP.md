@@ -109,7 +109,7 @@ legendreP(n, x, type=2)
 integrate(exp(-p*x)*legendreP(nu, x), x, 1, oo, assume='p > 0')
 ```
 ```text
-= sqrt(2) * besselK(nu + 1/2, p) / (sqrt(pi) * sqrt(p))
+= sqrt(2) * besselK(nu + 1/2, p) / sqrt(pi * p)
 ```
 
 ### Properties and relations

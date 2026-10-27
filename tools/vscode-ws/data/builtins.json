@@ -2510,6 +2510,22 @@
    "page": "epsilon.md"
   },
   {
+   "name": "equivalent",
+   "summary": "`True` if a = b is proved, `False` if refuted with a witness, `Unknown` otherwise.",
+   "usage": [
+    [
+     "equivalent(a, b)",
+     "`True` if a = b is proved, `False` if refuted with a witness, `Unknown` otherwise."
+    ],
+    [
+     "equivalent(a, b, evidence=True)",
+     "a dict with `value`, `trust`, `witness` and `method`."
+    ]
+   ],
+   "example": "equivalent(sqrt(8), 2*sqrt(2))",
+   "page": "equivalent.md"
+  },
+  {
    "name": "erf",
    "summary": "the error function 2/√π ∫₀ᶻ e^(−t²) dt (entire).",
    "usage": [
@@ -3936,6 +3952,22 @@
    ],
    "example": "inverse({{1, 2}, {3, 4}})\ninverse({{a, b}, {c, d}})",
    "page": "inverse.md"
+  },
+  {
+   "name": "isZero",
+   "summary": "True, False or None for expr == 0 by an exact ladder.",
+   "usage": [
+    [
+     "is_zero(expr, seconds=20.0)",
+     "True, False or None for expr == 0 by an exact ladder."
+    ],
+    [
+     "zero_test(expr, seconds=20.0)",
+     "(value, rung) with the step that decided."
+    ]
+   ],
+   "example": "isZero(log(2) + log(3) - log(6))",
+   "page": "is_zero.md"
   },
   {
    "name": "jacobiAmplitude",
@@ -5526,6 +5558,18 @@
    "page": "power_recurrence.md"
   },
   {
+   "name": "powerSimplify",
+   "summary": "merge a^n b^n into (a b)^n and sums of logarithms when the bases are positive.",
+   "usage": [
+    [
+     "power_simplify(expr, assumptions=None, powers=True, logs=True)",
+     "merge a^n b^n into (a b)^n and sums of logarithms when the bases are positive."
+    ]
+   ],
+   "example": "powerSimplify(log(2) + log(3))",
+   "page": "power_simplify.md"
+  },
+  {
    "name": "prepend",
    "summary": "list with x added as a first element.",
    "usage": [
@@ -6288,6 +6332,18 @@
    ],
    "example": "simplify(x/(x + 1) + 1/(x + 1))",
    "page": "simplify.md"
+  },
+  {
+   "name": "simplifyModulo",
+   "summary": "simplify an expression modulo polynomial, trigonometric and exponential equations.",
+   "usage": [
+    [
+     "simplify_modulo(expr, equations, variables=None, seconds=30.0)",
+     "simplify an expression modulo polynomial, trigonometric and exponential equations."
+    ]
+   ],
+   "example": "simplifyModulo(sin(x)^2, {cos(x) = 1/2})",
+   "page": "simplify_modulo.md"
   },
   {
    "name": "sin",

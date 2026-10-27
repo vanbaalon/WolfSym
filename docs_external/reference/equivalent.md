@@ -49,6 +49,13 @@ equivalent(sin(x)**2 + cos(x)**2, 1)
 = True
 ```
 
+```ws
+equivalent(sqrt(8), 2*sqrt(2))
+```
+```text
+true
+```
+
 ### Scope
 
 ```python

@@ -2221,13 +2221,17 @@ def _has_trig(e) -> bool:
 def simplify(expr, propose=None, estimate=None, measure: str = "leaf_count",
              budget: Budget | None = None, max_states: int = 200, max_candidates: int = 64,
              patience: int = 50, report: bool = False, assumptions=None,
-             denest: bool = True, rationalize=None, gamma: bool = True):
+             denest: bool = True, rationalize=None, gamma: bool = True, powsimp: bool = True, modulo=None):
     """Refine under scoped assumptions, then run bounded exact simplification search.
 
     ``denest`` (default True) denests ``sqrt(a + b sqrt(c))`` and cube roots when the result is proved equal and not
     larger; ``rationalize`` (default None = numeric algebraic denominators always; True or "always" also conjugates
     symbolic radicals with conditions; False off); ``gamma`` (default True) reduces Gamma, factorial, binomial,
-    pochhammer and beta ratios (wolfsymb.denest, wolfsymb.gammasimp).
+    pochhammer and beta ratios (wolfsymb.denest, wolfsymb.gammasimp); ``powsimp`` (default True) merges
+    ``a^n b^n`` and sums of logarithms when the bases are positive (wolfsymb.powsimp).
+
+    ``modulo`` (equations: strings ``"a == b"``, ``eq`` expressions or a list of them) reduces the result by the
+    Groebner basis of the equations (wolfsymb.modsimp.simplify_modulo).
 
     Assumptions accepts native predicates, strings or Assumptions. report=True
     includes required_conditions and residual_assumptions alongside the existing
@@ -2237,7 +2241,7 @@ def simplify(expr, propose=None, estimate=None, measure: str = "leaf_count",
     original = _as_expr(expr)
     facts = Assumptions(current_assumptions(), assumptions)
     e = _refine(original, facts)
-    _ext = dict(denest=denest, rationalize=rationalize, gamma=gamma, facts=facts)
+    _ext = dict(denest=denest, rationalize=rationalize, gamma=gamma, powsimp=powsimp, facts=facts)
     from .simplifyext import pre_simplify as _pre_simplify
     e, _pre_conditions = _pre_simplify(e, **_ext)
     forward = symbol_substitutions(e, facts)
@@ -2245,11 +2249,16 @@ def simplify(expr, propose=None, estimate=None, measure: str = "leaf_count",
     r = _simplify_search(substitute(e, forward) if forward else e, propose, estimate, measure,
                          budget, max_states, max_candidates, patience, report=True)
     r["value"] = _refine(substitute(r["value"], back) if back else r["value"], facts)
-    _post, _post_conditions = _pre_simplify(r["value"], **_ext)
+    _post, _post_conditions = _pre_simplify(r["value"], post=True, **_ext)
     if _post is not r["value"]:
         r["value"] = _post
         if measure == "leaf_count":
             r["cost_after"] = leaf_count(_post)
+    if modulo is not None:  # equations: reduce by their Groebner basis (wolfsymb.modsimp)
+        from .simplifyext import modulo_pass
+        r["value"] = modulo_pass(r["value"], modulo)
+        if measure == "leaf_count":
+            r["cost_after"] = leaf_count(r["value"])
     if not report:
         return r["value"]
     if back:

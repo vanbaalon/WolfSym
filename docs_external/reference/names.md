@@ -20,7 +20,7 @@
 names('elliptic*')
 ```
 ```text
-= ['elliptic.definite', 'elliptic.GR', 'elliptic.to_carlson', 'ellipticE', 'ellipticF', 'ellipticK', 'ellipticPi']
+= ['elliptic.definite', 'elliptic.GR', 'elliptic.to_carlson', 'elliptic_theta', 'ellipticE', 'ellipticF', 'ellipticK', 'ellipticPi', 'ellipticTheta']
 ```
 
 ```python
@@ -61,7 +61,7 @@ names(pattern='*Series*')
 names("series")
 ```
 ```text
-{Series, series}
+{series, Series}
 ```
 
 ## Options
