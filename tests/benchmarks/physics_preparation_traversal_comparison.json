@@ -1,0 +1,94 @@
+{
+  "baseline": "98b1e40",
+  "native_sha256": "b77e0be1553d2152c2e42d59859a2bbf80002a14f22d22a495966ae236fc976f",
+  "rows": [
+    {
+      "name": "diagonal1000",
+      "first_speedup": 1.007518648514468,
+      "first_reduction_percent": 0.746254029695026,
+      "warm_speedup": 1.0586956180615104,
+      "mathematica_over_wolf_first": 2.5781461559180503,
+      "mathematica_over_wolf_warm": 51.530578279846665
+    },
+    {
+      "name": "chain300",
+      "first_speedup": 1.0170684101069074,
+      "first_reduction_percent": 1.678196858470249,
+      "warm_speedup": 1.0245402111802866,
+      "mathematica_over_wolf_first": 0.9204560220341008,
+      "mathematica_over_wolf_warm": 14.451996326710015
+    },
+    {
+      "name": "band2300",
+      "first_speedup": 1.0443093261209604,
+      "first_reduction_percent": 4.242931190277255,
+      "warm_speedup": 1.0323717727159865,
+      "mathematica_over_wolf_first": 0.9891954831617769,
+      "mathematica_over_wolf_warm": 17.456817898010957
+    },
+    {
+      "name": "dense20",
+      "first_speedup": 1.1464499380365938,
+      "first_reduction_percent": 12.774211343881559,
+      "warm_speedup": 1.1064224574386963,
+      "mathematica_over_wolf_first": 0.3726708123932257,
+      "mathematica_over_wolf_warm": 2.3930941060688586
+    },
+    {
+      "name": "dense100",
+      "first_speedup": 1.1608314429579467,
+      "first_reduction_percent": 13.85484894758947,
+      "warm_speedup": 1.0320874517962162,
+      "mathematica_over_wolf_first": 0.11659993256494915,
+      "mathematica_over_wolf_warm": 3.099374451195938
+    },
+    {
+      "name": "dense300",
+      "first_speedup": 1.3035452319380638,
+      "first_reduction_percent": 23.286129587292027,
+      "warm_speedup": 1.0615272929244388,
+      "mathematica_over_wolf_first": 0.13704852134270953,
+      "mathematica_over_wolf_warm": 6.358475475691663
+    },
+    {
+      "name": "dense400",
+      "first_speedup": 1.346457855158835,
+      "first_reduction_percent": 25.731058260116512,
+      "warm_speedup": 1.0494969258720148,
+      "mathematica_over_wolf_first": 0.1939190949105714,
+      "mathematica_over_wolf_warm": 9.253103917521447
+    },
+    {
+      "name": "fullDense100",
+      "first_speedup": 1.1167198540983514,
+      "first_reduction_percent": 10.452026411994975,
+      "warm_speedup": 0.9995783087893474,
+      "mathematica_over_wolf_first": 0.6832073759913607,
+      "mathematica_over_wolf_warm": 43.23043667660696
+    },
+    {
+      "name": "dense600",
+      "first_speedup": 1.2774933994143085,
+      "first_reduction_percent": 21.721709054741943,
+      "warm_speedup": 1.0205267746402351,
+      "mathematica_over_wolf_first": 0.2109304208736915,
+      "mathematica_over_wolf_warm": 11.032032444200151
+    },
+    {
+      "name": "fullDense200",
+      "first_speedup": 1.0308451755698556,
+      "first_reduction_percent": 2.9922219457256705,
+      "warm_speedup": 0.9793690263229408,
+      "mathematica_over_wolf_first": 0.5752150465031107,
+      "mathematica_over_wolf_warm": 80.4081485421969
+    },
+    {
+      "name": "quartic40",
+      "first_speedup": 0.998341574607225,
+      "first_reduction_percent": -0.16611803364270372,
+      "warm_speedup": 0.9334730083962796,
+      "mathematica_over_wolf_first": 0.4126299339854447,
+      "mathematica_over_wolf_warm": 0.36774281988176305
+    }
+  ]
+}

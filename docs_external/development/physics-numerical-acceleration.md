@@ -1,5 +1,7 @@
 # Numerical acceleration after Stage 5
 
+**First-call preparation follow-up:** [implicit dense layout construction and reduced DAG traversal](physics-preparation-traversal.md) reduce the shared dense first-call cost by 22–26% at 300–600 variables. General dense gains are smaller; the nonlinear control and dense first calls remain behind Mathematica.
+
 **Dense affine gradient follow-up:** [exact affine preparation and compact dense storage](physics-affine-gradient.md) remove the 600-variable cache cliff, with first/warm Mathematica comparisons and full curvature checks. Dense first-use costs remain a priority.
 
 **Native Hessian preparation follow-up:** [dependency-selected reverse rows and shared graph inspection](physics-hessian-preparation.md) implement the first literature-review experiment, with first-call and warm Mathematica comparisons.

@@ -80,29 +80,43 @@ class _HessianLayout:
 @lru_cache(maxsize=128)
 def _derivatives(expr, variables):
     gradient=tuple(api.gradient(expr,variables))
-    columns={v:j for j,v in enumerate(variables)}; entries={}
+    columns={v:j for j,v in enumerate(variables)}; all_variables=set(variables)
+    positions=None; values=[]
     zero=api.number(0,expr.context); n=len(variables)
     # An absent variable has an identically zero derivative. Never infer a
     # structural zero from a numerical sample or drop a small coefficient.
     for i,g in enumerate(gradient):
         api.check_abort()
-        js=sorted(columns[v] for v in api.free_symbols(g) if v in columns)
+        symbols=api.free_symbols(g)
+        js=range(n) if symbols==all_variables else sorted(columns[v] for v in symbols if v in columns)
         # One native reverse pass shares work across a coupled row. Keep scalar
         # differentiation for tiny rows and heads unsupported by reverse mode.
         if len(js)>=3:
             try:row=api.gradient(g,[variables[j] for j in js])
             except UnsupportedDomainError:row=[api.diff(g,variables[j]) for j in js]
         else:row=[api.diff(g,variables[j]) for j in js]
-        for j,e in zip(js,row):
-            if e!=zero:entries[i*n+j]=e
-    bandwidth=max((abs(k//n-k%n) for k in entries),default=0)
-    if bandwidth>max(1,n//4) or any(entries.get((k%n)*n+k//n,zero)!=e for k,e in entries.items()):
-        bandwidth=None
-    positions=range(n*n) if len(entries)==n*n else tuple(entries)
+        # Complete rows need no n*n index dictionary. Materialize positions only
+        # on encountering a missing entry, including all preceding full rows.
+        if len(js)==n and all(e!=zero for e in row):
+            if positions is not None:positions.extend(range(i*n,(i+1)*n))
+            values.extend(row)
+        else:
+            if positions is None:positions=list(range(i*n))
+            for j,e in zip(js,row):
+                if e!=zero:positions.append(i*n+j);values.append(e)
+    if positions is None:
+        positions=range(n*n);bandwidth=max(0,n-1)
+    else:
+        positions=tuple(positions)
+        bandwidth=max((abs(k//n-k%n) for k in positions),default=0)
+    if bandwidth>max(1,n//4):bandwidth=None
+    else:
+        entries=dict(zip(positions,values))
+        if any(entries.get((k%n)*n+k//n,zero)!=e for k,e in entries.items()):bandwidth=None
     # Retain one Python Expr wrapper per distinct entry, as well as sharing the
     # native DAG. A dense constant matrix otherwise retains n*n duplicate wrappers.
     unique={}
-    expressions=tuple(unique.setdefault(e,e) for e in entries.values())
+    expressions=tuple(unique.setdefault(e,e) for e in values)
     hessian=_HessianLayout(n,positions,expressions,bandwidth)
     return gradient,hessian,all(not api.free_symbols(e) for e in unique)
 
@@ -229,7 +243,7 @@ def _affine_offsets(expressions,variables):
         args=node.args;deps=[dependent[a] for a in args]
         dep=any(deps);dependent[node]=dep
         if not dep:offsets[node]=node
-        elif node.kind=='add':offsets[node]=sum((offsets[a] for a in args),zero)
+        elif node.kind=='add':offsets[node]=sum((offsets[a] for a in args if offsets[a] is not zero),zero)
         elif node.kind=='mul' and sum(deps)==1:
             value=api.number(1,node.context)
             for a in args:
@@ -237,6 +251,8 @@ def _affine_offsets(expressions,variables):
                 if value==zero:break
             offsets[node]=value
         else:return None
+        # Normalize exact zero once per node, not once for every incoming edge.
+        if offsets[node]==zero:offsets[node]=zero
     return tuple(offsets[e] for e in expressions)
 
 
@@ -254,7 +270,7 @@ def _prepared_derivatives(expression,variables,ctx):
         g,h,quadratic=_derivatives(expression,variables)
         hp=_PreparedHessian(h,variables,ctx)
         offsets=(_affine_offsets(g,variables) if quadratic and ctx.dps<=15 and
-                 h.n>=20 and len(h.expressions)>=h.n*h.n//2 and h.bandwidth is None else None)
+                 h.n>=20 and 2*len(h.expressions)>=h.n*h.n and h.bandwidth is None else None)
         gp=None
         if offsets is not None:
             try:gp=_AffineGradient(offsets,hp,ctx)

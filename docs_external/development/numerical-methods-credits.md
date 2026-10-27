@@ -361,3 +361,14 @@ algorithms from the literature review. No new GPU backend or WolfNum dependency
 is added. Machine accumulation order can differ; arbitrary precision retains the
 generic evaluator. The report records the conservative dispatch, cache budgets,
 independent validation, first-use deficits and general dense controls.
+
+## First-call traversal and layout follow-up
+
+The [preparation follow-up](physics-preparation-traversal.md) applies standard
+memoized iterative DAG traversal, implicit row-major indexing and exact-zero
+elimination inside WolfSymb. Dependency-selected native differentiation and all
+existing numerical backends retain their earlier attribution. No external source
+implementation, new AD algorithm, GPU code or library dependency is introduced.
+The report includes native-identical paired measurements, general dense/nonlinear
+controls, original profile records and fresh Wolfram Research comparisons.
+Sparse coloring, HVP and compiler/GPU methods in the dated review remain proposals.

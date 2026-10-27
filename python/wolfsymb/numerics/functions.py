@@ -282,7 +282,7 @@ def _walk_many(expressions,*,max_nodes=None,max_edges=None):
             if len(seen)%1024==0:api.check_abort()
             if (max_nodes is not None and len(seen)>max_nodes or
                     max_edges is not None and edges>max_edges):return None
-            stack.append((n,True));stack.extend((a,False) for a in reversed(args))
+            stack.append((n,True));stack.extend((a,False) for a in reversed(args) if a not in seen)
         api.check_abort()
     return out
 

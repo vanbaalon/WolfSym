@@ -769,3 +769,5 @@ Get more detail on demand:
 - frobenius(eq, y(
 
 - [Dense affine gradient preparation](development/physics-affine-gradient.md): exact affine recognition, compact dense Hessian storage, 600-variable cache-cliff removal, precision/fallback tests and Mathematica comparisons.
+
+- [First-call preparation overhead](development/physics-preparation-traversal.md): implicit dense Hessian construction, shared-DAG traversal reductions, exact-zero offsets, profiles and dense/nonlinear Mathematica comparisons.
