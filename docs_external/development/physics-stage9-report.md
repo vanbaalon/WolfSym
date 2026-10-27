@@ -167,6 +167,15 @@ runner segfaults on the frozen native extension, reproduced on the unchanged
 Stage 8 checkout with the same warnings; the eleven new reference pages and all
 their examples generate successfully. No native code or downloaded source is changed.
 
+Stage 9 is committed as `f94b7c4`, on top of the concurrent core commit
+`0b79da3`. The merged committed tree passes 176 selected constraint, quadrature,
+compatibility, algebraic and assumption tests with the current native extension.
+The shared workspace additionally passes 80 constraint/quadrature/compatibility
+checks. Concurrent staged and unstaged changes were preserved. The timing table
+above records the original Stage 9 benchmark environment; it is not a fresh
+measurement of every subsequent native/core change.
+
+
 ```sh
 python -m pytest -q tests/unit/test_constraints_optimize.py
 python tests/benchmarks/physics_stage9.py
