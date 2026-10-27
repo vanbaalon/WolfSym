@@ -773,3 +773,5 @@ Get more detail on demand:
 - [First-call preparation overhead](development/physics-preparation-traversal.md): implicit dense Hessian construction, shared-DAG traversal reductions, exact-zero offsets, profiles and dense/nonlinear Mathematica comparisons.
 
 - [Bounded numerical graph inspection](development/physics-numeric-inspection.md): large immutable-DAG reuse, explicit memory accounting, balanced cold/warm audits, rejected compiler experiment and Mathematica comparisons.
+
+- [Bounded native machine arithmetic](development/physics-machine-program.md): scalar arithmetic interpreter, measured crossover, precision/domain fallback, full-solve and Mathematica comparisons.

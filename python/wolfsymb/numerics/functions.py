@@ -5,7 +5,7 @@ from .cache import caches, context_key, assumption_key, _MISSING
 from fractions import Fraction
 from .. import api
 from ..errors import UnsupportedDomainError
-from .values import NumericValue, NumericArray, context, scalar, input_precision, from_point, flatten
+from .values import NumericValue, NumericArray, context, scalar, input_precision, from_point, flatten, _MachineContext
 
 
 _VECTOR_MAX_OUTPUTS=4096
@@ -14,6 +14,7 @@ _VECTOR_MAX_EDGES=250000
 _INSPECTION_MIN_NODES=4096
 _INSPECTION_MAX_BYTES=2*1024*1024
 _INSPECTION_MAX_EDGES=250000
+_MACHINE_PROGRAM_MIN_NODES=256
 
 
 @dataclass(frozen=True)
@@ -126,17 +127,21 @@ class NumericFunction:
                 p=input_precision(v)
                 if p is not None and p<digits:raise UnsupportedDomainError('callback returned insufficient-precision data')
 
-    def _eval_expr(self,e,xs,ctx,digits):
+    def _eval_expr(self,e,xs,ctx,digits,*,portable=False):
         # A prepared DAG program avoids repeated lowering or rebuilding substitutions
         # during each nonlinear iteration. Unsupported heads use the Arb engine.
         api.check_abort()
         key=(e.context,e,self.variables,context_key(ctx),assumption_key())
+        if portable:key=('portable',)+key
         cache=caches()[0];program=cache.get(key)
         if program is _MISSING:
             inspected=self._inspection
             nodes=inspected[1] if inspected is not None and inspected[0]==(e,) else _walk(e)
             instructions=_lower_instructions(nodes,self.variables,ctx)
-            program=None if instructions is None else _compile_program(instructions,ctx)
+            program=None
+            if instructions is not None:
+                if not portable:program=_machine_program(instructions,self.variables,ctx)
+                if program is None:program=_compile_program(instructions,ctx)
             weight=_program_weight(program,nodes,self.variables)
             api.check_abort()
             cache.put(key,program,weight)
@@ -144,6 +149,14 @@ class NumericFunction:
             subs={v:_point_expr(x,e.context) for v,x in zip(self.variables,xs)}
             b=api.evaluate(e,subs,backend='arb',digits=digits)
             return scalar(b,ctx)
+        native=getattr(api._core,'MachineArithmeticProgram',None)
+        if native is not None and isinstance(program,native):
+            if isinstance(ctx,_MachineContext) and all(isinstance(x,(float,int)) for x in xs):
+                value=program(xs)
+                if value is not None:return value
+            # Complex points and exceptional intermediate arithmetic retain the
+            # original Python behavior, in a separately accounted cache entry.
+            return self._eval_expr(e,xs,ctx,digits,portable=True)
         return program(xs)
 
     def _eval_vector(self,xs,ctx,digits):
@@ -337,6 +350,7 @@ def _lower_instructions(nodes,variables,ctx):
 def _program_weight(program,nodes,variables):
     # Include retained key/DAG references, bytecode, constants and call slots.
     weight=512+96*len(nodes)+8*len(variables)
+    if hasattr(program,'storage_bytes'):return weight+program.storage_bytes
     if program is not None:
         weight+=sys.getsizeof(program.__code__)+len(program.__code__.co_code)
         weight+=sum(sys.getsizeof(v)+sys.getsizeof(getattr(v,'_mpf_',())) for v in program.__globals__['constants'])
@@ -348,6 +362,32 @@ def numeric_function(function,variables=None,**kwargs):
     if hasattr(function,'as_numeric_function'):
         return function.as_numeric_function()
     return function if isinstance(function,NumericFunction) else NumericFunction(function,variables,**kwargs)
+
+
+def _machine_program(instructions,variables,ctx):
+    """Bounded scalar real arithmetic; no compiler subprocess or rounded-state reuse."""
+    native=getattr(api._core,'MachineArithmeticProgram',None)
+    if (native is None or not isinstance(ctx,_MachineContext) or
+            not _MACHINE_PROGRAM_MIN_NODES<=len(instructions)<=32768 or len(variables)>250000):return None
+    ops=[];args=[];constants=[];edges=0
+    for kind,a in instructions:
+        api.check_abort()
+        value=0.0
+        if kind=='input':op=0;indices=[a]
+        elif kind=='constant':
+            if ctx.im(a) or not ctx.isfinite(a):return None
+            op=1;indices=[];value=float(ctx.re(a))
+        elif kind in ('add','mul'):op=2 if kind=='add' else 3;indices=a
+        elif kind=='pow':
+            exponent=instructions[a[1]]
+            if (exponent[0]!='constant' or ctx.im(exponent[1]) or not ctx.isfinite(exponent[1]) or
+                    abs(exponent[1])>1024 or exponent[1]!=int(exponent[1])):return None
+            op=4;indices=a
+        else:return None
+        edges+=len(indices)
+        if edges>250000:return None
+        ops.append(op);args.append(indices);constants.append(value)
+    return native(ops,args,constants,len(variables))
 
 
 def _compile_program(program,ctx,outputs=None):

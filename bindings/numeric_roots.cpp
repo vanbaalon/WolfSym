@@ -6,6 +6,7 @@
 #include <flint/arf.h>
 #include <flint/gr.h>
 #include "core/deadline.hpp"
+#include "numeric_machine_program.hpp"
 #include <array>
 #include <cmath>
 #include <stdexcept>
@@ -286,6 +287,7 @@ public:
 }
 #endif
 void bind_numeric_roots(nanobind::module_& m) {
+    wolfsymb::numeric::bind_machine_arithmetic(m);
 #ifdef NFLOAT_H
     nanobind::class_<RealProgram>(m,"RealRootProgram")
       .def(nanobind::init<std::vector<int>,std::vector<std::vector<size_t>>,const std::vector<std::string>&,int>())

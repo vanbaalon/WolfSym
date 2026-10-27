@@ -384,3 +384,15 @@ experiment was measured and rejected; it is an archived benchmark artifact only.
 No new dependency, external source implementation, GPU backend or WolfNum path is
 added. The report preserves the memory trade-off, noisy standalone measurements,
 balanced audit, modern-method proposal status and remaining Mathematica deficits.
+
+## Bounded native machine-arithmetic interpreter
+
+The [machine-program follow-up](physics-machine-program.md) is original integration
+of a conventional ordered instruction interpreter, using nanobind, C++ standard
+library arithmetic and the existing CPython/FLINT/Arb lowering infrastructure.
+It introduces no runtime compiler or dependency. Existing NumPy/SciPy, mpmath and
+Wolfram Research attribution remains applicable. The report preserves the measured
+crossover, cache accounting, portable exceptional/complex/precision fallback and
+Mathematica workflow differences. No external source implementation was copied;
+modern compiler AD, sparse coloring, HVP and GPU/WolfNum acceleration remain
+separate proposals rather than claims for this change.

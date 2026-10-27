@@ -1,5 +1,7 @@
 # Numerical acceleration after Stage 5
 
+**Native machine-arithmetic follow-up:** [bounded scalar instruction evaluation](physics-machine-program.md) reduces general dense 100/200-variable cold calls by 31–32% in an alternating audit. Fresh Mathematica comparisons and ordered-arithmetic fallback tests are recorded; shared dense first-use costs remain open.
+
 **Bounded graph-inspection follow-up:** [reuse of large validated DAGs](physics-numeric-inspection.md) reduces general dense cold calls by about 10–11% in a balanced audit, with explicit metadata budgets. A slower summation compiler experiment was rejected; dense first-use parity with Mathematica remains open.
 
 **First-call preparation follow-up:** [implicit dense layout construction and reduced DAG traversal](physics-preparation-traversal.md) reduce the shared dense first-call cost by 22–26% at 300–600 variables. General dense gains are smaller; the nonlinear control and dense first calls remain behind Mathematica.
