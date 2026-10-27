@@ -350,7 +350,7 @@ def _cardano(a0: Fraction, a1: Fraction, a2: Fraction):
     return [om[k] * u + om[(3 - k) % 3] * v - _fr(s) for k in range(3)]
 
 
-def _ferrari(a0: Fraction, a1: Fraction, a2: Fraction, a3: Fraction):
+def _ferrari(a0: Fraction, a1: Fraction, a2: Fraction, a3: Fraction, cubic=None):
     """Four expressions for the roots of x^4 + a3 x^3 + a2 x^2 + a1 x + a0 (Ferrari)."""
     from .solve import _sqrt
     a, b, c, d = a3, a2, a1, a0
@@ -366,7 +366,7 @@ def _ferrari(a0: Fraction, a1: Fraction, a2: Fraction, a3: Fraction):
             for t in (1, -1):
                 out.append(t * api.sqrt(z) - s)
         return out
-    m = _cardano(-q * q / 8, p * p / 4 - r, p)[0]
+    m = (cubic or _cardano)(-q * q / 8, p * p / 4 - r, p)[0]
     S = api.sqrt(2 * m)
     for eps in (1, -1):
         dd = -(_fr(2 * p) + 2 * m + eps * S * _fr(q) / m)
@@ -524,7 +524,7 @@ def algebraic_number_to_expr(an, radicals: bool = True, context=None):
 def factor_args(extra):
     """(positional, keyword) arguments for ``api.factor`` from the extra arguments of a script call
     ``factor(e, ...)``: Mathematica's ``GaussianIntegers -> True`` is the Gaussian factorisation; ``Extension -> ...``
-    (factoring over a number field, core plan C1c) is a coded unsupported-domain error."""
+    (factoring over a number field, core plan C1c) is passed on as ``extension=``."""
     pos, kw = [], {}
     for a in extra:
         if isinstance(a, tuple) and len(a) == 2:
@@ -536,8 +536,8 @@ def factor_args(extra):
             if key == "extension":
                 if val in ("none", "0"):
                     continue
-                raise UnsupportedDomainError("factor: factoring over a number field (Extension) is not implemented yet "
-                                             "(core plan C1c); GaussianIntegers -> True and modulus are supported")
+                kw["extension"] = a[1]
+                continue
             if key == "modulus":
                 kw["modulus"] = int(str(a[1]))
                 continue

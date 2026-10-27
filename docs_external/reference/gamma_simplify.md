@@ -43,6 +43,30 @@ gamma_simplify(gamma(x + n)/gamma(x))
 = pochhammer(x, n)
 ```
 
+symbolic integer n, and sums that collapse:
+
+
+```python
+gamma_simplify(parse('binomial(2*n, n)/binomial(2*n - 2, n - 1)'))
+```
+```text
+= (4 * n - 2) / n
+```
+
+```python
+gamma_simplify(parse('pochhammer(1, n) - factorial(n)'))
+```
+```text
+= 0
+```
+
+```python
+gamma_simplify(parse('beta(a, b) - beta(b, a)'))
+```
+```text
+= 0
+```
+
 facts= supplies the integrality and sign of a symbol that carries no flags:
 
 
@@ -119,6 +143,14 @@ simplify(parse('Gamma(x+1)/Gamma(x)'), report=True)['required_conditions']
 ## Returns
 
 expression, or {'value', 'conditions', 'removable'} with report=True
+
+## Algorithms and credits
+
+- Gamma arguments are grouped by class modulo the integers (integer symbols included) and each class is reduced to
+  one reference Gamma; sums are compared in this normal form. Term-ratio view of hypergeometric terms: P. Paule and
+  M. Schorn, *A Mathematica version of Zeilberger's algorithm for proving binomial coefficient identities*,
+  J. Symbolic Comput. 20 (1995); M. Petkovsek, H. Wilf, D. Zeilberger, *A = B* (1996). Design ideas of SymPy's
+  `combsimp`/`gammasimp` (BSD); no code taken.
 
 ## Related functions
 

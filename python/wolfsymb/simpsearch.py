@@ -1,0 +1,460 @@
+"""The second stage of ``simplify``: rule-database moves and equivalence-based cancellation (core plan C3 part 4).
+
+The kernel search (``api._simplify_search``) only knows algebraic moves. This stage runs on its result and adds
+
+* **rule moves**: every rule of ``simprules`` (the ordinary ones and the expanding ones) as a move at any
+  subexpression, inside a bounded best-first search whose cost is the leaf count. An expanding rule may enlarge the
+  expression for a step; the kernel search that follows each move (``search``) then cancels what the expansion
+  exposed, and the state is kept only if it was worth it. Priority is (cost, move number); the search stops after
+  ``max_states`` expanded states, so the result does not depend on the machine (only the cooperative ``seconds``
+  limit can cut it short, and it never makes a result wrong);
+* **equivalence moves**: for a sum, subsets of terms whose sum is proved zero are dropped. The proof is
+  ``zerotest.is_zero`` on the subset, tried also after exact normalising rewrites (Beta, Pochhammer, factorial and
+  binomial through Gamma, erfc through erf, ``abs`` of a product, odd symmetry of erf) and, for
+  a pair, by squaring: ``a`` and ``b`` with equal squares and signs proved from the assumptions are equal or
+  opposite. A numeric check never makes a step valid.
+
+Credits. The search follows the equality-saturation view of simplification: Willsey, Nandi, Wang, Flatt, Tatlock,
+Panchekha, "egg: Fast and Extensible Equality Saturation" (POPL 2021) for applying all matches of the expanding rules
+in one round (the ``saturate`` move) and extracting the smallest term by a cost function (leaf count); Zhang, Wang,
+Willsey, Tatlock, "Better Together: Unifying Datalog and Equality Saturation" (PLDI 2023) for conditional rewrites whose
+side conditions are proved by an analysis (here the assumption model). A full e-graph (hash-consing, congruence
+rebuilding; design in cpp/rewrite/pattern.hpp, C9b) is not implemented in the kernel; the bounded best-first search with
+a saturation move solved the corpus cases that needed it (measured in tests/differential/simplify). Zero proofs go
+through the Calcium-based ladder of ``zerotest`` (Johansson, "Calcium: computing in exact real and complex fields",
+ISSAC 2021). The trigonometric addition moves are the building blocks of Fu, Zhong, Zeng, "Automated and readable
+simplification of trigonometric expressions" (Math. Comput. Modelling 2006), whose rule-sequencing is ``trig_simplify``;
+the overall structure (moves, cost, acceptance) is the one discussed in Carette, "Understanding expression
+simplification" (ISSAC 2004).
+
+>>> from wolfsymb import parse, simplify
+>>> simplify(parse('sqrt((1 + b)/(1 - b)) - (1 + b)/sqrt(1 - b^2)'), assumptions='b > 0 && b < 1')
+0
+"""
+
+from __future__ import annotations
+
+import heapq
+import time
+from itertools import combinations
+
+from . import api
+
+__all__ = ["extend", "full_simplify", "SearchLimits"]
+
+
+class SearchLimits:
+    """Bounds of the second stage: expanded states, successors per state, cooperative seconds, subset size."""
+
+    def __init__(self, max_states=24, max_moves=40, seconds=2.0, subset=3, max_tests=60):
+        self.max_states, self.max_moves, self.seconds = max_states, max_moves, seconds
+        self.subset, self.max_tests = subset, max_tests
+
+
+SIMPLE = SearchLimits()
+FULL = SearchLimits(max_states=80, max_moves=96, seconds=6.0, subset=4, max_tests=160)
+
+
+class _Clock:
+    def __init__(self, seconds):
+        self.end = time.monotonic() + seconds
+
+    def left(self):
+        return self.end - time.monotonic()
+
+    def expired(self):
+        return self.left() <= 0
+
+
+# ------------------------------------------------------------------------------------------ exact normalisers
+
+_GAMMA_FORMS = frozenset(("beta", "pochhammer", "factorial", "binomial"))
+
+
+def _walk(e, fn, memo):
+    """Bottom-up rewrite: fn(node) -> node or None."""
+    got = memo.get(e)
+    if got is not None:
+        return got
+    out = e
+    if e.args and e.kind in ("add", "mul", "pow", "call"):
+        new = [_walk(a, fn, memo) for a in e.args]
+        if any(a is not b for a, b in zip(new, e.args)):
+            out = api.rebuild(e, new)
+    r = fn(out)
+    out = out if r is None else r
+    memo[e] = out
+    return out
+
+
+def _gamma_form(x):
+    if x.kind != "call":
+        return None
+    n, a = x.name, x.args
+    g = api.gamma
+    if n == "beta" and len(a) == 2:
+        return g(a[0]) * g(a[1]) / g(a[0] + a[1])
+    if n == "pochhammer" and len(a) == 2:
+        return g(a[0] + a[1]) / g(a[0])
+    if n == "factorial" and len(a) == 1:
+        return g(a[0] + 1)
+    if n == "binomial" and len(a) == 2:
+        return g(a[0] + 1) / (g(a[1] + 1) * g(a[0] - a[1] + 1))
+    return None
+
+
+def _erf_form(x):
+    if x.kind == "call" and x.name == "erfc" and len(x.args) == 1:
+        return 1 - api.function("erf", 1)(x.args[0])
+    if x.kind == "call" and x.name == "erf" and len(x.args) == 1:
+        a = x.args[0]
+        if a.kind == "mul" and a.args[0].kind == "number" and a.args[0].to_python() < 0:
+            return -api.function("erf", 1)(-a)
+    return None
+
+
+def _abs_form(x):
+    if x.kind == "call" and x.name == "abs" and len(x.args) == 1 and x.args[0].kind == "mul":
+        facts = [a for a in x.args[0].args]
+        if all(not (a.kind == "number" and a.to_python() == 0) for a in facts):
+            return api.mul(*[api.function("abs", 1)(a) if not a.is_number() else api.number(abs(a.to_python()), a.context)
+                             for a in facts])
+    return None
+
+
+def _normalise_all(d, forms):
+    def fn(x):
+        for f in forms:
+            r = f(x)
+            if r is not None:
+                return r
+        return None
+    for _ in range(3):      # a rewrite may create nodes that another one applies to
+        d2 = _walk(d, fn, {})
+        if d2 == d:
+            break
+        d = d2
+    return d
+
+
+def _has_head(e, names):
+    return api._has_heads(e, names)
+
+
+# ------------------------------------------------------------------------------------------ zero proofs
+
+def _sign(e, facts):
+    """+1, -1 when the sign of the real expression e is proved from the facts, else None."""
+    if e.kind == "number":
+        try:
+            v = e.to_python()
+        except (TypeError, ValueError):
+            return None
+        if isinstance(v, complex):
+            return None
+        return 1 if v > 0 else -1 if v < 0 else None
+    try:
+        if facts.ask(api.lt(0, e)) is True:
+            return 1
+        if facts.ask(api.lt(e, 0)) is True:
+            return -1
+    except Exception:  # noqa: BLE001
+        pass
+    if e.kind == "mul":
+        s = 1
+        for a in e.args:
+            t = _sign(a, facts)
+            if t is None:
+                return None
+            s *= t
+        return s
+    if e.kind == "pow":
+        b, k = e.args
+        sb = _sign(b, facts)
+        if sb == 1 and k.kind == "number":
+            return 1
+        if sb is not None and k.kind == "number":
+            v = k.to_python()
+            if isinstance(v, int) and not isinstance(v, bool):
+                return sb if v % 2 else 1
+    if e.kind == "add":
+        signs = [_sign(a, facts) for a in e.args]
+        if all(s == 1 for s in signs):
+            return 1
+        if all(s == -1 for s in signs):
+            return -1
+    return None
+
+
+def _zero(d, seconds):
+    from .zerotest import is_zero
+    return is_zero(d, max(0.05, seconds)) is True
+
+
+def _sum_value(terms, facts, clock, step, search):
+    """An expression proved equal to the sum of ``terms`` and smaller than it (0 when the sum is proved zero), or None."""
+    d = api.add(*terms)
+    if _zero(d, min(step, clock.left())):
+        return api.number(0, d.context)
+    if clock.expired():
+        return None
+    forms = []
+    if _has_head(d, _GAMMA_FORMS):
+        forms.append(_gamma_form)
+    if _has_head(d, ("erfc", "erf")):
+        forms.append(_erf_form)
+    if _has_head(d, ("abs",)):
+        forms.append(_abs_form)
+    if forms:
+        d2 = _normalise_all(d, forms)
+        if d2 != d:
+            if _has_head(d2, ("gamma",)):
+                try:
+                    from .gammasimp import gamma_simplify
+                    d2 = gamma_simplify(d2, facts=facts)
+                except Exception:  # noqa: BLE001
+                    pass
+            if _zero(d2, min(step, clock.left())):
+                return api.number(0, d.context)
+            # the rewrites are identities, so any simpler form of d2 is a simpler form of d
+            d3 = search(d2)
+            if _lc(d3) < _lc(d):
+                return d3
+    if len(terms) == 2:
+        a, b = terms
+        sa, sb = _sign(a, facts), _sign(b, facts)
+        if sa is not None and sb is not None and sa == -sb and not clock.expired():
+            # a + b = 0  <=>  a^2 = b^2 when the signs are opposite
+            if _zero(api.expand(a * a - b * b), min(step, clock.left())) or \
+               _zero(a * a - b * b, min(step, clock.left())):
+                return api.number(0, d.context)
+    return None
+
+
+def _cancel_node(node, facts, clock, lim, tests, search):
+    """The sum with subsets of terms replaced by a proved smaller equal value (the node itself when none)."""
+    changed = True
+    terms = list(node.args)
+    while changed and len(terms) >= 2 and not clock.expired():
+        changed = False
+        for size in range(2, min(lim.subset, len(terms)) + 1):
+            for idx in combinations(range(len(terms)), size):
+                if tests[0] >= lim.max_tests or clock.expired():
+                    return api.add(*terms)
+                sub = [terms[i] for i in idx]
+                if size > 2 and not api.free_symbols(api.add(*sub)):
+                    continue
+                tests[0] += 1
+                v = _sum_value(sub, facts, clock, 0.4, search)
+                if v is not None:
+                    terms = [t for i, t in enumerate(terms) if i not in idx] + ([v] if v != 0 else [])
+                    changed = True
+                    break
+            if changed:
+                break
+    if not terms:
+        return api.number(0, node.context)
+    return api.add(*terms) if len(terms) != len(node.args) or any(a is not b for a, b in zip(terms, node.args)) else node
+
+
+def cancel_sums(e, facts, clock, lim, search):
+    """``e`` with provably cancelling terms removed in every sum (bounded by the limits)."""
+    tests = [0]
+    memo = {}
+
+    def go(x):
+        got = memo.get(x)
+        if got is not None:
+            return got
+        out = x
+        if x.args and x.kind in ("add", "mul", "pow", "call"):
+            new = [go(a) for a in x.args]
+            if any(a is not b for a, b in zip(new, x.args)):
+                out = api.rebuild(x, new)
+        if out.kind == "add" and 2 <= len(out.args) <= 10:
+            out = _cancel_node(out, facts, clock, lim, tests, search)
+        memo[x] = out
+        return out
+    return go(e)
+
+
+# ------------------------------------------------------------------------------------------ rule moves
+
+_RULE_INFO: dict = {}
+
+
+def _rule_heads(rule_name):
+    got = _RULE_INFO.get(rule_name)
+    if got is None:
+        from .simprules_data import EXPANDING, MOVES, RULES
+        spec = next(s for s in RULES + EXPANDING + MOVES if s["name"] == rule_name)
+        lhs = api.parse(spec["lhs"])
+        heads, kinds = set(), set()
+        stack = [lhs]
+        while stack:
+            x = stack.pop()
+            if x.kind == "call":
+                heads.add(x.name)
+            kinds.add(x.kind)
+            stack.extend(x.args)
+        got = _RULE_INFO[rule_name] = (frozenset(heads), lhs.kind, spec in EXPANDING)
+    return got
+
+
+def _node_heads(e, memo):
+    got = memo.get(e)
+    if got is None:
+        s = set()
+        if e.kind == "call":
+            s.add(e.name)
+        for a in e.args:
+            s |= _node_heads(a, memo)
+        got = memo[e] = frozenset(s)
+    return got
+
+
+def _paths(e, cap=48):
+    """Distinct (path, node) pairs, root first, breadth first, capped."""
+    out, seen = [], set()
+    queue = [((), e)]
+    while queue and len(out) < cap:
+        p, x = queue.pop(0)
+        if x in seen:
+            continue
+        seen.add(x)
+        out.append((p, x))
+        for i, a in enumerate(x.args):
+            if x.kind in ("add", "mul", "pow", "call") and a.kind not in ("number", "symbol", "constant"):
+                queue.append((p + (i,), a))
+    return out
+
+
+_MOVE_CACHE: dict = {}
+
+
+def _move_rules(facts):
+    from .simprules import _build
+    from .simprules_data import MOVES
+    got = _MOVE_CACHE.get(facts.fingerprint)
+    if got is None:
+        if len(_MOVE_CACHE) > 64:
+            _MOVE_CACHE.clear()
+        got = _MOVE_CACHE[facts.fingerprint] = [_build(sp, facts, expanding=True) for sp in MOVES]
+    return got
+
+
+def rule_moves(e, facts, lim):
+    """Successor expressions of ``e`` by one rule at one subexpression, in a fixed order."""
+    from .rewrite import rewrite
+    from .simprules import _build, _rule_sets
+    from .simprules_data import EXPANDING, MOVES, RULES
+    normal, expanding = _rule_sets(facts)
+    extra = _move_rules(facts)
+    rules = list(normal) + list(expanding) + extra
+    names = [s["name"] for s in RULES] + [s["name"] for s in EXPANDING] + [s["name"] for s in MOVES]
+    memo = {}
+    out, seen = [], {e}
+    # a saturation round: all expanding rules at all their sites at once (egg applies every match per iteration)
+    try:
+        from .rewrite import rewrite_fixpoint
+        sat = rewrite_fixpoint(e, list(expanding) + extra, 8)
+    except Exception:  # noqa: BLE001
+        sat = e
+    if sat != e:
+        seen.add(sat)
+        out.append(("saturate", sat))
+    for p, node in _paths(e):
+        hs = _node_heads(node, memo)
+        for rule, name in zip(rules, names):
+            heads, kind, _exp = _rule_heads(name)
+            if heads and not (heads & hs):
+                continue
+            if not heads and node.kind != kind:
+                continue
+            try:
+                new = rewrite(node, [rule])
+            except Exception:  # noqa: BLE001
+                continue
+            if new == node:
+                continue
+            cand = new if not p else api.replace_at(e, p, new)
+            if cand not in seen:
+                seen.add(cand)
+                out.append((name, cand))
+                if len(out) >= lim.max_moves:
+                    return out
+    return out
+
+
+# ------------------------------------------------------------------------------------------ the search
+
+def extend(e, facts, search, lim: SearchLimits = SIMPLE, rule_moves_on=True, equivalence=True, trace=None):
+    """The simplest form found from ``e`` by rule moves and equivalence cancellations.
+
+    ``search(expr) -> expr`` is the kernel search with the assumption symbols in place; it runs after every move. Never
+    returns something larger than ``e``."""
+    clock = _Clock(lim.seconds)
+    from .assumptions import assuming
+    try:
+        with assuming(facts):
+            return _extend(e, facts, search, lim, clock, rule_moves_on, equivalence, trace)
+    except (ValueError, TypeError, ArithmeticError, KeyError, IndexError):
+        return e        # an unsupported shape: the second stage is optional, the first stage's result stands
+
+
+def _lc(x):
+    return api.leaf_count(x)
+
+
+def _extend(e, facts, search, lim, clock, rules_on, equivalence, trace):
+    def tidy(x):
+        if equivalence:
+            y = cancel_sums(x, facts, clock, lim, search)
+            if y is not x and y != x:
+                x = search(y) if not clock.expired() else y
+        return x
+
+    start = tidy(e)
+    best, best_cost = start, _lc(start)
+    if not rules_on or best_cost <= 1 or clock.expired():
+        return best
+    heap = [(best_cost, 0, start)]
+    seen = {start}
+    counter = 1
+    expanded = 0
+    while heap and expanded < lim.max_states and not clock.expired():
+        cost, _, cur = heapq.heappop(heap)
+        expanded += 1
+        for name, cand in rule_moves(cur, facts, lim):
+            if clock.expired():
+                break
+            nxt = tidy(search(cand))
+            if nxt in seen:
+                continue
+            seen.add(nxt)
+            c = _lc(nxt)
+            if c < best_cost or (c == best_cost and str(nxt) < str(best) and False):
+                best, best_cost = nxt, c
+                if trace is not None:
+                    trace.append({"action": "rule:" + name, "result": nxt})
+                if c <= 1:
+                    return best
+            if c <= best_cost + 40:
+                heapq.heappush(heap, (c, counter, nxt))
+                counter += 1
+    return best
+
+
+# ------------------------------------------------------------------------------------------ fullSimplify
+
+def full_simplify(expr, assumptions=None, *, report=False, budget=None):
+    """``simplify`` with the larger budget: 400 states/96 candidates/patience 100 in the kernel search, 80 states of
+    rule moves and subsets of up to four terms for the equivalence cancellation.
+
+    Conditional refinement is applied even when it increases expression size. The deterministic search is heuristic;
+    it does not promise a global minimum."""
+    from .assumptions import assuming
+    with assuming(assumptions):
+        r = api.simplify(expr, max_states=400, max_candidates=96, patience=100, budget=budget, report=True, full=True)
+    r["profile"] = "full:400/96/100+rules80"
+    return r if report else r["value"]

@@ -22,6 +22,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [Mathematica compatibility](guide-mathematica-compatibility.md) — Convert reviewed InputForm tasks with explicit semantic diagnostics. Conversion, execution and mathematical validation are separate outcomes.
 - [Exact matrices and sparse coefficient systems](guide-exact-matrices.md) — Exact Q(i)(parameters) matrix adapters with direct FLINT rational matrix operations and the existing modular, Dixon, interpolation and elimination engines. Generic results retain sufficient domain conditions; no numerical rank or spectral approximations.
 - [Simplification modulo equations and zero recognition](guide-simplification-modulo-zero.md) — simplify_modulo reduces an expression by the Groebner basis of equation assumptions (trigonometric and exponential atoms become polynomial variables); is_zero and the script functions isZero and equivalent decide whether a constant or expression is zero by an exact ladder and never answer True from numerics alone.
+- [Number fields and factoring over extensions](guide-number-fields.md) — Factor a polynomial over Q(a) or Q(a, b, ...) for algebraic numbers a, b (radicals, I, root objects), find a primitive element, work with elements of a number field and compute splitting fields of small degree.
 - [Integers and number theory](guide-number-theory.md) — Exact integer functions on FLINT: factorisation, primality, arithmetic functions, Jacobi and Kronecker symbols, modular arithmetic, digits and continued fractions. Integers of any size; symbolic input stays unevaluated, invalid input raises a coded error.
 - [Numerical spectra and matrix functions](guide-numeric-spectra.md) — Dense and sparse eigenpairs, homogeneous pencils, matrix exponentials and numerical rank.
 - [Numerical functions, local roots and interpolation](guide-numeric-workflows.md) — Explicit approximate data, precision contracts, local nonlinear solves and one-dimensional interpolants.
@@ -159,7 +160,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`deleteCases`](deleteCases.md) — the elements of list that do not match pattern.
 - [`deleteDuplicates`](deleteDuplicates.md) — list with repeated elements removed, keeping the first occurrence of each.
 - [`delta`](delta.md) — the Kronecker delta of two integers: 1 if equal, else 0.
-- [`denest_radicals`](denest_radicals.md) — replace nested square and cube roots of numeric algebraic numbers by denested forms.
+- [`denest_radicals`](denest_radicals.md) — replace nested roots (orders 2 to 6) of numeric algebraic numbers by denested forms.
 - [`denominator`](denominator.md) — the denominator of the canonical rational form: real, integer coefficients, positive leading coefficient.
 - [`densityPlot`](densityPlot.md) — a color map of f(x, y) over the rectangle, with a colorbar.
 - [`deps`](deps.md) — the names f imports and the names captured with them, as list(list(imports), captured).
@@ -246,6 +247,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`extended_gcd`](extended_gcd.md) — (g, coefficients) with g = gcd = sum of coefficient*argument.
 - [`factor`](factor.md) — factorisation over Q (over Q(i) when a coefficient is non-real); rational functions factor numerator and denominator.
 - [`factor_integer`](factor_integer.md) — list of (prime, exponent) pairs of an integer or rational.
+- [`factor_over`](factor_over.md) — factor a polynomial over Q(extension), univariate or multivariate.
 - [`factor_square_free`](factor_square_free.md) — f as a constant times pairwise coprime square-free factors raised to their multiplicities.
 - [`factor_terms`](factor_terms.md) — pulls the rational content and the common monomial out of a sum: 6x² + 4x → 2x(3x + 2).
 - [`factorial`](factorial.md) — n! for a non-negative integer n; Gamma(n + 1) for a rational n.
@@ -424,6 +426,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`jacobian`](jacobian.md) — the m × n matrix ∂fᵢ/∂xⱼ (rows for functions, columns for variables).
 - [`jacobiSN`](jacobiSN.md) — the Jacobi elliptic function sn(u|m).
 - [`join`](join.md) — the concatenation of the lists (any number, including none empty).
+- [`jordan_form`](jordan_form.md) — (P, J) with m = P J P^-1 exactly, J in Jordan normal form.
 - [`kretschmann`](kretschmann.md) — the Kretschmann scalar R_abcd R^abcd.
 - [`kronecker_symbol`](kronecker_symbol.md) — the Kronecker symbol (n/m) for any integers.
 - [`lam`](lam.md) — an anonymous function of one variable.
@@ -461,6 +464,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`matrix`](matrix.md) — a matrix from rows given as separate list arguments.
 - [`matrix_det`](matrix_det.md) — an exact square determinant.
 - [`matrix_dot`](matrix_dot.md) — exact last/first-axis contraction of arrays.
+- [`matrix_exp`](matrix_exp.md) — exp(m), or exp(t m), as an exact matrix.
 - [`matrix_inverse`](matrix_inverse.md) — an exact square inverse with singularity and generic-domain checks.
 - [`matrix_power`](matrix_power.md) — exact integer powers by repeated squaring.
 - [`matrix_rank`](matrix_rank.md) — exact generic rank, with sufficient exceptional-parameter exclusions.
@@ -500,6 +504,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`nsolve`](nsolve.md) — the solutions of solve(eqs, vars) with numerical values (20 digits).
 - [`null_space`](null_space.md) — rows forming a deterministic exact right-nullspace basis.
 - [`number`](number.md) — the exact integer `n`.
+- [`number_field`](number_field.md) — the field Q(alpha) with element arithmetic.
 - [`numberQ`](numberQ.md) — true when e is an exact number or a numerical enclosure.
 - [`numerator`](numerator.md) — the numerator of the canonical rational form, with integer coefficients.
 - [`numeric_array`](numeric_array.md) — Build a rectangular array of approximate scalars.
@@ -565,6 +570,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`prime`](prime.md) — the n-th prime, 1-based.
 - [`prime_pi`](prime_pi.md) — the number of primes at most x.
 - [`prime_q`](prime_q.md) — True when |n| is prime.
+- [`primitive_element`](primitive_element.md) — a primitive element of Q(a1, a2, ...) with each ai as a polynomial in it.
 - [`print`](print.md) — prints the values, one per line, indented.
 - [`product`](product.md) — the product of e for k = a, ..., b.
 - [`product_log`](product_log.md) — the principal Lambert W function W_0(z).
@@ -681,6 +687,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`SparseArray`](SparseArray.md) — an immutable zero-default exact sparse array.
 - [`special_value`](special_value.md) — the value of one call (or product) by the first applicable rule, else None.
 - [`special_values`](special_values.md) — expr with every subexpression of known special value replaced by its exact value.
+- [`splitting_field`](splitting_field.md) — the splitting field of p over Q as a number field.
 - [`sqrt`](sqrt.md) — the principal square root z^(1/2) (a power, not a function head).
 - [`sqrtDet`](sqrtDet.md) — sqrt(|det g|), the volume element of the metric g, with the perfect squares taken out.
 - [`stats`](stats.md) — structural statistics of `e` from one traversal, without rendering it.
@@ -725,6 +732,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`timesList`](timesList.md) — the product of the elements of list (1 for the empty list).
 - [`to_form`](to_form.md) — a FORM program that defines `Local F = e;` and prints it.
 - [`to_mathematica`](to_mathematica.md) — `e` in Mathematica InputForm.
+- [`to_radicals`](to_radicals.md) — replace each root object by an exact expression in radicals when one is found.
 - [`to_sympy`](to_sympy.md) — the expression as a SymPy expression.
 - [`to_text`](to_text.md) — `e` in the FacetIR Surface projection.
 - [`together`](together.md) — the canonical rational form: one fraction, numerator and denominator coprime over Q(i).

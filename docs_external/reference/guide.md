@@ -38,7 +38,9 @@ hypergeometric-visual: Hypergeometric functions: fast batches, plots and visual 
 integration: Integration, summation and elliptic integrals
 legendre: Legendre functions
 mathematica-compatibility: Mathematica compatibility
+number-fields: Number fields and factoring over extensions
 number-theory: Integers and number theory
+numeric-spectra: Numerical spectra and matrix functions
 numeric-workflows: Numerical functions, local roots and interpolation
 physics-special-functions: Physics special functions
 polynomials: Polynomials, rational functions, linear systems and code generation

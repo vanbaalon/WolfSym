@@ -3398,6 +3398,9 @@ def _matrix_exp(m):
     if any(len(row) != n for row in m):
         raise ScriptError("matrixExp: a square matrix is needed")
     zero, one = api.number(0), api.number(1)
+    from . import linsys                          # rational matrix: exact Jordan form (core plan C7b)
+    if all(linsys._rational(x) is not None for row in m for x in row):
+        return linsys.matrix_exp(m)
     if all(m[i][j] == 0 for i in range(n) for j in range(n) if i != j):
         return [[api.exp(m[i][i]) if i == j else zero for j in range(n)] for i in range(n)]
     lam = _eigenvalues(m)
@@ -4025,7 +4028,7 @@ BUILTINS = {
     "expand": lambda e, *a: _deep(lambda x: api.expand(x, *a), e), "together": lambda e, *a: _deep(lambda x: api.together(x, *a), e), "cancel": lambda e, *a: _deep(lambda x: api.cancel(x, *a), e),
     "factor": lambda e, *a: _factor_call(e, a), "apart": lambda e, x=None: api.apart(_num(e), x) if x is not None else api.apart(_num(e)),
     "simplify": lambda e: _deep(api.simplify, e),
-    "fullSimplify": lambda e: _deep(__import__("wolfsymb.assumptions", fromlist=["full_simplify"]).full_simplify, e),
+    "fullSimplify": lambda e: _deep(__import__("wolfsymb.simpsearch", fromlist=["full_simplify"]).full_simplify, e),
     "mmaRe": lambda e: _deep(api.re, e), "mmaIm": lambda e: _deep(api.im, e),
     "mmaConjugate": lambda e: _deep(api.conjugate, e),
     "numerator": _builtin("numerator"), "denominator": _builtin("denominator"),
@@ -4041,11 +4044,14 @@ BUILTINS = {
     "matrixPower": matrices.matrix_power, "latticeReduce": matrices.lattice_reduce,
     **__import__("wolfsymb.numbertheory", fromlist=["SCRIPT_FUNCTIONS"]).SCRIPT_FUNCTIONS,   # C8 number theory
     **__import__("wolfsymb.rsolve", fromlist=["SCRIPT_FUNCTIONS"]).SCRIPT_FUNCTIONS,   # C7 rsolve, generatingFunction
+    **__import__("wolfsymb.linsys", fromlist=["SCRIPT_FUNCTIONS"]).SCRIPT_FUNCTIONS,   # C7b jordanForm
     **__import__("wolfsymb.transsolve", fromlist=["SCRIPT_FUNCTIONS"]).SCRIPT_FUNCTIONS,   # C5a productLog
     **__import__("wolfsymb.algebraic", fromlist=["SCRIPT_FUNCTIONS"]).SCRIPT_FUNCTIONS,   # C1a root, roots, minimalPolynomial, rootReduce
     **__import__("wolfsymb.denest", fromlist=["SCRIPT_FUNCTIONS"]).SCRIPT_FUNCTIONS,   # denest, rationalizeDenominator
+    **__import__("wolfsymb.toradicals", fromlist=["SCRIPT_FUNCTIONS"]).SCRIPT_FUNCTIONS,   # toRadicals (C1b)
     **__import__("wolfsymb.gammasimp", fromlist=["SCRIPT_FUNCTIONS"]).SCRIPT_FUNCTIONS,   # gammaSimplify
     **__import__("wolfsymb.modsimp", fromlist=["SCRIPT_FUNCTIONS"]).SCRIPT_FUNCTIONS,   # simplifyModulo
+    **__import__("wolfsymb.numberfield", fromlist=["SCRIPT_FUNCTIONS"]).SCRIPT_FUNCTIONS,   # numberField, primitiveElement, splittingField
     **__import__("wolfsymb.zerotest", fromlist=["SCRIPT_FUNCTIONS"]).SCRIPT_FUNCTIONS,   # isZero, equivalent
     **__import__("wolfsymb.powsimp", fromlist=["SCRIPT_FUNCTIONS"]).SCRIPT_FUNCTIONS,   # powerSimplify
     "residue": _residue, "nsolve": lambda eqs, xs: [[Rule((r[0], _numeric_or_symbolic(r[1]))) for r in sol] for sol in _solve(eqs, xs)],

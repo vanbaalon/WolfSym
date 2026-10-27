@@ -16,6 +16,16 @@ as a rational function times one reference ``Gamma``, with the reference chosen 
 * in a sum, ``polygamma(m, x+n) = polygamma(m, x) + (-1)^m m! sum_k 1/(x+k)^(m+1)`` brings terms of one class to one
   reference.
 
+Sums are handled by writing each Gamma-family term in Gamma normal form on one reference per argument class
+(smallest integer shift) and cancelling, so ``pochhammer(1, n) - n!``, ``beta(a, b) - beta(b, a)`` and the Beta
+contiguity relations collapse. Integer symbols are part of the class key (``Gamma(2n+1)/Gamma(2n-1)``).
+
+Method: classes of arguments equal modulo Z with integer shifts, as in the term-ratio view of hypergeometric
+terms (P. Paule and M. Schorn, "A Mathematica version of Zeilberger's algorithm for proving binomial coefficient
+identities", J. Symbolic Comput. 20 (1995); the shift-equivalence of Gamma arguments is the first step of
+Petkovsek, Wilf and Zeilberger, "A = B", 1996, ch. 5) and the design of SymPy's ``combsimp``/``gammasimp``
+(ideas only, no code taken). Cost: linear in the number of Gamma factors plus one rational-function cancel.
+
 All identities hold wherever the input is defined. Where an argument is a pole of the input the rational function
 is the limit (a removable point); ``report=True`` lists those points.
 """
@@ -79,6 +89,10 @@ def _split(arg, facts):
             rest.append(t)
     k = c.numerator // c.denominator
     f = c - k
+    if not rest and ints:
+        # an argument made only of integer symbols and rationals: the symbols stay in S, so that Gamma(2n+1) and
+        # Gamma(2n-1) share a class and their ratio is a polynomial
+        return api.add(*ints), f, api.number(k)
     S = api.add(*rest) if len(rest) > 1 else rest[0] if rest else api.number(0)
     shift = api.add(api.number(k), *ints) if ints else api.number(k)
     return S, f, shift
@@ -169,15 +183,9 @@ def _reduce_units(units, facts):
         classes = {}
         for arg, k in keep:
             S, f, shift = _split(arg, facts)
-            if S == 0:
-                classes.setdefault(("num", arg), []).append((None, k, arg))
-            else:
-                classes.setdefault((S, f), []).append((shift, k, arg))
+            classes.setdefault((S, f), []).append((shift, k, arg))
         residual, changed = [], False
         for key, items in classes.items():
-            if key[0] == "num":
-                residual.extend((a, k) for _, k, a in items)
-                continue
             S, f = key
             merged = {}
             for shift, k, arg in items:
@@ -240,7 +248,7 @@ def _pair_rules(res, facts):
                     continue
                 Si, fi, _ = _split(ai, facts)
                 Sj, fj, _ = _split(aj, facts)
-                if Si == 0 or Sj == 0:
+                if Si == 0 or Sj == 0 or _int_only(Si, facts) or _int_only(Sj, facts):
                     continue
                 p = min(abs(mi), abs(mj)) * (1 if mi > 0 else -1)
                 # reflection: Gamma(z) Gamma(1 - z)
@@ -273,6 +281,12 @@ def _pair_rules(res, facts):
                 break
         res = [r for r in res if r[1] != 0]
     return [tuple(r) for r in res], factor, acted
+
+
+def _int_only(S, facts) -> bool:
+    """S is built from integer symbols only (reflection and duplication are not written for those)."""
+    syms = api.free_symbols(S)
+    return bool(syms) and all(_is_int(t, facts) for t in syms)
 
 
 def _wsplit(arg, facts):
@@ -313,8 +327,9 @@ def _beta_collect(res):
     return [tuple(r) for r in res if r[1] != 0], made
 
 
-def _reduce_mul(m, facts, beta=False):
-    """The reduced product for a mul node, or m itself."""
+def _reduce_mul(m, facts, beta=False, force=False):
+    """The reduced product for a mul node, or m itself. ``force`` returns the Gamma normal form even when it is
+    larger (used to compare the terms of a sum) and also accepts a single factor."""
     units, rest = [], []
     for a in (m.args if m.kind == "mul" else [m]):
         b, k = a, 1
@@ -326,7 +341,7 @@ def _reduce_mul(m, facts, beta=False):
             rest.append(a)
         else:
             units.extend(u)
-    if len(units) < 2:
+    if len(units) < (1 if force else 2):
         return m
     for arg, _ in units:
         q = _frac(arg) if arg.kind == "number" else None
@@ -349,7 +364,7 @@ def _reduce_mul(m, facts, beta=False):
             new = c
     except Exception:  # noqa: BLE001
         pass
-    if forced or not residual and not made or api.leaf_count(new) < api.leaf_count(m):
+    if force or forced or not residual and not made or api.leaf_count(new) < api.leaf_count(m):
         return new
     return m
 
@@ -380,7 +395,85 @@ def _count_poly(e) -> int:
     return sum(_count_poly(t) for t in e.args) if e.kind in ("add", "mul", "pow", "call") and e.args else 0
 
 
+def _gamma_factor(b):
+    """(arg, k) when b is Gamma(arg)^k with a rational integer k, else None."""
+    k = 1
+    if b.kind == "pow" and b.args[1].kind == "number" and _frac(b.args[1]) is not None \
+            and _frac(b.args[1]).denominator == 1:
+        b, k = b.args[0], int(_frac(b.args[1]))
+    if b.kind == "call" and b.name == "Gamma" and len(b.args) == 1:
+        return b.args[0], k
+    return None
+
+
+def _unify_references(terms, facts):
+    """Rewrite the Gamma factors of all terms of a sum onto one reference per argument class (the smallest
+    integer shift), so that terms that differ by Gamma shifts become comparable."""
+    shifts, parsed = {}, []
+    for t in terms:
+        fs = []
+        for a in (t.args if t.kind == "mul" else [t]):
+            g = _gamma_factor(a)
+            if g is None:
+                fs.append((a, None))
+                continue
+            S, f, shift = _split(g[0], facts)
+            fs.append((a, (S, f, shift, g[1])))
+            if S != 0 and shift.kind == "number":
+                key = (S, f)
+                q = int(_frac(shift))
+                shifts[key] = min(shifts.get(key, q), q)
+        parsed.append(fs)
+    out = []
+    for t, fs in zip(terms, parsed):
+        parts, changed = [], False
+        for a, info in fs:
+            if info is None or info[0] == 0 or info[2].kind != "number":
+                parts.append(a)
+                continue
+            S, f, shift, k = info
+            ref = shifts[(S, f)]
+            z = S + api.rational(f.numerator, f.denominator) + ref
+            D = api.number(int(_frac(shift)) - ref)
+            r = _ratio(z, D, facts)
+            if r is None:
+                parts.append(a)
+                continue
+            changed = changed or D != 0
+            g = api.gamma(z)
+            parts.append((r * g) ** api.number(k) if k != 1 else r * g)
+        out.append(api.mul(*parts) if changed else t)
+    return out
+
+
+def _normalise_sum(a, facts):
+    """Write every Gamma-family term in its Gamma normal form; keep that when the sum then collapses
+    (``pochhammer(1, n) - n!``, ``beta(a, b) - beta(b, a)``, ``beta(a+1, b) + beta(a, b+1) - beta(a, b)``)."""
+    terms = []
+    for t in a.args:
+        if (t.kind == "mul" or _is_gamma(t)) and has_gamma_family(t):
+            try:
+                t = _reduce_mul(t, facts, False, True)
+            except Exception:  # noqa: BLE001
+                pass
+        terms.append(t)
+    if all(p is q for p, q in zip(terms, a.args)):
+        return a
+    terms = _unify_references(terms, facts)
+    new = api.add(*terms)
+    try:
+        c = api.cancel(new)
+        if api.leaf_count(c) < api.leaf_count(new):
+            new = c
+    except Exception:  # noqa: BLE001
+        pass
+    return new if api.leaf_count(new) < api.leaf_count(a) else a
+
+
 def _reduce_add(a, facts):
+    a = _normalise_sum(a, facts)
+    if a.kind != "add":
+        return a
     groups, info = {}, {}
     for idx, t in enumerate(a.args):
         pt = _poly_term(t)

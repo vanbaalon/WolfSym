@@ -118,6 +118,13 @@ factor(x**2 + 1, modulus=5)
 = (x + 2) * (x + 3)
 ```
 
+```python
+factor(x**4 + 1, extension=parse('sqrt(2)'))
+```
+```text
+= (x^2 - sqrt(2) * x + 1) * (x^2 + sqrt(2) * x + 1)
+```
+
 ### Properties and relations
 
 expand undoes factor:
@@ -181,9 +188,10 @@ factor(x^2 - 1)
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `gaussian` | bool | `False` | Factorisation (catalogue 017): over Q for real coefficients, over Q(i) when a coefficient is non-real or ``gaussian=True`` (like Mathematica's ``Factor[e, GaussianIntegers -> True]``); over F_p with ``modulus=p``. |
+| `gaussian` | bool | `False` | Factorisation (catalogue 017): over Q for real coefficients, over Q(i) when a coefficient is non-real or ``gaussian=True`` (like Mathematica's ``Factor[e, GaussianIntegers -> True]``); over F_p with ``modulus=p``; over a number field with ``extension=`` an algebraic number or list of them (wolfsymb.numberfield, Trager). |
 | `budget` | Budget \| None | `None` | a `Budget` (terms, seconds, nodes) limiting the work; exceeding it raises `BudgetExceeded` with `.partial` |
-| `modulus` | int \| None | `None` | Factorisation (catalogue 017): over Q for real coefficients, over Q(i) when a coefficient is non-real or ``gaussian=True`` (like Mathematica's ``Factor[e, GaussianIntegers -> True]``); over F_p with ``modulus=p``. |
+| `modulus` | int \| None | `None` | Factorisation (catalogue 017): over Q for real coefficients, over Q(i) when a coefficient is non-real or ``gaussian=True`` (like Mathematica's ``Factor[e, GaussianIntegers -> True]``); over F_p with ``modulus=p``; over a number field with ``extension=`` an algebraic number or list of them (wolfsymb.numberfield, Trager). |
+| `extension` |  | `None` | Factorisation (catalogue 017): over Q for real coefficients, over Q(i) when a coefficient is non-real or ``gaussian=True`` (like Mathematica's ``Factor[e, GaussianIntegers -> True]``); over F_p with ``modulus=p``; over a number field with ``extension=`` an algebraic number or list of them (wolfsymb.numberfield, Trager). |
 
 ## Algorithms and credits
 

@@ -18,7 +18,7 @@ rec = hyper_shift_recurrence(F, (0, 0, 1))
 analyse_recurrence(rec, values={a: Fraction(1, 3), b: Fraction(1, 2), c: Fraction(3, 4), z: Fraction(1, 10)})
 ```
 ```text
-= RecurrenceAnalysis(roots=[(mpf('-9.0'), mpf('0.0'), mpf('-0.16666666666666666')), (mpf('1.0'), mpf('0.0'), mpf('0.0'))], minimal=1, decided=True, note='distinct moduli |t|')
+= RecurrenceAnalysis(roots=[(mpf('-9.0'), mpf('0.0'), mpf('-0.16666666666666666666666666666666666666666666666666666666666666')), (mpf('1.0'), mpf('0.0'), mpf('0.0'))], minimal=1, decided=True, note='distinct moduli |t|')
 ```
 
 ## Options

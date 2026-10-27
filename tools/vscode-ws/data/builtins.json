@@ -2127,11 +2127,11 @@
   },
   {
    "name": "denest",
-   "summary": "replace nested square and cube roots of numeric algebraic numbers by denested forms.",
+   "summary": "replace nested roots (orders 2 to 6) of numeric algebraic numbers by denested forms.",
    "usage": [
     [
-     "denest_radicals(expr)",
-     "replace nested square and cube roots of numeric algebraic numbers by denested forms."
+     "denest_radicals(expr, larger=False, seconds=3.0)",
+     "replace nested roots (orders 2 to 6) of numeric algebraic numbers by denested forms."
     ]
    ],
    "example": "denest(sqrt(5 + 2*sqrt(6)))",
@@ -4114,6 +4114,18 @@
    "page": "join.md"
   },
   {
+   "name": "jordanForm",
+   "summary": "(P, J) with m = P J P^-1 exactly, J in Jordan normal form.",
+   "usage": [
+    [
+     "jordan_form(m)",
+     "(P, J) with m = P J P^-1 exactly, J in Jordan normal form."
+    ]
+   ],
+   "example": "jordanForm({{1, 2}, {3, 4}})",
+   "page": "jordan_form.md"
+  },
+  {
    "name": "kretschmann",
    "summary": "the Kretschmann scalar R_abcd R^abcd.",
    "usage": [
@@ -5062,6 +5074,18 @@
    "page": "null_space.md"
   },
   {
+   "name": "numberField",
+   "summary": "the field Q(alpha) with element arithmetic.",
+   "usage": [
+    [
+     "number_field(alpha)",
+     "the field Q(alpha) with element arithmetic."
+    ]
+   ],
+   "example": "numberField(sqrt(2))",
+   "page": "number_field.md"
+  },
+  {
    "name": "numberQ",
    "summary": "true when e is an exact number or a numerical enclosure.",
    "usage": [
@@ -5700,6 +5724,18 @@
    ],
    "example": "prime_q(561)",
    "page": "prime_q.md"
+  },
+  {
+   "name": "primitiveElement",
+   "summary": "a primitive element of Q(a1, a2, ...) with each ai as a polynomial in it.",
+   "usage": [
+    [
+     "primitive_element(generators)",
+     "a primitive element of Q(a1, a2, ...) with each ai as a polynomial in it."
+    ]
+   ],
+   "example": "primitiveElement(sqrt(2), sqrt(3))",
+   "page": "primitive_element.md"
   },
   {
    "name": "print",
@@ -6618,6 +6654,18 @@
    "page": "special_values.md"
   },
   {
+   "name": "splittingField",
+   "summary": "the splitting field of p over Q as a number field.",
+   "usage": [
+    [
+     "splitting_field(p, x=None, max_degree=24)",
+     "the splitting field of p over Q as a number field."
+    ]
+   ],
+   "example": "splittingField(x^3 - 2)",
+   "page": "splitting_field.md"
+  },
+  {
    "name": "sqrt",
    "summary": "the principal square root z^(1/2) (a power, not a function head).",
    "usage": [
@@ -6968,6 +7016,18 @@
    ],
    "example": "together(1/x + 1/y)",
    "page": "together.md"
+  },
+  {
+   "name": "toRadicals",
+   "summary": "replace each root object by an exact expression in radicals when one is found.",
+   "usage": [
+    [
+     "to_radicals(expr, budget=4000)",
+     "replace each root object by an exact expression in radicals when one is found."
+    ]
+   ],
+   "example": "toRadicals(root(x^3 - 3*x + 1, 1))",
+   "page": "to_radicals.md"
   },
   {
    "name": "toString",

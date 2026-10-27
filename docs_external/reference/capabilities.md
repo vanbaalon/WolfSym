@@ -26,7 +26,7 @@ c['version'], c['digest_scheme'], c['serialization_schema']
 c['functions']['equivalent'], len(c['functions'])
 ```
 ```text
-= (True, 92)
+= (True, 97)
 ```
 
 ## Related functions

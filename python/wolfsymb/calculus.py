@@ -2556,8 +2556,11 @@ def dsolve(eq, func, *conditions):
     branches); every solution is substituted back and checked. Conditions such as
     y(0) = 1 or (y'(x) /. x -> 0) = 0 (Equation objects or (lhs, rhs) pairs) fix the constants."""
     if isinstance(eq, (list, tuple)) or isinstance(func, (list, tuple)):
-        raise UnsupportedDomainError("dsolve: systems of differential equations are not supported yet "
-                                     "(linear systems: core plan C7); give one equation and one unknown y(x)")
+        from .linsys import solve_linear_system      # constant-coefficient linear systems (core plan C7b)
+        eqs = list(eq) if isinstance(eq, (list, tuple)) else [eq]
+        fs = list(func) if isinstance(func, (list, tuple)) else [func]
+        conds = [c for cs in conditions for c in (cs if isinstance(cs, list) else [cs])]
+        return solve_linear_system(eqs, fs, conds)
     expr = _as_zero_form(eq)
     if not isinstance(func, Expr) or func.kind != "call" or len(func.args) != 1:
         raise UnsupportedDomainError("dsolve: give the unknown as an applied function y(x)")

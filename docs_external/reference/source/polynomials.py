@@ -175,6 +175,20 @@ SEARCH_CREDITS = """
 - Mathematica analogue: `Simplify[e, TransformationFunctions -> ..., ComplexityFunction -> ...]`.
 """
 
+SIMPLIFY_CREDITS = SEARCH_CREDITS + """
+- Bounded best-first search over moves with a leaf-count cost and zero-proof acceptance: see J. Carette,
+  *Understanding expression simplification*, ISSAC 2004, [doi:10.1145/1005285.1005304](https://doi.org/10.1145/1005285.1005304).
+- Saturation move and extraction by cost: M. Willsey et al., *egg: Fast and Extensible Equality Saturation*, POPL 2021,
+  [doi:10.1145/3434304](https://doi.org/10.1145/3434304); conditional rewrites with analysis-proved side conditions:
+  Y. Zhang et al., *Better Together: Unifying Datalog and Equality Saturation*, PLDI 2023,
+  [doi:10.1145/3591239](https://doi.org/10.1145/3591239). A full e-graph is not used; the bounded search was measured to be enough.
+- Exact zero tests for the cancellation step: F. Johansson, *Calcium: computing in exact real and complex fields*, ISSAC 2021,
+  [doi:10.1145/3452143.3465513](https://doi.org/10.1145/3452143.3465513).
+- Trigonometric moves and readable forms: H. Fu, X. Zhong, Z. Zeng, *Automated and readable simplification of trigonometric
+  expressions*, Math. Comput. Modelling 44 (2006), [doi:10.1016/j.mcm.2006.01.002](https://doi.org/10.1016/j.mcm.2006.01.002).
+"""
+
+
 
 GROEBNER_CREDITS = """
 - **Lex order on zero-dimensional ideals:** F4 in grevlex, then FGLM modulo each prime (J.-C. Faugère, P. Gianni,
@@ -394,7 +408,8 @@ ENTRIES = [
                         "# Non-real coefficients switch to Q(i):", "factor(x**2 + 2*I*x - 1)",
                         "# Atoms are indeterminates:", "factor(sin(x)**2 - 1)"],
               "Options": ["factor(x**4 - 1, gaussian=True)", "factor(x**2 + y**2, gaussian=True)",
-                          "factor(4*x**2 + 4, gaussian=True)", "factor(x**2 + 1, modulus=5)"],
+                          "factor(4*x**2 + 4, gaussian=True)", "factor(x**2 + 1, modulus=5)",
+                          "factor(x**4 + 1, extension=parse('sqrt(2)'))"],
               "Properties and relations": ["# expand undoes factor:", "e = (x**3 - y**3)*(x + 2)\nexpand(factor(e)) == expand(e)",
                                            "# is_factored tests for the fixed points:", "is_factored(factor(x**6 - 1))"],
               "Possible issues": ["# Irreducible over Q and over Q(i) (roots ±(1 − i)/√2 are not Gaussian):", "factor(x**2 + I)",
@@ -650,7 +665,9 @@ ENTRIES = [
                    "folded when built), asin, acos, atan at those values (atan(2 − √3) = π/12), polygamma(1, 1/4) = "
                    "π² + 8 Catalan and polygamma(1, 3/4) = π² − 8 Catalan. Expressions with sec, csc, cot (sech, csch, "
                    "coth) are also searched through sin and cos (and tan through sin/cos), and trigonometric results go "
-                   "through `trig_simplify` (constants detected: sec² − tan² → 1).",
+                   "through `trig_simplify` (constants detected: sec² − tan² → 1). Constant products and sums of circular functions at "
+                   "rational multiples of π are evaluated exactly when they are rational or √r times a rational "
+                   "(cos(π/9)cos(2π/9)cos(4π/9) = 1/8), proved by cyclotomic reduction.",
                    "Deterministic: the search is bounded by `max_states` (200) expanded states and `patience` (50 expansions "
                    "without improvement), never by the clock, so the result is the same on every machine. "
                    "`budget=Budget(seconds=s)` is only a hard abort (default 60 s), reported as status `\"time\"`.",
@@ -662,6 +679,12 @@ ENTRIES = [
                    "Options: `measure` (`\"leaf_count\"` default, `\"tree_size\"`, `\"dag_size\"`, `\"term_count\"`, `\"depth\"`), "
                    "`max_candidates` (64 default moves per state). Moves are dicts `{path, op, indices, inner_op, var, prior}` "
                    "(see `default_actions`); `propose` returning `None` or `[]` falls back to the default moves.",
+                   "Second stage (`moves=True`, default; `wolfsymb.simpsearch`): the rule database as moves at any "
+                   "subexpression inside a bounded best-first search (24 states; `full=True` or `fullSimplify`: 80), "
+                   "including a saturation move that applies all expanding rules at once so that a larger form can cancel, "
+                   "and cancellation of sum terms (subsets up to 3, `fullSimplify` 4) whose sum `zerotest.is_zero` proves "
+                   "zero, also after exact rewrites (Beta, Pochhammer, factorial, binomial through Gamma; erfc through erf). "
+                   "Numerics never validate a step.",
                    "Mathematica: `Simplify` (with `TransformationFunctions` and `ComplexityFunction` playing the roles of "
                    "`propose` and `measure`)."],
           setup=SETUP + "p = symbol('p', positive=True)\nn = symbol('n', negative=True)\n",
@@ -684,6 +707,10 @@ ENTRIES = [
                                 "simplify(parse('gamma(x + 1)/gamma(x)')), simplify(parse('gamma(x + 1)/gamma(x)'), gamma=False)",
                                 "# powsimp: (1/2)^n (1 + sqrt(5))^n = ((1 + sqrt(5))/2)^n unless powsimp=False:",
                                 "n = symbol('n')\nsimplify(parse('(1/2)^n*(1 + sqrt(5))^n')), simplify(parse('(1/2)^n*(1 + sqrt(5))^n'), powsimp=False)",
+                                "# moves: equivalence cancellation proves the two terms equal (b > 0 and b < 1); moves=False skips it:",
+                                "simplify(parse('sqrt((1 + b)/(1 - b)) - (1 + b)/sqrt(1 - b^2)'), assumptions='b > 0 && b < 1'), simplify(parse('sqrt((1 + b)/(1 - b)) - (1 + b)/sqrt(1 - b^2)'), assumptions='b > 0 && b < 1', moves=False)",
+                                "# full=True: the larger budget of fullSimplify for the second stage:",
+                                "simplify(parse('cosh(log(x)) - (x + 1/x)/2'), assumptions='x > 0', full=True)",
                                 "# modulo: reduce by equations (wolfsymb.modsimp):",
                                 "simplify(parse('sin(x)^2'), modulo=['cos(x) == 1/2'])",
                                 "# A strategy that only proposes factor at the root:",
@@ -696,7 +723,7 @@ ENTRIES = [
                                         "apply_action(y**2 + 2*y + 1 + exp(x), {'path': [], 'op': 'merge_terms', 'indices': [0, 1, 2], 'inner_op': 'factor'})",
                                         "# log(p^3) and 3 log(p) have the same leaf count; ties keep the first form found:",
                                         "simplify(log(p**3))"]},
-          algorithms=SEARCH_CREDITS,
+          algorithms=SIMPLIFY_CREDITS,
           related=["default_actions", "apply_action", "measure", "merge_terms", "apply_op", "leaf_count", "Budget"],
           guides=G),
     entry("measure", [("measure(e, name)", "a complexity measure of e: `\"leaf_count\"` (default), `\"tree_size\"`, `\"dag_size\"`, `\"term_count\"` or `\"depth\"`.")],

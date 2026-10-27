@@ -16,6 +16,15 @@ gets variables w = exp(m/L) and z = exp(i m/L) (L making every exponent an integ
 expression becomes a rational function of these variables; when it is zero, the identity holds
 (the substitution respects every operation, so this proof needs no independence assumption).
 Constant parts that are multiples of i*pi/2 take their exact values (+-1, +-i).
+
+Constants built from sin, cos, tan, ... at rational multiples of pi (``_pi_constant_value``) lie in a cyclotomic
+field Q(zeta_n); a rational or rational-times-square-root value is found from a 70-digit evaluation and then
+proved by the cyclotomic reduction above, so the result is exact. Background: L. Watkins and Y. Zeitlin, "The
+minimal polynomial of cos(2 pi/n)", Amer. Math. Monthly 100 (1993) (degrees phi(n)/2 explain the candidate
+degrees 1 and 2 searched); J. H. Conway and A. J. Jones, "Trigonometric diophantine equations (On vanishing sums
+of roots of unity)", Acta Arith. 30 (1976) (rational combinations of few cos(q pi) are rare, so a failed search is
+final in practice, never claimed as a proof of non-existence). Cost: one mpmath evaluation plus one cyclotomic
+reduction, O(phi(n)^2) in the common denominator n.
 """
 
 from __future__ import annotations
@@ -241,6 +250,18 @@ def trig_reduce(expr):
 
 # ---------------------------------------------------------------- decision procedure
 
+_BINDERS = frozenset({"rootSum", "sum", "product", "integrate", "limit", "lam", "function"})
+
+
+def _trig_under_binder(x, inside=False) -> bool:
+    """True when a sin/cos/.../exp call occurs inside a construct that binds a variable."""
+    if x.kind == "call":
+        if inside and x.head.name in _TRIG:
+            return True
+        inside = inside or x.head.name in _BINDERS
+    return any(_trig_under_binder(a, inside) for a in (x.args if x.kind in ("add", "mul", "pow", "call") else ()))
+
+
 def _exp_variables(expr, info=None):
     """The expression with every sin, cos, tan, sinh, cosh, tanh and exp of a Q(i)-linear argument
     written as a rational function of variables w_m = exp(m/L), z_m = exp(i m/L); None when
@@ -248,6 +269,8 @@ def _exp_variables(expr, info=None):
     primitive 2L-th root of unity)."""
     e = _as_expr(expr)
     args = []
+    if _trig_under_binder(e):
+        return None  # exp(t z) under rootSum(f, g, z) depends on the bound z: a fresh variable would be wrong
 
     def collect(x):
         if x.kind == "call" and x.head.name in _TRIG and len(x.args) == 1:
@@ -467,6 +490,77 @@ def _calls(e):
             stack.extend(x.args)
 
 
+_CIRCULAR = frozenset(("sin", "cos", "tan", "sec", "csc", "cot"))
+
+
+def _pi_constant_float(e, mp):
+    """mpmath value of a constant built from rationals, +, *, integer powers and circular functions at rational
+    multiples of pi; None when e has another shape."""
+    k = e.kind
+    if k == "number":
+        q = Fraction(e.to_python()) if not isinstance(e.to_python(), complex) else None
+        return None if q is None else mp.mpf(q.numerator) / q.denominator
+    if k in ("add", "mul"):
+        vals = [_pi_constant_float(a, mp) for a in e.args]
+        if any(v is None for v in vals):
+            return None
+        return mp.fsum(vals) if k == "add" else mp.fprod(vals)
+    if k == "pow":
+        b, x = e.args
+        if x.kind != "number":
+            return None
+        q = Fraction(x.to_python())
+        v = _pi_constant_float(b, mp)
+        return v ** int(q) if v is not None and q.denominator == 1 else None
+    if k == "call" and e.name in _CIRCULAR and len(e.args) == 1:
+        q = _pi_fraction(e.args[0])
+        if q is None:
+            return None
+        t = mp.pi * q.numerator / q.denominator
+        f = {"sin": mp.sin, "cos": mp.cos, "tan": mp.tan, "sec": mp.sec, "csc": mp.csc, "cot": mp.cot}[e.name]
+        return f(t)
+    return None
+
+
+def _pi_constant_value(e):
+    """The exact value of a constant combination of circular functions at rational multiples of pi when it is a
+    rational number or a rational multiple of the square root of one (cos(pi/9)cos(2pi/9)cos(4pi/9) = 1/8,
+    sin(pi/7)sin(2pi/7)sin(3pi/7) = sqrt(7)/8); None otherwise. The candidate comes from a 60-digit evaluation and
+    is accepted only after ``trig_identity`` proves it (cyclotomic reduction), so the result is exact."""
+    from .api import rational, sqrt
+    if free_symbols(e) or not any(c.name in _CIRCULAR for c in _calls(e)):
+        return None
+    try:
+        import mpmath
+    except ImportError:
+        return None
+    mp = mpmath.mp.clone() if hasattr(mpmath.mp, "clone") else mpmath.mp
+    old = mp.dps
+    mp.dps = 70
+    try:
+        v = _pi_constant_float(e, mp)
+        if v is None or abs(v) > 1e12:
+            return None
+        cands = []
+        for w, root in ((v, False), (v * v, True)):
+            q = Fraction(str(mp.nstr(w, 50))).limit_denominator(10 ** 8)
+            if q.denominator <= 10 ** 8 and abs(w - mp.mpf(q.numerator) / q.denominator) < mp.mpf(10) ** -45:
+                cands.append((q, root))
+    except (ValueError, ZeroDivisionError, TypeError, ArithmeticError):
+        return None
+    finally:
+        mp.dps = old
+    for q, root in cands:
+        r = rational(q.numerator, q.denominator)
+        if not root:
+            if trig_identity(e, r) is True:
+                return r
+        elif q > 0 and trig_identity(e ** 2, r) is True:
+            val = sqrt(r)
+            return val if v > 0 else -val
+    return None
+
+
 def trig_simplify(expr):
     """The smallest of the expression, its expansion and its reduction (by leaf count);
     0 when the expression is an identity."""
@@ -474,6 +568,9 @@ def trig_simplify(expr):
     e = _as_expr(expr)
     if trig_identity(e) is True:
         return number(0)
+    c = _pi_constant_value(e)
+    if c is not None:
+        return c
     c = _constant_value(e)
     if c is not None:
         return c

@@ -5,7 +5,7 @@ Exact denesting of square and cube roots, canonical rationalisation of numeric a
 ## Radicals
 
 - [`rationalize_denominator`](rationalize_denominator.md) — write numeric algebraic denominators over a rational denominator.
-- [`denest_radicals`](denest_radicals.md) — replace nested square and cube roots of numeric algebraic numbers by denested forms.
+- [`denest_radicals`](denest_radicals.md) — replace nested roots (orders 2 to 6) of numeric algebraic numbers by denested forms.
 
 ## Gamma functions
 

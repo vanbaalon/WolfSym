@@ -821,10 +821,15 @@ def fraction(expr) -> tuple[Expr, Expr]:
     return tuple(_core.fraction(_as_expr(expr)))
 
 
-def factor(expr, gaussian: bool = False, budget: Budget | None = None, modulus: int | None = None) -> Expr:
+def factor(expr, gaussian: bool = False, budget: Budget | None = None, modulus: int | None = None,
+           extension=None) -> Expr:
     """Factorisation (catalogue 017): over Q for real coefficients, over Q(i)
     when a coefficient is non-real or ``gaussian=True`` (like Mathematica's
-    ``Factor[e, GaussianIntegers -> True]``); over F_p with ``modulus=p``."""
+    ``Factor[e, GaussianIntegers -> True]``); over F_p with ``modulus=p``; over a number field with
+    ``extension=`` an algebraic number or list of them (wolfsymb.numberfield, Trager)."""
+    if extension is not None:
+        from .numberfield import factor_over
+        return factor_over(expr, extension)
     modulus = _modulus(expr, modulus)
     if modulus is not None:
         return _budgeted(_core.factor_mod, budget, _as_expr(expr), int(modulus))
@@ -2221,7 +2226,8 @@ def _has_trig(e) -> bool:
 def simplify(expr, propose=None, estimate=None, measure: str = "leaf_count",
              budget: Budget | None = None, max_states: int = 200, max_candidates: int = 64,
              patience: int = 50, report: bool = False, assumptions=None,
-             denest: bool = True, rationalize=None, gamma: bool = True, powsimp: bool = True, modulo=None):
+             denest: bool = True, rationalize=None, gamma: bool = True, powsimp: bool = True, modulo=None,
+             moves: bool = True, full: bool = False):
     """Refine under scoped assumptions, then run bounded exact simplification search.
 
     ``denest`` (default True) denests ``sqrt(a + b sqrt(c))`` and cube roots when the result is proved equal and not
@@ -2232,6 +2238,10 @@ def simplify(expr, propose=None, estimate=None, measure: str = "leaf_count",
 
     ``modulo`` (equations: strings ``"a == b"``, ``eq`` expressions or a list of them) reduces the result by the
     Groebner basis of the equations (wolfsymb.modsimp.simplify_modulo).
+
+    ``moves`` (default True) runs the second stage (wolfsymb.simpsearch): rule-database moves at any subexpression
+    inside a bounded best-first search, and cancellation of sum terms proved zero by ``zerotest``; ``full=True``
+    gives it the larger budget of ``fullSimplify``.
 
     Assumptions accepts native predicates, strings or Assumptions. report=True
     includes required_conditions and residual_assumptions alongside the existing
@@ -2254,6 +2264,15 @@ def simplify(expr, propose=None, estimate=None, measure: str = "leaf_count",
         r["value"] = _post
         if measure == "leaf_count":
             r["cost_after"] = leaf_count(_post)
+    if moves and measure == "leaf_count":  # rule moves and equivalence cancellation (wolfsymb.simpsearch)
+        from .simpsearch import extend as _extend, FULL as _FULL, SIMPLE as _SIMPLE
+        _inner = lambda x: substitute(_simplify_search(substitute(x, forward) if forward else x, propose, estimate,
+                                                       measure, budget, 40, 32, 15), back if back else {})
+        _trace = []
+        _v = _extend(r["value"], facts, _inner, _FULL if full else _SIMPLE, trace=_trace)
+        if _v is not r["value"]:
+            r["value"], r["trace"] = _v, list(r["trace"]) + _trace
+            r["cost_after"] = leaf_count(_v)
     if modulo is not None:  # equations: reduce by their Groebner basis (wolfsymb.modsimp)
         from .simplifyext import modulo_pass
         r["value"] = modulo_pass(r["value"], modulo)

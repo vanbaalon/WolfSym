@@ -14,11 +14,12 @@
 ## Details
 
 - Moves: expand, together, cancel, factor, factor_terms, apart, collect, pairwise merges of terms, the assumption-guarded rules (`sqrt` and `log` of quantities known positive or negative from the symbols' declarations, exp(log z) = z, log(exp z) = z for real z) and the Pythagorean rewrites (sin² + cos² = 1, cosh² − sinh² = 1).
-- Exact values first (`trig.exact_values`, the simplify level of the L0 rules): sin, cos, tan, sec, csc, cot at rational multiples of π with denominators 5, 8, 10, 12 (nested radicals; 1, 2, 3, 4, 6 are folded when built), asin, acos, atan at those values (atan(2 − √3) = π/12), polygamma(1, 1/4) = π² + 8 Catalan and polygamma(1, 3/4) = π² − 8 Catalan. Expressions with sec, csc, cot (sech, csch, coth) are also searched through sin and cos (and tan through sin/cos), and trigonometric results go through `trig_simplify` (constants detected: sec² − tan² → 1).
+- Exact values first (`trig.exact_values`, the simplify level of the L0 rules): sin, cos, tan, sec, csc, cot at rational multiples of π with denominators 5, 8, 10, 12 (nested radicals; 1, 2, 3, 4, 6 are folded when built), asin, acos, atan at those values (atan(2 − √3) = π/12), polygamma(1, 1/4) = π² + 8 Catalan and polygamma(1, 3/4) = π² − 8 Catalan. Expressions with sec, csc, cot (sech, csch, coth) are also searched through sin and cos (and tan through sin/cos), and trigonometric results go through `trig_simplify` (constants detected: sec² − tan² → 1). Constant products and sums of circular functions at rational multiples of π are evaluated exactly when they are rational or √r times a rational (cos(π/9)cos(2π/9)cos(4π/9) = 1/8), proved by cyclotomic reduction.
 - Deterministic: the search is bounded by `max_states` (200) expanded states and `patience` (50 expansions without improvement), never by the clock, so the result is the same on every machine. `budget=Budget(seconds=s)` is only a hard abort (default 60 s), reported as status `"time"`.
 - Domain conditions: cancelling a common factor drops points where it vanishes; `report=True` lists those factors in `conditions` (the result equals the input wherever they are nonzero).
 - Report keys: `value`, `cost_before`, `cost_after`, `trace` (`{action, result, cost}` from the input to `value`), `states`, `status` (`"complete"`, `"stalled"`, `"budget"`, `"time"`), `trust` (`"certified"`: every step is an exact kernel operation) and `conditions`.
 - Options: `measure` (`"leaf_count"` default, `"tree_size"`, `"dag_size"`, `"term_count"`, `"depth"`), `max_candidates` (64 default moves per state). Moves are dicts `{path, op, indices, inner_op, var, prior}` (see `default_actions`); `propose` returning `None` or `[]` falls back to the default moves.
+- Second stage (`moves=True`, default; `wolfsymb.simpsearch`): the rule database as moves at any subexpression inside a bounded best-first search (24 states; `full=True` or `fullSimplify`: 80), including a saturation move that applies all expanding rules at once so that a larger form can cancel, and cancellation of sum terms (subsets up to 3, `fullSimplify` 4) whose sum `zerotest.is_zero` proves zero, also after exact rewrites (Beta, Pochhammer, factorial, binomial through Gamma; erfc through erf). Numerics never validate a step.
 - Mathematica: `Simplify` (with `TransformationFunctions` and `ComplexityFunction` playing the roles of `propose` and `measure`).
 
 ## Examples
@@ -136,6 +137,26 @@ simplify(parse('(1/2)^n*(1 + sqrt(5))^n')), simplify(parse('(1/2)^n*(1 + sqrt(5)
 ```
 ```text
 = ((sqrt(5) / 2 + 1/2)^n, (1/2)^n * (sqrt(5) + 1)^n)
+```
+
+moves: equivalence cancellation proves the two terms equal (b > 0 and b < 1); moves=False skips it:
+
+
+```python
+simplify(parse('sqrt((1 + b)/(1 - b)) - (1 + b)/sqrt(1 - b^2)'), assumptions='b > 0 && b < 1'), simplify(parse('sqrt((1 + b)/(1 - b)) - (1 + b)/sqrt(1 - b^2)'), assumptions='b > 0 && b < 1', moves=False)
+```
+```text
+= (0, sqrt(-2 / (b - 1) - 1) - (b + 1) / sqrt(1 - b^2))
+```
+
+full=True: the larger budget of fullSimplify for the second stage:
+
+
+```python
+simplify(parse('cosh(log(x)) - (x + 1/x)/2'), assumptions='x > 0', full=True)
+```
+```text
+= 0
 ```
 
 modulo: reduce by equations (wolfsymb.modsimp):
@@ -268,7 +289,9 @@ x + 1
 | `rationalize` |  | `None` | None (default, same as 'numeric'): write numeric algebraic denominators over a rational denominator (1/(1 + sqrt(2)) -> sqrt(2) - 1, 1/(sqrt(2) + sqrt(3) + sqrt(5)), 1/(1 + 2^(1/3))), whatever the size. True or 'always' also multiplies symbolic radical denominators by the conjugate (1/(sqrt(x) + sqrt(y)) -> (sqrt(x) - sqrt(y))/(x - y)) and reports the new denominator's nonvanishing under report=True; False disables rationalising. |
 | `gamma` | bool | `True` | True (default): reduce products and ratios of Gamma, factorial, binomial, pochhammer and beta factors collected by argument class modulo the integers (Gamma(x+1)/Gamma(x) -> x, reflection, duplication, pochhammer for a symbolic integer shift, polygamma shifts in sums). The identities hold wherever the input is defined; report=True lists the poles of the input factors. False disables the pass. |
 | `powsimp` | bool | `True` | True (default): merge a^n b^n into (a b)^n and sums of logarithms when the bases are positive (constants, or proved by the assumptions), and absorb positive factors into square roots, for example (1/2)^n (1 + sqrt(5))^n -> ((1 + sqrt(5))/2)^n and log(2) + log(3) -> log(6); False leaves them as the search produced them (wolfsymb.powsimp). |
-| `modulo` |  | `None` | ``modulo`` (equations: strings ``"a == b"``, ``eq`` expressions or a list of them) reduces the result by the Groebner basis of the equations (wolfsymb.modsimp.simplify_modulo). Assumptions accepts native predicates, strings or Assumptions. |
+| `modulo` |  | `None` | ``modulo`` (equations: strings ``"a == b"``, ``eq`` expressions or a list of them) reduces the result by the Groebner basis of the equations (wolfsymb.modsimp.simplify_modulo). ``moves`` (default True) runs the second stage (wolfsymb.simpsearch): rule-database moves at any subexpression inside a bounded best-first search, and cancellation of sum terms proved zero by ``zerotest``; ``full=True`` gives it the larger budget of ``fullSimplify``. Assumptions accepts native predicates, strings or Assumptions. |
+| `moves` | bool | `True` | ``moves`` (default True) runs the second stage (wolfsymb.simpsearch): rule-database moves at any subexpression inside a bounded best-first search, and cancellation of sum terms proved zero by ``zerotest``; ``full=True`` gives it the larger budget of ``fullSimplify``. Assumptions accepts native predicates, strings or Assumptions. |
+| `full` | bool | `False` | ``moves`` (default True) runs the second stage (wolfsymb.simpsearch): rule-database moves at any subexpression inside a bounded best-first search, and cancellation of sum terms proved zero by ``zerotest``; ``full=True`` gives it the larger budget of ``fullSimplify``. Assumptions accepts native predicates, strings or Assumptions. |
 
 ## Algorithms and credits
 
@@ -284,6 +307,17 @@ x + 1
   Ties go to the higher `prior`, then to insertion order (deterministic).
 - Default measure: Mathematica's `LeafCount` of the held FullForm (see `leaf_count`).
 - Mathematica analogue: `Simplify[e, TransformationFunctions -> ..., ComplexityFunction -> ...]`.
+
+- Bounded best-first search over moves with a leaf-count cost and zero-proof acceptance: see J. Carette,
+  *Understanding expression simplification*, ISSAC 2004, [doi:10.1145/1005285.1005304](https://doi.org/10.1145/1005285.1005304).
+- Saturation move and extraction by cost: M. Willsey et al., *egg: Fast and Extensible Equality Saturation*, POPL 2021,
+  [doi:10.1145/3434304](https://doi.org/10.1145/3434304); conditional rewrites with analysis-proved side conditions:
+  Y. Zhang et al., *Better Together: Unifying Datalog and Equality Saturation*, PLDI 2023,
+  [doi:10.1145/3591239](https://doi.org/10.1145/3591239). A full e-graph is not used; the bounded search was measured to be enough.
+- Exact zero tests for the cancellation step: F. Johansson, *Calcium: computing in exact real and complex fields*, ISSAC 2021,
+  [doi:10.1145/3452143.3465513](https://doi.org/10.1145/3452143.3465513).
+- Trigonometric moves and readable forms: H. Fu, X. Zhong, Z. Zeng, *Automated and readable simplification of trigonometric
+  expressions*, Math. Comput. Modelling 44 (2006), [doi:10.1016/j.mcm.2006.01.002](https://doi.org/10.1016/j.mcm.2006.01.002).
 
 ## Related functions
 

@@ -187,6 +187,7 @@ C = [
     ("acosSqrtToAsin", "acos(sqrt(1 - x^2))", "x >= 0 && x <= 1", "asin(x)", {"x": (0, 1)}, "x > -1 && x < 1", {"x": (-1, -0.1)}),
     ("asinSqrtToAcos", "asin(sqrt(1 - x^2))", "x >= 0 && x <= 1", "acos(x)", {"x": (0, 1)}, "x > -1 && x < 1", {"x": (-1, -0.1)}),
     ("acosNegation", "acos(-x) + acos(x)", "x >= -1 && x <= 1", "pi", {"x": (-1, 1)}, "x > -2 && x < 2", None),
+    ("minusOneEvenPower", "(-1)^(2*n)", "element(n, integers)", "1", {"n": ("int", -5, 5)}, None, None),
     ("minusOnePowerShift", "(-1)^(n + 1)", None, "-(-1)^n", {"n": ("int", -5, 5)}, None, None),
     ("minusOnePowerShift", "(-1)^(n + 2)", None, "(-1)^n", {"n": ("int", -5, 5)}, None, None),
     ("modOneFrac", "mod(x, 1)", "x >= 0", "fractionalPart(x)", {"x": (0, 9)}, REALS, {"x": (-9, -0.2)}),

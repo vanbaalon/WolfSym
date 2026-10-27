@@ -166,3 +166,40 @@ def test_precheck_is_cheap():
     e = (x + 1) ** 3 / (x - 1) + ws.sin(x) * x
     rad, gam = __import__("wolfsymb.simplifyext", fromlist=["scan"]).scan(e)
     assert not rad and not gam
+
+
+# ---- higher roots and Ramanujan-type cube roots (core plan C1b)
+
+def _check(src, expected_str=None, larger=False):
+    from wolfsymb import parse
+    e = parse(src)
+    d = D.denest(e, larger=larger)
+    assert to_algnum(d, 4096).equals(to_algnum(e, 4096))
+    if expected_str is not None:
+        assert str(d) == expected_str
+    return d
+
+
+def test_fourth_and_sixth_roots():
+    _check("(17 + 12*sqrt(2))^(1/4)", "sqrt(2) + 1")
+    _check("(9 + 4*sqrt(5))^(1/6)", "(sqrt(5) + 1) / 2")
+
+
+def test_ramanujan_cube_root_needs_larger():
+    from wolfsymb import parse
+    e = parse("(2^(1/3) - 1)^(1/3)")
+    assert D.denest(e) == e                      # more leaves: kept by default
+    d = _check("(2^(1/3) - 1)^(1/3)", larger=True)
+    assert d != e
+
+
+def test_ramanujan_28_27():
+    d = _check("(28^(1/3) - 27^(1/3))^(1/3)", larger=True)
+    assert "(" in str(d)
+
+
+def test_no_false_denesting():
+    from wolfsymb import parse
+    for s in ["(2^(1/3) + 1)^(1/3)", "(sqrt(2) + 1)^(1/3)", "(3 + 2*sqrt(2))^(1/4)", "(7^(1/3) - 2)^(1/3)"]:
+        e = parse(s)
+        assert D.denest(e, larger=True) == e or to_algnum(D.denest(e, larger=True), 4096).equals(to_algnum(e, 4096))

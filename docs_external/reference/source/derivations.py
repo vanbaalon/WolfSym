@@ -328,6 +328,12 @@ ENTRIES = [
                    "K(x), K(1 − x) for a = b = 1/2, c = 1), U(a, b, x) for Kummer's equation with integer b, Bessel K or Y "
                    "for 0F1 with integer b. Solutions with heads are checked numerically at points inside |x| < 1; "
                    "conditions at a regular point fix the constants exactly (values of the heads there).",
+                   "Systems (core plan C7b): `dsolve([eq1, eq2, ...], [x(t), y(t), ...], conditions...)` solves linear systems with "
+                   "constant coefficients, of any order (reduced to the first-order form z' = A z + b(t)), by the exact matrix "
+                   "exponential (see `matrix_exp`, `jordan_form`) and variation of constants; forcing terms may be any "
+                   "integrable functions of t. Conditions fix the constants; the answer is a list of equations x(t) = .... "
+                   "Coefficients depending on t, nonlinear terms and singular leading coefficients raise E_UNSUPPORTED_DOMAIN. "
+                   "Solutions with `root` objects are checked numerically (50 digits), the others exactly.",
                    "Integration constants are C1, C2, … (names already in the equation are skipped). Several branches "
                    "are returned as a list. Each solution is substituted into the equation and checked."],
           setup=SETUP,

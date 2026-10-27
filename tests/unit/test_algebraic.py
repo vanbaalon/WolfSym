@@ -126,15 +126,17 @@ def test_solve_systems_with_algebraic_values():
 def test_factor_options():
     from wolfsymb.errors import WolfSymbError
     assert run("print(factor(x^4 + 1, mmaRule(GaussianIntegers, true)))")[-1] == "(x^2 - I) * (x^2 + I)"
-    with pytest.raises(WolfSymbError) as e:
-        run("print(factor(x^4 + 1, mmaRule(Extension, sqrt(2))))")
-    assert e.value.code == "E_UNSUPPORTED_DOMAIN"
+    assert run("print(factor(x^4 + 1, mmaRule(Extension, sqrt(2))))")[-1] == "(x^2 - sqrt(2) * x + 1) * (x^2 + sqrt(2) * x + 1)"
 
 
 def test_dsolve_system_is_a_coded_error():
     from wolfsymb.errors import WolfSymbError
+    # constant coefficients: solved (core plan C7b)
+    assert run("print(dsolve({diff(x(t), t) = y(t), diff(y(t), t) = -x(t)}, {x(t), y(t)}, x(0) = 1, y(0) = 0))")[-1] \
+        == "{x(t) = cos(t), y(t) = -sin(t)}"
+    # a coefficient depending on t: still a coded error
     with pytest.raises(WolfSymbError) as e:
-        run("print(dsolve({diff(x(t), t) = y(t), diff(y(t), t) = -x(t)}, {x(t), y(t)}))")
+        run("print(dsolve({diff(x(t), t) = t*y(t), diff(y(t), t) = -x(t)}, {x(t), y(t)}))")
     assert e.value.code == "E_UNSUPPORTED_DOMAIN"
 
 

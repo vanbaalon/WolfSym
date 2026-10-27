@@ -92,6 +92,7 @@ RULES = [
     # -- odd and even integer shifts of (-1)^n, floor and ceil of a negation, mod 1
     _r("minusOnePowerShift", "floor", "(-1)^(n + k)", "fn:minusOneShift", "nk", types={"k": "literalinteger"},
        direction="canonical", cost=2, nocheck=True),
+    _r("minusOneEvenPower", "floor", "(-1)^(2*k)", "1", "k", [["element(k, integers)"]]),
     _r("modOneFrac", "floor", "mod(x, 1)", "fractionalPart(x)", "x", [["0 <= x"]], direction="canonical"),
     _r("ceilNegation", "floor", "ceil(-x)", "-floor(x)", "x", [["element(x, reals)"]], direction="canonical"),
     _r("floorNegation", "floor", "floor(-x)", "-ceil(x)", "x", [["element(x, reals)"]], direction="canonical"),
@@ -176,4 +177,14 @@ EXPANDING = [
     _r("sinAtan", "inverse", "sin(atan(x))", "x/sqrt(1 + x^2)", "x"),
     _r("cosAtan", "inverse", "cos(atan(x))", "1/sqrt(1 + x^2)", "x"),
     _r("tanAsin", "inverse", "tan(asin(x))", "x/sqrt(1 - x^2)", "x"),
+]
+
+
+# Moves for the search only (``simpsearch``): they enlarge their match and are never applied by the greedy pass.
+MOVES = [
+    # -- addition theorems, as moves only: the search takes the larger form when it cancels against other terms
+    _r("cosSum", "trigAddition", "cos(x + y)", "cos(x)*cos(y) - sin(x)*sin(y)", "xy"),
+    _r("cosDifference", "trigAddition", "cos(x - y)", "cos(x)*cos(y) + sin(x)*sin(y)", "xy"),
+    _r("sinSum", "trigAddition", "sin(x + y)", "sin(x)*cos(y) + cos(x)*sin(y)", "xy"),
+    _r("sinDifference", "trigAddition", "sin(x - y)", "sin(x)*cos(y) - cos(x)*sin(y)", "xy"),
 ]

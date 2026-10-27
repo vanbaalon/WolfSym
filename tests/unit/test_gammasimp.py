@@ -159,3 +159,32 @@ def test_simplify_option_and_default():
 def test_no_gamma_means_untouched():
     e = (x ** 2 - 1) / (x - 1)
     assert G(e) == e
+
+
+# ---------------------------------------------------------------- symbolic-n ratios and collapsing sums (W3-2)
+
+def _under(text, cond):
+    from wolfsymb.assumptions import assuming
+    with assuming(cond):
+        return G(P(text))
+
+
+@pytest.mark.parametrize("text,expected", [
+    ("pochhammer(1, n) - factorial(n)", "0"),
+    ("pochhammer(1/2, n) / pochhammer(3/2, n)", "1/(2*n+1)"),
+    ("binomial(2*n, n) / binomial(2*n - 2, n - 1)", "(4*n-2)/n"),
+    ("Gamma(n+3)/Gamma(n)", "n*(n+1)*(n+2)"),
+])
+def test_symbolic_integer_shifts(text, expected):
+    out = _under(text, "element(n, Integers) && n > 0")
+    assert ws.expand(ws.together(out - P(expected))) == 0
+
+
+@pytest.mark.parametrize("text", ["beta(a, b) - beta(b, a)", "beta(a+1, b) + beta(a, b+1) - beta(a, b)"])
+def test_beta_sums_collapse(text):
+    assert G(P(text)) == 0
+
+
+def test_beta_numeric_nonzero_untouched():
+    e = P("beta(a, b) - beta(a, b + 1)")
+    assert G(e) != 0

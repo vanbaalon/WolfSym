@@ -214,7 +214,7 @@ translates the control structures (`Module`, `Table`, `Do`, `If`, ...) that have
 | `MapAt` | `WMapAt` | `mapAt` |  | list with f applied to its k-th element (negative k counts from the end). |
 | `MapThread` | `WMapThread` | `mapThread` |  | the list {f(l1[1], l2[1], ...), f(l1[2], l2[2], ...), ...}. |
 | `MatchQ` | `WMatchQ` | `matchQ` |  | true when expr matches pattern. |
-| `MatrixExp` | `WMatrixExp` | `matrixExp` |  | the exact matrix exponential of a square matrix whose characteristic polynomial factors into linear and quadratic factors. |
+| `MatrixExp` | `WMatrixExp` | `matrixExp` | `matrix_exp` | the exact matrix exponential of a square matrix whose characteristic polynomial factors into linear and quadratic factors. |
 | `MatrixForm` | `WMatrixForm` | `=` |  | binds a value (immutable; a rebinding replaces the name). |
 | `MatrixPower` | `WMatrixPower` | `matrixPower` | `matrix_power` | exact integer powers by repeated squaring. |
 | `MatrixRank` | `WMatrixRank` | `matrixRank` | `matrix_rank` | exact generic rank, with sufficient exceptional-parameter exclusions. |

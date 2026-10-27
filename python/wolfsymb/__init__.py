@@ -52,7 +52,8 @@ from .numerics import (NumericValue, NumericArray, approx, numeric_array, Numeri
                        numerical_matrix_exp, numerical_rank, SpectrumResult, HomogeneousEigenvalue, NumericalRankResult)
 from .physics_special import (harmonic_number, hurwitz_zeta, barnes_g, elliptic_theta, stieltjes_gamma,
                               whittaker_w, chebyshev_t, chebyshev_u, gegenbauer_c, function_expand)
-from .assumptions import Assumptions, assuming, refine, complex_expand, full_simplify
+from .assumptions import Assumptions, assuming, refine, complex_expand
+from .simpsearch import full_simplify  # larger budget, rule moves and equivalence cancellation (plan C3 part 4)
 from .matrices import (PackedMatrix, packed_matrix, normal, SparseArray, linear_solve, LinearSolveFunction, row_reduce, matrix_rank,
                        null_space, coefficient_arrays, matrix_power, matrix_dot, matrix_transpose,
                        matrix_det, matrix_inverse, lattice_reduce)
@@ -60,6 +61,7 @@ from .numbertheory import (factor_integer, prime_q, next_prime, prime, prime_pi,
                            moebius_mu, jacobi_symbol, kronecker_symbol, power_mod, chinese_remainder, extended_gcd,
                            integer_digits, continued_fraction, from_continued_fraction, convergents)   # C8
 from .rsolve import rsolve, generating_function, series_coefficient   # C7 recurrences
+from .linsys import jordan_form, matrix_exp   # C7b linear ODE systems
 from .denest import rationalize_denominator, denest as denest_radicals   # C1b-lite: denesting, rationalising
 from .gammasimp import gamma_simplify   # C3.5
 from .powsimp import power_simplify   # C3 power and log merging

@@ -52,7 +52,7 @@ r = multi_eval(H, (-4, -4), digits=30)
 r.ball.agrees(mpmath.hyp2f1(mpmath.mpf(1)/3, mpmath.mpf(1)/2 + mpmath.mpf(2)/7, 1.25, -4), 25)
 ```
 ```text
-= False
+= True
 ```
 
 ### Options

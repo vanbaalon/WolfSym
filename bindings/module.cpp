@@ -50,6 +50,7 @@ void bind_polytools(nb::module_& m);  // bindings/polytools.cpp
 void bind_rewrite(nb::module_& m);  // bindings/rewrite.cpp
 void bind_numbertheory(nb::module_& m);  // bindings/numbertheory.cpp
 void bind_algebraic(nb::module_& m);  // bindings/algebraic.cpp
+void bind_numberfield(nb::module_& m);  // bindings/numberfield.cpp
 void bind_numeric_spectra(nb::module_& m);
 void bind_numeric_linear(nb::module_& m);
 void bind_numeric_roots(nb::module_& m);
@@ -978,6 +979,7 @@ NB_MODULE(_core, m) {
     bind_rewrite(m);
     bind_numbertheory(m);
     bind_algebraic(m);
+    bind_numberfield(m);
     bind_lambertw(m);
     bind_numeric_interpolation(m);
     bind_numeric_roots(m);
