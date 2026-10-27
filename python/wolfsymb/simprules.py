@@ -12,17 +12,22 @@ allows a bounded growth) and the rule order is the data order, so the result is 
 from __future__ import annotations
 
 import math
+import threading
 from fractions import Fraction
 
 from . import api
 from .rewrite import Rule, blank, call, rewrite_fixpoint, when
-from .simprules_data import EXPANDING, RULES
+from .simprules_data import EXPANDING as _EXPANDING, EXPANDING_W6, RULES as _RULES, RULES_W6
+
+RULES = _RULES + RULES_W6                  # the base database and the wave-6 rules (tested in test_simplify_w6.py)
+EXPANDING = _EXPANDING + EXPANDING_W6
 
 __all__ = ["apply_rules", "rule_simplify", "holds", "rule_names", "rules_for"]
 
 _PI_LO, _PI_HI = Fraction(314159265358979, 10**14), Fraction(314159265358980, 10**14)
 _MAX_STEPS = 64
 _MINUS_ONE = api.number(-1)
+_HALF = Fraction(1, 2)
 _SHIFTED = ("sin", "cos", "tan", "cot", "sec", "csc")
 
 
@@ -186,7 +191,17 @@ def _minus_one_shift(b):
     return api.number(1 if k % 2 == 0 else -1, b["n"].context) * (api.number(-1, b["n"].context) ** b["n"])
 
 
-_FUNCTIONS = {"minusOneShift": _minus_one_shift}
+def _sqrt_quotient(b):
+    """sqrt(p/q) = p/sqrt(p q) for p, q > 0, with the product multiplied out inside the root."""
+    return b["p"] / api.sqrt(api.expand(b["p"] * b["q"]))
+
+
+def _sqrt_sum_squared(b):
+    """(sqrt(p) + sqrt(q))^2 = p + q + 2 sqrt(p q) for p, q >= 0."""
+    return b["p"] + b["q"] + 2 * api.sqrt(api.expand(b["p"] * b["q"]))
+
+
+_FUNCTIONS = {"minusOneShift": _minus_one_shift, "sqrtQuotient": _sqrt_quotient, "sqrtSumSquared": _sqrt_sum_squared}
 
 
 _PARSED: dict = {}
@@ -244,6 +259,41 @@ def _build(spec, facts, expanding=False):
 _CACHE: dict = {}
 
 
+class _ActiveFacts:
+    """Stands in for ``facts`` in the shared rule sets: attribute access goes to the innermost ``bound`` facts."""
+    __slots__ = ()
+
+    def __getattr__(self, name):
+        return getattr(_ACTIVE.stack[-1], name)
+
+
+class _Active(threading.local):
+    def __init__(self):
+        self.stack = []
+
+
+_ACTIVE = _Active()
+_PROXY = _ActiveFacts()
+_SHARED: list = []
+
+
+def shared_rule_sets():
+    """The rule lists built once against the active-facts proxy (the build, not the matching, was the cost of a cold
+    call: about 30 pattern compilations per assumption set). Valid only inside ``bound(facts)``."""
+    if not _SHARED:
+        _SHARED.append(([_build(spec, _PROXY) for spec in RULES], [_build(spec, _PROXY, expanding=True) for spec in EXPANDING]))
+    return _SHARED[0]
+
+
+def bind(facts):
+    """Make ``facts`` the assumptions of the shared rules; undo with ``unbind()`` (a stack: calls may nest)."""
+    _ACTIVE.stack.append(facts)
+
+
+def unbind():
+    _ACTIVE.stack.pop()
+
+
 def _rule_sets(facts):
     key = facts.fingerprint
     got = _CACHE.get(key)
@@ -296,9 +346,65 @@ def _relevant(e):
             return True
         if x.kind == "pow" and (x.args[0].kind == "pow" or x.args[0] == _MINUS_ONE):
             return True
+        if x.kind == "pow" and x.args[0].kind in ("mul", "add") and _rat(x.args[1]) == _HALF:
+            return True                 # a square root of a product, quotient or sum (nested-radical rules)
         if x.args:
             stack.extend(x.args)
     return False
+
+
+# Head index: the rewrite engine tries every rule at every node (about 70 us for the 212 ordinary rules), so a call runs
+# only the rules whose left-side function heads can occur in the expression.  A rule is kept when all heads of its left
+# side are among the expression's heads plus the heads the kept rules can produce (closed iteratively); the kept rules
+# stay in database order, so the first matching rule at a node is the same as in the full list and the result is
+# identical.  INDEXED=False runs the full lists (A/B tests in tests/test_simprules.py).
+INDEXED = True
+_HEADS: dict = {}
+_SUBSETS: dict = {}
+
+
+def _calls_of(e):
+    out, stack, seen = set(), [e], set()
+    while stack:
+        x = stack.pop()
+        if x in seen:
+            continue
+        seen.add(x)
+        if x.kind == "call":
+            out.add(x.name)
+        stack.extend(x.args)
+    return frozenset(out)
+
+
+def _spec_heads(which):
+    got = _HEADS.get(which)
+    if got is None:
+        got = _HEADS[which] = []
+        for spec in (RULES if which == 0 else EXPANDING):
+            lhs, rhs, _alts, _syms = _parse_rule(spec)
+            got.append((_calls_of(lhs), frozenset() if isinstance(rhs, str) else _calls_of(rhs)))
+    return got
+
+
+def _indexed(e, which, rules, heads=None):
+    if not INDEXED:
+        return rules
+    heads = _heads_of(e) if heads is None else heads
+    key = (which, heads)
+    got = _SUBSETS.get(key)
+    if got is None:
+        info = _spec_heads(which)
+        avail, chosen, changed = set(heads), [False] * len(rules), True
+        while changed:
+            changed = False
+            for i, (lh, rh) in enumerate(info):
+                if not chosen[i] and lh <= avail:
+                    chosen[i], changed = True, True
+                    avail |= rh
+        if len(_SUBSETS) > 512:
+            _SUBSETS.clear()
+        got = _SUBSETS[key] = [r for r, c in zip(rules, chosen) if c]
+    return got
 
 
 def _run(e, rules):
@@ -321,33 +427,46 @@ def apply_rules(expr, facts=None, assumptions=None):
     if facts is None or assumptions is not None:
         facts = Assumptions(facts if facts is not None else current_assumptions(), assumptions)
     if not _relevant(e):
-        return e
-    normal, expanding = _rule_sets(facts)
-    if _has(e, _is_pi) and api._has_heads(e, _SHIFTED):
-        from .trig import shift_reduce  # multiples of pi/2 in the arguments of sin, cos, tan, ...
-        e = shift_reduce(e, facts)
-    e = _run(e, normal)
-    if "atan" in _heads_of(e):
-        e = _atan_linear(e)
-    cand = _run(e, expanding)
-    if cand != e:
-        cand = _run(cand, normal)
-        if api.leaf_count(cand) < api.leaf_count(e):
-            e = cand
+        return _contiguous(e)
+    normal, expanding = shared_rule_sets()
+    bind(facts)
+    try:
+        if _has(e, _is_pi) and api._has_heads(e, _SHIFTED):
+            from .trig import shift_reduce  # multiples of pi/2 in the arguments of sin, cos, tan, ...
+            e = shift_reduce(e, facts)
+        e = _run(e, _indexed(e, 0, normal))
+        heads = _heads_of(e)
+        if "atan" in heads:
+            e = _atan_linear(e)
+            heads = _heads_of(e)
+        cand = _run(e, _indexed(e, 1, expanding, heads))
+        if cand != e:
+            cand = _run(cand, _indexed(cand, 0, normal))
+            lc = api.leaf_count(e)
+            if api.leaf_count(cand) >= lc and api.leaf_count(cand) <= 4 * lc:
+                try:                   # the expansion may cancel only after the terms are put over a common denominator
+                    cand = api.together(cand)
+                except Exception:      # noqa: BLE001  (budget or domain: keep the unmerged candidate)
+                    pass
+            if api.leaf_count(cand) < lc:
+                e = cand
+    finally:
+        unbind()
+    return _contiguous(e)
+
+
+_CONTIGUOUS_HEADS = ("besselJ", "besselY", "besselI", "besselK", "hurwitzZeta", "polygamma")
+
+
+def _contiguous(e):
+    if api._has_heads(e, _CONTIGUOUS_HEADS):
+        from .contiguous import contiguous_simplify
+        return contiguous_simplify(e)
     return e
 
 
 def _heads_of(e):
-    out, stack, seen = set(), [e], set()
-    while stack:
-        x = stack.pop()
-        if x in seen:
-            continue
-        seen.add(x)
-        if x.kind == "call":
-            out.add(x.name)
-        stack.extend(x.args)
-    return out
+    return _calls_of(e)
 
 
 # ------------------------------------------------------------------------------------------ arctangent sums

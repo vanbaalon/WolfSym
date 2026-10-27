@@ -55,7 +55,7 @@ laplace_transform(sin(t)*cos(t), t, s)
 laplace_transform(t**2*sin(2*t), t, s)
 ```
 ```text
-= (12 * s^2 - 16) / (s^2 + 4)^3
+= 2 * (6 * s^2 - 8) / (s^2 + 4)^3
 ```
 
 ```python
@@ -119,6 +119,7 @@ expression in s; with conditions=True a pair (F, region of convergence)
 - Tables and operational rules (shift, scaling, multiplication by t^n, division by t, derivatives with initial values,
   convolution, delta and theta): A. Erdelyi et al., *Tables of Integral Transforms* I-II (Bateman Manuscript Project, 1954);
   F. Oberhettinger, *Tables of Mellin Transforms* (1974).
+- Non-rational inverse Laplace pairs (sqrt(s), logs, exp(c/s), Bessel and erf kernels): the tables of Erdelyi 1954 ch. 5 and Abramowitz-Stegun 29.3, verified by a numeric forward transform in the tests; Mellin table matching by numeric ratio.
 - Inverse Laplace transforms of rational functions: the residue theorem / Heaviside expansion. Per irreducible factor
   q^k of the denominator (partial fractions with FLINT) the residue at a root z is the coefficient of u^(k-1) in
   A(z+u) exp(u t) / Q(u)^k with Q(u) = q(z+u)/u; the roots are summed explicitly (degree <= 2, real form through trigonometric

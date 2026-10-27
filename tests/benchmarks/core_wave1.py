@@ -275,11 +275,14 @@ def _norm(s):
 
 # Both systems cache these results after the first call (FLINT's prime tables, Mathematica's PrimePi/Prime and
 # numericised Root), so warmed medians time a cache lookup: compare first calls instead.
-FIRST_CALL = {"primepi-10^9", "prime-10^7", "root-N-2000"}
+FIRST_CALL = {"root-N-2000"}
+# prime and primepi are compared on fresh arguments (core_wave1_fresh.py): Mathematica's frozen first calls (2 us,
+# 2.6 ms) are warm-cache values, its mean over 20 fresh arguments near the benchmark argument is 43 us and 266 us.
+FRESH = {"primepi-10^9", "prime-10^7"}
 
 
 def compare():
-    ws = {r["id"]: r for r in json.loads((HERE / "core_wave1_wolfsymb.json").read_text())["results"]}
+    ws = {r["id"]: r for r in json.loads((HERE / os.environ.get("WS_BENCH_OUT", "core_wave1_wolfsymb.json")).read_text())["results"]}
     mm = {r["id"]: r for r in json.loads((HERE / "core_wave1_mathematica.json").read_text())["results"]}
     rows = []
     for id, a in ws.items():
@@ -288,6 +291,11 @@ def compare():
         agree = ok and _norm(a["signature"]) == _norm(b.get("signature"))
         key = "first_seconds" if id in FIRST_CALL else "median_seconds"
         ratio = b[key] / a[key] if ok and a[key] > 0 else None
+        if id in FRESH and ok:
+            fm = json.loads((HERE / "core_wave1_fresh_mathematica.json").read_text())[id]["mean_seconds"]
+            fw = json.loads((HERE / "core_wave1_fresh_wolfsymb.json").read_text())[id]["mean_seconds"]
+            key, ratio = "fresh_mean_seconds", fm / fw
+            a, b = dict(a, fresh_mean_seconds=fw), dict(b, fresh_mean_seconds=fm)
         rows.append(dict(id=id, timing=key, wolfsymb_s=a.get(key), mathematica_s=b.get(key),
                          speedup=ratio, signatures_agree=agree, wolfsymb_error=a.get("error"),
                          mathematica_timeout=b.get("timeout", False),

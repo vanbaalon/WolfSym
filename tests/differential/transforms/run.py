@@ -87,7 +87,18 @@ def wl_batch(lo, hi, rows):
 
 if __name__ == "__main__":
     rows = run_all()
-    Path(__file__).with_name("results.json").write_text(json.dumps(rows, indent=1))
+    out_path = Path(__file__).with_name("results.json")
+    try:                                     # keep the frozen Mathematica fields (mm_ms, mm_status, ...)
+        old = json.loads(out_path.read_text())
+    except Exception:  # noqa: BLE001
+        old = {}
+    keyed = {}
+    for r in rows:
+        for fk, fv in old.get(str(r["i"]), {}).items():
+            if fk.startswith("mm_"):
+                r[fk] = fv
+        keyed[str(r["i"])] = r
+    out_path.write_text(json.dumps(keyed, indent=1))
     if "--wl" in sys.argv:
         j = sys.argv.index("--wl")
         print(wl_batch(int(sys.argv[j + 1]), int(sys.argv[j + 2]), rows))

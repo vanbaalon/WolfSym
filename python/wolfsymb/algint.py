@@ -729,11 +729,11 @@ def _holds_on_region(F, g, t, x, region, xv, smp, tol=1e-9):
     if fin(lo) and fin(hi):
         pts = [lo + (hi - lo) * f for f in (0.05, 0.25, 0.5, 0.75, 0.95)]
     elif fin(lo):
-        pts = [lo + 0.05 * (xv - lo) if xv > lo else lo + 0.5] + [xv, xv + 1, xv + 4, xv + 20, xv + 100]
+        pts = [lo + 0.05 * (xv - lo) if xv > lo else lo + 0.5] + [xv, xv + 4, xv + 100]
     elif fin(hi):
-        pts = [xv - 100, xv - 20, xv - 4, xv - 1, xv, hi - 0.05 * (hi - xv) if hi > xv else hi - 0.5]
+        pts = [xv - 100, xv - 4, xv, hi - 0.05 * (hi - xv) if hi > xv else hi - 0.5]
     else:
-        pts = [xv - 50, xv - 5, xv - 1, xv, xv + 1, xv + 5, xv + 50]
+        pts = [xv - 50, xv - 1, xv, xv + 1, xv + 50]
     pts = sorted({Fraction(p).limit_denominator(1 << 10) for p in pts if (not fin(lo) or p > lo) and (not fin(hi) or p < hi)})
     if len(pts) < 3:
         return True

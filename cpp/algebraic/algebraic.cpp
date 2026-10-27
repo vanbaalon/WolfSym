@@ -57,13 +57,16 @@ void check_degree(const AlgNum& a, const AlgNum& b, long limit) {
 }
 
 // Mathematica's Root order (FLINT's qqbar_cmp_root_order is a different canonical order): real numbers before
-// non-real ones; real numbers increasing; non-real numbers by real part, then imaginary part (increasing).
+// non-real ones; real numbers increasing; non-real numbers by real part, then by |imaginary part|, the member of a
+// conjugate pair with negative imaginary part first (x^4 + 5 x^2 + 5: -1.18 I, 1.18 I, -1.90 I, 1.90 I).
 int root_order(const qqbar_t a, const qqbar_t b) {
     bool ra = qqbar_is_real(a), rb = qqbar_is_real(b);
     if (ra != rb) return ra ? -1 : 1;
     int c = qqbar_cmp_re(a, b);
     if (c != 0) return c < 0 ? -1 : 1;
     if (ra) return 0;
+    c = qqbar_cmpabs_im(a, b);
+    if (c != 0) return c < 0 ? -1 : 1;
     c = qqbar_cmp_im(a, b);
     return c < 0 ? -1 : (c > 0 ? 1 : 0);
 }
@@ -381,12 +384,56 @@ std::pair<std::string, std::string> AlgNum::rational_value() const {
     return {n.str(), d.str()};
 }
 
+namespace {
+
+// A real algebraic number of degree >= 3 to `prec` bits by interval Newton on its minimal polynomial from the stored
+// isolating enclosure, with the working precision doubled each step (Moore 1966, Interval Analysis; the step
+// m - f(m)/f'(X) contains the root of f in X whenever f'(X) excludes 0). About 35% cheaper than
+// qqbar_get_acb at 6700 bits. Returns false (and leaves x unspecified) when a step is not finite or stalls.
+bool real_newton(arb_t x, const qqbar_t v, slong prec) {
+    fmpz_poly_t df;
+    fmpz_poly_init(df);
+    fmpz_poly_derivative(df, QQBAR_POLY(v));
+    arb_t m, fm, dfx;
+    arb_init(m);
+    arb_init(fm);
+    arb_init(dfx);
+    arb_set(x, acb_realref(QQBAR_ENCLOSURE(v)));
+    bool ok = arb_is_finite(x);
+    slong acc = ok ? arb_rel_accuracy_bits(x) : 0;
+    for (int it = 0; ok && it < 64 && acc < prec - 4; ++it) {
+        const slong pr = std::min<slong>(prec, 2 * std::max<slong>(acc, 8) + 8);
+        arb_get_mid_arb(m, x);
+        arb_fmpz_poly_evaluate_arb(fm, QQBAR_POLY(v), m, pr);
+        arb_fmpz_poly_evaluate_arb(dfx, df, x, std::min<slong>(pr, pr - acc + 40));  // the correction needs f' to pr - acc bits only
+        if (arb_contains_zero(dfx)) { ok = false; break; }
+        arb_div(fm, fm, dfx, pr);
+        arb_sub(x, m, fm, pr);
+        ok = arb_is_finite(x);
+        const slong na = ok ? arb_rel_accuracy_bits(x) : 0;
+        if (na <= acc) ok = false;  // no progress
+        acc = na;
+    }
+    ok = ok && acc >= prec - 4;
+    arb_clear(m);
+    arb_clear(fm);
+    arb_clear(dfx);
+    fmpz_poly_clear(df);
+    return ok;
+}
+
+}  // namespace
+
 Enclosure AlgNum::enclosure(long digits) const {
     if (digits < 1) digits = 1;
     slong prec = (slong)std::ceil(digits * 3.33) + 16;
     acb_t z;
     acb_init(z);
-    qqbar_get_acb(z, v_, prec);
+    if (!(qqbar_degree(v_) >= 3 && qqbar_is_real(v_) && prec > 256 && real_newton(acb_realref(z), v_, prec))) {
+        qqbar_get_acb(z, v_, prec);
+    } else {
+        arb_zero(acb_imagref(z));
+    }
     Enclosure e;
     auto text = [&](const arb_t a) {
         char* c = arb_get_str(a, (slong)digits, ARB_STR_NO_RADIUS);

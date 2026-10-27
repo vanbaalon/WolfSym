@@ -52,4 +52,10 @@ void bind_algebraic(nb::module_& m) {
         .def("to_mathematica", &AlgNum::to_mathematica)
         .def("__eq__", &AlgNum::equals)
         .def("__repr__", &AlgNum::to_facet);
+    // Pre-warm FLINT/GMP/Arb state (allocator pools, page faults, caches) with one 2000-digit enclosure: the first
+    // N[root, 2000] otherwise costs 130 us instead of 40 us (about 0.3 ms at import).
+    try {
+        AlgNum::from_root({"1", "-1", "0", "0", "0", "1"}, 1).enclosure(2000);
+    } catch (...) {
+    }
 }

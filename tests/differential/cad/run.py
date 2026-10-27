@@ -1,11 +1,12 @@
 """CAD / real quantifier elimination against Mathematica (core plan C5b).
 
     .venv/bin/python tests/differential/cad/run.py          # WolfSymb side -> results.json and mathematica_in.wl
+    .venv/bin/python tests/differential/cad/run.py merge    # fold mathematica_check/time.json into mathematica_raw.json
     .venv/bin/python tests/differential/cad/run.py compare  # table of checks, timings and leaf counts
 
-The Mathematica side reads mathematica_in.wl on the existing kernel (Wolfbook) and writes mathematica_raw.json:
-for each case its own result, its timing and the exact check Resolve[ForAll[vars, Equivalent[ws, mma]], Reals]
-(witnesses of findInstance are substituted instead)."""
+The Mathematica side (check.wl, on the existing kernel through Wolfbook) reads mathematica_in.wl and writes
+mathematica_check.json (its own result and the exact check Resolve[ForAll[vars, Equivalent[ws, mma]], Reals]; the
+witnesses of findInstance are substituted instead) and, for new cases, mathematica_time.json (its timing)."""
 
 import json
 import pathlib
@@ -49,6 +50,46 @@ CASES = [
     ("fi03", "fi", "x^2 + y^2 + z^2 < 1 && x + y + z > 3/2", "x y z", None, "FindInstance[x^2 + y^2 + z^2 < 1 && x + y + z > 3/2, {x, y, z}, Reals]"),
     ("fi04", "fi", "x^2 + y^2 < 0", "x y", None, "FindInstance[x^2 + y^2 < 0, {x, y}, Reals]"),
     ("fi05", "fi", "eq(x^2 - 2, 0) && eq(y^2 - 3*x, 0) && y > 0", "x y", None, "FindInstance[x^2 == 2 && y^2 == 3 x && y > 0, {x, y}, Reals]"),
+    # wave 6: more decompositions (curves with singular points, 3 and 4 variables)
+    ("cad15", "cd", "eq(y^2, x^2*(x + 1))", "x y", None, "CylindricalDecomposition[y^2 == x^2 (x + 1), {x, y}]"),
+    ("cad16", "cd", "(x^2 + y^2)^2 < 2*(x^2 - y^2)", "x y", None, "CylindricalDecomposition[(x^2 + y^2)^2 < 2 (x^2 - y^2), {x, y}]"),
+    ("cad17", "cd", "eq(x^3 + y^3 - 3*x*y, 0)", "x y", None, "CylindricalDecomposition[x^3 + y^3 - 3 x y == 0, {x, y}]"),
+    ("cad18", "cd", "eq(y^2, x^3)", "x y", None, "CylindricalDecomposition[y^2 == x^3, {x, y}]"),
+    ("cad19", "cd", "x^2 + y^2 < 1 && y > x^2", "x y", None, "CylindricalDecomposition[x^2 + y^2 < 1 && y > x^2, {x, y}]"),
+    ("cad20", "cd", "eq(x^2 + y^2, 1) && eq(y^2, x^3)", "x y", None, "CylindricalDecomposition[x^2 + y^2 == 1 && y^2 == x^3, {x, y}]"),
+    ("cad21", "cd", "x^3 - 3*x*y^2 > 1/2", "x y", None, "CylindricalDecomposition[x^3 - 3 x y^2 > 1/2, {x, y}]"),
+    ("cad22", "cd", "eq(z^2, x^2 + y^2) && z > 0 && x + y + z < 2", "x y z", None, "CylindricalDecomposition[z^2 == x^2 + y^2 && z > 0 && x + y + z < 2, {x, y, z}]"),
+    ("cad23", "cd", "x^2 + y^2 <= z && z <= 1", "x y z", None, "CylindricalDecomposition[x^2 + y^2 <= z && z <= 1, {x, y, z}]"),
+    ("cad24", "cd", "x*y > 1 && y*z > 1 && x*z < 2", "x y z", None, "CylindricalDecomposition[x y > 1 && y z > 1 && x z < 2, {x, y, z}]"),
+    ("cad25", "cd", "x^2 + y^2 + z^2 + w^2 < 1", "x y z w", None, "CylindricalDecomposition[x^2 + y^2 + z^2 + w^2 < 1, {x, y, z, w}]"),
+    ("cad26", "cd", "eq(x^2 + y^2 + z^2 + w^2, 1) && w > x", "x y z w", None, "CylindricalDecomposition[x^2 + y^2 + z^2 + w^2 == 1 && w > x, {x, y, z, w}]"),
+    ("cad27", "cd", "x + y + z + w < 1 && x > 0 && y > 0 && z > 0 && w > 0", "x y z w", None, "CylindricalDecomposition[x + y + z + w < 1 && x > 0 && y > 0 && z > 0 && w > 0, {x, y, z, w}]"),
+    ("cad28", "cd", "x*y*z*w > 1 && x^2 + y^2 + z^2 + w^2 < 5", "x y z w", None, "CylindricalDecomposition[x y z w > 1 && x^2 + y^2 + z^2 + w^2 < 5, {x, y, z, w}]"),
+    # wave 6: quantifier elimination (alternating quantifiers, several free variables)
+    ("qe11", "qe", "eq(x^2 + y^2, 1) && eq(x*y, a)", "a", [("exists", "x y")], "Resolve[Exists[{x, y}, x^2 + y^2 == 1 && x y == a], Reals]"),
+    ("qe12", "qe", "y^2 + x*y + a > 0", "a", [("forAll", "x"), ("exists", "y")], "Resolve[ForAll[x, Exists[y, y^2 + x y + a > 0]], Reals]"),
+    ("qe13", "qe", "x^2 + y^2 <= 1 && x + y >= c", "c", [("exists", "x y")], "Resolve[Exists[{x, y}, x^2 + y^2 <= 1 && x + y >= c], Reals]"),
+    ("qe14", "qe", "eq(a*x^2 + b*x + c, 0)", "a b c", [("exists", "x")], "Resolve[Exists[x, a x^2 + b x + c == 0], Reals]"),
+    ("qe15", "qe", "x^2 + a*x*y + y^2 >= 0", "a", [("forAll", "x y")], "Resolve[ForAll[{x, y}, x^2 + a x y + y^2 >= 0], Reals]"),
+    ("qe16", "qe", "x^2 > 1 || eq(y^2, a - x^2)", "a", [("forAll", "x"), ("exists", "y")], "Resolve[ForAll[x, Exists[y, x^2 > 1 || y^2 == a - x^2]], Reals]"),
+    ("qe17", "qe", "x^2 - a*x + y >= 0", "a", [("exists", "y"), ("forAll", "x")], "Resolve[Exists[y, ForAll[x, x^2 - a x + y >= 0]], Reals]"),
+    ("qe18", "qe", "x^3 + a*x + b > 0", "a b", [("exists", "x")], "Resolve[Exists[x, x^3 + a x + b > 0], Reals]"),
+    ("qe19", "qe", "x > 0 && y > 0 && x + y < a && x*y > 1", "a", [("exists", "x y")], "Resolve[Exists[{x, y}, x > 0 && y > 0 && x + y < a && x y > 1], Reals]"),
+    ("qe20", "qe", "eq(x^2 + y^2 + z^2, 1) && x + y + z > a", "a", [("exists", "x y z")], "Resolve[Exists[{x, y, z}, x^2 + y^2 + z^2 == 1 && x + y + z > a], Reals]"),
+    # wave 6: Stage-9-style physics constraints
+    ("ph01", "qe", "a*x^2 + 2*b*x*y + c*y^2 > 0 || (eq(x, 0) && eq(y, 0))", "a b c", [("forAll", "x y")], "Resolve[ForAll[{x, y}, a x^2 + 2 b x y + c y^2 > 0 || (x == 0 && y == 0)], Reals]"),
+    ("ph02", "cd", "a > 0 && c > 0 && a*b - c > 0", "a b c", None, "CylindricalDecomposition[a > 0 && c > 0 && a b - c > 0, {a, b, c}]"),
+    ("ph03", "cd", "p - 1 < 0 && -p - q*r > 0", "p q r", None, "CylindricalDecomposition[p - 1 < 0 && -p - q r > 0, {p, q, r}]"),
+    ("ph04", "qe", "x < y && eq(4*x^3 + 2*a*x + b, 0) && eq(4*y^3 + 2*a*y + b, 0) && 12*x^2 + 2*a > 0 && 12*y^2 + 2*a > 0", "a b", [("exists", "x y")], "Resolve[Exists[{x, y}, x < y && 4 x^3 + 2 a x + b == 0 && 4 y^3 + 2 a y + b == 0 && 12 x^2 + 2 a > 0 && 12 y^2 + 2 a > 0], Reals]"),
+    ("ph05", "cd", "1 - a^2 > 0 && 1 + 2*a*b*c - a^2 - b^2 - c^2 > 0", "a b c", None, "CylindricalDecomposition[1 - a^2 > 0 && 1 + 2 a b c - a^2 - b^2 - c^2 > 0, {a, b, c}]"),
+    ("ph06", "qe", "k*x^2 + 2*g*x*y + k*y^2 >= 0", "g k", [("forAll", "x y")], "Resolve[ForAll[{x, y}, k x^2 + 2 g x y + k y^2 >= 0], Reals]"),
+    ("ph07", "qe", "eq(x^2 + y^2, e) && x*y > 1", "e", [("exists", "x y")], "Resolve[Exists[{x, y}, x^2 + y^2 == e && x y > 1], Reals]"),
+    # wave 6: more findInstance
+    ("fi06", "fi", "eq(x^2 + y^2 + z^2 + w^2, 1) && x + y + z + w > 19/10", "x y z w", None, "FindInstance[x^2 + y^2 + z^2 + w^2 == 1 && x + y + z + w > 19/10, {x, y, z, w}, Reals]"),
+    ("fi07", "fi", "eq(x*y*z, 1) && x + y + z < 3 && x > 0 && y > 0", "x y z", None, "FindInstance[x y z == 1 && x + y + z < 3 && x > 0 && y > 0, {x, y, z}, Reals]"),
+    ("fi08", "fi", "eq(x^3 - 2*y^2, 1) && y > 0 && x < 2", "x y", None, "FindInstance[x^3 - 2 y^2 == 1 && y > 0 && x < 2, {x, y}, Reals]"),
+    ("fi09", "fi", "(x - 1)^2 + (y - 1)^2 < 1/100 && x*y < 1", "x y", None, "FindInstance[(x - 1)^2 + (y - 1)^2 < 1/100 && x y < 1, {x, y}, Reals]"),
+    ("fi10", "fi", "eq(x^2 + y^2, 1) && eq(y^2, x^3)", "x y", None, "FindInstance[x^2 + y^2 == 1 && y^2 == x^3, {x, y}, Reals]"),
 ]
 
 
@@ -71,7 +112,7 @@ def main():
         row = dict(id=cid, kind=kind, ws=f, vars=vs, mma=mma)
         try:
             ts = []
-            for _ in range(3):
+            for _ in range(5):                            # median of 5 runs (protocol: >= 3)
                 cad._BOUND_CACHE.clear()                 # no warm bounds from the previous repetition
                 t0 = time.perf_counter()
                 r = run_case(kind, f, vs, prefix)
@@ -89,28 +130,55 @@ def main():
     (HERE / "results.json").write_text(json.dumps(rows, indent=1) + "\n")
     q = lambda s: s.replace("\\", "\\\\").replace('"', '\\"')
     with open(HERE / "mathematica_in.wl", "w") as fh:
-        fh.write("indexedRoot[p_, v_, k_] := Root[Function @@ {v, p}, k];\ncadCases = {\n" + ",\n".join(
-            f'  <|"id" -> "{r["id"]}", "kind" -> "{r["kind"]}", "vars" -> {{{", ".join(r["vars"].split() or [])}}}, '
+        fh.write("cadCases = {\n" + ",\n".join(
+            f'  <|"id" -> "{r["id"]}", "kind" -> "{r["kind"]}", "vars" -> "{{{", ".join(r["vars"].split() or [])}}}", '
             f'"in" -> "{q(r["mma"])}", "ws" -> "{q(r.get("result_mma", "$Failed"))}"|>' for r in rows) + "\n};\n")
 
 
 def compare():
     ws = {r["id"]: r for r in json.loads((HERE / "results.json").read_text())}
-    mm = json.loads((HERE / "mathematica_raw.json").read_text())["results"]
-    ratios, ok = [], 0
+    mm = {r["id"]: r for r in json.loads((HERE / "mathematica_raw.json").read_text())["results"]}
+    ratios, ok, small, slow = [], 0, 0, []
     print(f"{'id':6s} {'check':6s} {'WS s':>9s} {'Mma s':>9s} {'speedup':>8s} {'leaves WS/Mma':>14s}")
-    for m in mm:
-        w = ws[m["id"]]
-        sp = m["mma_seconds"] / w["seconds"] if w.get("seconds") else None
-        ok += m["check"] == "True"
+    for cid, w in ws.items():
+        m = mm.get(cid)
+        if m is None or "check" not in m:
+            print(f"{cid:6s} (no Mathematica data)")
+            continue
+        check = m["check"] if m.get("ws") in (None, w.get("result_mma")) else "stale"
+        sp = m["mma_seconds"] / w["seconds"] if w.get("seconds") and m.get("mma_seconds") else None
+        ok += check == "True"
+        small += m["ws_leaves"] <= m["mma_leaves"] and check != "stale"
         if sp:
             ratios.append(sp)
-        print(f"{m['id']:6s} {m['check'][:6]:6s} {w.get('seconds', 0):9.5f} {m['mma_seconds']:9.5f} "
+            if sp < 1:
+                slow.append(cid)
+        print(f"{cid:6s} {check[:6]:6s} {w.get('seconds', 0):9.5f} {m.get('mma_seconds', 0):9.5f} "
               f"{sp or 0:8.2f} {m['ws_leaves']:>7d}/{m['mma_leaves']:<6d}")
-    print(f"equivalent to Mathematica: {ok}/{len(mm)}; median speedup {statistics.median(ratios):.2f}x, "
-          f"slower than Mathematica: {sum(r < 1 for r in ratios)}")
+    print(f"equivalent to Mathematica: {ok}/{len(ws)}; median speedup {statistics.median(ratios):.2f}x, "
+          f"min {min(ratios):.2f}x; slower than Mathematica: {len(slow)} {slow}; leaves <= Mathematica: {small}")
+
+
+def merge():
+    raw_p = HERE / "mathematica_raw.json"
+    raw = json.loads(raw_p.read_text()) if raw_p.exists() else {"results": []}
+    rows = {r["id"]: r for r in raw["results"]}
+    for name in ("mathematica_check.json", "mathematica_time.json"):
+        p = HERE / name
+        if not p.exists():
+            continue
+        data = json.loads(p.read_text())
+        for r in data["results"]:
+            rows.setdefault(r["id"], {"id": r["id"]}).update(r)
+        raw["system"] = data.get("system", raw.get("system"))
+        raw["date"] = data.get("date", raw.get("date"))
+        p.unlink()
+    order = [c[0] for c in CASES]
+    raw["results"] = [rows[i] for i in order if i in rows]
+    raw_p.write_text(json.dumps(raw, indent=1) + "\n")
 
 
 if __name__ == "__main__":
     import sys
-    compare() if sys.argv[1:] == ["compare"] else main()
+    arg = sys.argv[1:]
+    compare() if arg == ["compare"] else merge() if arg == ["merge"] else main()

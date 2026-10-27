@@ -240,3 +240,24 @@ def test_mathematica_printer_uses_root():
     e = 2 * _quintic() + x
     assert api.to_mathematica(e) == "x + 2*Root[#^5-#+1&, 1]"
     assert to_mathematica(e) == api.to_mathematica(e)
+
+
+def test_root_n_high_precision_newton_path():
+    """N[root, 2000] for a real root of degree >= 3 goes through interval Newton (W6-5): the value satisfies the polynomial."""
+    import mpmath
+    from wolfsymb import algebraic as al, parse, symbols
+    x, = symbols("x")
+    for f, k, cs in (("x^5 - x + 1", 1, [1, -1, 0, 0, 0, 1]), ("x^3 - 2", 1, [-2, 0, 0, 1]), ("x^4 - 3*x^2 + x - 7", 2, [-7, 1, -3, 0, 1])):
+        b = al.root_n(al.root(parse(f), k, x), 2000)
+        with mpmath.workdps(2030):
+            z = mpmath.mpf(str(b.real))
+            assert abs(sum(c * z**i for i, c in enumerate(cs))) < mpmath.mpf(10) ** -1990
+    assert str(al.root_n(al.root(parse("x^3 - 2"), 1, x), 30)).startswith("1.2599210498948731647672")
+
+
+def test_root_order_equal_real_parts_by_abs_imaginary():
+    """Mathematica's Root order for non-real roots with equal real parts: |Im| increasing, the member of a conjugate
+    pair with negative imaginary part first (Root[#^4 + 5 #^2 + 5 &, k] is -1.18 I, 1.18 I, -1.90 I, 1.90 I)."""
+    from wolfsymb.algebraic import root, to_algnum
+    got = [tuple(round(float(v), 4) for v in to_algnum(root([5, 0, 5, 0, 1], k)).enclosure(10)[:2]) for k in range(1, 5)]
+    assert got == [(0.0, -1.1756), (0.0, 1.1756), (0.0, -1.9021), (0.0, 1.9021)]

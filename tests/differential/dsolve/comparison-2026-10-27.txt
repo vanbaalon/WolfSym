@@ -1,0 +1,76 @@
+ric-tan                riccati     ours=solved  0.052s  M=solved 0.012s  ic-failed
+ric-shift              riccati     ours=solved  0.047s  M=solved 0.024s  ic-failed
+ric-2overx2            riccati     ours=solved  0.014s  M=solved 0.01s  agree
+ric-euler              riccati     ours=solved  0.015s  M=solved 0.012s  agree
+ric-hermite            riccati     ours=solved  0.058s  M=solved 0.01s  agree
+ric-x2y2               riccati     ours=solved  0.070s  M=solved 0.021s  agree
+ric-airy               riccati     ours=solved  0.041s  M=solved 0.025s  agree
+ric-expcoef            riccati     ours=solved  0.042s  M=solved 0.023s  ic-failed
+ric-spherical          riccati     ours=solved  0.073s  M=solved 0.013000000000000001s  ic-failed
+ber-n3                 bernoulli   ours=solved  0.014s  M=solved 0.021s  agree
+ber-n2                 bernoulli   ours=solved  0.004s  M=solved 0.011s  agree
+ber-neg1               bernoulli   ours=solved  0.010s  M=solved 0.012s  agree
+ber-sqrt               bernoulli   ours=solved  0.189s  M=solved 0.024s  agree
+ber-log                bernoulli   ours=solved  0.014s  M=solved 0.013000000000000001s  agree
+ber-n32                bernoulli   ours=solved  0.119s  M=solved 0.03s  agree
+hom-quad               homogeneous ours=solved  0.012s  M=solved 0.022s  agree
+hom-tan                homogeneous ours=solved  0.016s  M=solved 0.04s  ic-failed
+hom-sqrt               homogeneous ours=solved  0.099s  M=solved 0.02s  agree
+hom-ratio              homogeneous ours=solved  0.025s  M=implicit 6.228s  n/a
+hom-log                homogeneous ours=solved  0.009s  M=solved 0.015s  agree
+hom-quad2              homogeneous ours=solved  0.003s  M=solved 0.021s  agree
+exa-poly               exact       ours=solved  0.056s  M=solved 0.007s  agree
+exa-exp                exact       ours=solved  0.015s  M=solved 0.051000000000000004s  agree
+exa-cubic              exact       ours=solved  0.017s  M=solved 0.888s  agree
+mu-xy                  intfactor   ours=solved  0.040s  M=solved 0.02s  ic-failed
+mu-x                   intfactor   ours=solved  0.075s  M=solved 0.012s  agree
+mu-y                   intfactor   ours=solved  0.010s  M=implicit 0.712s  n/a
+mu-power               intfactor   ours=solved  0.046s  M=solved 0.052000000000000005s  m-uncomparable
+mu-1overx2             intfactor   ours=solved  0.010s  M=solved 0.008s  agree
+mu-xplusy              intfactor   ours=solved  0.040s  M=solved 0.008s  agree
+cla-quad               clairaut    ours=solved  0.002s  M=solved 0.001s  mathematica-subset
+cla-cubic              clairaut    ours=solved  0.004s  M=solved 0.001s  mathematica-subset
+hermite2               kov1        ours=solved  0.032s  M=solved 0.005s  agree
+hermite3               kov1        ours=solved  0.126s  M=solved 0.003s  agree
+legendre2              kov1        ours=solved  0.034s  M=solved 0.003s  agree
+legendre3              kov1        ours=solved  0.057s  M=solved 0.004s  agree
+laguerre2              kov1        ours=solved  0.130s  M=solved 0.011s  agree
+chebyshev3             kov1        ours=solved  0.036s  M=solved 0.018000000000000002s  agree
+sph-bessel0            kov1        ours=solved  0.009s  M=solved 0.003s  agree
+sph-bessel1            kov1        ours=solved  0.021s  M=solved 0.002s  agree
+sph-bessel2            kov1        ours=solved  0.058s  M=solved 0.003s  agree
+mod-sph-bessel         kov1        ours=solved  0.008s  M=solved 0.003s  agree
+bessel-half            kov1        ours=solved  0.011s  M=solved 0.004s  agree
+bessel-3half           kov1        ours=solved  0.026s  M=solved 0.003s  agree
+mod-bessel-half        kov1        ours=solved  0.005s  M=solved 0.004s  agree
+kamke-xex              kov1        ours=solved  0.003s  M=solved 0.003s  agree
+kamke-exp2             kov1        ours=solved  0.004s  M=solved 0.003s  agree
+gauss-poles-i          kov1        ours=solved  0.004s  M=solved 0.004s  agree
+gauss-pole-i2          kov1        ours=solved  0.009s  M=solved 0.004s  agree
+integral-erf           kov1        ours=solved  0.006s  M=solved 0.002s  agree
+integral-nonelem       kov1        ours=solved  0.028s  M=solved 0.003s  agree
+harmonic-damped        kov1        ours=solved  0.010s  M=solved 0.002s  agree
+euler-rat              kov1        ours=solved  0.002s  M=solved 0.001s  agree
+kov3-textbook          kov3        ours=solved  0.020s  M=solved 0.018000000000000002s  m-uncomparable
+kov2-dihedral-1        kov2        ours=solved  0.021s  M=solved 0.004s  agree
+kov2-dihedral-2        kov2        ours=solved  0.021s  M=solved 0.004s  agree
+kov2-gauss             kov2        ours=solved  0.011s  M=solved 0.005s  agree
+bessel-sqrt            special     ours=solved  0.006s  M=solved 0.006s  agree
+kov3-tetra             kov3        ours=solved  0.020s  M=solved 0.018000000000000002s  m-uncomparable
+kov3-octa              kov3        ours=solved  0.020s  M=solved 0.035s  m-uncomparable
+kov3-icosa             kov3        ours=solved  0.021s  M=solved 0.055s  m-uncomparable
+airy                   special     ours=solved  0.001s  M=solved 0.001s  agree
+airy-shift             special     ours=solved  0.002s  M=solved 0.001s  agree
+bessel0                special     ours=solved  0.005s  M=solved 0.002s  agree
+bessel-third           special     ours=solved  0.006s  M=solved 0.002s  agree
+weber                  none        ours=solved  0.006s  M=solved 0.001s  agree
+weber2                 none        ours=unsupp  0.001s  M=solved 0.002s  n/a
+special-x3             special     ours=solved  0.007s  M=solved 0.005s  agree
+none-1overx6           none        ours=solved  0.006s  M=solved 0.024s  agree
+
+2 ('solved', 'implicit', 'n/a')
+53 ('solved', 'solved', 'agree')
+6 ('solved', 'solved', 'ic-failed')
+5 ('solved', 'solved', 'm-uncomparable')
+2 ('solved', 'solved', 'mathematica-subset')
+1 ('unsupported', 'solved', 'n/a')

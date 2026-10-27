@@ -1251,8 +1251,8 @@ def _realify(basis):
         return basis
     y1, y2 = basis
     try:
-        re = simplify_full(exp_to_trig((y1 + y2) / 2))
-        im = simplify_full(exp_to_trig((y1 - y2) / (2 * I)))
+        re = simplify_full(exp_to_trig((y1 + y2) / 2), True)
+        im = simplify_full(exp_to_trig((y1 - y2) / (2 * I)), True)
     except Exception:  # noqa: BLE001 - keep the complex pair
         return basis
     if re == 0 or im == 0 or "I" in str(re) or "I" in str(im):

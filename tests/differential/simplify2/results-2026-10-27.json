@@ -1,10 +1,10 @@
 {
  "meta": {
-  "time": "2026-10-27 13:17",
-  "head": "708ef23",
+  "time": "2026-10-27 15:32",
+  "head": "8706761",
   "timeout": 30,
   "workers": 4,
-  "wall_seconds": 1.6,
+  "wall_seconds": 1.2,
   "leafcount_validation": {
    "compared": 230,
    "equal": 228,
@@ -42,7 +42,7 @@
    "out": "sqrt(a + 2 * sqrt(a - 1))",
    "lc_out": 15,
    "lc_in": 15,
-   "seconds": 0.0050807499792426825,
+   "seconds": 0.004768082872033119,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -71,7 +71,7 @@
    "out": "sqrt(a - 2 * sqrt(a - 1))",
    "lc_out": 15,
    "lc_in": 15,
-   "seconds": 0.005144292023032904,
+   "seconds": 0.004784290911629796,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -100,7 +100,7 @@
    "out": "sqrt(2 * x + 2 * sqrt(x^2 - 1))",
    "lc_out": 19,
    "lc_in": 19,
-   "seconds": 0.006315332837402821,
+   "seconds": 0.005614707944914699,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -129,7 +129,7 @@
    "out": "sqrt(x + sqrt(x^2 - 1))",
    "lc_out": 15,
    "lc_in": 15,
-   "seconds": 0.005325749982148409,
+   "seconds": 0.004769542021676898,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -158,7 +158,7 @@
    "out": "sqrt(a + b + 2 * sqrt(a * b))",
    "lc_out": 16,
    "lc_in": 16,
-   "seconds": 0.003270624903962016,
+   "seconds": 0.0019312920048832893,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -187,7 +187,7 @@
    "out": "sqrt(a + b - 2 * sqrt(a * b))",
    "lc_out": 16,
    "lc_in": 16,
-   "seconds": 0.0037117921747267246,
+   "seconds": 0.002311666961759329,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -213,11 +213,11 @@
    "mma_input_lc": 17,
    "ref_timeout": false,
    "trivial": false,
-   "out": "(sqrt(a - 1) + sqrt(a + 1))^2",
-   "lc_out": 17,
+   "out": "2 * (a + sqrt(a^2 - 1))",
+   "lc_out": 13,
    "lc_in": 17,
-   "seconds": 0.0018654169980436563,
-   "same_as_input": true,
+   "seconds": 0.001975500024855137,
+   "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
     "agree": 8,
@@ -227,7 +227,7 @@
     "noeval": null
    },
    "exact": true,
-   "status": "unsimplified"
+   "status": "equal"
   },
   {
    "id": "simp008",
@@ -245,7 +245,7 @@
    "out": "2",
    "lc_out": 1,
    "lc_in": 33,
-   "seconds": 0.001230417052283883,
+   "seconds": 0.0013877081219106913,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -274,7 +274,7 @@
    "out": "1 / (sqrt(a) + sqrt(a + 1))",
    "lc_out": 15,
    "lc_in": 15,
-   "seconds": 0.002423750003799796,
+   "seconds": 0.0010228338651359081,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -303,7 +303,7 @@
    "out": "sqrt(x - 2 * sqrt(x - 1)) + sqrt(x + 2 * sqrt(x - 1))",
    "lc_out": 31,
    "lc_in": 31,
-   "seconds": 0.004362000152468681,
+   "seconds": 0.002521791961044073,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -332,7 +332,7 @@
    "out": "b^2",
    "lc_out": 3,
    "lc_in": 33,
-   "seconds": 0.026113374857231975,
+   "seconds": 0.025484499987214804,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -361,7 +361,7 @@
    "out": "sqrt(2) * (sqrt(a - sqrt(a^2 - b^2)) + sqrt(a + sqrt(a^2 - b^2))) / 2",
    "lc_out": 50,
    "lc_in": 59,
-   "seconds": 0.026711709098890424,
+   "seconds": 0.02327749994583428,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -390,7 +390,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 49,
-   "seconds": 0.040126082953065634,
+   "seconds": 0.04009104217402637,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -419,7 +419,7 @@
    "out": "sqrt(3) + sqrt(5)",
    "lc_out": 11,
    "lc_in": 13,
-   "seconds": 0.0014311671257019043,
+   "seconds": 0.0011722079943865538,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -448,7 +448,7 @@
    "out": "(sqrt(3) + sqrt(7)) / 2",
    "lc_out": 15,
    "lc_in": 17,
-   "seconds": 0.0011041250545531511,
+   "seconds": 0.0010726670734584332,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -477,7 +477,7 @@
    "out": "1",
    "lc_out": 1,
    "lc_in": 25,
-   "seconds": 0.0009593339636921883,
+   "seconds": 0.0005882498808205128,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -506,7 +506,7 @@
    "out": "sqrt(2) + 1",
    "lc_out": 7,
    "lc_in": 13,
-   "seconds": 0.0007384580094367266,
+   "seconds": 0.0006482910830527544,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -535,7 +535,7 @@
    "out": "sqrt(3) + 2",
    "lc_out": 7,
    "lc_in": 13,
-   "seconds": 0.000699375057592988,
+   "seconds": 0.000670708017423749,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -561,11 +561,11 @@
    "mma_input_lc": 17,
    "ref_timeout": false,
    "trivial": false,
-   "out": "sqrt(a^2 + 2 * a * sqrt(b) + b)",
-   "lc_out": 17,
+   "out": "a + sqrt(b)",
+   "lc_out": 7,
    "lc_in": 17,
-   "seconds": 0.0020057910587638617,
-   "same_as_input": true,
+   "seconds": 0.0007673751097172499,
+   "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
     "agree": 8,
@@ -575,7 +575,7 @@
     "noeval": null
    },
    "exact": true,
-   "status": "unsimplified"
+   "status": "equal"
   },
   {
    "id": "simp020",
@@ -593,7 +593,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 27,
-   "seconds": 0.0025509579572826624,
+   "seconds": 0.0027308331336826086,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -622,7 +622,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 31,
-   "seconds": 0.00039537507109344006,
+   "seconds": 0.00042529101483523846,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -651,7 +651,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 39,
-   "seconds": 0.024176417151466012,
+   "seconds": 0.022772209020331502,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -677,10 +677,10 @@
    "mma_input_lc": 44,
    "ref_timeout": false,
    "trivial": false,
-   "out": "sqrt(-2 / (x - 1) - 1) + sqrt(2 / (x + 1) - 1) - 2 / sqrt(1 - x^2)",
-   "lc_out": 40,
+   "out": "0",
+   "lc_out": 1,
    "lc_in": 44,
-   "seconds": 0.038318000035360456,
+   "seconds": 0.000712500186637044,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -691,7 +691,7 @@
     "noeval": null
    },
    "exact": true,
-   "status": "worse-leafcount"
+   "status": "equal"
   },
   {
    "id": "simp024",
@@ -709,7 +709,7 @@
    "out": "1",
    "lc_out": 1,
    "lc_in": 21,
-   "seconds": 0.00048058293759822845,
+   "seconds": 0.0005043749697506428,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -738,7 +738,7 @@
    "out": "tan(x)^2",
    "lc_out": 4,
    "lc_in": 17,
-   "seconds": 0.003025042125955224,
+   "seconds": 0.0008914999198168516,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -767,7 +767,7 @@
    "out": "tan(x)",
    "lc_out": 2,
    "lc_in": 13,
-   "seconds": 0.0009189159609377384,
+   "seconds": 0.0005977919790893793,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -796,7 +796,7 @@
    "out": "tan(2 * x)",
    "lc_out": 4,
    "lc_in": 17,
-   "seconds": 0.023312540957704186,
+   "seconds": 0.02245779219083488,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -825,7 +825,7 @@
    "out": "tan(a)",
    "lc_out": 2,
    "lc_in": 25,
-   "seconds": 0.004188916878774762,
+   "seconds": 0.002558749867603183,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -854,7 +854,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 23,
-   "seconds": 0.004567750031128526,
+   "seconds": 0.002313875127583742,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -883,7 +883,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 15,
-   "seconds": 0.004844625014811754,
+   "seconds": 0.0034010829403996468,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -912,7 +912,7 @@
    "out": "cot(x) + tan(x)",
    "lc_out": 5,
    "lc_in": 5,
-   "seconds": 0.0032757078297436237,
+   "seconds": 0.0019397079013288021,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -941,7 +941,7 @@
    "out": "cot(x) - tan(x)",
    "lc_out": 7,
    "lc_in": 7,
-   "seconds": 0.0034045421052724123,
+   "seconds": 0.002977167023345828,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -970,7 +970,7 @@
    "out": "2 / cos(x)^2",
    "lc_out": 6,
    "lc_in": 15,
-   "seconds": 0.0021909999195486307,
+   "seconds": 0.002001208020374179,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -999,7 +999,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 22,
-   "seconds": 0.00224929116666317,
+   "seconds": 0.0021692500449717045,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -1028,7 +1028,7 @@
    "out": "tanh(x)^2",
    "lc_out": 4,
    "lc_in": 15,
-   "seconds": 0.0008098750840872526,
+   "seconds": 0.0008341248612850904,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -1057,7 +1057,7 @@
    "out": "tanh(a + b)",
    "lc_out": 4,
    "lc_in": 15,
-   "seconds": 0.0026106250006705523,
+   "seconds": 0.0009641668293625116,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -1086,7 +1086,7 @@
    "out": "tanh(2 * x)",
    "lc_out": 4,
    "lc_in": 12,
-   "seconds": 0.0006391671486198902,
+   "seconds": 0.0006052081007510424,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -1115,7 +1115,7 @@
    "out": "sin(4 * x) / 4",
    "lc_out": 8,
    "lc_in": 16,
-   "seconds": 0.0024450840428471565,
+   "seconds": 0.0020817089825868607,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -1144,7 +1144,7 @@
    "out": "cos(x)^4 + sin(x)^4",
    "lc_out": 9,
    "lc_in": 9,
-   "seconds": 0.006268082885071635,
+   "seconds": 0.004519500071182847,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -1173,7 +1173,7 @@
    "out": "cos(x)^2 * sin(x)^2",
    "lc_out": 9,
    "lc_in": 9,
-   "seconds": 0.0033691248390823603,
+   "seconds": 0.0032800829503685236,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -1199,10 +1199,10 @@
    "mma_input_lc": 17,
    "ref_timeout": false,
    "trivial": false,
-   "out": "cot(x / 2) + tan(x / 2)",
-   "lc_out": 13,
+   "out": "2 * csc(x)",
+   "lc_out": 4,
    "lc_in": 19,
-   "seconds": 0.0026726669166237116,
+   "seconds": 0.0009267921559512615,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -1213,7 +1213,7 @@
     "noeval": null
    },
    "exact": true,
-   "status": "worse-leafcount"
+   "status": "equal"
   },
   {
    "id": "simp042",
@@ -1231,7 +1231,7 @@
    "out": "cos(x) + 1",
    "lc_out": 4,
    "lc_in": 13,
-   "seconds": 0.014417459024116397,
+   "seconds": 0.014069875003769994,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -1260,7 +1260,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 22,
-   "seconds": 0.027188832871615887,
+   "seconds": 0.026192791992798448,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -1289,7 +1289,7 @@
    "out": "sinh(y)^2 - sinh(x)^2",
    "lc_out": 11,
    "lc_in": 20,
-   "seconds": 0.004641874926164746,
+   "seconds": 0.003626166144385934,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -1315,11 +1315,11 @@
    "mma_input_lc": 14,
    "ref_timeout": false,
    "trivial": false,
-   "out": "cos(2 * a) / (cos(a) - sin(a))",
-   "lc_out": 14,
+   "out": "cos(a) + sin(a)",
+   "lc_out": 5,
    "lc_in": 14,
-   "seconds": 0.009253417141735554,
-   "same_as_input": true,
+   "seconds": 0.0013521660584956408,
+   "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
     "agree": 8,
@@ -1329,7 +1329,7 @@
     "noeval": null
    },
    "exact": true,
-   "status": "unsimplified"
+   "status": "equal"
   },
   {
    "id": "simp046",
@@ -1344,10 +1344,10 @@
    "mma_input_lc": 26,
    "ref_timeout": false,
    "trivial": false,
-   "out": "exp(I * x)^n - cos(n * x) - I * sin(n * x)",
-   "lc_out": 24,
+   "out": "0",
+   "lc_out": 1,
    "lc_in": 26,
-   "seconds": 0.006427625194191933,
+   "seconds": 0.0029701250605285168,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -1358,7 +1358,7 @@
     "noeval": null
    },
    "exact": true,
-   "status": "worse-leafcount"
+   "status": "equal"
   },
   {
    "id": "simp047",
@@ -1376,7 +1376,7 @@
    "out": "1",
    "lc_out": 1,
    "lc_in": 19,
-   "seconds": 0.018480333033949137,
+   "seconds": 0.017566582886502147,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -1405,7 +1405,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 30,
-   "seconds": 0.0350749169010669,
+   "seconds": 0.03107066615484655,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -1434,7 +1434,7 @@
    "out": "n * (n + 1)",
    "lc_out": 5,
    "lc_in": 9,
-   "seconds": 0.0009189590346068144,
+   "seconds": 0.0004738329444080591,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -1463,7 +1463,7 @@
    "out": "n / (n + 1)",
    "lc_out": 7,
    "lc_in": 17,
-   "seconds": 0.000903167063370347,
+   "seconds": 0.0005692499689757824,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -1492,7 +1492,7 @@
    "out": "a + n",
    "lc_out": 3,
    "lc_in": 11,
-   "seconds": 0.002287374809384346,
+   "seconds": 0.000834000064060092,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -1521,7 +1521,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 15,
-   "seconds": 0.0006812920328229666,
+   "seconds": 0.0004271250218153,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -1550,7 +1550,7 @@
    "out": "a / (a + b)",
    "lc_out": 7,
    "lc_in": 11,
-   "seconds": 0.0026195840910077095,
+   "seconds": 0.0011188338976353407,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -1579,7 +1579,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 16,
-   "seconds": 0.0015720829833298922,
+   "seconds": 0.001393292099237442,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -1608,7 +1608,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 18,
-   "seconds": 0.0011361250653862953,
+   "seconds": 0.0012131668627262115,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -1637,7 +1637,7 @@
    "out": "(n + 1) / k - 1",
    "lc_out": 9,
    "lc_in": 11,
-   "seconds": 0.005316333845257759,
+   "seconds": 0.0026823750231415033,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -1666,7 +1666,7 @@
    "out": "1",
    "lc_out": 1,
    "lc_in": 16,
-   "seconds": 0.0024101671297103167,
+   "seconds": 0.00048433407209813595,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -1695,7 +1695,7 @@
    "out": "1",
    "lc_out": 1,
    "lc_in": 22,
-   "seconds": 0.002097416901960969,
+   "seconds": 0.0005359170027077198,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -1724,7 +1724,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 27,
-   "seconds": 0.000762042123824358,
+   "seconds": 0.0005763329099863768,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -1753,7 +1753,7 @@
    "out": "1",
    "lc_out": 1,
    "lc_in": 12,
-   "seconds": 0.0005772081203758717,
+   "seconds": 0.0004694999661296606,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -1782,7 +1782,7 @@
    "out": "n * (n + 1)",
    "lc_out": 5,
    "lc_in": 11,
-   "seconds": 0.001077583059668541,
+   "seconds": 0.0006213330198079348,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -1811,7 +1811,7 @@
    "out": "Gamma(a + 1) * Gamma(b + 1) / Gamma(a + b + 2)",
    "lc_out": 16,
    "lc_in": 16,
-   "seconds": 0.0031731249764561653,
+   "seconds": 0.0012746669817715883,
    "same_as_input": false,
    "numeric": "unchecked",
    "numeric_detail": {
@@ -1840,7 +1840,7 @@
    "out": "(a + 1) / (a - 1)",
    "lc_out": 9,
    "lc_in": 19,
-   "seconds": 0.003120708977803588,
+   "seconds": 0.0013920001219958067,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -1869,7 +1869,7 @@
    "out": "1 / n",
    "lc_out": 3,
    "lc_in": 11,
-   "seconds": 0.002621457912027836,
+   "seconds": 0.0005079170223325491,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -1898,7 +1898,7 @@
    "out": "-1 / x^2",
    "lc_out": 5,
    "lc_in": 11,
-   "seconds": 0.00210170797072351,
+   "seconds": 0.000573042081668973,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -1927,7 +1927,7 @@
    "out": "x + 2",
    "lc_out": 3,
    "lc_in": 9,
-   "seconds": 0.0017716670408844948,
+   "seconds": 0.0003114580176770687,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -1956,7 +1956,7 @@
    "out": "Gamma(n + 1/2) / Gamma(n)",
    "lc_out": 11,
    "lc_in": 11,
-   "seconds": 0.002948916982859373,
+   "seconds": 0.0006392088253051043,
    "same_as_input": false,
    "numeric": "unchecked",
    "numeric_detail": {
@@ -1985,7 +1985,7 @@
    "out": "n + 1/2",
    "lc_out": 5,
    "lc_in": 15,
-   "seconds": 0.0007682500872761011,
+   "seconds": 0.00044237496331334114,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -2014,7 +2014,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 17,
-   "seconds": 0.0010891251731663942,
+   "seconds": 0.001050374936312437,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -2043,7 +2043,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 21,
-   "seconds": 0.0006152079440653324,
+   "seconds": 0.0003264590632170439,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -2072,7 +2072,7 @@
    "out": "1",
    "lc_out": 1,
    "lc_in": 21,
-   "seconds": 0.00212425016798079,
+   "seconds": 0.000827333889901638,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -2101,7 +2101,7 @@
    "out": "1",
    "lc_out": 1,
    "lc_in": 1,
-   "seconds": 0.00024216598831117153,
+   "seconds": 0.00022649997845292091,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -2130,7 +2130,7 @@
    "out": "(pi^2 - 6 * log(2)^2) / 12",
    "lc_out": 14,
    "lc_in": 5,
-   "seconds": 0.0012115419376641512,
+   "seconds": 0.0011143749579787254,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -2159,7 +2159,7 @@
    "out": "-pi^2 / 12",
    "lc_out": 7,
    "lc_in": 3,
-   "seconds": 0.00031400006264448166,
+   "seconds": 0.0002778328489512205,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -2185,11 +2185,11 @@
    "mma_input_lc": 27,
    "ref_timeout": false,
    "trivial": false,
-   "out": "log(x) * log(1 - x) - pi^2 / 6 + polyLog(2, x) + polyLog(2, 1 - x)",
-   "lc_out": 27,
+   "out": "0",
+   "lc_out": 1,
    "lc_in": 27,
-   "seconds": 0.008254458894953132,
-   "same_as_input": true,
+   "seconds": 0.0004932091105729342,
+   "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
     "agree": 8,
@@ -2199,7 +2199,7 @@
     "noeval": null
    },
    "exact": true,
-   "status": "unsimplified"
+   "status": "equal"
   },
   {
    "id": "simp076",
@@ -2214,11 +2214,11 @@
    "mma_input_lc": 18,
    "ref_timeout": false,
    "trivial": false,
-   "out": "polyLog(2, x) - polyLog(2, x^2) / 2 + polyLog(2, -x)",
-   "lc_out": 18,
+   "out": "0",
+   "lc_out": 1,
    "lc_in": 18,
-   "seconds": 0.004395999945700169,
-   "same_as_input": true,
+   "seconds": 0.0004302500747144222,
+   "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
     "agree": 8,
@@ -2228,7 +2228,7 @@
     "noeval": null
    },
    "exact": true,
-   "status": "unsimplified"
+   "status": "equal"
   },
   {
    "id": "simp077",
@@ -2243,11 +2243,11 @@
    "mma_input_lc": 28,
    "ref_timeout": false,
    "trivial": false,
-   "out": "pi^2 / 6 + log(x)^2 / 2 + polyLog(2, -1 / x) + polyLog(2, -x)",
-   "lc_out": 28,
+   "out": "0",
+   "lc_out": 1,
    "lc_in": 28,
-   "seconds": 0.004311749944463372,
-   "same_as_input": true,
+   "seconds": 0.001059583155438304,
+   "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
     "agree": 8,
@@ -2257,7 +2257,7 @@
     "noeval": null
    },
    "exact": true,
-   "status": "unsimplified"
+   "status": "equal"
   },
   {
    "id": "simp078",
@@ -2275,7 +2275,7 @@
    "out": "1",
    "lc_out": 1,
    "lc_in": 1,
-   "seconds": 0.00013266713358461857,
+   "seconds": 0.00010616704821586609,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -2304,7 +2304,7 @@
    "out": "5/2",
    "lc_out": 3,
    "lc_in": 9,
-   "seconds": 0.00034200004301965237,
+   "seconds": 0.00022845901548862457,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -2333,7 +2333,7 @@
    "out": "8/35",
    "lc_out": 3,
    "lc_in": 7,
-   "seconds": 0.0005823748651891947,
+   "seconds": 0.0001530421432107687,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -2359,10 +2359,10 @@
    "mma_input_lc": 1,
    "ref_timeout": false,
    "trivial": true,
-   "out": "dirichletEta(2) - pi^2 / 12",
-   "lc_out": 10,
+   "out": "0",
+   "lc_out": 1,
    "lc_in": 9,
-   "seconds": 0.002613459015265107,
+   "seconds": 0.00040879216976463795,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -2373,7 +2373,7 @@
     "noeval": null
    },
    "exact": true,
-   "status": "worse-leafcount"
+   "status": "equal"
   },
   {
    "id": "simp082",
@@ -2391,7 +2391,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 1,
-   "seconds": 0.0002318329643458128,
+   "seconds": 0.0002146249171346426,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -2420,7 +2420,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 1,
-   "seconds": 0.00027199997566640377,
+   "seconds": 0.0001721670851111412,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -2446,10 +2446,10 @@
    "mma_input_lc": 1,
    "ref_timeout": false,
    "trivial": true,
-   "out": "polyLog(-1, x) - x / (x - 1)^2",
-   "lc_out": 12,
+   "out": "0",
+   "lc_out": 1,
    "lc_in": 14,
-   "seconds": 0.05254262499511242,
+   "seconds": 0.009345750091597438,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -2460,7 +2460,7 @@
     "noeval": null
    },
    "exact": true,
-   "status": "worse-leafcount"
+   "status": "equal"
   },
   {
    "id": "simp085",
@@ -2475,11 +2475,11 @@
    "mma_input_lc": 16,
    "ref_timeout": false,
    "trivial": false,
-   "out": "hurwitzZeta(2, x) - hurwitzZeta(2, x + 1) - 1 / x^2",
-   "lc_out": 16,
+   "out": "0",
+   "lc_out": 1,
    "lc_in": 16,
-   "seconds": 0.5777607499621809,
-   "same_as_input": true,
+   "seconds": 0.00025241589173674583,
+   "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
     "agree": 8,
@@ -2489,14 +2489,14 @@
     "noeval": null
    },
    "exact": true,
-   "status": "unsimplified"
+   "status": "equal"
   },
   {
    "id": "simp086",
    "category": "Polylog and zeta values",
    "mode": "F",
    "mma": "PolyGamma[0,1/2]+EulerGamma+2 Log[2]",
-   "ws": "polygamma(0, 1 / 2) + eulerGamma + 2 * log(2)",
+   "ws": "polygamma(0, 1 / 2) + EulerGamma + 2 * log(2)",
    "assume": "",
    "ref_out": "0",
    "ref_lc": 1,
@@ -2504,21 +2504,21 @@
    "mma_input_lc": 11,
    "ref_timeout": false,
    "trivial": false,
-   "out": "eulerGamma + log(4) + polygamma(0, 1/2)",
-   "lc_out": 9,
+   "out": "0",
+   "lc_out": 1,
    "lc_in": 11,
-   "seconds": 0.0011783749796450138,
+   "seconds": 0.0006602499634027481,
    "same_as_input": false,
-   "numeric": "ok",
+   "numeric": "unchecked",
    "numeric_detail": {
-    "agree": 1,
+    "agree": 0,
     "mismatch": 0,
-    "skipped": 0,
+    "skipped": 1,
     "counterexample": null,
-    "noeval": null
+    "noeval": "input: EulerGamma"
    },
    "exact": true,
-   "status": "worse-leafcount"
+   "status": "equal"
   },
   {
    "id": "simp087",
@@ -2533,11 +2533,11 @@
    "mma_input_lc": 8,
    "ref_timeout": false,
    "trivial": false,
-   "out": "polygamma(2, 1) + 2 * zeta(3)",
-   "lc_out": 8,
+   "out": "0",
+   "lc_out": 1,
    "lc_in": 8,
-   "seconds": 0.0012071249075233936,
-   "same_as_input": true,
+   "seconds": 0.00017974991351366043,
+   "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
     "agree": 1,
@@ -2547,7 +2547,7 @@
     "noeval": null
    },
    "exact": true,
-   "status": "unsimplified"
+   "status": "equal"
   },
   {
    "id": "simp088",
@@ -2562,10 +2562,10 @@
    "mma_input_lc": 1,
    "ref_timeout": false,
    "trivial": true,
-   "out": "polygamma(1, 1) - pi^2 / 6",
-   "lc_out": 11,
+   "out": "0",
+   "lc_out": 1,
    "lc_in": 8,
-   "seconds": 0.001071833074092865,
+   "seconds": 0.00017720786854624748,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -2576,7 +2576,7 @@
     "noeval": null
    },
    "exact": true,
-   "status": "worse-leafcount"
+   "status": "equal"
   },
   {
    "id": "simp089",
@@ -2594,7 +2594,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 21,
-   "seconds": 0.0004590831231325865,
+   "seconds": 0.0002603342290967703,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -2623,7 +2623,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 6,
-   "seconds": 0.00011499994434416294,
+   "seconds": 8.558318950235844e-05,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -2652,7 +2652,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 6,
-   "seconds": 9.425007738173008e-05,
+   "seconds": 0.00012683309614658356,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -2678,11 +2678,11 @@
    "mma_input_lc": 31,
    "ref_timeout": false,
    "trivial": false,
-   "out": "pi^2 / 6 + log(x) * log(1 - x) - polyLog(2, x) - polyLog(2, 1 - x)",
-   "lc_out": 31,
+   "out": "2 * log(x) * log(1 - x)",
+   "lc_out": 10,
    "lc_in": 31,
-   "seconds": 0.009652415988966823,
-   "same_as_input": true,
+   "seconds": 0.001273415982723236,
+   "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
     "agree": 8,
@@ -2692,7 +2692,7 @@
     "noeval": null
    },
    "exact": true,
-   "status": "unsimplified"
+   "status": "equal"
   },
   {
    "id": "simp093",
@@ -2710,7 +2710,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 13,
-   "seconds": 0.00023366697132587433,
+   "seconds": 0.00018966710194945335,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -2739,7 +2739,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 21,
-   "seconds": 0.0016307078767567873,
+   "seconds": 0.0014493339695036411,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -2768,7 +2768,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 21,
-   "seconds": 0.0003974579740315676,
+   "seconds": 0.00036837486550211906,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -2794,10 +2794,10 @@
    "mma_input_lc": 17,
    "ref_timeout": false,
    "trivial": false,
-   "out": "2 * atanh(a) + log(2 / (a + 1) - 1)",
-   "lc_out": 15,
+   "out": "0",
+   "lc_out": 1,
    "lc_in": 17,
-   "seconds": 0.004649542039260268,
+   "seconds": 0.00047787511721253395,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -2807,8 +2807,8 @@
     "counterexample": null,
     "noeval": null
    },
-   "exact": true,
-   "status": "worse-leafcount"
+   "exact": false,
+   "status": "equal"
   },
   {
    "id": "simp097",
@@ -2826,7 +2826,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 21,
-   "seconds": 0.0036824580747634172,
+   "seconds": 0.002509624930098653,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -2852,11 +2852,11 @@
    "mma_input_lc": 25,
    "ref_timeout": false,
    "trivial": false,
-   "out": "log((sqrt(1 - a^2) + 1) / a) - acosh(1 / a)",
-   "lc_out": 25,
+   "out": "0",
+   "lc_out": 1,
    "lc_in": 25,
-   "seconds": 0.007441832916811109,
-   "same_as_input": true,
+   "seconds": 0.0007080419454723597,
+   "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
     "agree": 8,
@@ -2866,7 +2866,7 @@
     "noeval": null
    },
    "exact": true,
-   "status": "unsimplified"
+   "status": "better"
   },
   {
    "id": "simp099",
@@ -2884,7 +2884,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 17,
-   "seconds": 0.0007241659332066774,
+   "seconds": 0.00041779084131121635,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -2913,7 +2913,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 17,
-   "seconds": 0.0019362920429557562,
+   "seconds": 0.00036820792593061924,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -2939,11 +2939,11 @@
    "mma_input_lc": 3,
    "ref_timeout": false,
    "trivial": true,
-   "out": "exp(a * log(x))",
-   "lc_out": 6,
+   "out": "x^a",
+   "lc_out": 3,
    "lc_in": 6,
-   "seconds": 0.002346667228266597,
-   "same_as_input": true,
+   "seconds": 0.000470832921564579,
+   "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
     "agree": 8,
@@ -2953,7 +2953,7 @@
     "noeval": null
    },
    "exact": true,
-   "status": "unsimplified"
+   "status": "equal"
   },
   {
    "id": "simp102",
@@ -2971,7 +2971,7 @@
    "out": "x^(a * b)",
    "lc_out": 5,
    "lc_in": 5,
-   "seconds": 0.0019242919515818357,
+   "seconds": 0.0005932091735303402,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -2997,11 +2997,11 @@
    "mma_input_lc": 11,
    "ref_timeout": false,
    "trivial": false,
-   "out": "a^log(b) - b^log(a)",
-   "lc_out": 11,
+   "out": "0",
+   "lc_out": 1,
    "lc_in": 11,
-   "seconds": 0.00212908280082047,
-   "same_as_input": true,
+   "seconds": 0.0003962910268455744,
+   "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
     "agree": 8,
@@ -3011,7 +3011,7 @@
     "noeval": null
    },
    "exact": true,
-   "status": "unsimplified"
+   "status": "equal"
   },
   {
    "id": "simp104",
@@ -3029,7 +3029,7 @@
    "out": "1",
    "lc_out": 1,
    "lc_in": 1,
-   "seconds": 0.00020066718570888042,
+   "seconds": 0.00019083288498222828,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -3058,7 +3058,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 16,
-   "seconds": 0.0002898750826716423,
+   "seconds": 0.00019104080274701118,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -3087,7 +3087,7 @@
    "out": "a^2 / b",
    "lc_out": 7,
    "lc_in": 7,
-   "seconds": 0.000673583010211587,
+   "seconds": 0.0004992918111383915,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -3116,7 +3116,7 @@
    "out": "1",
    "lc_out": 1,
    "lc_in": 1,
-   "seconds": 0.0001487499102950096,
+   "seconds": 0.00018779211677610874,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -3142,11 +3142,11 @@
    "mma_input_lc": 7,
    "ref_timeout": false,
    "trivial": true,
-   "out": "sqrt(exp(x))",
+   "out": "exp(x / 2)",
    "lc_out": 7,
    "lc_in": 7,
-   "seconds": 0.0006574168801307678,
-   "same_as_input": true,
+   "seconds": 0.0005302499048411846,
+   "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
     "agree": 8,
@@ -3171,11 +3171,11 @@
    "mma_input_lc": 9,
    "ref_timeout": false,
    "trivial": false,
-   "out": "sqrt(exp(2 * x))",
-   "lc_out": 9,
+   "out": "exp(x)",
+   "lc_out": 3,
    "lc_in": 9,
-   "seconds": 0.0008136660326272249,
-   "same_as_input": true,
+   "seconds": 0.00042016711086034775,
+   "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
     "agree": 8,
@@ -3185,7 +3185,7 @@
     "noeval": null
    },
    "exact": true,
-   "status": "unsimplified"
+   "status": "equal"
   },
   {
    "id": "simp110",
@@ -3203,7 +3203,7 @@
    "out": "log(2 * cosh(x)) - x - log(exp(-2 * x) + 1)",
    "lc_out": 19,
    "lc_in": 19,
-   "seconds": 0.00424116593785584,
+   "seconds": 0.004365375032648444,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -3229,10 +3229,10 @@
    "mma_input_lc": 20,
    "ref_timeout": false,
    "trivial": false,
-   "out": "log(1 / (exp(-x) + 1)) - x + log(exp(x) + 1)",
-   "lc_out": 20,
+   "out": "0",
+   "lc_out": 1,
    "lc_in": 20,
-   "seconds": 0.005767082795500755,
+   "seconds": 0.00048399996012449265,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -3243,7 +3243,7 @@
     "noeval": null
    },
    "exact": true,
-   "status": "worse-leafcount"
+   "status": "equal"
   },
   {
    "id": "simp112",
@@ -3261,7 +3261,7 @@
    "out": "1 - 1 / (exp(x) + 1)",
    "lc_out": 11,
    "lc_in": 11,
-   "seconds": 0.002233375096693635,
+   "seconds": 0.0016601248644292355,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -3287,11 +3287,11 @@
    "mma_input_lc": 12,
    "ref_timeout": false,
    "trivial": false,
-   "out": "log(cosh(x)) - log(sinh(x)) + log(tanh(x))",
-   "lc_out": 12,
+   "out": "0",
+   "lc_out": 1,
    "lc_in": 12,
-   "seconds": 0.003169582923874259,
-   "same_as_input": true,
+   "seconds": 0.0006379168480634689,
+   "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
     "agree": 8,
@@ -3301,7 +3301,7 @@
     "noeval": null
    },
    "exact": true,
-   "status": "unsimplified"
+   "status": "equal"
   },
   {
    "id": "simp114",
@@ -3319,7 +3319,7 @@
    "out": "a",
    "lc_out": 1,
    "lc_in": 1,
-   "seconds": 0.0003245419356971979,
+   "seconds": 0.0001562919933348894,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -3348,7 +3348,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 9,
-   "seconds": 0.00026937504298985004,
+   "seconds": 0.000171625055372715,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -3377,7 +3377,7 @@
    "out": "log(a^2) - 2 * log(a)",
    "lc_out": 9,
    "lc_in": 9,
-   "seconds": 0.004324333043769002,
+   "seconds": 0.001238625030964613,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -3406,7 +3406,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 18,
-   "seconds": 0.003556957934051752,
+   "seconds": 0.0013812079560011625,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -3435,7 +3435,7 @@
    "out": "cosh(th1 - th2)",
    "lc_out": 6,
    "lc_in": 12,
-   "seconds": 0.003097417065873742,
+   "seconds": 0.001299042021855712,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -3464,7 +3464,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 26,
-   "seconds": 0.0019066249951720238,
+   "seconds": 0.0003421669825911522,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -3493,7 +3493,7 @@
    "out": "m * sqrt(2 * cosh(th) - 2)",
    "lc_out": 12,
    "lc_in": 18,
-   "seconds": 0.004219416994601488,
+   "seconds": 0.0020307081285864115,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -3519,11 +3519,11 @@
    "mma_input_lc": 16,
    "ref_timeout": false,
    "trivial": false,
-   "out": "sqrt(1 - 1 / cosh(th / 2)^2)",
-   "lc_out": 16,
+   "out": "tanh(th / 2)",
+   "lc_out": 6,
    "lc_in": 16,
-   "seconds": 0.004972374998033047,
-   "same_as_input": true,
+   "seconds": 0.000734749948605895,
+   "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
     "agree": 8,
@@ -3533,7 +3533,7 @@
     "noeval": null
    },
    "exact": true,
-   "status": "unsimplified"
+   "status": "equal"
   },
   {
    "id": "simp122",
@@ -3551,7 +3551,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 66,
-   "seconds": 0.04330612486228347,
+   "seconds": 0.03860520804300904,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -3580,7 +3580,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 39,
-   "seconds": 0.029086082940921187,
+   "seconds": 0.023733500158414245,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -3609,7 +3609,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 41,
-   "seconds": 0.03659291588701308,
+   "seconds": 0.032425541896373034,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -3638,7 +3638,7 @@
    "out": "m * cosh(th)",
    "lc_out": 4,
    "lc_in": 16,
-   "seconds": 0.005067000165581703,
+   "seconds": 0.0022975830361247063,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -3664,10 +3664,10 @@
    "mma_input_lc": 18,
    "ref_timeout": false,
    "trivial": false,
-   "out": "m * abs(sinh(th))",
-   "lc_out": 5,
+   "out": "m * sinh(th)",
+   "lc_out": 4,
    "lc_in": 18,
-   "seconds": 0.0031041670590639114,
+   "seconds": 0.0017491660546511412,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -3678,7 +3678,7 @@
     "noeval": null
    },
    "exact": true,
-   "status": "worse-leafcount"
+   "status": "equal"
   },
   {
    "id": "simp127",
@@ -3696,7 +3696,7 @@
    "out": "cosh(log((E0 + p) / (E0 - p)) / 2)",
    "lc_out": 17,
    "lc_in": 17,
-   "seconds": 0.007762042107060552,
+   "seconds": 0.005495209014043212,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -3725,7 +3725,7 @@
    "out": "exp(atanh(b))",
    "lc_out": 4,
    "lc_in": 4,
-   "seconds": 0.0019351670052856207,
+   "seconds": 0.0004989169538021088,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -3754,7 +3754,7 @@
    "out": "cosh(atanh(b))",
    "lc_out": 3,
    "lc_in": 3,
-   "seconds": 0.0006066248752176762,
+   "seconds": 0.001356333028525114,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -3783,7 +3783,7 @@
    "out": "sinh(2 * atanh(b))",
    "lc_out": 5,
    "lc_in": 5,
-   "seconds": 0.0014303328935056925,
+   "seconds": 0.005573208210989833,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -3812,7 +3812,7 @@
    "out": "tanh(atanh(b1) + atanh(b2))",
    "lc_out": 6,
    "lc_in": 6,
-   "seconds": 0.002360665937885642,
+   "seconds": 0.0010717080440372229,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -3841,7 +3841,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 57,
-   "seconds": 0.027171916095539927,
+   "seconds": 0.02533516613766551,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -3870,7 +3870,7 @@
    "out": "c",
    "lc_out": 1,
    "lc_in": 1,
-   "seconds": 0.0003906248603016138,
+   "seconds": 0.00041766720823943615,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -3899,7 +3899,7 @@
    "out": "m^2",
    "lc_out": 3,
    "lc_in": 20,
-   "seconds": 0.0033388750161975622,
+   "seconds": 0.0018132920376956463,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -3928,7 +3928,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 12,
-   "seconds": 0.0025882499758154154,
+   "seconds": 0.0009648751001805067,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -3957,7 +3957,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 26,
-   "seconds": 0.003780792001634836,
+   "seconds": 0.0034857920836657286,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -3986,7 +3986,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 17,
-   "seconds": 0.0014289580285549164,
+   "seconds": 0.00132612488232553,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -4015,7 +4015,7 @@
    "out": "tanh((a + b) / 2)",
    "lc_out": 8,
    "lc_in": 17,
-   "seconds": 0.014602415962144732,
+   "seconds": 0.011288499925285578,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -4041,11 +4041,11 @@
    "mma_input_lc": 1,
    "ref_timeout": false,
    "trivial": true,
-   "out": "sinh(atanh(b)) * sqrt(1 - b^2)",
-   "lc_out": 15,
+   "out": "b",
+   "lc_out": 1,
    "lc_in": 15,
-   "seconds": 0.0040512909181416035,
-   "same_as_input": true,
+   "seconds": 0.00048262509517371655,
+   "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
     "agree": 8,
@@ -4055,7 +4055,7 @@
     "noeval": null
    },
    "exact": true,
-   "status": "unsimplified"
+   "status": "equal"
   },
   {
    "id": "simp140",
@@ -4073,7 +4073,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 21,
-   "seconds": 0.001152415992692113,
+   "seconds": 0.0005536251701414585,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -4102,7 +4102,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 62,
-   "seconds": 0.03672774997539818,
+   "seconds": 0.02982779103331268,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -4131,7 +4131,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 80,
-   "seconds": 0.09186170808970928,
+   "seconds": 0.08310499996878207,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -4160,7 +4160,7 @@
    "out": "-1",
    "lc_out": 1,
    "lc_in": 32,
-   "seconds": 0.011213500052690506,
+   "seconds": 0.007577250013127923,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -4189,7 +4189,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 39,
-   "seconds": 0.026813874952495098,
+   "seconds": 0.0262598330155015,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -4218,7 +4218,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 35,
-   "seconds": 0.03420183411799371,
+   "seconds": 0.03361558308824897,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -4247,7 +4247,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 31,
-   "seconds": 0.03417304204776883,
+   "seconds": 0.033252333058044314,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -4276,7 +4276,7 @@
    "out": "-2 / (G^2 * M^2 + (M^2 - s)^2)",
    "lc_out": 21,
    "lc_in": 45,
-   "seconds": 0.08034908398985863,
+   "seconds": 0.07601104117929935,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -4305,7 +4305,7 @@
    "out": "re(1 / (I * G * M - M^2 + s)) + (M^2 - s) / (G^2 * M^2 + (s - M^2)^2)",
    "lc_out": 44,
    "lc_in": 45,
-   "seconds": 0.05822762497700751,
+   "seconds": 0.05276299989782274,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -4331,11 +4331,11 @@
    "mma_input_lc": 16,
    "ref_timeout": false,
    "trivial": true,
-   "out": "abs(1 / (I * G * M - M^2 + s))^2",
-   "lc_out": 18,
+   "out": "1 / abs(I * G * M - M^2 + s)^2",
+   "lc_out": 16,
    "lc_in": 18,
-   "seconds": 0.04194787493906915,
-   "same_as_input": true,
+   "seconds": 0.0033318749628961086,
+   "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
     "agree": 8,
@@ -4345,7 +4345,7 @@
     "noeval": null
    },
    "exact": true,
-   "status": "unsimplified"
+   "status": "equal"
   },
   {
    "id": "simp150",
@@ -4363,7 +4363,7 @@
    "out": "1",
    "lc_out": 1,
    "lc_in": 15,
-   "seconds": 0.0008362082298845053,
+   "seconds": 0.0005350410938262939,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -4392,7 +4392,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 26,
-   "seconds": 0.014481708174571395,
+   "seconds": 0.012304916977882385,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -4421,7 +4421,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 31,
-   "seconds": 0.0180162088945508,
+   "seconds": 0.016575166955590248,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -4450,7 +4450,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 72,
-   "seconds": 0.03150595887564123,
+   "seconds": 0.030303083825856447,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -4479,7 +4479,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 28,
-   "seconds": 0.0031985831446945667,
+   "seconds": 0.00315445801243186,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -4508,7 +4508,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 32,
-   "seconds": 0.025062833912670612,
+   "seconds": 0.02286154218018055,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -4537,7 +4537,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 45,
-   "seconds": 0.027780999895185232,
+   "seconds": 0.026165832998231053,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -4566,7 +4566,7 @@
    "out": "1 / ((M^2 - k^2) * (k - m) * (k + m))",
    "lc_out": 24,
    "lc_in": 37,
-   "seconds": 0.056648333091288805,
+   "seconds": 0.0524807081092149,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -4595,7 +4595,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 77,
-   "seconds": 0.030436667148023844,
+   "seconds": 0.02889466588385403,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -4624,7 +4624,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 22,
-   "seconds": 0.013805832946673036,
+   "seconds": 0.013581875013187528,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -4653,7 +4653,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 34,
-   "seconds": 0.021181541960686445,
+   "seconds": 0.02012441703118384,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -4682,7 +4682,7 @@
    "out": "1",
    "lc_out": 1,
    "lc_in": 34,
-   "seconds": 0.002801917027682066,
+   "seconds": 0.002706625033169985,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -4711,7 +4711,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 1,
-   "seconds": 0.00028095883317291737,
+   "seconds": 0.00028045917861163616,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -4740,7 +4740,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 26,
-   "seconds": 0.009000916965305805,
+   "seconds": 0.006898874882608652,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -4769,7 +4769,7 @@
    "out": "cot(x)",
    "lc_out": 2,
    "lc_in": 13,
-   "seconds": 0.0032984998542815447,
+   "seconds": 0.0010628749150782824,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -4798,7 +4798,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 35,
-   "seconds": 0.2986631670501083,
+   "seconds": 0.23622212512418628,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -4827,7 +4827,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 26,
-   "seconds": 0.008397167082875967,
+   "seconds": 0.0057409589644521475,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -4856,7 +4856,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 29,
-   "seconds": 0.0013952921144664288,
+   "seconds": 0.0010476659517735243,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -4885,7 +4885,7 @@
    "out": "1 / x + 1",
    "lc_out": 5,
    "lc_in": 13,
-   "seconds": 0.001068958081305027,
+   "seconds": 0.001078292028978467,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -4911,11 +4911,11 @@
    "mma_input_lc": 20,
    "ref_timeout": false,
    "trivial": false,
-   "out": "besselJ(n - 1, x) - 2 * n * besselJ(n, x) / x + besselJ(n + 1, x)",
-   "lc_out": 20,
+   "out": "0",
+   "lc_out": 1,
    "lc_in": 20,
-   "seconds": 0.03350908402353525,
-   "same_as_input": true,
+   "seconds": 0.0003804578445851803,
+   "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
     "agree": 8,
@@ -4925,7 +4925,7 @@
     "noeval": null
    },
    "exact": true,
-   "status": "unsimplified"
+   "status": "equal"
   },
   {
    "id": "simp170",
@@ -4940,11 +4940,11 @@
    "mma_input_lc": 22,
    "ref_timeout": false,
    "trivial": false,
-   "out": "besselI(n - 1, x) - 2 * n * besselI(n, x) / x - besselI(n + 1, x)",
-   "lc_out": 22,
+   "out": "0",
+   "lc_out": 1,
    "lc_in": 22,
-   "seconds": 0.12137908302247524,
-   "same_as_input": true,
+   "seconds": 0.0006710002198815346,
+   "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
     "agree": 8,
@@ -4954,7 +4954,7 @@
     "noeval": null
    },
    "exact": true,
-   "status": "unsimplified"
+   "status": "equal"
   },
   {
    "id": "simp171",
@@ -4969,11 +4969,11 @@
    "mma_input_lc": 22,
    "ref_timeout": false,
    "trivial": false,
-   "out": "besselK(n + 1, x) - 2 * n * besselK(n, x) / x - besselK(n - 1, x)",
-   "lc_out": 22,
+   "out": "0",
+   "lc_out": 1,
    "lc_in": 22,
-   "seconds": 0.09450537501834333,
-   "same_as_input": true,
+   "seconds": 0.0004146669525653124,
+   "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
     "agree": 8,
@@ -4983,7 +4983,7 @@
     "noeval": null
    },
    "exact": true,
-   "status": "unsimplified"
+   "status": "equal"
   },
   {
    "id": "simp172",
@@ -5001,7 +5001,7 @@
    "out": "2 / (pi * x)",
    "lc_out": 8,
    "lc_in": 15,
-   "seconds": 0.002131999935954809,
+   "seconds": 0.001775457989424467,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -5030,7 +5030,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 20,
-   "seconds": 0.0005947910249233246,
+   "seconds": 0.0005508330650627613,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -5059,7 +5059,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 24,
-   "seconds": 0.013025084044784307,
+   "seconds": 0.01196691719815135,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -5088,7 +5088,7 @@
    "out": "1",
    "lc_out": 1,
    "lc_in": 1,
-   "seconds": 0.00016791606321930885,
+   "seconds": 0.0001050001010298729,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -5117,7 +5117,7 @@
    "out": "1",
    "lc_out": 1,
    "lc_in": 5,
-   "seconds": 0.0005178749561309814,
+   "seconds": 0.0005738330073654652,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -5143,11 +5143,11 @@
    "mma_input_lc": 1,
    "ref_timeout": false,
    "trivial": true,
-   "out": "-I * erf(I * x) - erfi(x)",
-   "lc_out": 15,
+   "out": "0",
+   "lc_out": 1,
    "lc_in": 15,
-   "seconds": 0.14625987480394542,
-   "same_as_input": true,
+   "seconds": 0.0002716248854994774,
+   "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
     "agree": 8,
@@ -5157,7 +5157,7 @@
     "noeval": null
    },
    "exact": true,
-   "status": "unsimplified"
+   "status": "equal"
   },
   {
    "id": "simp178",
@@ -5175,7 +5175,7 @@
    "out": "x",
    "lc_out": 1,
    "lc_in": 6,
-   "seconds": 0.00044954195618629456,
+   "seconds": 0.0003820420242846012,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -5201,11 +5201,11 @@
    "mma_input_lc": 12,
    "ref_timeout": false,
    "trivial": false,
-   "out": "exp(productLog(x)) - x / productLog(x)",
-   "lc_out": 12,
+   "out": "0",
+   "lc_out": 1,
    "lc_in": 12,
-   "seconds": 0.003278999822214246,
-   "same_as_input": true,
+   "seconds": 0.00028170901350677013,
+   "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
     "agree": 8,
@@ -5215,7 +5215,7 @@
     "noeval": null
    },
    "exact": true,
-   "status": "unsimplified"
+   "status": "equal"
   },
   {
    "id": "simp180",
@@ -5230,11 +5230,11 @@
    "mma_input_lc": 10,
    "ref_timeout": false,
    "trivial": false,
-   "out": "log(productLog(x)) - log(x) + productLog(x)",
-   "lc_out": 10,
+   "out": "0",
+   "lc_out": 1,
    "lc_in": 10,
-   "seconds": 0.006819084053859115,
-   "same_as_input": true,
+   "seconds": 0.000308833085000515,
+   "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
     "agree": 8,
@@ -5243,8 +5243,8 @@
     "counterexample": null,
     "noeval": null
    },
-   "exact": true,
-   "status": "unsimplified"
+   "exact": false,
+   "status": "equal"
   },
   {
    "id": "simp181",
@@ -5262,7 +5262,7 @@
    "out": "1",
    "lc_out": 1,
    "lc_in": 1,
-   "seconds": 0.00014174985699355602,
+   "seconds": 7.720803841948509e-05,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -5288,11 +5288,11 @@
    "mma_input_lc": 11,
    "ref_timeout": false,
    "trivial": false,
-   "out": "sphericalBesselJ(0, x) - sin(x) / x",
-   "lc_out": 11,
+   "out": "0",
+   "lc_out": 1,
    "lc_in": 11,
-   "seconds": 0.0037694161292165518,
-   "same_as_input": true,
+   "seconds": 0.000569875119253993,
+   "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
     "agree": 8,
@@ -5302,7 +5302,7 @@
     "noeval": null
    },
    "exact": true,
-   "status": "unsimplified"
+   "status": "equal"
   },
   {
    "id": "simp183",
@@ -5320,7 +5320,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 33,
-   "seconds": 0.02841300005093217,
+   "seconds": 0.00024016713723540306,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -5349,7 +5349,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 39,
-   "seconds": 0.027255791937932372,
+   "seconds": 0.00021837488748133183,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -5378,7 +5378,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 36,
-   "seconds": 0.0031192919705063105,
+   "seconds": 0.0032681250013411045,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -5407,7 +5407,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 29,
-   "seconds": 0.002475874964147806,
+   "seconds": 0.0024615000002086163,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -5436,7 +5436,7 @@
    "out": "1",
    "lc_out": 1,
    "lc_in": 20,
-   "seconds": 0.0016667500603944063,
+   "seconds": 0.0018053329549729824,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -5465,7 +5465,7 @@
    "out": "sqrt(7) / 8",
    "lc_out": 9,
    "lc_in": 19,
-   "seconds": 0.004056291887536645,
+   "seconds": 0.001519625075161457,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -5494,7 +5494,7 @@
    "out": "1/2",
    "lc_out": 3,
    "lc_in": 15,
-   "seconds": 0.0006204999517649412,
+   "seconds": 0.0004397910088300705,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -5523,7 +5523,7 @@
    "out": "pi / 4",
    "lc_out": 5,
    "lc_in": 9,
-   "seconds": 0.00033070798963308334,
+   "seconds": 0.00024216598831117153,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -5552,7 +5552,7 @@
    "out": "pi / 4",
    "lc_out": 5,
    "lc_in": 13,
-   "seconds": 0.0003576669842004776,
+   "seconds": 0.0003017501439899206,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -5581,7 +5581,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 26,
-   "seconds": 0.0007102498784661293,
+   "seconds": 0.0008589169010519981,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -5607,10 +5607,10 @@
    "mma_input_lc": 21,
    "ref_timeout": false,
    "trivial": false,
-   "out": "-(fibonacci(n)^2 - fibonacci(n - 1) * fibonacci(n + 1) + (-1)^n)",
-   "lc_out": 20,
+   "out": "0",
+   "lc_out": 1,
    "lc_in": 21,
-   "seconds": 0.010371875017881393,
+   "seconds": 0.0006975419819355011,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -5621,7 +5621,7 @@
     "noeval": null
    },
    "exact": true,
-   "status": "worse-leafcount"
+   "status": "equal"
   },
   {
    "id": "simp194",
@@ -5639,7 +5639,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 24,
-   "seconds": 0.0011094589717686176,
+   "seconds": 0.0010856250301003456,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -5668,7 +5668,7 @@
    "out": "2",
    "lc_out": 1,
    "lc_in": 9,
-   "seconds": 0.004321583081036806,
+   "seconds": 0.004095458192750812,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -5697,7 +5697,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 19,
-   "seconds": 0.0009705838747322559,
+   "seconds": 0.0006263330578804016,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -5726,7 +5726,7 @@
    "out": "1",
    "lc_out": 1,
    "lc_in": 9,
-   "seconds": 0.0015071250963956118,
+   "seconds": 0.0003009578213095665,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -5755,7 +5755,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 16,
-   "seconds": 0.0005375829059630632,
+   "seconds": 0.000344832893460989,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -5784,7 +5784,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 22,
-   "seconds": 0.0005844170227646828,
+   "seconds": 0.00035850005224347115,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -5813,7 +5813,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 18,
-   "seconds": 0.0005460830871015787,
+   "seconds": 0.00043479190208017826,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -5842,7 +5842,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 10,
-   "seconds": 0.00022766715846955776,
+   "seconds": 0.0002872499171644449,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -5871,7 +5871,7 @@
    "out": "pi / 2",
    "lc_out": 5,
    "lc_in": 7,
-   "seconds": 0.0003351669292896986,
+   "seconds": 0.00021145818755030632,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -5900,7 +5900,7 @@
    "out": "atan(x) - pi / 4 + atan(2 / (x + 1) - 1)",
    "lc_out": 18,
    "lc_in": 20,
-   "seconds": 0.007000041892752051,
+   "seconds": 0.006078042089939117,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -5929,7 +5929,7 @@
    "out": "2",
    "lc_out": 1,
    "lc_in": 17,
-   "seconds": 0.015623957850039005,
+   "seconds": 0.01416924991644919,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -5958,7 +5958,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 12,
-   "seconds": 0.00041699991561472416,
+   "seconds": 0.00018250010907649994,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -5987,7 +5987,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 20,
-   "seconds": 0.003902333090081811,
+   "seconds": 0.0016382080502808094,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -6016,7 +6016,7 @@
    "out": "1",
    "lc_out": 1,
    "lc_in": 14,
-   "seconds": 0.003342457814142108,
+   "seconds": 0.002870833035558462,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -6045,7 +6045,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 18,
-   "seconds": 0.010425707791000605,
+   "seconds": 0.010458042146638036,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -6074,7 +6074,7 @@
    "out": "1",
    "lc_out": 1,
    "lc_in": 13,
-   "seconds": 0.0047712079249322414,
+   "seconds": 0.004684624960646033,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -6103,7 +6103,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 21,
-   "seconds": 0.006220540963113308,
+   "seconds": 0.005807582987472415,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -6129,11 +6129,11 @@
    "mma_input_lc": 13,
    "ref_timeout": false,
    "trivial": false,
-   "out": "sqrt(E0^2 - p^2)",
-   "lc_out": 13,
+   "out": "sqrt(m^2)",
+   "lc_out": 7,
    "lc_in": 13,
-   "seconds": 0.001949500059708953,
-   "same_as_input": true,
+   "seconds": 0.003534542163833976,
+   "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
     "agree": 8,
@@ -6143,7 +6143,7 @@
     "noeval": null
    },
    "exact": true,
-   "status": "unsimplified"
+   "status": "equal"
   },
   {
    "id": "simp212",
@@ -6161,7 +6161,7 @@
    "out": "1",
    "lc_out": 1,
    "lc_in": 12,
-   "seconds": 0.004632167052477598,
+   "seconds": 0.004371457966044545,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -6190,7 +6190,7 @@
    "out": "s * (t + u) + t * u",
    "lc_out": 9,
    "lc_in": 10,
-   "seconds": 0.0023088750895112753,
+   "seconds": 0.0021704579703509808,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -6219,7 +6219,7 @@
    "out": "1",
    "lc_out": 1,
    "lc_in": 21,
-   "seconds": 0.03454554220661521,
+   "seconds": 0.034290708834305406,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -6248,7 +6248,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 22,
-   "seconds": 0.02686020894907415,
+   "seconds": 0.026598208118230104,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -6277,7 +6277,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 15,
-   "seconds": 0.0333059171680361,
+   "seconds": 0.031996999867260456,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -6306,7 +6306,7 @@
    "out": "2 * sh^2 + 1",
    "lc_out": 7,
    "lc_in": 9,
-   "seconds": 0.0018717499915510416,
+   "seconds": 0.0014337499160319567,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -6335,7 +6335,7 @@
    "out": "2 * sh^4 + sh^2",
    "lc_out": 9,
    "lc_in": 11,
-   "seconds": 0.0018356251530349255,
+   "seconds": 0.0016336250118911266,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -6364,7 +6364,7 @@
    "out": "1",
    "lc_out": 1,
    "lc_in": 34,
-   "seconds": 0.030463042203336954,
+   "seconds": 0.03178579197265208,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -6393,7 +6393,7 @@
    "out": "c * s",
    "lc_out": 3,
    "lc_in": 11,
-   "seconds": 0.0015387500170618296,
+   "seconds": 0.001444792142137885,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -6422,7 +6422,7 @@
    "out": "1",
    "lc_out": 1,
    "lc_in": 11,
-   "seconds": 0.002610374940559268,
+   "seconds": 0.00214766594581306,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -6451,7 +6451,7 @@
    "out": "-1",
    "lc_out": 1,
    "lc_in": 7,
-   "seconds": 0.0009656671900302172,
+   "seconds": 0.0009434160310775042,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -6480,7 +6480,7 @@
    "out": "-1",
    "lc_out": 1,
    "lc_in": 7,
-   "seconds": 0.001401958055794239,
+   "seconds": 0.001281792065128684,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -6509,7 +6509,7 @@
    "out": "6",
    "lc_out": 1,
    "lc_in": 7,
-   "seconds": 0.0012378750834614038,
+   "seconds": 0.0009183750953525305,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -6538,7 +6538,7 @@
    "out": "r - 1",
    "lc_out": 3,
    "lc_in": 5,
-   "seconds": 0.001054750056937337,
+   "seconds": 0.0011635411065071821,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -6567,7 +6567,7 @@
    "out": "t - 1",
    "lc_out": 3,
    "lc_in": 8,
-   "seconds": 0.0014956248924136162,
+   "seconds": 0.001495374832302332,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -6596,7 +6596,7 @@
    "out": "b^3",
    "lc_out": 3,
    "lc_in": 3,
-   "seconds": 0.0009279998484998941,
+   "seconds": 0.0004889578558504581,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -6625,7 +6625,7 @@
    "out": "g^2 - 1",
    "lc_out": 5,
    "lc_in": 7,
-   "seconds": 0.0012114581186324358,
+   "seconds": 0.0013009170070290565,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -6654,7 +6654,7 @@
    "out": "1 / (2 * pk)",
    "lc_out": 7,
    "lc_in": 10,
-   "seconds": 0.002190958010032773,
+   "seconds": 0.002256999956443906,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -6683,7 +6683,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 23,
-   "seconds": 0.031022375216707587,
+   "seconds": 0.0306296250782907,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {

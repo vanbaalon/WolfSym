@@ -163,6 +163,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`count`](count.md) — the number of elements of list equal to x.
 - [`covariant_derivative`](covariant_derivative.md) — ∇_index expr for the Levi-Civita connection (Leibniz rule).
 - [`cyclic_identity`](cyclic_identity.md) — the first Bianchi identity R_abcd + R_acdb + R_adbc = 0, for tensor_head(..., identities=[...]).
+- [`dag_size`](dag_size.md) — the number of distinct subexpressions of expr.
 - [`decompose`](decompose.md) — the complete functional decomposition [g1, ..., gk] with f = g1(g2(...gk(x))).
 - [`default_actions`](default_actions.md) — the kernel's default candidate moves for e, breadth-first from the root.
 - [`default_context`](default_context.md) — the context used when no context is given.
@@ -1000,5 +1001,6 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`zeroForm`](zeroForm.md) — the expression lhs - rhs of an equation (an expression is returned as is).
 - [`zeta`](zeta.md) — the Riemann zeta function ζ(s).
 - [`zeta_basis`](zeta_basis.md) — the irreducible MZVs of weight ≤ w used by zeta_reduce, as index tuples.
+- [`zeta_expr`](zeta_expr.md) — exp(2 pi i/n) in nested radicals of rational numbers.
 - [`zeta_reduce`](zeta_reduce.md) — rewrites every multiple zeta value in e (expression or series) in the Data Mine basis.
 - [`zoo`](zoo.md) — complex infinity: |f| → ∞ with no known direction (a limit value).

@@ -345,14 +345,43 @@ def _normal_form(e0, e, eqs, variables):
     return best[1] if best[0] < api.leaf_count(e0) else e0
 
 
+def _has_radical(e):
+    from .simplifyext import scan
+    return scan(e)[0]
+
+
+def _radicands(e, equations, variables):
+    """``e`` with every non-integer power of a sum or product replaced by the power of the radicand's normal form
+    (sqrt(E0^2 - p^2) -> sqrt(m^2) modulo E0^2 = p^2 + m^2): equal on the variety, and the root is then an atom."""
+    if not e.args:
+        return e
+    args = [_radicands(a, equations, variables) for a in e.args]
+    if e.kind == "pow" and args[0].kind in ("add", "mul") and args[1].kind == "number":
+        try:
+            frac = Fraction(args[1].to_python()).denominator != 1
+        except (TypeError, ValueError):
+            frac = False
+        if frac:
+            nf = normal_form(args[0], equations, variables)
+            if api.leaf_count(nf) < api.leaf_count(args[0]):
+                args[0] = nf
+    return api.rebuild(e, args) if any(a is not b for a, b in zip(args, e.args)) else e
+
+
 def simplify_modulo(expr, equations, variables=None, seconds=30.0):
     """``expr`` simplified modulo ``equations``; see :func:`normal_form`. ``seconds`` is a cooperative time budget
     (None for none); when it runs out the input is returned."""
+    def run():
+        e = api._as_expr(expr)
+        if not variables and _has_radical(e):
+            e = _radicands(e, equations, variables)
+        return normal_form(e, equations, variables)
+
     if seconds is None:
-        return normal_form(expr, equations, variables)
+        return run()
     try:
         with api.time_limit(seconds):
-            return normal_form(expr, equations, variables)
+            return run()
     except BudgetExceeded:
         return api._as_expr(expr)
 

@@ -120,7 +120,9 @@ RATREC = """
 
 FACTOR_CREDITS = POLY_REPR + """
 - **Over Q:** FLINT's `fmpq_mpoly_factor` (then `fmpq_mpoly_factor_make_integral`); each factor is
-  normalised to content 1 and a positive leading coefficient. FLINT factors the squarefree parts
+  normalised to content 1 and a positive leading coefficient. A product given as a product is factored one
+  given factor at a time (in the variables of the whole expression) and the irreducible factors are merged:
+  by uniqueness of the factorisation this is the factorisation of the expanded product, without expanding it. FLINT factors the squarefree parts
   and selects between Wang's EEZ algorithm, Zippel-style sparse lifting and Zassenhaus' method
   (`fmpz_mpoly_factor_wang`, `_zippel`, `_zassenhaus`); see
   [fmpz_mpoly_factor](https://flintlib.org/doc/fmpz_mpoly_factor.html). P. S. Wang, *An improved
@@ -158,6 +160,9 @@ APART_CREDITS = """
   is in Q(i)(other symbols), kept in canonical rational form. See J. von zur Gathen, J. Gerhard,
   *Modern Computer Algebra*, 3rd ed., Cambridge University Press (2013) (partial fractions via the
   extended Euclidean algorithm).
+- Rational coefficients and no other symbols: the same algorithm on FLINT's `fmpq_poly`/`fmpz_poly`
+  (`fmpz_poly_factor` per given factor of the denominator, `fmpq_poly_xgcd`, `fmpq_poly_divrem`); the
+  result is the same expression.
 """
 
 SEARCH_CREDITS = """
@@ -186,6 +191,9 @@ SIMPLIFY_CREDITS = SEARCH_CREDITS + """
   [doi:10.1145/3452143.3465513](https://doi.org/10.1145/3452143.3465513).
 - Trigonometric moves and readable forms: H. Fu, X. Zhong, Z. Zeng, *Automated and readable simplification of trigonometric
   expressions*, Math. Comput. Modelling 44 (2006), [doi:10.1016/j.mcm.2006.01.002](https://doi.org/10.1016/j.mcm.2006.01.002).
+- Weight-2 polylogarithm functional equations: L. Lewin, *Polylogarithms and Associated Functions*, North-Holland 1981;
+  D. Zagier, *The dilogarithm function*, in Frontiers in Number Theory, Physics and Geometry II, Springer 2007.
+- Contiguous (three-term) relations reduced to a two-function basis: DLMF 10.6.1, 10.29.1, 25.11.3, 5.15.1.
 """
 
 
@@ -685,6 +693,14 @@ ENTRIES = [
                    "and cancellation of sum terms (subsets up to 3, `fullSimplify` 4) whose sum `zerotest.is_zero` proves "
                    "zero, also after exact rewrites (Beta, Pochhammer, factorial, binomial through Gamma; erfc through erf). "
                    "Numerics never validate a step.",
+                   "Functional equations and contiguous relations (`wolfsymb.simprules_data`, `wolfsymb.contiguous`): "
+                   "the dilogarithm reflection, inversion and duplication formulas on their real intervals, "
+                   "Li_{-1}, Li_{-2} closed forms, Hurwitz zeta and polygamma shifts, the three-term recurrences of Bessel J, Y, I, K "
+                   "(reduced to a two-function basis; valid for every order and argument), the Lambert W identities, "
+                   "positive-domain logarithm rules (`a^log b = b^log a`, `exp(a log x) = x^a`), parametric nested "
+                   "radicals and Cassini's identity. Every rule states its domain and fires only when the assumptions prove it. "
+                   "Closed forms of polygamma at integers and half-integers and of the Dirichlet eta function at even "
+                   "integers are registered in `special_values`.",
                    "Mathematica: `Simplify` (with `TransformationFunctions` and `ComplexityFunction` playing the roles of "
                    "`propose` and `measure`)."],
           setup=SETUP + "p = symbol('p', positive=True)\nn = symbol('n', negative=True)\n",
@@ -696,6 +712,9 @@ ENTRIES = [
                               "# Moves act inside function arguments and on selected terms of a sum:",
                               "e = exp((x**2 - 1)/(x - 1)) + y**2 + 2*y + 1\nr = simplify(e, report=True)\nr['value'], r['conditions']",
                               "[(s['action']['path'], s['action']['op'], s['action']['inner_op']) for s in r['trace']]"],
+                    "Functional equations": ["simplify(polyLog(2, x) + polyLog(2, 1 - x) + log(x)*log(1 - x) - pi**2/6, assumptions='x > 0 && x < 1')",
+                                             "n = symbol('n')\nsimplify(besselJ(n - 1, x) + besselJ(n + 1, x) - 2*n*besselJ(n, x)/x)",
+                                             "simplify(polygamma(1, 1) - zeta(2))"],
                     "Options": ["simplify(1/(x**2 - 1) + x/(x + 1), measure='term_count')",
                                 "# rationalize: numeric denominators are cleared by default; rationalize=False leaves them alone:",
                                 "simplify(parse('1/(1 + sqrt(2))')), simplify(parse('1/(1 + sqrt(2))'), rationalize=False)",

@@ -342,10 +342,13 @@ x^6 + x^5 + x^4 + x^3 + x^2 + x + 1
 - Recurrences for exp, log and powers (g_n = (1/n) Σ ((α+1)k − n) h_k g_{n−k} for (1 + h)^α, J. C. P. Miller's
   formula) and for sin/cos through S' = C h', C' = −S h': D. E. Knuth, *The Art of Computer Programming*,
   vol. 2, §4.7 (Manipulation of power series).
-- High orders (≥ 24) of numeric expressions at a rational point: FLINT's truncated power-series
+- Numeric expressions at a rational point (every order): FLINT's truncated power-series
   arithmetic over ℚ (`fmpq_poly_mullow`, `fmpq_poly_inv_series`, `fmpq_poly_exp_series`,
   `fmpq_poly_log_series`, `fmpq_poly_sin_series`, `fmpq_poly_atan_series`, `fmpq_poly_pow_trunc`, …),
-  quasi-linear in the order. The FLINT team, *FLINT: Fast Library for Number Theory*, [flintlib.org](https://flintlib.org).
+  quasi-linear in the order. The absolute precision of every node is tracked exactly (exact polynomials such
+  as x³ keep full precision under products and inverses), so a run starts without guard terms and is
+  repeated with the measured deficit only after a cancellation; anything outside this vocabulary uses the
+  lazy engine. The FLINT team, *FLINT: Fast Library for Number Theory*, [flintlib.org](https://flintlib.org).
 
 - Stirling's series log Γ(a) = (a − ½) log a − a + ½ log 2π + Σ B₂ₖ/(2k(2k−1) a^(2k−1)), the asymptotic
   series of ψ⁽ᵐ⁾ and the values ψ(n) = −γ + H_{n−1}, ψ⁽ᵐ⁾(n) = (−1)^(m+1) m! (ζ(m+1) − H_{n−1}^(m+1)):

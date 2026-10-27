@@ -286,7 +286,8 @@ _RULE_INFO: dict = {}
 def _rule_heads(rule_name):
     got = _RULE_INFO.get(rule_name)
     if got is None:
-        from .simprules_data import EXPANDING, MOVES, RULES
+        from .simprules import EXPANDING, RULES
+        from .simprules_data import MOVES
         spec = next(s for s in RULES + EXPANDING + MOVES if s["name"] == rule_name)
         lhs = api.parse(spec["lhs"])
         heads, kinds = set(), set()
@@ -329,60 +330,71 @@ def _paths(e, cap=48):
     return out
 
 
-_MOVE_CACHE: dict = {}
+_TABLE: list = []
 
 
-def _move_rules(facts):
-    from .simprules import _build
-    from .simprules_data import MOVES
-    got = _MOVE_CACHE.get(facts.fingerprint)
-    if got is None:
-        if len(_MOVE_CACHE) > 64:
-            _MOVE_CACHE.clear()
-        got = _MOVE_CACHE[facts.fingerprint] = [_build(sp, facts, expanding=True) for sp in MOVES]
-    return got
+def _rule_table():
+    """(normal, expanding, extra rules, per-rule (rule, name, heads, kind) for all of them), built once against the
+    shared active-facts proxy (simprules.shared_rule_sets); every use is inside simprules.bind(facts)."""
+    if not _TABLE:
+        from .simprules import EXPANDING, RULES, _PROXY, _build, shared_rule_sets
+        from .simprules_data import MOVES
+        normal, expanding = shared_rule_sets()
+        extra = [_build(sp, _PROXY, expanding=True) for sp in MOVES]
+        names = [s["name"] for s in RULES] + [s["name"] for s in EXPANDING] + [s["name"] for s in MOVES]
+        rules = list(normal) + list(expanding) + extra
+        info = [(r, n) + _rule_heads(n)[:2] for r, n in zip(rules, names)]
+        sat = list(expanding) + [r for r, sp in zip(extra, MOVES) if not sp.get("single")]
+        by_head, by_kind = {}, {}           # which rules a node can match: by a function head it shares, or by its kind
+        for i, (_r, _n, heads, kind) in enumerate(info):
+            if heads:
+                for h in heads:
+                    by_head.setdefault(h, []).append(i)
+            else:
+                by_kind.setdefault(kind, []).append(i)
+        _TABLE.append((info, sat, by_head, by_kind))
+    return _TABLE[0]
 
 
 def rule_moves(e, facts, lim):
     """Successor expressions of ``e`` by one rule at one subexpression, in a fixed order."""
     from .rewrite import rewrite
-    from .simprules import _build, _rule_sets
-    from .simprules_data import EXPANDING, MOVES, RULES
-    normal, expanding = _rule_sets(facts)
-    extra = _move_rules(facts)
-    rules = list(normal) + list(expanding) + extra
-    names = [s["name"] for s in RULES] + [s["name"] for s in EXPANDING] + [s["name"] for s in MOVES]
+    from .simprules import bind, unbind
+    info, sat_rules, by_head, by_kind = _rule_table()
     memo = {}
     out, seen = [], {e}
-    # a saturation round: all expanding rules at all their sites at once (egg applies every match per iteration)
+    bind(facts)
     try:
-        from .rewrite import rewrite_fixpoint
-        sat = rewrite_fixpoint(e, list(expanding) + [r for r, sp in zip(extra, MOVES) if not sp.get("single")], 8)
-    except Exception:  # noqa: BLE001
-        sat = e
-    if sat != e:
-        seen.add(sat)
-        out.append(("saturate", sat))
-    for p, node in _paths(e):
-        hs = _node_heads(node, memo)
-        for rule, name in zip(rules, names):
-            heads, kind, _exp = _rule_heads(name)
-            if heads and not (heads & hs):
-                continue
-            if not heads and node.kind != kind:
-                continue
-            try:
-                new = rewrite(node, [rule])
-            except Exception:  # noqa: BLE001
-                continue
-            if new == node:
-                continue
-            cand = new if not p else api.replace_at(e, p, new)
-            if cand not in seen:
-                seen.add(cand)
-                out.append((name, cand))
-                if len(out) >= lim.max_moves:
-                    return out
+        # a saturation round: all expanding rules at all their sites at once (egg applies every match per iteration)
+        try:
+            from .rewrite import rewrite_fixpoint
+            sat = rewrite_fixpoint(e, sat_rules, 8)
+        except Exception:  # noqa: BLE001
+            sat = e
+        if sat != e:
+            seen.add(sat)
+            out.append(("saturate", sat))
+        for p, node in _paths(e):
+            hs = _node_heads(node, memo)
+            idx = set(by_kind.get(node.kind, ()))
+            for h in hs:
+                idx.update(by_head.get(h, ()))
+            for i in sorted(idx):               # database order, as a scan of all rules would visit them
+                rule, name = info[i][0], info[i][1]
+                try:
+                    new = rewrite(node, [rule])
+                except Exception:  # noqa: BLE001
+                    continue
+                if new == node:
+                    continue
+                cand = new if not p else api.replace_at(e, p, new)
+                if cand not in seen:
+                    seen.add(cand)
+                    out.append((name, cand))
+                    if len(out) >= lim.max_moves:
+                        return out
+    finally:
+        unbind()
     return out
 
 
@@ -454,7 +466,22 @@ def full_simplify(expr, assumptions=None, *, report=False, budget=None):
     Conditional refinement is applied even when it increases expression size. The deterministic search is heuristic;
     it does not promise a global minimum."""
     from .assumptions import assuming
+    memo = not report and budget is None and isinstance(expr, api.Expr)
+    if memo:
+        from .simplifyext import memo_get, memo_put
+        import time
+        if assumptions is None and (_hit := memo_get(("full", expr))) is not None:
+            return _hit[0]                 # the common warm call skips the assuming() scope
     with assuming(assumptions):
+        if memo:
+            _hit = memo_get(("full", expr))
+            if _hit is not None:
+                return _hit[0]
+            _t0 = time.perf_counter()
+            _v = api._simplify_impl(expr, None, None, "leaf_count", None, 400, 96, 100, True, None, True, None, True, True,
+                                    None, True, True, value_only=True)
+            memo_put(("full", expr), None, _v, time.perf_counter() - _t0)
+            return _v
         r = api.simplify(expr, max_states=400, max_candidates=96, patience=100, budget=budget, report=True, full=True)
     r["profile"] = "full:400/96/100+rules80"
     return r if report else r["value"]

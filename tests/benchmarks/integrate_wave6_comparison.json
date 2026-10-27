@@ -1,0 +1,323 @@
+{
+ "results": [
+  {
+   "id": "integrate-x^2*e^(3x)",
+   "timing": "first_seconds",
+   "wolfsymb_s": 0.00023500015959143639,
+   "mathematica_s": 0.011706,
+   "speedup": 49.81273212899799,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "wolfsymb_signature": "3882795007212",
+   "mathematica_signature": "3882795007212"
+  },
+  {
+   "id": "integrate-x^3*e^x",
+   "timing": "first_seconds",
+   "wolfsymb_s": 0.00011020898818969727,
+   "mathematica_s": 0.012576,
+   "speedup": 114.11047507625744,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "wolfsymb_signature": "207547268041",
+   "mathematica_signature": "207547268041"
+  },
+  {
+   "id": "integrate-e^(2x)*cos(3x)",
+   "timing": "first_seconds",
+   "wolfsymb_s": 8.458388037979603e-05,
+   "mathematica_s": 0.020688,
+   "speedup": 244.58561024993602,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "wolfsymb_signature": "38893346209",
+   "mathematica_signature": "38893346209"
+  },
+  {
+   "id": "integrate-x^2*sin(x)",
+   "timing": "first_seconds",
+   "wolfsymb_s": 8.470891043543816e-05,
+   "mathematica_s": 0.008723,
+   "speedup": 102.97617989843384,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "wolfsymb_signature": "24542883585",
+   "mathematica_signature": "24542883585"
+  },
+  {
+   "id": "integrate-x^3*log(x)",
+   "timing": "median_seconds",
+   "wolfsymb_s": 2.8339168056845666e-05,
+   "mathematica_s": 0.0007189700000000001,
+   "speedup": 25.37018724606929,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "wolfsymb_signature": "17873253969",
+   "mathematica_signature": "17873253969"
+  },
+  {
+   "id": "integrate-x*log(x)^2",
+   "timing": "median_seconds",
+   "wolfsymb_s": 4.28945804014802e-05,
+   "mathematica_s": 0.00175784375,
+   "speedup": 40.9805559011679,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "wolfsymb_signature": "3654116424",
+   "mathematica_signature": "3654116424"
+  },
+  {
+   "id": "integrate-sin(x)^2*cos(x)^2",
+   "timing": "first_seconds",
+   "wolfsymb_s": 0.0003605419769883156,
+   "mathematica_s": 0.011735,
+   "speedup": 32.548221147576136,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "wolfsymb_signature": "1849980994",
+   "mathematica_signature": "1849980994"
+  },
+  {
+   "id": "integrate-1/(x^2+4x+13)",
+   "timing": "median_seconds",
+   "wolfsymb_s": 0.00038868915988132357,
+   "mathematica_s": 0.00110515625,
+   "speedup": 2.8432906395882807,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "wolfsymb_signature": "775189806",
+   "mathematica_signature": "775189806"
+  },
+  {
+   "id": "integrate-(3x+2)/((x+1)(x+3))",
+   "timing": "median_seconds",
+   "wolfsymb_s": 0.0003481899993494153,
+   "mathematica_s": 0.001199,
+   "speedup": 3.443522221316818,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "wolfsymb_signature": "9017887135",
+   "mathematica_signature": "9017887135"
+  },
+  {
+   "id": "integrate-x/(x^2+1)^3",
+   "timing": "first_seconds",
+   "wolfsymb_s": 0.00023962510749697685,
+   "mathematica_s": 0.00098,
+   "speedup": 4.0897216916735815,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "wolfsymb_signature": "1500000000",
+   "mathematica_signature": "1500000000"
+  },
+  {
+   "id": "integrate-x*e^(-x^2)",
+   "timing": "first_seconds",
+   "wolfsymb_s": 0.01146912481635809,
+   "mathematica_s": 0.012594,
+   "speedup": 1.0980785545238405,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "wolfsymb_signature": "3802425721",
+   "mathematica_signature": "3802425721"
+  },
+  {
+   "id": "integrate-atan(x)",
+   "timing": "first_seconds",
+   "wolfsymb_s": 0.00010729208588600159,
+   "mathematica_s": 0.001151,
+   "speedup": 10.727725073990486,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "wolfsymb_signature": "12893264505",
+   "mathematica_signature": "12893264505"
+  },
+  {
+   "id": "integrate-e^x/(1+e^x)",
+   "timing": "first_seconds",
+   "wolfsymb_s": 0.0015312500763684511,
+   "mathematica_s": 0.006852,
+   "speedup": 4.4747752870323865,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "wolfsymb_signature": "11528510269",
+   "mathematica_signature": "11528510269"
+  },
+  {
+   "id": "integrate-1/sqrt(x^2+1)",
+   "timing": "median_seconds",
+   "wolfsymb_s": 2.7884161099791526e-05,
+   "mathematica_s": 9.854e-05,
+   "speedup": 3.5339058488202726,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "wolfsymb_signature": "9624236501",
+   "mathematica_signature": "9624236501"
+  },
+  {
+   "id": "integrate-x*sqrt(x+1)",
+   "timing": "first_seconds",
+   "wolfsymb_s": 0.0018636249005794525,
+   "mathematica_s": 0.007675,
+   "speedup": 4.1183180143244655,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "wolfsymb_signature": "28937557792",
+   "mathematica_signature": "28937557792"
+  },
+  {
+   "id": "integrate-sin(x)^4",
+   "timing": "first_seconds",
+   "wolfsymb_s": 0.0003535000141710043,
+   "mathematica_s": 0.005944,
+   "speedup": 16.814709368369677,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "wolfsymb_signature": "9645702706",
+   "mathematica_signature": "9645702706"
+  },
+  {
+   "id": "integrate-cos(x)^3",
+   "timing": "first_seconds",
+   "wolfsymb_s": 0.00019533303566277027,
+   "mathematica_s": 0.002987,
+   "speedup": 15.29183217710731,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "wolfsymb_signature": "2159947091",
+   "mathematica_signature": "2159947091"
+  },
+  {
+   "id": "integrate-sin(x)^3*cos(x)^2",
+   "timing": "first_seconds",
+   "wolfsymb_s": 0.0003261249512434006,
+   "mathematica_s": 0.031503,
+   "speedup": 96.59794468313468,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "wolfsymb_signature": "1427122199",
+   "mathematica_signature": "1427122199"
+  },
+  {
+   "id": "integrate-sin(x)*cos(2x)",
+   "timing": "first_seconds",
+   "wolfsymb_s": 0.0002042090054601431,
+   "mathematica_s": 0.002609,
+   "speedup": 12.776126077893354,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "wolfsymb_signature": "-7951035467",
+   "mathematica_signature": "-7951035467"
+  },
+  {
+   "id": "integrate-sinh(x)^2*cosh(x)",
+   "timing": "median_seconds",
+   "wolfsymb_s": 0.00016092041973024605,
+   "mathematica_s": 0.00017000999999999998,
+   "speedup": 1.0564849401026355,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "wolfsymb_signature": "158555485507",
+   "mathematica_signature": "158555485507"
+  },
+  {
+   "id": "integrate-x/sqrt(x^2+2x+5)",
+   "timing": "first_seconds",
+   "wolfsymb_s": 0.00024091615341603756,
+   "mathematica_s": 0.02425,
+   "speedup": 100.65742647867505,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "wolfsymb_signature": "6039352387",
+   "mathematica_signature": "6039352387"
+  },
+  {
+   "id": "integrate-sqrt(x^2+4x+9)",
+   "timing": "first_seconds",
+   "wolfsymb_s": 0.00024862494319677353,
+   "mathematica_s": 0.025121,
+   "speedup": 101.03974153598118,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "wolfsymb_signature": "59290025813",
+   "mathematica_signature": "59290025813"
+  },
+  {
+   "id": "integrate-1/(x*sqrt(x^2+1))",
+   "timing": "first_seconds",
+   "wolfsymb_s": 0.00019212509505450726,
+   "mathematica_s": 0.007823,
+   "speedup": 40.71826222274898,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "wolfsymb_signature": "9624236501",
+   "mathematica_signature": "9624236501"
+  },
+  {
+   "id": "integrate-x*atan(x)",
+   "timing": "first_seconds",
+   "wolfsymb_s": 0.00011654198169708252,
+   "mathematica_s": 0.002578,
+   "speedup": 22.12078396522184,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "wolfsymb_signature": "17280920389",
+   "mathematica_signature": "17280920389"
+  },
+  {
+   "id": "integrate-x^2*atan(2x+1)",
+   "timing": "first_seconds",
+   "wolfsymb_s": 0.00020141690038144588,
+   "mathematica_s": 0.006204,
+   "speedup": 30.801784697564038,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "wolfsymb_signature": "34628890684",
+   "mathematica_signature": "34628890684"
+  },
+  {
+   "id": "integrate-x*asin(x/4)",
+   "timing": "first_seconds",
+   "wolfsymb_s": 0.00026674987748265266,
+   "mathematica_s": 0.00759,
+   "speedup": 28.453621316072,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "wolfsymb_signature": "6744202313",
+   "mathematica_signature": "6744202313"
+  },
+  {
+   "id": "integrate-x*asinh(x)",
+   "timing": "first_seconds",
+   "wolfsymb_s": 0.00022737495601177216,
+   "mathematica_s": 0.003608,
+   "speedup": 15.868062443135553,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "wolfsymb_signature": "20894456446",
+   "mathematica_signature": "20894456446"
+  },
+  {
+   "id": "integrate-x*log(x+1)",
+   "timing": "median_seconds",
+   "wolfsymb_s": 8.568624965846539e-05,
+   "mathematica_s": 0.00126778125,
+   "speedup": 14.795620709894722,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "wolfsymb_signature": "16124678485",
+   "mathematica_signature": "16124678485"
+  },
+  {
+   "id": "integrate-atanh(x/4)",
+   "timing": "first_seconds",
+   "wolfsymb_s": 8.02080612629652e-05,
+   "mathematica_s": 0.001192,
+   "speedup": 14.86134911168071,
+   "signatures_agree": true,
+   "wolfsymb_error": null,
+   "wolfsymb_signature": "4919162506",
+   "mathematica_signature": "4919162506"
+  }
+ ]
+}

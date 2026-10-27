@@ -7286,7 +7286,7 @@
    "summary": "replace each root object by an exact expression in radicals when one is found.",
    "usage": [
     [
-     "to_radicals(expr, budget=4000)",
+     "to_radicals(expr, budget=4000, unity=\"power\")",
      "replace each root object by an exact expression in radicals when one is found."
     ]
    ],

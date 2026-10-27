@@ -8,6 +8,7 @@ Surface (``x^2 + sin(x)``), Strict, Core (S-expressions) and Object (JSON).
 from __future__ import annotations
 
 import random
+import time as _time
 from dataclasses import dataclass
 from fractions import Fraction
 from typing import Iterable, Mapping
@@ -2252,19 +2253,46 @@ def simplify(expr, propose=None, estimate=None, measure: str = "leaf_count",
     Assumptions accepts native predicates, strings or Assumptions. report=True
     includes required_conditions and residual_assumptions alongside the existing
     search report; conditions retains the legacy cancelled-denominator factors.
+
+    Results are memoised (wolfsymb.simplifyext.memo_get: key, bounds and bypass rules are documented there).
     """
+    if not (report or propose or estimate or modulo is not None or budget is not None) and isinstance(expr, Expr):
+        from .simplifyext import memo_get, memo_put
+        _mk = (expr, measure, max_states, max_candidates, patience, denest, rationalize, gamma, powsimp, moves, full)
+        _hit = memo_get(_mk, assumptions)
+        if _hit is not None:
+            return _hit[0]
+        _t0 = _time.perf_counter()
+        _val = _simplify_impl(expr, propose, estimate, measure, budget, max_states, max_candidates, patience, report,
+                              assumptions, denest, rationalize, gamma, powsimp, modulo, moves, full)
+        memo_put(_mk, assumptions, _val, _time.perf_counter() - _t0)
+        return _val
+    return _simplify_impl(expr, propose, estimate, measure, budget, max_states, max_candidates, patience, report,
+                          assumptions, denest, rationalize, gamma, powsimp, modulo, moves, full)
+
+
+def _simplify_impl(expr, propose, estimate, measure, budget, max_states, max_candidates, patience, report,
+                   assumptions, denest, rationalize, gamma, powsimp, modulo, moves, full, value_only=False):
     from .assumptions import Assumptions, current_assumptions, _refine, _report, symbol_substitutions
     original = _as_expr(expr)
-    facts = Assumptions(current_assumptions(), assumptions)
-    e = _refine(original, facts)
+    facts = current_assumptions() if assumptions is None else Assumptions(current_assumptions(), assumptions)
+    from .simplifyext import refine_needed as _refine_needed, symbol_subs as _symbol_subs
+    e = _refine(original, facts) if _refine_needed(original) else original
     _ext = dict(denest=denest, rationalize=rationalize, gamma=gamma, powsimp=powsimp, facts=facts)
     from .simplifyext import pre_simplify as _pre_simplify
     e, _pre_conditions = _pre_simplify(e, **_ext)
-    forward = symbol_substitutions(e, facts)
+    forward = _symbol_subs(e, facts)
+    if not (forward or report or propose or estimate or modulo is not None) and measure == "leaf_count":
+        from .simplifyext import fast_path as _fast_path      # cheap tiers before the search (W6-4)
+        _fp = _fast_path(e)
+        if _fp is not None:
+            return _fp
     back = {v: k for k, v in forward.items()}
     r = _simplify_search(substitute(e, forward) if forward else e, propose, estimate, measure,
-                         budget, max_states, max_candidates, patience, report=True)
-    r["value"] = _refine(substitute(r["value"], back) if back else r["value"], facts)
+                         budget, max_states, max_candidates, patience, report=True,
+                         conditions=report and not value_only)
+    _rv = substitute(r["value"], back) if back else r["value"]
+    r["value"] = _refine(_rv, facts) if _refine_needed(_rv) else _rv
     _post, _post_conditions = _pre_simplify(r["value"], post=True, **_ext)
     if _post is not r["value"]:
         r["value"] = _post
@@ -2284,7 +2312,7 @@ def simplify(expr, propose=None, estimate=None, measure: str = "leaf_count",
         r["value"] = modulo_pass(r["value"], modulo)
         if measure == "leaf_count":
             r["cost_after"] = leaf_count(r["value"])
-    if not report:
+    if not report or value_only:     # value_only: report=True search settings (no fast path) without building the report
         return r["value"]
     if back:
         r["conditions"] = [substitute(p, back) for p in r["conditions"]]
@@ -2299,7 +2327,7 @@ def simplify(expr, propose=None, estimate=None, measure: str = "leaf_count",
 
 def _simplify_search(expr, propose=None, estimate=None, measure: str = "leaf_count",
              budget: Budget | None = None, max_states: int = 200, max_candidates: int = 64,
-             patience: int = 50, report: bool = False):
+             patience: int = 50, report: bool = False, conditions: bool = True):
     """The simplest equal form found by a best-first search over exact moves (an Expr).
 
     The search is deterministic: it is bounded by ``max_states`` expanded states
@@ -2351,6 +2379,9 @@ def _simplify_search(expr, propose=None, estimate=None, measure: str = "leaf_cou
             r["value"] = t
     if not report:
         return r["value"]
+    if not conditions:      # the caller (simplify without report=True) never reads the cancelled-denominator factors
+        r["conditions"], r["trust"] = [], "certified"
+        return r
     states = [e] + [step["result"] for step in r["trace"]]
     before = set()
     for st in states:

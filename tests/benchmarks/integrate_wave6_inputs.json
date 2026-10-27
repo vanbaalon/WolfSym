@@ -1,0 +1,149 @@
+{
+ "cases": [
+  {
+   "id": "integrate-x^2*e^(3x)",
+   "e": "x^2*exp(3*x)",
+   "wl_e": "x^2*Exp[3*x]"
+  },
+  {
+   "id": "integrate-x^3*e^x",
+   "e": "x^3*exp(x)",
+   "wl_e": "x^3*Exp[x]"
+  },
+  {
+   "id": "integrate-e^(2x)*cos(3x)",
+   "e": "exp(2*x)*cos(3*x)",
+   "wl_e": "Cos[3*x]*Exp[2*x]"
+  },
+  {
+   "id": "integrate-x^2*sin(x)",
+   "e": "x^2*sin(x)",
+   "wl_e": "x^2*Sin[x]"
+  },
+  {
+   "id": "integrate-x^3*log(x)",
+   "e": "x^3*log(x)",
+   "wl_e": "x^3*Log[x]"
+  },
+  {
+   "id": "integrate-x*log(x)^2",
+   "e": "x*log(x)^2",
+   "wl_e": "x*Log[x]^2"
+  },
+  {
+   "id": "integrate-sin(x)^2*cos(x)^2",
+   "e": "sin(x)^2*cos(x)^2",
+   "wl_e": "Cos[x]^2*Sin[x]^2"
+  },
+  {
+   "id": "integrate-1/(x^2+4x+13)",
+   "e": "1/(x^2 + 4*x + 13)",
+   "wl_e": "1/(x^2 + 4*x + 13)"
+  },
+  {
+   "id": "integrate-(3x+2)/((x+1)(x+3))",
+   "e": "(3*x + 2)/((x + 1)*(x + 3))",
+   "wl_e": "(3*x + 2)/((x + 1)*(x + 3))"
+  },
+  {
+   "id": "integrate-x/(x^2+1)^3",
+   "e": "x/(x^2 + 1)^3",
+   "wl_e": "x/(x^2 + 1)^3"
+  },
+  {
+   "id": "integrate-x*e^(-x^2)",
+   "e": "x*exp(-x^2)",
+   "wl_e": "x*Exp[-x^2]"
+  },
+  {
+   "id": "integrate-atan(x)",
+   "e": "atan(x)",
+   "wl_e": "ArcTan[x]"
+  },
+  {
+   "id": "integrate-e^x/(1+e^x)",
+   "e": "exp(x)/(1 + exp(x))",
+   "wl_e": "Exp[x]/(Exp[x] + 1)"
+  },
+  {
+   "id": "integrate-1/sqrt(x^2+1)",
+   "e": "1/sqrt(x^2 + 1)",
+   "wl_e": "1/Sqrt[x^2 + 1]"
+  },
+  {
+   "id": "integrate-x*sqrt(x+1)",
+   "e": "x*sqrt(x + 1)",
+   "wl_e": "x*Sqrt[x + 1]"
+  },
+  {
+   "id": "integrate-sin(x)^4",
+   "e": "sin(x)^4",
+   "wl_e": "Sin[x]^4"
+  },
+  {
+   "id": "integrate-cos(x)^3",
+   "e": "cos(x)^3",
+   "wl_e": "Cos[x]^3"
+  },
+  {
+   "id": "integrate-sin(x)^3*cos(x)^2",
+   "e": "sin(x)^3*cos(x)^2",
+   "wl_e": "Cos[x]^2*Sin[x]^3"
+  },
+  {
+   "id": "integrate-sin(x)*cos(2x)",
+   "e": "sin(x)*cos(2*x)",
+   "wl_e": "Cos[2*x]*Sin[x]"
+  },
+  {
+   "id": "integrate-sinh(x)^2*cosh(x)",
+   "e": "sinh(x)^2*cosh(x)",
+   "wl_e": "Cosh[x]*Sinh[x]^2"
+  },
+  {
+   "id": "integrate-x/sqrt(x^2+2x+5)",
+   "e": "x/sqrt(x^2 + 2*x + 5)",
+   "wl_e": "x/Sqrt[x^2 + 2*x + 5]"
+  },
+  {
+   "id": "integrate-sqrt(x^2+4x+9)",
+   "e": "sqrt(x^2 + 4*x + 9)",
+   "wl_e": "Sqrt[x^2 + 4*x + 9]"
+  },
+  {
+   "id": "integrate-1/(x*sqrt(x^2+1))",
+   "e": "1/(x*sqrt(x^2 + 1))",
+   "wl_e": "1/(x*Sqrt[x^2 + 1])"
+  },
+  {
+   "id": "integrate-x*atan(x)",
+   "e": "x*atan(x)",
+   "wl_e": "x*ArcTan[x]"
+  },
+  {
+   "id": "integrate-x^2*atan(2x+1)",
+   "e": "x^2*atan(2*x + 1)",
+   "wl_e": "x^2*ArcTan[2*x + 1]"
+  },
+  {
+   "id": "integrate-x*asin(x/4)",
+   "e": "x*asin(x/4)",
+   "wl_e": "x*ArcSin[x/4]"
+  },
+  {
+   "id": "integrate-x*asinh(x)",
+   "e": "x*asinh(x)",
+   "wl_e": "x*ArcSinh[x]"
+  },
+  {
+   "id": "integrate-x*log(x+1)",
+   "e": "x*log(x + 1)",
+   "wl_e": "x*Log[x + 1]"
+  },
+  {
+   "id": "integrate-atanh(x/4)",
+   "e": "atanh(x/4)",
+   "wl_e": "ArcTanh[x/4]"
+  }
+ ]
+}

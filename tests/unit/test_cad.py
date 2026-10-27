@@ -1,6 +1,7 @@
 """CAD and real quantifier elimination (core plan C5b). Decompositions are checked against their input formula at
 random rational points (30-digit balls; points within 1e-20 of a boundary are skipped); quantifier elimination
-against Mathematica's Resolve results (tests/differential/cad/ proves all 29 corpus rows equivalent there)."""
+against Mathematica's Resolve results (tests/differential/cad/ proves all 65 corpus rows equivalent there); the
+cells of decompositions with equations are checked at their exact samples with qqbar arithmetic."""
 import random
 
 import pytest
@@ -11,11 +12,15 @@ from wolfsymb.cad import (cylindrical_decomposition, decompose, find_instance_re
 from wolfsymb.algebraic import to_algnum
 from wolfsymb.script import run_text
 
-x, y, z, a, b, c = (symbol(s) for s in "xyzabc")
+x, y, z, a, b, c, w, g, k = (symbol(s) for s in "xyzabcwgk")
 
 
 class _Boundary(Exception):
     pass
+
+
+class _Undefined(Exception):
+    """A bound that is not defined at the point (only allowed in a conjunction that is false there)."""
 
 
 def _roots_to_rationals(e):
@@ -35,8 +40,43 @@ def _roots_in(e):
     return {e} if is_root(e) else set().union(set(), *[_roots_in(t) for t in e.args])
 
 
+def _indexed_in(e):
+    if e.kind in ("number", "symbol", "constant"):
+        return set()
+    if e.kind == "call" and e.name == "indexedRoot":
+        return {e}
+    return set().union(set(), *[_indexed_in(t) for t in e.args])
+
+
+def _indexed_to_rationals(e, pt):
+    """indexedRoot(p, v, j) at the point: the j-th real root of the rational polynomial p(pt, v), as a 40-digit
+    rational (points where it is a multiple root are skipped)."""
+    from fractions import Fraction
+    from math import lcm
+    from wolfsymb import api
+    from wolfsymb._core import AlgNum
+    for r in _indexed_in(e):
+        p, v, j = r.args
+        cs = api.coefficients(substitute(p, {s: q for s, q in pt.items() if str(s) != str(v)}), v)
+        fr = [Fraction(cs[i].to_python()) if i in cs else Fraction(0) for i in range(max(cs) + 1)]
+        while fr and fr[-1] == 0:
+            fr.pop()
+        if len(fr) < 2:
+            raise _Undefined
+        L = lcm(*[q.denominator for q in fr])
+        roots = AlgNum.all_roots([str(int(q * L)) for q in fr])
+        if len(roots) < len(fr) - 1:
+            raise _Boundary
+        real = sorted((t for t in roots if t.is_real()), key=lambda t: Fraction(t.enclosure(40)[0]))
+        if int(j.to_python()) > len(real):
+            raise _Undefined
+        q = Fraction(real[int(j.to_python()) - 1].enclosure(40)[0])
+        e = api.replace(e, r, rational(q.numerator, q.denominator))
+    return e
+
+
 def _num(e, pt):
-    v = complex(evaluate(substitute(_roots_to_rationals(e), pt), backend="arb", digits=30))
+    v = complex(evaluate(substitute(_roots_to_rationals(_indexed_to_rationals(e, pt)), pt), backend="arb", digits=30))
     if abs(v) < 1e-20:
         raise _Boundary
     return v.real
@@ -50,12 +90,24 @@ def truth(f, pt):
     if n in ("true", "false"):
         return n == "true"
     if n == "and":
-        return all(truth(g, pt) for g in f.args)
+        undefined = False
+        for g in f.args:
+            try:
+                if not truth(g, pt):
+                    return False
+            except _Undefined:
+                undefined = True
+        if undefined:
+            raise _Undefined
+        return True
     if n == "or":
         return any(truth(g, pt) for g in f.args)
     if n == "not":
         return not truth(f.args[0], pt)
-    d = _num(f.args[0] - f.args[1], pt)
+    try:
+        d = _num(f.args[0] - f.args[1], pt)
+    except (ValueError, ZeroDivisionError) as ex:
+        raise _Undefined from ex
     return {"lt": d < 0, "le": d <= 0, "eq": False, "ne": True}[n]
 
 
@@ -93,6 +145,14 @@ DECOMPOSITIONS = [
     ("(x^2 - y)*(y - x - 1) > 0 || x^2 + y^2 < 1/4", "x y"),
     ("x^2 + y^2 + z^2 < 1", "x y z"),
     ("z^2 < x*y && x^2 + y^2 < 1", "x y z"),
+    # wave 6 (validated-numerics lifting in C++)
+    ("x*y*z > 1 && x^2 + y^2 + z^2 < 4", "x y z"),       # degenerate stacks over Q(alpha), exact gcds there
+    ("(x^2 + y^2)^2 < 2*(x^2 - y^2)", "x y"),           # lemniscate: double roots at the node
+    ("x^3 - 3*x*y^2 > 1/2", "x y"),
+    ("x*y > 1 && y*z > 1 && x*z < 2", "x y z"),
+    ("x + y + z + w < 1 && x > 0 && y > 0 && z > 0 && w > 0", "x y z w"),
+    ("x^2 + y^2 + z^2 + w^2 < 1", "x y z w"),
+    ("1 - a^2 > 0 && 1 + 2*a*b*c - a^2 - b^2 - c^2 > 0", "a b c"),
 ]
 
 
@@ -101,6 +161,72 @@ def test_decomposition_equals_formula(f, vs):
     F = parse(f)
     V = [symbol(v) for v in vs.split()]
     same_set(cylindrical_decomposition(F, V), F, V)
+
+
+def test_four_variables_two_irrational_coordinates():
+    # stacks over samples with two irrational coordinates (D5 tower Q(alpha)[beta]/(phi) with splitting); the Python
+    # exact path took 0.3 s here
+    F = parse("x*y*z*w > 1 && x^2 + y^2 + z^2 + w^2 < 5")
+    V = [x, y, z, w]
+    same_set(cylindrical_decomposition(F, V), F, V, n=200)
+
+
+# formulas with equations: every cell's truth is checked at its exact sample
+EXACT_CELLS = [
+    ("eq(x^2 + y^2, 1) && x > 0", "x y"),
+    ("eq(y^2, x^3 - x)", "x y"),
+    ("eq(y^2, x^2*(x + 1))", "x y"),
+    ("eq(x^3 + y^3 - 3*x*y, 0)", "x y"),
+    ("eq(x^2 + y^2, 1) && eq(y^2, x^3)", "x y"),          # the non-lifted y^2 - x^3 vanishes on equation sections
+    ("eq(x^2 + y^2 + z^2, 1) && x + y + z > 0", "x y z"),
+    ("eq(z^2, x^2 + y^2) && z > 0 && x + y + z < 2", "x y z"),
+]
+
+
+@pytest.mark.parametrize("f,vs", EXACT_CELLS)
+def test_cells_true_at_exact_samples(f, vs):
+    F = parse(f)
+    V = [symbol(v) for v in vs.split()]
+    cells = decompose(F, V)
+    assert any(cl.truth for cl in cells)
+    for cl in cells:
+        assert exact_truth(F, dict(zip(V, cl.sample))) == cl.truth, cl
+
+
+def test_output_forms():
+    # a section over a point is written as a value (Mathematica style), cells grouped by the outer condition
+    assert str(cylindrical_decomposition(parse("eq(x^2 + y^2, 1) && x > 0"), [x, y])) == \
+        "eq(0, y) && eq(1, x) || 0 < x && x < 1 && (eq(y, sqrt(1 - x^2)) || eq(y, -sqrt(1 - x^2)))"
+    # Reduce style: symmetric bounds as |a| <= c, two open pieces around a point as !=
+    assert str(resolve_real(parse("eq(x^2 + y^2, 1) && eq(x + y, a)"), [("exists", [x, y])], free=[a])) == \
+        "abs(a) <= sqrt(2)"
+    r = resolve_real(parse("eq(a*x^2 + b*x + c, 0)"), [("exists", [x])], free=[a, b, c])
+    assert "!=" in str(r) or "ne(" in str(r)
+    same_set(r, parse("eq(a, 0) && (b > 0 || b < 0 || eq(c, 0)) || b^2 - 4*a*c >= 0 && (a > 0 || a < 0)"),
+             [a, b, c], n=200)
+    # binomial roots as radicals, simple sector samples
+    (wit,) = find_instance_real(parse("eq(x^3 + y^3, 1) && x > 1"), [x, y])
+    assert str(wit[y]) == "-7^(1/3)"
+    (wit,) = find_instance_real(parse("x^2 + y^2 + z^2 < 1 && x + y + z > 3/2"), [x, y, z])
+    assert all(v.kind == "number" and len(str(v)) <= 4 for v in wit.values())
+
+
+def test_not_well_oriented_falls_back_to_collins_hong():
+    # k y^2 + 2 g x y + k x^2 vanishes identically over g = k = 0 (a cell of positive dimension in (g, k, x))
+    r = resolve_real(parse("k*x^2 + 2*g*x*y + k*y^2 >= 0"), [("forAll", [x, y])], free=[g, k])
+    same_set(r, parse("k >= g && k >= -g"), [g, k], n=200)
+    r = resolve_real(parse("a*x^2 + 2*b*x*y + c*y^2 > 0 || (eq(x, 0) && eq(y, 0))"), [("forAll", [x, y])],
+                     free=[a, b, c])
+    same_set(r, parse("a > 0 && a*c - b^2 > 0"), [a, b, c], n=200)
+
+
+def test_equational_constraint_with_quantifiers():
+    # the non-lifted x^2 + y^2 - 1 vanishes at a sector sample of the equation x + y = a: the conjunction is
+    # decided by the equation first (before: an exact sign callback)
+    r = resolve_real(parse("eq(x^2 + y^2, 1) && eq(x + y, a)"), [("forAll", [x]), ("exists", [y])], free=[a])
+    assert str(r) == "false"
+    r = resolve_real(parse("eq(x^2 + y^2 + z^2, 1) && x + y + z > a"), [("exists", [x, y, z])], free=[a])
+    same_set(r, parse("a < sqrt(3)"), [a], n=100)
 
 
 def test_disc_form():

@@ -125,3 +125,56 @@ def test_corpus_runs_and_round_trips():
     bad = [r for r in rows if r["result"].startswith("ERROR") or r.get("round_trip", "").startswith("differs")]
     assert not bad, bad
     assert sum(1 for r in rows if r.get("round_trip") == "ok") >= 115
+
+
+# ---- wave 6 (W6-3): inverse Laplace of sqrt(s), log, exp(c/s), Bessel and erf kernels, checked by numeric forward transform
+
+sys.path.insert(0, str(Path(__file__).parent))
+from _numlaplace import laplace_check  # noqa: E402
+
+R_ = api.rational
+_IL_PAIRS = [
+    (exp(-a*sqrt(s)), {"a": 1.3}), (exp(-a*sqrt(s))/s, {"a": 1.3}), (exp(-a*sqrt(s))/sqrt(s), {"a": 0.7}),
+    (sqrt(s)*exp(-a*sqrt(s)), {"a": 1.3}), (s*exp(-a*sqrt(s)), {"a": 1.3}), (exp(-a*sqrt(s))/s**R_(3, 2), {"a": 1.3}),
+    (exp(-a*sqrt(s))/s**2, {"a": 1.3}), (ws.log(s)/s, {}), (ws.log(s)/s**3, {}), (ws.log((s + 1)/(s + 2)), {}),
+    (ws.log(1 + 1/s**2), {}), (exp(-a/s)/s, {"a": 1.1}), (exp(-a/s)/sqrt(s), {"a": 1.7}), (exp(-a/s)/s**R_(3, 2), {"a": 1.7}),
+    (exp(a/s)/s**2, {"a": 1.7}), (1/(s**2 + 4)**R_(3, 2), {}), (s/(s**2 + 4)**R_(3, 2), {}), (1/(s**2 + a**2)**R_(5, 2), {"a": 1.5}),
+    (1/sqrt(s**2 - 4), {}), (1/(s*sqrt(s + 1)), {}), (1/sqrt(s + 2), {}), (exp(s**2/4)*ws.erfc(s/2)/s, {}),
+    (exp(s**2)*ws.erfc(s), {}), ((sqrt(s**2 + 1) - s)**2/sqrt(s**2 + 1), {}), ((sqrt(s**2 + 1) - s)**3/sqrt(s**2 + 1), {}),
+    ((sqrt(s**2 + 1) - s)/sqrt(s**2 + 1), {}),
+]
+
+
+@pytest.mark.parametrize("Fe,params", _IL_PAIRS, ids=[str(p[0])[:40] for p in _IL_PAIRS])
+def test_inverse_laplace_sqrt_log_bessel_erf(Fe, params):
+    f = IL(Fe, s, t)
+    assert laplace_check(f, Fe, t, s, params)
+
+
+def test_inverse_laplace_bessel_forms():
+    assert eq(IL(1/sqrt(s**2 + a**2), s, t), api.besselJ(0, a*t))
+    assert eq(IL(laplace_transform_J(3), s, t), api.besselJ(3, t))
+    assert eq(IL(1 - s/sqrt(s**2 + 1), s, t), api.besselJ(1, t))      # delta parts cancel
+    assert eq(IL(ws.log(s)/s, s, t), -api.EulerGamma - ws.log(t))
+
+
+def laplace_transform_J(n):
+    return L(api.besselJ(n, t), t, s)
+
+
+def test_laplace_division_by_t_is_summed_first():
+    assert eq(L((1 - exp(-t))/t, t, s), ws.log(s + 1) - ws.log(s))
+    assert eq(L((exp(-2*t) - exp(-t))/t, t, s), ws.log(s + 1) - ws.log(s + 2))
+    assert eq(L(sin(2*t)/t, t, s), pi/2 - api.atan(s/2))
+    for bad in (1/t, exp(-t)/t):                                   # divergent at t = 0: an error, not 0 or Gamma(0)
+        with pytest.raises(Exception):
+            L(bad, t, s)
+
+
+def test_fourier_rational_even_odd_fast_path():
+    assert eq(F(1/(x**2 + 1), x, k), sqrt(pi/2)*exp(-api.modulus(k)))
+    assert eq(F(x/(x**2 + 1), x, k), I_ * sqrt(pi/2)*api.sign(k)*exp(-api.modulus(k)))
+    assert eq(F(cos(3*x)*exp(-x**2), x, k), sqrt(2)*(exp(-(k - 3)**2/4) + exp(-(k + 3)**2/4))/4)
+
+
+I_ = api.I

@@ -68,7 +68,10 @@ class _Positive:
 
 
 def has_powsimp_candidates(e) -> bool:
-    """True when e has a product with a power, a root of a product or power, or a logarithm (a cheap pre-check)."""
+    """True when some node of e can be changed by powsimp: a logarithm, a product of at least two powers or with a root
+    (power with denominator 2), a square root of a power or of a product with a power, or a power of a product.  The tests are
+    necessary conditions of the node rewrites (_spread_base, _sqrt_abs, _merge_product, _absorb, the log merges), so an
+    expression for which this is False is returned untouched, and the bottom-up pass cannot start elsewhere."""
     stack, seen = [e], set()
     while stack:
         x = stack.pop()
@@ -81,12 +84,20 @@ def has_powsimp_candidates(e) -> bool:
                 return True
             stack.extend(x.args)
         elif k == "mul":
-            if any(a.kind == "pow" for a in x.args):
+            pows = [a for a in x.args if a.kind == "pow"]
+            if len(pows) >= 2:
                 return True
+            for a in pows:
+                q = _frac(a.args[1])
+                if q is not None and q.denominator == 2:
+                    return True
             stack.extend(x.args)
         elif k == "pow":
-            if x.args[0].kind in ("mul", "pow") and x.args[1].kind == "number":
-                return True
+            base, ex = x.args
+            if base.kind == "mul":
+                return True                   # _spread_base (any exponent) and _sqrt_abs
+            if base.kind == "pow" and _frac(ex) == Fraction(1, 2):
+                return True                   # sqrt(u^n)
             stack.extend(x.args)
         elif k == "add":
             stack.extend(x.args)

@@ -1,0 +1,3 @@
+{"note": "Mathematica 15 via Wolfbook, mean seconds per call over 20 fresh arguments (2026-10-27); the frozen first-call times in core_wave1_mathematica.json (2 us, 2.6 ms) are warm-cache values",
+ "prime-10^7": {"mean_seconds": 4.34e-05, "arguments": "10^7 + 1000 k + 7, k = 1..20"},
+ "primepi-10^9": {"mean_seconds": 2.6595e-04, "arguments": "10^9 + 1013 k + 5, k = 1..20"}}

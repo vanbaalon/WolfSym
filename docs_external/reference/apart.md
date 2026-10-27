@@ -141,6 +141,9 @@ apart(1/(x (x + 1)), x)
   is in Q(i)(other symbols), kept in canonical rational form. See J. von zur Gathen, J. Gerhard,
   *Modern Computer Algebra*, 3rd ed., Cambridge University Press (2013) (partial fractions via the
   extended Euclidean algorithm).
+- Rational coefficients and no other symbols: the same algorithm on FLINT's `fmpq_poly`/`fmpz_poly`
+  (`fmpz_poly_factor` per given factor of the denominator, `fmpq_poly_xgcd`, `fmpq_poly_divrem`); the
+  result is the same expression.
 
 ## Related functions
 

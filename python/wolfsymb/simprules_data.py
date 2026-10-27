@@ -347,3 +347,78 @@ MOVES += [
     _r("sinhDoubleExpand", "trigAddition", "sinh(2*x)", "2*sinh(x)*cosh(x)", "x", single=True),
     _r("coshDoubleExpand", "trigAddition", "cosh(2*x)", "2*cosh(x)^2 - 1", "x", single=True),
 ]
+
+
+# -- W6-4 (core plan C3, second corpus): functional equations, branch rules and recognisers --------------------------
+#
+# Polylogarithm functional equations of weight 2 (Lewin, Polylogarithms and Associated Functions, 1981, ch. 1; Zagier,
+# "The dilogarithm function", 2007): reflection Li2(x) + Li2(1-x), inversion Li2(-x) + Li2(-1/x) and the duplication
+# Li2(x) + Li2(-x) = Li2(x^2)/2 hold on the real intervals stated; they enlarge their match and are therefore expanding
+# rules (kept only when the whole expression shrinks, i.e. when the pieces cancel against other terms).
+# Hurwitz zeta shift, Li_{-n} closed forms, the Lambert W identities and the logarithm rules below are one-line
+# consequences of their defining relations (DLMF 25.11.3, 25.12.?, 4.13.?); each carries its real or positivity domain.
+EXPANDING_W6 = [
+    _r("li2Reflection", "polylog", "polyLog(2, x) + polyLog(2, y)", "pi^2/6 - log(x)*log(y)", "xy",
+       [["0 < x", "x < 1", "eq(x + y, 1)"]]),
+    _r("li2ReflectionNeg", "polylog", "-polyLog(2, x) - polyLog(2, y)", "log(x)*log(y) - pi^2/6", "xy",
+       [["0 < x", "x < 1", "eq(x + y, 1)"]]),
+    _r("li2Inversion", "polylog", "polyLog(2, x) + polyLog(2, y)", "-pi^2/6 - log(-x)^2/2", "xy",
+       [["x < 0", "eq(x*y, 1)"]]),
+    _r("li2InversionNeg", "polylog", "-polyLog(2, x) - polyLog(2, y)", "pi^2/6 + log(-x)^2/2", "xy",
+       [["x < 0", "eq(x*y, 1)"]]),
+    _r("li2Duplication", "polylog", "polyLog(2, x) + polyLog(2, y)", "polyLog(2, x^2)/2", "xy",
+       [["-1 <= x", "x <= 1", "eq(x + y, 0)"]]),
+    _r("li2DuplicationNeg", "polylog", "-polyLog(2, x) - polyLog(2, y)", "-polyLog(2, x^2)/2", "xy",
+       [["-1 <= x", "x <= 1", "eq(x + y, 0)"]]),
+    _r("hurwitzShift", "polylog", "hurwitzZeta(s, x) - hurwitzZeta(s, y)", "x^(-s)", "sxy",
+       [["0 < x", "eq(y, x + 1)"]]),
+    _r("hurwitzShiftNeg", "polylog", "hurwitzZeta(s, y) - hurwitzZeta(s, x)", "-x^(-s)", "sxy",
+       [["0 < x", "eq(y, x + 1)"]]),
+    _r("lambertWExpRatio", "special", "exp(productLog(x))", "x/productLog(x)", "x", [["ne(x, 0)"]]),
+    _r("sphericalBessel0", "special", "sphericalBesselJ(0, x)", "sin(x)/x", "x", [["ne(x, 0)"]]),
+    _r("sphericalBesselY0", "special", "sphericalBesselY(0, x)", "-cos(x)/x", "x", [["ne(x, 0)"]]),
+    _r("logTanhSplit", "logbranch", "log(tanh(x))", "log(sinh(x)) - log(cosh(x))", "x", [["0 < x"]]),
+    _r("logCothSplit", "logbranch", "log(coth(x))", "log(cosh(x)) - log(sinh(x))", "x", [["0 < x"]]),
+    _r("logTanSplit", "logbranch", "log(tan(x))", "log(sin(x)) - log(cos(x))", "x", [["0 < x", "x < pi/2"]]),
+    _r("logCotSplit", "logbranch", "log(cot(x))", "log(cos(x)) - log(sin(x))", "x", [["0 < x", "x < pi/2"]]),
+    _r("sinhAtanh", "hyperbolic", "sinh(atanh(x))", "x/sqrt(1 - x^2)", "x", [["-1 < x", "x < 1"]]),
+    _r("coshAtanh", "hyperbolic", "cosh(atanh(x))", "1/sqrt(1 - x^2)", "x", [["-1 < x", "x < 1"]]),
+    _r("sqrtQuotientPositive", "nested", "sqrt(p/q)", "fn:sqrtQuotient", "pq", [["0 < p", "0 < q"]]),
+    _r("sqrtSumSquared", "nested", "(sqrt(p) + sqrt(q))^2", "fn:sqrtSumSquared", "pq", [["0 <= p", "0 <= q"]]),
+    _r("acoshReciprocal", "invhyp", "acosh(1/x)", "log((1 + sqrt(1 - x^2))/x)", "x", [["0 < x", "x <= 1"]]),
+    _r("fibonacciCassini", "special", "fibonacci(p)*fibonacci(q)", "fibonacci((p + q)/2)^2 + (-1)^((p + q)/2)",
+       "pq", [["element((p + q)/2, integers)", "eq(p - q, 2)"]]),
+]
+
+RULES_W6 = [
+    _r("polyLogMinus1", "polylog", "polyLog(-1, x)", "x/(x - 1)^2", "x", cost=4),
+    _r("polyLogMinus2", "polylog", "polyLog(-2, x)", "-x*(1 + x)/(x - 1)^3", "x", cost=8),
+    _r("erfImaginary", "special", "erf(I*x)", "I*erfi(x)", "x", direction="canonical"),
+    _r("expPowerInteger", "power", "exp(x)^n", "exp(n*x)", "xn", [["element(n, integers)"]]),
+    _r("logExpOverExp", "logbranch", "log(exp(x) + 1) + log(1/(exp(y) + 1))", "x", "xy",
+       [["element(x, reals)", "eq(x + y, 0)"]]),
+    _r("logExpQuotient", "logbranch", "log((exp(x) + 1)/(exp(y) + 1))", "x", "xy",
+       [["element(x, reals)", "eq(x + y, 0)"]]),
+    _r("logExpOverExpB", "logbranch", "log(exp(x) + 1) - log(exp(y) + 1)", "x", "xy",
+       [["element(x, reals)", "eq(x + y, 0)"]]),
+    _r("powLogSwap", "logbranch", "x^log(y) - y^log(x)", "0", "xy", [["0 < x", "0 < y"]]),
+    _r("sqrtExpReal", "logbranch", "sqrt(exp(x))", "exp(x/2)", "x", [["element(x, reals)"]]),
+    _r("expTimesLogPositive", "logbranch", "exp(a*log(x))", "x^a", "xa", [["0 < x"]]),
+    _r("logToAtanhRatio", "invhyp", "log((1 - x)/(1 + x))", "-2*atanh(x)", "x", [["-1 < x", "x < 1"]]),
+    _r("logToAtanhApart", "invhyp", "log(2/(x + 1) - 1)", "-2*atanh(x)", "x", [["-1 < x", "x < 1"]]),
+    _r("logPlusLambertW", "special", "log(productLog(x)) + productLog(x)", "log(x)", "x", [["0 < x"]]),
+    _r("sqrtPerfectSquareSurd", "nested", "sqrt(a^2 + 2*a*sqrt(b) + b)", "a + sqrt(b)", "ab",
+       [["0 <= a", "0 <= b"]]),
+    _r("sqrtPerfectSquareSurdNeg", "nested", "sqrt(a^2 - 2*a*sqrt(b) + b)", "abs(a - sqrt(b))", "ab",
+       [["element(a, reals)", "0 <= b"]], cost=2),
+    _r("sqrtTanhSquared", "hyperbolic", "sqrt(tanh(x)^2)", "tanh(x)", "x", [["0 <= x"]]),
+    _r("sqrtTanhSquaredNeg", "hyperbolic", "sqrt(tanh(x)^2)", "-tanh(x)", "x", [["x <= 0"]], cost=1),
+    _r("oneMinusInvCoshSq", "hyperbolic", "1 - 1/cosh(x)^2", "tanh(x)^2", "x"),
+    _r("absSinhPositive", "abs", "abs(sinh(x))", "sinh(x)", "x", [["0 <= x"]]),
+    _r("absSinhNegative", "abs", "abs(sinh(x))", "-sinh(x)", "x", [["x <= 0"]], cost=1),
+    _r("absPowerInteger", "abs", "abs(x^n)", "abs(x)^n", "xn", [["element(n, integers)"]], direction="canonical"),
+    _r("halfAngleTanCot", "trig", "tan(x/2) + cot(x/2)", "2*csc(x)", "x"),
+    _r("halfAngleTanCotDiff", "trig", "tan(x/2) - cot(x/2)", "-2*cot(x)", "x"),
+    _r("cosDoubleOverDiff", "trig", "cos(2*x)/(cos(x) - sin(x))", "cos(x) + sin(x)", "x"),
+    _r("cosDoubleOverSum", "trig", "cos(2*x)/(cos(x) + sin(x))", "cos(x) - sin(x)", "x"),
+]

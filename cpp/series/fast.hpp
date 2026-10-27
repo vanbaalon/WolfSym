@@ -12,4 +12,9 @@ namespace wolfsymb {
 // outside the fast path's vocabulary.
 std::optional<SeriesResult> fast_numeric_series(const Expr& e, const Expr& var, const Expr& point, long end);
 
+// series() with or without the fast path (series_lazy: always the lazy engine; for cross-checks).
+SeriesResult series_impl(const Expr& e, const Expr& var, const Expr& point, bool at_infinity, const Num& order,
+                         bool fast_path);
+SeriesResult series_lazy(const Expr& e, const Expr& var, const Expr& point, bool at_infinity, const Num& order);
+
 }  // namespace wolfsymb

@@ -72,6 +72,12 @@ class Rule:
 
 
 _RULES: dict[str, list[Rule]] = {}
+_VERSION = [0]
+
+
+def registry_version() -> int:
+    """Bumped by every register/unregister (a key part of the simplify memo, wolfsymb.simplifyext)."""
+    return _VERSION[0]
 
 
 def register(head, matcher, value_fn, condition=None, source="DLMF", samples=(), name=None):
@@ -81,11 +87,13 @@ def register(head, matcher, value_fn, condition=None, source="DLMF", samples=(),
         raise ValueError("register: a rule needs samples (the test suite checks each against Arb)")
     rule = Rule(head, matcher, value_fn, condition, source, samples, name or f"{head}#{len(_RULES.get(head, ()))}")
     _RULES.setdefault(head, []).append(rule)
+    _VERSION[0] += 1
     return rule
 
 
 def unregister(rule: Rule) -> None:
     _RULES[rule.head].remove(rule)
+    _VERSION[0] += 1
 
 
 def table(head, rows, source="", name=None):
@@ -673,3 +681,66 @@ def _trig_rule(name, N):
 for _n in _NAMES:
     for _N in _TRIG_DENOMS:
         _trig_rule(_n, _N)
+
+
+# ---------------------------------------------------------------------------------------------------------
+# polygamma and the Dirichlet eta function (W6-4, core plan C3: closed forms at integers and half-integers)
+#
+# psi^(m)(n) and psi^(m)(n + 1/2) from the recurrence psi^(m)(z + 1) = psi^(m)(z) + (-1)^m m!/z^(m+1) (DLMF 5.15.1)
+# and the values at 1 and 1/2 (DLMF 5.4.14-5.4.16, 5.15.2, 5.15.3); eta(s) = (1 - 2^(1-s)) zeta(s) (DLMF 25.2.3).
+
+_PG_LIMIT = 60
+
+
+def _pg_args(a):
+    m = _int(a[0])
+    if m is None or not 0 <= m <= 12:
+        return None
+    q = _rat(a[1])
+    if q is None or q.denominator not in (1, 2) or not 0 < q <= _PG_LIMIT:
+        return None
+    return m, q
+
+
+def _pg_matcher(a):
+    return len(a) == 2 and _pg_args(a) is not None
+
+
+def _pg_value(a):
+    m, q = _pg_args(a)
+    sign = -1 if m % 2 == 0 else 1                       # (-1)^(m+1)
+    k = int(q) - 1 if q.denominator == 1 else int(q - Fraction(1, 2))      # q = k + 1 or k + 1/2
+    if q.denominator == 1:
+        tail = sum(Fraction(1, j ** (m + 1)) for j in range(1, k + 1))
+        if m == 0:
+            return rational(*tail.as_integer_ratio()) - api.EulerGamma
+        return sign * _fact(m) * (api.zeta(m + 1) - rational(*tail.as_integer_ratio()))
+    odd = sum(Fraction(1, (2 * j - 1) ** (m + 1)) for j in range(1, k + 1))
+    if m == 0:
+        return -api.EulerGamma - 2 * log(2) + 2 * rational(*odd.as_integer_ratio())
+    return sign * _fact(m) * ((2 ** (m + 1) - 1) * api.zeta(m + 1) - 2 ** (m + 1) * rational(*odd.as_integer_ratio()))
+
+
+register("polygamma", _pg_matcher, _pg_value, "order m in 0..12 and argument a positive integer or half-integer <= 60",
+         "DLMF 5.15.1, 5.4.14-16, 5.15.2-3", samples=[(0, 1), (0, 2), (0, 7), (1, 1), (1, 3), (2, 1), (2, 4), (3, 1),
+                                                       (0, rational(1, 2)), (0, rational(5, 2)), (1, rational(1, 2)),
+                                                       (1, rational(7, 2)), (2, rational(1, 2)), (4, rational(3, 2))],
+         name="polygamma integer/half-integer")
+
+
+def _eta_matcher(a):
+    n = _int(a[0])
+    return n is not None and (n in (0, 1) or (n >= 2 and n % 2 == 0 and n <= 400))
+
+
+def _eta_value(a):
+    n = _int(a[0])
+    if n == 0:
+        return rational(1, 2)
+    if n == 1:
+        return log(2)
+    return rational(*(1 - Fraction(1, 2 ** (n - 1))).as_integer_ratio()) * api.zeta(n)
+
+
+register("dirichletEta", _eta_matcher, _eta_value, "s = 0, 1 or an even integer >= 2 (eta(s) = (1 - 2^(1-s)) zeta(s))",
+         "DLMF 25.2.3, 25.6.2", samples=[2, 4, 6, 10], name="dirichletEta integers")

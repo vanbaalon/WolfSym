@@ -62,7 +62,7 @@ def _cal():
 def _simp(e):
     c = _cal()
     try:
-        return c.simplify_full(e)
+        return c.simplify_full(e, True)       # the bounded search (these results decide the class of the equation)
     except TypeError:
         return e
 
@@ -74,10 +74,9 @@ def _zero(e) -> bool:
 
 
 def _zero_n(e) -> bool:
-    """e = 0 exactly, else numerically at four positive rational points (certified balls, 30 digits; the
-    symbolic zero test does not identify sqrt(y^2/x^2 + 1) with sqrt(x^2 + y^2)/x)."""
-    if _zero(e):
-        return True
+    """e = 0 numerically at four positive rational points (certified balls, 30 digits; the symbolic zero test does
+    not identify sqrt(y^2/x^2 + 1) with sqrt(x^2 + y^2)/x and its simplify search costs tens of milliseconds
+    before it fails); the symbolic test only when fewer than three points can be evaluated."""
     from .api import evaluate, rational, substitute
     syms = sorted(_cal().free_symbols(e), key=str)
     pts = [rational(3, 7), rational(5, 4), rational(9, 5), rational(13, 6), rational(7, 3)]
@@ -90,7 +89,7 @@ def _zero_n(e) -> bool:
         except Exception:  # noqa: BLE001
             continue
         good += 1
-    return good >= 3
+    return good >= 3 or _zero(e)
 
 
 # ---------------------------------------------------------------- Bernoulli
@@ -225,7 +224,21 @@ def riccati(G, y, x, C, func=None, particular=None):
     cc = c.together(q2 * q0)
     U = c._linear_second_order(number(1), b, cc, number(0), x, k1, k2)
     U = c.substitute(U, {k2: number(1), k1: C})
-    return [_simp(-diff(U, x) / (q2 * U))]
+    best = _simp(-diff(U, x) / (q2 * U))
+    try:                                    # the logarithmic derivative of the factored U, factor by factor: often shorter
+        from . import _core
+        F = c.factor(U)
+        terms = []
+        for f in (F.args if F.kind == "mul" else (F,)):
+            b, e = f.args if f.kind == "pow" else (f, number(1))
+            if c._depends(b, x):
+                terms.append(_simp(-e * diff(b, x) / (q2 * b)))
+        alt = c.together(terms[0]) if len(terms) == 1 else sum(terms[1:], terms[0])
+        if _core.leaf_count(alt) < _core.leaf_count(best):
+            best = alt
+    except (UnsupportedDomainError, TypeError, ValueError, IndexError):
+        pass
+    return [best]
 
 
 # ---------------------------------------------------------------- exact equations and integrating factors
@@ -430,12 +443,13 @@ def _verified(ej, y0, y1, x, s) -> bool:
 
 
 def _exact_zero(res, x, s) -> bool:
-    """res = 0 by the symbolic zero test: without assumptions, else for x > 0 (recorded as a domain)."""
+    """res = 0 by the cheap symbolic zero tests (no simplify search: what they leave undecided goes to the numerical
+    check of _verified): without assumptions, else for x > 0 (recorded as a domain)."""
     from .api import function, gt, together
     c = _cal()
-    if c.is_zero(together(res)):
+    if c.is_zero(together(res), search=False):
         return True
-    if c.is_zero(together(res), positive=True):
+    if c.is_zero(together(res), positive=True, search=False):
         old = DOMAINS.get().get(str(s))
         note_domain(s, gt(x, 0) if old is None else function("and", 2)(old, gt(x, 0)))
         return True

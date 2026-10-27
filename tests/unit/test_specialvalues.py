@@ -30,11 +30,16 @@ def _expr(rule, sample):
         return out
     fn = {"Gamma": gamma, "polyLog": api.polyLog}.get(rule.head) or getattr(api, rule.head, None)
     if fn is None:
-        fn = api._core.builtin_function(rule.head, sample[0].context, len(sample))
+        try:
+            fn = api._core.builtin_function(rule.head, sample[0].context, len(sample))
+        except ValueError:                           # a function the kernel only parses (dirichletEta)
+            fn = api.function(rule.head, len(sample))
     return fn(*sample)
 
 
 def _ball(e):
+    if e.kind == "call" and e.head.name == "dirichletEta":          # Arb has no eta: use eta(s) = (1 - 2^(1-s)) zeta(s)
+        e = (1 - 2 ** (1 - e.args[0])) * api.zeta(e.args[0])
     b = evaluate(e, backend="arb", digits=DIGITS + 10)
     assert b.certified
     return b
@@ -55,6 +60,7 @@ _MP = {"zeta": lambda s: mp.zeta(s), "hurwitzZeta": lambda s, a: mp.zeta(s,a),
        "ellipticF": lambda p, m: mp.ellipf(p, m),
        "airyAi": lambda z: mp.airyai(z), "airyBi": lambda z: mp.airybi(z),
        "airyAiPrime": lambda z: mp.airyai(z, derivative=1), "airyBiPrime": lambda z: mp.airybi(z, derivative=1),
+       "polygamma": lambda m, z: mp.polygamma(m, z), "dirichletEta": lambda s: mp.altzeta(s),
        "sin": mp.sin, "cos": mp.cos, "tan": mp.tan, "sec": mp.sec, "csc": mp.csc, "cot": mp.cot}
 
 
@@ -71,8 +77,8 @@ def _mpval(e):
             return mp.mpc(mp.mpf(b.real), mp.mpf(b.imag))
         return mp.mpf(v.numerator) / v.denominator if hasattr(v, "numerator") else mp.mpf(v)
     if k == "constant":
-        assert str(e) == "pi"
-        return mp.pi
+        assert str(e) in ("pi", "eulerGamma")
+        return mp.pi if str(e) == "pi" else mp.euler
     if k == "add":
         return sum((_mpval(a) for a in e.args), mp.mpf(0))
     if k == "mul":

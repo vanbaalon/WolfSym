@@ -71,10 +71,18 @@ def is_root(e) -> bool:
     return e.kind == "call" and _head_name(e) == "root" and len(e.args) >= 3 and all(a.kind == "number" for a in e.args)
 
 
+_ALGNUM_CACHE: dict = {}  # (expression, degree limit) -> AlgNum; AlgNum is immutable
+_ENCLOSURE_CACHE: dict = {}  # (expression, digits) -> enclosure tuple
+
+
 def to_algnum(e, degree_limit: int = _DEGREE_LIMIT) -> "AlgNum":
     """The exact algebraic number of an expression built from rational numbers, I, rational powers, +, *, and
     ``root`` objects; anything else (a symbol, pi, exp(1), ...) raises ``UnsupportedDomainError``."""
     e = api._as_expr(e)
+    key = (e, degree_limit)
+    hit = _ALGNUM_CACHE.get(key)
+    if hit is not None:
+        return hit
     memo: dict = {}
 
     def go(t):
@@ -108,7 +116,11 @@ def to_algnum(e, degree_limit: int = _DEGREE_LIMIT) -> "AlgNum":
         memo[key] = r
         return r
 
-    return go(e)
+    r = go(e)
+    if len(_ALGNUM_CACHE) >= 256:
+        _ALGNUM_CACHE.pop(next(iter(_ALGNUM_CACHE)))
+    _ALGNUM_CACHE[key] = r
+    return r
 
 
 def _sqfree(n: int):
@@ -189,7 +201,11 @@ def root(p, k, x=None, context=None):
     'Root[#^5-#+1&, 1]'"""
     cs = _poly_coeffs(p, x)
     a = AlgNum.rational_poly_root([(str(c.numerator), str(c.denominator)) for c in cs], int(k))
-    return from_algnum(a, context, degree_two_radicals=False)
+    out = from_algnum(a, context, degree_two_radicals=False)
+    if len(_ALGNUM_CACHE) >= 256:
+        _ALGNUM_CACHE.pop(next(iter(_ALGNUM_CACHE)))
+    _ALGNUM_CACHE[(out, _DEGREE_LIMIT)] = a  # the number is already exact here: to_algnum(out) needs no rebuild
+    return out
 
 
 def minimal_polynomial(expr, x):
@@ -263,7 +279,15 @@ def algebraic_compare(a, b) -> int:
 
 def root_n(expr, digits: int = 20):
     """A certified numerical enclosure (a Ball) of an algebraic number with ``digits`` digits."""
-    re_, im_, re_d, im_d, rad, certified = to_algnum(expr).enclosure(_int(digits))
+    expr = api._as_expr(expr)
+    key = (expr, _int(digits))
+    enc = _ENCLOSURE_CACHE.get(key)
+    if enc is None:
+        enc = to_algnum(expr).enclosure(key[1])
+        if len(_ENCLOSURE_CACHE) >= 64:
+            _ENCLOSURE_CACHE.pop(next(iter(_ENCLOSURE_CACHE)))
+        _ENCLOSURE_CACHE[key] = enc
+    re_, im_, re_d, im_d, rad, certified = enc
     return api.Ball(re_, im_, rad, re_d, im_d, certified)
 
 

@@ -34,7 +34,7 @@ riccati(y0**2 + 1, y0, x, symbol('C1'), func=parse('y(x)'))
 dsolve(diff(y(x), x) - y(x)**2 + 2/x**2, y(x))
 ```
 ```text
-= (3 / (C1 * x^3 + 1) - 2) / x
+= -(2 - 3 / (C1 * x^3 + 1)) / x
 ```
 
 ### Scope

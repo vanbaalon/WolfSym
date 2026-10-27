@@ -47,6 +47,7 @@ of order k.
 
 from __future__ import annotations
 
+import math
 import re as _re
 from functools import reduce
 
@@ -163,12 +164,133 @@ def _num_parts(e: Expr):
 
 
 def _is_zero(e: Expr) -> bool:
-    return api.simplify(e) == api.number(0)
+    zero = api.number(0)
+    if e == zero or api.expand(e) == zero:
+        return True
+    try:                                     # a clearly nonzero value at a sample point proves it (skips a simplify search)
+        re_, im_ = _num_parts(e)
+        if abs(re_) + abs(im_) > 1e-8:
+            return False
+    except Exception:  # noqa: BLE001
+        pass
+    return api.simplify(e) == zero
+
+
+def _prime_factors(n: int):
+    out, p = {}, 2
+    while p * p <= n and p < 100000:
+        while n % p == 0:
+            out[p] = out.get(p, 0) + 1
+            n //= p
+        p += 1
+    if n > 1:
+        if n > 10 ** 9:
+            raise ValueError("large")
+        out[n] = out.get(n, 0) + 1
+    return out
+
+
+def _const_norm(e: Expr):
+    """Normal form of a product of rationals, I, pi and square roots of such (Mathematica's: sqrt(2 pi)/2,
+    sqrt(2/pi)), or None when the factor is not of that kind. Replaces a 1-2 ms simplify search by integer arithmetic."""
+    from fractions import Fraction
+    pr, pie, ipow, coef = {}, [Fraction(0)], [0], [Fraction(1)]
+
+    def acc(f: Expr, m: Fraction) -> bool:
+        if f.kind == "number":
+            st = str(f)
+            im = _re.fullmatch(r"(-?)(?:(\d+(?:/\d+)?) \* )?I", st)
+            if im:                                   # (q I)^m = q^m I^m, integer m only
+                if m.denominator != 1:
+                    return False
+                ipow[0] += int(m)
+                q = Fraction(im.group(2) or 1)
+                coef[0] *= q ** int(m)
+                if im.group(1) and int(m) % 2:
+                    coef[0] = -coef[0]
+                return True
+            if not _re.fullmatch(r"-?\d+(/\d+)?", st):
+                return False
+            q = Fraction(st)
+            if q == 0:
+                return False
+            if q < 0:
+                if m.denominator != 1:
+                    return False
+                if int(m) % 2:
+                    coef[0] = -coef[0]
+                q = -q
+            if m.denominator == 1:
+                coef[0] *= q ** int(m)
+                return True
+            for n, sg in ((q.numerator, 1), (q.denominator, -1)):
+                for p_, k in _prime_factors(n).items():
+                    pr[p_] = pr.get(p_, 0) + sg * k * m
+            return True
+        if f.kind == "constant" and str(f) == "pi":
+            pie[0] += m
+            return True
+        if f.kind == "mul":
+            return all(acc(a, m) for a in f.args)
+        if f.kind == "pow" and f.args[1].kind == "number" and _re.fullmatch(r"-?\d+(/\d+)?", str(f.args[1])):
+            return acc(f.args[0], m * Fraction(str(f.args[1])))
+        return False
+    try:
+        if not acc(e, Fraction(1)):
+            return None
+    except (ValueError, ZeroDivisionError):
+        return None
+    c, rad = coef[0], 1
+    for p_, ex in pr.items():
+        fl = ex.numerator // ex.denominator
+        fr = ex - fl
+        if fr not in (0, Fraction(1, 2)):
+            return None
+        c *= Fraction(p_) ** fl
+        if fr:
+            rad *= p_
+    pe = pie[0]
+    if pe.denominator not in (1, 2):
+        return None
+    out = api.number(0) + _one()
+    if pe.denominator == 2:
+        sg = 1 if pe > 0 else -1
+        j = int((abs(pe) - Fraction(1, 2)))
+        out = out * api.pi ** (sg * j)
+        inner = api.number(rad) * api.pi ** sg if rad != 1 else api.pi ** sg
+        out = out / api.sqrt(api.pi) if (rad == 1 and sg < 0) else out * api.sqrt(inner)
+    else:
+        if pe != 0:
+            out = out * api.pi ** int(pe)
+        if rad != 1:
+            out = out * api.sqrt(api.number(rad))
+    k4 = ipow[0] % 4
+    if k4 == 2:
+        c = -c
+    out = out * c.numerator / c.denominator if c.denominator != 1 else out * c.numerator
+    if k4 in (1, 3):
+        out = out * (api.I if k4 == 1 else -api.I)
+    return out
 
 
 def _simp(e: Expr) -> Expr:
-    """simplify, with a fast path for rational functions (most Laplace pairs): the smallest of the rule's own form
-    (kept on ties: (s + 1)^2 + 4 as Mathematica prints it), together and its factored form (30 ms -> 1 ms)."""
+    """simplify, with fast paths: rational functions (most Laplace pairs: the smallest of the rule's own form (kept on
+    ties: (s + 1)^2 + 4 as Mathematica prints it), together and its factored form, 30 ms -> 1 ms) and a constant
+    prefactor of pi, I and square roots (integer arithmetic)."""
+    if e.kind == "mul":
+        cs = [f for f in e.args if not _core.free_symbols(f)]
+        rest = [f for f in e.args if _core.free_symbols(f)]
+        if cs and rest:
+            cn = _const_norm(_prod(cs))
+            if cn is not None:
+                r = _prod(rest)
+                return cn * (r if _cheap_atom(r) else _simp(r))
+    if e.kind == "call" and e.name == "piecewise" and len(e.args) == 3:
+        return api.piecewise([(_simp(e.args[0]), e.args[1])], _simp(e.args[2]))
+    if not _rational_function(e):
+        r = _flat_simp(e)
+        if r is not None:
+            return r
     if _rational_function(e):
         t = api.together(e)
         n, d = api.numerator(t), api.denominator(t)
@@ -176,6 +298,69 @@ def _simp(e: Expr) -> Expr:
         f = api.factor(t)              # factored numerators only when clearly smaller ((s^2 - 4)/..., as Mathematica)
         return f if api.leaf_count(f) + 2 < api.leaf_count(best) else best
     return api.simplify(e)
+
+
+def _linear_atom(e: Expr) -> bool:
+    """numbers, symbols, abs/sign of those, sums and products of such (an exponent in normal form)."""
+    if e.kind in ("number", "symbol", "constant"):
+        return True
+    if e.kind in ("add", "mul"):
+        return all(_linear_atom(a) for a in e.args)
+    if e.kind == "pow":
+        return _int(e.args[1]) is not None and _linear_atom(e.args[0])
+    return e.kind == "call" and e.name in ("abs", "sign") and _linear_atom(e.args[0])
+
+
+def _cheap_atom(e: Expr) -> bool:
+    """A product of symbols, abs, sign and exp(linear in those): nothing for the simplifier to do."""
+    if e.kind == "mul":
+        return all(_cheap_atom(a) for a in e.args)
+    if e.kind == "pow":
+        return _int(e.args[1]) is not None and _cheap_atom(e.args[0])
+    if e.kind == "symbol":
+        return True
+    return e.kind == "call" and (e.name in ("abs", "sign") and _linear_atom(e.args[0]) or
+                                 e.name == "exp" and _linear_atom(e.args[0]))
+
+
+def _flat_simp(e: Expr):
+    """Rational-function simplification of an expression whose only transcendental parts are exp, abs, sign, sin,
+    cos and Gamma of linear arguments, and pi (each one treated as a symbol), or None. Covers the residue sums
+    of Fourier transforms and the table results of Mellin transforms."""
+    back, seen = {}, {}
+
+    def atom(f: Expr) -> Expr:
+        k = str(f)
+        if k not in seen:
+            seen[k] = api.symbol("wsC" + str(len(seen)))
+            back[seen[k]] = f
+        return seen[k]
+
+    def rep(f: Expr) -> Expr:
+        if f.kind in ("number", "symbol"):
+            return f
+        if f.kind == "constant" or (f.kind in ("pow", "call") and not _core.free_symbols(f)):
+            return atom(f)                         # pi, sqrt(pi), ...
+        if f.kind == "add":
+            return reduce(lambda x_, y_: x_ + y_, [rep(a) for a in f.args])
+        if f.kind == "mul":
+            return _prod(rep(a) for a in f.args)
+        if f.kind == "pow" and _int(f.args[1]) is not None:
+            return rep(f.args[0]) ** f.args[1]
+        if f.kind == "call" and f.name in _FLAT_CALLS and len(f.args) == 1 and _linear_atom(f.args[0]):
+            return atom(f)
+        raise _NoRule()
+    try:
+        g = rep(e)
+    except _NoRule:
+        return None
+    if not _rational_function(g):
+        return None
+    r = _simp(g)
+    return api.substitute(r, back) if back else r
+
+
+_FLAT_CALLS = ("exp", "abs", "sign", "sin", "cos", "Gamma")
 
 
 def _rational_function(e: Expr) -> bool:
@@ -243,7 +428,8 @@ def _quad_roots(q: Expr, s: Expr):
     a, b, c0 = c.get(2, api.number(0)), c.get(1, api.number(0)), c.get(0, api.number(0))
     disc = api.expand(b * b - 4 * a * c0)
     if _num_parts(disc)[0] < 0:                  # D = i sqrt(-disc); the sum over both roots is even in D
-        d = api.I * _map(api.simplify(api.sqrt(-disc)), _unabs)
+        sq = api.sqrt(-disc)
+        d = api.I * (sq if disc.kind == "number" else _map(api.simplify(sq), _unabs))
     else:
         d = api.sqrt(disc)
     return (-b + d) / (2 * a), (-b - d) / (2 * a)
@@ -376,6 +562,7 @@ class _Lap:
         self.t, self.s = t, s
         self.sig = []            # abscissas of convergence: Re s > sigma
         self.extra = []          # further conditions
+        self.keep = False        # the table result is already in its final form
 
     def norm(self, f: Expr):
         """pow(base free of t, exponent in t) -> exp(exponent log base)."""
@@ -390,9 +577,35 @@ class _Lap:
 
     def lap(self, f: Expr) -> Expr:
         out = api.number(0)
+        q = self.over_t(f)
+        if q is not None:
+            return q
         for g in _terms(f):
             out = out + self.term(g)
         return out
+
+    def over_t(self, f: Expr):
+        """P(t) / t with P a sum: the integral of L[P] over (s, oo) taken for the whole sum (each term alone may
+        diverge: (exp(-t) - exp(-2 t)) / t = log((s + 2) / (s + 1)))."""
+        t, s = self.t, self.s
+        if f.kind != "mul":
+            return None
+        inv = [i for i, g in enumerate(f.args) if g.kind == "pow" and g.args[0] == t and _int(g.args[1]) == -1]
+        if len(inv) != 1:
+            return None
+        P = api.expand(_prod(g for i, g in enumerate(f.args) if i != inv[0]))
+        if P.kind != "add" or not _has(P, t):
+            return None
+        sg = api.symbol("wsSig")
+        sub = _Lap(t, sg)
+        F = sub.lap(P)
+        self.sig += sub.sig
+        self.extra += sub.extra
+        try:
+            val = _integrate(F, sg, s, api.oo)
+        except Exception as err:  # noqa: BLE001
+            raise UnsupportedDomainError(f"laplace_transform: the integral of the transform of {P} over (s, oo) is not decided") from err
+        return api.simplify(val)
 
     def term(self, g: Expr) -> Expr:
         c, dep = _split(g, self.t)
@@ -476,6 +689,12 @@ class _Lap:
             if base == t and n is not None and n >= 1 and len(fs) > 1:
                 F = self.core(fs[:i] + fs[i + 1:])
                 return (-1) ** n * api.diff(F, s, n)
+            if base == t and n == -1 and len(fs) == 2:          # sin(w t) / t, sinh(w t) / t: arctan, arctanh
+                o = fs[1 - i]
+                ln = _lin(o.args[0], t) if _is_call(o, "sin", "sinh") and len(o.args) == 1 else None
+                if ln is not None and ln[1] == api.number(0) and _num_parts(ln[0])[0] > 0 and ln[0].kind == "number":
+                    self.sig.append(api.number(0) if o.name == "sin" else ln[0])
+                    return api.pi / 2 - api.atan(s / ln[0]) if o.name == "sin" else api.atanh(ln[0] / s)
             if base == t and n is not None and n <= -1 and len(fs) > 1:
                 rest = fs[:i] + fs[i + 1:] + ([t ** (n + 1)] if n < -1 else [])
                 sg = api.symbol("wsSig")
@@ -517,6 +736,8 @@ class _Lap:
             self.sig.append(zero)
             if n is not None and n >= 0:
                 return api.factorial(n) / s ** (n + 1) if hasattr(api, "factorial") else api.gamma(n + 1) / s ** (n + 1)
+            if n is not None:                      # t^(-1), t^(-2): not integrable at 0
+                raise UnsupportedDomainError(f"laplace_transform: the integral of {f} exp(-s t) diverges at t = 0")
             self.extra.append(api.gt(api.re(ex), api.number(-1)))
             return api.gamma(ex + 1) / s ** (ex + 1)
         if f.kind == "call" and len(f.args) >= 1:
@@ -550,6 +771,7 @@ class _Lap:
                     self.sig.append(zero if name == "besselJ" else api.modulus(w))
                     if nu == zero:
                         return 1 / r
+                    self.keep = _int(nu) is not None and _int(nu) >= 1
                     return (r - s) ** nu / (w ** nu * r) if name == "besselJ" else (s - r) ** nu / (w ** nu * r)
             if name == "erf" and len(f.args) == 1:
                 ln = _lin(f.args[0], t)
@@ -607,7 +829,9 @@ def laplace_transform(f, t, s, conditions: bool = False):
     ``conditions=True`` returns ``(F, condition)`` with the region of convergence."""
     f, t, s = _e(f), _e(t), _e(s)
     st = _Lap(t, s)
-    F = _simp(st.lap(f))
+    F = st.lap(f)
+    if not (st.keep and f.kind == "call"):                  # (sqrt(s^2 + w^2) - s)^n / (w^n sqrt(s^2 + w^2)) stays factored, as Mathematica
+        F = _simp(F)
     return (F, _laplace_cond(st, s)) if conditions else F
 
 
@@ -636,6 +860,35 @@ def _exp_shift(fs, s):
     return a, d, rest
 
 
+def _sqrt_param(r2: Expr) -> Expr:
+    """sqrt(r2), with sqrt(a^2) = a (parameters are positive, as everywhere in this module)."""
+    return r2.args[0] if r2.kind == "pow" and _int(r2.args[1]) == 2 else api.sqrt(r2)
+
+
+def _bessel_n_form(F: Expr, s: Expr, t: Expr):
+    """c (sqrt(s^2 + w^2) - s)^n / sqrt(s^2 + w^2) (n >= 1): c w^n J_n(w t), Erdelyi 1954, 4.14."""
+    c, dep = _split(F, s)
+    if len(dep) != 2:
+        return None
+    b = n = None
+    for f in dep:
+        if f.kind == "pow" and _frac(f.args[1]) is not None and str(f.args[1]) == "-1/2":
+            b = f.args[0]
+        elif f.kind == "pow" and _int(f.args[1]) is not None and _int(f.args[1]) >= 2 and f.args[0].kind == "add":
+            n, base = _int(f.args[1]), f.args[0]
+        elif f.kind == "add":
+            n, base = 1, f
+    if b is None or n is None:
+        return None
+    ln = _poly_coeffs(b, s) if _is_rational(b, s) else None
+    if ln is None or set(ln) != {0, 2} or ln[2] != api.number(1):
+        return None
+    if _is_zero(base - (api.sqrt(b) - s)):
+        w = _sqrt_param(ln[0])
+        return c * w ** n * api.besselJ(n, w * t)
+    return None
+
+
 def _inverse_term(g: Expr, s: Expr, t: Expr) -> Expr:
     c, dep = _split(g, s)
     a, d, rest = _exp_shift(dep, s)
@@ -646,8 +899,10 @@ def _inverse_term(g: Expr, s: Expr, t: Expr) -> Expr:
     elif _is_rational(R, s):
         dpart, val = _inverse_rational(R, s, t)
     else:
-        dpart, val = api.number(0), _inverse_special(R, s, t)
-        special = True
+        dpart, val = api.number(0), _inverse_table(R, s, t)
+        if val is None:
+            val = _inverse_special(R, s, t)
+            special = True
     if a != api.number(0):
         if _num_parts(a)[0] < 0:
             raise UnsupportedDomainError("inverse_laplace_transform: exp(+a s) with a > 0 is not a causal transform")
@@ -671,8 +926,192 @@ def _atan_form(R: Expr, s: Expr):
     return None
 
 
+# ------------------------------------------------------------------------------------------------ inverse Laplace: table of non-rational pairs
+
+def _frac(e: Expr):
+    """The exact rational value of a number expression, or None."""
+    from fractions import Fraction
+    if isinstance(e, Expr) and e.kind == "number" and _re.fullmatch(r"-?\d+(/\d+)?", str(e)):
+        return Fraction(str(e))
+    return None
+
+
+def _s_power(f: Expr, s: Expr):
+    """p (a Fraction) with f = s^p, or None."""
+    if f == s:
+        from fractions import Fraction
+        return Fraction(1)
+    if f.kind == "pow" and f.args[0] == s:
+        return _frac(f.args[1])
+    return None
+
+
+def _inv_sqrt_family(a: Expr, p, t: Expr):
+    """Inverse Laplace transform of s^p exp(-a sqrt(s)) (2 p an integer, a > 0): the derivatives in a of
+    a exp(-a^2 / (4 t)) / (2 sqrt(pi) t^(3/2)) for p >= 0 and the erfc integrals for p = -1/2 ... -2 (Erdelyi 1954, 5.3)."""
+    k = int(2 * p)
+    if k != 2 * p:
+        return None
+    ex = api.exp(-a ** 2 / (4 * t))
+    erfc = api.erfc(a / (2 * api.sqrt(t)))
+    if k >= 0:
+        av = api.symbol("wsA")
+        g = av                                   # f = g exp(-a^2 / (4 t)) / (2 sqrt(pi) t^(3/2)); -d/da of it:
+        for _ in range(k):
+            g = api.expand(-(api.diff(g, av) - av * g / (2 * t)))
+        g = api.together(api.substitute(g, {av: a}))
+        return g * ex / (2 * api.sqrt(api.pi) * t ** api.rational(3, 2))
+    return {-1: ex / api.sqrt(api.pi * t), -2: erfc,
+            -3: 2 * api.sqrt(t) * ex / api.sqrt(api.pi) - a * erfc,
+            -4: (t + a ** 2 / 2) * erfc - a * api.sqrt(t) * ex / api.sqrt(api.pi)}.get(k)
+
+
+def _inv_exp_inv_family(c: Expr, p, t: Expr):
+    """s^p exp(c / s) for p = -1/2, -3/2 (cos/cosh, sin/sinh of 2 sqrt(|c| t)) and p = -(n + 1) (Bessel J_n, I_n)."""
+    neg = _num_parts(c)[0] < 0
+    a = -c if neg else c
+    r = 2 * api.sqrt(a * t)
+    from fractions import Fraction
+    pf = p
+    if pf.denominator == 1 and pf <= -1:
+        n = int(-pf) - 1
+        pref = (t / a) ** api.rational(n, 2) if n else api.number(1)
+        return pref * (api.besselJ(n, r) if neg else api.besselI(n, r))
+    if pf == Fraction(-1, 2):
+        return (api.cos(r) if neg else api.cosh(r)) / api.sqrt(api.pi * t)
+    if pf == Fraction(-3, 2):
+        return (api.sin(r) if neg else api.sinh(r)) / api.sqrt(api.pi * a)
+    return None
+
+
+def _bessel_power(b: Expr, e: Expr, pw, s: Expr, t: Expr):
+    """s^pw (s^2 + w2)^e with e = -(m + 1/2): t^m J_m(w t) sqrt(pi) / (2^m Gamma(m + 1/2) w^m) (I_m for w2 < 0);
+    for pw = 1 its derivative (Erdelyi 1954, 4.14)."""
+    ln = _poly_coeffs(b, s) if _is_rational(b, s) else None
+    ef = _frac(e)
+    if ln is None or set(ln) != {0, 2} or ef is None or ef.denominator != 2 or ef >= 0 or pw not in (0, 1):
+        return None
+    from fractions import Fraction
+    m = int(-ef - Fraction(1, 2))
+    c2, w2 = ln[2], ln[0] / ln[2]
+    pos = _num_parts(w2)[0] > 0
+    w = _sqrt_param(w2 if pos else -w2)
+    J = api.besselJ if pos else api.besselI
+    const = api.rational(4 ** m * math.factorial(m), 2 ** m * math.factorial(2 * m))      # sqrt(pi) / (2^m Gamma(m + 1/2))
+    if pw == 0:
+        out = const * t ** m * J(m, w * t) / w ** m
+    elif m >= 1:
+        out = const * t ** m * J(m - 1, w * t) / w ** (m - 1)
+    else:                                               # s / sqrt(s^2 + w2) = delta(t) -/+ w J1(w t)
+        out = dirac_delta(t) - w * J(1, w * t) if pos else dirac_delta(t) + w * J(1, w * t)
+        return out / api.sqrt(c2) if c2 != api.number(1) else out
+    return out * c2 ** e
+
+
+def _log_args(arg: Expr, s: Expr):
+    """The list [(k, kind, a)] with log(arg) = sum k log(s + a) (kind 'lin') or k log(s^2 + a) ('quad'), or None."""
+    out = []
+    try:
+        N, D = api.numerator(api.together(arg)), api.denominator(api.together(arg))
+    except Exception:  # noqa: BLE001
+        return None
+    for P, sg in ((N, 1), (D, -1)):
+        const, items = _den_factors(P, s)
+        for q, k in items:
+            cs = _poly_coeffs(q, s)
+            if set(cs) <= {0, 1} and 1 in cs and cs[1] == api.number(1):
+                out.append((sg * k, "lin", cs.get(0, api.number(0))))
+            elif set(cs) == {0, 2} and cs[2] == api.number(1):
+                out.append((sg * k, "quad", cs[0]))
+            elif set(cs) == {0, 1} and 1 in cs:                 # c s + d
+                out.append((sg * k, "lin", cs.get(0, api.number(0)) / cs[1]))
+            else:
+                return None
+    return out
+
+
+def _inv_log(arg: Expr, s: Expr, t: Expr):
+    """log of a ratio of factors s + a, s^2 + w2 (total degree 0): -sum k exp(-a t) / t, a quadratic gives
+    -2 cos(w t) / t (cosh for w2 < 0)."""
+    items = _log_args(arg, s)
+    if items is None:
+        return None
+    deg = sum(k * (1 if kd == "lin" else 2) for k, kd, a in items)
+    if deg != 0:
+        return None
+    out = api.number(0)
+    for k, kd, a in items:
+        if kd == "lin":
+            out = out - k * api.exp(-a * t)
+        elif _num_parts(a)[0] > 0:
+            out = out - 2 * k * api.cos(api.sqrt(a) * t)
+        else:
+            out = out - 2 * k * api.cosh(api.sqrt(-a) * t)
+    return out / t
+
+
+def _inverse_table(R: Expr, s: Expr, t: Expr):
+    """Non-rational inverse Laplace pairs (Erdelyi, Tables of Integral Transforms I, ch. 5; Abramowitz-Stegun 29.3): returns
+    the original function or None."""
+    from fractions import Fraction
+    zero = api.number(0)
+    if _is_call(R, "log") and len(R.args) == 1:
+        return _inv_log(R.args[0], s, t)
+    exps, pw, rest, c = [], Fraction(0), [], api.number(1)
+    for f in _factors(R):
+        p = _s_power(f, s)
+        if p is not None:
+            pw += p
+        elif _is_call(f, "exp") and len(f.args) == 1:
+            exps.append(f)
+        else:
+            rest.append(f)
+    # log(s) / s^(n + 1): t^n (psi(n + 1) - log t) / n!
+    if len(rest) == 1 and not exps and _is_call(rest[0], "log") and rest[0].args[0] == s and pw.denominator == 1 and pw <= -1:
+        n = int(-pw) - 1
+        harm = sum((api.rational(1, j) for j in range(1, n + 1)), zero)
+        return t ** n * (harm - api.EulerGamma - api.log(t)) / math.factorial(n)
+    if len(exps) == 1 and not rest:
+        cc, dep = _split(exps[0].args[0], s)
+        if len(dep) == 1:
+            q = _s_power(dep[0], s)
+            if q == Fraction(1, 2) and _num_parts(-cc)[0] > 0:          # exp(-a sqrt(s))
+                return _inv_sqrt_family(-cc, pw, t)
+            if q == Fraction(-1) and pw < 0:
+                return _inv_exp_inv_family(cc, pw, t)
+        # exp(s^2 / (4 w^2)) erfc(s / (2 w)) (/ s): exp(-w^2 t^2) and erf(w t)
+    # 1 / (s sqrt(s + a)): erf(sqrt(a t)) / sqrt(a)
+    if len(rest) == 1 and not exps and pw == -1 and rest[0].kind == "pow" and _frac(rest[0].args[1]) == Fraction(-1, 2):
+        ln = _lin(rest[0].args[0], s)
+        if ln is not None and ln[0] == api.number(1):
+            return api.erf(api.sqrt(ln[1] * t)) / api.sqrt(ln[1])
+    # a single (s + a)^(-1/2): exp(-a t) / sqrt(pi t) (shift of s^(-1/2))
+    if len(rest) == 1 and not exps and pw == 0 and rest[0].kind == "pow" and _frac(rest[0].args[1]) is not None and _frac(rest[0].args[1]).denominator == 2:
+        ln = _lin(rest[0].args[0], s)
+        if ln is not None and ln[0] == api.number(1) and ln[1] != zero:
+            ex = rest[0].args[1]
+            return api.exp(-ln[1] * t) * t ** (-ex - 1) / api.gamma(-ex)
+    # Bessel: (s^2 + w2)^(-(m + 1/2)), s (s^2 + w2)^(-(m + 1/2))
+    if len(rest) == 1 and not exps and rest[0].kind == "pow" and pw in (0, 1):
+        r = _bessel_power(rest[0].args[0], rest[0].args[1], int(pw), s, t)
+        if r is not None:
+            return r
+    # exp(s^2 / (4 w^2)) erfc(s / (2 w)) / s^j, j = 0, 1
+    ec = [f for f in rest if _is_call(f, "erfc")]
+    if len(ec) == 1 and len(exps) == 1 and len(rest) == 1 and pw in (0, -1):
+        ln = _lin(ec[0].args[0], s)
+        if ln is not None and ln[1] == zero:
+            w = 1 / (2 * ln[0])
+            if _is_zero(exps[0].args[0] - s ** 2 / (4 * w ** 2)):
+                return api.erf(w * t) if pw == -1 else 2 * w * api.exp(-w ** 2 * t ** 2) / api.sqrt(api.pi)
+    return None
+
+
 def _inverse_special(R: Expr, s: Expr, t: Expr) -> Expr:
     zero = api.number(0)
+    tab = _inverse_table(R, s, t)
+    if tab is not None:
+        return tab
     base, ex = _mono(R, s)
     # s^(-a), non-integer
     if base == s and not _has(ex, s) and _int(ex) is None:
@@ -708,6 +1147,9 @@ def inverse_laplace_transform(F, s, t):
     m = _atan_form(api.expand(F), s)
     if m is not None:
         return api.sin(m * t) / t
+    bn = _bessel_n_form(F, s, t)
+    if bn is not None:
+        return bn
     for g in _terms(F):
         out = out + _inverse_term(g, s, t)
     return out
@@ -796,10 +1238,25 @@ class _Four:
         dsum = sum(deltas, api.number(0))
         if up == api.number(0) and lo == api.number(0):
             return dsum
-        return self.join(2 * api.pi * api.I * up, -2 * api.pi * api.I * lo) + dsum
+        return self.join(2 * api.pi * api.I * up, -2 * api.pi * api.I * lo, self._parity(Rt)) + dsum
 
-    def join(self, Vp: Expr, Vm: Expr) -> Expr:
+    def _parity(self, R: Expr):
+        """+1 / -1 when the rational function R is even / odd in x (then the transform is even / odd in w, no
+        simplifier call needed to compare the two half planes), else 0."""
+        x = self.x
+        Rm = api.substitute(R, {x: -x})
+        for sg in (1, -1):
+            d = api.numerator(api.together(Rm - sg * R))
+            if d == api.number(0) or api.expand(d) == api.number(0):
+                return sg
+        return 0
+
+    def join(self, Vp: Expr, Vm: Expr, parity: int = 0) -> Expr:
         w = self.w
+        zero = api.number(0)
+        if parity and Vp != zero and Vm != zero:
+            f = _simp(api.substitute(Vp, {w: api.modulus(w)}))
+            return f if parity > 0 else api.sign(w) * f
         if _is_zero(Vm):
             return _simp(Vp) * heaviside_theta(w)
         if _is_zero(Vp):
@@ -903,7 +1360,8 @@ class _Four:
                     al = -cs[2]
                     be, ga = cs.get(1, zero), cs.get(0, zero)
                     self.extra.append(api.gt(api.re(al), zero))
-                    return api.sqrt(api.pi) / api.sqrt(al) * api.exp(ga + (be + api.I * w) ** 2 / (4 * al))
+                    # exp(ga - (w - i be)^2 / (4 al)): real form exp(-(w + 3)^2 / 4) for be = 3 i
+                    return api.sqrt(api.pi) / api.sqrt(al) * api.exp(ga - (w - api.I * be) ** 2 / (4 * al))
         if any(_trig_like(f, False) for f in fs):
             from .trig import trig_to_exp
             g = api.expand(trig_to_exp(_prod(fs)))
@@ -1030,7 +1488,13 @@ class _Mel:
                     if _num_parts(p)[0] > 0:
                         self.lo.append(zero)
                         self.hi.append(b * p)
-                        return (c1 / c2) ** (s / p) * c1 ** (-b) / p * api.gamma(s / p) * api.gamma(b - s / p) / api.gamma(b)
+                        pref = (c1 / c2) ** (s / p) * c1 ** (-b) / p
+                        nb = _int(b)
+                        if nb is not None and nb >= 1:          # Gamma(z) Gamma(n - z) / Gamma(n) by the reflection formula
+                            z = s / p
+                            poly = _prod((j - z) for j in range(1, nb))
+                            return pref * api.pi / api.sin(api.pi * z) * poly / math.factorial(nb - 1)
+                        return pref * api.gamma(s / p) * api.gamma(b - s / p) / api.gamma(b)
             if _is_call(f, "log") and len(f.args) == 1:
                 m = _binomial(f.args[0], x)
                 if m is not None and m[0] == one and m[2] == one:
@@ -1203,22 +1667,22 @@ def _inverse_mellin_term(g: Expr, s: Expr, x: Expr) -> Expr:
             if c1 == one and c2 == -one:
                 gam = _simp(d1 + d2)
                 return done(api.gamma(gam) * x ** d1 * (1 + x) ** (-gam))
-    # fixed table pairs, compared at sample points; a constant ratio is recovered exactly
+    # fixed table pairs, compared numerically at two sample points (the transforms of the table are plain
+    # mpmath functions, so a candidate costs no symbolic work); a constant ratio is recovered exactly
     full = c * _prod(rest)
-    for h in _mellin_candidates(x):
-        st = _Mel(x, s)
-        try:
-            M = st.mel(h)
-        except Exception:  # noqa: BLE001
-            continue
-        if _num_equal(M, full, s):
-            return done(h, False)
-        try:
-            r = _simp(full / M)
-        except Exception:  # noqa: BLE001
-            continue
-        if not _has(r, s):
-            return done(r * h, False)
+    fs = sorted((v for v in _core.free_symbols(full) if v != s), key=str)
+    vals = _sample_values(full, s, fs)
+    if vals is not None:
+        cands = _mellin_candidates(x)
+        for h, ref in zip(cands, _mellin_refs()):
+            rs = [v / ref(sp) for v, sp in zip(vals, _MELLIN_PTS)]
+            if all(abs(r - rs[0]) <= 1e-9 * abs(rs[0]) for r in rs[1:]) and abs(rs[0]) > 1e-12:
+                try:
+                    r = _simp(full / _Mel(x, s).mel(h))
+                except Exception:  # noqa: BLE001
+                    continue
+                if not _has(r, s):
+                    return done(h if r == one else r * h, False)
     raise UnsupportedDomainError("inverse_mellin_transform: no table pair matches")
 
 
@@ -1234,6 +1698,34 @@ def _num_equal(a: Expr, b: Expr, s: Expr) -> bool:
         return True
     except Exception:  # noqa: BLE001
         return False
+
+
+_MELLIN_PTS = (3 / 7, 5 / 11)
+
+
+def _sample_values(full: Expr, s: Expr, params):
+    """full at s = 3/7 and 5/11 (parameters at fixed positive samples) as Python complex numbers, or None."""
+    out = []
+    try:
+        for sp in (api.rational(3, 7), api.rational(5, 11)):
+            sub = {s: sp}
+            sub.update({p: api.number(2 + k) + api.rational(1, 3) for k, p in enumerate(params)})
+            v = api.evaluate(api.substitute(full, sub), backend="arb", digits=17)
+            out.append(complex(float(v.real), float(v.imag)))
+    except Exception:  # noqa: BLE001
+        return None
+    return out
+
+
+def _mellin_refs():
+    """Mellin transforms of ``_mellin_candidates`` as numeric functions (mpmath), in the same order."""
+    import mpmath as mp
+    g = mp.gamma
+    return [lambda z: g(z) * g(1 - z), lambda z: g(z) * g(2 - z), lambda z: g(z) * g(3 - z) / 2,
+            lambda z: mp.pi / (z * mp.sin(mp.pi * z)), lambda z: g(z) * mp.sin(mp.pi * z / 2),
+            lambda z: g(z) * mp.cos(mp.pi * z / 2), lambda z: -mp.pi / (2 * z * mp.cos(mp.pi * z / 2)),
+            lambda z: g((z + 1) / 2) / (mp.sqrt(mp.pi) * z), lambda z: g(z / 2) / 2,
+            lambda z: g(z / 2) * g(1 - z / 2) / 2, lambda z: 2 ** (z - 1) * g(z / 2) / g(1 - z / 2), lambda z: 1 / z]
 
 
 def _mellin_candidates(x: Expr):

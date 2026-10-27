@@ -244,7 +244,7 @@ using namespace series_detail;
 // ---------------------------------------------------------------- public API
 
 // Orders from which numeric series use the FLINT fast path.
-constexpr long kFastOrder = 24;
+constexpr long kFastOrder = 0;
 
 Expr SeriesResult::t_expr() const {
     Context* ctx = var.ctx();
@@ -286,9 +286,18 @@ SeriesSide::~SeriesSide() { g_series_side = previous_; }
 int SeriesSide::current() { return g_series_side; }
 
 SeriesResult series(const Expr& e, const Expr& var, const Expr& point, bool at_infinity, const Num& order) {
+    return series_impl(e, var, point, at_infinity, order, true);
+}
+
+SeriesResult series_lazy(const Expr& e, const Expr& var, const Expr& point, bool at_infinity, const Num& order) {
+    return series_impl(e, var, point, at_infinity, order, false);
+}
+
+SeriesResult series_impl(const Expr& e, const Expr& var, const Expr& point, bool at_infinity, const Num& order,
+                         bool fast_path) {
     check_args(e, var, point, at_infinity);
-    // High orders of numeric expressions: FLINT's quasi-linear series arithmetic.
-    if (!at_infinity && order.is_integer() && order.fits_si() && order.get_si() >= kFastOrder) {
+    // Numeric expressions: FLINT's truncated series arithmetic.
+    if (fast_path && !at_infinity && order.is_integer() && order.fits_si() && order.get_si() >= kFastOrder) {
         if (auto fast = fast_numeric_series(e, var, point, order.get_si() + 1)) return *fast;
     }
     long hint = floor_index(order, 1) + 1;

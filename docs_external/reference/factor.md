@@ -201,7 +201,9 @@ factor(x^2 - 1)
   when it is real. FLINT, *Fast Library for Number Theory* (W. Hart, F. Johansson, D. Schultz and contributors), [flintlib.org](https://flintlib.org/doc/).
 
 - **Over Q:** FLINT's `fmpq_mpoly_factor` (then `fmpq_mpoly_factor_make_integral`); each factor is
-  normalised to content 1 and a positive leading coefficient. FLINT factors the squarefree parts
+  normalised to content 1 and a positive leading coefficient. A product given as a product is factored one
+  given factor at a time (in the variables of the whole expression) and the irreducible factors are merged:
+  by uniqueness of the factorisation this is the factorisation of the expanded product, without expanding it. FLINT factors the squarefree parts
   and selects between Wang's EEZ algorithm, Zippel-style sparse lifting and Zassenhaus' method
   (`fmpz_mpoly_factor_wang`, `_zippel`, `_zassenhaus`); see
   [fmpz_mpoly_factor](https://flintlib.org/doc/fmpz_mpoly_factor.html). P. S. Wang, *An improved

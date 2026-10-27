@@ -11,6 +11,7 @@
 
 #include "expr/ops.hpp"
 #include "io/lower.hpp"
+#include "poly/factor_product.hpp"
 #include "poly/mpoly.hpp"
 #include "poly/gaussian.hpp"
 #include "poly/rational.hpp"
@@ -160,6 +161,8 @@ Expr factor(const Expr& e) { return factor(e, false); }
 
 Expr factor(const Expr& e, bool gaussian) {
     check_deadline();
+    if (!gaussian)  // a product given as a product: one factor at a time (factor_product.cpp)
+        if (auto r = factor_product_fast(e)) return *r;
     Canonical c = canonical_rf(e);
     check_deadline();
     const Space& s = *c.space;

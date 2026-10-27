@@ -411,11 +411,124 @@ Expr builtin_partial(const CallNode& c, size_t k, Context* ctx) {
     return call(ctx->derivative(c.head, orders), c.args, ctx);
 }
 
+// Node -> derivative memo of one differentiation: open addressing on the (hash-consed) node pointer, so a
+// lookup is a pointer comparison and no entry allocates (an ExprMap allocated once per node).
+class DiffMemo {
+public:
+    void reserve(size_t n) {
+        size_t cap = 32;
+        while (cap < 2 * n) cap <<= 1;
+        if (cap > keys_.size()) rehash(cap);
+    }
+    const Expr* find(const Expr& k) const {
+        if (keys_.empty()) return nullptr;
+        for (size_t h = slot(k.get()); keys_[h]; h = (h + 1) & mask_)
+            if (keys_[h] == k.get()) return &vals_[h];
+        return nullptr;
+    }
+    const Expr& at(const Expr& k) const {
+        const Expr* v = find(k);
+        if (!v) throw std::out_of_range("diff: node not visited");
+        return *v;
+    }
+    void emplace(const Expr& k, Expr v) {
+        if (2 * (used_ + 1) > keys_.size()) rehash(std::max<size_t>(32, 2 * keys_.size()));
+        size_t h = slot(k.get());
+        while (keys_[h]) {
+            if (keys_[h] == k.get()) return;
+            h = (h + 1) & mask_;
+        }
+        keys_[h] = k.get();
+        own_.push_back(k);  // keeps the key node alive
+        vals_[h] = std::move(v);
+        ++used_;
+    }
+
+private:
+    size_t slot(const Node* p) const {
+        auto u = (uint64_t)(uintptr_t)p;
+        u ^= u >> 17;
+        u *= 0x9E3779B97F4A7C15ull;
+        return (size_t)(u >> 29) & mask_;
+    }
+    void rehash(size_t cap) {
+        std::vector<const Node*> keys(cap, nullptr);
+        std::vector<Expr> vals(cap);
+        mask_ = cap - 1;
+        for (size_t i = 0; i < keys_.size(); ++i) {
+            if (!keys_[i]) continue;
+            size_t h = slot(keys_[i]);
+            while (keys[h]) h = (h + 1) & mask_;
+            keys[h] = keys_[i];
+            vals[h] = std::move(vals_[i]);
+        }
+        keys_.swap(keys);
+        vals_.swap(vals);
+    }
+    std::vector<const Node*> keys_;
+    std::vector<Expr> vals_;
+    std::vector<Expr> own_;
+    size_t mask_ = 0, used_ = 0;
+};
+
+size_t kid_count(const Expr& n) {
+    switch (n.kind()) {
+        case Kind::Call: return as<CallNode>(n).args.size();
+        case Kind::Pow: return 2;
+        case Kind::Mul: return as<MulNode>(n).factors.size();
+        case Kind::Add: return as<AddNode>(n).terms.size();
+        default: return 0;
+    }
+}
+
+const Expr& kid(const Expr& n, size_t i) {
+    switch (n.kind()) {
+        case Kind::Call: return as<CallNode>(n).args[i];
+        case Kind::Pow: return i == 0 ? as<PowNode>(n).base : as<PowNode>(n).exp;
+        case Kind::Mul: return as<MulNode>(n).factors[i];
+        default: return as<AddNode>(n).terms[i];
+    }
+}
+
+// A canonical expression p with add({p}) == p: everything except sums and a numeric multiple of one sum
+// (which add distributes).
+bool add_identity(const Expr& p) {
+    if (p.kind() == Kind::Add) return false;
+    if (p.kind() == Kind::Mul) {
+        auto& m = as<MulNode>(p);
+        return !(m.factors.size() == 1 && m.factors[0].kind() == Kind::Add);
+    }
+    return true;
+}
+
 class Differentiator {
 public:
     Differentiator(const Expr& var) : x_(var), ctx_(var.ctx()) {}
 
-    Expr d(const Expr& root) { return d(root, postorder(root)); }
+    // Post-order traversal fused with the memo (children left to right, as postorder()).
+    Expr d(const Expr& root) {
+        if (is_boolean(root) && depends_on(root, x_))
+            throw UnsupportedDomainError("diff: a predicate depending on the variable is a step function "
+                                         "without a derivative here; write the expression with piecewise");
+        memo_.reserve(16);
+        std::vector<std::pair<const Expr*, size_t>> stack;
+        stack.reserve(32);
+        stack.push_back({&root, 0});
+        while (!stack.empty()) {
+            auto& [n, i] = stack.back();
+            if (i < kid_count(*n)) {
+                const Expr& k = kid(*n, i++);
+                if (!memo_.find(k)) stack.push_back({&k, 0});
+                continue;
+            }
+            const Expr& node = *n;
+            stack.pop_back();
+            if (memo_.find(node)) continue;  // shared child reached twice on the stack
+            check_deadline();
+            memo_.emplace(node, step(node));
+        }
+        return memo_.at(root);
+    }
 
     // With the post-order of root precomputed (shared between variables).
     Expr d(const Expr& root, const std::vector<Expr>& order) {
@@ -505,8 +618,8 @@ private:
             out.push_back(memo_.at(a.back()));
             return call(ctx_->function("piecewise", -1), out, ctx_);
         }
-        for (const Expr& k : children(n))
-            if (is_boolean(k) && depends_on(k, x_))
+        for (size_t i = 0, nk = kid_count(n); i < nk; ++i)
+            if (const Expr& k = kid(n, i); is_boolean(k) && depends_on(k, x_))
                 throw UnsupportedDomainError("diff: a predicate depending on the variable is a step function "
                                              "without a derivative here; write the expression with piecewise");
         if (!any_child_dep(n)) return ctx_->zero();
@@ -522,6 +635,7 @@ private:
             case Kind::Mul: {
                 auto& m = as<MulNode>(n);
                 std::vector<Expr> parts;
+                parts.reserve(m.factors.size());
                 for (size_t i = 0; i < m.factors.size(); ++i) {
                     if (!dep(m.factors[i])) continue;
                     std::vector<Expr> prod;
@@ -531,14 +645,15 @@ private:
                         prod.push_back(j == i ? memo_.at(m.factors[i]) : m.factors[j]);
                     parts.push_back(mul(ctx_, prod));
                 }
-                return add(ctx_, parts);
+                return sum(parts);
             }
             case Kind::Pow: {
                 auto& p = as<PowNode>(n);
                 const Expr& b = p.base;
                 const Expr& e = p.exp;
                 if (!dep(e))  // e b^(e-1) b'
-                    return mul(ctx_, {e, pow(b, sub(e, ctx_->one())), memo_.at(b)});
+                    return mul(ctx_, {e, pow(b, is_number(e) ? number(ctx_, num_of(e) - Num(1)) : sub(e, ctx_->one())),
+                                      memo_.at(b)});
                 // b^e (e' log b + e b'/b)
                 Expr logb = call(ctx_->builtin(Builtin::Log), {b}, ctx_);
                 Expr inner = add(mul(memo_.at(e), logb), mul(ctx_, {e, memo_.at(b), pow(b, ctx_->minus_one())}));
@@ -587,18 +702,25 @@ private:
                         orders[k] = 1;
                         partial = call(ctx_->derivative(c.head, orders), c.args, ctx_);
                     }
-                    parts.push_back(mul(partial, memo_.at(c.args[k])));
+                    const Expr& da = memo_.at(c.args[k]);
+                    parts.push_back(is_one(da) ? partial : mul(partial, da));  // mul(p, 1) is p (canonical)
                 }
-                return add(ctx_, parts);
+                return sum(parts);
             }
             default:
                 return ctx_->zero();
         }
     }
 
+    // add(parts) without the accumulator when there is a single part that add would return unchanged.
+    Expr sum(std::vector<Expr>& parts) {
+        if (parts.size() == 1 && add_identity(parts[0])) return std::move(parts[0]);
+        return add(ctx_, parts);
+    }
+
     Expr x_;
     Context* ctx_;
-    ExprMap<Expr> memo_;
+    DiffMemo memo_;
 };
 
 }  // namespace

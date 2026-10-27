@@ -14,6 +14,8 @@ scale factors and densities.
 
 from __future__ import annotations
 
+import contextvars as _contextvars
+import functools as _functools
 from math import factorial
 
 from . import _core
@@ -21,6 +23,7 @@ from ._core import Expr, FunctionHead
 from .api import (_as_expr, apart, atan, cos, diff, exp, expand, factor, free_symbols, limit, log, number, oo,
                   rational, replace, simplify, sin, sqrt, substitute, symbol, together)
 from .errors import UnsupportedDomainError
+from .integrate_fast import fast_antiderivative, numeric_check
 from .trig import exp_to_trig, trig_reduce, trig_simplify, trig_to_exp
 
 __all__ = ["substitute_function", "euler_lagrange", "integrate", "dsolve", "power_recurrence", "Equation",
@@ -164,9 +167,53 @@ def canonical(e) -> Expr:
     return e
 
 
-def simplify_full(e) -> Expr:
+_SF_CACHE = _contextvars.ContextVar("wolfsymb_simplify_full_cache", default=None)
+_SF_FAST = _contextvars.ContextVar("wolfsymb_simplify_full_fast", default=False)
+
+
+def _sf_scoped(fn=None, *, fast: bool = False):
+    """Memoise simplify_full for the duration of one top-level integrate or dsolve call (the same
+    sub-expressions are simplified again by the verification, the solvers and the solution check); the memo
+    is dropped when the call returns, so separate calls stay independent. fast=True (dsolve) runs the
+    bounded search of _simplify_full(fast=True) for every simplification inside the call."""
+    def deco(fn):
+        @_functools.wraps(fn)
+        def run(*args, **kw):
+            if _SF_CACHE.get() is not None:
+                return fn(*args, **kw)
+            token, ft = _SF_CACHE.set({}), _SF_FAST.set(fast)
+            try:
+                return fn(*args, **kw)
+            finally:
+                _SF_CACHE.reset(token)
+                _SF_FAST.reset(ft)
+        return run
+    return deco(fn) if fn is not None else deco
+
+
+def simplify_full(e, final: bool = False) -> Expr:
     """canonical, then the best-first simplify search (for the shortest form); large inputs get
-    the shorter of their cancelled and factored forms instead of the search."""
+    the shorter of their cancelled and factored forms instead of the search. Inside dsolve only the
+    final=True calls (the solutions) search; the intermediate results (final=False) are put in the
+    canonical form and, for rational functions, the shortest of their together, factored and apart forms."""
+    memo = _SF_CACHE.get()
+    if memo is None:
+        return _simplify_full(e)
+    from .assumptions import current_assumptions
+    e = _as_expr(e)
+    mode = _SF_FAST.get()
+    if mode and not final:
+        mode = 2
+    key = (e, current_assumptions().fingerprint, mode)
+    r = memo.get(key)
+    if r is None:
+        r = _simplify_full(e, mode)
+        memo[key] = r
+        memo[(r, key[1], mode)] = r                 # simplifying the result again is the identity
+    return r
+
+
+def _simplify_full(e, fast=False) -> Expr:
     e = canonical(e)
     if e == 0:
         return e
@@ -183,8 +230,37 @@ def simplify_full(e) -> Expr:
         except Exception:      # noqa: BLE001 - factoring is an optional improvement
             return e
         return f if len(str(f)) < size else e
-    s = simplify(e)
+    if fast:
+        if _plain_rational(e):
+            return _shortest_rational(e)
+        if fast == 2:
+            return e
+        s = simplify(e, max_states=40, patience=10)
+    else:
+        s = simplify(e)
     return s if len(str(s)) <= size else e
+
+
+def _shortest_rational(e: Expr) -> Expr:
+    """The shortest of the together, factored and apart forms of a rational function (the search of simplify
+    mostly rediscovers one of them; tens of milliseconds for a short input)."""
+    from .api import factor_terms
+    best, size = e, _core.leaf_count(e)
+    cands = []
+    try:
+        cands.append(factor(e))
+        for v in sorted(free_symbols(e), key=str):
+            cands.append(apart(e, v))
+            cands.append(factor(apart(e, v)))
+            cands.append(factor_terms(apart(e, v)))
+    except Exception:      # noqa: BLE001 - the candidates are optional improvements
+        pass
+    width = len(str(e))
+    for c in cands:
+        n, w = _core.leaf_count(c), len(str(c))
+        if n < size or (n == size and w < width):
+            best, size, width = c, n, w
+    return best
 
 
 def _plain_rational(e: Expr) -> bool:
@@ -305,11 +381,12 @@ def _algebraic(e: Expr) -> bool:
     return ok[0]
 
 
-def zero_test(e, positive: bool = False):
+def zero_test(e, positive: bool = False, search: bool = True):
     """(decided, trust): decided is True or False when e = 0 is settled, None otherwise; trust
     is "canonical" (a decision procedure: rational canonical form, radicals reduced modulo their
     relations, trigonometric functions through exponentials) or "heuristic" (the simplify
-    search found zero). With ``positive`` the variables may be taken positive (power_expand)."""
+    search found zero). With ``positive`` the variables may be taken positive (power_expand). search=False
+    stops before the simplify search (cheap decision procedures only; None when they do not decide)."""
     e = together(_exp_log(_as_expr(e)))
     if e == 0:
         return True, "canonical"
@@ -325,18 +402,18 @@ def zero_test(e, positive: bool = False):
         # canonical form is nonzero, so the expression is. With radicals a nonzero reduction
         # proves nothing (bases may be dependent: sqrt(4 x) = 2 sqrt(x), nested radicals).
         return False, "canonical"
-    if simplify(e) == 0:
+    if search and simplify(e) == 0:
         return True, "heuristic"
     if positive:
         pe = together(power_expand(e))
-        if pe == 0 or _radical_zero(pe) is True or simplify(pe) == 0:
+        if pe == 0 or _radical_zero(pe) is True or (search and simplify(pe) == 0):
             return True, "heuristic"
     return None, "heuristic"
 
 
-def is_zero(e, positive: bool = False) -> bool:
+def is_zero(e, positive: bool = False, search: bool = True) -> bool:
     """True when e is shown to be zero by zero_test."""
-    return zero_test(e, positive)[0] is True
+    return zero_test(e, positive, search)[0] is True
 
 
 def power_expand(e) -> Expr:
@@ -1086,6 +1163,23 @@ def _int_derivative_node(e: Expr, x: Expr):
     return None
 
 
+def _fast_antiderivative(f: Expr, x: Expr):
+    """integrate_fast: x^k exp(a x) cos/sin(b x) and x^m log(x)^n sums in closed form, verified by
+    differentiation (None when outside the classes or the check fails)."""
+    try:
+        F = fast_antiderivative(f, x)
+    except (ArithmeticError, ValueError, TypeError, AttributeError):
+        return None
+    if F is None:
+        return None
+    text = str(F)
+    if "sqrt" in text or "^(" in text:      # radicals: the exact zero test is the slow one, the certified numeric check first
+        return F if numeric_check(F, f, x) or is_zero(diff(F, x) - f, positive=True) else None
+    if not is_zero(diff(F, x) - f, positive=True) and not numeric_check(F, f, x):
+        return None
+    return F
+
+
 def _antiderivative(f: Expr, x: Expr, depth: int = 0):
     if depth > 4:
         return None
@@ -1525,6 +1619,7 @@ def _at(F: Expr, x: Expr, point, side: str, conditions=None):
     return v
 
 
+@_sf_scoped
 def integrate(f, x, a=None, b=None, backend: str = "exact", digits: int = 30, assume=None, special: bool = True,
               real: bool = False, rational_forms: str = "auto", *, assumptions=None, report: bool = False):
     """Integrate with scoped refinement and optional domain/assumption metadata.
@@ -1621,7 +1716,8 @@ def _integrate_unscoped(f, x, a=None, b=None, backend: str = "exact", digits: in
             return integrate(f, x, a, b, backend, digits, assume)
         finally:
             SPECIAL.reset(token)
-    if backend != "arb":
+    fastF = _fast_antiderivative(f, x) if backend == "exact" else None
+    if backend != "arb" and fastF is None:
         from .risch import algebraic_rewrite
         g = algebraic_rewrite(f, x)
         if g != f:                  # an identity: the result is verified against g; f itself when g gets nowhere
@@ -1650,8 +1746,11 @@ def _integrate_unscoped(f, x, a=None, b=None, backend: str = "exact", digits: in
         d = _definite_hook(f, x, a, b, assume)
         if d is not None:
             return d
-    F = _antiderivative(f, x)
-    if a is None:
+    F = fastF
+    fast = F is not None
+    if not fast:
+        F = _antiderivative(f, x)
+    if a is None and not fast:
         F = _elementary_route(f, x, F)
     if F is None and a is None:
         F = _algebraic_antiderivative(f, x, assume)
@@ -1674,13 +1773,13 @@ def _integrate_unscoped(f, x, a=None, b=None, backend: str = "exact", digits: in
         holonomic = F is not None
     if F is None:
         raise UnsupportedDomainError(f"integrate: no antiderivative found for {f}")
-    if not (holonomic or _rational_certified(F, f, x) or is_zero(diff(F, x) - f, positive=True)):
+    if not (holonomic or fast or _rational_certified(F, f, x) or is_zero(diff(F, x) - f, positive=True)):
         F = _elementary_route(f, x, None) if a is None else None
         if F is None:
             raise UnsupportedDomainError(f"integrate: the antiderivative of {f} could not be verified")
-    if not (free_symbols(f) <= {x} and _is_rational(f, x)) and _core.leaf_count(F) <= 500:
+    if not fast and not (free_symbols(f) <= {x} and _is_rational(f, x)) and _core.leaf_count(F) <= 500:
         F = simplify_full(F)       # rational functions keep the Lazard-Rioboo-Trager form (plan P4)
-    if not _has_I(f) and not _is_rational(f, x) and (_has_trig(F) or not {"exp", "log", "atan"}.isdisjoint(_names(F))):
+    if not fast and not _has_I(f) and not _is_rational(f, x) and (_has_trig(F) or not {"exp", "log", "atan"}.isdisjoint(_names(F))):
         # real and continuous where f is: log|u| forms and arctangents without jumps (wolfsymb.realform)
         from .realform import real_continuous
         F = real_continuous(F, f, x)
@@ -2240,7 +2339,7 @@ def _first_order(G: Expr, ysym: Expr, x: Expr, C: Expr):
     if not _depends(p, ysym):
         q = together(G - p * ysym)
         mu = simplify_full(exp(-integrate(p, x)))
-        return [simplify_full((integrate(together(mu * q), x) + C) / mu)]
+        return [simplify_full((integrate(together(mu * q), x) + C) / mu, True)]
     # separable: factor G into a part in x and a part in y
     fG = factor(together(G))
     gx, hy = number(1), number(1)
@@ -2279,7 +2378,7 @@ def _invert(H: Expr, X: Expr, ysym: Expr, C: Expr):
             c, lg = _log_parts(t)
             prod = prod * lg.args[0] ** c
         rhs = simplify_full(exp(X)) * C
-        return [simplify_full(r) for r in _solve_for(prod - rhs, ysym)]
+        return [simplify_full(r, True) for r in _solve_for(prod - rhs, ysym)]
     c, core = _split_constant(H, ysym)
     if core.kind == "pow" and core.args[1].is_number() and not _depends(core.args[1], ysym):
         # c u(y)^p = X + C  ->  u(y) = w ((X + C)/c)^(1/p), w^|p| = 1 when p is an integer (the +- branches);
@@ -2293,13 +2392,13 @@ def _invert(H: Expr, X: Expr, ysym: Expr, C: Expr):
             k_ = abs(int(str(p)))
             ws_ = [number(1)] + [(number(-1) if (2 * k // k_) % 2 else number(1)) if 2 * k % k_ == 0
                                  else number(-1) ** rational(2 * k, k_) for k in range(1, k_)]
-            return [simplify_full(r) for w_ in ws_ for r in _solve_for(u - w_ * target, ysym)]
-        out = [simplify_full(r) for r in _solve_for(u - target, ysym)]
+            return [simplify_full(r, True) for w_ in ws_ for r in _solve_for(u - w_ * target, ysym)]
+        out = [simplify_full(r, True) for r in _solve_for(u - target, ysym)]
         if not str(p).lstrip("-").isdigit():
             for r in out:
                 note_domain(r, gt(base, 0))
         return out
-    return [simplify_full(r) for r in _solve_for(H - X - C, ysym)]
+    return [simplify_full(r, True) for r in _solve_for(H - X - C, ysym)]
 
 
 def _is_log_term(t: Expr) -> bool:
@@ -2338,9 +2437,11 @@ def _linear_second_order(a: Expr, b: Expr, c: Expr, rhs: Expr, x: Expr, C1, C2):
             from .kovacic import prefer_elementary          # half-integer order: elementary (C7)
             basis = prefer_elementary(basis, b1, c1, x)
     poly_error = None
+    poly_basis = False
     if basis is None:
         try:
             basis = _polynomial_basis(b1, c1, x)
+            poly_basis = basis is not None
         except UnsupportedDomainError as err:
             poly_error = err
     if basis is None:
@@ -2357,7 +2458,11 @@ def _linear_second_order(a: Expr, b: Expr, c: Expr, rhs: Expr, x: Expr, C1, C2):
     if basis is None:
         raise UnsupportedDomainError("dsolve: second-order linear equation with non-constant coefficients "
                                      "(try frobenius for series solutions)")
-    y1, y2 = [simplify_full(v) if "integral" not in _names(v) else v for v in basis]
+    if poly_basis:                                  # y1 factored, y2 simplified in _polynomial_basis
+        y1, y2 = basis
+        _NUMERIC_OK.set(True)
+    else:
+        y1, y2 = [simplify_full(v, True) if "integral" not in _names(v) else v for v in basis]
     hom = C1 * y1 + C2 * y2
     f = together(rhs / a)
     if f == 0:
@@ -2366,7 +2471,7 @@ def _linear_second_order(a: Expr, b: Expr, c: Expr, rhs: Expr, x: Expr, C1, C2):
     VERIFIED.set(False)
     W = simplify_full(y1 * diff(y2, x) - diff(y1, x) * y2)
     yp = -y1 * integrate(simplify_full(y2 * f / W), x) + y2 * integrate(simplify_full(y1 * f / W), x)
-    yp = simplify_full(trig_reduce(expand(yp))) if _has_trig(yp) else simplify_full(yp)
+    yp = simplify_full(trig_reduce(expand(yp)), True) if _has_trig(yp) else simplify_full(yp, True)
     return hom + yp
 
 
@@ -2437,7 +2542,48 @@ def _special_second_order(b1: Expr, c1: Expr, x: Expr):
             k, m = -lin[0], -lin[1]
             z = k ** rational(1, 3) * (x + m / k) if m != 0 else k ** rational(1, 3) * x
             return [airyAi(z), airyBi(z)]
+        # y'' = A x^m y (m rational, not 0, 1, -2): sqrt(x) Z_(+-nu)(2 sqrt(|A|) x^((m+2)/2) / |m + 2|), nu = 1/|m + 2|
+        # (I and K for A > 0, J and Y for A < 0; the +-nu pair unless nu is an integer); Watson, Bessel Functions 4.31
+        mono = _power_coefficient(c1, x)
+        if mono is not None:
+            from fractions import Fraction
+            k, m = mono
+            try:
+                mf = Fraction(str(m))
+            except ValueError:
+                mf = None
+            if mf is not None and mf not in (0, 1, -2) and mf.denominator <= 12 and k.is_number():
+                kf = Fraction(str(k)) if "I" not in str(k) else None
+                if kf is not None:
+                    A = -kf                               # y'' = A x^m y
+                    w = abs(mf + 2)
+                    nu = number(1) / rational(w.numerator, w.denominator)
+                    z = 2 * power_expand(sqrt(rational(abs(A).numerator, abs(A).denominator))) * x ** (m / 2 + 1) / rational(w.numerator, w.denominator)
+                    fam = (besselI, besselK) if A > 0 else (besselJ, besselY)
+                    if (1 / w).denominator == 1:
+                        return [sqrt(x) * fam[0](nu, z), sqrt(x) * fam[1](nu, z)]
+                    return [sqrt(x) * fam[0](nu, z), sqrt(x) * fam[0](-nu, z)]
     return None
+
+
+def _power_coefficient(c1: Expr, x: Expr):
+    """(k, m) with c1 = k x^m (k free of x), or None."""
+    c, dep = [], []
+    for f in (c1.args if c1.kind == "mul" else [c1]):
+        (dep if _depends(f, x) else c).append(f)
+    if len(dep) != 1:
+        return None
+    f = dep[0]
+    if f == x:
+        m = number(1)
+    elif f.kind == "pow" and f.args[0] == x and not _depends(f.args[1], x):
+        m = f.args[1]
+    else:
+        return None
+    k = number(1)
+    for v in c:
+        k = k * v
+    return k, m
 
 
 def _polynomial_basis(b1: Expr, c1: Expr, x: Expr):
@@ -2485,7 +2631,7 @@ def _polynomial_basis(b1: Expr, c1: Expr, x: Expr):
                 continue
         try:
             W = power_expand(simplify_full(exp(-integrate(b1, x))))
-            y2 = simplify_full(y1 * integrate(simplify_full(W / y1 ** 2), x))
+            y2 = simplify_full(y1 * integrate(simplify_full(W / y1 ** 2), x), True)
         except UnsupportedDomainError:
             raise UnsupportedDomainError(f"dsolve: one solution is {y1}; the second is not elementary "
                                          f"(try frobenius for series solutions)") from None
@@ -2566,6 +2712,10 @@ def _basis(roots, x, euler: bool):
     return [exp(r1 * arg), exp(r2 * arg)]
 
 
+_NUMERIC_OK = _contextvars.ContextVar("wolfsymb_dsolve_numeric_ok", default=False)
+
+
+@_sf_scoped(fast=True)
 def dsolve(eq, func, *conditions):
     """Solutions of an ordinary differential equation for an applied function y(x).
 
@@ -2600,6 +2750,7 @@ def dsolve(eq, func, *conditions):
     from .kovacic import VERIFIED
     from .odeclasses import DOMAINS
     VERIFIED.set(False)
+    _NUMERIC_OK.set(False)
     DOMAINS.set({})
     if order == 1:
         y0, y1 = syms[0], syms[1]
@@ -2645,7 +2796,12 @@ def dsolve(eq, func, *conditions):
             out.append(s)
             doms.append(DOMAINS.get().get(str(s)))
             continue
-        s = simplify_full(s)
+        if _NUMERIC_OK.get():                       # polynomial basis + erf/Ei/log second solution: certified numeric check
+            if _numeric_zero(substitute_function(expr, func, s)):
+                out.append(s)
+                doms.append(cond)
+                continue
+        s = simplify_full(s, True)
         residual = substitute_function(expr, func, s)
         if _has_hypergeometric(s):                  # HG-11: numerical check at points inside |x| < 1
             from .hypergeom.recognize import residual_zero
@@ -2794,7 +2950,7 @@ def _impose(sol: Expr, func: Expr, conditions, constants, cond=None, cond_out=No
         lin = solve_linear(eqs, unknowns)
         if cond_out is not None:
             cond_out.append(None if cond is None else substitute(cond, {c: lin[c] for c in unknowns}))
-        return simplify_full(substitute(sol, {c: lin[c] for c in unknowns}))
+        return simplify_full(substitute(sol, {c: lin[c] for c in unknowns}), True)
     except UnsupportedDomainError:
         pass
     # constants in denominators or nonlinear (Bernoulli, separable solutions): clear denominators
@@ -2820,7 +2976,7 @@ def _impose(sol: Expr, func: Expr, conditions, constants, cond=None, cond_out=No
             from .odeclasses import holds
             if not holds(substitute(cond, v), {func.args[0]: x0}):
                 continue
-        s = simplify_full(substitute(sol, v))
+        s = simplify_full(substitute(sol, v), True)
         if all(is_zero(together(res(substitute_function(_as_zero_form(c), func, s)))) for c in conditions) and s not in outs:
             outs.append(s)
             if cond_out is not None:
@@ -2890,3 +3046,6 @@ def rootsum_limit(expr: Expr, x: Expr, point, direction: str = "both"):
     if not isinstance(w, Expr):
         return None
     return substitute(w, {sym: v for sym, v in repl.values()})
+
+
+from . import risch as _risch   # noqa: E402,F401 - loaded with the package: the first integral does not pay for the import

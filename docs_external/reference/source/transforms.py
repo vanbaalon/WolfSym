@@ -8,6 +8,7 @@ CREDITS = """
 - Tables and operational rules (shift, scaling, multiplication by t^n, division by t, derivatives with initial values,
   convolution, delta and theta): A. Erdelyi et al., *Tables of Integral Transforms* I-II (Bateman Manuscript Project, 1954);
   F. Oberhettinger, *Tables of Mellin Transforms* (1974).
+- Non-rational inverse Laplace pairs (sqrt(s), logs, exp(c/s), Bessel and erf kernels): the tables of Erdelyi 1954 ch. 5 and Abramowitz-Stegun 29.3, verified by a numeric forward transform in the tests; Mellin table matching by numeric ratio.
 - Inverse Laplace transforms of rational functions: the residue theorem / Heaviside expansion. Per irreducible factor
   q^k of the denominator (partial fractions with FLINT) the residue at a root z is the coefficient of u^(k-1) in
   A(z+u) exp(u t) / Q(u)^k with Q(u) = q(z+u)/u; the roots are summed explicitly (degree <= 2, real form through trigonometric
@@ -38,7 +39,7 @@ laplace_transform(t**2 * exp(-3*t), t, s)          # 2/(s + 3)^3
 inverse_laplace_transform(exp(-s)/(s**2 + 1), s, t) # heavisideTheta(t - 1) sin(t - 1)
 ```
 
-Results agree with Mathematica on a 124-pair corpus (`tests/differential/transforms`). See also
+Results agree with Mathematica on a 145-pair corpus (`tests/differential/transforms`). See also
 [Recurrences and generating functions](guide-recurrences.md) and the integration guide.
 """
 
@@ -58,11 +59,15 @@ ENTRIES = [
           related=["inverse_laplace_transform", "fourier_transform", "mellin_transform"]),
     entry("inverse_laplace_transform", [("inverse_laplace_transform(F, s, t)", "the inverse Laplace transform (Mathematica's InverseLaplaceTransform).")],
           **KW, aliases=["inverseLaplaceTransform", "InverseLaplaceTransform"], returns="expression in t",
-          details=["Rational functions of s by residues: a polynomial part gives derivatives of `dirac_delta`, every irreducible factor of the denominator over Q contributes exponentials times polynomials (repeated roots), trigonometric forms for complex pairs, and one `rootSum` for factors of degree >= 3. Factors exp(-a s) give `heaviside_theta(t - a)` times the shifted result. Table: s^-a, 1/sqrt(s^2 +- w^2), arctan."],
+          details=["Rational functions of s by residues: a polynomial part gives derivatives of `dirac_delta`, every irreducible factor of the denominator over Q contributes exponentials times polynomials (repeated roots), trigonometric forms for complex pairs, and one `rootSum` for factors of degree >= 3. Factors exp(-a s) give `heaviside_theta(t - a)` times the shifted result. Table (Erdelyi 1954; Abramowitz-Stegun 29.3): s^-a, arctan, s^p exp(-a sqrt(s)) for 2p an integer (erfc and Gaussian kernels), log(s)/s^n and logs of ratios of linear and quadratic factors, s^p exp(+-a/s) (Bessel J_n, I_n, sine, cosine), s^j (s^2 +- w^2)^-(m + 1/2) and (sqrt(s^2 + w^2) - s)^n / (w^n sqrt(s^2 + w^2)) (Bessel J_m, I_m), (s + a)^-1/2, 1/(s sqrt(s + a)) (erf), exp(s^2/(4 w^2)) erfc(s/(2 w))/s^j."],
           examples={"Basic examples": ["inverse_laplace_transform(1/(s**2 + 1), s, t)", "inverse_laplace_transform(1/(s*(s + 1)), s, t)", "inverse_laplace_transform(exp(-s)/(s**2 + 1), s, t)"],
                     "Scope": ["inverse_laplace_transform(1/(s + 1)**3, s, t)", "inverse_laplace_transform((s + 1)/((s + 1)**2 + 4), s, t)",
                               "inverse_laplace_transform(s**2/(s**2 + 1), s, t)", "inverse_laplace_transform(1/(s**3 + s + 1), s, t)",
-                              "inverse_laplace_transform(1/sqrt(s), s, t)", "%ws\ninverseLaplaceTransform(1/(s^3 - 1), s, t)"]},
+                              "inverse_laplace_transform(1/sqrt(s), s, t)", "%ws\ninverseLaplaceTransform(1/(s^3 - 1), s, t)",
+                              "inverse_laplace_transform(exp(-a*sqrt(s)), s, t)", "inverse_laplace_transform(exp(-a*sqrt(s))/s, s, t)",
+                              "inverse_laplace_transform(log(s)/s, s, t)", "inverse_laplace_transform(log((s + 1)/(s + 2)), s, t)",
+                              "inverse_laplace_transform(exp(-a/s)/s, s, t)", "inverse_laplace_transform(1/(s**2 + a**2)**rational(3, 2), s, t)",
+                              "inverse_laplace_transform(1/(s*sqrt(s + 1)), s, t)"]},
           related=["laplace_transform"]),
     entry("fourier_transform", [("fourier_transform(f, x, k, parameters=(0, 1), conditions=False)", "sqrt(|b|/(2 pi)^(1-a)) integral of f(x) exp(i b k x) dx for parameters (a, b) (Mathematica's FourierTransform).")],
           **KW, aliases=["fourierTransform", "FourierTransform"], returns="expression in k",

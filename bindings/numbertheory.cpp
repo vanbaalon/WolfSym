@@ -172,4 +172,5 @@ void bind_numbertheory(nb::module_& m) {
         nb::gil_scoped_release rel;
         return static_cast<unsigned long>(nt::nth_prime(n));
     });
+    nt::prime_count(1 << 20);  // builds the checkpoint table and sieve wheel now (about 0.2 ms) instead of in the first call
 }

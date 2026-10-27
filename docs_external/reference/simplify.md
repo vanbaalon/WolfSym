@@ -20,6 +20,7 @@
 - Report keys: `value`, `cost_before`, `cost_after`, `trace` (`{action, result, cost}` from the input to `value`), `states`, `status` (`"complete"`, `"stalled"`, `"budget"`, `"time"`), `trust` (`"certified"`: every step is an exact kernel operation) and `conditions`.
 - Options: `measure` (`"leaf_count"` default, `"tree_size"`, `"dag_size"`, `"term_count"`, `"depth"`), `max_candidates` (64 default moves per state). Moves are dicts `{path, op, indices, inner_op, var, prior}` (see `default_actions`); `propose` returning `None` or `[]` falls back to the default moves.
 - Second stage (`moves=True`, default; `wolfsymb.simpsearch`): the rule database as moves at any subexpression inside a bounded best-first search (24 states; `full=True` or `fullSimplify`: 80), including a saturation move that applies all expanding rules at once so that a larger form can cancel, and cancellation of sum terms (subsets up to 3, `fullSimplify` 4) whose sum `zerotest.is_zero` proves zero, also after exact rewrites (Beta, Pochhammer, factorial, binomial through Gamma; erfc through erf). Numerics never validate a step.
+- Functional equations and contiguous relations (`wolfsymb.simprules_data`, `wolfsymb.contiguous`): the dilogarithm reflection, inversion and duplication formulas on their real intervals, Li_{-1}, Li_{-2} closed forms, Hurwitz zeta and polygamma shifts, the three-term recurrences of Bessel J, Y, I, K (reduced to a two-function basis; valid for every order and argument), the Lambert W identities, positive-domain logarithm rules (`a^log b = b^log a`, `exp(a log x) = x^a`), parametric nested radicals and Cassini's identity. Every rule states its domain and fires only when the assumptions prove it. Closed forms of polygamma at integers and half-integers and of the Dirichlet eta function at even integers are registered in `special_values`.
 - Mathematica: `Simplify` (with `TransformationFunctions` and `ComplexityFunction` playing the roles of `propose` and `measure`).
 
 ## Examples
@@ -146,7 +147,7 @@ moves: equivalence cancellation proves the two terms equal (b > 0 and b < 1); mo
 simplify(parse('sqrt((1 + b)/(1 - b)) - (1 + b)/sqrt(1 - b^2)'), assumptions='b > 0 && b < 1'), simplify(parse('sqrt((1 + b)/(1 - b)) - (1 + b)/sqrt(1 - b^2)'), assumptions='b > 0 && b < 1', moves=False)
 ```
 ```text
-= (0, sqrt(-2 / (b - 1) - 1) - (b + 1) / sqrt(1 - b^2))
+= (0, 0)
 ```
 
 full=True: the larger budget of fullSimplify for the second stage:
@@ -263,6 +264,30 @@ simplify(polygamma(1, Fraction(1, 4)) - pi**2)
 = 8 * Catalan
 ```
 
+### Functional equations
+
+```python
+simplify(polyLog(2, x) + polyLog(2, 1 - x) + log(x)*log(1 - x) - pi**2/6, assumptions='x > 0 && x < 1')
+```
+```text
+= 0
+```
+
+```python
+n = symbol('n')
+simplify(besselJ(n - 1, x) + besselJ(n + 1, x) - 2*n*besselJ(n, x)/x)
+```
+```text
+= 0
+```
+
+```python
+simplify(polygamma(1, 1) - zeta(2))
+```
+```text
+= 0
+```
+
 ### Scripts
 
 ```ws
@@ -283,7 +308,7 @@ x + 1
 | `max_states` | int | `200` |  |
 | `max_candidates` | int | `64` | Maximum number of default moves generated per search state (default 64), passed to default_actions. |
 | `patience` | int | `50` |  |
-| `report` | bool | `False` | report=True includes required_conditions and residual_assumptions alongside the existing search report; conditions retains the legacy cancelled-denominator factors. |
+| `report` | bool | `False` | report=True includes required_conditions and residual_assumptions alongside the existing search report; conditions retains the legacy cancelled-denominator factors. Results are memoised (wolfsymb.simplifyext.memo_get: key, bounds and bypass rules are documented there). |
 | `assumptions` |  | `None` |  |
 | `denest` | bool | `True` | True (default): replace sqrt(a + b sqrt(c)) and cube roots of a + b sqrt(c) by their denested form when it is proved equal (exact squaring or cubing, principal branch checked with certified numerics) and has no more leaves, for example sqrt(3 + 2 sqrt(2)) -> 1 + sqrt(2); False leaves nested radicals alone. |
 | `rationalize` |  | `None` | None (default, same as 'numeric'): write numeric algebraic denominators over a rational denominator (1/(1 + sqrt(2)) -> sqrt(2) - 1, 1/(sqrt(2) + sqrt(3) + sqrt(5)), 1/(1 + 2^(1/3))), whatever the size. True or 'always' also multiplies symbolic radical denominators by the conjugate (1/(sqrt(x) + sqrt(y)) -> (sqrt(x) - sqrt(y))/(x - y)) and reports the new denominator's nonvanishing under report=True; False disables rationalising. |
@@ -318,6 +343,9 @@ x + 1
   [doi:10.1145/3452143.3465513](https://doi.org/10.1145/3452143.3465513).
 - Trigonometric moves and readable forms: H. Fu, X. Zhong, Z. Zeng, *Automated and readable simplification of trigonometric
   expressions*, Math. Comput. Modelling 44 (2006), [doi:10.1016/j.mcm.2006.01.002](https://doi.org/10.1016/j.mcm.2006.01.002).
+- Weight-2 polylogarithm functional equations: L. Lewin, *Polylogarithms and Associated Functions*, North-Holland 1981;
+  D. Zagier, *The dilogarithm function*, in Frontiers in Number Theory, Physics and Geometry II, Springer 2007.
+- Contiguous (three-term) relations reduced to a two-function basis: DLMF 10.6.1, 10.29.1, 25.11.3, 5.15.1.
 
 ## Related functions
 

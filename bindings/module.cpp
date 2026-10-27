@@ -2,6 +2,7 @@
 // this module exposes the kernel objects and operations it builds on.
 #include <algorithm>
 #include <atomic>
+#include <cstdlib>
 #include <cstring>
 
 #include <nanobind/nanobind.h>
@@ -22,6 +23,7 @@
 #include "tools/simplify.hpp"
 #include "tools/tools.hpp"
 #include "tools/trig.hpp"
+#include "tools/warmup.hpp"
 #include "tensor/canon.hpp"
 #include "io/kernel.hpp"
 #include "io/series_io.hpp"
@@ -57,6 +59,7 @@ void bind_numeric_roots(nb::module_& m);
 void bind_numeric_interpolation(nb::module_& m);
 void bind_lambertw(nb::module_& m);  // bindings/lambertw.cpp
 void bind_calcium(nb::module_& m);  // bindings/calcium.cpp
+void bind_cad(nb::module_& m);  // bindings/cad.cpp
 int wolfsymb_display_mode();
 
 namespace {
@@ -986,6 +989,7 @@ NB_MODULE(_core, m) {
     bind_numeric_linear(m);
     bind_numeric_spectra(m);
     bind_calcium(m);
+    bind_cad(m);
 
     m.def("set_display_syntax", [](const std::string& s) {
         if (s == "facet") g_display = 0;
@@ -1328,4 +1332,7 @@ NB_MODULE(_core, m) {
     // Neural simplifier runtime (wolf_neural_module/cpp), when built in.
     wolfsymb::neural::bind(m.def_submodule("neural"));
 #endif
+    // First series/diff/apart/factor calls without one-time page-in costs (tools/warmup.cpp); WOLFSYMB_NO_WARMUP=1
+    // skips it.
+    if (!std::getenv("WOLFSYMB_NO_WARMUP")) warm_up_kernel_paths();
 }

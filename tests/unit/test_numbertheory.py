@@ -285,3 +285,21 @@ def test_nth_prime_sieve_and_known_values():
     assert prime(10 ** 9) == 22801763489
     assert prime(10 ** 10) == 252097800623
     assert prime_pi(prime(123456789)) == 123456789 and prime_pi(prime(123456789) - 1) == 123456788
+
+
+def test_prime_pi_and_prime_checkpoint_table():
+    """pi(n) and prime(n) below 2^32 come from the checkpoint table plus one sieved block (W6-5)."""
+    import random
+    from sympy import isprime, primepi
+    from wolfsymb import numbertheory as nt
+    P = lambda n: int(str(nt.prime_pi(n)))
+    assert [P(n) for n in range(0, 60)] == [int(primepi(n)) for n in range(0, 60)]
+    assert P(2**32 - 1) == 203280221 and P(2**32) == 203280221 and P(10**9) == 50847534
+    rng = random.Random(11)
+    for _ in range(40):
+        n = rng.randrange(2, 3 * 10**6)
+        assert P(n) == int(primepi(n))
+    for n in [1, 2, 6, 7, 203280221] + [rng.randrange(1, 2 * 10**8) for _ in range(20)]:
+        p = int(str(nt.prime(n)))
+        assert isprime(p) and P(p) == n and P(p - 1) == n - 1
+    assert int(str(nt.prime(203280222))) == 4294967311  # first prime above the table

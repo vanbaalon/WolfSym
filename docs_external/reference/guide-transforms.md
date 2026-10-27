@@ -35,5 +35,5 @@ laplace_transform(t**2 * exp(-3*t), t, s)          # 2/(s + 3)^3
 inverse_laplace_transform(exp(-s)/(s**2 + 1), s, t) # heavisideTheta(t - 1) sin(t - 1)
 ```
 
-Results agree with Mathematica on a 124-pair corpus (`tests/differential/transforms`). See also
+Results agree with Mathematica on a 145-pair corpus (`tests/differential/transforms`). See also
 [Recurrences and generating functions](guide-recurrences.md) and the integration guide.

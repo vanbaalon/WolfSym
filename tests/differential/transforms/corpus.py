@@ -58,3 +58,11 @@ for f in [exp(-x), exp(-2*x), exp(-x**2), 1/(1 + x), 1/(1 + x)**2, 1/(1 + x**2),
 for F in [gamma(s), gamma(s + 2), pi/sin(pi*s), gamma(s)*gamma(b - s)/gamma(b), 2**(-s)*gamma(s), pi/(2*sin(pi*s/2)),
           gamma(s)*sin(pi*s/2)]:
     add("IM", F)
+
+# ---- wave 6 (W6-3): inverse Laplace pairs with sqrt(s), log, exp(c/s), Bessel and erf kernels (indices 124 on)
+for F in [exp(-a*sqrt(s)), exp(-a*sqrt(s))/s, exp(-a*sqrt(s))/sqrt(s), sqrt(s)*exp(-a*sqrt(s)), exp(-a*sqrt(s))/s**rational(3, 2),
+          log(s)/s, log(s)/s**3, log((s + 1)/(s + 2)), log(1 + 1/s**2), exp(-a/s)/s, exp(-a/s)/sqrt(s), exp(a/s)/s**2,
+          1/(s**2 + a**2)**rational(3, 2), s/(s**2 + a**2)**rational(3, 2), (sqrt(s**2 + 1) - s)**2/sqrt(s**2 + 1),
+          (sqrt(s**2 + 1) - s)**3/sqrt(s**2 + 1), 1/sqrt(s**2 - a**2), 1/sqrt(s + a), 1/(s*sqrt(s + 1)),
+          exp(s**2/4)*erfc(s/2)/s, exp(s**2)*erfc(s)]:
+    add("IL", F)

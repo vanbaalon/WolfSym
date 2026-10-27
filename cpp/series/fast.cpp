@@ -25,6 +25,7 @@ namespace {
 struct NoFast {};
 
 constexpr long kExact = 1L << 40;
+constexpr long kExactLength = 256;  // exact polynomials up to this length are kept whole, whatever the cap
 
 class QP {
 public:
@@ -43,11 +44,15 @@ private:
     fmpq_poly_t p_;
 };
 
-// t^val * (p + O(t^(abs - val))); p(0) != 0 unless p == 0 (then val == abs).
+// t^val * (p + O(t^(abs - val))); p(0) != 0 unless p == 0 (then val == abs). abs never exceeds the run's cap;
+// `exact` says that t^val p is the whole value (a polynomial, nothing truncated), which lets products with and
+// inverses of exact factors such as x^3 keep the full precision; such a polynomial is not cut at the cap, so
+// its val may exceed abs (abs is then the cap: everything below it is known).
 struct FS {
     QP p;
     long val = 0;
     long abs = kExact;
+    bool exact = false;
 };
 
 class Fast {
@@ -63,16 +68,32 @@ public:
     }
 
 private:
-    // Drop leading zero coefficients into the valuation and cut at abs.
+    // Drop leading zero coefficients into the valuation and cut at abs (at most the cap).
     void normalize(FS& a) {
         a.abs = std::min(a.abs, cap_);
+        if (a.exact && a.p.length() <= kExactLength) {
+            long z = 0, len = a.p.length();
+            while (z < len && fmpz_is_zero(a.p.get()->coeffs + z)) ++z;
+            if (z == len) {
+                fmpq_poly_zero(a.p.get());
+                a.val = a.abs;
+            } else if (z) {
+                fmpq_poly_shift_right(a.p.get(), a.p.get(), z);
+                a.val += z;
+            }
+            return;
+        }
         long keep = a.abs - a.val;
         if (keep <= 0) {
+            if (!a.p.is_zero()) a.exact = false;
             fmpq_poly_zero(a.p.get());
             a.val = a.abs;
             return;
         }
-        fmpq_poly_truncate(a.p.get(), keep);
+        if (a.p.length() > keep) {
+            a.exact = false;
+            fmpq_poly_truncate(a.p.get(), keep);
+        }
         long z = 0, len = a.p.length();
         while (z < len && fmpz_is_zero(a.p.get()->coeffs + z)) ++z;
         if (z == len) {
@@ -88,12 +109,20 @@ private:
 
     long rel(const FS& a) const { return std::min(a.abs, cap_) - a.val; }
 
+    FS zero_(long abs, bool exact) {
+        FS r;
+        r.val = r.abs = std::min(abs, cap_);
+        r.exact = exact;
+        return r;
+    }
+
     FS number_(const Num& c) {
         if (!c.is_real()) throw NoFast{};
+        if (c.is_zero()) return zero_(kExact, true);
         FS r;
         fmpq_poly_set_fmpq(r.p.get(), c.re());
         r.val = 0;
-        if (c.is_zero()) r.val = kExact;
+        r.exact = true;
         normalize(r);
         return r;
     }
@@ -101,22 +130,32 @@ private:
     FS add_(const std::vector<std::pair<Num, FS>>& parts, const Num& constant) {
         FS r;
         r.abs = kExact;
+        r.exact = true;
         long vmin = kExact;
         std::vector<std::pair<Num, FS>> all = parts;
         if (!constant.is_zero()) all.push_back({Num(1), number_(constant)});
         for (auto& [c, f] : all) {
             r.abs = std::min(r.abs, f.abs);
+            r.exact = r.exact && f.exact;
             if (!f.p.is_zero()) vmin = std::min(vmin, f.val);
         }
         r.abs = std::min(r.abs, cap_);
-        if (vmin >= r.abs) {
+        if (vmin == kExact) {  // every part is zero
+            r.val = r.abs;
+            return r;
+        }
+        if (r.exact) {  // a sum of exact polynomials stays exact while it is short
+            for (auto& [c, f] : all)
+                if (!f.p.is_zero() && f.val - vmin + f.p.length() > kExactLength) r.exact = false;
+        }
+        if (!r.exact && vmin >= r.abs) {
             r.val = r.abs;
             return r;
         }
         r.val = vmin;
         QP t;
         for (auto& [c, f] : all) {
-            if (f.p.is_zero()) continue;
+            if (f.p.is_zero() || (!r.exact && f.val >= r.abs)) continue;
             if (!c.is_real()) throw NoFast{};
             fmpq_poly_shift_left(t.get(), f.p.get(), f.val - vmin);
             fmpq_poly_scalar_mul_fmpq(t.get(), t.get(), c.re());
@@ -127,17 +166,25 @@ private:
     }
 
     FS mul_(const FS& a, const FS& b) {
-        FS r;
         if (a.p.is_zero() || b.p.is_zero()) {
+            if ((a.p.is_zero() && a.exact) || (b.p.is_zero() && b.exact)) return zero_(kExact, true);
             // zero known to absolute precision: a.abs + b.val (or b.abs + a.val)
-            r.val = r.abs = std::min(a.p.is_zero() ? a.abs + b.val : kExact, b.p.is_zero() ? b.abs + a.val : kExact);
+            return zero_(std::min(a.p.is_zero() ? a.abs + b.val : kExact, b.p.is_zero() ? b.abs + a.val : kExact), false);
+        }
+        FS r;
+        r.val = a.val + b.val;
+        if (a.exact && b.exact && a.p.length() + b.p.length() <= kExactLength) {
+            fmpq_poly_mul(r.p.get(), a.p.get(), b.p.get());
+            r.exact = true;
             normalize(r);
             return r;
         }
-        long n = std::min(rel(a), rel(b));
-        r.val = a.val + b.val;
-        r.abs = r.val + n;
+        long abs = std::min({a.exact ? kExact : a.abs + b.val, b.exact ? kExact : b.abs + a.val, cap_});
+        long n = abs - r.val;
+        if (n <= 0) return zero_(abs, false);
+        r.abs = abs;
         fmpq_poly_mullow(r.p.get(), a.p.get(), b.p.get(), n);
+        r.exact = a.exact && b.exact && a.p.length() + b.p.length() - 1 <= n;
         normalize(r);
         return r;
     }
@@ -145,8 +192,15 @@ private:
     FS inv_(const FS& a) {
         if (a.p.is_zero()) throw NoFast{};  // division by a series with no known term
         FS r;
-        long n = rel(a);
         r.val = -a.val;
+        if (a.exact && a.p.length() == 1) {  // c t^val
+            fmpq_poly_inv(r.p.get(), a.p.get());
+            r.exact = true;
+            normalize(r);
+            return r;
+        }
+        long n = a.exact ? cap_ - r.val : rel(a);
+        if (n <= 0) return zero_(r.val + n, false);
         r.abs = r.val + n;
         fmpq_poly_inv_series(r.p.get(), a.p.get(), n);
         normalize(r);
@@ -156,16 +210,22 @@ private:
     FS pow_int(const FS& a, long k) {
         if (k == 0) return number_(Num(1));
         if (k < 0) return inv_(pow_int(a, -k));
-        if (a.p.is_zero()) {
-            FS r;
-            r.val = r.abs = std::min(cap_, a.abs * k);
+        if (k > (1L << 20)) throw NoFast{};
+        if (a.p.is_zero()) return a.exact ? zero_(kExact, true) : zero_(a.abs * k, false);
+        FS r;
+        r.val = a.val * k;
+        if (a.exact && (a.p.length() - 1) * k + 1 <= kExactLength) {
+            fmpq_poly_pow(r.p.get(), a.p.get(), (ulong)k);
+            r.exact = true;
+            normalize(r);
             return r;
         }
-        FS r;
-        long n = rel(a);
-        r.val = a.val * k;
-        r.abs = r.val + n;
+        long abs = std::min(a.exact ? kExact : a.abs + (k - 1) * a.val, cap_);
+        long n = abs - r.val;
+        if (n <= 0) return zero_(abs, false);
+        r.abs = abs;
         fmpq_poly_pow_trunc(r.p.get(), a.p.get(), (ulong)k, n);
+        r.exact = a.exact && (a.p.length() - 1) * k + 1 <= n;
         normalize(r);
         return r;
     }
@@ -182,7 +242,8 @@ private:
         fmpq_clear(a0);
         Expr l = pow(number(var_.ctx(), lead), number(var_.ctx(), alpha));
         if (!is_number(l) || !num_of(l).is_real()) throw NoFast{};
-        long n = rel(a);
+        long n = a.exact ? cap_ - idx.get_si() : rel(a);
+        if (n <= 0) return zero_(idx.get_si() + n, false);
         QP q, lg;
         Num inv = Num(1) / lead;
         fmpq_poly_scalar_mul_fmpq(q.get(), a.p.get(), inv.re());
@@ -197,11 +258,14 @@ private:
         return r;
     }
 
-    // The power series t^val p as a polynomial (val >= 0), known to abs.
-    QP full(const FS& a) {
+    // The power series t^val p as a polynomial (val >= 0), cut below t^n.
+    QP full(const FS& a, long n) {
         if (a.val < 0) throw NoFast{};
         QP q;
-        if (!a.p.is_zero()) fmpq_poly_shift_left(q.get(), a.p.get(), a.val);
+        if (!a.p.is_zero() && a.val < n) {
+            fmpq_poly_shift_left(q.get(), a.p.get(), a.val);
+            fmpq_poly_truncate(q.get(), n);
+        }
         return q;
     }
 
@@ -226,7 +290,7 @@ private:
         }
         // The other functions need a vanishing constant term.
         if (!a.p.is_zero() && a.val < 1) throw NoFast{};
-        QP q = full(a);
+        QP q = full(a, n);
         switch (f) {
             case Builtin::Exp: fmpq_poly_exp_series(r.p.get(), q.get(), n); break;
             case Builtin::Sin: fmpq_poly_sin_series(r.p.get(), q.get(), n); break;
@@ -262,6 +326,7 @@ private:
                     fmpq_poly_set_coeff_fmpq(r.p.get(), 1, one);
                     fmpq_clear(one);
                 }
+                r.exact = true;
                 normalize(r);
                 return r;
             }
@@ -319,8 +384,10 @@ bool fast_eligible(const Expr& e, const Expr& var, const Expr& point) {
 
 std::optional<SeriesResult> fast_numeric_series(const Expr& e, const Expr& var, const Expr& point, long end) {
     if (!fast_eligible(e, var, point)) return std::nullopt;
-    long guard = 8;
-    for (int attempt = 0; attempt < 5; ++attempt) {
+    // No guard terms at first (precision is tracked exactly, and most expressions lose none); a run that comes
+    // back short is repeated with the measured deficit as guard, growing geometrically.
+    long guard = 0;
+    for (int attempt = 0; attempt < 6; ++attempt) {
         try {
             Fast f(var, point, end + guard);
             FS r = f.eval(e);

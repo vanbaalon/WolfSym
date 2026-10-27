@@ -56,7 +56,7 @@ integrate(sqrt(k*k), x, assumptions='k>=0', report=True)['value']
 integrate(x * sin(3*x), x)
 ```
 ```text
-= sin(3 * x) / 9 - x * cos(3 * x) / 3
+= (sin(3 * x) - 3 * x * cos(3 * x)) / 9
 ```
 
 ```python
@@ -107,7 +107,7 @@ integrate(sin(x)**2 * cos(x)**3, x)
 integrate(exp(-x) * cos(x), x)
 ```
 ```text
-= -exp(-x) * (cos(x) - sin(x)) / 2
+= exp(-x) * (sin(x) - cos(x)) / 2
 ```
 
 ```python
@@ -187,7 +187,7 @@ integrate(1/sqrt(1 - k**2*sin(x)**2), x)
 integrate(sqrt(x**2 + x + 1), x)
 ```
 ```text
-= sqrt(x^2 + x + 1) * (x / 2 + 1/4) + 3 * log(2 * x + 2 * sqrt(x^2 + x + 1) + 1) / 8
+= sqrt(x^2 + x + 1) * (2 * x + 1) / 4 + 3 * asinh(sqrt(3) * (2 * x + 1) / 3) / 8
 ```
 
 ```python
@@ -356,7 +356,7 @@ integrate(exp(-a*x**2)*besselJ(0, b*x), x, 0, oo, assume='a > 0 && b > 0')
 integrate(log(x)**2, x)
 ```
 ```text
-= x * (log(x) * (log(x) - 2) + 2)
+= x * (log(x)^2 - 2 * log(x) + 2)
 ```
 
 ```python

@@ -32,3 +32,25 @@ TEST_CASE("primecount: every n up to 20000 against a sieve", "[primecount]") {
     CHECK(prime_count(0) == 0);
     CHECK(prime_count(1) == 0);
 }
+
+TEST_CASE("primecount: checkpoint table, block edges and nth_prime round trip", "[primecount]") {
+    using wolfsymb::nt::nth_prime;
+    CHECK(prime_count((1ULL << 32) - 1) == 203280221ULL);
+    CHECK(prime_count(1ULL << 32) == 203280221ULL);
+    CHECK(nth_prime(203280221ULL) == 4294967291ULL);
+    CHECK(nth_prime(203280222ULL) == 4294967311ULL);
+    CHECK(prime_count(4294967311ULL) == 203280222ULL);
+    std::uint64_t s = 88172645463325252ULL;
+    for (int t = 0; t < 400; ++t) {
+        s ^= s << 13; s ^= s >> 7; s ^= s << 17;
+        std::uint64_t n = 1 + s % (t % 3 == 0 ? 3000ULL : t % 3 == 1 ? 1000000ULL : 203280221ULL);
+        const std::uint64_t p = nth_prime(n);
+        REQUIRE(prime_count(p) == n);
+        REQUIRE(prime_count(p - 1) == n - 1);
+        // block edges (multiples of 2^16 and their neighbours) agree with the sieve through nth_prime
+        const std::uint64_t e = ((s >> 20) % 65535 + 1) << 16;
+        REQUIRE(prime_count(e) - prime_count(e - 1) <= 1);
+        REQUIRE(prime_count(e + 1) >= prime_count(e));
+        REQUIRE(nth_prime(prime_count(e)) <= e);
+    }
+}

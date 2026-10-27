@@ -154,7 +154,17 @@ def test_dsolve_half_integer_bessel_is_elementary():
 
 def test_dsolve_reports_the_proof_of_non_liouvillian():
     with pytest.raises(UnsupportedDomainError, match="no Liouvillian"):
-        dsolve(w.diff(y(x), x, 2) - x**2 * y(x), y(x))
+        dsolve(w.diff(y(x), x, 2) + (x**2 + 1) * y(x), y(x))
+
+
+def test_dsolve_power_law_bessel_class():
+    """y'' = A x^m y: sqrt(x) Bessel_(+-1/(m+2)) of 2 sqrt(A) x^((m+2)/2) / (m+2) (Weber's y'' = x^2 y, x^-6, x^3)."""
+    for eq in (w.diff(y(x), x, 2) - x**2 * y(x), w.diff(y(x), x, 2) - y(x) / x**6, w.diff(y(x), x, 2) + x**3 * y(x)):
+        sol = dsolve(eq, y(x))
+        assert "bessel" in str(sol)
+        res = substitute_function(eq, y, lambda t: w.substitute(sol, {x: t}))
+        consts = {w.symbol("C1"): R(2, 3), w.symbol("C2"): R(-3, 5)}
+        assert abs(complex(w.evaluate(w.substitute(res, {**consts, x: R(3, 7)}), backend="arb", digits=30))) < 1e-15
 
 
 def test_dsolve_case_3_message():

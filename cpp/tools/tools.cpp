@@ -1,5 +1,6 @@
 #include "tools/tools.hpp"
 #include "core/scope_exit.hpp"
+#include "tools/apart_fast.hpp"
 #include "tools/rewrite.hpp"
 
 #include <algorithm>
@@ -582,12 +583,17 @@ UPoly pinvmod(const UPoly& a, const UPoly& b) {
 
 }  // namespace
 
-Expr apart(const Expr& e, const Expr& v) {
+Expr apart(const Expr& e, const Expr& v) { return apart_impl(e, v, true); }
+Expr apart_general(const Expr& e, const Expr& v) { return apart_impl(e, v, false); }
+
+Expr apart_impl(const Expr& e, const Expr& v, bool fast_path) {
     check_same_context(e, v);
     Context* ctx = e.ctx();
     if (v.kind() != Kind::Symbol) throw UnsupportedDomainError("apart: the variable must be a symbol");
     auto [num, den] = fraction(e);
     if (!depends_on(den, v)) return expand(e);
+    if (fast_path)
+        if (auto fast = apart_rational_fast(num, den, v)) return *fast;
     UPoly N = to_upoly(num, v), D = to_upoly(den, v);
     UPoly Q(ctx), R(ctx);
     pdivrem(N, D, Q, R);

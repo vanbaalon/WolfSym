@@ -14,5 +14,22 @@ R = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(R)
 R.HERE = HERE            # cases.json, mathematica_raw.json, results-*.json and report-*.md live here
 
+
+# The authored ``ws`` strings of corpus 2 spell Euler's constant ``eulerGamma``; the script constant is ``EulerGamma``
+# (what the converter writes), and a lower-case symbol is just an unknown. The cases file is left as authored; the
+# runner maps the spelling when it loads the cases.
+_load = R.json.load
+
+
+def _load_cases(fh, *a, **k):
+    data = _load(fh, *a, **k)
+    if isinstance(data, list) and data and isinstance(data[0], dict) and "ws" in data[0]:
+        for c in data:
+            c["ws"] = c["ws"].replace("eulerGamma", "EulerGamma")
+    return data
+
+
+R.json.load = _load_cases
+
 if __name__ == "__main__":
     sys.exit(R.main())

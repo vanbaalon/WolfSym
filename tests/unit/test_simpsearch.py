@@ -9,7 +9,8 @@ from wolfsymb.assumptions import assuming
 def test_sqrt_pair_cancels_under_assumptions():
     e = parse("sqrt((1 + b)/(1 - b)) - (1 + b)/sqrt(1 - b^2)")
     assert simplify(e, assumptions="b > 0 && b < 1") == 0
-    assert simplify(e, assumptions="b > 0 && b < 1", moves=False) != 0
+    # since W6-4 the expanding rule sqrtQuotientPositive (simprules_data) proves it without the search moves as well
+    assert simplify(e, assumptions="b > 0 && b < 1", moves=False) == 0
 
 
 def test_no_cancellation_without_assumptions():

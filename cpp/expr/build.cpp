@@ -301,18 +301,27 @@ Expr scale(const Num& c, const Expr& e) {
 namespace {
 
 // Open-addressing index from a term node to its slot (nodes are canonical, so the pointer is the key).
-// Replaces a node-based unordered_map, which allocated once per distinct term.
+// Replaces a node-based unordered_map, which allocated once per distinct term. Up to kLinear terms there is no
+// table at all: a linear scan of the (few) terms is faster than allocating one.
 struct TermIndex {
-    std::vector<uint32_t> slots;  // slot + 1, 0 = empty
+    static constexpr size_t kLinear = 8;
+    std::vector<uint32_t> slots;  // slot + 1, 0 = empty; empty vector: linear mode
     size_t mask = 0;
     explicit TermIndex(size_t expected) {
+        if (expected <= kLinear) return;
         size_t n = 16;
         while (n < expected * 2) n <<= 1;
         slots.assign(n, 0);
         mask = n - 1;
     }
+    bool needs_grow(size_t terms) const { return slots.empty() ? terms > kLinear : terms * 2 > slots.size(); }
     // Slot of `key` in `rests`, or inserts it at position rests.size() (the caller appends) and returns -1.
     long find_or_insert(const std::vector<Expr>& rests, const Expr& key) {
+        if (slots.empty()) {
+            for (size_t i = 0; i < rests.size(); ++i)
+                if (rests[i].get() == key.get()) return (long)i;
+            return -1;
+        }
         size_t h = (size_t)(key.hash() ^ (key.hash() >> 29)) & mask;
         while (slots[h]) {
             if (rests[slots[h] - 1].get() == key.get()) return (long)(slots[h] - 1);
@@ -322,7 +331,7 @@ struct TermIndex {
         return -1;
     }
     void grow(const std::vector<Expr>& rests) {
-        size_t n = slots.size() * 2;
+        size_t n = std::max<size_t>(32, slots.size() * 2);
         slots.assign(n, 0);
         mask = n - 1;
         for (size_t i = 0; i < rests.size(); ++i) {
@@ -348,7 +357,7 @@ struct AddAcc {
         if (at < 0) {
             rests.push_back(rest);
             coefs.push_back(c);
-            if (rests.size() * 2 > index.slots.size()) index.grow(rests);
+            if (index.needs_grow(rests.size())) index.grow(rests);
         } else {
             coefs[(size_t)at] += c;
         }
@@ -385,6 +394,7 @@ struct AddAcc {
         }
     }
     Expr finish() {
+        if (rests.size() <= 16) return finish_small();
         std::vector<size_t> keep;
         keep.reserve(rests.size());
         for (size_t i = 0; i < rests.size(); ++i)
@@ -402,6 +412,29 @@ struct AddAcc {
             t.push_back(std::move(rests[i]));
         }
         return ctx->intern(std::make_unique<AddNode>(std::move(constant), std::move(k), std::move(t)));
+    }
+    // finish() for a few terms: the zero terms are dropped and the rest sorted in place (insertion sort, the same
+    // order as finish's sort since compare_terms orders distinct terms strictly), and the vectors become the node's.
+    Expr finish_small() {
+        size_t w = 0;
+        for (size_t i = 0; i < rests.size(); ++i) {
+            if (coefs[i].is_zero()) continue;
+            if (w != i) {
+                rests[w] = std::move(rests[i]);
+                coefs[w] = std::move(coefs[i]);
+            }
+            ++w;
+        }
+        rests.resize(w);
+        coefs.resize(w);
+        if (w == 0) return number(ctx, constant);
+        if (w == 1 && constant.is_zero()) return scale(coefs[0], rests[0]);
+        for (size_t i = 1; i < w; ++i)
+            for (size_t j = i; j > 0 && compare_terms(rests[j], rests[j - 1]) < 0; --j) {
+                std::swap(rests[j], rests[j - 1]);
+                std::swap(coefs[j], coefs[j - 1]);
+            }
+        return ctx->intern(std::make_unique<AddNode>(std::move(constant), std::move(coefs), std::move(rests)));
     }
 };
 
@@ -654,61 +687,91 @@ static bool merge_numeric_powers(Context* ctx, std::vector<Expr>& factors) {
 
 // ---------------------------------------------------------------- Mul
 
-static Expr mul_impl(Context* ctx, const std::vector<Expr>& args, int depth) {
-    Num coeff(1);
-    std::vector<Expr> work(args.rbegin(), args.rend());
-    ExprMap<size_t> index;
-    std::vector<Expr> bases, exps, lone;  // lone[i]: the factor itself while base i occurred once, else empty
-    while (!work.empty()) {
-        Expr f = std::move(work.back());
-        work.pop_back();
+namespace {
+
+// The factors of a product grouped by base, in order of first occurrence. Products are fed depth first and in
+// order (a merged numeric power's constituents in reverse), as the work stack of the original loop did.
+struct MulAcc {
+    struct Ent {
+        Expr b, e, lone;  // lone: the factor itself while the base occurred once, else empty
+    };
+    static constexpr size_t kLinear = 24;
+    Context* ctx;
+    Num coeff{1};
+    std::vector<Ent> ents;
+    ExprMap<size_t> index;  // base -> position, used only once there are many bases (a linear scan before)
+
+    MulAcc(Context* c, size_t expected) : ctx(c) { ents.reserve(expected + 2); }
+
+    void feed(const Expr& f) {
         if (f.ctx() != ctx) throw ContextMismatchError("expressions from different contexts cannot be combined; use wolfsymb.import_");
         switch (f.kind()) {
             case Kind::Number:
                 coeff *= num_of(f);
-                break;
+                return;
             case Kind::Mul: {
                 auto& m = as<MulNode>(f);
                 coeff *= m.coeff;
-                for (auto it = m.factors.rbegin(); it != m.factors.rend(); ++it) work.push_back(*it);
-                break;
+                for (auto& g : m.factors) feed(g);
+                return;
             }
-            default: {
-                // A merged numeric power ((2 (1 + Sqrt[5]))^n, Sqrt[2 Pi]) is taken apart again so that its
-                // constituents combine with the other factors (Sqrt[2] Sqrt[2 Pi] = 2 Sqrt[Pi]); merge_numeric_powers
-                // puts the result back together at the end.
-                if (f.kind() == Kind::Pow) {
-                    auto& pw = as<PowNode>(f);
-                    if (pw.base.kind() == Kind::Mul && !(is_number(pw.exp) && num_of(pw.exp).is_integer())) {
-                        auto& bm = as<MulNode>(pw.base);
-                        bool positive = bm.coeff.is_positive_real() && closed_positive(pw.base);
-                        for (auto& g : bm.factors) positive = positive && closed_positive(g);
-                        if (positive) {
-                            work.push_back(pow(number(ctx, bm.coeff), pw.exp));
-                            for (auto& g : bm.factors) work.push_back(pow(g, pw.exp));
-                            break;
-                        }
-                    }
-                }
-                auto [b, e] = split_power(f);
-                auto it = index.find(b);
-                if (it == index.end()) {
-                    index.emplace(b, bases.size());
-                    bases.push_back(b);
-                    exps.push_back(e);
-                    lone.push_back(f.kind() == Kind::Pow ? f : Expr());
-                } else {
-                    exps[it->second] = add(exps[it->second], e);
-                    lone[it->second] = Expr();
+            default:
+                break;
+        }
+        // A merged numeric power ((2 (1 + Sqrt[5]))^n, Sqrt[2 Pi]) is taken apart again so that its
+        // constituents combine with the other factors (Sqrt[2] Sqrt[2 Pi] = 2 Sqrt[Pi]); merge_numeric_powers
+        // puts the result back together at the end.
+        if (f.kind() == Kind::Pow) {
+            auto& pw = as<PowNode>(f);
+            if (pw.base.kind() == Kind::Mul && !(is_number(pw.exp) && num_of(pw.exp).is_integer())) {
+                auto& bm = as<MulNode>(pw.base);
+                bool positive = bm.coeff.is_positive_real() && closed_positive(pw.base);
+                for (auto& g : bm.factors) positive = positive && closed_positive(g);
+                if (positive) {
+                    std::vector<Expr> parts;
+                    parts.reserve(bm.factors.size() + 1);
+                    parts.push_back(pow(number(ctx, bm.coeff), pw.exp));
+                    for (auto& g : bm.factors) parts.push_back(pow(g, pw.exp));
+                    for (auto it = parts.rbegin(); it != parts.rend(); ++it) feed(*it);
+                    return;
                 }
             }
         }
+        auto [b, e] = split_power(f);
+        size_t at = ents.size();
+        if (ents.size() <= kLinear) {
+            for (size_t i = 0; i < ents.size(); ++i)
+                if (ents[i].b.get() == b.get()) {
+                    at = i;
+                    break;
+                }
+        } else {
+            if (index.empty())
+                for (size_t i = 0; i < ents.size(); ++i) index.emplace(ents[i].b, i);
+            if (auto it = index.find(b); it != index.end()) at = it->second;
+        }
+        if (at == ents.size()) {
+            if (!index.empty()) index.emplace(b, ents.size());
+            ents.push_back({std::move(b), std::move(e), f.kind() == Kind::Pow ? f : Expr()});
+        } else {
+            ents[at].e = add(ents[at].e, e);
+            ents[at].lone = Expr();
+        }
     }
+};
+
+}  // namespace
+
+static Expr mul_impl(Context* ctx, const std::vector<Expr>& args, int depth) {
+    MulAcc acc(ctx, args.size());
+    for (const Expr& f : args) acc.feed(f);
+    Num coeff = std::move(acc.coeff);
     if (coeff.is_zero()) return ctx->zero();
     std::vector<Expr> factors, again;
-    for (size_t i = 0; i < bases.size(); ++i) {
+    factors.reserve(acc.ents.size());
+    for (auto& ent : acc.ents) {
         // a power that occurs once is already canonical (this also keeps merged numeric powers from being split again)
-        Expr r = lone[i] ? lone[i] : pow(bases[i], exps[i]);
+        Expr r = ent.lone ? ent.lone : pow(ent.b, ent.e);
         switch (r.kind()) {
             case Kind::Number:
                 coeff *= num_of(r);
@@ -717,7 +780,7 @@ static Expr mul_impl(Context* ctx, const std::vector<Expr>& args, int depth) {
                 auto& m = as<MulNode>(r);
                 coeff *= m.coeff;
                 for (auto& g : m.factors) {
-                    if (split_power(g).first == bases[i]) factors.push_back(g);
+                    if (split_power(g).first == ent.b) factors.push_back(g);
                     else again.push_back(g);
                 }
                 break;
