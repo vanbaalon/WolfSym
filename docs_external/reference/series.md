@@ -127,7 +127,7 @@ series(zeta(1 + x), x, 0, 1)
 series(gamma(u), u, oo, 2)
 ```
 ```text
-= exp(u * (log(u) - 1)) * (sqrt(2) * sqrt(pi) / sqrt(u) + sqrt(2) * sqrt(pi) / (12 * u^(3/2)) + O(1 / u^(5/2)))
+= exp(u * (log(u) - 1)) * (sqrt(2 * pi) / sqrt(u) + sqrt(2 * pi) / (12 * u^(3/2)) + O(1 / u^(5/2)))
 ```
 
 ```python

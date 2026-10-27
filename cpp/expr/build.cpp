@@ -3,6 +3,7 @@
 // idempotent. Nothing here expands products or evaluates functions beyond
 // trivial exact values.
 #include <algorithm>
+#include <cmath>
 #include <optional>
 
 #include <flint/fmpz_factor.h>
@@ -297,68 +298,358 @@ Expr scale(const Num& c, const Expr& e) {
 
 // ---------------------------------------------------------------- Add
 
-Expr add(Context* ctx, const std::vector<Expr>& args) {
-    Num constant(0);
-    ExprMap<size_t> index;
+namespace {
+
+// Open-addressing index from a term node to its slot (nodes are canonical, so the pointer is the key).
+// Replaces a node-based unordered_map, which allocated once per distinct term.
+struct TermIndex {
+    std::vector<uint32_t> slots;  // slot + 1, 0 = empty
+    size_t mask = 0;
+    explicit TermIndex(size_t expected) {
+        size_t n = 16;
+        while (n < expected * 2) n <<= 1;
+        slots.assign(n, 0);
+        mask = n - 1;
+    }
+    // Slot of `key` in `rests`, or inserts it at position rests.size() (the caller appends) and returns -1.
+    long find_or_insert(const std::vector<Expr>& rests, const Expr& key) {
+        size_t h = (size_t)(key.hash() ^ (key.hash() >> 29)) & mask;
+        while (slots[h]) {
+            if (rests[slots[h] - 1].get() == key.get()) return (long)(slots[h] - 1);
+            h = (h + 1) & mask;
+        }
+        slots[h] = (uint32_t)rests.size() + 1;
+        return -1;
+    }
+    void grow(const std::vector<Expr>& rests) {
+        size_t n = slots.size() * 2;
+        slots.assign(n, 0);
+        mask = n - 1;
+        for (size_t i = 0; i < rests.size(); ++i) {
+            size_t h = (size_t)(rests[i].hash() ^ (rests[i].hash() >> 29)) & mask;
+            while (slots[h]) h = (h + 1) & mask;
+            slots[h] = (uint32_t)i + 1;
+        }
+    }
+};
+
+struct AddAcc {
+    Context* ctx;
+    Num constant{0};
+    TermIndex index;
     std::vector<Expr> rests;
     std::vector<Num> coefs;
-    auto push = [&](const Num& c, const Expr& rest) {
-        auto it = index.find(rest);
-        if (it == index.end()) {
-            index.emplace(rest, rests.size());
+    explicit AddAcc(Context* c, size_t expected) : ctx(c), index(expected) {
+        rests.reserve(expected);
+        coefs.reserve(expected);
+    }
+    void push(const Num& c, const Expr& rest) {
+        long at = index.find_or_insert(rests, rest);
+        if (at < 0) {
             rests.push_back(rest);
             coefs.push_back(c);
+            if (rests.size() * 2 > index.slots.size()) index.grow(rests);
         } else {
-            coefs[it->second] += c;
+            coefs[(size_t)at] += c;
         }
-    };
-    for (const Expr& a : args) {
-        if (a.ctx() != ctx) throw ContextMismatchError("expressions from different contexts cannot be combined; use wolfsymb.import_");
+    }
+    // c * a, flattening sums and splitting numeric multiples off products.
+    void feed(const Num& c, const Expr& a) {
+        const bool unit = c.is_one();
         switch (a.kind()) {
             case Kind::Number:
-                constant += num_of(a);
-                break;
+                constant += unit ? num_of(a) : c * num_of(a);
+                return;
             case Kind::Add: {
                 auto& s = as<AddNode>(a);
-                constant += s.constant;
-                for (size_t i = 0; i < s.terms.size(); ++i) push(s.coeffs[i], s.terms[i]);
-                break;
+                constant += unit ? s.constant : c * s.constant;
+                for (size_t i = 0; i < s.terms.size(); ++i) push(unit ? s.coeffs[i] : c * s.coeffs[i], s.terms[i]);
+                return;
             }
             case Kind::Mul: {
                 // A numeric multiple of a sum is flattened into the sum.
                 auto& m = as<MulNode>(a);
                 if (m.factors.size() == 1 && m.factors[0].kind() == Kind::Add) {
                     auto& s = as<AddNode>(m.factors[0]);
-                    constant += m.coeff * s.constant;
-                    for (size_t i = 0; i < s.terms.size(); ++i) push(m.coeff * s.coeffs[i], s.terms[i]);
-                    break;
+                    Num mc = unit ? m.coeff : c * m.coeff;
+                    constant += mc * s.constant;
+                    for (size_t i = 0; i < s.terms.size(); ++i) push(mc * s.coeffs[i], s.terms[i]);
+                    return;
                 }
-                auto [c, rest] = split_coeff(a);
-                push(c, rest);
-                break;
+                auto [mc, rest] = split_coeff(a);
+                push(unit ? mc : c * mc, rest);
+                return;
             }
-            default: {
-                auto [c, rest] = split_coeff(a);
-                push(c, rest);
-            }
+            default:
+                push(c, a);
         }
     }
-    std::vector<size_t> keep;
-    for (size_t i = 0; i < rests.size(); ++i)
-        if (!coefs[i].is_zero()) keep.push_back(i);
-    if (keep.empty()) return number(ctx, constant);
-    if (keep.size() == 1 && constant.is_zero()) return scale(coefs[keep[0]], rests[keep[0]]);
-    std::sort(keep.begin(), keep.end(),
-              [&](size_t i, size_t j) { return compare_terms(rests[i], rests[j]) < 0; });
-    std::vector<Num> k;
-    std::vector<Expr> t;
-    k.reserve(keep.size());
-    t.reserve(keep.size());
-    for (size_t i : keep) {
-        k.push_back(std::move(coefs[i]));
-        t.push_back(rests[i]);
+    Expr finish() {
+        std::vector<size_t> keep;
+        keep.reserve(rests.size());
+        for (size_t i = 0; i < rests.size(); ++i)
+            if (!coefs[i].is_zero()) keep.push_back(i);
+        if (keep.empty()) return number(ctx, constant);
+        if (keep.size() == 1 && constant.is_zero()) return scale(coefs[keep[0]], rests[keep[0]]);
+        std::sort(keep.begin(), keep.end(),
+                  [&](size_t i, size_t j) { return compare_terms(rests[i], rests[j]) < 0; });
+        std::vector<Num> k;
+        std::vector<Expr> t;
+        k.reserve(keep.size());
+        t.reserve(keep.size());
+        for (size_t i : keep) {
+            k.push_back(std::move(coefs[i]));
+            t.push_back(std::move(rests[i]));
+        }
+        return ctx->intern(std::make_unique<AddNode>(std::move(constant), std::move(k), std::move(t)));
     }
-    return ctx->intern(std::make_unique<AddNode>(std::move(constant), std::move(k), std::move(t)));
+};
+
+}  // namespace
+
+Expr add(Context* ctx, const std::vector<Expr>& args) {
+    size_t expected = args.size();
+    for (const Expr& a : args)
+        if (a.kind() == Kind::Add) expected += as<AddNode>(a).terms.size();
+    AddAcc acc(ctx, expected);
+    const Num one(1);
+    for (const Expr& a : args) {
+        if (a.ctx() != ctx) throw ContextMismatchError("expressions from different contexts cannot be combined; use wolfsymb.import_");
+        acc.feed(one, a);
+    }
+    return acc.finish();
+}
+
+Expr add_weighted(Context* ctx, const Num& constant, const std::vector<Num>& coeffs, const std::vector<Expr>& terms) {
+    AddAcc acc(ctx, terms.size());
+    acc.constant = constant;
+    for (size_t i = 0; i < terms.size(); ++i) {
+        if (terms[i].ctx() != ctx) throw ContextMismatchError("expressions from different contexts cannot be combined; use wolfsymb.import_");
+        acc.feed(coeffs[i], terms[i]);
+    }
+    return acc.finish();
+}
+
+
+// ---------------------------------------------------------------- numeric powers with a shared exponent
+//
+// Mathematica 15.0.1 merges powers of numeric bases that have the same exponent when the product is evaluated:
+// 2^x 3^x -> 6^x, 2^I 3^I -> 6^I, (2/3)^x 3^x -> 2^x, 2^x Pi^x -> (2 Pi)^x, 2^n (1+Sqrt[5])^n -> (2 (1+Sqrt[5]))^n,
+// Sqrt[3] Sqrt[Pi] -> Sqrt[3 Pi]; it does not merge x^n y^n, 2^x 3^(2x), (-2)^x (-3)^x or integer powers.
+// Rational bases are oriented by the sign of the exponent: 2^(-x) 3^x -> (3/2)^x, 2^(-x) 3^(-x) -> 6^(-x), and
+// a single (1/q)^x is q^(-x), (a/b)^(-x) is (b/a)^x. Checked against Mathematica on a table of ~100 inputs.
+
+bool looks_negative(const Expr& u);
+static Expr negated(const Expr& u);
+
+// Value of a closed real numeric expression (numbers, Pi, e, sums, products, powers with a real numeric
+// exponent of positive bases); false when it is not one, or when a sum cancels too much for a safe sign.
+static bool closed_real_value(const Expr& e, double& v, int depth = 0) {
+    if (depth > 12) return false;
+    switch (e.kind()) {
+        case Kind::Number: {
+            const Num& n = num_of(e);
+            if (!n.is_real()) return false;
+            v = fmpq_get_d(n.re());
+            return std::isfinite(v);
+        }
+        case Kind::Constant:
+            switch (as<ConstantNode>(e).id) {
+                case ConstantId::Pi: v = 3.14159265358979323846; return true;
+                case ConstantId::E: v = 2.71828182845904523536; return true;
+                default: return false;
+            }
+        case Kind::Add: {
+            auto& a = as<AddNode>(e);
+            double sum = 0, mag = 0, c;
+            if (!a.constant.is_real()) return false;
+            c = fmpq_get_d(a.constant.re());
+            sum += c;
+            mag += std::fabs(c);
+            for (size_t i = 0; i < a.terms.size(); ++i) {
+                double t;
+                if (!a.coeffs[i].is_real() || !closed_real_value(a.terms[i], t, depth + 1)) return false;
+                t *= fmpq_get_d(a.coeffs[i].re());
+                sum += t;
+                mag += std::fabs(t);
+            }
+            if (!std::isfinite(sum) || std::fabs(sum) <= 1e-9 * mag) return false;
+            v = sum;
+            return true;
+        }
+        case Kind::Mul: {
+            auto& m = as<MulNode>(e);
+            if (!m.coeff.is_real()) return false;
+            double prod = fmpq_get_d(m.coeff.re());
+            for (auto& f : m.factors) {
+                double t;
+                if (!closed_real_value(f, t, depth + 1)) return false;
+                prod *= t;
+            }
+            if (!std::isfinite(prod)) return false;
+            v = prod;
+            return true;
+        }
+        case Kind::Pow: {
+            auto& p = as<PowNode>(e);
+            double b;
+            if (!is_number(p.exp) || !num_of(p.exp).is_real() || !closed_real_value(p.base, b, depth + 1)) return false;
+            double x = fmpq_get_d(num_of(p.exp).re());
+            if (b <= 0 && !num_of(p.exp).is_integer()) return false;
+            v = std::pow(b, x);
+            return std::isfinite(v) && v != 0;
+        }
+        default:
+            return false;
+    }
+}
+
+static bool closed_positive(const Expr& e) {
+    double v;
+    return closed_real_value(e, v) && v > 0;
+}
+
+static bool positive_rational_number(const Expr& b) {
+    return is_number(b) && num_of(b).is_real() && fmpq_sgn(num_of(b).re()) > 0;
+}
+
+// The reciprocal of a positive rational number.
+static Expr rational_inverse(Context* ctx, const Expr& b) {
+    Num r = Num(1) / num_of(b);
+    return number(ctx, r);
+}
+
+// b^e for a positive rational b != 1 and an exponent that is neither an integer nor a real rational number,
+// in Mathematica's orientation.
+static Expr rational_power_symbolic(Context* ctx, const Expr& b, const Expr& e) {
+    const Num& bv = num_of(b);
+    if (fmpz_is_one(fmpq_numref(bv.re()))) {  // (1/q)^e = q^(-e)
+        Expr q = number(ctx, Num(fmpq_denref(bv.re())));
+        return raw_pow(q, negated(e));
+    }
+    if (!fmpz_is_one(fmpq_denref(bv.re())) && looks_negative(e)) return raw_pow(rational_inverse(ctx, b), negated(e));
+    return raw_pow(b, e);
+}
+
+static bool symbolic_exponent(const Expr& e) {
+    if (!is_number(e)) return true;
+    return !num_of(e).is_real();
+}
+
+// Merge the factors b_i^e with numeric bases and a common exponent (see above). `factors` holds Pow nodes.
+static bool merge_numeric_powers(Context* ctx, std::vector<Expr>& factors) {
+    struct Cand {
+        size_t at;
+        Expr base, exp;     // as stored
+        int sign;           // sign of the stored exponent (-1 when it looks negative)
+        bool rational, negative_base;
+    };
+    std::vector<Cand> cands;
+    for (size_t i = 0; i < factors.size(); ++i) {
+        const Expr& f = factors[i];
+        if (f.kind() != Kind::Pow) continue;
+        auto& p = as<PowNode>(f);
+        bool numeric_exp = is_number(p.exp) && num_of(p.exp).is_real();
+        if (numeric_exp && num_of(p.exp).is_integer()) continue;
+        Cand c;
+        c.at = i;
+        c.base = p.base;
+        c.exp = p.exp;
+        c.negative_base = false;
+        if (is_number(p.base)) {
+            const Num& bn = num_of(p.base);
+            if (!bn.is_real() || bn.is_zero() || bn.is_one()) continue;
+            c.rational = true;
+            c.negative_base = fmpq_sgn(bn.re()) < 0;
+        } else if (p.base.kind() != Kind::Symbol && p.base.kind() != Kind::Call) {
+            double v;
+            if (!closed_real_value(p.base, v)) continue;
+            c.rational = false;
+            c.negative_base = v < 0;
+        } else {
+            continue;
+        }
+        if (c.negative_base && numeric_exp) continue;
+        c.sign = (!numeric_exp && looks_negative(p.exp)) ? -1 : 1;
+        cands.push_back(std::move(c));
+    }
+    if (cands.size() < 2) return false;
+    std::vector<bool> done(cands.size(), false);
+    std::vector<size_t> drop;
+    std::vector<Expr> added;
+    for (size_t i = 0; i < cands.size(); ++i) {
+        if (done[i]) continue;
+        // the group of i: candidates whose exponent agrees up to the orientation of rational bases
+        Expr E;       // exponent of the merged power
+        int sigma = 1;
+        // orientation: that of the non-rational members (they must agree), else positive
+        std::vector<size_t> grp;
+        auto absexp = [&](const Cand& c) { return c.sign < 0 ? negated(c.exp) : c.exp; };
+        Expr ai = absexp(cands[i]);
+        for (size_t j = i; j < cands.size(); ++j) {
+            if (done[j]) continue;
+            if (cands[j].negative_base) continue;
+            if (absexp(cands[j]) == ai) grp.push_back(j);
+        }
+        if (grp.empty()) continue;
+        bool have_nr = false, ok = true;
+        for (size_t j : grp)
+            if (!cands[j].rational) {
+                if (!have_nr) sigma = cands[j].sign;
+                else if (cands[j].sign != sigma) ok = false;
+                have_nr = true;
+            }
+        if (!ok) continue;
+        bool numeric_exp = is_number(cands[i].exp) && num_of(cands[i].exp).is_real();
+        if (numeric_exp && !have_nr) continue;  // rational bases to a rational power: merge_radical_factors' job
+        E = sigma < 0 ? negated(ai) : ai;
+        std::vector<Expr> bases;
+        for (size_t j : grp) {
+            const Cand& c = cands[j];
+            if (c.rational && c.sign != sigma && !numeric_exp) bases.push_back(rational_inverse(ctx, c.base));
+            else bases.push_back(c.base);
+        }
+        // one negative base with exactly this exponent joins the group (a product of two negatives would differ)
+        size_t joined = cands.size();
+        for (size_t j = 0; j < cands.size() && !numeric_exp; ++j)
+            if (!done[j] && cands[j].negative_base && cands[j].exp == E) {
+                bases.push_back(cands[j].base);
+                joined = j;
+                break;
+            }
+        if (grp.size() + (joined < cands.size() ? 1 : 0) < 2) continue;
+        if (joined < cands.size()) {
+            done[joined] = true;
+            drop.push_back(cands[joined].at);
+        }
+        for (size_t j : grp) {
+            done[j] = true;
+            drop.push_back(cands[j].at);
+        }
+        Expr B = mul(ctx, bases);
+        if (is_one(B)) continue;
+        if (is_number(B)) {
+            if (positive_rational_number(B) && !numeric_exp) added.push_back(rational_power_symbolic(ctx, B, E));
+            else added.push_back(raw_pow(B, E));
+        } else {
+            added.push_back(raw_pow(B, E));
+        }
+    }
+    if (drop.empty()) return false;
+    // groups dropped with no replacement (product 1) are handled by `added` lacking an entry
+    std::sort(drop.begin(), drop.end());
+    std::vector<Expr> out;
+    out.reserve(factors.size());
+    for (size_t i = 0, d = 0; i < factors.size(); ++i) {
+        if (d < drop.size() && drop[d] == i) {
+            ++d;
+            continue;
+        }
+        out.push_back(factors[i]);
+    }
+    for (auto& a : added) out.push_back(a);
+    factors = std::move(out);
+    return true;
 }
 
 // ---------------------------------------------------------------- Mul
@@ -367,7 +658,7 @@ static Expr mul_impl(Context* ctx, const std::vector<Expr>& args, int depth) {
     Num coeff(1);
     std::vector<Expr> work(args.rbegin(), args.rend());
     ExprMap<size_t> index;
-    std::vector<Expr> bases, exps;
+    std::vector<Expr> bases, exps, lone;  // lone[i]: the factor itself while base i occurred once, else empty
     while (!work.empty()) {
         Expr f = std::move(work.back());
         work.pop_back();
@@ -383,14 +674,32 @@ static Expr mul_impl(Context* ctx, const std::vector<Expr>& args, int depth) {
                 break;
             }
             default: {
+                // A merged numeric power ((2 (1 + Sqrt[5]))^n, Sqrt[2 Pi]) is taken apart again so that its
+                // constituents combine with the other factors (Sqrt[2] Sqrt[2 Pi] = 2 Sqrt[Pi]); merge_numeric_powers
+                // puts the result back together at the end.
+                if (f.kind() == Kind::Pow) {
+                    auto& pw = as<PowNode>(f);
+                    if (pw.base.kind() == Kind::Mul && !(is_number(pw.exp) && num_of(pw.exp).is_integer())) {
+                        auto& bm = as<MulNode>(pw.base);
+                        bool positive = bm.coeff.is_positive_real() && closed_positive(pw.base);
+                        for (auto& g : bm.factors) positive = positive && closed_positive(g);
+                        if (positive) {
+                            work.push_back(pow(number(ctx, bm.coeff), pw.exp));
+                            for (auto& g : bm.factors) work.push_back(pow(g, pw.exp));
+                            break;
+                        }
+                    }
+                }
                 auto [b, e] = split_power(f);
                 auto it = index.find(b);
                 if (it == index.end()) {
                     index.emplace(b, bases.size());
                     bases.push_back(b);
                     exps.push_back(e);
+                    lone.push_back(f.kind() == Kind::Pow ? f : Expr());
                 } else {
                     exps[it->second] = add(exps[it->second], e);
+                    lone[it->second] = Expr();
                 }
             }
         }
@@ -398,7 +707,8 @@ static Expr mul_impl(Context* ctx, const std::vector<Expr>& args, int depth) {
     if (coeff.is_zero()) return ctx->zero();
     std::vector<Expr> factors, again;
     for (size_t i = 0; i < bases.size(); ++i) {
-        Expr r = pow(bases[i], exps[i]);
+        // a power that occurs once is already canonical (this also keeps merged numeric powers from being split again)
+        Expr r = lone[i] ? lone[i] : pow(bases[i], exps[i]);
         switch (r.kind()) {
             case Kind::Number:
                 coeff *= num_of(r);
@@ -426,6 +736,13 @@ static Expr mul_impl(Context* ctx, const std::vector<Expr>& args, int depth) {
     }
     factors.insert(factors.end(), again.begin(), again.end());
     merge_radical_factors(ctx, coeff, factors);
+    if (merge_numeric_powers(ctx, factors) && depth < 16) {  // a merged base may meet a power of the same base
+        std::vector<Expr> next;
+        next.reserve(factors.size() + 1);
+        next.push_back(number(ctx, coeff));
+        next.insert(next.end(), factors.begin(), factors.end());
+        return mul_impl(ctx, next, depth + 1);
+    }
     if (coeff.is_zero()) return ctx->zero();
     if (factors.empty()) return number(ctx, coeff);
     std::sort(factors.begin(), factors.end(),
@@ -453,7 +770,7 @@ Expr pow(const Expr& b, const Expr& e) {
         case Kind::Number: {
             const Num& bv = num_of(b);
             if (bv.is_one()) return ctx->one();
-            if (!is_number(e)) return raw_pow(b, e);
+            if (!is_number(e)) return positive_rational_number(b) ? rational_power_symbolic(ctx, b, e) : raw_pow(b, e);
             const Num& ev = num_of(e);
             if (ev.is_integer()) return number(ctx, bv.pow(fmpq_numref(ev.re())));
             if (bv.is_zero()) {
@@ -462,6 +779,7 @@ Expr pow(const Expr& b, const Expr& e) {
                 throw DivisionByZeroError("0 raised to a negative power");
             }
             if (ev.is_real() && bv.is_real()) return radical(ctx, bv, ev);
+            if (bv.is_real() && positive_rational_number(b)) return rational_power_symbolic(ctx, b, e);
             return raw_pow(b, e);
         }
         case Kind::Constant:
@@ -490,11 +808,66 @@ Expr pow(const Expr& b, const Expr& e) {
                 for (auto& f : m.factors) parts.push_back(pow(f, e));
                 return mul(ctx, parts);
             }
-            if (m.coeff.is_positive_real() && !m.coeff.is_one()) {
-                Expr rest = m.factors.size() == 1 ? m.factors[0] : raw_mul(ctx, Num(1), m.factors);
-                return mul(pow(number(ctx, m.coeff), e), pow(rest, e));
+            // (c f1 ... fk)^e splits the positive numeric content from the rest, as Mathematica does:
+            // (2 x)^n = 2^n x^n, (2 Pi x)^n = (2 Pi)^n x^n, (-2 x)^n = 2^n (-x)^n, (3 x y)^n = 3^n (x y)^n,
+            // Sqrt[Pi x] = Sqrt[Pi] Sqrt[x]; but ((1 + Sqrt[5])/2)^n, (2 Pi)^n and Sqrt[2 (1 + Sqrt[5])] stay whole
+            // (the numeric powers are merged back by mul).
+            const bool real_exp = is_number(e) && num_of(e).is_real();
+            if (!m.coeff.is_real()) return raw_pow(b, e);
+            std::vector<Expr> numeric, symbolic, split;
+            for (auto& f : m.factors) {
+                bool rational_power = f.kind() == Kind::Pow && positive_rational_number(as<PowNode>(f).base) && is_number(as<PowNode>(f).exp);
+                double fv;
+                if (rational_power) split.push_back(f);
+                else if (closed_real_value(f, fv)) {
+                    if (fv < 0) {  // a negative numeric factor: leave the branch alone
+                        if (!real_exp) return raw_pow(b, e);
+                        symbolic.push_back(f);
+                    } else {
+                        numeric.push_back(f);
+                    }
+                } else {
+                    symbolic.push_back(f);
+                }
             }
-            return raw_pow(b, e);
+            if (real_exp && symbolic.empty()) {  // a purely numeric product to a rational power
+                if (m.coeff.is_positive_real() && !m.coeff.is_one()) {
+                    Expr pc = pow(number(ctx, m.coeff), e);
+                    // (2 (1 + Sqrt[5]))^(1/2) stays whole (numeric rest that is not a radical, nothing to extract);
+                    // this is also the form mul builds when it merges Sqrt[2] Sqrt[1 + Sqrt[5]]
+                    if (pc.kind() == Kind::Pow && as<PowNode>(pc).base == number(ctx, m.coeff)) {
+                        bool special = false;
+                        for (auto& f : m.factors)
+                            if (!(f.kind() == Kind::Pow && is_number(as<PowNode>(f).base))) special = true;
+                        if (special && closed_positive(b)) return raw_pow(b, e);
+                    }
+                    Expr rest = m.factors.size() == 1 ? m.factors[0] : raw_mul(ctx, Num(1), m.factors);
+                    return mul(pc, pow(rest, e));
+                }
+                return raw_pow(b, e);
+            }
+            Num c = m.coeff;
+            bool negative = c.is_negative_real();
+            if (negative) {
+                if (symbolic.empty()) return raw_pow(b, e);
+                c = -c;
+            }
+            if (c.is_one() && numeric.empty() && split.empty()) return raw_pow(b, e);
+            if (!real_exp && !negative && symbolic.empty() && split.empty()) return raw_pow(b, e);
+            std::vector<Expr> parts;
+            if (!c.is_one() || !numeric.empty()) {
+                numeric.insert(numeric.begin(), number(ctx, c));
+                Expr nb = mul(ctx, numeric);
+                parts.push_back(is_number(nb) || real_exp ? pow(nb, e) : raw_pow(nb, e));
+            }
+            for (auto& f : split) parts.push_back(pow(f, e));
+            if (!symbolic.empty() || negative) {
+                Expr sb;
+                if (symbolic.size() == 1 && !negative) sb = symbolic[0];
+                else sb = raw_mul(ctx, negative ? Num(-1) : Num(1), symbolic);
+                parts.push_back(symbolic.size() == 1 && !negative ? pow(sb, e) : raw_pow(sb, e));
+            }
+            return mul(ctx, parts);
         }
         default:
             return raw_pow(b, e);

@@ -40,6 +40,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [η-functions, zeta values and polylogarithms](guide-eta-zeta.md) — The special functions of weak-coupling Quantum Spectral Curve computations: the η-functions
 - [Special values](guide-special-values.md) — Exact values of named functions at special arguments, from a registry of tabulated rules (each carries its
 - [Indexed tensors](guide-tensors.md) — Indexed tensors with dummy indices: index spaces with a dimension and a metric, tensor heads with
+- [Integral transforms](guide-transforms.md) — Laplace, Fourier (Mathematica's FourierParameters) and Mellin transforms and their inverses: tables, operational rules, delta and theta distributions, residues for rational functions, and the definite-integration engine as the fallback; regions of convergence on request.
 - [Transcendental and radical equations](guide-transcendental-solve.md) — solve for one unknown when the equation is not polynomial: inversion of exp, log, trigonometric, hyperbolic and power heads with general integer-constant families, polynomials in f(x), Lambert W, and radicals verified exactly. The result is never wrong or silently partial.
 - [Trigonometric identities](guide-trigonometry.md) — Trigonometric and hyperbolic identities: expansion of sums and multiple angles, reduction of powers and
 - [Plotting: scripts and wolfsymb.viz](guide-visualization.md) — Offline 2D and 3D figures built from native WolfSymb expressions or supplied data: no plotting server, Wolfram
@@ -90,6 +91,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`assuming`](assuming.md) — script form: evaluate and refine the body under scoped facts.
 - [`Assumptions`](Assumptions.md) — an immutable conjunction of predicates, native strings or other fact sets.
 - [`asymptotic`](asymptotic.md) — the leading term of f as x → +∞ (an expression).
+- [`asymptotic_solve`](asymptotic_solve.md) — the branches y(x) of the polynomial equation F(x, y) = 0 as x → +∞, up to n terms c·x^a each.
 - [`at`](at.md) — element i of a list (indices from 0).
 - [`atan`](atan.md) — the inverse tangent (principal branch).
 - [`atan2`](atan2.md) — the angle of the point (x, y) in (−π, π], for real x, y; y first, as C's atan2.
@@ -178,6 +180,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`differential_algebra`](differential_algebra.md) — differential operators with D·f(x) = f(x)·D + f′(x).
 - [`digest`](digest.md) — a stable SHA-256 hex digest of the L0 form of `e`.
 - [`dimensions`](dimensions.md) — the list {n1, n2, ...} of the sizes of a nested list along each level.
+- [`dirac_delta`](dirac_delta.md) — the Dirac delta distribution as an undefined head (Mathematica's DiracDelta); derivatives are diff(dirac_delta(x), x, n).
 - [`DirectedInfinity`](DirectedInfinity.md) — an infinite limit in the complex direction z (a unit number): |f| → ∞ with arg f → arg z, like Mathematica's `DirectedInfinity[z]`.
 - [`directional_limit`](directional_limit.md) — the limit of f as x → a with Mathematica's `Direction` vocabulary.
 - [`discontinuities`](discontinuities.md) — predicates that hold where e may jump or have a kink in the real variable x.
@@ -261,6 +264,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`flatten`](flatten.md) — list with all nested lists spliced into one flat list.
 - [`floor`](floor.md) — the greatest integer ≤ x.
 - [`fold`](fold.md) — f applied successively: f(f(f(x, e1), e2), e3), ...
+- [`fourier_transform`](fourier_transform.md) — sqrt(|b|/(2 pi)^(1-a)) integral of f(x) exp(i b k x) dx for parameters (a, b) (Mathematica's FourierTransform).
 - [`fraction`](fraction.md) — the pair (numerator, denominator) of the canonical rational form, both with integer coefficients.
 - [`free_symbols`](free_symbols.md) — the set of symbols occurring in `e`.
 - [`freeQ`](freeQ.md) — true when no part of expr, at any level, matches p (a symbol, a value or a pattern).
@@ -295,6 +299,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`guide`](guide.md) — the list of guides.
 - [`harmonic_number`](harmonic_number.md) — H_n or generalized H_n^(r).
 - [`headQ`](headQ.md) — true when the head of expr is the named head (a string).
+- [`heaviside_theta`](heaviside_theta.md) — the unit step as an undefined head (Mathematica's HeavisideTheta); `unit_step` is accepted as well.
 - [`help`](help.md) — prints the usage card: the call forms, the main options, one example.
 - [`hessian`](hessian.md) — the symmetric matrix of second derivatives ∂²f/∂xᵢ∂xⱼ.
 - [`hpl`](hpl.md) — the harmonic polylogarithm H(m₁,…,m_k; x) as an expression (letters −1, 0, 1).
@@ -418,6 +423,9 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`interrupt_all`](interrupt_all.md) — makes every running kernel operation, in any thread, stop at its next check.
 - [`intersection`](intersection.md) — the sorted distinct elements common to all the lists.
 - [`inverse`](inverse.md) — the inverse of a square matrix of expressions (a list of rows).
+- [`inverse_fourier_transform`](inverse_fourier_transform.md) — sqrt(|b|/(2 pi)^(1+a)) integral of F(k) exp(-i b k x) dk (Mathematica's InverseFourierTransform).
+- [`inverse_laplace_transform`](inverse_laplace_transform.md) — the inverse Laplace transform (Mathematica's InverseLaplaceTransform).
+- [`inverse_mellin_transform`](inverse_mellin_transform.md) — the inverse Mellin transform of a product of Gamma functions or a tabulated function (Mathematica's InverseMellinTransform).
 - [`inverse_series`](inverse_series.md) — the series of the inverse function, in the same variable (Mathematica's `InverseSeries[s]`).
 - [`is_apart`](is_apart.md) — True when `apart(e, v)` is e.
 - [`is_collected`](is_collected.md) — True when `collect(e, vars)` is e.
@@ -430,9 +438,11 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`jacobiSN`](jacobiSN.md) — the Jacobi elliptic function sn(u|m).
 - [`join`](join.md) — the concatenation of the lists (any number, including none empty).
 - [`jordan_form`](jordan_form.md) — (P, J) with m = P J P^-1 exactly, J in Jordan normal form.
+- [`kovacic`](kovacic.md) — Liouvillian solutions of y'' + a y' + b y = 0, a and b rational functions of x over Q.
 - [`kretschmann`](kretschmann.md) — the Kretschmann scalar R_abcd R^abcd.
 - [`kronecker_symbol`](kronecker_symbol.md) — the Kronecker symbol (n/m) for any integers.
 - [`lam`](lam.md) — an anonymous function of one variable.
+- [`laplace_transform`](laplace_transform.md) — the Laplace transform of f(t) (Mathematica's LaplaceTransform).
 - [`laplacian`](laplacian.md) — the Laplace-Beltrami operator of g applied to the scalar function f.
 - [`last`](last.md) — the last element of list (or the last term or factor of a sum or product).
 - [`latex`](latex.md) — LaTeX source for `e` (output only).
@@ -448,6 +458,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`lieAlgebra`](lieAlgebra.md) — the universal enveloping algebra (PBW order) of the Lie algebra with [g_i, g_j] = bracket(i, j).
 - [`lim`](lim.md) — the limit of e as x approaches a (a may be inf).
 - [`limit`](limit.md) — the two-sided limit of f as x → a.
+- [`limit_multivariate`](limit_multivariate.md) — the limit of f as the variables tend to the point (finite values, `oo`, `-oo`).
 - [`linear_solve`](linear_solve.md) — solves A X=B over the exact coefficient field.
 - [`LinearSolveFunction`](LinearSolveFunction.md) — a bounded reusable exact inverse operator.
 - [`listPlot`](listPlot.md) — scatter plot of the points.
@@ -475,6 +486,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`matrixExp`](matrixExp.md) — the exact matrix exponential of a square matrix whose characteristic polynomial factors into linear and quadratic factors.
 - [`max_limit`](max_limit.md) — the upper limit (lim sup) of f as x → a (a finite point, `oo` or `-oo`).
 - [`measure`](measure.md) — a complexity measure of e: `"leaf_count"` (default), `"tree_size"`, `"dag_size"`, `"term_count"` or `"depth"`.
+- [`mellin_transform`](mellin_transform.md) — the integral of x^(s-1) f(x) over (0, oo) (Mathematica's MellinTransform).
 - [`memberQ`](memberQ.md) — true when x equals one of the elements of list.
 - [`members`](members.md) — the members (properties and methods) of a class, an object's class or a module.
 - [`merge_terms`](merge_terms.md) — applies `op` to the sum of the chosen terms (indices into `e.args`) of a sum and rebuilds the sum.
@@ -628,6 +640,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`rewrite`](rewrite.md) — e with the rule applied once, outermost first.
 - [`rewriteFixpoint`](rewriteFixpoint.md) — e rewritten until it no longer changes.
 - [`rhs`](rhs.md) — the right-hand side of an equation or rule; any other expression is returned unchanged.
+- [`riccati`](riccati.md) — the solutions of y' = G(x, y), G = q0 + q1 y + q2 y², as a list.
 - [`ricci`](ricci.md) — the Ricci tensor R_bd = R^a_bad as a matrix.
 - [`ricciScalar`](ricciScalar.md) — the scalar curvature R = g^ab R_ab.
 - [`riemann`](riemann.md) — the Riemann tensor as a nested list R[a][b][c][d] = R^a_bcd (first index up).
@@ -753,7 +766,9 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`TranscendentalSolutions`](TranscendentalSolutions.md) — returns a TranscendentalSolutions: one {x: value} per solution family.
 - [`transpose`](transpose.md) — the transposed matrix; rows of a rectangular matrix become columns.
 - [`trig.exact_values`](trig.exact_values.md) — expr with the exact values of trigonometric functions at rational multiples of π with denominators 5, 8, 10, 12, of their inverses, and of polygamma(1, 1/4), polygamma(1, 3/4).
+- [`trig.shift_reduce`](trig.shift_reduce.md) — sin, cos, tan, cot, sec, csc with multiples of π/2 in the argument removed.
 - [`trig_expand`](trig_expand.md) — sin, cos and tan of sums and integer multiples written through sin and cos of the atoms.
+- [`trig_factor`](trig_factor.md) — sums of trigonometric and hyperbolic terms written as products.
 - [`trig_identity`](trig_identity.md) — `True` when lhs = rhs follows from the exponential forms, else `None` (undecided here).
 - [`trig_reduce`](trig_reduce.md) — products and powers of sin and cos written as sums of sin and cos of multiple angles.
 - [`trig_simplify`](trig_simplify.md) — the smallest of the expression, its expansion and its reduction; 0 for an identity.

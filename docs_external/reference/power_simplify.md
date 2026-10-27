@@ -19,7 +19,7 @@
 power_simplify(parse('(1/2)^n*(1 + sqrt(5))^n'))
 ```
 ```text
-= (sqrt(5) / 2 + 1/2)^n
+= ((sqrt(5) + 1) / 2)^n
 ```
 
 ```python
@@ -72,14 +72,14 @@ power_simplify(parse('log(x) + log(y)'), assumptions=['x > 0', 'y > 0'])
 power_simplify(parse('(1/2)^n*(1 + sqrt(5))^n + log(2) + log(3)'), logs=False)
 ```
 ```text
-= log(2) + log(3) + (sqrt(5) / 2 + 1/2)^n
+= log(2) + log(3) + ((sqrt(5) + 1) / 2)^n
 ```
 
 ```python
 power_simplify(parse('(1/2)^n*(1 + sqrt(5))^n + log(2) + log(3)'), powers=False)
 ```
 ```text
-= (1/2)^n * (sqrt(5) + 1)^n + log(6)
+= log(6) + ((sqrt(5) + 1) / 2)^n
 ```
 
 ### In simplify
@@ -88,14 +88,14 @@ power_simplify(parse('(1/2)^n*(1 + sqrt(5))^n + log(2) + log(3)'), powers=False)
 simplify(parse('(1/2)^n*(1 + sqrt(5))^n'))
 ```
 ```text
-= (sqrt(5) / 2 + 1/2)^n
+= ((sqrt(5) + 1) / 2)^n
 ```
 
 ```python
 simplify(parse('(1/2)^n*(1 + sqrt(5))^n'), powsimp=False)
 ```
 ```text
-= (1/2)^n * (sqrt(5) + 1)^n
+= ((sqrt(5) + 1) / 2)^n
 ```
 
 ```python

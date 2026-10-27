@@ -729,3 +729,366 @@ def exact_values(expr):
         return out
 
     return walk(e)
+
+
+# ---------------------------------------------------------------- shifts by multiples of pi/2 (simplify level)
+#
+# sin(x + n pi) = (-1)^n sin(x) for an integer n, sin(x + pi/2) = cos(x), tan(x + pi) = tan(x): the pi-terms of the
+# argument are split into a rational part, reduced to [0, pi/2) plus h quarter turns, and an integer-valued symbolic part
+# (a period or antiperiod). Used by ``simprules.apply_rules`` (so ``simplify``) and public as ``shift_reduce``.
+# The table of quarter-turn shifts is the reduction TR (angle reduction) of Fu, Zhong, Zeng (2006).
+
+_QUARTER = {      # f(y + h pi/2), h = 0..3: (sign, function)
+    "sin": ((1, "sin"), (1, "cos"), (-1, "sin"), (-1, "cos")),
+    "cos": ((1, "cos"), (-1, "sin"), (-1, "cos"), (1, "sin")),
+    "tan": ((1, "tan"), (-1, "cot"), (1, "tan"), (-1, "cot")),
+    "cot": ((1, "cot"), (-1, "tan"), (1, "cot"), (-1, "tan")),
+    "sec": ((1, "sec"), (-1, "csc"), (-1, "sec"), (1, "csc")),
+    "csc": ((1, "csc"), (1, "sec"), (-1, "csc"), (-1, "sec")),
+}
+_ANTIPERIODIC = ("sin", "cos", "sec", "csc")
+
+
+def _rational_of(e):
+    if e.kind != "number":
+        return None
+    try:
+        return Fraction(e.to_python())
+    except (TypeError, ValueError):
+        return None
+
+
+def _pi_coefficient(t):
+    """The coefficient c of a term c*pi (an Expr), or None when the term is not a multiple of pi."""
+    if t == pi:
+        return number(1)
+    if t.kind == "mul" and sum(1 for a in t.args if a == pi) == 1:
+        rest = [a for a in t.args if a != pi]
+        return rest[0] if len(rest) == 1 else _core_mul(rest)
+    return None
+
+
+def _core_mul(parts):
+    r = parts[0]
+    for p in parts[1:]:
+        r = r * p
+    return r
+
+
+def _integer_valued(c, facts):
+    """True when c is an integer for sure: integer literals, symbols the facts put in the integers, and sums,
+    products and nonnegative integer powers of those."""
+    q = _rational_of(c)
+    if q is not None:
+        return q.denominator == 1
+    if c.kind in ("add", "mul"):
+        return all(_integer_valued(a, facts) for a in c.args)
+    if c.kind == "pow":
+        k = _rational_of(c.args[1])
+        return k is not None and k.denominator == 1 and k >= 0 and _integer_valued(c.args[0], facts)
+    if facts is None or c.kind != "symbol":
+        return False
+    from .api import function
+    try:
+        return facts.ask(function("element", 2)(c, symbol("integers"))) is True
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def _minus_one_to(z):
+    """(-1)^z for an integer-valued sum z, with even multiples dropped."""
+    out = number(1)
+    for t in (z.args if z.kind == "add" else (z,)):
+        c, rest = (t, None) if t.kind == "number" else _split_term(t)
+        q = _rational_of(c)
+        if q is not None and q.denominator == 1:
+            if q % 2 == 0:
+                continue
+            if rest is None:
+                out = -out
+                continue
+            out = out * (number(-1) ** rest)
+        else:
+            out = out * (number(-1) ** t)
+    return out
+
+
+def _shift_call(e, facts):
+    name = e.name
+    if name not in _QUARTER or len(e.args) != 1:
+        return e
+    a = e.args[0]
+    terms = list(a.args) if a.kind == "add" else [a]
+    rat, integer, rest = Fraction(0), [], []
+    for t in terms:
+        c = _pi_coefficient(t)
+        if c is None:
+            rest.append(t)
+            continue
+        q = _rational_of(c)
+        if q is not None:
+            rat += q
+        elif _integer_valued(c, facts):
+            integer.append(c)
+        else:
+            rest.append(t)
+    if rat == 0 and not integer:
+        return e
+    h = int((rat * 2) // 1)              # quarter turns
+    rem = rat - Fraction(h, 2)           # in [0, 1/2)
+    y_terms = rest + ([number(rem) * pi] if rem != 0 else [])
+    y = y_terms[0] if len(y_terms) == 1 else (_core_mul_add(y_terms) if y_terms else number(0))
+    sign, fn = _QUARTER[name][h % 4]
+    from .api import function
+    out = function(fn, 1)(y)
+    if sign < 0:
+        out = -out
+    if integer and name in _ANTIPERIODIC:
+        z = integer[0]
+        for c in integer[1:]:
+            z = z + c
+        out = out * _minus_one_to(z)
+    from .api import leaf_count
+    return out if leaf_count(out) <= leaf_count(e) else e
+
+
+def _core_mul_add(parts):
+    r = parts[0]
+    for p in parts[1:]:
+        r = r + p
+    return r
+
+
+def shift_reduce(expr, facts=None):
+    """``expr`` with the multiples of pi/2 in the arguments of sin, cos, tan, cot, sec, csc removed.
+
+    A rational part of the pi-terms is reduced modulo pi/2 (``sin(x + pi/2)`` -> ``cos(x)``, ``tan(x + pi)`` ->
+    ``tan(x)``); a part that is an integer multiple of pi under ``facts`` (an ``Assumptions``) gives the sign
+    ``(-1)^n`` (``cos(n pi)`` -> ``(-1)^n``, ``cos(2 n pi + x)`` -> ``cos(x)``). A result larger than the input is not used.
+
+    >>> from wolfsymb import parse
+    >>> shift_reduce(parse('tan(x + pi)'))
+    tan(x)
+    """
+    e = _as_expr(expr)
+    memo = {}
+
+    def walk(x):
+        got = memo.get(x)
+        if got is not None:
+            return got
+        out = x
+        if x.args and x.kind in ("add", "mul", "pow", "call"):
+            new = [walk(a) for a in x.args]
+            if any(a is not b for a, b in zip(new, x.args)):
+                out = rebuild(x, new)
+        if out.kind == "call" and out.name in _QUARTER:
+            out = _shift_call(out, facts)
+        memo[x] = out
+        return out
+    return walk(e)
+
+
+
+# ---------------------------------------------------------------- factoring (TrigFactor)
+#
+# ``trig_factor`` writes a sum of trigonometric terms as a product. Strategy, after Fu, Zhong, Zeng (2006) whose TR9 and
+# TR10 rules turn a sum of two sines or cosines into a product (and TR5/TR6 treat the squares): the polynomial
+# factorisation of the kernel (trigonometric calls are atoms) splits off the algebraic structure, then every remaining sum
+# is attacked pair by pair with the sum-to-product table of ``_pair_product``, and a product is accepted when the
+# result factors further. The hyperbolic table follows by Osborn's rule. Complexity: O(k^2) pair trials per sum of k
+# terms (each a table lookup) plus one polynomial factorisation per successful trial.
+
+def _tf_term(t):
+    """(coefficient Fraction, kind, argument) of c*f(a) or c*f(a)^2 with kind in sin, cos, sinh, cosh, tan, tanh, cot,
+    coth, sin2, cos2, sinh2, cosh2, or (c, 'one', None) for a rational number; None for anything else."""
+    c = Fraction(1)
+    if t.kind == "mul":
+        rest = []
+        for f in t.args:
+            q = _rational_of(f)
+            if q is not None:
+                c *= q
+            else:
+                rest.append(f)
+        if len(rest) != 1:
+            return None
+        t = rest[0]
+    q = _rational_of(t)
+    if q is not None:
+        return c * q, "one", None
+    square = False
+    if t.kind == "pow":
+        k = _rational_of(t.args[1])
+        if k != 2:
+            return None
+        square, t = True, t.args[0]
+    if t.kind == "call" and len(t.args) == 1 and t.name in ("sin", "cos", "sinh", "cosh", "tan", "tanh", "cot", "coth"):
+        if square and t.name not in ("sin", "cos", "sinh", "cosh"):
+            return None
+        return c, t.name + ("2" if square else ""), t.args[0]
+    return None
+
+
+def _pair_product(ka, u, kb, v, s):
+    """A product equal to f_a(u) + s*f_b(v) (s = +1 or -1) from the sum-to-product table, or None."""
+    f = _fn1
+    half = number(Fraction(1, 2))
+    sm = df = None
+    if u is not None and v is not None:
+        sm, df = expand((u + v) * half), expand((u - v) * half)
+    if ka == kb == "sin":
+        return 2 * f("sin", sm) * f("cos", df) if s > 0 else 2 * f("cos", sm) * f("sin", df)
+    if ka == kb == "cos":
+        return 2 * f("cos", sm) * f("cos", df) if s > 0 else -2 * f("sin", sm) * f("sin", df)
+    if ka == kb == "sinh":
+        return 2 * f("sinh", sm) * f("cosh", df) if s > 0 else 2 * f("cosh", sm) * f("sinh", df)
+    if ka == kb == "cosh":
+        return 2 * f("cosh", sm) * f("cosh", df) if s > 0 else 2 * f("sinh", sm) * f("sinh", df)
+    if ka == "sin" and kb == "cos":              # sin u + s cos v = sin u + s sin(pi/2 - v)
+        return _pair_product("sin", u, "sin", pi / 2 - v, s)
+    if ka == kb == "sin2":
+        return f("sin", expand(u + v)) * f("sin", expand(u - v)) if s < 0 else None
+    if ka == kb == "cos2":
+        return -f("sin", expand(u + v)) * f("sin", expand(u - v)) if s < 0 else None
+    if ka == "cos2" and kb == "sin2":
+        return f("cos", expand(u + v)) * f("cos", expand(u - v)) if s < 0 else None
+    if ka == kb == "sinh2":
+        return f("sinh", expand(u + v)) * f("sinh", expand(u - v)) if s < 0 else None
+    if ka == kb == "cosh2":
+        return f("sinh", expand(u + v)) * f("sinh", expand(u - v)) if s < 0 else None
+    if ka == "cosh2" and kb == "sinh2":
+        return f("cosh", expand(u + v)) * f("cosh", expand(u - v)) if s > 0 else None
+    if ka == kb == "tan":
+        return f("sin", u + s * v) / (f("cos", u) * f("cos", v))
+    if ka == kb == "tanh":
+        return f("sinh", u + s * v) / (f("cosh", u) * f("cosh", v))
+    if ka == kb == "cot":
+        return (f("sin", u + v) if s > 0 else f("sin", v - u)) / (f("sin", u) * f("sin", v))
+    return None
+
+
+def _fn1(name, arg):
+    from .api import function
+    return function(name, 1)(arg)
+
+
+def _one_product(kind, u, s):
+    """1 + s*f(u) as a product for f in sin, cos, cosh, or None."""
+    f = _fn1
+    half = number(Fraction(1, 2))
+    if kind == "sin":                      # sin u = cos(pi/2 - u)
+        kind, u = "cos", pi / 2 - u
+    if kind == "cos":
+        return 2 * f("cos", u * half) ** 2 if s > 0 else 2 * f("sin", u * half) ** 2
+    if kind == "cosh":
+        return 2 * f("cosh", u * half) ** 2 if s > 0 else -2 * f("sinh", u * half) ** 2
+    return None
+
+
+def _tf_two(ta, tb):
+    """A product equal to the sum of the two terms ta + tb, or None."""
+    a, b = _tf_term(ta), _tf_term(tb)
+    if a is None or b is None or a[1] == b[1] == "one":
+        return None
+    (ca, ka, ua), (cb, kb, ub) = a, b
+    if abs(ca) != abs(cb):
+        return None
+    k, s = abs(ca), (1 if ca * cb > 0 else -1)
+    sign = 1 if ca > 0 else -1
+    if ka == "one" or kb == "one":
+        kf, uf = (kb, ub) if ka == "one" else (ka, ua)
+        r = _one_product(kf, uf, s)
+        sign = 1 if (ca if ka == "one" else cb) > 0 else -1
+    else:
+        r = _pair_product(ka, ua, kb, ub, s)
+        if r is None:
+            r = _pair_product(kb, ub, ka, ua, s)
+            if r is not None and s < 0:
+                r = -r
+    if r is None:
+        return None
+    r = r if k == 1 else number(k) * r
+    return r if sign > 0 else -r
+
+
+def _sum_terms(e):
+    return list(e.args) if e.kind == "add" else [e]
+
+
+def _tf_sum(node, depth=0):
+    """``node`` (a sum) as a product when the table and factorisation allow, else node."""
+    from .api import factor, leaf_count
+    terms = _sum_terms(node)
+    from .simprules import apply_rules
+    t = apply_rules(node)                    # Pythagorean forms first: 1 - sin^2 -> cos^2
+    if t != node and leaf_count(t) < leaf_count(node):
+        return _tf_factors(t, depth + 1) if t.kind != "add" else _tf_sum(t, depth + 1)
+    if len(terms) == 2:
+        r = _tf_two(*terms)
+        if r is not None:
+            return r
+    try:
+        f = factor(node)
+    except Exception:  # noqa: BLE001
+        f = node
+    if f != node and depth < 4:
+        return _tf_factors(f, depth + 1)
+    if len(terms) >= 3 and depth < 4:
+        for i in range(len(terms)):
+            for j in range(i + 1, len(terms)):
+                r = _tf_two(terms[i], terms[j])
+                if r is None:
+                    continue
+                rest = [t for m, t in enumerate(terms) if m not in (i, j)]
+                cand = _core_mul_add(rest + [r])
+                try:
+                    g = factor(cand)
+                except Exception:  # noqa: BLE001
+                    continue
+                if g.kind == "mul" or (g.kind == "pow" and g != cand):
+                    return _tf_factors(g, depth + 1)
+    return node
+
+
+def _tf_factors(f, depth):
+    if f.kind == "mul":
+        return _core_mul([_tf_factors(a, depth) for a in f.args])
+    if f.kind == "pow" and _rational_of(f.args[1]) is not None:
+        return _tf_factors(f.args[0], depth) ** f.args[1]
+    if f.kind == "add":
+        return _tf_sum(f, depth)
+    return f
+
+
+def trig_factor(expr):
+    """``expr`` with its sums of trigonometric and hyperbolic terms written as products (Mathematica ``TrigFactor``).
+
+    Sums of two sines, cosines, tangents or cotangents (and the hyperbolic ones) become products of functions of the
+    half sum and half difference, ``1 +- cos`` becomes twice a squared half angle, differences of squares become
+    ``sin(u + v) sin(u - v)``, and the kernel's polynomial factorisation handles the rest. Every step is an identity,
+    so the result is equal to the input where both are defined.
+
+    >>> from wolfsymb import parse
+    >>> trig_factor(parse('sin(x) + sin(y)'))
+    2 * cos(x / 2 - y / 2) * sin(x / 2 + y / 2)
+    >>> trig_factor(parse('sin(x)^2 - sin(y)^2'))
+    sin(x - y) * sin(x + y)
+    """
+    e = _as_expr(expr)
+    memo = {}
+
+    def walk(x):
+        got = memo.get(x)
+        if got is not None:
+            return got
+        out = x
+        if x.args and x.kind in ("add", "mul", "pow", "call"):
+            new = [walk(a) for a in x.args]
+            if any(a is not b for a, b in zip(new, x.args)):
+                out = rebuild(x, new)
+        if out.kind == "add":
+            out = _tf_sum(out)
+        memo[x] = out
+        return out
+    return walk(e)

@@ -15,6 +15,7 @@ denominators 5, 8, 10, 12, their inverses (atan(2 − √3) = π/12) and polygam
 - [`trig_to_exp`](trig_to_exp.md) — sin, cos, tan, sec, csc, cot and their hyperbolic versions written through exp.
 - [`exp_to_trig`](exp_to_trig.md) — exponentials with imaginary exponents combined into cos and sin.
 - [`trig_simplify`](trig_simplify.md) — the smallest of the expression, its expansion and its reduction; 0 for an identity.
+- [`trig_factor`](trig_factor.md) — sums of trigonometric and hyperbolic terms written as products.
 
 ## Deciding identities
 

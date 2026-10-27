@@ -24,9 +24,9 @@ A condition that cannot be proved from the assumptions never fires a rule.
 _PI2 = "pi/2"
 
 
-def _r(name, family, lhs, rhs, vars, when=(), types=None, direction="reduce", cost=0, mma="same", nocheck=False):
+def _r(name, family, lhs, rhs, vars, when=(), types=None, direction="reduce", cost=0, mma="same", nocheck=False, single=False):
     d = dict(name=name, family=family, lhs=lhs, rhs=rhs, vars=tuple(vars), when=[list(a) for a in when],
-             direction=direction, cost=cost, mma=mma, nocheck=nocheck)
+             direction=direction, cost=cost, mma=mma, nocheck=nocheck, single=single)
     if types:
         d["types"] = dict(types)
     return d
@@ -97,7 +97,8 @@ RULES = [
     _r("ceilNegation", "floor", "ceil(-x)", "-floor(x)", "x", [["element(x, reals)"]], direction="canonical"),
     _r("floorNegation", "floor", "floor(-x)", "-ceil(x)", "x", [["element(x, reals)"]], direction="canonical"),
     # -- secant
-    _r("sqrtOnePlusTanSquared", "inverse", "sqrt(1 + tan(x)^2)", "1/cos(x)", "x", [["-pi/2 < x", "x < pi/2"]]),
+    _r("sqrtOnePlusTanSquared", "inverse", "sqrt(1 + tan(x)^2)", "sec(x)", "x", [["-pi/2 < x", "x < pi/2"]]),
+    _r("sqrtSecSquared", "inverse", "sqrt(sec(x)^2)", "sec(x)", "x", [["-pi/2 < x", "x < pi/2"]]),
     # -- abs, sign, conjugate under real facts
     _r("absSquared", "abs", "abs(x)^n", "x^n", "xn", [["element(x, reals)"]], types={"n": "even"}),
     _r("signTimesAbs", "abs", "sign(x)*abs(x)", "x", "x", [["element(x, reals)"]]),
@@ -177,6 +178,13 @@ EXPANDING = [
     _r("sinAtan", "inverse", "sin(atan(x))", "x/sqrt(1 + x^2)", "x"),
     _r("cosAtan", "inverse", "cos(atan(x))", "1/sqrt(1 + x^2)", "x"),
     _r("tanAsin", "inverse", "tan(asin(x))", "x/sqrt(1 - x^2)", "x"),
+    _r("cosDoubleAcos", "inverse", "cos(2*acos(x))", "2*x^2 - 1", "x"),
+    _r("cosDoubleAsin", "inverse", "cos(2*asin(x))", "1 - 2*x^2", "x"),
+    _r("sinDoubleAsin", "inverse", "sin(2*asin(x))", "2*x*sqrt(1 - x^2)", "x"),
+    _r("sinDoubleAcos", "inverse", "sin(2*acos(x))", "2*x*sqrt(1 - x^2)", "x"),
+    _r("cosDoubleAtan", "inverse", "cos(2*atan(x))", "(1 - x^2)/(1 + x^2)", "x"),
+    _r("sinDoubleAtan", "inverse", "sin(2*atan(x))", "2*x/(1 + x^2)", "x"),
+    _r("tanDoubleAtan", "inverse", "tan(2*atan(x))", "2*x/(1 - x^2)", "x"),
 ]
 
 
@@ -187,4 +195,155 @@ MOVES = [
     _r("cosDifference", "trigAddition", "cos(x - y)", "cos(x)*cos(y) + sin(x)*sin(y)", "xy"),
     _r("sinSum", "trigAddition", "sin(x + y)", "sin(x)*cos(y) + cos(x)*sin(y)", "xy"),
     _r("sinDifference", "trigAddition", "sin(x - y)", "sin(x)*cos(y) - cos(x)*sin(y)", "xy"),
+]
+
+
+# -- trigonometric and hyperbolic rules (core plan C3, W4-4) ---------------------------------------------------------
+#
+# The rules of Fu, Zhong, Zeng, "Automated and readable simplification of trigonometric expressions" (Math. Comput.
+# Modelling 44, 2006), written as data. Their TR numbers: TR1 (sec, csc through cos, sin) is the reverse direction of the
+# product rules below; TR2 (tan = sin/cos) and its inverse are the product rules; TR5/TR6 and TR7 (powers) are
+# the Pythagorean forms; TR8 (products to sums) and TR9/TR10 (sums to products, addition theorems) are the folds
+# and, as search moves, MOVES; TR11 (double angle) and TR12 (tan of a sum) are the double-angle and tan-sum rules;
+# TR13 (tan a tan b) is not needed. The hyperbolic rules follow from the circular ones by Osborn's rule
+# (cos -> cosh, sin^2 -> -sinh^2 in a product of two sines; Osborn, Math. Gazette 1902). All identities hold for
+# every complex argument at which both sides are defined; each rule is a reduction (or the equal-size canonical
+# choice) under the leaf-count measure.
+
+def _trig_rules():
+    out = []
+    add = out.append
+    for fam, c in (("trig", ""), ("hyp", "h")):
+        s, k, t, ct, se, cs = (f"sin{c}", f"cos{c}", f"tan{c}", f"cot{c}", f"sec{c}", f"csc{c}")
+        N = lambda n: n[0].upper() + n[1:]
+        f = lambda n, a="x": f"{n}({a})"
+        sec, csc = (f"sech" if c else "sec"), (f"csch" if c else "csc")
+        if not c:
+            # Pythagorean forms
+            add(_r("oneMinusSinSq", fam, "1 - sin(x)^2", "cos(x)^2", "x"))
+            add(_r("oneMinusCosSq", fam, "1 - cos(x)^2", "sin(x)^2", "x"))
+            add(_r("onePlusTanSq", fam, "1 + tan(x)^2", "sec(x)^2", "x"))
+            add(_r("onePlusCotSq", fam, "1 + cot(x)^2", "csc(x)^2", "x"))
+            add(_r("secSqMinusOne", fam, "sec(x)^2 - 1", "tan(x)^2", "x"))
+            add(_r("cscSqMinusOne", fam, "csc(x)^2 - 1", "cot(x)^2", "x"))
+            add(_r("oneMinusSecSq", fam, "1 - sec(x)^2", "-tan(x)^2", "x"))
+            add(_r("oneMinusCscSq", fam, "1 - csc(x)^2", "-cot(x)^2", "x"))
+            add(_r("secSqMinusTanSq", fam, "sec(x)^2 - tan(x)^2", "1", "x"))
+            add(_r("cscSqMinusCotSq", fam, "csc(x)^2 - cot(x)^2", "1", "x"))
+            add(_r("tanSqMinusSecSq", fam, "tan(x)^2 - sec(x)^2", "-1", "x"))
+            add(_r("cotSqMinusCscSq", fam, "cot(x)^2 - csc(x)^2", "-1", "x"))
+            # quotients (TR2 reversed) and a function times a reciprocal-related one
+            add(_r("sinOverCos", fam, "sin(x)/cos(x)", "tan(x)", "x"))
+            add(_r("cosOverSin", fam, "cos(x)/sin(x)", "cot(x)", "x"))
+            add(_r("tanTimesCos", fam, "tan(x)*cos(x)", "sin(x)", "x"))
+            add(_r("cotTimesSin", fam, "cot(x)*sin(x)", "cos(x)", "x"))
+            add(_r("secTimesSin", fam, "sec(x)*sin(x)", "tan(x)", "x"))
+            add(_r("cscTimesCos", fam, "csc(x)*cos(x)", "cot(x)", "x"))
+            add(_r("cscTimesTan", fam, "csc(x)*tan(x)", "sec(x)", "x"))
+            add(_r("secTimesCot", fam, "sec(x)*cot(x)", "csc(x)", "x"))
+            # double angle and addition theorems read from right to left
+            add(_r("sinDouble", fam, "2*sin(x)*cos(x)", "sin(2*x)", "x"))
+            add(_r("cosDoubleA", fam, "cos(x)^2 - sin(x)^2", "cos(2*x)", "x"))
+            add(_r("cosDoubleB", fam, "2*cos(x)^2 - 1", "cos(2*x)", "x"))
+            add(_r("cosDoubleC", fam, "1 - 2*sin(x)^2", "cos(2*x)", "x"))
+            add(_r("tanDouble", fam, "2*tan(x)/(1 - tan(x)^2)", "tan(2*x)", "x"))
+            add(_r("sinFoldSum", fam, "sin(x)*cos(y) + cos(x)*sin(y)", "sin(x + y)", "xy"))
+            add(_r("sinFoldDiff", fam, "sin(x)*cos(y) - cos(x)*sin(y)", "sin(x - y)", "xy"))
+            add(_r("cosFoldSum", fam, "cos(x)*cos(y) - sin(x)*sin(y)", "cos(x + y)", "xy"))
+            add(_r("cosFoldDiff", fam, "cos(x)*cos(y) + sin(x)*sin(y)", "cos(x - y)", "xy"))
+            add(_r("tanFoldSum", fam, "(tan(x) + tan(y))/(1 - tan(x)*tan(y))", "tan(x + y)", "xy"))
+            add(_r("tanFoldDiff", fam, "(tan(x) - tan(y))/(1 + tan(x)*tan(y))", "tan(x - y)", "xy"))
+            add(_r("cotFoldSum", fam, "(cot(x)*cot(y) - 1)/(cot(x) + cot(y))", "cot(x + y)", "xy"))
+            add(_r("cotFoldDiff", fam, "(cot(x)*cot(y) + 1)/(cot(y) - cot(x))", "cot(x - y)", "xy"))
+            # half angle
+            add(_r("halfTanA", fam, "sin(x)/(1 + cos(x))", "tan(x/2)", "x"))
+            add(_r("halfTanB", fam, "(1 - cos(x))/sin(x)", "tan(x/2)", "x"))
+            add(_r("halfCotA", fam, "sin(x)/(1 - cos(x))", "cot(x/2)", "x"))
+            add(_r("halfCotB", fam, "(1 + cos(x))/sin(x)", "cot(x/2)", "x"))
+            add(_r("halfTanSq", fam, "(1 - cos(x))/(1 + cos(x))", "tan(x/2)^2", "x"))
+            add(_r("halfCotSq", fam, "(1 + cos(x))/(1 - cos(x))", "cot(x/2)^2", "x"))
+        else:
+            add(_r("coshSqMinusOne", fam, "cosh(x)^2 - 1", "sinh(x)^2", "x"))
+            add(_r("onePlusSinhSq", fam, "1 + sinh(x)^2", "cosh(x)^2", "x"))
+            add(_r("oneMinusCoshSq", fam, "1 - cosh(x)^2", "-sinh(x)^2", "x"))
+            add(_r("oneMinusTanhSq", fam, "1 - tanh(x)^2", "sech(x)^2", "x"))
+            add(_r("cothSqMinusOne", fam, "coth(x)^2 - 1", "csch(x)^2", "x"))
+            add(_r("oneMinusCothSq", fam, "1 - coth(x)^2", "-csch(x)^2", "x"))
+            add(_r("oneMinusSechSq", fam, "1 - sech(x)^2", "tanh(x)^2", "x"))
+            add(_r("cschSqPlusOne", fam, "csch(x)^2 + 1", "coth(x)^2", "x"))
+            add(_r("sechSqPlusTanhSq", fam, "sech(x)^2 + tanh(x)^2", "1", "x"))
+            add(_r("cothSqMinusCschSq", fam, "coth(x)^2 - csch(x)^2", "1", "x"))
+            add(_r("sinhOverCosh", fam, "sinh(x)/cosh(x)", "tanh(x)", "x"))
+            add(_r("coshOverSinh", fam, "cosh(x)/sinh(x)", "coth(x)", "x"))
+            add(_r("tanhTimesCosh", fam, "tanh(x)*cosh(x)", "sinh(x)", "x"))
+            add(_r("cothTimesSinh", fam, "coth(x)*sinh(x)", "cosh(x)", "x"))
+            add(_r("sechTimesSinh", fam, "sech(x)*sinh(x)", "tanh(x)", "x"))
+            add(_r("cschTimesCosh", fam, "csch(x)*cosh(x)", "coth(x)", "x"))
+            add(_r("cschTimesTanh", fam, "csch(x)*tanh(x)", "sech(x)", "x"))
+            add(_r("sechTimesCoth", fam, "sech(x)*coth(x)", "csch(x)", "x"))
+            add(_r("sinhDouble", fam, "2*sinh(x)*cosh(x)", "sinh(2*x)", "x"))
+            add(_r("coshDoubleA", fam, "cosh(x)^2 + sinh(x)^2", "cosh(2*x)", "x"))
+            add(_r("coshDoubleB", fam, "2*cosh(x)^2 - 1", "cosh(2*x)", "x"))
+            add(_r("coshDoubleC", fam, "1 + 2*sinh(x)^2", "cosh(2*x)", "x"))
+            add(_r("tanhDouble", fam, "2*tanh(x)/(1 + tanh(x)^2)", "tanh(2*x)", "x"))
+            add(_r("sinhFoldSum", fam, "sinh(x)*cosh(y) + cosh(x)*sinh(y)", "sinh(x + y)", "xy"))
+            add(_r("sinhFoldDiff", fam, "sinh(x)*cosh(y) - cosh(x)*sinh(y)", "sinh(x - y)", "xy"))
+            add(_r("coshFoldSum", fam, "cosh(x)*cosh(y) + sinh(x)*sinh(y)", "cosh(x + y)", "xy"))
+            add(_r("coshFoldDiff", fam, "cosh(x)*cosh(y) - sinh(x)*sinh(y)", "cosh(x - y)", "xy"))
+            add(_r("tanhFoldSum", fam, "(tanh(x) + tanh(y))/(1 + tanh(x)*tanh(y))", "tanh(x + y)", "xy"))
+            add(_r("tanhFoldDiff", fam, "(tanh(x) - tanh(y))/(1 - tanh(x)*tanh(y))", "tanh(x - y)", "xy"))
+            add(_r("halfTanhA", fam, "sinh(x)/(1 + cosh(x))", "tanh(x/2)", "x"))
+            add(_r("halfTanhB", fam, "(cosh(x) - 1)/sinh(x)", "tanh(x/2)", "x"))
+            add(_r("halfTanhSq", fam, "(cosh(x) - 1)/(cosh(x) + 1)", "tanh(x/2)^2", "x"))
+    return out
+
+
+def _reciprocal_rules():
+    out = []
+    for f, g in (("sec", "cos"), ("csc", "sin"), ("sech", "cosh"), ("csch", "sinh"), ("tan", "cot"), ("cot", "tan"),
+                 ("tanh", "coth"), ("coth", "tanh")):
+        for k in ("", "^2"):
+            out.append(_r(f"recip{f[0].upper()}{f[1:]}{'Sq' if k else ''}", "trig", f"1/{f}(x){k}", f"{g}(x){k}", "x"))
+    return out
+
+
+RULES += _trig_rules()
+RULES += [
+    # absolute values of trigonometric functions on the interval where the sign is fixed
+    _r("absCosCentral", "abs", "abs(cos(x))", "cos(x)", "x", [["-pi/2 <= x", "x <= pi/2"]]),
+    _r("absSinPositive", "abs", "abs(sin(x))", "sin(x)", "x", [["0 <= x", "x <= pi"]]),
+    _r("absSinNegative", "abs", "abs(sin(x))", "-sin(x)", "x", [["-pi <= x", "x <= 0"]], cost=1),
+    _r("absCoshAlways", "abs", "abs(cosh(x))", "cosh(x)", "x", [["element(x, reals)"]]),
+    _r("absSechAlways", "abs", "abs(sech(x))", "sech(x)", "x", [["element(x, reals)"]]),
+    # principal branch of the Lambert function: W(x e^x) = x for x >= -1
+    _r("lambertWExp", "special", "productLog(x*exp(x))", "x", "x", [["-1 <= x"]]),
+    # acot(y) = atan(1/y) is how the converter writes ArcCot; 1/cot(x) -> tan(x) first, then atanTan applies
+    _r("atanCot", "inverse", "atan(cot(x))", "pi/2 - x", "x", [["0 < x", "x < pi"]], cost=6),
+]
+
+
+RULES += _reciprocal_rules()
+
+# Products to sums and sums to products (TR8 and TR9 of Fu, Zhong, Zeng) as search moves: they enlarge the match, and
+# the search takes them only when the result cancels against other terms. ``single`` moves are tried one site at a time
+# and are left out of the saturation round (they undo each other). The hyperbolic forms follow by Osborn's rule.
+MOVES += [
+    _r("sinSinToSum", "trigProduct", "sin(x)*sin(y)", "(cos(x - y) - cos(x + y))/2", "xy", single=True),
+    _r("cosCosToSum", "trigProduct", "cos(x)*cos(y)", "(cos(x - y) + cos(x + y))/2", "xy", single=True),
+    _r("sinCosToSum", "trigProduct", "sin(x)*cos(y)", "(sin(x + y) + sin(x - y))/2", "xy", single=True),
+    _r("sinhSinhToSum", "trigProduct", "sinh(x)*sinh(y)", "(cosh(x + y) - cosh(x - y))/2", "xy", single=True),
+    _r("coshCoshToSum", "trigProduct", "cosh(x)*cosh(y)", "(cosh(x + y) + cosh(x - y))/2", "xy", single=True),
+    _r("sinhCoshToSum", "trigProduct", "sinh(x)*cosh(y)", "(sinh(x + y) + sinh(x - y))/2", "xy", single=True),
+    _r("sinPlusSin", "trigSum", "sin(x) + sin(y)", "2*sin((x + y)/2)*cos((x - y)/2)", "xy", single=True),
+    _r("sinMinusSin", "trigSum", "sin(x) - sin(y)", "2*cos((x + y)/2)*sin((x - y)/2)", "xy", single=True),
+    _r("cosPlusCos", "trigSum", "cos(x) + cos(y)", "2*cos((x + y)/2)*cos((x - y)/2)", "xy", single=True),
+    _r("cosMinusCos", "trigSum", "cos(x) - cos(y)", "-2*sin((x + y)/2)*sin((x - y)/2)", "xy", single=True),
+    _r("sinhPlusSinh", "trigSum", "sinh(x) + sinh(y)", "2*sinh((x + y)/2)*cosh((x - y)/2)", "xy", single=True),
+    _r("sinhMinusSinh", "trigSum", "sinh(x) - sinh(y)", "2*cosh((x + y)/2)*sinh((x - y)/2)", "xy", single=True),
+    _r("coshPlusCosh", "trigSum", "cosh(x) + cosh(y)", "2*cosh((x + y)/2)*cosh((x - y)/2)", "xy", single=True),
+    _r("coshMinusCosh", "trigSum", "cosh(x) - cosh(y)", "2*sinh((x + y)/2)*sinh((x - y)/2)", "xy", single=True),
+    _r("sinDoubleExpand", "trigAddition", "sin(2*x)", "2*sin(x)*cos(x)", "x", single=True),
+    _r("cosDoubleExpand", "trigAddition", "cos(2*x)", "2*cos(x)^2 - 1", "x", single=True),
+    _r("sinhDoubleExpand", "trigAddition", "sinh(2*x)", "2*sinh(x)*cosh(x)", "x", single=True),
+    _r("coshDoubleExpand", "trigAddition", "cosh(2*x)", "2*cosh(x)^2 - 1", "x", single=True),
 ]

@@ -229,6 +229,20 @@ static PatPtr compile(const PatPtr& p, std::vector<std::string>& names, bool clo
     }
     bool args_ok = p->kind == PKind::Call || p->kind == PKind::Add || p->kind == PKind::Mul;
     for (auto& a : q->args) a = compile(a, names, closed, args_ok);
+    q->ac_fixed.clear();
+    q->ac_seqs.clear();
+    q->ac_absorber = -1;
+    if (p->kind == PKind::Add || p->kind == PKind::Mul) {
+        for (size_t i = 0; i < q->args.size(); ++i) (q->args[i]->kind == PKind::Seq ? q->ac_seqs : q->ac_fixed).push_back((int)i);
+        if (q->ac_seqs.empty()) {  // the last blank (the arguments are orderless) absorbs the leftover terms
+            for (size_t i = q->ac_fixed.size(); i-- > 0;)
+                if (q->args[(size_t)q->ac_fixed[i]]->kind == PKind::Blank) {
+                    q->ac_absorber = q->ac_fixed[i];
+                    q->ac_fixed.erase(q->ac_fixed.begin() + (long)i);
+                    break;
+                }
+        }
+    }
     return q;
 }
 
@@ -367,32 +381,30 @@ struct Matcher {
 
     // Orderless, flat matching (see the module comment).
     struct Ac {
-        std::vector<const Pat*> fixed, seqs;
-        const Pat* absorber = nullptr;
+        const Pat* p = nullptr;
         const std::vector<Expr>* terms = nullptr;
-        std::vector<char> used;
+        char used_small[24];
+        std::vector<char> used_big;
+        char* used = used_small;
         Kind kind;
         Context* ctx;
     };
 
     bool match_ac(const Pat* p, const std::vector<Expr>& terms, Kind kind, Context* ctx, Cont k) {
         Ac ac;
-        for (auto& a : p->args) (a->kind == PKind::Seq ? ac.seqs : ac.fixed).push_back(a.get());
-        if (ac.seqs.empty()) {  // the last blank (the arguments are orderless) absorbs the leftover terms
-            for (size_t i = ac.fixed.size(); i-- > 0;)
-                if (ac.fixed[i]->kind == PKind::Blank) {
-                    ac.absorber = ac.fixed[i];
-                    ac.fixed.erase(ac.fixed.begin() + (long)i);
-                    break;
-                }
-        }
-        size_t need = ac.fixed.size() + (ac.absorber ? 1 : 0);
-        for (auto* s : ac.seqs) need += (size_t)s->min_len;
+        ac.p = p;
+        size_t need = p->ac_fixed.size() + (p->ac_absorber >= 0 ? 1 : 0);
+        for (int si : p->ac_seqs) need += (size_t)p->args[(size_t)si]->min_len;
         size_t n = terms.size();
         if (n < need) return true;
-        if (!ac.absorber && ac.seqs.empty() && n != ac.fixed.size()) return true;
+        if (p->ac_absorber < 0 && p->ac_seqs.empty() && n != p->ac_fixed.size()) return true;
         ac.terms = &terms;
-        ac.used.assign(n, 0);
+        if (n <= sizeof ac.used_small) {
+            std::fill(ac.used_small, ac.used_small + n, 0);
+        } else {
+            ac.used_big.assign(n, 0);
+            ac.used = ac.used_big.data();
+        }
         ac.kind = kind;
         ac.ctx = ctx;
         return assign(ac, 0, k);
@@ -400,12 +412,13 @@ struct Matcher {
 
     bool assign(Ac& ac, size_t i, Cont k) {
         const auto& terms = *ac.terms;
-        if (i == ac.fixed.size()) return finish(ac, k);
+        if (i == ac.p->ac_fixed.size()) return finish(ac, k);
+        const Pat* fixed = ac.p->args[(size_t)ac.p->ac_fixed[i]].get();
         for (size_t j = 0; j < terms.size(); ++j) {
             if (ac.used[j]) continue;
             ac.used[j] = 1;
             auto k2 = [&] { return assign(ac, i + 1, k); };
-            bool r = match(ac.fixed[i], terms[j], k2);
+            bool r = match(fixed, terms[j], k2);
             ac.used[j] = 0;
             if (!r) return false;
         }
@@ -416,26 +429,26 @@ struct Matcher {
         std::vector<Expr> rest;
         for (size_t j = 0; j < ac.terms->size(); ++j)
             if (!ac.used[j]) rest.push_back((*ac.terms)[j]);
-        if (ac.absorber) {
+        if (ac.p->ac_absorber >= 0) {
             if (rest.empty()) return true;
             Expr v = rest.size() == 1 ? rest[0] : (ac.kind == Kind::Add ? add(ac.ctx, rest) : mul(ac.ctx, rest));
-            return match(ac.absorber, v, k);
+            return match(ac.p->args[(size_t)ac.p->ac_absorber].get(), v, k);
         }
-        if (ac.seqs.empty()) return rest.empty() ? k() : true;
-        std::vector<std::vector<Expr>> groups(ac.seqs.size());
+        if (ac.p->ac_seqs.empty()) return rest.empty() ? k() : true;
+        std::vector<std::vector<Expr>> groups(ac.p->ac_seqs.size());
         return distribute(ac, rest, 0, groups, k);
     }
 
     // Every way of giving each leftover term to one of the sequence variables (terms keep canonical order).
     bool distribute(Ac& ac, const std::vector<Expr>& rest, size_t idx, std::vector<std::vector<Expr>>& groups, Cont k) {
-        size_t m = ac.seqs.size();
+        size_t m = ac.p->ac_seqs.size();
         if (m == 1) {
-            if ((int)rest.size() < ac.seqs[0]->min_len) return true;
-            return bind_seq(ac.seqs[0], rest.data(), rest.size(), ac.kind, k);
+            if ((int)rest.size() < ac.p->args[(size_t)ac.p->ac_seqs[0]].get()->min_len) return true;
+            return bind_seq(ac.p->args[(size_t)ac.p->ac_seqs[0]].get(), rest.data(), rest.size(), ac.kind, k);
         }
         if (idx == rest.size()) {
             for (size_t g = 0; g < m; ++g)
-                if ((int)groups[g].size() < ac.seqs[g]->min_len) return true;
+                if ((int)groups[g].size() < ac.p->args[(size_t)ac.p->ac_seqs[g]].get()->min_len) return true;
             return bind_groups(ac, groups, 0, k);
         }
         for (size_t g = 0; g < m; ++g) {
@@ -450,7 +463,7 @@ struct Matcher {
     bool bind_groups(Ac& ac, std::vector<std::vector<Expr>>& groups, size_t g, Cont k) {
         if (g == groups.size()) return k();
         auto k2 = [&] { return bind_groups(ac, groups, g + 1, k); };
-        return bind_seq(ac.seqs[g], groups[g].data(), groups[g].size(), ac.kind, k2);
+        return bind_seq(ac.p->args[(size_t)ac.p->ac_seqs[g]].get(), groups[g].data(), groups[g].size(), ac.kind, k2);
     }
 };
 
@@ -570,10 +583,74 @@ Rule make_rule_fn(const PatPtr& lhs, RhsFn fn, CondFn cond, const std::string& n
 
 namespace {
 
+// True when no rule can fire at a number, symbol, constant or product root: every left-hand side is rooted
+// in a call, a power or a sum (looking through conditions). Products and their numeric coefficients then
+// only need their factors visited, which spares building the scaled term nodes of a sum.
+bool root_is_call_pow_add(const Pat* p) {
+    switch (p->kind) {
+        case PKind::Call:
+        case PKind::Pow:
+        case PKind::Add: return true;
+        case PKind::Cond: return root_is_call_pow_add(p->args[0].get());
+        default: return false;
+    }
+}
+
+// Node -> rewritten node, open addressing on the (canonical) node pointer; the keys stay alive in the table.
+class FlatMemo {
+public:
+    const Expr* find(const Expr& k) const {
+        if (slots_.empty()) return nullptr;
+        size_t h = hash(k) & mask_;
+        while (slots_[h].key) {
+            if (slots_[h].key.get() == k.get()) return &slots_[h].val;
+            h = (h + 1) & mask_;
+        }
+        return nullptr;
+    }
+    void emplace(const Expr& k, const Expr& v) {
+        if ((n_ + 1) * 2 > slots_.size()) grow();
+        size_t h = hash(k) & mask_;
+        while (slots_[h].key) {
+            if (slots_[h].key.get() == k.get()) return;
+            h = (h + 1) & mask_;
+        }
+        slots_[h].key = k;
+        slots_[h].val = v;
+        ++n_;
+    }
+
+private:
+    struct Slot {
+        Expr key, val;
+    };
+    static size_t hash(const Expr& k) { return (size_t)(k.hash() ^ (k.hash() >> 29)); }
+    void grow() {
+        std::vector<Slot> old = std::move(slots_);
+        slots_.assign(old.empty() ? 1024 : old.size() * 2, Slot());
+        mask_ = slots_.size() - 1;
+        for (Slot& s : old) {
+            if (!s.key) continue;
+            size_t h = hash(s.key) & mask_;
+            while (slots_[h].key) h = (h + 1) & mask_;
+            slots_[h] = std::move(s);
+        }
+    }
+    std::vector<Slot> slots_;
+    size_t mask_ = 0, n_ = 0;
+};
+
 struct Engine {
     const std::vector<Rule>& rules;
-    ExprMap<Expr> memo;
+    FlatMemo memo;
     size_t applications = 0;
+    bool simple_roots = false;
+
+    Engine(const std::vector<Rule>& r, size_t) : rules(r) {
+        simple_roots = true;
+        for (const Rule& rule : rules)
+            if (!root_is_call_pow_add(rule.lhs.root().get())) simple_roots = false;
+    }
 
     bool fire(const Rule& r, const Expr& v, Expr& out) {
         bool fired = false;
@@ -590,8 +667,7 @@ struct Engine {
         // Atoms are cheaper to retry than to memoise (a hash node per atom); only a firing rule is remembered.
         const bool atom = v.kind() == Kind::Number || v.kind() == Kind::Symbol || v.kind() == Kind::Constant;
         if (!atom) {
-            auto it = memo.find(v);
-            if (it != memo.end()) return it->second;
+            if (const Expr* hit = memo.find(v)) return *hit;
         }
         Expr out;
         for (const Rule& r : rules) {
@@ -627,6 +703,28 @@ struct Engine {
                 return (b == p.base && e == p.exp) ? v : pow(b, e);
             }
             case Kind::Add:
+                if (simple_roots) {
+                    const auto& a = as<AddNode>(v);
+                    std::vector<Expr> kids;
+                    bool changed = false;
+                    for (size_t i = 0; i < a.terms.size(); ++i) {
+                        Expr r = go(a.terms[i]);
+                        if (r == a.terms[i]) {
+                            kids.push_back(Expr());
+                            continue;
+                        }
+                        if (!changed) {
+                            kids.reserve(a.terms.size());
+                            changed = true;
+                        }
+                        kids.push_back(std::move(r));
+                    }
+                    if (!changed) return v;
+                    for (size_t i = 0; i < a.terms.size(); ++i)
+                        if (!kids[i]) kids[i] = a.terms[i];
+                    return add_weighted(ctx, a.constant, a.coeffs, kids);
+                }
+                [[fallthrough]];
             case Kind::Mul: {
                 std::vector<Expr> terms = term_view(v), kids;
                 kids.reserve(terms.size());
@@ -646,7 +744,7 @@ struct Engine {
 }  // namespace
 
 Expr rewrite(const Expr& e, const std::vector<Rule>& rules, RewriteStats* stats) {
-    Engine eng{rules, {}, 0};
+    Engine eng(rules, 0);
     Expr r = eng.go(e);
     if (stats) {
         stats->steps += 1;
@@ -656,7 +754,7 @@ Expr rewrite(const Expr& e, const std::vector<Rule>& rules, RewriteStats* stats)
 }
 
 Expr rewrite_fixpoint(const Expr& e, const std::vector<Rule>& rules, size_t max_steps, RewriteStats* stats) {
-    Engine eng{rules, {}, 0};
+    Engine eng(rules, 0);
     std::vector<Expr> history{e};
     ExprMap<size_t> seen;  // DAG nodes are canonical per context, so node identity is structural equality
     seen.emplace(e, 0);

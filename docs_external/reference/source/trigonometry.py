@@ -18,7 +18,7 @@ denominators 5, 8, 10, 12, their inverses (atan(2 − √3) = π/12) and polygam
 (`trig.exact_values`; the rules are in docs_external/semantics.md §4).
 """,
     sections=[
-        ("Transformations", ["trig_expand", "trig_reduce", "trig_to_exp", "exp_to_trig", "trig_simplify"]),
+        ("Transformations", ["trig_expand", "trig_reduce", "trig_to_exp", "exp_to_trig", "trig_simplify", "trig_factor"]),
         ("Deciding identities", ["trig_identity"]),
         ("Exact values", ["trig.exact_values", "sin", "sec", "Catalan"]),
     ],
@@ -35,6 +35,17 @@ simplify(cos(x)**4 - sin(x)**4)           # cos(2 * x)
 ```
 """,
 )
+
+FACTOR_ALG = """- **Sum to product and Pythagorean rules:** C. Fu, W. Zhong, Z. Zeng, *Automated and readable simplification of
+  trigonometric expressions*, Math. Comput. Modelling 44 (2006) 1169-1177, rules TR5, TR6 (squares), TR9, TR10 (sums
+  and differences of sines and cosines), TR5-TR7 for the tangent forms; the hyperbolic table is the one obtained by
+  Osborn's rule (G. Osborn, *Mnemonic for hyperbolic formulae*, Math. Gazette 2 (1902) 189).
+- **Polynomial factorisation** of the sum with the trigonometric calls as atoms: the kernel's multivariate
+  factorisation over Q (FLINT)."""
+
+SHIFT_ALG = """- **Angle reduction:** the quarter-turn table sin(y + hπ/2), cos(y + hπ/2), ... is the reduction of Fu, Zhong, Zeng
+  (2006); an integer multiple of π in the argument is a period or antiperiod, (-1)^n, decided from the integer facts
+  of the assumption set."""
 
 ALG = """- **Decision procedure:** every sin, cos, tan, sinh, cosh, tanh and exp of an argument that is a Q(i)-linear
   combination of monomials (x, x², log x, …) plus a constant is written through variables exp(m/L) and exp(i m/L) per
@@ -93,6 +104,32 @@ ENTRIES = [
                     "Basic examples": ["trig_simplify(cos(x)**4 - sin(x)**4)", "trig_simplify(2*sin(x)*cos(x))",
                                        "trig_simplify(sin(x)**2 + cos(x)**2 + sin(2*x) - 2*sin(x)*cos(x))"]},
           related=["simplify", "trig_expand", "trig_reduce"], guides=G),
+    entry("trig_factor", [("trig_factor(expr)", "sums of trigonometric and hyperbolic terms written as products.")],
+          details=["Mathematica: `TrigFactor`; script: `trigFactor`.",
+                   "Sums of two sines, cosines, tangents, cotangents (and hyperbolic versions) become products of functions of the "
+                   "half sum and half difference; `1 +- cos(x)` becomes twice a squared half angle; `sin(x)^2 - sin(y)^2` becomes "
+                   "`sin(x - y) sin(x + y)`; the polynomial factorisation of the kernel splits the rest. Every step is an identity.",
+                   "The result is a factored form, not always smaller: use `simplify` for the smallest form."],
+          algorithms=FACTOR_ALG,
+          setup=SETUP,
+          examples={"Basic examples": ["trig_factor(sin(x) + sin(y))", "trig_factor(sin(x)**2 - sin(y)**2)", "trig_factor(1 - cos(x))",
+                                       "trig_factor(cosh(x) - cosh(y))"],
+                    "Scope": ["trig_factor(tan(x) + tan(y))", "trig_factor(sin(x) + sin(2*x) + sin(3*x))",
+                              "trig_factor(x*sin(x) + x*sin(y))"],
+                    "Properties and relations": ["trig_expand(trig_factor(sin(x) + sin(y)))"]},
+          related=["trig_expand", "trig_reduce", "trig_simplify", "factor"], guides=G),
+    entry("trig.shift_reduce", [("trig.shift_reduce(expr, facts=None)", "sin, cos, tan, cot, sec, csc with multiples of π/2 in the argument removed.")],
+          module="wolfsymb.trig",
+          summary="Quarter-turn and integer-multiple-of-π shifts: tan(x + π) = tan x, sin(π/2 + nπ) = (-1)^n.",
+          details=["`simplify` applies it. A rational multiple of π in the argument is reduced modulo π/2; a part that is an "
+                   "integer multiple of π under the integer facts gives the sign (-1)^n for sin, cos, sec, csc and nothing for tan, cot.",
+                   "Without the integer fact the symbolic part is left alone. A result that would be larger is not used."],
+          algorithms=SHIFT_ALG,
+          setup=SETUP + "n = symbol('n')\nfrom wolfsymb.trig import shift_reduce\n",
+          examples={"Basic examples": ["# facts: integer facts give the sign (-1)^n:\nshift_reduce(parse('sin(x + n*pi)'), facts=Assumptions(['element(n, integers)']))", "shift_reduce(tan(x + pi))", "shift_reduce(sin(x + pi/2))", "shift_reduce(cos(x - 3*pi/2))"],
+                    "Scope": ["simplify(cos(n*pi), assumptions='element(n, Integers)')",
+                              "simplify(cos(2*n*pi + x), assumptions='element(n, Integers)')"]},
+          related=["simplify", "trig_expand"], guides=G),
     entry("trig.exact_values", [("trig.exact_values(expr)", "expr with the exact values of trigonometric functions at "
                                                              "rational multiples of π with denominators 5, 8, 10, 12, of "
                                                              "their inverses, and of polygamma(1, 1/4), polygamma(1, 3/4).")],
@@ -131,6 +168,7 @@ ENTRIES = [
 WS_SCRIPTS = {
     'trig_expand': 'trigExpand(sin(2 x))',
     'trig_reduce': 'trigReduce(sin(x)^2)',
+    'trig_factor': 'trigFactor(sin(x) + sin(y))',
     'trig_simplify': 'trigSimplify(sin(x)^2 + cos(x)^2)',
     'trig_to_exp': 'trigToExp(cos(x))',
     'exp_to_trig': 'expToTrig(exp(I x))',

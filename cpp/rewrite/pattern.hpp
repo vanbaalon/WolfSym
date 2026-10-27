@@ -83,6 +83,10 @@ struct Pat {
     std::string head_name;
     std::vector<PatPtr> args;    // Call, Add, Mul, Pow (2), Cond (1)
     CondFn cond;                 // Cond
+    // Add, Mul (set by Pattern): indices into args of the fixed arguments, the sequences, and the blank that
+    // absorbs the leftover terms (-1: none). Precomputed so a match allocates nothing for them.
+    std::vector<int> ac_fixed, ac_seqs;
+    int ac_absorber = -1;
 };
 
 // Builders.

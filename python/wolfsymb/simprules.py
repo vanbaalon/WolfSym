@@ -23,6 +23,7 @@ __all__ = ["apply_rules", "rule_simplify", "holds", "rule_names", "rules_for"]
 _PI_LO, _PI_HI = Fraction(314159265358979, 10**14), Fraction(314159265358980, 10**14)
 _MAX_STEPS = 64
 _MINUS_ONE = api.number(-1)
+_SHIFTED = ("sin", "cos", "tan", "cot", "sec", "csc")
 
 
 # ------------------------------------------------------------------------------------------ deciding conditions
@@ -322,6 +323,9 @@ def apply_rules(expr, facts=None, assumptions=None):
     if not _relevant(e):
         return e
     normal, expanding = _rule_sets(facts)
+    if _has(e, _is_pi) and api._has_heads(e, _SHIFTED):
+        from .trig import shift_reduce  # multiples of pi/2 in the arguments of sin, cos, tan, ...
+        e = shift_reduce(e, facts)
     e = _run(e, normal)
     if "atan" in _heads_of(e):
         e = _atan_linear(e)

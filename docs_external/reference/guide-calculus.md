@@ -29,12 +29,14 @@ and numerical evaluation in certified ball arithmetic (Arb).
 - [`SeriesSum`](SeriesSum.md) — a sum of series with different non-analytic prefactors, returned by `series` when the terms of a sum cannot share one prefactor.
 - [`inverse_series`](inverse_series.md) — the series of the inverse function, in the same variable (Mathematica's `InverseSeries[s]`).
 - [`asymptotic`](asymptotic.md) — the leading term of f as x → +∞ (an expression).
+- [`asymptotic_solve`](asymptotic_solve.md) — the branches y(x) of the polynomial equation F(x, y) = 0 as x → +∞, up to n terms c·x^a each.
 - [`series_weighted`](series_weighted.md) — the multivariate expansion of f keeping the terms of total weight ≤ n.
 - [`GradedSeries`](GradedSeries.md) — a multivariate expansion truncated by weight, returned by `series_weighted`.
 
 ## Limits
 
 - [`limit`](limit.md) — the two-sided limit of f as x → a.
+- [`limit_multivariate`](limit_multivariate.md) — the limit of f as the variables tend to the point (finite values, `oo`, `-oo`).
 - [`directional_limit`](directional_limit.md) — the limit of f as x → a with Mathematica's `Direction` vocabulary.
 - [`max_limit`](max_limit.md) — the upper limit (lim sup) of f as x → a (a finite point, `oo` or `-oo`).
 - [`min_limit`](min_limit.md) — the lower limit (lim inf) of f as x → a; see `max_limit`.

@@ -51,7 +51,7 @@ series(hypergeometric0F1(b, x), x, 0, 2)
 hyper_simplify(hypergeometric0F1(b, -x**2/4))
 ```
 ```text
-= (1/2)^(1 - b) * x^(1 - b) * Gamma(b) * besselJ(b - 1, x)
+= 2^(b - 1) * x^(1 - b) * Gamma(b) * besselJ(b - 1, x)
 ```
 
 ### Possible issues

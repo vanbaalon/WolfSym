@@ -43,7 +43,7 @@ def test_bessel_and_airy_equations():
     s = dsolve(x ** 2 * D(y(x), 2) + x * D(y(x)) + (4 * x ** 2 - 1) * y(x), y(x))
     assert "besselJ(1, 2 * x)" in w.to_text(s)
     s = dsolve(x ** 2 * D(y(x), 2) + x * D(y(x)) - (x ** 2 + w.rational(1, 4)) * y(x), y(x))
-    assert "besselI(1/2, x)" in w.to_text(s) and "besselK(1/2, x)" in w.to_text(s)
+    assert "exp(x) / sqrt(x)" in w.to_text(s) and "exp(-x) / sqrt(x)" in w.to_text(s)   # half-integer order: elementary (Kovacic, C7)
     s = dsolve(D(y(x), 2) - x * y(x), y(x))
     assert "airyAi(x)" in w.to_text(s) and "airyBi(x)" in w.to_text(s)
     s = dsolve(D(y(x), 2) - (2 * x + 4) * y(x), y(x))

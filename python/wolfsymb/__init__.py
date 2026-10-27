@@ -35,7 +35,7 @@ from .algebra import (
 )
 from ._core import Context, Expr, FunctionHead
 from .solve import AlgebraicFunction, AlgebraicNumber, ParametricSolutions, Solutions, AssumedSolutions, solve
-from .trig import exp_to_trig, trig_expand, trig_identity, trig_reduce, trig_simplify, trig_to_exp
+from .trig import exp_to_trig, trig_expand, trig_factor, trig_identity, trig_reduce, trig_simplify, trig_to_exp
 from .specialvalues import special_value, special_values
 from .calculus import dsolve, euler_lagrange, integrate, power_expand, power_recurrence, substitute_function
 from .rootsum import root_sum, root_sum_explicit   # integration plan P4
@@ -64,6 +64,8 @@ from .numbertheory import (factor_integer, prime_q, next_prime, prime, prime_pi,
                            integer_digits, continued_fraction, from_continued_fraction, convergents)   # C8
 from .rsolve import rsolve, generating_function, series_coefficient   # C7 recurrences
 from .linsys import jordan_form, matrix_exp   # C7b linear ODE systems
+from .transforms import (laplace_transform, inverse_laplace_transform, fourier_transform, inverse_fourier_transform,   # C7 transforms
+                         mellin_transform, inverse_mellin_transform, dirac_delta, heaviside_theta)
 from .denest import rationalize_denominator, denest as denest_radicals   # C1b-lite: denesting, rationalising
 from .gammasimp import gamma_simplify   # C3.5
 from .powsimp import power_simplify   # C3 power and log merging
@@ -289,6 +291,8 @@ from .api import (
 )
 from .eta import EtaAlgebra
 from .limits_c6 import max_limit, min_limit, directional_limit  # C6: limsup/liminf, Mathematica Direction
+from .multilimit import limit_multivariate  # C6b: limits of several variables
+from .asymptotic import asymptotic, asymptotic_solve  # C6b: exp-log asymptotics (extends api.asymptotic)
 from .api import eta  # the function, not the submodule wolfsymb.eta
 from . import viz  # portable browser graphics; no renderer process at import time
 from . import polylog  # numerics: wolfsymb.polylog.mzv, hpl, G, ...

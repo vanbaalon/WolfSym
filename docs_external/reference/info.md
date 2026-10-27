@@ -71,7 +71,7 @@ sorted(info('integrate').to_json())[:6]
 info('integrat')
 ```
 ```text
-! KeyError: "no help for 'integrat'; did you mean integrate, floor, integerQ, sinIntegral, logIntegral?"
+! KeyError: "no help for 'integrat'; did you mean integrate, nintegrate, floor, integerQ, sinIntegral?"
 ```
 
 ### Scripts

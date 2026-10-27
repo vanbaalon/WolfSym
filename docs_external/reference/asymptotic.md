@@ -3,15 +3,15 @@
 > `asymptotic(f, x)`  
 > the leading term of f as x → +∞ (an expression).
 >
-> `asymptotic(f, x, a, terms=k)`  
-> the first k nonzero terms at x = a, truncated.
+> `asymptotic(f, x, a, n)`  
+> the first n nonzero terms at x = a (`oo`, `-oo` or a finite point approached from above).
 
 *Module:* `wolfsymb`
 
 ## Details
 
-- Equivalent to `series(f, x, a, terms=k).truncate()`: prefactors are kept (Stirling's formula for Γ).
-- Mathematica: `Asymptotic[f, x -> a]` (leading term).
+- Power-log expansions come from `series(f, x, a, terms=n).truncate()`: prefactors are kept (Stirling's formula for Γ). When the series engine cannot expand f (nested exponentials and logarithms such as `exp(x + exp(-x))`, `log(log(x))/x`), the terms are computed one at a time by Gruntz's algorithm in the exp-log scale and subtracted; an oscillating factor that does not decay raises UnsupportedDomainError.
+- Mathematica: `Asymptotic[f, x -> a]` (leading term), `SeriesTermGoal -> n`.
 
 ## Examples
 
@@ -21,7 +21,7 @@
 asymptotic(gamma(u), u)
 ```
 ```text
-= sqrt(2) * sqrt(pi) * exp(u * (log(u) - 1)) / sqrt(u)
+= exp(u * (log(u) - 1)) * sqrt(2 * pi) / sqrt(u)
 ```
 
 ```python
@@ -60,15 +60,31 @@ asymptotic(gamma(u + a) / gamma(u + b), u)
 asymptotic(gamma(u), u, point=oo, terms=2)
 ```
 ```text
-= exp(u * (log(u) - 1)) * (sqrt(2) * sqrt(pi) / sqrt(u) + sqrt(2) * sqrt(pi) / (12 * u^(3/2)))
+= exp(u * (log(u) - 1)) * (sqrt(2 * pi) / sqrt(u) + sqrt(2 * pi) / (12 * u^(3/2)))
 ```
 
-## Options
+### Nested exponentials
 
-| Option | Type | Default | Meaning |
-|---|---|---|---|
-| `point` |  | `'oo'` | the expansion point |
-| `terms` | int | `1` | The first ``terms`` nonzero terms of the expansion at point (default oo). |
+```python
+asymptotic(exp(x + exp(-x)), x, oo, 3)
+```
+```text
+= exp(x) + exp(-x) / 2 + 1
+```
+
+```python
+asymptotic(log(1 + exp(x)), x, oo, 3)
+```
+```text
+= x - exp(-2 * x) / 2 + exp(-x)
+```
+
+```python
+asymptotic(exp(exp(x)) / exp(exp(x - exp(-x))), x, oo, 2)
+```
+```text
+= exp(1) - exp(1 - x) / 2
+```
 
 ## Algorithms and credits
 
@@ -94,9 +110,13 @@ asymptotic(gamma(u), u, point=oo, terms=2)
   *Computing Stieltjes constants using complex integration*, Math. Comp. 88 (2019),
   [arXiv:1804.01679](https://arxiv.org/abs/1804.01679).
 
+- Gruntz's algorithm (MRV set, rewriting in w = exp(−A), recursion on the leading coefficient): D. Gruntz, *On computing limits in a symbolic
+  manipulation system*, PhD thesis, ETH Zurich (1996); multiseries view: B. Salvy and J. Shackell, *Symbolic asymptotics: multiseries of
+  inverse functions*, J. Symbolic Comput. 27 (1999); termination: J. van der Hoeven, *Transseries and real differential algebra*, LNM 1888 (2006).
+
 ## Related functions
 
-[`series`](series.md) · [`limit`](limit.md) · [`Series.truncate`](Series.truncate.md)
+[`series`](series.md) · [`limit`](limit.md) · [`Series.truncate`](Series.truncate.md) · [`asymptotic_solve`](asymptotic_solve.md)
 
 ## Guides
 

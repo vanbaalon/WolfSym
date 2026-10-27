@@ -40,6 +40,8 @@ legendre: Legendre functions
 mathematica-compatibility: Mathematica compatibility
 number-fields: Number fields and factoring over extensions
 number-theory: Integers and number theory
+numeric-odes: Numerical ODEs, events and shooting
+numeric-quadrature: Numerical integration and observables
 numeric-spectra: Numerical spectra and matrix functions
 numeric-workflows: Numerical functions, local roots and interpolation
 physics-special-functions: Physics special functions
@@ -56,6 +58,7 @@ simplification-radicals-gamma: Radicals and Gamma ratios in simplify
 special-values: Special values
 tensors: Indexed tensors
 transcendental-solve: Transcendental and radical equations
+transforms: Integral transforms
 trigonometry: Trigonometric identities
 visualization: Plotting: scripts and wolfsymb.viz
 ```

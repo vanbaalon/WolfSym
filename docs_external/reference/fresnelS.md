@@ -29,7 +29,7 @@ evaluate(fresnelS(1), backend='arb', digits=20)
 integrate(sin(x**2), x)
 ```
 ```text
-= sqrt(2) * sqrt(pi) * fresnelS(sqrt(2) * x / sqrt(pi)) / 2
+= fresnelS(sqrt(2) * x / sqrt(pi)) * sqrt(2 * pi) / 2
 ```
 
 ```python

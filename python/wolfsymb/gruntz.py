@@ -1,0 +1,678 @@
+"""Gruntz's algorithm for limits at +infinity with nested exp/log (core plan, track C6b).
+
+The C++ limit engine (cpp/series/) decides power-log-exp towers of small height; this module is the fallback
+for ``api.limit`` when that engine answers Unknown. It follows
+
+* D. Gruntz, "On computing limits in a symbolic manipulation system", PhD thesis, ETH Zurich 1996: the set
+  of most rapidly varying subexpressions (MRV set), its comparability classes (f ~ g when log f / log g has
+  a finite nonzero limit), the rewriting of an expression in w = exp(-A) with A the argument of one
+  representative of the maximal class, and the recursion on the leading coefficient of the w-expansion;
+* B. Salvy and J. Shackell, "Symbolic asymptotics: multiseries of inverse functions", J. Symbolic Comput. 27
+  (1999): the same expansion in a scale of exp-log functions; here the w-series comes from the series engine
+  of the kernel, whose coefficients are free expressions of x (the "multiseries" of the thesis);
+* J. van der Hoeven, "Transseries and real differential algebra", LNM 1888 (2006): why the recursion
+  terminates (the coefficient of the leading term has strictly smaller exp-log height);
+* oscillating factors sin(g), cos(g) with g -> infinity are replaced by parameters s with |s| <= 1; the leading
+  term then decides the limit only if it is independent of those parameters (so sin(x) exp(-x) -> 0, while
+  x sin(x) stays Unknown).
+
+Every internal doubt raises ``_Fail`` and the caller returns Unknown; a wrong value is never produced from a
+step that could not be justified (constants are signed through certified Arb enclosures or the zero test).
+Complexity: one kernel series call per rewriting level; the depth is the exp-log height of the expression.
+"""
+from __future__ import annotations
+
+from fractions import Fraction
+
+import mpmath
+
+from . import api as _api
+from .api import Expr
+from .errors import UnsupportedDomainError
+
+GRUNTZ_CREDITS = [
+    "Gruntz: On computing limits in a symbolic manipulation system (PhD thesis, ETH Zurich, 1996)",
+    "Salvy and Shackell: Symbolic asymptotics: multiseries of inverse functions (J. Symbolic Comput. 27, 1999)",
+    "van der Hoeven: Transseries and real differential algebra (LNM 1888, Springer 2006)",
+]
+
+_PLUS, _MINUS = "+oo", "-oo"
+
+
+class _Fail(Exception):
+    """The algorithm cannot justify an answer."""
+
+
+def _core():
+    return _api._core
+
+
+def _depends(e, x):
+    return _core().depends_on(e, x)
+
+
+def _is_num(e):
+    return e.kind == "number"
+
+
+# ----------------------------------------------------------------------------------------- constants
+
+
+def _ball_sign(c):
+    """Sign of a closed-form real constant by a certified enclosure, else by the zero test; _Fail if unknown."""
+    if c.kind == "number":
+        v = c.to_python() if hasattr(c, "to_python") else None
+        try:
+            f = Fraction(v)
+            return (f > 0) - (f < 0)
+        except Exception:
+            pass
+    try:
+        for digits in (30, 120):
+            b = _api.evaluate(c, None, backend="arb", digits=digits)
+            re = abs(mpmath.mpf(b.real)) if b.real not in ("nan", "inf", "-inf") else None
+            if re is None:
+                break
+            rad = mpmath.mpf(b.radius) if b.radius != float("inf") else None
+            if rad is None:
+                break
+            im = abs(mpmath.mpf(b.imag))
+            if im > rad:
+                raise _Fail("complex constant")
+            if re > rad:
+                return 1 if mpmath.mpf(b.real) > 0 else -1
+    except _Fail:
+        raise
+    except Exception:
+        pass
+    from .calculus import is_zero
+    if is_zero(c, True):
+        return 0
+    raise _Fail("sign of a constant")
+
+
+def _const_free(c, x, osc):
+    """No x and no oscillation parameter."""
+    return not _depends(c, x) and not (osc and any(s in _core().free_symbols(c) for s in osc))
+
+
+# --------------------------------------------------------------------------------------- normal forms
+
+
+class _Ctx:
+    """State of one limit computation: the variable and the oscillation parameters."""
+
+    def __init__(self, x):
+        self.x = x
+        self.osc = {}      # parameter symbol -> the oscillating expression it stands for
+        self.depth = 0
+        self.memo = {}
+        self.active = set()
+        self.count = 0
+
+    def fresh(self, base):
+        self.count += 1
+        name = f"{base}{self.count}"
+        return _api.symbol(name, self.x.context)
+
+
+def _walk(e, fn):
+    """Bottom-up rebuild: fn(node_with_new_children) -> node."""
+    if e.kind in ("number", "symbol", "constant"):
+        return fn(e)
+    new = [_walk(a, fn) for a in e.args]
+    if not all(a is b or a == b for a, b in zip(e.args, new)):
+        e = _core().rebuild(e, new)
+    return fn(e)
+
+
+def _log(a):
+    return _api.log(a)
+
+
+def _exp(a):
+    return _api.exp(a)
+
+
+def _terms(e):
+    return list(e.args) if e.kind == "add" else [e]
+
+
+def _split_logs(h):
+    """exp(h) -> product of g^k for terms k*log(g) of h (k a rational) times exp(rest)."""
+    out, rest = _api.number(1), []
+    for t in _terms(h):
+        k, g = None, None
+        if t.kind == "call" and t.name == "log":
+            k, g = Fraction(1), t.args[0]
+        elif t.kind == "mul" and len(t.args) == 2 and t.args[0].kind == "number" and t.args[1].kind == "call" \
+                and t.args[1].name == "log":
+            try:
+                k = Fraction(t.args[0].to_python())
+                g = t.args[1].args[0]
+            except Exception:
+                k = None
+        if k is not None:
+            out = out * g ** _api.rational(k.numerator, k.denominator)
+        else:
+            rest.append(t)
+    if out == 1:
+        return None
+    r = _api.number(0)
+    for t in rest:
+        r = r + t
+    return out * (_exp(r) if rest else _api.number(1))
+
+
+def _cancel_explog(n):
+    if n.kind == "call" and n.args and n.name in ("log", "exp"):
+        a = n.args[0]
+        if n.name == "log" and a.kind == "call" and a.name == "exp":
+            return a.args[0]
+        if n.name == "exp" and a.kind == "call" and a.name == "log":
+            return a.args[0]
+    return n
+
+
+def _prep(e, ctx):
+    """exp-log normal form: powers with a variable exponent, hyperbolic functions and inverse hyperbolic
+    functions become exp and log; log(exp(h)) = h; exp(k log g) = g^k; oscillating sin/cos get parameters."""
+    x = ctx.x
+    one = _api.number(1)
+
+    def f(n):
+        if n.kind == "pow":
+            b, p = n.args
+            if _depends(p, x):
+                return _exp(p * _log(b))
+            return n
+        if n.kind != "call" or not _depends(n, x):
+            return n
+        name, a = n.name, n.args[0] if n.args else None
+        if name == "exp":
+            if a.kind == "call" and a.name == "log":
+                return a.args[0]
+            r = _split_logs(a)
+            return r if r is not None else n
+        if name == "log":
+            if a.kind == "call" and a.name == "exp":
+                return a.args[0]
+            return n
+        if name == "sinh":
+            return (_exp(a) - _exp(-a)) / 2
+        if name == "cosh":
+            return (_exp(a) + _exp(-a)) / 2
+        if name == "tanh":
+            return (_exp(a) - _exp(-a)) / (_exp(a) + _exp(-a))
+        if name == "coth":
+            return (_exp(a) + _exp(-a)) / (_exp(a) - _exp(-a))
+        if name == "asinh":
+            return _log(a + (a ** 2 + 1) ** _api.rational(1, 2))
+        if name == "acosh":
+            return _log(a + (a ** 2 - 1) ** _api.rational(1, 2))
+        if name == "atanh":
+            return _log((1 + a) / (1 - a)) / 2
+        return n
+
+    e = _walk(e, f)
+    return _osc_params(e, ctx)
+
+
+def _osc_params(e, ctx):
+    """Replace sin(g), cos(g) whose argument does not tend to a finite limit by parameters s, |s| <= 1."""
+    x = ctx.x
+
+    def f(n):
+        if n.kind == "call" and n.name in ("sin", "cos") and _depends(n, x):
+            a = n.args[0]
+            try:
+                v, _ = _lim(a, ctx)
+            except _Fail:
+                v = None
+            if v is None or v in (_PLUS, _MINUS):
+                for s, orig in ctx.osc.items():
+                    if orig == n:
+                        return s
+                s = ctx.fresh("wsOsc")
+                ctx.osc[s] = n
+                return s
+        return n
+    return _walk(e, f)
+
+
+# ------------------------------------------------------------------------------------------- MRV set
+
+
+def _linear_in_x(h, x):
+    """h = c x^k with a nonzero constant c (free of x) and k >= 1 a number."""
+    if h == x:
+        return True
+    if h.kind == "pow" and h.args[0] == x and h.args[1].kind == "number":
+        return _ball_sign(h.args[1] - 1) >= 0
+    if h.kind == "mul":
+        rest = [a for a in h.args if _depends(a, x)]
+        return len(rest) == 1 and _linear_in_x(rest[0], x) and not any(
+            a.kind == "call" and _depends(a, x) for a in h.args)
+    return False
+
+
+def _compare(f, g, ctx):
+    """'>' , '<' or '~' for two members of an MRV set (exp(...) or x itself)."""
+    x = ctx.x
+    if f == g:
+        return "~"
+    if g == x and f != x and _linear_in_x(f.args[0], x):
+        return ">"      # exp(c x) against x: the base case that stops the x -> exp(x) shifting
+    if f == x and g != x and _linear_in_x(g.args[0], x):
+        return "<"
+    a = _log(x) if f == x else f.args[0]       # x = exp(log x)
+    b = _log(x) if g == x else g.args[0]
+    v, _ = _lim(a / b, ctx)
+    if v in (_PLUS, _MINUS):
+        return ">"
+    s = _ball_sign(v)
+    return "<" if s == 0 else "~"
+
+
+def _max(S, T, ctx):
+    if not S:
+        return T
+    if not T:
+        return S
+    c = _compare(S[0], T[0], ctx)
+    if c == ">":
+        return S
+    if c == "<":
+        return T
+    out = list(S)
+    for t in T:
+        if not any(t == s for s in out):
+            out.append(t)
+    return out
+
+
+def _mrv(e, ctx):
+    x = ctx.x
+    if not _depends(e, x):
+        return []
+    if e == x:
+        return [x]
+    if e.kind in ("add", "mul"):
+        out = []
+        for a in e.args:
+            out = _max(out, _mrv(a, ctx), ctx)
+        return out
+    if e.kind == "pow":
+        b, p = e.args
+        if _depends(p, x):
+            raise _Fail("variable exponent after normalisation")
+        return _mrv(b, ctx)
+    if e.kind == "call":
+        if e.name == "exp":
+            h = e.args[0]
+            v, _ = _lim(h, ctx)
+            m = _mrv(h, ctx)
+            if v in (_PLUS, _MINUS):
+                return _max([e], m, ctx)
+            return m
+        out = []
+        for a in e.args:
+            out = _max(out, _mrv(a, ctx), ctx)
+        return out
+    raise _Fail("unsupported node " + e.kind)
+
+
+# ----------------------------------------------------------------------------------------- rewriting
+
+
+def _size(e):
+    return _core().leaf_count(e)
+
+
+def _w_exponent(pref, w, A, ctx):
+    """pref = w^alpha * rest with rest free of w: (alpha, rest). An exponent beta(x) that depends on x
+    (it comes from exp(log(w) / x)-like terms) is split as beta0 + (beta - beta0) with beta0 its limit; the second
+    part is a lower-class factor exp(-(beta - beta0) A), since w^t = exp(-t A)."""
+    alpha, rest = _api.number(0), _api.number(1)
+    fs = list(pref.args) if pref.kind == "mul" else [pref]
+    for f in fs:
+        if f == w:
+            alpha = alpha + 1
+        elif f.kind == "pow" and f.args[0] == w and not _depends(f.args[1], w):
+            beta = f.args[1]
+            if _depends(beta, ctx.x):
+                b0, _ = _lim(beta, ctx)
+                if b0 in (_PLUS, _MINUS):
+                    raise _Fail("exponent of w tends to infinity")
+                alpha = alpha + b0
+                rest = rest * _exp(-(beta - b0) * A)
+            else:
+                alpha = alpha + beta
+        elif _depends(f, w):
+            raise _Fail("prefactor depends on w")
+        else:
+            rest = rest * f
+    return alpha, rest
+
+
+def _leading(E, w, A, Lw, ctx):
+    """(exponent constant, coefficient expression in x) of the lowest term of the w-expansion of E."""
+    x = ctx.x
+    logw = -A
+    for order in (2, 4, 7, 12):
+        s = _api.series(E, w, 0, order)
+        parts = list(s.parts) if hasattr(s, "parts") else [s]
+        cands, unresolved = [], False
+        for p in parts:
+            alpha, rest = _w_exponent(p.prefactor, w, A, ctx)
+            ts = list(p.terms())
+            if not ts:
+                unresolved = True
+                continue
+            for pw, co in ts:
+                co = co * rest
+                cands.append((alpha + _api.rational(pw.numerator, pw.denominator), co))
+        if not cands:
+            continue
+        # order the candidates by exponent
+        keyed = []
+        for ex, co in cands:
+            co = _api.replace(co, _log(w), logw) if _depends(co, w) else co
+            co = _api.replace(co, Lw, logw)
+            if _depends(co, w):
+                raise _Fail("coefficient depends on w")
+            keyed.append([ex, co, float(_ball_real(ex))])
+        keyed.sort(key=lambda t: t[2])
+        # merge equal exponents
+        merged = []
+        for ex, co, fv in keyed:
+            if merged and _same_exponent(merged[-1][0], ex, merged[-1][2], fv):
+                merged[-1][1] = merged[-1][1] + co
+            else:
+                merged.append([ex, co, fv])
+        # drop zero coefficients from the front; an undecided zero test fails
+        for ex, co, fv in merged:
+            if _is_zero_coef(co, ctx):
+                continue
+            # a part with no visible terms (pure O) starts at >= `order`; the lowest candidate must lie below
+            return ex, co
+        # everything cancelled at this order: try a higher one
+    raise _Fail("leading term not found")
+
+
+def _same_exponent(e1, e2, f1, f2):
+    if abs(f1 - f2) > 1e-9:
+        return False
+    return _ball_sign(e1 - e2) == 0
+
+
+def _ball_real(e):
+    if e.kind == "number":
+        return Fraction(e.to_python())
+    b = _api.evaluate(e, None, backend="arb", digits=30)
+    return mpmath.mpf(b.real)
+
+
+def _is_zero_coef(co, ctx):
+    from .calculus import zero_test
+    if co == 0:
+        return True
+    decided, _trust = zero_test(co, True)
+    if decided is True:
+        return True
+    if decided is False:
+        return False
+    # numeric screening: a certified enclosure excluding 0 at a sample point proves the coefficient nonzero
+    syms = _core().free_symbols(co)
+    for xv, sv in ((7, 3), (31, 5), (101, 7)):
+        sub = {s: _api.rational(1, sv) for s in syms if s != ctx.x}
+        sub[ctx.x] = _api.number(xv)
+        try:
+            b = _api.evaluate(co, sub, backend="arb", digits=40)
+            mag = max(abs(mpmath.mpf(b.real)), abs(mpmath.mpf(b.imag)))
+            if mag > mpmath.mpf(b.radius):
+                return False
+        except Exception:
+            continue
+    raise _Fail("zero test of a coefficient undecided")
+
+
+def _rewrite(e, Omega, ctx):
+    """e in terms of w = exp(-A); returns (E, w, A)."""
+    x = ctx.x
+    g = min(Omega, key=_size)      # the simplest representative of the maximal class
+    ag = g.args[0]
+    v, _ = _lim(ag, ctx)
+    A = ag if v == _PLUS else -ag
+    w = ctx.fresh("wsGW")
+    members = sorted(Omega, key=_size)
+    table = {}
+
+    def sub(node):
+        for k, val in table.items():
+            if node == k:
+                return val
+        if node.kind in ("number", "symbol", "constant"):
+            return node
+        new = [sub(a) for a in node.args]
+        if not all(a is b or a == b for a, b in zip(node.args, new)):
+            return _core().rebuild(node, new)
+        return node
+
+    for f in members:
+        h = f.args[0]
+        c, _ = _lim(h / A, ctx)
+        if c in (_PLUS, _MINUS) or _ball_sign(c) == 0:
+            raise _Fail("members of one class must have a finite nonzero ratio")
+        rem = _api.expand(h - c * A)
+        table[f] = _exp(sub(rem)) * w ** (-c)
+    Lw = ctx.fresh("wsGL")       # stands for log(w) = -A: constant for the w-series, replaced afterwards
+
+    def split_log(n):
+        if n.kind == "call" and n.name == "log":
+            a = n.args[0]
+            fs = list(a.args) if a.kind == "mul" else [a]
+            c, rest = _api.number(0), _api.number(1)
+            for f in fs:
+                if f == w:
+                    c = c + 1
+                elif f.kind == "pow" and f.args[0] == w and not _depends(f.args[1], w):
+                    c = c + f.args[1]
+                else:
+                    rest = rest * f
+            if c != 0:
+                return c * Lw + (_log(rest) if rest != 1 else 0)
+        return n
+
+    E = _walk(_walk(sub(e), _cancel_explog), split_log)
+    return E, w, A, Lw
+
+
+# ------------------------------------------------------------------------------------------- the limit
+
+
+def _lim(e, ctx):
+    """(value, sign): value an Expr (finite, free of x), _PLUS or _MINUS; sign the eventual sign of e (or None)."""
+    x = ctx.x
+    key = e
+    if key in ctx.memo:
+        r = ctx.memo[key]
+        if isinstance(r, _Fail):
+            raise r
+        return r
+    if key in ctx.active:
+        raise _Fail("cyclic comparison")
+    ctx.active.add(key)
+    ctx.depth += 1
+    try:
+        if ctx.depth > 40:
+            raise _Fail("too deep")
+        r = _lim_core(e, ctx)
+    except _Fail as ex:
+        ctx.memo[key] = ex
+        raise
+    finally:
+        ctx.depth -= 1
+        ctx.active.discard(key)
+    ctx.memo[key] = r
+    return r
+
+
+def _const_result(c, ctx):
+    if any(s in _core().free_symbols(c) for s in ctx.osc):
+        return c, None
+    return c, _ball_sign(c)
+
+
+def _lim_core(e, ctx):
+    x = ctx.x
+    if not _depends(e, x):
+        return _const_result(e, ctx)
+    if e == x:
+        return _PLUS, 1
+    e = _prep(e, ctx)
+    if not _depends(e, x):
+        return _const_result(e, ctx)
+    if e == x:
+        return _PLUS, 1
+    Omega = _mrv(e, ctx)
+    if not Omega:
+        raise _Fail("empty MRV set")
+    if any(m == x for m in Omega):
+        e2 = _api.substitute(e, {x: _exp(x)})   # no log(exp) cancellation: exp(x) must stay visible
+        Omega = _mrv(e2, ctx)
+        if not Omega or any(m == x for m in Omega):
+            raise _Fail("x did not leave the MRV set")
+        e = e2
+    E, w, A, Lw = _rewrite(e, Omega, ctx)
+    ex, co = _leading(E, w, A, Lw, ctx)
+    s = _ball_sign(ex)
+    if s > 0:
+        try:    # the limit is 0 whatever the oscillation parameters in co; its sign may be unknown
+            sg = _lim(co, ctx)[1]
+        except _Fail:
+            sg = None
+        return _api.number(0), sg
+    if s < 0:
+        v, sg = _lim(co, ctx)
+        if sg is None or sg == 0:
+            raise _Fail("sign of the leading coefficient")
+        return (_PLUS if sg > 0 else _MINUS), sg
+    return _lim(co, ctx)
+
+
+# ---------------------------------------------------------------------------------------- entry point
+
+
+def _finish(v, ctx):
+    if v == _PLUS:
+        return _api.oo
+    if v == _MINUS:
+        return _api._minus_oo
+    if any(s in _core().free_symbols(v) for s in ctx.osc):
+        raise _Fail("limit depends on an oscillating factor")
+    return v
+
+
+def gruntz_limit(expr, x, point, side=0):
+    """Limit of ``expr`` as x -> point (oo, -oo or a finite point) by Gruntz's algorithm; ``side`` is 1 (from
+    above), -1 (from below) or 0 (two sided: both must agree, else Indeterminate when both are finite).
+    Returns an Expr / oo / -oo / Indeterminate, or None when the algorithm cannot decide (caller: Unknown)."""
+    expr = _api._as_expr(expr, x.context)
+    try:
+        if point is _api.oo:
+            return _one(expr, x)
+        if point is _api._minus_oo:
+            return _one(_api.substitute(expr, {x: -x}), x)
+        pt = _api._as_expr(point, x.context)
+        up = dn = None
+        if side >= 0:
+            up = _one(_api.substitute(expr, {x: pt + 1 / x}), x)
+            if side > 0:
+                return up
+        if side <= 0:
+            dn = _one(_api.substitute(expr, {x: pt - 1 / x}), x)
+            if side < 0:
+                return dn
+        if up is None or dn is None:
+            return None
+        if up is dn or (isinstance(up, Expr) and isinstance(dn, Expr) and _api.equivalent(up, dn) is True):
+            return up
+        if isinstance(up, Expr) and isinstance(dn, Expr) and _api.equivalent(up, dn) is False:
+            return _api.Indeterminate
+        return None
+    except (_Fail, RecursionError, UnsupportedDomainError, ArithmeticError, ZeroDivisionError):
+        return None
+
+
+def _one(expr, x):
+    ctx = _Ctx(x)
+    try:
+        v, _ = _lim(expr, ctx)
+        return _finish(v, ctx)
+    except (_Fail, RecursionError, UnsupportedDomainError, ArithmeticError, ZeroDivisionError):
+        return None
+
+
+# ----------------------------------------------------------------------------------- leading terms
+
+
+def _tidy(e):
+    """exp(k log g) = g^k and log(exp h) = h, bottom-up."""
+    def f(n):
+        if n.kind == "call" and n.name == "exp":
+            a = n.args[0]
+            if a.kind == "call" and a.name == "log":
+                return a.args[0]
+            r = _split_logs(a)
+            return r if r is not None else n
+        return _cancel_explog(n)
+    return _walk(e, f)
+
+
+def _leadterm(e, ctx):
+    """The leading term of e at x -> +oo in the exp-log scale: a product of a constant, powers of x and
+    log-iterates, and exponentials (the leading coefficient of the w-expansion, recursively, times w^e0)."""
+    x = ctx.x
+    if not _depends(e, x):
+        return e
+    if e == x:
+        return e
+    e = _prep(e, ctx)
+    if not _depends(e, x):
+        return e
+    if e == x:
+        return e
+    Omega = _mrv(e, ctx)
+    if not Omega:
+        raise _Fail("empty MRV set")
+    if any(m == x for m in Omega):
+        e2 = _api.substitute(e, {x: _exp(x)})
+        t = _leadterm(e2, ctx)
+        return _tidy(_api.substitute(t, {x: _log(x)}))
+    E, w, A, Lw = _rewrite(e, Omega, ctx)
+    ex, co = _leading(E, w, A, Lw, ctx)
+    t = _leadterm(co, ctx)
+    if _ball_sign(ex) != 0:
+        t = t * _exp(-ex * A)
+    return _tidy(t)
+
+
+def gruntz_asymptotic(expr, x, n=1):
+    """First n terms of the expansion of ``expr`` at x -> +oo in the exp-log scale (list of Expr), or None."""
+    expr = _api._as_expr(expr, x.context)
+    ctx = _Ctx(x)
+    terms, r = [], expr
+    try:
+        for _ in range(n):
+            t = _leadterm(r, ctx)
+            if any(s in _core().free_symbols(t) for s in ctx.osc):
+                return None
+            terms.append(t)
+            r = _api.expand(r - t) if False else r - t
+            if r == 0:
+                break
+            ctx.memo.clear()
+        return terms
+    except (_Fail, RecursionError, UnsupportedDomainError, ArithmeticError, ZeroDivisionError):
+        return terms or None

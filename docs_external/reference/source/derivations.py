@@ -334,6 +334,13 @@ ENTRIES = [
                    "integrable functions of t. Conditions fix the constants; the answer is a list of equations x(t) = .... "
                    "Coefficients depending on t, nonlinear terms and singular leading coefficients raise E_UNSUPPORTED_DOMAIN. "
                    "Solutions with `root` objects are checked numerically (50 digits), the others exactly.",
+                   "New classes (core plan C7, `wolfsymb.kovacic` and `wolfsymb.odeclasses`): second-order linear equations with "
+                   "rational coefficients by Kovacic's algorithm (Liouvillian solutions: exponentials of rational functions, "
+                   "algebraic solutions of the dihedral case, a proof of none for Airy- and Weber-type equations; the second "
+                   "solution by reduction of order, an `integral(f, x)` when it is not closed; Bessel functions of half-integer "
+                   "order come out elementary), and first-order Riccati (by linearisation or a known solution), exact equations "
+                   "with integrating factors, Bernoulli of any exponent, homogeneous and Clairaut equations. Implicit solutions "
+                   "F(x, y) = C1 are returned as equations. See `kovacic`, `riccati`.",
                    "Integration constants are C1, C2, … (names already in the equation are skipped). Several branches "
                    "are returned as a list. Each solution is substituted into the equation and checked."],
           setup=SETUP,
@@ -350,7 +357,7 @@ ENTRIES = [
                         "# Legendre's equation of non-integer degree: 2F1 in x^2\n"
                         "dsolve((1 - x**2)*diff(y(x), x, 2) - 2*x*diff(y(x), x) + Fraction(4, 9)*y(x), y(x))",
                         "# third order: 0F2 in x^4/64\ndsolve(diff(y(x), x, 3) - x*y(x), y(x))"]},
-          related=["integrate", "power_recurrence", "substitute_function", "hyper_simplify"], guides=G),
+          related=["integrate", "power_recurrence", "substitute_function", "hyper_simplify", "kovacic", "riccati"], guides=G),
     entry("power_recurrence", [("power_recurrence(eq, y(x))", "{j: c_j(m)} with L[x^m] = Σ_j c_j(m) x^(m+j) for the linear operator L of the equation.")],
           module="wolfsymb",
           details=["For a linear ODE with Laurent-polynomial coefficients. For y = Σ a_k x^(k+s), the lowest shift gives the "

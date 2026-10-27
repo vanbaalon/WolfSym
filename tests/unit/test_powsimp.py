@@ -79,7 +79,8 @@ def test_numeric_merge_matches_floats():
 def test_powsimp_fibonacci_base():
     e = R("(1/2)^n*(1+sqrt(5))^n")
     m = powsimp(e)
-    assert m.kind == "pow" and m.args[0].kind == "add"
+    assert m.kind == "pow" and m.args[0].kind in ("add", "mul")  # the kernel keeps ((1+sqrt(5))/2)^n whole (Mathematica)
+    assert e == m
     assert api.simplify(e) == m
     for n in (1, 2, 3, 7, 10):
         assert abs(val(m, n=n) - val(e, n=n)) < 1e-12 * abs(val(e, n=n))
@@ -169,7 +170,7 @@ def test_rsolve_fibonacci_prints_merged():
     n = R("n")
     r = w.rsolve([f(n + 2) - f(n + 1) - f(n), f(0) - 0, f(1) - 1], f, n)
     s = str(r)
-    assert "(sqrt(5) / 2 + 1/2)^n" in s and "(1/2)^n" not in s
+    assert "((sqrt(5) + 1) / 2)^n" in s and "(1/2)^n" not in s and "2^(-n)" not in s
     for k in range(0, 12):
         fib = round(val(api.substitute(r, {n: api.number(k)})).real)
         assert fib == [0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89][k]

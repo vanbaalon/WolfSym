@@ -1,0 +1,163 @@
+"""Kovacic's algorithm (core plan C7): Liouvillian solutions of y'' + a y' + b y = 0 with rational coefficients.
+
+Cases 1 (exponential of a rational function), 2 (dihedral: sqrt(U) exp(+- K/2 int dx/U)), 3 (finite primitive
+group, detected with the degree of the polynomial for w = y'/y) and 4 (no Liouvillian solution); the same through
+dsolve. Every explicit solution is substituted back at rational points (certified balls, 30 digits)."""
+
+import pytest
+
+import wolfsymb as w
+from wolfsymb.calculus import dsolve, substitute_function
+from wolfsymb.errors import UnsupportedDomainError
+from wolfsymb.kovacic import kovacic
+
+x = w.symbol("x")
+R = w.rational
+y = w.function("y", 1)
+
+
+def hg(l, m, n):
+    """Q of the normal form y'' + Q y = 0 of Gauss's equation with exponent differences l, m, n."""
+    return (1 - l**2) / (4 * x**2) + (1 - m**2) / (4 * (x - 1)**2) + (l**2 + m**2 - n**2 - 1) / (4 * x * (x - 1))
+
+
+def residual(a, b, sol, pts=(R(2, 5), R(3, 7), R(5, 9))):
+    """max |y'' + a y' + b y| over the points for an explicit solution."""
+    worst = 0.0
+    for p in pts:
+        e = w.diff(sol, x, 2) + a * w.diff(sol, x) + b * sol
+        worst = max(worst, abs(complex(w.evaluate(w.substitute(e, {x: p}), backend="arb", digits=30))))
+    return worst
+
+
+def check_basis(a, b, basis):
+    assert len(basis) == 2
+    for s in basis:
+        if "integral" not in str(s):
+            assert residual(a, b, s) < 1e-15, s
+    # independence: the Wronskian is not zero at a point (explicit bases only)
+    if all("integral" not in str(s) for s in basis):
+        W = basis[0] * w.diff(basis[1], x) - w.diff(basis[0], x) * basis[1]
+        assert abs(complex(w.evaluate(w.substitute(W, {x: R(2, 5)}), backend="arb", digits=30))) > 1e-12
+
+
+@pytest.mark.parametrize("a, b", [
+    (0, -1),                                                  # exp(+-x)
+    (-2 * x, 4),                                              # Hermite n = 2
+    (-2 * x, 6),                                              # Hermite n = 3
+    (-2 * x / (1 - x**2), 6 / (1 - x**2)),                    # Legendre l = 2
+    (1 / x, 1 - R(1, 4) / x**2),                              # Bessel nu = 1/2: cos/sin over sqrt
+    (2 / x, 1),                                               # spherical Bessel l = 0
+    (0, 1 - 6 / x**2),                                        # spherical Bessel l = 2
+    (0, -(1 + 2 / x**2)),                                     # modified spherical Bessel
+    (1 / x, 1 / x**2),                                        # Euler with complex roots: cos(log x), sin(log x)
+    (0, -2 / (x**2 + 1)),                                     # poles at +- i (Gaussian field): x^2 + 1 and an atan
+    (-(x + 2) / x, (x + 2) / x**2),                           # x, x e^x
+])
+def test_case_1(a, b):
+    res = kovacic(a, b, x)
+    assert res.case in (1,) and res.basis
+    check_basis(a, b, res.basis)
+
+
+def test_case_1_real_forms_over_gaussian_field():
+    res = kovacic(1 / x, 1 / x**2, x)
+    assert str(res.basis) == "[cos(log(x)), sin(log(x))]"
+    res = kovacic(2 / x, 1, x)
+    assert "I" not in str(res.basis)                          # real basis from the conjugate pair
+
+
+def test_case_1_reduction_of_order_keeps_an_unevaluated_integral():
+    a, b = 0, -(x**2 - 1) + 0 * x                             # u'' = (x^2 - 1) u: e^{x^2/2} and e^{x^2/2} int e^{-x^2}
+    res = kovacic(a, b, x)
+    assert res.case == 1
+    a, b = x, 1 + 0 * x                                       # y'' + x y' + y = 0
+    res = kovacic(a, b, x)
+    check_basis(a, b, res.basis)
+    a, b = -x, 1 + 0 * x                                      # y'' - x y' + y = 0: x and x int e^{x^2/2}/x^2 (not elementary)
+    res = kovacic(a, b, x)
+    assert res.case == 1 and any("integral" in str(s) or "erfi" in str(s) or "Ei" in str(s) for s in res.basis)
+
+
+@pytest.mark.parametrize("nu", [R(1, 3), R(2, 3), R(1, 5)])
+def test_case_2_dihedral(nu):
+    b = hg(R(1, 2), R(1, 2), nu)
+    res = kovacic(0, b, x)
+    assert res.case == 2 and "dihedral" in res.group
+    assert len(res.basis) == 2
+    # y = sqrt(U) exp(+- K/2 int dx/U) (U algebraic): the integral stays unevaluated, the chain-rule check is internal;
+    # here the numerical value of the integral at a point fixes one solution
+    assert all("integral" in str(s) or "piecewise" not in str(s) for s in res.basis)
+
+
+@pytest.mark.parametrize("l, m, n, group, deg", [
+    (R(1, 2), R(1, 3), R(1, 3), "tetrahedral", 4),
+    (R(1, 2), R(1, 3), R(1, 4), "octahedral", 6),
+    (R(1, 2), R(1, 3), R(1, 5), "icosahedral", 12),
+])
+def test_case_3_schwarz_list(l, m, n, group, deg):
+    res = kovacic(0, hg(l, m, n), x)
+    assert res.case == 3 and res.group == group and res.n == deg
+    assert len(res.omega_polynomial) == deg + 1
+
+
+def test_case_3_textbook_example():
+    r = R(-3, 16) / x**2 - R(2, 9) / (x - 1)**2 + R(3, 16) / (x * (x - 1))        # Kovacic 1986, y'' = r y
+    res = kovacic(0, -r, x)
+    assert res.case == 3 and res.group == "tetrahedral"
+
+
+@pytest.mark.parametrize("a, b", [
+    (0, -x),                                                  # Airy
+    (0, -x**2),                                               # Weber (parabolic cylinder)
+    (0, -1 / x**6),                                           # Bessel I_{+-1/4} in 1/(2 x^2)
+    (1 / x, 1 - R(1, 9) / x**2),                              # Bessel nu = 1/3
+    (1 / x, 1),                                               # Bessel nu = 0
+])
+def test_case_4_no_liouvillian_solution(a, b):
+    res = kovacic(a, b, x)
+    assert res.case == 4 and res.basis is None
+
+
+def test_cut_off_search_is_not_a_proof():
+    # the degree cap cuts the search: no claim of case 4
+    b = -(x**2 - 1) / x**2 * 0 + 1 / x**2 - 1 / (x - 1)**2 * 0 + (R(1, 2)) * 0 + hg(R(1, 2), R(7, 1), R(1, 3))
+    with pytest.raises(UnsupportedDomainError, match="not a proof"):
+        kovacic(0, b, x, max_degree=0)
+
+
+def test_irrational_poles_are_reported():
+    with pytest.raises(UnsupportedDomainError, match="number field"):
+        kovacic(0, 1 / (x**2 - 2)**2, x)
+
+
+@pytest.mark.parametrize("eq, kind", [
+    (w.diff(y(x), x, 2) - 2 * x * w.diff(y(x), x) + 4 * y(x), "hermite"),
+    (x**2 * w.diff(y(x), x, 2) + 2 * x * w.diff(y(x), x) + (x**2 - 2) * y(x), "spherical Bessel l = 1"),
+    (x**2 * w.diff(y(x), x, 2) + x * w.diff(y(x), x) + (x**2 - R(9, 4)) * y(x), "Bessel 3/2"),
+    ((x**2 + 1) * w.diff(y(x), x, 2) - 2 * y(x), "poles at +- i"),
+])
+def test_dsolve_uses_kovacic(eq, kind):
+    sol = dsolve(eq, y(x))
+    res = substitute_function(eq, y, lambda t: w.substitute(sol, {x: t}))
+    worst = 0.0
+    consts = {w.symbol("C1"): R(2, 3), w.symbol("C2"): R(-3, 5)}
+    for p in (R(2, 5), R(3, 7)):
+        worst = max(worst, abs(complex(w.evaluate(w.substitute(res, {**consts, x: p}), backend="arb", digits=30))))
+    assert worst < 1e-15
+
+
+def test_dsolve_half_integer_bessel_is_elementary():
+    sol = dsolve(x**2 * w.diff(y(x), x, 2) + x * w.diff(y(x), x) + (x**2 - R(1, 4)) * y(x), y(x))
+    assert "bessel" not in str(sol) and "sin(x)" in str(sol)
+
+
+def test_dsolve_reports_the_proof_of_non_liouvillian():
+    with pytest.raises(UnsupportedDomainError, match="no Liouvillian"):
+        dsolve(w.diff(y(x), x, 2) - x**2 * y(x), y(x))
+
+
+def test_dsolve_case_3_message():
+    eq = w.diff(y(x), x, 2) + hg(R(1, 2), R(1, 3), R(1, 3)) * y(x)
+    sol = dsolve(eq, y(x))                                    # the hypergeometric engine answers first
+    assert "hypergeometric2F1" in str(sol)

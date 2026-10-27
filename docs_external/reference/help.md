@@ -93,7 +93,7 @@ More: help('integrate', full=True)
 help('integrat')
 ```
 ```text
-no help for 'integrat'; did you mean integrate, floor, integerQ, sinIntegral, logIntegral?
+no help for 'integrat'; did you mean integrate, nintegrate, floor, integerQ, sinIntegral?
 ```
 
 ### Options

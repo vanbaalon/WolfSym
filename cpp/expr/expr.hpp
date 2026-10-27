@@ -19,6 +19,7 @@
 #include "core/error.hpp"
 #include "num/num.hpp"
 #include "expr/integer_table.hpp"
+#include "expr/node_set.hpp"
 
 namespace wolfsymb {
 
@@ -294,7 +295,7 @@ private:
     static constexpr size_t kShards = 64;
     struct Shard {
         std::mutex mu;
-        std::unordered_set<const Node*, NodePtrHash, NodeShallowEq> table;
+        NodeSet<Node, NodePtrHash, NodeShallowEq> table;
         IntegerInternTable integers;
     };
 
@@ -331,6 +332,8 @@ Expr div(const Expr& a, const Expr& b);
 Expr neg(const Expr& a);
 Expr pow_si(const Expr& base, long e);
 Expr scale(const Num& c, const Expr& e);
+// constant + sum(coeffs[i] * terms[i]) in canonical form; the terms may be arbitrary expressions.
+Expr add_weighted(Context* ctx, const Num& constant, const std::vector<Num>& coeffs, const std::vector<Expr>& terms);
 
 // Trusted constructors for kernels that already produce L0 form (e.g. the
 // polynomial back-conversion). The caller guarantees the invariants stated

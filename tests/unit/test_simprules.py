@@ -57,6 +57,8 @@ def ev(e, env):
         "atan": cmath.atan, "sinh": cmath.sinh, "cosh": cmath.cosh, "tanh": cmath.tanh, "asinh": cmath.asinh,
         "acosh": cmath.acosh, "atanh": cmath.atanh, "exp": cmath.exp, "log": cmath.log, "abs": abs,
         "cot": lambda z: 1 / cmath.tan(z), "sec": lambda z: 1 / cmath.cos(z), "csc": lambda z: 1 / cmath.sin(z),
+        "sech": lambda z: 1 / cmath.cosh(z), "csch": lambda z: 1 / cmath.sinh(z), "coth": lambda z: 1 / cmath.tanh(z),
+        "productLog": lambda z: complex(__import__("mpmath").lambertw(z)),
         "acot": lambda z: cmath.atan(1 / z), "asec": lambda z: cmath.acos(1 / z), "acsc": lambda z: cmath.asin(1 / z),
         "sign": lambda z: (z > 0) - (z < 0), "floor": math.floor, "ceil": math.ceil, "round": round,
         "truncate": math.trunc, "fractionalPart": lambda z: z - math.trunc(z), "mod": lambda z, m: z - m * math.floor(z / m),
@@ -193,7 +195,6 @@ C = [
     ("modOneFrac", "mod(x, 1)", "x >= 0", "fractionalPart(x)", {"x": (0, 9)}, REALS, {"x": (-9, -0.2)}),
     ("ceilNegation", "ceil(-x)", REALS, "-floor(x)", {"x": (-9, 9)}, None, None),
     ("floorNegation", "floor(-x)", REALS, "-ceil(x)", {"x": (-9, 9)}, None, None),
-    ("sqrtOnePlusTanSquared", "sqrt(1 + tan(x)^2)", "x > -1 && x < 1", "1/cos(x)", {"x": (-1, 1)}, "x > -2 && x < 2", {"x": (1.7, 3)}),
 ]
 
 
@@ -221,7 +222,7 @@ def test_rule_fires_and_agrees(case):
 
 
 def test_every_rule_has_a_case():
-    covered = {c[0] for c in C}
+    covered = {c[0] for c in C} | {c[0] for c in TRIG_CASES}
     assert covered >= {s["name"] for s in RULES}, sorted({s["name"] for s in RULES} - covered)
 
 
@@ -311,7 +312,10 @@ EXPAND_DOMAIN = {"coshLog": {"x": (0.2, 5)}, "sinhLog": {"x": (0.2, 5)}, "tanhAs
                  "coshAsinh": {"x": (-3, 3)}, "sinhAcosh": {"x": (1.1, 5)}, "cosAsin": {"x": (-0.9, 0.9)},
                  "sinAcos": {"x": (-0.9, 0.9)}, "sinAtan": {"x": (-3, 3)}, "cosAtan": {"x": (-3, 3)},
                  "tanAsin": {"x": (-0.9, 0.9)}, "tanhAsinhRatio": {"p": (-3, 3), "m": (0.2, 3)},
-                 "coshAsinhRatio": {"p": (-3, 3), "m": (0.2, 3)}}
+                 "coshAsinhRatio": {"p": (-3, 3), "m": (0.2, 3)},
+                 "cosDoubleAcos": {"x": (-3, 3)}, "cosDoubleAsin": {"x": (-3, 3)}, "sinDoubleAsin": {"x": (-0.9, 0.9)},
+                 "sinDoubleAcos": {"x": (-0.9, 0.9)}, "cosDoubleAtan": {"x": (-3, 3)}, "sinDoubleAtan": {"x": (-3, 3)},
+                 "tanDoubleAtan": {"x": (-0.9, 0.9)}}
 
 
 @pytest.mark.parametrize("spec", __import__("wolfsymb.simprules_data", fromlist=["EXPANDING"]).EXPANDING,
@@ -333,3 +337,116 @@ def test_corpus_gaps():
     assert sim("asinh(x) - log(x + sqrt(x^2 + 1))", REALS) == 0
     assert sim("(-1)^(n + 1) + (-1)^n", "element(n,integers)") == 0
     assert sim("tanh(asinh(p / m)) - p / sqrt(p^2 + m^2)", "p > 0 && m > 0") == 0
+
+
+# ----------------------------------------------------------------------------------------- trigonometric rules
+# Fu-Zhong-Zeng style rules (W4-4): one case per rule. Each is checked as an identity at random complex points
+# with the independent float evaluator, fired on instances with compound arguments, and must not grow the expression.
+
+def _trig_specs():
+    return [s for s in RULES if s["family"] in ("trig", "hyp")]
+
+
+TRIG_CASES = [(s["name"],) for s in _trig_specs()] + [
+    (n,) for n in ("sqrtOnePlusTanSquared", "sqrtSecSquared", "atanCot", "absCosCentral", "absSinPositive", "absSinNegative",
+                   "absCoshAlways", "absSechAlways", "lambertWExp")]
+
+
+def _instance(text, sub):
+    return P(text.replace("x", "@").replace("y", "#").replace("@", f"({sub[0]})").replace("#", f"({sub[1]})"))
+
+
+@pytest.mark.parametrize("spec", _trig_specs(), ids=lambda s: s["name"])
+def test_trig_rule_identity_and_firing(spec):
+    rng = random.Random(11)
+    l, r = P(spec["lhs"]), P(spec["rhs"])
+    for _ in range(12):
+        env = {n: complex(rng.uniform(-1.2, 1.2), rng.uniform(-0.4, 0.4)) for n in spec["vars"]}
+        assert close(ev(l, env), ev(r, env)), (spec["name"], env)
+    assert ws.leaf_count(r) <= ws.leaf_count(l) + spec["cost"]
+    # the rule fires on its own left side and on compound arguments, inside a larger sum
+    assert S.apply_rules(l) == r
+    for sub in (("2*u + 1", "v/3"), ("u", "v")):
+        li, ri = _instance(spec["lhs"], sub), _instance(spec["rhs"], sub)
+        got = S.apply_rules(li + P("w"))
+        assert ws.leaf_count(got) <= ws.leaf_count(li + P("w")), (spec["name"], got)
+        for _ in range(6):
+            env = {n: complex(rng.uniform(-1, 1), rng.uniform(-0.3, 0.3)) for n in ("u", "v", "w")}
+            assert close(ev(got, env), ev(li + P("w"), env))
+    # simplify (the whole pipeline) reaches the right side or something no larger
+    assert ws.leaf_count(ws.simplify(l)) <= ws.leaf_count(r)
+
+
+@pytest.mark.parametrize("src,assume,want,lo,hi", [
+    ("atan(1/cot(x))", "x > -1 && x < 1", "x", -1, 1),
+    ("atan(1/tan(x))", "x > 0 && x < 3", "pi/2 - x", 0, 3),
+    ("atan(cot(x))", "x > 0 && x < 3", "pi/2 - x", 0, 3),
+    ("abs(cos(x))", "x > -1 && x < 1", "cos(x)", -1, 1),
+    ("abs(sin(x))", "x > 0 && x < 3", "sin(x)", 0, 3),
+    ("abs(sin(x))", "x > -3 && x < 0", "-sin(x)", -3, 0),
+    ("abs(cosh(x))", REALS, "cosh(x)", -3, 3),
+    ("abs(sech(x))", REALS, "sech(x)", -3, 3),
+    ("productLog(x*exp(x))", "x >= -1", "x", -1, 4),
+])
+def test_trig_side_condition_rules(src, assume, want, lo, hi):
+    e, r = P(src), P(want)
+    assert S.apply_rules(e, assumptions=assume) == r
+    assert S.apply_rules(e) != r, "fired without a proved condition"
+    rng = random.Random(2)
+    for _ in range(10):
+        env = {"x": rng.uniform(lo + 0.01, hi - 0.01)}
+        assert close(ev(e, env), ev(r, env))
+
+
+def test_sqrt_of_secant_squared():
+    # 1 + tan^2 -> sec^2 fires everywhere (an identity); the square root needs the sign of cos
+    assert S.apply_rules(P("sqrt(1 + tan(x)^2)"), assumptions="x > -1 && x < 1") == P("sec(x)")
+    assert S.apply_rules(P("sqrt(1 + tan(x)^2)"), assumptions="x > -2 && x < 2") == P("sqrt(sec(x)^2)")
+    assert S.apply_rules(P("sqrt(1 + tan(x)^2)")) == P("sqrt(sec(x)^2)")
+    for x in (-1.2, -0.3, 0.8):
+        assert close(ev(P("sqrt(1 + tan(x)^2)"), {"x": x}), 1 / math.cos(x))
+
+
+def test_atan_recip_not_outside_interval():
+    assert S.apply_rules(P("atan(1/cot(x))"), assumptions="x > 1 && x < 2") == P("atan(tan(x))")
+    assert S.apply_rules(P("productLog(x*exp(x))"), assumptions="x > -3 && x < 0") == P("productLog(x*exp(x))")
+
+
+def test_shift_reduce_cases():
+    from wolfsymb.trig import shift_reduce
+    n = "element(n, Integers) && element(m, Integers)"
+    cases = [("tan(x + pi)", None, "tan(x)"), ("cot(x - pi)", None, "cot(x)"), ("sin(x + pi/2)", None, "cos(x)"),
+             ("cos(x + pi/2)", None, "-sin(x)"), ("sin(x + pi)", None, "-sin(x)"), ("cos(x + pi)", None, "-cos(x)"),
+             ("tan(x + pi/2)", None, "-cot(x)"), ("sec(x + pi/2)", None, "-csc(x)"), ("sin(x + 3*pi/2)", None, "-cos(x)"),
+             ("sin(x + 2*pi)", None, "sin(x)"), ("cos(x - pi/2)", None, "sin(x)"),
+             ("cos(n*pi)", n, "(-1)^n"), ("sin(pi/2 + n*pi)", n, "(-1)^n"), ("cos(2*n*pi + x)", n, "cos(x)"),
+             ("sin(x + n*pi)", n, "(-1)^n*sin(x)"), ("tan(x + n*pi)", n, "tan(x)"),
+             ("cos(x + (n + m)*pi)", n, "(-1)^(n + m)*cos(x)"), ("sin(x + 3*n*pi)", n, "(-1)^n*sin(x)")]
+    for src, a, want in cases:
+        got = ws.simplify(P(src), assumptions=a)
+        assert got == P(want), (src, got)
+        rng = random.Random(9)
+        for _ in range(6):
+            env = {"x": rng.uniform(-2, 2), "n": float(rng.randint(-4, 4)), "m": float(rng.randint(-4, 4))}
+            assert close(ev(got, env), ev(P(src), env)), (src, env)
+    # without the integer fact nothing happens to the symbolic part
+    assert shift_reduce(P("cos(n*pi + x)")) == P("cos(n*pi + x)")
+    assert ws.simplify(P("cos(n*pi)")) == P("cos(n*pi)")
+
+
+def test_trig_corpus_cases():
+    sim = lambda s, a=None: ws.simplify(P(s), assumptions=a)
+    assert sim("tan(x)^2 + 1") == P("sec(x)^2")
+    assert sim("1 - tanh(x)^2") == P("sech(x)^2")
+    assert sim("coth(x)^2 - 1") == P("csch(x)^2")
+    assert sim("1 + cot(x)^2") == P("csc(x)^2")
+    assert sim("sec(x)^2 - 1") == P("tan(x)^2")
+    assert sim("2*sinh(x)*cosh(x)") == P("sinh(2*x)")
+    assert sim("tanh(x)*cosh(x)") == P("sinh(x)")
+    assert sim("sin(x)/(1 + cos(x))") == P("tan(x/2)")
+    assert sim("cos(2*acos(1/3))") == P("-7/9")
+    assert sim("sin(th)/sqrt(1 - sin(th)^2)", "th > 0 && th < 1") == P("tan(th)")
+    assert sim("sin(a)*cos(b) + cos(a)*sin(b)") == P("sin(a + b)")
+    assert sim("cosh(a)*cosh(b) - sinh(a)*sinh(b)") == P("cosh(a - b)")
+    assert sim("(tanh(a) + tanh(b))/(1 + tanh(a)*tanh(b))") == P("tanh(a + b)")
+    assert sim("(tan(a) + tan(b))/(1 - tan(a)*tan(b))") == P("tan(a + b)")

@@ -136,7 +136,7 @@ n = symbol('n')
 simplify(parse('(1/2)^n*(1 + sqrt(5))^n')), simplify(parse('(1/2)^n*(1 + sqrt(5))^n'), powsimp=False)
 ```
 ```text
-= ((sqrt(5) / 2 + 1/2)^n, (1/2)^n * (sqrt(5) + 1)^n)
+= (((sqrt(5) + 1) / 2)^n, ((sqrt(5) + 1) / 2)^n)
 ```
 
 moves: equivalence cancellation proves the two terms equal (b > 0 and b < 1); moves=False skips it:

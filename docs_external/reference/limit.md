@@ -17,6 +17,7 @@
 - Works from the leading term of the lazy series of f at the point (at ∞ in 1/x; x → −∞ by x → −y); logarithmic leading terms are handled (x log x → 0). A two-sided limit compares both one-sided limits.
 - In a sum whose terms tend to opposite infinities, a term with exponential growth beats any power.
 - When the expansion fails (essential singularities such as sin(x) at ∞), a small sound analysis applies: bounded + (→ ±∞) gives ±∞, bounded × (→ 0) gives 0, an oscillation plus terms with finite limits has no limit (Indeterminate). Anything else is `Unknown`.
+- When the series engine answers `Unknown`, Gruntz's algorithm is tried (nested `exp`/`log` such as `exp(exp(x))/exp(exp(x - exp(-x)))` → e, `log(log(x))/log(x)`, `exp(x + exp(-x)) - exp(x)`; `sin`/`cos` of a divergent argument count as bounded parameters, so `sin(x) exp(-x) x^100` → 0 while `(2 + sin x) x` stays `Unknown`). Sums of exponentials with incommensurable rates (`(3^x + 5^x)^(1/x)`) are not covered. For several variables see `limit_multivariate`.
 - Mathematica: `Limit[f, x -> a]`, `Direction -> "FromAbove"` is "+", `"FromBelow"` is "-"; the integers `-1` (from above) and `1` (from below), `"Reals"`, `"Complexes"` and complex rays are accepted too (see `directional_limit`). A pole of odd order gives `Indeterminate` (the one-sided limits ±∞ differ), as Mathematica's default real two-sided `Limit`.
 - Sums over roots (`rootSum(p, c(t) log S(t, x), t)`, from antiderivatives of rational functions) are taken termwise over the roots (wolfsymb.calculus): at ±∞ the finite part Σ c(r) log(lc(r)) plus the log|x| part combined with the rest of f (log(x − t) at −∞ takes the branch iπ (1 − 2[Im t > 0]), written with sign(im(t)) or unitStep); at a finite point each rootSum continuous there is replaced by its value. Differentiation is not needed and no root is computed.
 
@@ -194,6 +195,36 @@ limit(sin(x) + sin(2*x), x, oo)
 = Unknown
 ```
 
+### Nested exponentials (Gruntz)
+
+```python
+limit(exp(exp(x)) / exp(exp(x - exp(-x))), x, oo)
+```
+```text
+= exp(1)
+```
+
+```python
+limit(log(log(x)) / log(x), x, oo)
+```
+```text
+= 0
+```
+
+```python
+limit(exp(x + exp(-x)) - exp(x), x, oo)
+```
+```text
+= 1
+```
+
+```python
+limit(x**3 * exp(-x) * sin(x), x, oo)
+```
+```text
+= 0
+```
+
 ### Sums over roots
 
 ```python
@@ -238,9 +269,13 @@ oo
   `fmpq_poly_log_series`, `fmpq_poly_sin_series`, `fmpq_poly_atan_series`, `fmpq_poly_pow_trunc`, …),
   quasi-linear in the order. The FLINT team, *FLINT: Fast Library for Number Theory*, [flintlib.org](https://flintlib.org).
 
+- Gruntz's algorithm (MRV set, rewriting in w = exp(−A), recursion on the leading coefficient): D. Gruntz, *On computing limits in a symbolic
+  manipulation system*, PhD thesis, ETH Zurich (1996); multiseries view: B. Salvy and J. Shackell, *Symbolic asymptotics: multiseries of
+  inverse functions*, J. Symbolic Comput. 27 (1999); termination: J. van der Hoeven, *Transseries and real differential algebra*, LNM 1888 (2006).
+
 ## Related functions
 
-[`series`](series.md) · [`asymptotic`](asymptotic.md) · [`DirectedInfinity`](DirectedInfinity.md) · [`oo`](oo.md) · [`zoo`](zoo.md) · [`Indeterminate`](Indeterminate.md) · [`Unknown`](Unknown.md)
+[`series`](series.md) · [`asymptotic`](asymptotic.md) · [`limit_multivariate`](limit_multivariate.md) · [`DirectedInfinity`](DirectedInfinity.md) · [`oo`](oo.md) · [`zoo`](zoo.md) · [`Indeterminate`](Indeterminate.md) · [`Unknown`](Unknown.md)
 
 ## Guides
 

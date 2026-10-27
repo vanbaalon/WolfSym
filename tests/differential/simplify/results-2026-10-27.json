@@ -1,27 +1,15 @@
 {
  "meta": {
-  "time": "2026-10-27 03:57",
-  "head": "cd49bac",
+  "time": "2026-10-27 05:50",
+  "head": "13bb19b",
   "timeout": 30,
   "workers": 4,
-  "wall_seconds": 1.3,
+  "wall_seconds": 1.1,
   "leafcount_validation": {
    "compared": 499,
-   "equal": 494,
+   "equal": 496,
    "unconvertible": 1,
    "examples": [
-    [
-     "simp066",
-     "Sqrt[2*(4 + Sqrt[15])]",
-     13,
-     17
-    ],
-    [
-     "simp075",
-     "-Sqrt[3] + Sqrt[2*(2 + Sqrt[3])]",
-     21,
-     25
-    ],
     [
      "simp254",
      "ArcCot[x] + ArcTan[x]",
@@ -60,7 +48,7 @@
    "out": "x + 1",
    "lc_out": 3,
    "lc_in": 11,
-   "seconds": 0.0018657080363482237,
+   "seconds": 0.003273459034971893,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -89,7 +77,7 @@
    "out": "x^2 + x + 1",
    "lc_out": 6,
    "lc_in": 11,
-   "seconds": 0.002324541099369526,
+   "seconds": 0.003699749941006303,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -118,7 +106,7 @@
    "out": "x^2 - 1",
    "lc_out": 5,
    "lc_in": 13,
-   "seconds": 0.0024669580161571503,
+   "seconds": 0.0035538749070838094,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -147,7 +135,7 @@
    "out": "(x^5 - 1) / (x - 1)",
    "lc_out": 11,
    "lc_in": 11,
-   "seconds": 0.009149083052761853,
+   "seconds": 0.009910791064612567,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -176,7 +164,7 @@
    "out": "x + y",
    "lc_out": 3,
    "lc_in": 17,
-   "seconds": 0.001502250088378787,
+   "seconds": 0.0017439579823985696,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -205,7 +193,7 @@
    "out": "x^2 - x * y + y^2",
    "lc_out": 11,
    "lc_in": 13,
-   "seconds": 0.002430749940685928,
+   "seconds": 0.0022612919565290213,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -234,7 +222,7 @@
    "out": "x^2 + y^2",
    "lc_out": 7,
    "lc_in": 21,
-   "seconds": 0.00675304199103266,
+   "seconds": 0.007914582965895534,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -263,7 +251,7 @@
    "out": "x + y",
    "lc_out": 3,
    "lc_in": 17,
-   "seconds": 0.005609916988760233,
+   "seconds": 0.0056793749099597335,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -292,7 +280,7 @@
    "out": "2 / (x^2 - 1)",
    "lc_out": 9,
    "lc_in": 13,
-   "seconds": 0.0014540000120177865,
+   "seconds": 0.0017561250133439898,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -321,7 +309,7 @@
    "out": "1 / (x^2 + x)",
    "lc_out": 7,
    "lc_in": 11,
-   "seconds": 0.0010908750118687749,
+   "seconds": 0.0011809170246124268,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -350,7 +338,7 @@
    "out": "2 / (x * (x + 2))",
    "lc_out": 10,
    "lc_in": 21,
-   "seconds": 0.024789207964204252,
+   "seconds": 0.024067124933935702,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -379,7 +367,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 28,
-   "seconds": 0.004252500017173588,
+   "seconds": 0.005237916950136423,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -408,7 +396,7 @@
    "out": "4 * x / (x^2 - 1)",
    "lc_out": 10,
    "lc_in": 20,
-   "seconds": 0.021763875032775104,
+   "seconds": 0.01954354194458574,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -437,7 +425,7 @@
    "out": "1 / (1 / (1 / x + 1) + 1)",
    "lc_out": 11,
    "lc_in": 11,
-   "seconds": 0.00559133302886039,
+   "seconds": 0.005351749947294593,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -466,7 +454,7 @@
    "out": "1 - x",
    "lc_out": 5,
    "lc_in": 15,
-   "seconds": 0.003009541891515255,
+   "seconds": 0.002746957936324179,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -495,7 +483,7 @@
    "out": "1",
    "lc_out": 1,
    "lc_in": 13,
-   "seconds": 0.0007946249097585678,
+   "seconds": 0.0004979170626029372,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -524,7 +512,7 @@
    "out": "b + c",
    "lc_out": 3,
    "lc_in": 11,
-   "seconds": 0.000845584087073803,
+   "seconds": 0.0006890830118209124,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -553,7 +541,7 @@
    "out": "a - b",
    "lc_out": 5,
    "lc_in": 19,
-   "seconds": 0.0010804999619722366,
+   "seconds": 0.0008450000314041972,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -582,7 +570,7 @@
    "out": "4 * a * b",
    "lc_out": 4,
    "lc_in": 15,
-   "seconds": 0.013468625023961067,
+   "seconds": 0.011947665945626795,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -611,7 +599,7 @@
    "out": "(x + 1) / (x + 3)",
    "lc_out": 9,
    "lc_in": 19,
-   "seconds": 0.02590462495572865,
+   "seconds": 0.022660375107079744,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -640,7 +628,7 @@
    "out": "x + 1",
    "lc_out": 3,
    "lc_in": 17,
-   "seconds": 0.004268749966286123,
+   "seconds": 0.0036257500760257244,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -669,7 +657,7 @@
    "out": "x * (x - 1) + 1",
    "lc_out": 7,
    "lc_in": 17,
-   "seconds": 0.015279249986633658,
+   "seconds": 0.013055916992016137,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -698,7 +686,7 @@
    "out": "(x + 1) * (x + 2)",
    "lc_out": 7,
    "lc_in": 21,
-   "seconds": 0.02689333399757743,
+   "seconds": 0.021281042019836605,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -727,7 +715,7 @@
    "out": "(x + y) / (y - x)",
    "lc_out": 11,
    "lc_in": 19,
-   "seconds": 0.032095625065267086,
+   "seconds": 0.027514000074006617,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -756,7 +744,7 @@
    "out": "4",
    "lc_out": 1,
    "lc_in": 19,
-   "seconds": 0.021379707963205874,
+   "seconds": 0.016942917020060122,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -785,7 +773,7 @@
    "out": "x^2 - 1 / x^2",
    "lc_out": 9,
    "lc_in": 13,
-   "seconds": 0.0022557079792022705,
+   "seconds": 0.0021334170596674085,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -814,7 +802,7 @@
    "out": "1 / x + 1",
    "lc_out": 5,
    "lc_in": 17,
-   "seconds": 0.01757141691632569,
+   "seconds": 0.014497875003144145,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -843,7 +831,7 @@
    "out": "1",
    "lc_out": 1,
    "lc_in": 19,
-   "seconds": 0.0014506250154227018,
+   "seconds": 0.001083291950635612,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -872,7 +860,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 21,
-   "seconds": 0.0044524159748107195,
+   "seconds": 0.0031252920161932707,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -901,7 +889,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 37,
-   "seconds": 0.024295334005728364,
+   "seconds": 0.021115749957971275,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -930,7 +918,7 @@
    "out": "2 * x - 5",
    "lc_out": 5,
    "lc_in": 23,
-   "seconds": 0.020690458011813462,
+   "seconds": 0.01746862498112023,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -959,7 +947,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 21,
-   "seconds": 0.023225334007292986,
+   "seconds": 0.019779334077611566,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -988,7 +976,7 @@
    "out": "1 / (x + 2) + 1",
    "lc_out": 7,
    "lc_in": 14,
-   "seconds": 0.02593849995173514,
+   "seconds": 0.023178417002782226,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -1017,7 +1005,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 21,
-   "seconds": 0.02347904199268669,
+   "seconds": 0.019395082956179976,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -1046,7 +1034,7 @@
    "out": "h + 2 * x",
    "lc_out": 5,
    "lc_in": 15,
-   "seconds": 0.0020852090092375875,
+   "seconds": 0.0015040000434964895,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -1075,7 +1063,7 @@
    "out": "h^2 + 3 * x * (h + x)",
    "lc_out": 10,
    "lc_in": 15,
-   "seconds": 0.005281500052660704,
+   "seconds": 0.0047800419852137566,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -1104,7 +1092,7 @@
    "out": "-1 / (x * (h + x))",
    "lc_out": 10,
    "lc_in": 15,
-   "seconds": 0.002638790989294648,
+   "seconds": 0.002474250039085746,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -1133,7 +1121,7 @@
    "out": "1 / (sqrt(x) + 1)",
    "lc_out": 9,
    "lc_in": 13,
-   "seconds": 0.0018207919783890247,
+   "seconds": 0.0016922920476645231,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -1162,7 +1150,7 @@
    "out": "sqrt(x) + 1",
    "lc_out": 7,
    "lc_in": 13,
-   "seconds": 0.00180358299985528,
+   "seconds": 0.0012516669230535626,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -1191,7 +1179,7 @@
    "out": "a + b^2 / (a + b)",
    "lc_out": 11,
    "lc_in": 21,
-   "seconds": 0.013752917060628533,
+   "seconds": 0.012071583070792258,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -1220,7 +1208,7 @@
    "out": "a^2 - a * b + b^2",
    "lc_out": 11,
    "lc_in": 27,
-   "seconds": 0.03207079193089157,
+   "seconds": 0.027379916980862617,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -1249,7 +1237,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 24,
-   "seconds": 0.02287362504284829,
+   "seconds": 0.018916792003437877,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -1278,7 +1266,7 @@
    "out": "1",
    "lc_out": 1,
    "lc_in": 28,
-   "seconds": 0.0026982090203091502,
+   "seconds": 0.0021129579981788993,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -1307,7 +1295,7 @@
    "out": "(s + 2) / s",
    "lc_out": 7,
    "lc_in": 16,
-   "seconds": 0.02067908295430243,
+   "seconds": 0.017586582922376692,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -1336,7 +1324,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 25,
-   "seconds": 0.008174084010533988,
+   "seconds": 0.0074295420199632645,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -1365,7 +1353,7 @@
    "out": "3 * sqrt(2)",
    "lc_out": 7,
    "lc_in": 7,
-   "seconds": 0.00047029205597937107,
+   "seconds": 0.00046912499237805605,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -1394,7 +1382,7 @@
    "out": "sqrt(3)",
    "lc_out": 5,
    "lc_in": 5,
-   "seconds": 0.0002337079495191574,
+   "seconds": 0.00041329103987663984,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -1423,7 +1411,7 @@
    "out": "2 * sqrt(2)",
    "lc_out": 7,
    "lc_in": 7,
-   "seconds": 0.0003257909556850791,
+   "seconds": 0.0005610419902950525,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -1452,7 +1440,7 @@
    "out": "6 * sqrt(3)",
    "lc_out": 7,
    "lc_in": 7,
-   "seconds": 0.0005917920498177409,
+   "seconds": 0.0006023750174790621,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -1481,7 +1469,7 @@
    "out": "sqrt(2) - 1",
    "lc_out": 7,
    "lc_in": 9,
-   "seconds": 0.0010124590480700135,
+   "seconds": 0.0005789590068161488,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -1510,7 +1498,7 @@
    "out": "sqrt(2) + sqrt(3)",
    "lc_out": 11,
    "lc_in": 15,
-   "seconds": 0.0008662920445203781,
+   "seconds": 0.0006589170079678297,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -1539,7 +1527,7 @@
    "out": "1 / (sqrt(2) + sqrt(3) + 1)",
    "lc_out": 14,
    "lc_in": 14,
-   "seconds": 0.0012312080943956971,
+   "seconds": 0.0010053749429062009,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -1568,7 +1556,7 @@
    "out": "-2 * sqrt(2) - 3",
    "lc_out": 9,
    "lc_in": 19,
-   "seconds": 0.0010580000234767795,
+   "seconds": 0.000724666053429246,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -1597,7 +1585,7 @@
    "out": "(sqrt(5) + 3) / 2",
    "lc_out": 11,
    "lc_in": 17,
-   "seconds": 0.0007440829649567604,
+   "seconds": 0.0006192920263856649,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -1626,7 +1614,7 @@
    "out": "3 * sqrt(7) + 8",
    "lc_out": 9,
    "lc_in": 19,
-   "seconds": 0.0008920000400394201,
+   "seconds": 0.0008403749670833349,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -1655,7 +1643,7 @@
    "out": "1 / (2^(1/3) + 1)",
    "lc_out": 9,
    "lc_in": 9,
-   "seconds": 0.0008644160116091371,
+   "seconds": 0.0006928330985829234,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -1684,7 +1672,7 @@
    "out": "1 / (sqrt(2) + sqrt(3) + sqrt(5))",
    "lc_out": 18,
    "lc_in": 18,
-   "seconds": 0.0017524589784443378,
+   "seconds": 0.0017038340447470546,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -1713,7 +1701,7 @@
    "out": "sqrt(2)",
    "lc_out": 5,
    "lc_in": 21,
-   "seconds": 0.0005948750767856836,
+   "seconds": 0.0004980000667273998,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -1742,7 +1730,7 @@
    "out": "14",
    "lc_out": 1,
    "lc_in": 39,
-   "seconds": 0.0009524159831926227,
+   "seconds": 0.0003952499246224761,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -1771,7 +1759,7 @@
    "out": "sqrt(2) + 1",
    "lc_out": 7,
    "lc_in": 13,
-   "seconds": 0.0009788329480215907,
+   "seconds": 0.000733708031475544,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -1800,7 +1788,7 @@
    "out": "sqrt(2) - 1",
    "lc_out": 7,
    "lc_in": 13,
-   "seconds": 0.0008636250859126449,
+   "seconds": 0.0007577079813927412,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -1829,7 +1817,7 @@
    "out": "sqrt(2) + sqrt(3)",
    "lc_out": 11,
    "lc_in": 13,
-   "seconds": 0.0012507500359788537,
+   "seconds": 0.0012536250287666917,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -1858,7 +1846,7 @@
    "out": "sqrt(3) + 2",
    "lc_out": 7,
    "lc_in": 13,
-   "seconds": 0.0011135831009596586,
+   "seconds": 0.0006369579350575805,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -1887,7 +1875,7 @@
    "out": "sqrt(5) - 2",
    "lc_out": 7,
    "lc_in": 13,
-   "seconds": 0.0010098329512402415,
+   "seconds": 0.000674750073812902,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -1916,7 +1904,7 @@
    "out": "sqrt(sqrt(7) + 4)",
    "lc_out": 11,
    "lc_in": 11,
-   "seconds": 0.0011933749774470925,
+   "seconds": 0.0009025000035762787,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -1945,7 +1933,7 @@
    "out": "sqrt(3) + sqrt(5)",
    "lc_out": 11,
    "lc_in": 13,
-   "seconds": 0.0013778330758213997,
+   "seconds": 0.0009989170357584953,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -1974,7 +1962,7 @@
    "out": "3 - sqrt(2)",
    "lc_out": 9,
    "lc_in": 13,
-   "seconds": 0.004084791988134384,
+   "seconds": 0.0007924579549580812,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -2003,7 +1991,7 @@
    "out": "sqrt(sqrt(3) + 2)",
    "lc_out": 11,
    "lc_in": 11,
-   "seconds": 0.0012019160203635693,
+   "seconds": 0.0008910000324249268,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -2032,7 +2020,7 @@
    "out": "sqrt(sqrt(11) + 6)",
    "lc_out": 11,
    "lc_in": 11,
-   "seconds": 0.0012208339758217335,
+   "seconds": 0.0009835410164669156,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -2061,7 +2049,7 @@
    "out": "2 * sqrt(3) + 1",
    "lc_out": 9,
    "lc_in": 13,
-   "seconds": 0.0009117500158026814,
+   "seconds": 0.0006901250453665853,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -2090,7 +2078,7 @@
    "out": "sqrt(5) + 3",
    "lc_out": 7,
    "lc_in": 13,
-   "seconds": 0.000689874985255301,
+   "seconds": 0.0005442079855129123,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -2119,7 +2107,7 @@
    "out": "sqrt(2) + 1",
    "lc_out": 7,
    "lc_in": 7,
-   "seconds": 0.0005696669686585665,
+   "seconds": 0.0006277500651776791,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -2148,7 +2136,7 @@
    "out": "2 * sqrt(2)",
    "lc_out": 7,
    "lc_in": 29,
-   "seconds": 0.000994333066046238,
+   "seconds": 0.000892583979293704,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -2177,7 +2165,7 @@
    "out": "sqrt(3 - sqrt(5)) + sqrt(sqrt(5) + 3)",
    "lc_out": 25,
    "lc_in": 25,
-   "seconds": 0.002572417026385665,
+   "seconds": 0.0021137919975444674,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -2206,7 +2194,7 @@
    "out": "1",
    "lc_out": 1,
    "lc_in": 21,
-   "seconds": 0.0008354169549420476,
+   "seconds": 0.0004409580724313855,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -2234,8 +2222,8 @@
    "trivial": false,
    "out": "sqrt(2)",
    "lc_out": 5,
-   "lc_in": 25,
-   "seconds": 0.000372166046872735,
+   "lc_in": 21,
+   "seconds": 0.0010513749439269304,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -2264,7 +2252,7 @@
    "out": "(sqrt(2) + 1)^2",
    "lc_out": 9,
    "lc_in": 9,
-   "seconds": 0.0007128750439733267,
+   "seconds": 0.000629834015853703,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -2293,7 +2281,7 @@
    "out": "(sqrt(2) + 1)^3",
    "lc_out": 9,
    "lc_in": 9,
-   "seconds": 0.0007935420144349337,
+   "seconds": 0.0006464580073952675,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -2322,7 +2310,7 @@
    "out": "(sqrt(3) + 2)^2",
    "lc_out": 9,
    "lc_in": 9,
-   "seconds": 0.0006574579747393727,
+   "seconds": 0.000611291965469718,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -2351,7 +2339,7 @@
    "out": "(sqrt(5) - 2)^3",
    "lc_out": 9,
    "lc_in": 9,
-   "seconds": 0.0007483749650418758,
+   "seconds": 0.0006130840629339218,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -2380,7 +2368,7 @@
    "out": "1",
    "lc_out": 1,
    "lc_in": 1,
-   "seconds": 0.00012183305807411671,
+   "seconds": 9.379105176776648e-05,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -2409,7 +2397,7 @@
    "out": "1",
    "lc_out": 1,
    "lc_in": 26,
-   "seconds": 0.0011278340825811028,
+   "seconds": 0.0008395409677177668,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -2438,7 +2426,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 22,
-   "seconds": 0.0009231249568983912,
+   "seconds": 0.0008130830246955156,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -2467,7 +2455,7 @@
    "out": "10",
    "lc_out": 1,
    "lc_in": 29,
-   "seconds": 0.0018386250594630837,
+   "seconds": 0.0015740420203655958,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -2496,7 +2484,7 @@
    "out": "1",
    "lc_out": 1,
    "lc_in": 25,
-   "seconds": 0.0009557920275256038,
+   "seconds": 0.0008841250091791153,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -2525,7 +2513,7 @@
    "out": "2 * (2^(1/3) + 1)^3",
    "lc_out": 11,
    "lc_in": 13,
-   "seconds": 0.0012624579248949885,
+   "seconds": 0.0013592500472441316,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -2554,7 +2542,7 @@
    "out": "1",
    "lc_out": 1,
    "lc_in": 20,
-   "seconds": 0.0005561669822782278,
+   "seconds": 0.0004915000172331929,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -2583,7 +2571,7 @@
    "out": "sqrt(x + 2 * sqrt(x - 1))",
    "lc_out": 15,
    "lc_in": 15,
-   "seconds": 0.0011073750210925937,
+   "seconds": 0.0010563330724835396,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -2612,7 +2600,7 @@
    "out": "1 / (sqrt(x) + sqrt(x + 1))",
    "lc_out": 15,
    "lc_in": 15,
-   "seconds": 0.0010736249387264252,
+   "seconds": 0.0011365419486537576,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -2641,7 +2629,7 @@
    "out": "1 / (sqrt(x + 1) - sqrt(x))",
    "lc_out": 17,
    "lc_in": 17,
-   "seconds": 0.0018474999815225601,
+   "seconds": 0.0014347500400617719,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -2670,7 +2658,7 @@
    "out": "1",
    "lc_out": 1,
    "lc_in": 29,
-   "seconds": 0.0015939580043777823,
+   "seconds": 0.0010912079596892,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -2699,7 +2687,7 @@
    "out": "2 * sqrt(a) / (a - b)",
    "lc_out": 14,
    "lc_in": 29,
-   "seconds": 0.0028998330235481262,
+   "seconds": 0.002248958917334676,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -2728,7 +2716,7 @@
    "out": "sqrt(a) + sqrt(b)",
    "lc_out": 11,
    "lc_in": 21,
-   "seconds": 0.0028518750332295895,
+   "seconds": 0.0019153330940753222,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -2757,7 +2745,7 @@
    "out": "2 * sqrt(a) * sqrt(b)",
    "lc_out": 12,
    "lc_in": 20,
-   "seconds": 0.0014452498871833086,
+   "seconds": 0.0010681250132620335,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -2786,7 +2774,7 @@
    "out": "2 * sqrt(x) / (x - 1)",
    "lc_out": 12,
    "lc_in": 23,
-   "seconds": 0.003410667064599693,
+   "seconds": 0.002565041999332607,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -2815,7 +2803,7 @@
    "out": "sqrt(6)",
    "lc_out": 5,
    "lc_in": 5,
-   "seconds": 0.00029270793311297894,
+   "seconds": 0.000279792002402246,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -2844,7 +2832,7 @@
    "out": "sqrt(30)",
    "lc_out": 5,
    "lc_in": 5,
-   "seconds": 0.0002683340571820736,
+   "seconds": 0.00025808403734117746,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -2873,7 +2861,7 @@
    "out": "sqrt(3)",
    "lc_out": 5,
    "lc_in": 5,
-   "seconds": 0.0003938330337405205,
+   "seconds": 0.0002698339521884918,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -2902,7 +2890,7 @@
    "out": "sqrt(3)",
    "lc_out": 5,
    "lc_in": 5,
-   "seconds": 0.00036800000816583633,
+   "seconds": 0.0003078749869018793,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -2931,7 +2919,7 @@
    "out": "6^(1/3)",
    "lc_out": 5,
    "lc_in": 5,
-   "seconds": 0.00037195906043052673,
+   "seconds": 0.00031995796598494053,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -2960,7 +2948,7 @@
    "out": "2",
    "lc_out": 1,
    "lc_in": 1,
-   "seconds": 0.0036863330751657486,
+   "seconds": 8.31669894978404e-05,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -2989,7 +2977,7 @@
    "out": "2",
    "lc_out": 1,
    "lc_in": 1,
-   "seconds": 0.00019741605501621962,
+   "seconds": 0.0001019590999931097,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -3018,7 +3006,7 @@
    "out": "3^(1/3)",
    "lc_out": 5,
    "lc_in": 5,
-   "seconds": 0.0003873750101774931,
+   "seconds": 0.00023650005459785461,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -3047,7 +3035,7 @@
    "out": "6",
    "lc_out": 1,
    "lc_in": 1,
-   "seconds": 0.00015162501949816942,
+   "seconds": 8.208304643630981e-05,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -3076,7 +3064,7 @@
    "out": "2^(5/6)",
    "lc_out": 5,
    "lc_in": 5,
-   "seconds": 0.00036087504122406244,
+   "seconds": 0.0002310839481651783,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -3105,7 +3093,7 @@
    "out": "sqrt(2)",
    "lc_out": 5,
    "lc_in": 5,
-   "seconds": 0.0003346669254824519,
+   "seconds": 0.00025037501472979784,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -3134,7 +3122,7 @@
    "out": "2^(1/6)",
    "lc_out": 5,
    "lc_in": 5,
-   "seconds": 0.0003133330028504133,
+   "seconds": 0.00028004194609820843,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -3163,7 +3151,7 @@
    "out": "2^(1/4)",
    "lc_out": 5,
    "lc_in": 5,
-   "seconds": 0.00045862491242587566,
+   "seconds": 0.00023441703524440527,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -3192,7 +3180,7 @@
    "out": "6",
    "lc_out": 1,
    "lc_in": 1,
-   "seconds": 0.00016879092436283827,
+   "seconds": 7.083301898092031e-05,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -3221,7 +3209,7 @@
    "out": "3",
    "lc_out": 1,
    "lc_in": 1,
-   "seconds": 0.00015441596042364836,
+   "seconds": 0.00019229203462600708,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -3250,7 +3238,7 @@
    "out": "1",
    "lc_out": 1,
    "lc_in": 15,
-   "seconds": 0.0005324170924723148,
+   "seconds": 0.00035500002559274435,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -3279,7 +3267,7 @@
    "out": "sqrt(5)",
    "lc_out": 5,
    "lc_in": 5,
-   "seconds": 0.00039475003723055124,
+   "seconds": 0.0002899169921875,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -3308,7 +3296,7 @@
    "out": "sqrt(x * y)",
    "lc_out": 7,
    "lc_in": 11,
-   "seconds": 0.001383041962981224,
+   "seconds": 0.0020676249405369163,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -3337,7 +3325,7 @@
    "out": "sqrt(x * y)",
    "lc_out": 7,
    "lc_in": 7,
-   "seconds": 0.005723499925807118,
+   "seconds": 0.0021458750125020742,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -3366,7 +3354,7 @@
    "out": "sqrt(x) / sqrt(y)",
    "lc_out": 11,
    "lc_in": 11,
-   "seconds": 0.005331250024028122,
+   "seconds": 0.0022077918983995914,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -3395,7 +3383,7 @@
    "out": "sqrt(x / y)",
    "lc_out": 9,
    "lc_in": 9,
-   "seconds": 0.0012210409622639418,
+   "seconds": 0.0008238330483436584,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -3424,7 +3412,7 @@
    "out": "x",
    "lc_out": 1,
    "lc_in": 7,
-   "seconds": 0.00031129096169024706,
+   "seconds": 0.00017320795450359583,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -3453,7 +3441,7 @@
    "out": "-x",
    "lc_out": 3,
    "lc_in": 7,
-   "seconds": 0.00104358303360641,
+   "seconds": 0.0022443750640377402,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -3482,7 +3470,7 @@
    "out": "sqrt(x^2)",
    "lc_out": 7,
    "lc_in": 7,
-   "seconds": 0.0008293749997392297,
+   "seconds": 0.0007349579827859998,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -3511,7 +3499,7 @@
    "out": "x",
    "lc_out": 1,
    "lc_in": 1,
-   "seconds": 0.0002620839513838291,
+   "seconds": 0.00016562500968575478,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -3540,7 +3528,7 @@
    "out": "x^2",
    "lc_out": 3,
    "lc_in": 7,
-   "seconds": 0.0014306659577414393,
+   "seconds": 0.0019688750617206097,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -3569,7 +3557,7 @@
    "out": "x^(2/3)",
    "lc_out": 5,
    "lc_in": 7,
-   "seconds": 0.0013329170178622007,
+   "seconds": 0.0022962079383432865,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -3598,7 +3586,7 @@
    "out": "x",
    "lc_out": 1,
    "lc_in": 7,
-   "seconds": 0.001225540996529162,
+   "seconds": 0.0020112500060349703,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -3627,7 +3615,7 @@
    "out": "x^(a * b)",
    "lc_out": 5,
    "lc_in": 5,
-   "seconds": 0.001359916990622878,
+   "seconds": 0.0025781249860301614,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -3656,7 +3644,7 @@
    "out": "x^(a + b)",
    "lc_out": 5,
    "lc_in": 5,
-   "seconds": 0.0009577909950166941,
+   "seconds": 0.0005894170608371496,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -3685,7 +3673,7 @@
    "out": "x^(a - b)",
    "lc_out": 7,
    "lc_in": 7,
-   "seconds": 0.000960000092163682,
+   "seconds": 0.000849833944812417,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -3714,7 +3702,7 @@
    "out": "x",
    "lc_out": 1,
    "lc_in": 7,
-   "seconds": 0.0011267919326201081,
+   "seconds": 0.0015300839440897107,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -3743,7 +3731,7 @@
    "out": "x^(5/6)",
    "lc_out": 5,
    "lc_in": 5,
-   "seconds": 0.0004291669465601444,
+   "seconds": 0.001748209004290402,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -3772,7 +3760,7 @@
    "out": "x * y",
    "lc_out": 3,
    "lc_in": 11,
-   "seconds": 0.000645791064016521,
+   "seconds": 0.0005757079925388098,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -3801,7 +3789,7 @@
    "out": "(x^3)^(1/3)",
    "lc_out": 7,
    "lc_in": 7,
-   "seconds": 0.0007543750107288361,
+   "seconds": 0.0006582919741049409,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -3830,7 +3818,7 @@
    "out": "x",
    "lc_out": 1,
    "lc_in": 1,
-   "seconds": 0.0002067080931738019,
+   "seconds": 0.0001526250271126628,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -3859,7 +3847,7 @@
    "out": "1",
    "lc_out": 1,
    "lc_in": 13,
-   "seconds": 0.0006029170472174883,
+   "seconds": 0.00034966703969985247,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -3888,7 +3876,7 @@
    "out": "sqrt(b)",
    "lc_out": 5,
    "lc_in": 13,
-   "seconds": 0.0013597080251201987,
+   "seconds": 0.00204137503169477,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -3917,7 +3905,7 @@
    "out": "abs(x) * abs(y)",
    "lc_out": 5,
    "lc_in": 11,
-   "seconds": 0.0017348750261589885,
+   "seconds": 0.002256041974760592,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -3946,7 +3934,7 @@
    "out": "-1",
    "lc_out": 1,
    "lc_in": 1,
-   "seconds": 0.00012770795729011297,
+   "seconds": 0.00010829197708517313,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -3975,7 +3963,7 @@
    "out": "2 * (-1)^(1/3)",
    "lc_out": 7,
    "lc_in": 7,
-   "seconds": 0.0005882079713046551,
+   "seconds": 0.00047283293679356575,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -4004,7 +3992,7 @@
    "out": "2 * I",
    "lc_out": 3,
    "lc_in": 3,
-   "seconds": 0.00010950001887977123,
+   "seconds": 0.00011754198931157589,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -4033,7 +4021,7 @@
    "out": "sqrt(2)",
    "lc_out": 5,
    "lc_in": 5,
-   "seconds": 0.0012089579831808805,
+   "seconds": 0.00036037503741681576,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -4062,7 +4050,7 @@
    "out": "sqrt(a) * b",
    "lc_out": 7,
    "lc_in": 9,
-   "seconds": 0.001566958031617105,
+   "seconds": 0.0006233330350369215,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -4091,7 +4079,7 @@
    "out": "a",
    "lc_out": 1,
    "lc_in": 17,
-   "seconds": 0.001074416097253561,
+   "seconds": 0.0007818749872967601,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -4120,7 +4108,7 @@
    "out": "log(x) + log(y)",
    "lc_out": 5,
    "lc_in": 4,
-   "seconds": 0.0007270410424098372,
+   "seconds": 0.0006585000082850456,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -4149,7 +4137,7 @@
    "out": "log(x) + log(1 / y)",
    "lc_out": 7,
    "lc_in": 6,
-   "seconds": 0.0008734159637242556,
+   "seconds": 0.0009561670012772083,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -4178,7 +4166,7 @@
    "out": "2 * log(x)",
    "lc_out": 4,
    "lc_in": 4,
-   "seconds": 0.00040954200085252523,
+   "seconds": 0.0005210830131545663,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -4207,7 +4195,7 @@
    "out": "a * log(x)",
    "lc_out": 4,
    "lc_in": 4,
-   "seconds": 0.0016340829897671938,
+   "seconds": 0.002164207980968058,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -4236,7 +4224,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 13,
-   "seconds": 0.0003058339934796095,
+   "seconds": 0.00022954202722758055,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -4265,7 +4253,7 @@
    "out": "log(exp(x))",
    "lc_out": 4,
    "lc_in": 4,
-   "seconds": 0.0005763330264016986,
+   "seconds": 0.000647583045065403,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -4294,7 +4282,7 @@
    "out": "x",
    "lc_out": 1,
    "lc_in": 1,
-   "seconds": 0.0002666250802576542,
+   "seconds": 0.00011450005695223808,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -4323,7 +4311,7 @@
    "out": "x",
    "lc_out": 1,
    "lc_in": 1,
-   "seconds": 0.00036391697358340025,
+   "seconds": 0.00016320799477398396,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -4352,7 +4340,7 @@
    "out": "2 * x",
    "lc_out": 3,
    "lc_in": 6,
-   "seconds": 0.0009571249829605222,
+   "seconds": 0.0017278329469263554,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -4381,7 +4369,7 @@
    "out": "log(x^2)",
    "lc_out": 4,
    "lc_in": 4,
-   "seconds": 0.0005078339017927647,
+   "seconds": 0.0006018331041559577,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -4410,7 +4398,7 @@
    "out": "log(x^2)",
    "lc_out": 4,
    "lc_in": 4,
-   "seconds": 0.000493708997964859,
+   "seconds": 0.0004254579544067383,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -4439,7 +4427,7 @@
    "out": "log(x) / 2",
    "lc_out": 6,
    "lc_in": 6,
-   "seconds": 0.0004182920092716813,
+   "seconds": 0.0005411249585449696,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -4468,7 +4456,7 @@
    "out": "-log(x)",
    "lc_out": 4,
    "lc_in": 4,
-   "seconds": 0.0003942090552300215,
+   "seconds": 0.0005519998958334327,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -4497,7 +4485,7 @@
    "out": "exp(x + y)",
    "lc_out": 5,
    "lc_in": 5,
-   "seconds": 0.0009339589159935713,
+   "seconds": 0.0007032910361886024,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -4526,7 +4514,7 @@
    "out": "exp(x - y)",
    "lc_out": 7,
    "lc_in": 7,
-   "seconds": 0.0008597500855103135,
+   "seconds": 0.0008404169930145144,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -4555,7 +4543,7 @@
    "out": "exp(2 * x)",
    "lc_out": 5,
    "lc_in": 5,
-   "seconds": 0.0006854159291833639,
+   "seconds": 0.000474542030133307,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -4584,7 +4572,7 @@
    "out": "exp(x)^y",
    "lc_out": 5,
    "lc_in": 5,
-   "seconds": 0.0013136659981682897,
+   "seconds": 0.0006117079174146056,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -4613,7 +4601,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 1,
-   "seconds": 0.00014233309775590897,
+   "seconds": 9.508291259407997e-05,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -4642,7 +4630,7 @@
    "out": "x^2",
    "lc_out": 3,
    "lc_in": 3,
-   "seconds": 0.0011267090449109674,
+   "seconds": 0.0018613330321386456,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -4671,7 +4659,7 @@
    "out": "sqrt(x)",
    "lc_out": 5,
    "lc_in": 5,
-   "seconds": 0.0004754579858854413,
+   "seconds": 0.000348874949850142,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -4700,7 +4688,7 @@
    "out": "1 / x",
    "lc_out": 3,
    "lc_in": 3,
-   "seconds": 0.00043108395766466856,
+   "seconds": 0.00029150000773370266,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -4729,7 +4717,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 9,
-   "seconds": 0.00033904192969202995,
+   "seconds": 0.00021820899564772844,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -4758,7 +4746,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 7,
-   "seconds": 0.0002710409462451935,
+   "seconds": 0.00013641593977808952,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -4787,7 +4775,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 7,
-   "seconds": 0.0003100000321865082,
+   "seconds": 0.00017145799938589334,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -4816,7 +4804,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 11,
-   "seconds": 0.0002507079625502229,
+   "seconds": 0.00018812506459653378,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -4845,7 +4833,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 13,
-   "seconds": 0.0002606670605018735,
+   "seconds": 0.00012445799075067043,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -4874,7 +4862,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 18,
-   "seconds": 0.0005397499771788716,
+   "seconds": 0.0002964170416817069,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -4903,7 +4891,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 17,
-   "seconds": 0.0006819999543949962,
+   "seconds": 0.0004414999857544899,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -4932,7 +4920,7 @@
    "out": "log(a) + log(1 / b^2)",
    "lc_out": 7,
    "lc_in": 6,
-   "seconds": 0.0021870420314371586,
+   "seconds": 0.002379207988269627,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -4961,7 +4949,7 @@
    "out": "log(exp(x) + exp(-x)) - x",
    "lc_out": 14,
    "lc_in": 14,
-   "seconds": 0.0023730419343337417,
+   "seconds": 0.0018748750444501638,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -4990,7 +4978,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 15,
-   "seconds": 0.0009162080241367221,
+   "seconds": 0.0006590420380234718,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -5019,7 +5007,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 25,
-   "seconds": 0.0013419999741017818,
+   "seconds": 0.0005861669778823853,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -5048,7 +5036,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 25,
-   "seconds": 0.0007452080026268959,
+   "seconds": 0.00036474992521107197,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -5077,7 +5065,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 7,
-   "seconds": 0.00033187505323439837,
+   "seconds": 0.00015833298675715923,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -5106,7 +5094,7 @@
    "out": "log(x) + log(1 / x)",
    "lc_out": 7,
    "lc_in": 7,
-   "seconds": 0.0013814589474350214,
+   "seconds": 0.0009406249737367034,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -5135,7 +5123,7 @@
    "out": "x + log(y)",
    "lc_out": 4,
    "lc_in": 6,
-   "seconds": 0.002369541907683015,
+   "seconds": 0.0028462500777095556,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -5164,7 +5152,7 @@
    "out": "log(abs(x)) + log(abs(y)) - log(abs(x * y))",
    "lc_out": 14,
    "lc_in": 14,
-   "seconds": 0.005354583961889148,
+   "seconds": 0.004320707987062633,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -5193,7 +5181,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 17,
-   "seconds": 0.0006934170378372073,
+   "seconds": 0.00045416702050715685,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -5222,7 +5210,7 @@
    "out": "I",
    "lc_out": 3,
    "lc_in": 3,
-   "seconds": 0.000230583013035357,
+   "seconds": 0.00014245801139622927,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -5251,7 +5239,7 @@
    "out": "1",
    "lc_out": 1,
    "lc_in": 1,
-   "seconds": 0.00017112493515014648,
+   "seconds": 8.791708387434483e-05,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -5280,7 +5268,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 19,
-   "seconds": 0.0015010419301688671,
+   "seconds": 0.0011549580376595259,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -5309,7 +5297,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 31,
-   "seconds": 0.0027870830381289124,
+   "seconds": 0.00202645908575505,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -5338,7 +5326,7 @@
    "out": "I * pi",
    "lc_out": 5,
    "lc_in": 5,
-   "seconds": 0.00035445799585431814,
+   "seconds": 0.00023612508084625006,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -5367,7 +5355,7 @@
    "out": "1/2 * I * pi",
    "lc_out": 7,
    "lc_in": 7,
-   "seconds": 0.0002662499900907278,
+   "seconds": 0.0001751250820234418,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -5396,7 +5384,7 @@
    "out": "log(exp(I * x))",
    "lc_out": 8,
    "lc_in": 8,
-   "seconds": 0.001732666976749897,
+   "seconds": 0.001151749980635941,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -5425,7 +5413,7 @@
    "out": "1/3 * I * pi",
    "lc_out": 7,
    "lc_in": 10,
-   "seconds": 0.00051987508777529,
+   "seconds": 0.0003819999983534217,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -5454,7 +5442,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 18,
-   "seconds": 0.0003140839980915189,
+   "seconds": 0.00026295799762010574,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -5483,7 +5471,7 @@
    "out": "2",
    "lc_out": 1,
    "lc_in": 7,
-   "seconds": 0.00016241706907749176,
+   "seconds": 0.00012270803563296795,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -5512,7 +5500,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 21,
-   "seconds": 0.000249417033046484,
+   "seconds": 0.0002179170260205865,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -5541,7 +5529,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 1,
-   "seconds": 0.00017595908138900995,
+   "seconds": 0.00014462496619671583,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -5570,7 +5558,7 @@
    "out": "1",
    "lc_out": 1,
    "lc_in": 9,
-   "seconds": 0.0005699580069631338,
+   "seconds": 0.0004884580848738551,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -5599,7 +5587,7 @@
    "out": "sin(x)^2",
    "lc_out": 4,
    "lc_in": 8,
-   "seconds": 0.0011646250495687127,
+   "seconds": 0.001211416907608509,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -5628,7 +5616,7 @@
    "out": "cos(2 * x)",
    "lc_out": 4,
    "lc_in": 11,
-   "seconds": 0.001298791030421853,
+   "seconds": 0.0013122080126777291,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -5657,7 +5645,7 @@
    "out": "sin(2 * x)",
    "lc_out": 4,
    "lc_in": 6,
-   "seconds": 0.0007402499904856086,
+   "seconds": 0.001074249972589314,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -5686,7 +5674,7 @@
    "out": "1",
    "lc_out": 1,
    "lc_in": 11,
-   "seconds": 0.0013435420114547014,
+   "seconds": 0.0012174579314887524,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -5715,7 +5703,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 15,
-   "seconds": 0.002630749950185418,
+   "seconds": 0.0024877089308574796,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -5744,7 +5732,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 15,
-   "seconds": 0.0028253340860828757,
+   "seconds": 0.002607833012007177,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -5773,7 +5761,7 @@
    "out": "sin(x)",
    "lc_out": 2,
    "lc_in": 5,
-   "seconds": 0.0009492499521002173,
+   "seconds": 0.0006331249605864286,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -5802,7 +5790,7 @@
    "out": "1",
    "lc_out": 1,
    "lc_in": 11,
-   "seconds": 0.007048833998851478,
+   "seconds": 0.006197541952133179,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -5831,7 +5819,7 @@
    "out": "1",
    "lc_out": 1,
    "lc_in": 11,
-   "seconds": 0.0016438750317320228,
+   "seconds": 0.00021662493236362934,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -5860,7 +5848,7 @@
    "out": "1",
    "lc_out": 1,
    "lc_in": 11,
-   "seconds": 0.0014689170056954026,
+   "seconds": 0.00020424998365342617,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -5889,7 +5877,7 @@
    "out": "cos(2 * x)",
    "lc_out": 4,
    "lc_in": 11,
-   "seconds": 0.002077332930639386,
+   "seconds": 0.0022183749824762344,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -5918,7 +5906,7 @@
    "out": "1",
    "lc_out": 1,
    "lc_in": 19,
-   "seconds": 0.02187479194253683,
+   "seconds": 0.018026625039055943,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -5947,7 +5935,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 16,
-   "seconds": 0.0018422920256853104,
+   "seconds": 0.0012624579248949885,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -5976,7 +5964,7 @@
    "out": "2 * cos(y) * sin(x)",
    "lc_out": 6,
    "lc_in": 11,
-   "seconds": 0.0013448749668896198,
+   "seconds": 0.002188917016610503,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -6005,7 +5993,7 @@
    "out": "2 * cos(x) * cos(y)",
    "lc_out": 6,
    "lc_in": 11,
-   "seconds": 0.0015009579947218299,
+   "seconds": 0.0020527499727904797,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -6034,7 +6022,7 @@
    "out": "sin(x + y)",
    "lc_out": 4,
    "lc_in": 11,
-   "seconds": 0.00240733299870044,
+   "seconds": 0.0016981249209493399,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -6063,7 +6051,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 19,
-   "seconds": 0.0035257500130683184,
+   "seconds": 0.0027908330084756017,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -6092,7 +6080,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 18,
-   "seconds": 0.001589791034348309,
+   "seconds": 0.0013279999839141965,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -6121,7 +6109,7 @@
    "out": "cos(x)^2",
    "lc_out": 4,
    "lc_in": 10,
-   "seconds": 0.0011717909947037697,
+   "seconds": 0.0010074169840663671,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -6150,7 +6138,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 18,
-   "seconds": 0.00176229199860245,
+   "seconds": 0.0013150840532034636,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -6176,11 +6164,11 @@
    "mma_input_lc": 9,
    "ref_timeout": false,
    "trivial": false,
-   "out": "sin(x) / (cos(x) + 1)",
-   "lc_out": 9,
+   "out": "tan(x / 2)",
+   "lc_out": 6,
    "lc_in": 9,
-   "seconds": 0.002962041995488107,
-   "same_as_input": true,
+   "seconds": 0.002321041072718799,
+   "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
     "agree": 8,
@@ -6190,7 +6178,7 @@
     "noeval": null
    },
    "exact": true,
-   "status": "unsimplified"
+   "status": "equal"
   },
   {
    "id": "simp213",
@@ -6208,7 +6196,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 17,
-   "seconds": 0.00561775011010468,
+   "seconds": 0.0022399158915504813,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -6237,7 +6225,7 @@
    "out": "1",
    "lc_out": 1,
    "lc_in": 1,
-   "seconds": 0.00020091701298952103,
+   "seconds": 8.220796007663012e-05,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -6266,7 +6254,7 @@
    "out": "(sqrt(2) + sqrt(6)) / 4",
    "lc_out": 15,
    "lc_in": 6,
-   "seconds": 0.0011582919396460056,
+   "seconds": 0.0008875000057742,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -6295,7 +6283,7 @@
    "out": "sqrt(2) - 1",
    "lc_out": 7,
    "lc_in": 6,
-   "seconds": 0.0009444579482078552,
+   "seconds": 0.0006672920426353812,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -6324,7 +6312,7 @@
    "out": "(sqrt(5) + 1) / 4",
    "lc_out": 11,
    "lc_in": 6,
-   "seconds": 0.0007505409885197878,
+   "seconds": 0.0005693749990314245,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -6353,7 +6341,7 @@
    "out": "(sqrt(5) - 1) / 4",
    "lc_out": 11,
    "lc_in": 6,
-   "seconds": 0.0009664170211181045,
+   "seconds": 0.0006516249850392342,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -6382,7 +6370,7 @@
    "out": "-sin(x)",
    "lc_out": 4,
    "lc_in": 8,
-   "seconds": 0.0011176250409334898,
+   "seconds": 0.0008209579391404986,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -6411,7 +6399,7 @@
    "out": "-cos(x)",
    "lc_out": 4,
    "lc_in": 6,
-   "seconds": 0.0009206669637933373,
+   "seconds": 0.0007684169104322791,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -6437,11 +6425,11 @@
    "mma_input_lc": 2,
    "ref_timeout": false,
    "trivial": true,
-   "out": "tan(pi + x)",
-   "lc_out": 4,
+   "out": "tan(x)",
+   "lc_out": 2,
    "lc_in": 4,
-   "seconds": 0.0009932919638231397,
-   "same_as_input": true,
+   "seconds": 0.0005239589372649789,
+   "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
     "agree": 8,
@@ -6451,7 +6439,7 @@
     "noeval": null
    },
    "exact": true,
-   "status": "unsimplified"
+   "status": "equal"
   },
   {
    "id": "simp222",
@@ -6469,7 +6457,7 @@
    "out": "sin(x)",
    "lc_out": 2,
    "lc_in": 6,
-   "seconds": 0.001018415903672576,
+   "seconds": 0.0005919160321354866,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -6495,11 +6483,11 @@
    "mma_input_lc": 4,
    "ref_timeout": false,
    "trivial": false,
-   "out": "cos(pi * n)",
-   "lc_out": 4,
+   "out": "(-1)^n",
+   "lc_out": 3,
    "lc_in": 4,
-   "seconds": 0.002098583965562284,
-   "same_as_input": true,
+   "seconds": 0.001853875000961125,
+   "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
     "agree": 8,
@@ -6509,7 +6497,7 @@
     "noeval": null
    },
    "exact": true,
-   "status": "unsimplified"
+   "status": "equal"
   },
   {
    "id": "simp224",
@@ -6524,11 +6512,11 @@
    "mma_input_lc": 7,
    "ref_timeout": false,
    "trivial": false,
-   "out": "cos(2 * pi * n + x)",
-   "lc_out": 7,
+   "out": "cos(x)",
+   "lc_out": 2,
    "lc_in": 7,
-   "seconds": 0.00419754208996892,
-   "same_as_input": true,
+   "seconds": 0.002094374969601631,
+   "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
     "agree": 8,
@@ -6538,7 +6526,7 @@
     "noeval": null
    },
    "exact": true,
-   "status": "unsimplified"
+   "status": "equal"
   },
   {
    "id": "simp225",
@@ -6553,10 +6541,10 @@
    "mma_input_lc": 4,
    "ref_timeout": false,
    "trivial": false,
-   "out": "cos(pi * n)",
-   "lc_out": 4,
+   "out": "(-1)^n",
+   "lc_out": 3,
    "lc_in": 10,
-   "seconds": 0.0030268330592662096,
+   "seconds": 0.0018508329521864653,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -6567,7 +6555,7 @@
     "noeval": null
    },
    "exact": true,
-   "status": "worse-leafcount"
+   "status": "equal"
   },
   {
    "id": "simp226",
@@ -6585,7 +6573,7 @@
    "out": "1",
    "lc_out": 1,
    "lc_in": 11,
-   "seconds": 0.0009017499396577477,
+   "seconds": 0.0006160830380395055,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -6611,11 +6599,11 @@
    "mma_input_lc": 6,
    "ref_timeout": false,
    "trivial": false,
-   "out": "2 * cosh(x) * sinh(x)",
-   "lc_out": 6,
+   "out": "sinh(2 * x)",
+   "lc_out": 4,
    "lc_in": 6,
-   "seconds": 0.0007714580278843641,
-   "same_as_input": true,
+   "seconds": 0.0012589999241754413,
+   "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
     "agree": 8,
@@ -6625,7 +6613,7 @@
     "noeval": null
    },
    "exact": true,
-   "status": "unsimplified"
+   "status": "equal"
   },
   {
    "id": "simp228",
@@ -6640,11 +6628,11 @@
    "mma_input_lc": 2,
    "ref_timeout": false,
    "trivial": true,
-   "out": "cosh(x) * tanh(x)",
-   "lc_out": 5,
+   "out": "sinh(x)",
+   "lc_out": 2,
    "lc_in": 5,
-   "seconds": 0.0006440419238060713,
-   "same_as_input": true,
+   "seconds": 0.00046991603448987007,
+   "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
     "agree": 8,
@@ -6654,7 +6642,7 @@
     "noeval": null
    },
    "exact": true,
-   "status": "unsimplified"
+   "status": "equal"
   },
   {
    "id": "simp229",
@@ -6669,11 +6657,11 @@
    "mma_input_lc": 8,
    "ref_timeout": false,
    "trivial": false,
-   "out": "1 - tanh(x)^2",
-   "lc_out": 8,
+   "out": "sech(x)^2",
+   "lc_out": 4,
    "lc_in": 8,
-   "seconds": 0.0014382089721038938,
-   "same_as_input": true,
+   "seconds": 0.0007007500389590859,
+   "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
     "agree": 8,
@@ -6683,7 +6671,7 @@
     "noeval": null
    },
    "exact": true,
-   "status": "unsimplified"
+   "status": "equal"
   },
   {
    "id": "simp230",
@@ -6701,7 +6689,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 17,
-   "seconds": 0.00135237502399832,
+   "seconds": 0.0011724169598892331,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -6730,7 +6718,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 21,
-   "seconds": 0.0010084169916808605,
+   "seconds": 0.0008264170028269291,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -6759,7 +6747,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 16,
-   "seconds": 0.000715582980774343,
+   "seconds": 0.0005481250118464231,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -6788,7 +6776,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 16,
-   "seconds": 0.0006689170841127634,
+   "seconds": 0.0005526249296963215,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -6817,7 +6805,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 11,
-   "seconds": 0.0007500828942283988,
+   "seconds": 0.0005255000432953238,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -6846,7 +6834,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 10,
-   "seconds": 0.0006316249491646886,
+   "seconds": 0.00047220790293067694,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -6875,7 +6863,7 @@
    "out": "1",
    "lc_out": 1,
    "lc_in": 14,
-   "seconds": 0.009363999939523637,
+   "seconds": 0.006927334005013108,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -6904,7 +6892,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 15,
-   "seconds": 0.0026645410107448697,
+   "seconds": 0.0019308329792693257,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -6933,7 +6921,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 15,
-   "seconds": 0.0032510419841855764,
+   "seconds": 0.0022650830214843154,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -6959,11 +6947,11 @@
    "mma_input_lc": 6,
    "ref_timeout": false,
    "trivial": false,
-   "out": "tan(x)^2 + 1",
-   "lc_out": 6,
+   "out": "sec(x)^2",
+   "lc_out": 4,
    "lc_in": 6,
-   "seconds": 0.001356832915917039,
-   "same_as_input": true,
+   "seconds": 0.0007986249402165413,
+   "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
     "agree": 8,
@@ -6973,7 +6961,7 @@
     "noeval": null
    },
    "exact": true,
-   "status": "unsimplified"
+   "status": "equal"
   },
   {
    "id": "simp240",
@@ -6991,7 +6979,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 22,
-   "seconds": 0.03273750003427267,
+   "seconds": 0.025627041002735496,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -7020,7 +7008,7 @@
    "out": "asin(sin(x))",
    "lc_out": 3,
    "lc_in": 3,
-   "seconds": 0.0010859579779207706,
+   "seconds": 0.0009043338941410184,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -7049,7 +7037,7 @@
    "out": "x",
    "lc_out": 1,
    "lc_in": 3,
-   "seconds": 0.0009153750725090504,
+   "seconds": 0.0018322919495403767,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -7078,7 +7066,7 @@
    "out": "x",
    "lc_out": 1,
    "lc_in": 3,
-   "seconds": 0.0020491250324994326,
+   "seconds": 0.0017552920617163181,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -7107,7 +7095,7 @@
    "out": "x",
    "lc_out": 1,
    "lc_in": 3,
-   "seconds": 0.0017132089706137776,
+   "seconds": 0.0021846670424565673,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -7136,7 +7124,7 @@
    "out": "x",
    "lc_out": 1,
    "lc_in": 3,
-   "seconds": 0.0003423329908400774,
+   "seconds": 0.0002487089950591326,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -7165,7 +7153,7 @@
    "out": "x",
    "lc_out": 1,
    "lc_in": 3,
-   "seconds": 0.0001989169977605343,
+   "seconds": 0.00026229105424135923,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -7194,7 +7182,7 @@
    "out": "x",
    "lc_out": 1,
    "lc_in": 3,
-   "seconds": 0.00032937503419816494,
+   "seconds": 0.00027583399787545204,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -7223,7 +7211,7 @@
    "out": "sin(acos(x))",
    "lc_out": 3,
    "lc_in": 3,
-   "seconds": 0.0017870409647002816,
+   "seconds": 0.0015891250222921371,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -7252,7 +7240,7 @@
    "out": "cos(asin(x))",
    "lc_out": 3,
    "lc_in": 3,
-   "seconds": 0.0020418749190866947,
+   "seconds": 0.00168208300601691,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -7281,7 +7269,7 @@
    "out": "cos(asin(x))",
    "lc_out": 3,
    "lc_in": 3,
-   "seconds": 0.002410584012977779,
+   "seconds": 0.0018798749661073089,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -7310,7 +7298,7 @@
    "out": "sin(atan(x))",
    "lc_out": 3,
    "lc_in": 3,
-   "seconds": 0.0010538339847698808,
+   "seconds": 0.0013475000159814954,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -7339,7 +7327,7 @@
    "out": "cos(atan(x))",
    "lc_out": 3,
    "lc_in": 3,
-   "seconds": 0.0010537499329075217,
+   "seconds": 0.0012857919791713357,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -7368,7 +7356,7 @@
    "out": "tan(acos(x))",
    "lc_out": 3,
    "lc_in": 3,
-   "seconds": 0.000767334015108645,
+   "seconds": 0.0021211670245975256,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -7397,7 +7385,7 @@
    "out": "pi / 2",
    "lc_out": 5,
    "lc_in": 7,
-   "seconds": 0.0005860829260200262,
+   "seconds": 0.0005276669980958104,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -7426,7 +7414,7 @@
    "out": "-pi / 2",
    "lc_out": 5,
    "lc_in": 7,
-   "seconds": 0.0018502080347388983,
+   "seconds": 0.0020512499613687396,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -7455,7 +7443,7 @@
    "out": "pi / 2",
    "lc_out": 5,
    "lc_in": 5,
-   "seconds": 0.0017541670240461826,
+   "seconds": 0.0023927500005811453,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -7484,7 +7472,7 @@
    "out": "pi / 2",
    "lc_out": 5,
    "lc_in": 5,
-   "seconds": 0.00029741600155830383,
+   "seconds": 0.002204249962233007,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -7513,7 +7501,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 17,
-   "seconds": 0.0008657920407131314,
+   "seconds": 0.0006012499798089266,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -7542,7 +7530,7 @@
    "out": "atan(x) - asin(x / sqrt(x^2 + 1))",
    "lc_out": 17,
    "lc_in": 17,
-   "seconds": 0.004016833030618727,
+   "seconds": 0.003116459003649652,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -7571,7 +7559,7 @@
    "out": "pi / 4",
    "lc_out": 5,
    "lc_in": 9,
-   "seconds": 0.000339832971803844,
+   "seconds": 0.0003649999853223562,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -7600,7 +7588,7 @@
    "out": "pi",
    "lc_out": 1,
    "lc_in": 10,
-   "seconds": 0.0001998329535126686,
+   "seconds": 0.0002275001024827361,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -7629,7 +7617,7 @@
    "out": "pi / 4",
    "lc_out": 5,
    "lc_in": 13,
-   "seconds": 0.0003803749568760395,
+   "seconds": 0.0004269590135663748,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -7658,7 +7646,7 @@
    "out": "pi / 2",
    "lc_out": 5,
    "lc_in": 5,
-   "seconds": 0.00020287488587200642,
+   "seconds": 0.00019695796072483063,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -7687,7 +7675,7 @@
    "out": "pi",
    "lc_out": 1,
    "lc_in": 7,
-   "seconds": 0.00041220802813768387,
+   "seconds": 0.00039191695395857096,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -7716,7 +7704,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 1,
-   "seconds": 9.674998000264168e-05,
+   "seconds": 8.500006515532732e-05,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -7745,7 +7733,7 @@
    "out": "x",
    "lc_out": 1,
    "lc_in": 3,
-   "seconds": 0.0003720830427482724,
+   "seconds": 0.0015546249924227595,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -7774,7 +7762,7 @@
    "out": "x",
    "lc_out": 1,
    "lc_in": 3,
-   "seconds": 0.00019050005357712507,
+   "seconds": 0.00026350002735853195,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -7803,7 +7791,7 @@
    "out": "cosh(asinh(x))",
    "lc_out": 3,
    "lc_in": 3,
-   "seconds": 0.001115208026021719,
+   "seconds": 0.0012379169929772615,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -7832,7 +7820,7 @@
    "out": "x",
    "lc_out": 1,
    "lc_in": 3,
-   "seconds": 0.00024412490893155336,
+   "seconds": 0.00024154200218617916,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -7861,7 +7849,7 @@
    "out": "x",
    "lc_out": 1,
    "lc_in": 3,
-   "seconds": 0.0003737499937415123,
+   "seconds": 0.00028799998108297586,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -7890,7 +7878,7 @@
    "out": "x",
    "lc_out": 1,
    "lc_in": 3,
-   "seconds": 0.0004048330010846257,
+   "seconds": 0.000368167064152658,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -7919,7 +7907,7 @@
    "out": "sinh(acosh(x))",
    "lc_out": 3,
    "lc_in": 3,
-   "seconds": 0.00222783291246742,
+   "seconds": 0.002687291009351611,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -7948,7 +7936,7 @@
    "out": "tanh(asinh(x))",
    "lc_out": 3,
    "lc_in": 3,
-   "seconds": 0.0011169579811394215,
+   "seconds": 0.0012092499528080225,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -7977,7 +7965,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 17,
-   "seconds": 0.0005183749599382281,
+   "seconds": 0.0005007919389754534,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -8006,7 +7994,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 17,
-   "seconds": 0.0013770830119028687,
+   "seconds": 0.0017950000474229455,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -8035,7 +8023,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 19,
-   "seconds": 0.003035208093933761,
+   "seconds": 0.004117499920539558,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -8064,7 +8052,7 @@
    "out": "pi / 2",
    "lc_out": 5,
    "lc_in": 15,
-   "seconds": 0.0006289579905569553,
+   "seconds": 0.000640665995888412,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -8093,7 +8081,7 @@
    "out": "atan(sqrt(x^2 - 1)) - acos(1 / x)",
    "lc_out": 17,
    "lc_in": 17,
-   "seconds": 0.0029144170694053173,
+   "seconds": 0.0028244999703019857,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -8122,7 +8110,7 @@
    "out": "x",
    "lc_out": 1,
    "lc_in": 3,
-   "seconds": 0.0005971658974885941,
+   "seconds": 0.0005802080268040299,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -8148,11 +8136,11 @@
    "mma_input_lc": 3,
    "ref_timeout": false,
    "trivial": false,
-   "out": "atan(1 / cot(x))",
-   "lc_out": 5,
+   "out": "x",
+   "lc_out": 1,
    "lc_in": 5,
-   "seconds": 0.001271416898816824,
-   "same_as_input": true,
+   "seconds": 0.0006204579258337617,
+   "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
     "agree": 8,
@@ -8162,7 +8150,7 @@
     "noeval": null
    },
    "exact": true,
-   "status": "unsimplified"
+   "status": "equal"
   },
   {
    "id": "simp281",
@@ -8180,7 +8168,7 @@
    "out": "x^2",
    "lc_out": 3,
    "lc_in": 4,
-   "seconds": 0.0004807079676538706,
+   "seconds": 0.00046195799950510263,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -8209,7 +8197,7 @@
    "out": "-x",
    "lc_out": 3,
    "lc_in": 2,
-   "seconds": 0.0012145000509917736,
+   "seconds": 0.00030624994542449713,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -8238,7 +8226,7 @@
    "out": "abs(x * y)",
    "lc_out": 4,
    "lc_in": 4,
-   "seconds": 0.000763332936912775,
+   "seconds": 0.0007352079264819622,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -8267,7 +8255,7 @@
    "out": "x^2",
    "lc_out": 3,
    "lc_in": 4,
-   "seconds": 0.00045345898251980543,
+   "seconds": 0.0003220000071451068,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -8296,7 +8284,7 @@
    "out": "-x^3",
    "lc_out": 5,
    "lc_in": 4,
-   "seconds": 0.0005397499771788716,
+   "seconds": 0.001740999985486269,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -8325,7 +8313,7 @@
    "out": "1 / x",
    "lc_out": 3,
    "lc_in": 4,
-   "seconds": 0.0005026250146329403,
+   "seconds": 0.00035008403938263655,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -8354,7 +8342,7 @@
    "out": "-1",
    "lc_out": 1,
    "lc_in": 6,
-   "seconds": 0.0002865829737856984,
+   "seconds": 0.00016862491611391306,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -8383,7 +8371,7 @@
    "out": "exp(x)",
    "lc_out": 3,
    "lc_in": 4,
-   "seconds": 0.0006002089940011501,
+   "seconds": 0.0004445409867912531,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -8412,7 +8400,7 @@
    "out": "exp(x)",
    "lc_out": 3,
    "lc_in": 10,
-   "seconds": 0.0018349579768255353,
+   "seconds": 0.002054707962088287,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -8441,7 +8429,7 @@
    "out": "x - 1",
    "lc_out": 3,
    "lc_in": 4,
-   "seconds": 0.0007057919865474105,
+   "seconds": 0.0004770419327542186,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -8470,7 +8458,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 6,
-   "seconds": 0.0002663329942151904,
+   "seconds": 0.00013587495777755976,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -8499,7 +8487,7 @@
    "out": "x - y",
    "lc_out": 5,
    "lc_in": 6,
-   "seconds": 0.0017582499422132969,
+   "seconds": 0.00215000007301569,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -8528,7 +8516,7 @@
    "out": "abs(x)",
    "lc_out": 2,
    "lc_in": 2,
-   "seconds": 0.00042808300349861383,
+   "seconds": 0.000456875073723495,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -8557,7 +8545,7 @@
    "out": "abs(sqrt(x))",
    "lc_out": 6,
    "lc_in": 6,
-   "seconds": 0.0006877079140394926,
+   "seconds": 0.0005978329572826624,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -8586,7 +8574,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 10,
-   "seconds": 0.001105375005863607,
+   "seconds": 0.0014879159862175584,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -8615,7 +8603,7 @@
    "out": "abs(z)",
    "lc_out": 2,
    "lc_in": 3,
-   "seconds": 0.0011875000782310963,
+   "seconds": 0.0022725840099155903,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -8644,7 +8632,7 @@
    "out": "1",
    "lc_out": 1,
    "lc_in": 2,
-   "seconds": 0.0002915840595960617,
+   "seconds": 0.0001925410469993949,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -8673,7 +8661,7 @@
    "out": "1",
    "lc_out": 1,
    "lc_in": 4,
-   "seconds": 0.00034912500996142626,
+   "seconds": 0.0001859170151874423,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -8702,7 +8690,7 @@
    "out": "1",
    "lc_out": 1,
    "lc_in": 4,
-   "seconds": 0.001273666974157095,
+   "seconds": 0.001388499978929758,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -8731,7 +8719,7 @@
    "out": "-1",
    "lc_out": 1,
    "lc_in": 4,
-   "seconds": 0.001206791028380394,
+   "seconds": 0.002115124952979386,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -8760,7 +8748,7 @@
    "out": "1",
    "lc_out": 1,
    "lc_in": 4,
-   "seconds": 0.0004172499757260084,
+   "seconds": 0.00022687495220452547,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -8789,7 +8777,7 @@
    "out": "n",
    "lc_out": 1,
    "lc_in": 2,
-   "seconds": 0.0003751249751076102,
+   "seconds": 0.0002810829319059849,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -8818,7 +8806,7 @@
    "out": "n",
    "lc_out": 1,
    "lc_in": 6,
-   "seconds": 0.00031999999191612005,
+   "seconds": 0.0020522919949144125,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -8847,7 +8835,7 @@
    "out": "floor(x)",
    "lc_out": 2,
    "lc_in": 8,
-   "seconds": 0.0015224170638248324,
+   "seconds": 0.0019542089430615306,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -8876,7 +8864,7 @@
    "out": "n",
    "lc_out": 1,
    "lc_in": 9,
-   "seconds": 0.0014797919429838657,
+   "seconds": 0.0016781250014901161,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -8905,7 +8893,7 @@
    "out": "2 * n",
    "lc_out": 3,
    "lc_in": 4,
-   "seconds": 0.0006217920454218984,
+   "seconds": 0.0004899170016869903,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -8934,7 +8922,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 7,
-   "seconds": 0.0004594160709530115,
+   "seconds": 0.00023612508084625006,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -8963,7 +8951,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 2,
-   "seconds": 0.0003452090313658118,
+   "seconds": 0.00017100002150982618,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -8992,7 +8980,7 @@
    "out": "fractionalPart(x)",
    "lc_out": 2,
    "lc_in": 2,
-   "seconds": 0.0005972500657662749,
+   "seconds": 0.0004157921066507697,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -9021,7 +9009,7 @@
    "out": "n",
    "lc_out": 1,
    "lc_in": 2,
-   "seconds": 0.0003117920132353902,
+   "seconds": 0.0002530410420149565,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -9050,7 +9038,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 3,
-   "seconds": 0.00043170794378966093,
+   "seconds": 0.00019795808475464582,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -9079,7 +9067,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 8,
-   "seconds": 0.000564417103305459,
+   "seconds": 0.00028254196513444185,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -9108,7 +9096,7 @@
    "out": "1",
    "lc_out": 1,
    "lc_in": 5,
-   "seconds": 0.00030854204669594765,
+   "seconds": 0.0002068330068141222,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -9137,7 +9125,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 9,
-   "seconds": 0.00042237492743879557,
+   "seconds": 0.00034987495746463537,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -9166,7 +9154,7 @@
    "out": "1",
    "lc_out": 1,
    "lc_in": 19,
-   "seconds": 0.0010694169905036688,
+   "seconds": 0.0006665829569101334,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -9195,7 +9183,7 @@
    "out": "x + 1",
    "lc_out": 3,
    "lc_in": 5,
-   "seconds": 0.0005945409648120403,
+   "seconds": 0.0004444579826667905,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -9224,7 +9212,7 @@
    "out": "x",
    "lc_out": 1,
    "lc_in": 3,
-   "seconds": 0.0016336670378223062,
+   "seconds": 0.0017230829689651728,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -9253,7 +9241,7 @@
    "out": "max(x, y) - abs(x - y) - min(x, y)",
    "lc_out": 17,
    "lc_in": 17,
-   "seconds": 0.004840291920118034,
+   "seconds": 0.003283333033323288,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -9282,7 +9270,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 2,
-   "seconds": 0.00034433300606906414,
+   "seconds": 0.00015958305448293686,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -9311,7 +9299,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 2,
-   "seconds": 0.000247957999818027,
+   "seconds": 0.00012979202438145876,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -9340,7 +9328,7 @@
    "out": "x",
    "lc_out": 1,
    "lc_in": 8,
-   "seconds": 0.0007715419633314013,
+   "seconds": 0.000391624984331429,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -9369,7 +9357,7 @@
    "out": "y",
    "lc_out": 1,
    "lc_in": 8,
-   "seconds": 0.0005357499467208982,
+   "seconds": 0.00038679095450788736,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -9398,7 +9386,7 @@
    "out": "re(exp(I * x))",
    "lc_out": 8,
    "lc_in": 8,
-   "seconds": 0.0013579590013250709,
+   "seconds": 0.0009217920014634728,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -9427,7 +9415,7 @@
    "out": "im(z)^2 - abs(z)^2 + re(z)^2",
    "lc_out": 15,
    "lc_in": 15,
-   "seconds": 0.004615665995515883,
+   "seconds": 0.0056077499175444245,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -9456,7 +9444,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 2,
-   "seconds": 0.0003143330104649067,
+   "seconds": 0.00015608302783221006,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -9485,7 +9473,7 @@
    "out": "x",
    "lc_out": 1,
    "lc_in": 9,
-   "seconds": 0.0008845829870551825,
+   "seconds": 0.00046241702511906624,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -9514,7 +9502,7 @@
    "out": "x * (x + 1)",
    "lc_out": 5,
    "lc_in": 9,
-   "seconds": 0.001193000003695488,
+   "seconds": 0.0008150830399245024,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -9543,7 +9531,7 @@
    "out": "1 / x",
    "lc_out": 3,
    "lc_in": 9,
-   "seconds": 0.0007487499387934804,
+   "seconds": 0.0005649999948218465,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -9572,7 +9560,7 @@
    "out": "1 / (x * (x - 1))",
    "lc_out": 9,
    "lc_in": 11,
-   "seconds": 0.0013337499694898725,
+   "seconds": 0.0010820410680025816,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -9601,7 +9589,7 @@
    "out": "x + 1",
    "lc_out": 3,
    "lc_in": 11,
-   "seconds": 0.0006752910558134317,
+   "seconds": 0.000579916057176888,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -9630,7 +9618,7 @@
    "out": "1",
    "lc_out": 1,
    "lc_in": 12,
-   "seconds": 0.0004796249559149146,
+   "seconds": 0.00041133398190140724,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -9659,7 +9647,7 @@
    "out": "1",
    "lc_out": 1,
    "lc_in": 9,
-   "seconds": 0.0007045839447528124,
+   "seconds": 0.00047400000039488077,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -9688,7 +9676,7 @@
    "out": "n + 1",
    "lc_out": 3,
    "lc_in": 9,
-   "seconds": 0.0022178340004757047,
+   "seconds": 0.0019353750394657254,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -9717,7 +9705,7 @@
    "out": "(n + 1) * (n + 2)",
    "lc_out": 7,
    "lc_in": 9,
-   "seconds": 0.00267837499268353,
+   "seconds": 0.002817999920807779,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -9746,7 +9734,7 @@
    "out": "2 * n",
    "lc_out": 3,
    "lc_in": 13,
-   "seconds": 0.0012735420605167747,
+   "seconds": 0.001862540957517922,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -9775,7 +9763,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 14,
-   "seconds": 0.00040854106191545725,
+   "seconds": 0.0004283749731257558,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -9804,7 +9792,7 @@
    "out": "1 / (n + 1)",
    "lc_out": 5,
    "lc_in": 9,
-   "seconds": 0.0012881249422207475,
+   "seconds": 0.0006961670005694032,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -9833,7 +9821,7 @@
    "out": "(n + 1) / k - 1",
    "lc_out": 9,
    "lc_in": 11,
-   "seconds": 0.003845707979053259,
+   "seconds": 0.004497124929912388,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -9862,7 +9850,7 @@
    "out": "n",
    "lc_out": 1,
    "lc_in": 3,
-   "seconds": 0.0003182920627295971,
+   "seconds": 0.00024637498427182436,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -9891,7 +9879,7 @@
    "out": "n * (n - 1) / 2",
    "lc_out": 8,
    "lc_in": 3,
-   "seconds": 0.0006095418939366937,
+   "seconds": 0.0006181660573929548,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -9920,7 +9908,7 @@
    "out": "n",
    "lc_out": 1,
    "lc_in": 5,
-   "seconds": 0.0003540830221027136,
+   "seconds": 0.00032695906702429056,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -9949,7 +9937,7 @@
    "out": "4 - 2 / n",
    "lc_out": 7,
    "lc_in": 17,
-   "seconds": 0.0015761670656502247,
+   "seconds": 0.0033977499697357416,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -9978,7 +9966,7 @@
    "out": "x * (x + 1)",
    "lc_out": 5,
    "lc_in": 3,
-   "seconds": 0.00042166595812886953,
+   "seconds": 0.0005044169956818223,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -10007,7 +9995,7 @@
    "out": "x + 2",
    "lc_out": 3,
    "lc_in": 9,
-   "seconds": 0.00031716597732156515,
+   "seconds": 0.00029933301266282797,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -10036,7 +10024,7 @@
    "out": "n + x",
    "lc_out": 3,
    "lc_in": 11,
-   "seconds": 0.001072417013347149,
+   "seconds": 0.0009564169449731708,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -10065,7 +10053,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 13,
-   "seconds": 0.00012970902025699615,
+   "seconds": 0.00012137496378272772,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -10094,7 +10082,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 8,
-   "seconds": 0.00039900001138448715,
+   "seconds": 0.00035404099617153406,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -10123,7 +10111,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 14,
-   "seconds": 0.0010929170530289412,
+   "seconds": 0.0007326669292524457,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -10152,7 +10140,7 @@
    "out": "1 / (2 * n + 1)",
    "lc_out": 7,
    "lc_in": 13,
-   "seconds": 0.0012821659911423922,
+   "seconds": 0.0008818339556455612,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -10181,7 +10169,7 @@
    "out": "1 / (x - 1)",
    "lc_out": 5,
    "lc_in": 3,
-   "seconds": 0.0006958340527489781,
+   "seconds": 0.00046433298848569393,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -10210,7 +10198,7 @@
    "out": "x",
    "lc_out": 1,
    "lc_in": 11,
-   "seconds": 0.000288833980448544,
+   "seconds": 0.00015970889944583178,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -10239,7 +10227,7 @@
    "out": "b / (a + b)",
    "lc_out": 7,
    "lc_in": 11,
-   "seconds": 0.002649583970196545,
+   "seconds": 0.0035260829608887434,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -10268,7 +10256,7 @@
    "out": "a / (a + b)",
    "lc_out": 7,
    "lc_in": 11,
-   "seconds": 0.0016407499788329005,
+   "seconds": 0.001582917058840394,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -10297,7 +10285,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 9,
-   "seconds": 0.0014613749226555228,
+   "seconds": 0.0012467079795897007,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -10326,7 +10314,7 @@
    "out": "1 / a",
    "lc_out": 3,
    "lc_in": 3,
-   "seconds": 0.0014990420313552022,
+   "seconds": 0.0020801660139113665,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -10355,7 +10343,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 16,
-   "seconds": 0.0012609169352799654,
+   "seconds": 0.0010345421032980084,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -10384,7 +10372,7 @@
    "out": "pi",
    "lc_out": 1,
    "lc_in": 6,
-   "seconds": 0.0001900839852169156,
+   "seconds": 0.00018345797434449196,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -10413,7 +10401,7 @@
    "out": "1/2",
    "lc_out": 3,
    "lc_in": 11,
-   "seconds": 0.0004772499669343233,
+   "seconds": 0.0002815830521285534,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -10442,7 +10430,7 @@
    "out": "Gamma(n + 1/2) / sqrt(pi)",
    "lc_out": 12,
    "lc_in": 13,
-   "seconds": 0.001853541936725378,
+   "seconds": 0.0011458339868113399,
    "same_as_input": false,
    "numeric": "unchecked",
    "numeric_detail": {
@@ -10471,7 +10459,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 19,
-   "seconds": 0.001762458006851375,
+   "seconds": 0.0009490420343354344,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -10500,7 +10488,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 28,
-   "seconds": 0.0011920830002054572,
+   "seconds": 0.0008450419409200549,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -10529,7 +10517,7 @@
    "out": "2^(2 * x - 1) / sqrt(pi)",
    "lc_out": 13,
    "lc_in": 17,
-   "seconds": 0.0017294170102104545,
+   "seconds": 0.001385584007948637,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -10558,7 +10546,7 @@
    "out": "x^2",
    "lc_out": 3,
    "lc_in": 11,
-   "seconds": 0.0006920840824022889,
+   "seconds": 0.0005576669936999679,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -10587,7 +10575,7 @@
    "out": "Gamma(x) / (x + 1)",
    "lc_out": 8,
    "lc_in": 13,
-   "seconds": 0.0011527079623192549,
+   "seconds": 0.0009883749298751354,
    "same_as_input": false,
    "numeric": "unchecked",
    "numeric_detail": {
@@ -10616,7 +10604,7 @@
    "out": "a / b",
    "lc_out": 5,
    "lc_in": 17,
-   "seconds": 0.001212207949720323,
+   "seconds": 0.0010885829105973244,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -10645,7 +10633,7 @@
    "out": "Gamma(n) * Gamma(n + 1/2)",
    "lc_out": 9,
    "lc_in": 9,
-   "seconds": 0.001100416062399745,
+   "seconds": 0.000884957960806787,
    "same_as_input": false,
    "numeric": "unchecked",
    "numeric_detail": {
@@ -10674,7 +10662,7 @@
    "out": "1 / x",
    "lc_out": 3,
    "lc_in": 11,
-   "seconds": 0.0007806250359863043,
+   "seconds": 0.000559207983314991,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -10703,7 +10691,7 @@
    "out": "-1 / x^2",
    "lc_out": 5,
    "lc_in": 11,
-   "seconds": 0.0009873750386759639,
+   "seconds": 0.0006383329164236784,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -10732,7 +10720,7 @@
    "out": "harmonicNumber(n + 1) - harmonicNumber(n)",
    "lc_out": 9,
    "lc_in": 9,
-   "seconds": 0.011375749949365854,
+   "seconds": 0.011887708096764982,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -10778,7 +10766,7 @@
    "out": "1/2",
    "lc_out": 3,
    "lc_in": 3,
-   "seconds": 0.00021466705948114395,
+   "seconds": 0.00014170806389302015,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -10807,7 +10795,7 @@
    "out": "sqrt(3)",
    "lc_out": 5,
    "lc_in": 5,
-   "seconds": 0.00034841697197407484,
+   "seconds": 0.00047204201109707355,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -10836,7 +10824,7 @@
    "out": "1/2",
    "lc_out": 3,
    "lc_in": 19,
-   "seconds": 0.0015175000298768282,
+   "seconds": 0.0014881250681355596,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -10865,7 +10853,7 @@
    "out": "5/4",
    "lc_out": 3,
    "lc_in": 17,
-   "seconds": 0.0004498750204220414,
+   "seconds": 0.0005761659704148769,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -10894,7 +10882,7 @@
    "out": "(sqrt(5) - 1) / 4",
    "lc_out": 11,
    "lc_in": 6,
-   "seconds": 0.0008280420443043113,
+   "seconds": 0.0006465419428423047,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -10923,7 +10911,7 @@
    "out": "1/8",
    "lc_out": 3,
    "lc_in": 19,
-   "seconds": 0.0022352919913828373,
+   "seconds": 0.001357375062070787,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -10952,7 +10940,7 @@
    "out": "(sqrt(2) + sqrt(6)) / 4",
    "lc_out": 15,
    "lc_in": 6,
-   "seconds": 0.0010841669281944633,
+   "seconds": 0.000815790961496532,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -10981,7 +10969,7 @@
    "out": "(sqrt(5) + 1) / 4",
    "lc_out": 11,
    "lc_in": 6,
-   "seconds": 0.0007053340086713433,
+   "seconds": 0.0007540000369772315,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -11010,7 +10998,7 @@
    "out": "sqrt(5)",
    "lc_out": 5,
    "lc_in": 13,
-   "seconds": 0.0011592920636758208,
+   "seconds": 0.0011701659532263875,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -11039,7 +11027,7 @@
    "out": "pi / 6",
    "lc_out": 5,
    "lc_in": 5,
-   "seconds": 0.00020212505478411913,
+   "seconds": 0.00018987501971423626,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -11068,7 +11056,7 @@
    "out": "pi / 3",
    "lc_out": 5,
    "lc_in": 5,
-   "seconds": 0.0001740830484777689,
+   "seconds": 0.0001924170646816492,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -11097,7 +11085,7 @@
    "out": "pi / 4",
    "lc_out": 5,
    "lc_in": 5,
-   "seconds": 0.0002881670370697975,
+   "seconds": 0.00016125000547617674,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -11126,7 +11114,7 @@
    "out": "2 * pi / 3",
    "lc_out": 5,
    "lc_in": 5,
-   "seconds": 0.0003024999750778079,
+   "seconds": 0.00016979093197733164,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -11155,7 +11143,7 @@
    "out": "1",
    "lc_out": 1,
    "lc_in": 3,
-   "seconds": 0.0003376249223947525,
+   "seconds": 0.0002483330899849534,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -11184,7 +11172,7 @@
    "out": "1",
    "lc_out": 1,
    "lc_in": 3,
-   "seconds": 0.0004277080297470093,
+   "seconds": 0.00031187490094453096,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -11213,7 +11201,7 @@
    "out": "asin(sin(4))",
    "lc_out": 3,
    "lc_in": 3,
-   "seconds": 0.001102791982702911,
+   "seconds": 0.0012940000742673874,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -11242,7 +11230,7 @@
    "out": "sqrt(pi)",
    "lc_out": 5,
    "lc_in": 4,
-   "seconds": 0.00030575005803257227,
+   "seconds": 0.0005722909700125456,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -11271,7 +11259,7 @@
    "out": "-2 * sqrt(pi)",
    "lc_out": 7,
    "lc_in": 4,
-   "seconds": 0.0004575420171022415,
+   "seconds": 0.00036149995867162943,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -11300,7 +11288,7 @@
    "out": "sqrt(2) * pi",
    "lc_out": 7,
    "lc_in": 9,
-   "seconds": 0.0005737090250477195,
+   "seconds": 0.00047212501522153616,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -11329,7 +11317,7 @@
    "out": "2 * pi",
    "lc_out": 3,
    "lc_in": 9,
-   "seconds": 0.0004365830682218075,
+   "seconds": 0.0003031250089406967,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -11358,7 +11346,7 @@
    "out": "pi^4 / 90",
    "lc_out": 7,
    "lc_in": 2,
-   "seconds": 0.00031575001776218414,
+   "seconds": 0.0003191669238731265,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -11387,7 +11375,7 @@
    "out": "-1/12",
    "lc_out": 3,
    "lc_in": 2,
-   "seconds": 0.0002793750027194619,
+   "seconds": 0.00019645795691758394,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -11416,7 +11404,7 @@
    "out": "1/120",
    "lc_out": 3,
    "lc_in": 2,
-   "seconds": 0.00018491607625037432,
+   "seconds": 0.00016495794989168644,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -11445,7 +11433,7 @@
    "out": "1/6",
    "lc_out": 3,
    "lc_in": 6,
-   "seconds": 0.0003833329537883401,
+   "seconds": 0.00025233300402760506,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -11474,7 +11462,7 @@
    "out": "polygamma(0, 1)",
    "lc_out": 3,
    "lc_in": 3,
-   "seconds": 0.00023316708393394947,
+   "seconds": 0.00017012504395097494,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -11503,7 +11491,7 @@
    "out": "polygamma(1, 1)",
    "lc_out": 3,
    "lc_in": 3,
-   "seconds": 0.00016504107043147087,
+   "seconds": 0.00019708299078047276,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -11532,7 +11520,7 @@
    "out": "polygamma(0, 2)",
    "lc_out": 3,
    "lc_in": 3,
-   "seconds": 0.00020929193124175072,
+   "seconds": 0.00020791601855307817,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -11561,7 +11549,7 @@
    "out": "25/12",
    "lc_out": 3,
    "lc_in": 3,
-   "seconds": 0.00015941704623401165,
+   "seconds": 0.00011749996338039637,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -11590,7 +11578,7 @@
    "out": "1",
    "lc_out": 1,
    "lc_in": 2,
-   "seconds": 0.00011908297892659903,
+   "seconds": 0.00010895903687924147,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -11616,11 +11604,11 @@
    "mma_input_lc": 6,
    "ref_timeout": false,
    "trivial": false,
-   "out": "productLog(x * exp(x))",
-   "lc_out": 6,
+   "out": "x",
+   "lc_out": 1,
    "lc_in": 6,
-   "seconds": 0.0006515410495921969,
-   "same_as_input": true,
+   "seconds": 0.0004126249114051461,
+   "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
     "agree": 8,
@@ -11630,7 +11618,7 @@
     "noeval": null
    },
    "exact": true,
-   "status": "unsimplified"
+   "status": "equal"
   },
   {
    "id": "simp401",
@@ -11648,7 +11636,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 1,
-   "seconds": 0.00010083289816975594,
+   "seconds": 9.683298412710428e-05,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -11677,7 +11665,7 @@
    "out": "erf(-x)",
    "lc_out": 4,
    "lc_in": 4,
-   "seconds": 0.00044791598338633776,
+   "seconds": 0.0005003749392926693,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -11706,7 +11694,7 @@
    "out": "2",
    "lc_out": 1,
    "lc_in": 7,
-   "seconds": 0.0005667500663548708,
+   "seconds": 0.0005010840250179172,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -11735,7 +11723,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 26,
-   "seconds": 0.007534042000770569,
+   "seconds": 0.009272875031456351,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -11764,7 +11752,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 26,
-   "seconds": 0.007785249967128038,
+   "seconds": 0.008326833019964397,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -11793,7 +11781,7 @@
    "out": "120",
    "lc_out": 1,
    "lc_in": 3,
-   "seconds": 0.00015108298975974321,
+   "seconds": 9.266706183552742e-05,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -11822,7 +11810,7 @@
    "out": "sqrt(2)",
    "lc_out": 5,
    "lc_in": 5,
-   "seconds": 0.0003602079814299941,
+   "seconds": 0.0002465000143274665,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -11851,7 +11839,7 @@
    "out": "3",
    "lc_out": 1,
    "lc_in": 1,
-   "seconds": 0.00010741699952632189,
+   "seconds": 7.312500383704901e-05,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -11880,7 +11868,7 @@
    "out": "cosh(log(3))",
    "lc_out": 3,
    "lc_in": 3,
-   "seconds": 0.0005050000036135316,
+   "seconds": 0.0005987080512568355,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -11909,7 +11897,7 @@
    "out": "tanh(log(2))",
    "lc_out": 3,
    "lc_in": 3,
-   "seconds": 0.0004776669666171074,
+   "seconds": 0.0004948750138282776,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -11938,7 +11926,7 @@
    "out": "cosh(asinh(1))",
    "lc_out": 3,
    "lc_in": 3,
-   "seconds": 0.00044891703873872757,
+   "seconds": 0.000635292031802237,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -11967,7 +11955,7 @@
    "out": "cos(atan(2))",
    "lc_out": 3,
    "lc_in": 3,
-   "seconds": 0.0010594999184831977,
+   "seconds": 0.0011352909496054053,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -11993,11 +11981,11 @@
    "mma_input_lc": 7,
    "ref_timeout": false,
    "trivial": false,
-   "out": "cos(2 * acos(1/3))",
-   "lc_out": 7,
+   "out": "-7/9",
+   "lc_out": 3,
    "lc_in": 7,
-   "seconds": 0.0009524589404463768,
-   "same_as_input": true,
+   "seconds": 0.0002463340060785413,
+   "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
     "agree": 1,
@@ -12007,7 +11995,7 @@
     "noeval": null
    },
    "exact": true,
-   "status": "unsimplified"
+   "status": "equal"
   },
   {
    "id": "simp414",
@@ -12025,7 +12013,7 @@
    "out": "1",
    "lc_out": 1,
    "lc_in": 10,
-   "seconds": 0.00022487493697553873,
+   "seconds": 0.00015762494876980782,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -12054,7 +12042,7 @@
    "out": "GoldenRatio^3 - 2 * GoldenRatio",
    "lc_out": 7,
    "lc_in": 7,
-   "seconds": 0.0006531670223921537,
+   "seconds": 0.000610999995842576,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -12083,7 +12071,7 @@
    "out": "3/4",
    "lc_out": 3,
    "lc_in": 4,
-   "seconds": 0.002226124983280897,
+   "seconds": 0.0021661249920725822,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -12112,7 +12100,7 @@
    "out": "13/16",
    "lc_out": 3,
    "lc_in": 9,
-   "seconds": 0.0060129170306026936,
+   "seconds": 0.005683874944224954,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -12141,7 +12129,7 @@
    "out": "-1/2",
    "lc_out": 3,
    "lc_in": 4,
-   "seconds": 0.0013017919845879078,
+   "seconds": 0.0017342499922960997,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -12170,7 +12158,7 @@
    "out": "x^2 + y",
    "lc_out": 5,
    "lc_in": 5,
-   "seconds": 0.0016527499537914991,
+   "seconds": 0.0013228750322014093,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -12199,7 +12187,7 @@
    "out": "1",
    "lc_out": 1,
    "lc_in": 15,
-   "seconds": 0.0031775409588590264,
+   "seconds": 0.0027322079986333847,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -12228,7 +12216,7 @@
    "out": "x",
    "lc_out": 1,
    "lc_in": 9,
-   "seconds": 0.0023839579662308097,
+   "seconds": 0.001657709013670683,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -12257,7 +12245,7 @@
    "out": "1",
    "lc_out": 1,
    "lc_in": 10,
-   "seconds": 0.0021696670446544886,
+   "seconds": 0.0023802079958841205,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -12286,7 +12274,7 @@
    "out": "1",
    "lc_out": 1,
    "lc_in": 9,
-   "seconds": 0.0014716669684275985,
+   "seconds": 0.001500666025094688,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -12315,7 +12303,7 @@
    "out": "z^2 + 1",
    "lc_out": 5,
    "lc_in": 10,
-   "seconds": 0.0033559579169377685,
+   "seconds": 0.002688834094442427,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -12344,7 +12332,7 @@
    "out": "5 * x",
    "lc_out": 3,
    "lc_in": 7,
-   "seconds": 0.0010565839475020766,
+   "seconds": 0.000956667005084455,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -12373,7 +12361,7 @@
    "out": "4",
    "lc_out": 1,
    "lc_in": 3,
-   "seconds": 0.0007320829899981618,
+   "seconds": 0.0013448329409584403,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -12402,7 +12390,7 @@
    "out": "1 / x",
    "lc_out": 3,
    "lc_in": 3,
-   "seconds": 0.0009327080333605409,
+   "seconds": 0.000832833000458777,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -12431,7 +12419,7 @@
    "out": "x^2",
    "lc_out": 3,
    "lc_in": 3,
-   "seconds": 0.0006904590409249067,
+   "seconds": 0.000610999995842576,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -12460,7 +12448,7 @@
    "out": "x^5",
    "lc_out": 3,
    "lc_in": 3,
-   "seconds": 0.0007498329505324364,
+   "seconds": 0.0006234169704839587,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -12489,7 +12477,7 @@
    "out": "1 / x",
    "lc_out": 3,
    "lc_in": 3,
-   "seconds": 0.0009345829021185637,
+   "seconds": 0.0009657499613240361,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -12518,7 +12506,7 @@
    "out": "-x - 1",
    "lc_out": 5,
    "lc_in": 12,
-   "seconds": 0.0034013750264421105,
+   "seconds": 0.003270416986197233,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -12547,7 +12535,7 @@
    "out": "9 - 2 * x * y",
    "lc_out": 6,
    "lc_in": 7,
-   "seconds": 0.0014346250100061297,
+   "seconds": 0.0014344170922413468,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -12576,7 +12564,7 @@
    "out": "27 - 9 * x * y",
    "lc_out": 6,
    "lc_in": 7,
-   "seconds": 0.0024699170608073473,
+   "seconds": 0.002419707947410643,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -12605,7 +12593,7 @@
    "out": "x^2 + y^2",
    "lc_out": 7,
    "lc_in": 7,
-   "seconds": 0.001544457976706326,
+   "seconds": 0.0014562499709427357,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -12634,7 +12622,7 @@
    "out": "1 / x + 1 / y",
    "lc_out": 7,
    "lc_in": 7,
-   "seconds": 0.0014862080570310354,
+   "seconds": 0.0017034580232575536,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -12663,7 +12651,7 @@
    "out": "log(y) - x",
    "lc_out": 6,
    "lc_in": 6,
-   "seconds": 0.0020826669642701745,
+   "seconds": 0.0018910419894382358,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -12692,7 +12680,7 @@
    "out": "y^2",
    "lc_out": 3,
    "lc_in": 3,
-   "seconds": 0.0006297079380601645,
+   "seconds": 0.0006457919953390956,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -12721,7 +12709,7 @@
    "out": "1",
    "lc_out": 1,
    "lc_in": 11,
-   "seconds": 0.0016266659367829561,
+   "seconds": 0.0013950839638710022,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -12750,7 +12738,7 @@
    "out": "m^2",
    "lc_out": 3,
    "lc_in": 9,
-   "seconds": 0.002582999994046986,
+   "seconds": 0.0022725419839844108,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -12779,7 +12767,7 @@
    "out": "1",
    "lc_out": 1,
    "lc_in": 13,
-   "seconds": 0.006145542021840811,
+   "seconds": 0.004744166973978281,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -12808,7 +12796,7 @@
    "out": "1 - b^2",
    "lc_out": 7,
    "lc_in": 7,
-   "seconds": 0.002082000020891428,
+   "seconds": 0.0014748339308425784,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -12837,7 +12825,7 @@
    "out": "g^2 - 1",
    "lc_out": 5,
    "lc_in": 7,
-   "seconds": 0.0019859580788761377,
+   "seconds": 0.001251333043910563,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -12866,7 +12854,7 @@
    "out": "1",
    "lc_out": 1,
    "lc_in": 12,
-   "seconds": 0.002928667003288865,
+   "seconds": 0.0017371670110151172,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -12895,7 +12883,7 @@
    "out": "8 * u - 16",
    "lc_out": 5,
    "lc_in": 18,
-   "seconds": 0.007588332984596491,
+   "seconds": 0.005130541976541281,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -12924,7 +12912,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 14,
-   "seconds": 0.0040152500150725245,
+   "seconds": 0.0029692089883610606,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -12953,7 +12941,7 @@
    "out": "1",
    "lc_out": 1,
    "lc_in": 11,
-   "seconds": 0.0050106249982491136,
+   "seconds": 0.004349082941189408,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -12982,7 +12970,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 5,
-   "seconds": 0.0016661250265315175,
+   "seconds": 0.001223833067342639,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -13011,7 +12999,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 9,
-   "seconds": 0.004859167034737766,
+   "seconds": 0.008674582932144403,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -13040,7 +13028,7 @@
    "out": "x * (x + 2)",
    "lc_out": 5,
    "lc_in": 8,
-   "seconds": 0.003867416991852224,
+   "seconds": 0.0031357919797301292,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -13069,7 +13057,7 @@
    "out": "x^2 + x + 1",
    "lc_out": 6,
    "lc_in": 6,
-   "seconds": 0.0014519999967887998,
+   "seconds": 0.0009889580542221665,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -13098,7 +13086,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 1,
-   "seconds": 0.00041987502481788397,
+   "seconds": 0.0003180829808115959,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -13127,7 +13115,7 @@
    "out": "1 / (1 - v^2 / c^2)",
    "lc_out": 12,
    "lc_in": 12,
-   "seconds": 0.003837042022496462,
+   "seconds": 0.0034759999252855778,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -13156,7 +13144,7 @@
    "out": "1 / (1 - b^2) - 1",
    "lc_out": 11,
    "lc_in": 27,
-   "seconds": 0.02129258296918124,
+   "seconds": 0.018213459057733417,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -13185,7 +13173,7 @@
    "out": "b",
    "lc_out": 1,
    "lc_in": 1,
-   "seconds": 0.0004258339758962393,
+   "seconds": 0.0002430829918012023,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -13214,7 +13202,7 @@
    "out": "1",
    "lc_out": 1,
    "lc_in": 31,
-   "seconds": 0.0007173330523073673,
+   "seconds": 0.000566749949939549,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -13243,7 +13231,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 32,
-   "seconds": 0.040531457983888686,
+   "seconds": 0.03132900001946837,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -13272,7 +13260,7 @@
    "out": "sqrt(g^2 - 1) / g",
    "lc_out": 13,
    "lc_in": 13,
-   "seconds": 0.0022237920202314854,
+   "seconds": 0.002734125009737909,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -13301,7 +13289,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 25,
-   "seconds": 0.0004136249190196395,
+   "seconds": 0.00042462488636374474,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -13330,7 +13318,7 @@
    "out": "1",
    "lc_out": 1,
    "lc_in": 1,
-   "seconds": 0.0003184579545632005,
+   "seconds": 0.00032058393117040396,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -13359,7 +13347,7 @@
    "out": "G * M",
    "lc_out": 3,
    "lc_in": 3,
-   "seconds": 0.0012406669557094574,
+   "seconds": 0.0018012499203905463,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -13388,7 +13376,7 @@
    "out": "1",
    "lc_out": 1,
    "lc_in": 1,
-   "seconds": 0.00035224994644522667,
+   "seconds": 0.0002627080539241433,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -13417,7 +13405,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 23,
-   "seconds": 0.0016027499223127961,
+   "seconds": 0.0012636249884963036,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -13446,7 +13434,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 28,
-   "seconds": 0.012143124942667782,
+   "seconds": 0.009942749980837107,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -13475,7 +13463,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 40,
-   "seconds": 0.03758029197342694,
+   "seconds": 0.03167420800309628,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -13504,7 +13492,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 33,
-   "seconds": 0.020750249968841672,
+   "seconds": 0.001751124975271523,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -13533,7 +13521,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 1,
-   "seconds": 0.0003535000141710043,
+   "seconds": 0.00020637502893805504,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -13562,7 +13550,7 @@
    "out": "1",
    "lc_out": 1,
    "lc_in": 23,
-   "seconds": 0.025495792040601373,
+   "seconds": 0.022542707971297204,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -13591,7 +13579,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 1,
-   "seconds": 0.00040029094088822603,
+   "seconds": 0.0002608749782666564,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -13620,7 +13608,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 36,
-   "seconds": 0.036434083012863994,
+   "seconds": 0.029432832961902022,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -13649,7 +13637,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 52,
-   "seconds": 0.03745187493041158,
+   "seconds": 0.031291874940507114,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -13678,7 +13666,7 @@
    "out": "atanh(p / sqrt(m^2 + p^2)) - asinh(p / m)",
    "lc_out": 23,
    "lc_in": 23,
-   "seconds": 0.004633040982298553,
+   "seconds": 0.004292958066798747,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -13707,7 +13695,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 22,
-   "seconds": 0.0010794589761644602,
+   "seconds": 0.0025196669157594442,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -13736,7 +13724,7 @@
    "out": "s",
    "lc_out": 1,
    "lc_in": 1,
-   "seconds": 0.00021895801182836294,
+   "seconds": 0.00018279196228832006,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -13765,7 +13753,7 @@
    "out": "s - 4 * m^2",
    "lc_out": 7,
    "lc_in": 12,
-   "seconds": 0.0025906249647960067,
+   "seconds": 0.0033764169784262776,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -13794,7 +13782,7 @@
    "out": "s - 4 * m^2 + t + u",
    "lc_out": 9,
    "lc_in": 9,
-   "seconds": 0.003513959003612399,
+   "seconds": 0.003077707951888442,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -13823,7 +13811,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 41,
-   "seconds": 0.029728958033956587,
+   "seconds": 0.02380508405622095,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -13852,7 +13840,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 52,
-   "seconds": 0.02975541597697884,
+   "seconds": 0.02222625003196299,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -13881,7 +13869,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 39,
-   "seconds": 0.03324479202274233,
+   "seconds": 0.02797016699332744,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -13910,7 +13898,7 @@
    "out": "1 / (k^2 + m^2)",
    "lc_out": 9,
    "lc_in": 9,
-   "seconds": 0.0018868750194087625,
+   "seconds": 0.0023247500648722053,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -13939,7 +13927,7 @@
    "out": "1 / (k^2 + m^2)",
    "lc_out": 9,
    "lc_in": 9,
-   "seconds": 0.000930667039938271,
+   "seconds": 0.0008547499310225248,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -13968,7 +13956,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 42,
-   "seconds": 0.03917954093776643,
+   "seconds": 0.030600499943830073,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -13997,7 +13985,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 19,
-   "seconds": 0.005205458030104637,
+   "seconds": 0.0047739590518176556,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -14026,7 +14014,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 28,
-   "seconds": 0.0011389169376343489,
+   "seconds": 0.0009721670066937804,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -14055,7 +14043,7 @@
    "out": "1 / (m^2 + p^2)",
    "lc_out": 9,
    "lc_in": 9,
-   "seconds": 0.0011487500742077827,
+   "seconds": 0.0007562499959021807,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -14084,7 +14072,7 @@
    "out": "sqrt(m^2 + p^2)",
    "lc_out": 11,
    "lc_in": 11,
-   "seconds": 0.0012082499451935291,
+   "seconds": 0.0007577500073239207,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -14113,7 +14101,7 @@
    "out": "1",
    "lc_out": 1,
    "lc_in": 1,
-   "seconds": 0.0005252920091152191,
+   "seconds": 0.00030145805794745684,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -14142,7 +14130,7 @@
    "out": "1",
    "lc_out": 1,
    "lc_in": 11,
-   "seconds": 0.0018726250855252147,
+   "seconds": 0.001880708965472877,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -14171,7 +14159,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 39,
-   "seconds": 0.027895292034372687,
+   "seconds": 0.022874707938171923,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -14200,7 +14188,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 17,
-   "seconds": 0.0014103329740464687,
+   "seconds": 0.0020967499585822225,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -14226,10 +14214,10 @@
    "mma_input_lc": 15,
    "ref_timeout": false,
    "trivial": false,
-   "out": "sin(th) / abs(cos(th))",
-   "lc_out": 8,
+   "out": "tan(th)",
+   "lc_out": 2,
    "lc_in": 15,
-   "seconds": 0.0025588340358808637,
+   "seconds": 0.0010839590104296803,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -14240,7 +14228,7 @@
     "noeval": null
    },
    "exact": true,
-   "status": "worse-leafcount"
+   "status": "equal"
   },
   {
    "id": "simp491",
@@ -14258,7 +14246,7 @@
    "out": "1",
    "lc_out": 1,
    "lc_in": 28,
-   "seconds": 0.031290666898712516,
+   "seconds": 0.015812708996236324,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -14287,7 +14275,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 20,
-   "seconds": 0.03395308298058808,
+   "seconds": 0.02867170807439834,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -14316,7 +14304,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 19,
-   "seconds": 0.02723366697318852,
+   "seconds": 0.020334666944108903,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -14345,7 +14333,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 18,
-   "seconds": 0.006448208005167544,
+   "seconds": 0.000421290984377265,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -14374,7 +14362,7 @@
    "out": "1",
    "lc_out": 1,
    "lc_in": 1,
-   "seconds": 0.0003701249370351434,
+   "seconds": 0.00018350000027567148,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -14403,7 +14391,7 @@
    "out": "1",
    "lc_out": 1,
    "lc_in": 1,
-   "seconds": 0.00021733297035098076,
+   "seconds": 0.00013545795809477568,
    "same_as_input": true,
    "numeric": "ok",
    "numeric_detail": {
@@ -14432,7 +14420,7 @@
    "out": "a + b",
    "lc_out": 3,
    "lc_in": 9,
-   "seconds": 0.0006128329550847411,
+   "seconds": 0.0004475410096347332,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -14461,7 +14449,7 @@
    "out": "0",
    "lc_out": 1,
    "lc_in": 16,
-   "seconds": 0.0006724159466102719,
+   "seconds": 0.002289040945470333,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -14490,7 +14478,7 @@
    "out": "x - 1",
    "lc_out": 3,
    "lc_in": 12,
-   "seconds": 0.0019292080542072654,
+   "seconds": 0.0028994579333812,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {
@@ -14519,7 +14507,7 @@
    "out": "2 * x",
    "lc_out": 3,
    "lc_in": 9,
-   "seconds": 0.0003006249899044633,
+   "seconds": 0.000270291930064559,
    "same_as_input": false,
    "numeric": "ok",
    "numeric_detail": {

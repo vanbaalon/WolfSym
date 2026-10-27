@@ -2974,6 +2974,18 @@
    "page": "fold.md"
   },
   {
+   "name": "fourierTransform",
+   "summary": "sqrt(|b|/(2 pi)^(1-a)) integral of f(x) exp(i b k x) dx for parameters (a, b) (Mathematica's FourierTransform).",
+   "usage": [
+    [
+     "fourier_transform(f, x, k, parameters=(0, 1), conditions=False)",
+     "sqrt(|b|/(2 pi)^(1-a)) integral of f(x) exp(i b k x) dx for parameters (a, b) (Mathematica's FourierTransform)."
+    ]
+   ],
+   "example": "fourierTransform(exp(-abs(x)), x, k)",
+   "page": "fourier_transform.md"
+  },
+  {
    "name": "fractionalPart",
    "summary": "the greatest integer ≤ x.",
    "usage": [
@@ -3978,6 +3990,42 @@
    "page": "inverse.md"
   },
   {
+   "name": "inverseFourierTransform",
+   "summary": "sqrt(|b|/(2 pi)^(1+a)) integral of F(k) exp(-i b k x) dk (Mathematica's InverseFourierTransform).",
+   "usage": [
+    [
+     "inverse_fourier_transform(F, k, x, parameters=(0, 1), conditions=False)",
+     "sqrt(|b|/(2 pi)^(1+a)) integral of F(k) exp(-i b k x) dk (Mathematica's InverseFourierTransform)."
+    ]
+   ],
+   "example": "inverseFourierTransform(exp(-k^2/4), k, x)",
+   "page": "inverse_fourier_transform.md"
+  },
+  {
+   "name": "inverseLaplaceTransform",
+   "summary": "the inverse Laplace transform (Mathematica's InverseLaplaceTransform).",
+   "usage": [
+    [
+     "inverse_laplace_transform(F, s, t)",
+     "the inverse Laplace transform (Mathematica's InverseLaplaceTransform)."
+    ]
+   ],
+   "example": "inverse_laplace_transform(1/(s*(s + 1)), s, t)",
+   "page": "inverse_laplace_transform.md"
+  },
+  {
+   "name": "inverseMellinTransform",
+   "summary": "the inverse Mellin transform of a product of Gamma functions or a tabulated function (Mathematica's InverseMellinTransform).",
+   "usage": [
+    [
+     "inverse_mellin_transform(M, s, x)",
+     "the inverse Mellin transform of a product of Gamma functions or a tabulated function (Mathematica's InverseMellinTransform)."
+    ]
+   ],
+   "example": "inverse_mellin_transform(gamma(s), s, x)",
+   "page": "inverse_mellin_transform.md"
+  },
+  {
    "name": "isZero",
    "summary": "True, False or None for expr == 0 by an exact ladder.",
    "usage": [
@@ -4164,6 +4212,18 @@
    ],
    "example": "sq(x) := x^2\nmap(sq, {1, 2, 3})\nmap((t |-> t^3), {1, 2, 3})",
    "page": "lam.md"
+  },
+  {
+   "name": "laplaceTransform",
+   "summary": "the Laplace transform of f(t) (Mathematica's LaplaceTransform).",
+   "usage": [
+    [
+     "laplace_transform(f, t, s, conditions=False)",
+     "the Laplace transform of f(t) (Mathematica's LaplaceTransform)."
+    ]
+   ],
+   "example": "laplace_transform(sin(3*t), t, s)",
+   "page": "laplace_transform.md"
   },
   {
    "name": "laplacian",
@@ -4604,6 +4664,18 @@
    ],
    "example": "clamp(x, 0, 1)",
    "page": "minimum.md"
+  },
+  {
+   "name": "mellinTransform",
+   "summary": "the integral of x^(s-1) f(x) over (0, oo) (Mathematica's MellinTransform).",
+   "usage": [
+    [
+     "mellin_transform(f, x, s, conditions=False)",
+     "the integral of x^(s-1) f(x) over (0, oo) (Mathematica's MellinTransform)."
+    ]
+   ],
+   "example": "mellin_transform(exp(-x), x, s)",
+   "page": "mellin_transform.md"
   },
   {
    "name": "memberQ",
@@ -7148,6 +7220,18 @@
    ],
    "example": "trig_expand(sin(2*x))",
    "page": "trig_expand.md"
+  },
+  {
+   "name": "trigFactor",
+   "summary": "sums of trigonometric and hyperbolic terms written as products.",
+   "usage": [
+    [
+     "trig_factor(expr)",
+     "sums of trigonometric and hyperbolic terms written as products."
+    ]
+   ],
+   "example": "trig_factor(sin(x) + sin(y))",
+   "page": "trig_factor.md"
   },
   {
    "name": "trigReduce",

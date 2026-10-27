@@ -1813,6 +1813,12 @@ def limit(expr, x: Expr, point, direction: str = "both"):
         r = rootsum_limit(expr, x, point, direction)
         if r is not None:
             return r
+    if v is Unknown:
+        # nested exp/log, oscillating factors: Gruntz's algorithm (C6b)
+        from .gruntz import gruntz_limit
+        r = gruntz_limit(expr, x, point, dirs[direction])
+        if r is not None:
+            return r
     return v
 
 

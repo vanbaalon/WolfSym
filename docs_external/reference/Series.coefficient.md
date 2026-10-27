@@ -42,7 +42,7 @@ series(sqrt(x + x**2), x, 0, 3).coefficient(Fraction(3, 2))
 series(gamma(u), u, oo, 3).coefficient(Fraction(3, 2))
 ```
 ```text
-= sqrt(2) * sqrt(pi) / 12
+= sqrt(2 * pi) / 12
 ```
 
 ```python

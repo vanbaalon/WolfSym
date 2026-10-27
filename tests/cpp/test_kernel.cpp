@@ -98,6 +98,56 @@ TEST_CASE("Pow L0", "[l0]") {
     REQUIRE(S("exp(1)^x") == S("exp(x)"));
 }
 
+TEST_CASE("numeric powers with a common symbolic exponent merge as in Mathematica", "[l0]") {
+    // Mathematica 15.0.1: 2^x 3^x = 6^x, 2^I 3^I = 6^I, (2/3)^x 3^x = 2^x, 2^x 4^x = 8^x, 2^(x y) 3^(x y) = 6^(x y)
+    REQUIRE(S("2^x*3^x") == S("6^x"));
+    REQUIRE(S("2^I*3^I") == S("6^I"));
+    REQUIRE(S("(2/3)^x*3^x") == S("2^x"));
+    REQUIRE(S("2^x*5^x*7^x") == S("70^x"));
+    REQUIRE(S("2^x*4^x") == S("8^x"));
+    REQUIRE(S("2^(x*y)*3^(x*y)") == S("6^(x*y)"));
+    REQUIRE(S("2^x*3^x*x^x") == S("6^x*x^x"));
+    REQUIRE(S("2^x*(-3)^x") == S("(-6)^x"));
+    REQUIRE(S("(1/2)^x*2^x") == S("1"));
+    REQUIRE(S("2^x*3^x/6^x") == S("1"));
+    REQUIRE(S("2^(x+1)*3^(x+1)") == S("6^(x+1)"));
+    // not merged: different exponents, symbolic bases, two negative bases
+    REQUIRE(S("2^x*3^y") != S("6^x"));
+    REQUIRE(S("2^x*3^(2*x)") != S("6^(2*x)"));
+    REQUIRE(S("x^n*y^n") != S("(x*y)^n"));
+    REQUIRE(S("(-2)^x*(-3)^x") != S("6^x"));
+    // the sign of the exponent orients rational bases: 2^(-x) 3^x = (3/2)^x, (1/2)^n = 2^(-n)
+    REQUIRE(S("2^(-x)*3^x") == S("(3/2)^x"));
+    REQUIRE(S("(1/2)^n") == S("2^(-n)"));
+    REQUIRE(S("(2/3)^(-n)") == S("(3/2)^n"));
+    REQUIRE(S("(1/3)^x*2^x") == S("(2/3)^x"));
+    // numeric non-rational bases: ((1+Sqrt[5])/2)^n stays one power, 2^n (1+Sqrt[5])^n merges
+    REQUIRE(S("(1/2)^n*(1+sqrt(5))^n") == S("((1+sqrt(5))/2)^n"));
+    REQUIRE(S("((1+sqrt(5))/2)^n").kind() == Kind::Pow);
+    REQUIRE(S("2^n*(1+sqrt(5))^n") == S("(2*(1+sqrt(5)))^n"));
+    REQUIRE(S("2^x*pi^x") == S("(2*pi)^x"));
+    REQUIRE(S("sqrt(3)*sqrt(pi)") == S("sqrt(3*pi)"));
+    REQUIRE(S("sqrt(2)*sqrt(1+sqrt(5))") == S("sqrt(2*(1+sqrt(5)))"));
+    // a product raised to a symbolic power: numeric content is separated from the symbolic factors
+    REQUIRE(S("(2*x)^n") == S("2^n*x^n"));
+    REQUIRE(S("(x/2)^n") == S("2^(-n)*x^n"));
+    REQUIRE(S("(2*(1+x))^n") == S("2^n*(1+x)^n"));
+    REQUIRE(S("(3*x*y)^n") == S("3^n*(x*y)^n"));
+    REQUIRE(S("(-2*x)^n") == S("2^n*(-x)^n"));
+    REQUIRE(S("(2*pi*x)^n") == S("(2*pi)^n*x^n"));
+    REQUIRE(S("(2*sqrt(5)*x)^n") == S("2^n*5^(n/2)*x^n"));
+    REQUIRE(S("(-x)^n").kind() == Kind::Pow);
+    REQUIRE(S("(x*y)^n").kind() == Kind::Pow);
+    REQUIRE(S("(-2*x)^(1/2)") == S("sqrt(2)*sqrt(-x)"));
+    // numeric constants split off symbolic factors under a rational power as well, and merged powers recombine
+    REQUIRE(S("(pi*x)^(1/2)") == S("pi^(1/2)*x^(1/2)"));
+    REQUIRE(S("(2*pi*x)^(1/2)") == S("(2*pi)^(1/2)*x^(1/2)"));
+    REQUIRE(S("2^(1/2)*(2*pi)^(1/2)") == S("2*pi^(1/2)"));
+    REQUIRE(S("(2*pi)^(1/2)*pi^(1/2)") == S("2^(1/2)*pi"));
+    REQUIRE(S("(3*pi)^(1/2)*3^(1/2)") == S("3*pi^(1/2)"));
+    REQUIRE(S("(12*(1+sqrt(5)))^(1/2)") == S("2*(3*(1+sqrt(5)))^(1/2)"));
+}
+
 TEST_CASE("radicals are canonical", "[l0]") {
     REQUIRE(S("4^(1/2)") == S("2"));
     REQUIRE(S("8^(1/2)") == S("2*2^(1/2)"));

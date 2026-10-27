@@ -4049,6 +4049,7 @@ BUILTINS = {
     **__import__("wolfsymb.numbertheory", fromlist=["SCRIPT_FUNCTIONS"]).SCRIPT_FUNCTIONS,   # C8 number theory
     **__import__("wolfsymb.rsolve", fromlist=["SCRIPT_FUNCTIONS"]).SCRIPT_FUNCTIONS,   # C7 rsolve, generatingFunction
     **__import__("wolfsymb.linsys", fromlist=["SCRIPT_FUNCTIONS"]).SCRIPT_FUNCTIONS,   # C7b jordanForm
+    **__import__("wolfsymb.transforms", fromlist=["SCRIPT_FUNCTIONS"]).SCRIPT_FUNCTIONS,   # C7 integral transforms
     **__import__("wolfsymb.transsolve", fromlist=["SCRIPT_FUNCTIONS"]).SCRIPT_FUNCTIONS,   # C5a productLog
     **__import__("wolfsymb.algebraic", fromlist=["SCRIPT_FUNCTIONS"]).SCRIPT_FUNCTIONS,   # C1a root, roots, minimalPolynomial, rootReduce
     **__import__("wolfsymb.denest", fromlist=["SCRIPT_FUNCTIONS"]).SCRIPT_FUNCTIONS,   # denest, rationalizeDenominator
@@ -4073,6 +4074,7 @@ BUILTINS = {
     "factorial": _factorial,
     # trigonometry
     "trigReduce": lambda e: trig.trig_reduce(_num(e)), "trigExpand": lambda e: trig.trig_expand(_num(e)),
+    "trigFactor": lambda e: trig.trig_factor(_num(e)),
     "trigSimplify": lambda e: trig.trig_simplify(_num(e)), "trigToExp": lambda e: trig.trig_to_exp(_num(e)),
     "expToTrig": lambda e: trig.exp_to_trig(_num(e)),
     "specialValues": lambda e: __import__("wolfsymb.specialvalues", fromlist=["special_values"]).special_values(_num(e)),

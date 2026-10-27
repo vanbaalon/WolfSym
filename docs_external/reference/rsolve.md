@@ -21,14 +21,14 @@
 rsolve([f(n + 2) - f(n + 1) - f(n), f(0), f(1) - 1], f(n), n)
 ```
 ```text
-= -sqrt(5) * ((-(sqrt(5) - 1) / 2)^n - (sqrt(5) / 2 + 1/2)^n) / 5
+= -sqrt(5) * ((-(sqrt(5) - 1) / 2)^n - ((sqrt(5) + 1) / 2)^n) / 5
 ```
 
 ```python
 rsolve((f(n + 2), f(n + 1) + f(n)), f(n), n)
 ```
 ```text
-= C1 * (-(sqrt(5) - 1) / 2)^n + C2 * (sqrt(5) / 2 + 1/2)^n
+= C1 * (-(sqrt(5) - 1) / 2)^n + C2 * ((sqrt(5) + 1) / 2)^n
 ```
 
 ```python
@@ -42,7 +42,7 @@ rsolve([(f(n + 1), (n + 1) * f(n)), (f(0), 1)], f(n), n)
 rsolve({f(n+2) = f(n+1) + f(n), f(0) = 0, f(1) = 1}, f(n), n)
 ```
 ```text
--sqrt(5) * ((-(sqrt(5) - 1) / 2)^n - (sqrt(5) / 2 + 1/2)^n) / 5
+-sqrt(5) * ((-(sqrt(5) - 1) / 2)^n - ((sqrt(5) + 1) / 2)^n) / 5
 ```
 
 ### Scope

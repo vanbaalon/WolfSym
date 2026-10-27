@@ -1,0 +1,1271 @@
+[
+ {
+  "name": "ric-tan",
+  "class": "riccati",
+  "expect": "solved",
+  "eq": "Derivative[1][y][x] - y[x]^2 - 1",
+  "status": "solved",
+  "solutions": [
+   "(C1 * sin(x) - cos(x)) / (C1 * cos(x) + sin(x))"
+  ],
+  "wl": [
+   "(C1*Sin[x] - Cos[x])/(C1*Cos[x] + Sin[x])"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "integral": false,
+  "seconds": 0.052
+ },
+ {
+  "name": "ric-shift",
+  "class": "riccati",
+  "expect": "solved",
+  "eq": "2*y[x] - y[x]^2 + Derivative[1][y][x] - 2",
+  "status": "solved",
+  "solutions": [
+   "(C1 * sin(x) - cos(x)) / (C1 * cos(x) + sin(x)) + 1"
+  ],
+  "wl": [
+   "(C1*Sin[x] - Cos[x])/(C1*Cos[x] + Sin[x]) + 1"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "integral": false,
+  "seconds": 0.049
+ },
+ {
+  "name": "ric-2overx2",
+  "class": "riccati",
+  "expect": "solved",
+  "eq": "Derivative[1][y][x] - y[x]^2 + 2/x^2",
+  "status": "solved",
+  "solutions": [
+   "(3 / (C1 * x^3 + 1) - 2) / x"
+  ],
+  "wl": [
+   "(3/(C1*x^3 + 1) - 2)/x"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "integral": false,
+  "seconds": 0.013
+ },
+ {
+  "name": "ric-euler",
+  "class": "riccati",
+  "expect": "solved",
+  "eq": "Derivative[1][y][x] - y[x]^2 - y[x]/x + 3/x^2",
+  "status": "solved",
+  "solutions": [
+   "(4 / (C1 * x^4 + 1) - 3) / x"
+  ],
+  "wl": [
+   "(4/(C1*x^4 + 1) - 3)/x"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "integral": false,
+  "seconds": 0.016
+ },
+ {
+  "name": "ric-hermite",
+  "class": "riccati",
+  "expect": "solved",
+  "eq": "y[x]^2 - x^2 + Derivative[1][y][x] + 1",
+  "status": "solved",
+  "solutions": [
+   "2 * exp(x^2) / (sqrt(pi) * erfi(x) + 2 * C1) - x"
+  ],
+  "wl": [
+   "2*Exp[x^2]/(Sqrt[Pi]*Erfi[x] + 2*C1) - x"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "integral": false,
+  "seconds": 0.062
+ },
+ {
+  "name": "ric-x2y2",
+  "class": "riccati",
+  "expect": "solved",
+  "eq": "Derivative[1][y][x] - x^2 - y[x]^2",
+  "status": "solved",
+  "solutions": [
+   "-(C1 * Gamma(3/4) * (x^4)^(3/4) * (besselJ(-5/4, sqrt(x^4) / 2) - besselJ(3/4, sqrt(x^4) / 2)) + 2 * x * Gamma(5/4) * sqrt(x^4) * (besselJ(-3/4, sqrt(x^4) / 2) - besselJ(5/4, sqrt(x^4) / 2)) + C1 * Gamma(3/4) * besselJ(-1/4, sqrt(x^4) / 2) * (x^4)^(1/4) + 2 * x * Gamma(5/4) * besselJ(1/4, sqrt(x^4) / 2)) / (2 * x * (C1 * Gamma(3/4) * besselJ(-1/4, sqrt(x^4) / 2) * (x^4)^(1/4) + 2 * x * Gamma(5/4) * besselJ(1/4, sqrt(x^4) / 2)))"
+  ],
+  "wl": [
+   "-(C1*Gamma[3/4]*(x^4)^(3/4)*(BesselJ[-5/4, Sqrt[x^4]/2] - BesselJ[3/4, Sqrt[x^4]/2]) + 2*x*Gamma[5/4]*Sqrt[x^4]*(BesselJ[-3/4, Sqrt[x^4]/2] - BesselJ[5/4, Sqrt[x^4]/2]) + C1*Gamma[3/4]*BesselJ[-1/4, Sqrt[x^4]/2]*(x^4)^(1/4) + 2*x*Gamma[5/4]*BesselJ[1/4, Sqrt[x^4]/2])/(2*x*(C1*Gamma[3/4]*BesselJ[-1/4, Sqrt[x^4]/2]*(x^4)^(1/4) + 2*x*Gamma[5/4]*BesselJ[1/4, Sqrt[x^4]/2]))"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "integral": false,
+  "seconds": 0.738
+ },
+ {
+  "name": "ric-airy",
+  "class": "riccati",
+  "expect": "solved",
+  "eq": "x - y[x]^2 + Derivative[1][y][x]",
+  "status": "solved",
+  "solutions": [
+   "-(C1 * airyAiPrime(x) + airyBiPrime(x)) / (C1 * airyAi(x) + airyBi(x))"
+  ],
+  "wl": [
+   "-(C1*AiryAiPrime[x] + AiryBiPrime[x])/(C1*AiryAi[x] + AiryBi[x])"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "integral": false,
+  "seconds": 0.045
+ },
+ {
+  "name": "ric-expcoef",
+  "class": "riccati",
+  "expect": "solved",
+  "eq": "y[x] - Exp[x]*y[x]^2 - Exp[-x] + Derivative[1][y][x]",
+  "status": "solved",
+  "solutions": [
+   "exp(-x) * (C1 * sin(x) - cos(x)) / (C1 * cos(x) + sin(x))"
+  ],
+  "wl": [
+   "Exp[-x]*(C1*Sin[x] - Cos[x])/(C1*Cos[x] + Sin[x])"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "integral": false,
+  "seconds": 0.044
+ },
+ {
+  "name": "ric-spherical",
+  "class": "riccati",
+  "expect": "solved",
+  "eq": "y[x]^2 + Derivative[1][y][x] + 2*y[x]/x + 1",
+  "status": "solved",
+  "solutions": [
+   "(cos(x) - C1 * sin(x)) / (C1 * cos(x) + sin(x)) - 1 / x"
+  ],
+  "wl": [
+   "(Cos[x] - C1*Sin[x])/(C1*Cos[x] + Sin[x]) - 1/x"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "integral": false,
+  "seconds": 0.076
+ },
+ {
+  "name": "ber-n3",
+  "class": "bernoulli",
+  "expect": "solved",
+  "eq": "y[x] - x*y[x]^3 + Derivative[1][y][x]",
+  "status": "solved",
+  "solutions": [
+   "1 / sqrt(C1 * exp(2 * x) + x + 1/2)"
+  ],
+  "wl": [
+   "1/Sqrt[C1*Exp[2*x] + x + 1/2]"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "integral": false,
+  "seconds": 0.008
+ },
+ {
+  "name": "ber-n2",
+  "class": "bernoulli",
+  "expect": "solved",
+  "eq": "Derivative[1][y][x] - y[x]^2 - y[x]/x",
+  "status": "solved",
+  "solutions": [
+   "2 * x / (2 * C1 - x^2)"
+  ],
+  "wl": [
+   "2*x/(2*C1 - x^2)"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "integral": false,
+  "seconds": 0.004
+ },
+ {
+  "name": "ber-neg1",
+  "class": "bernoulli",
+  "expect": "solved",
+  "eq": "Derivative[1][y][x] - x^2/(2*y[x]) - y[x]/(2*x)",
+  "status": "solved",
+  "solutions": [
+   "sqrt(x^3 / 2 + C1 * x)"
+  ],
+  "wl": [
+   "Sqrt[x^3/2 + C1*x]"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "integral": false,
+  "seconds": 0.004
+ },
+ {
+  "name": "ber-sqrt",
+  "class": "bernoulli",
+  "expect": "solved",
+  "eq": "Derivative[1][y][x] - x*Sqrt[y[x]] - y[x]",
+  "status": "solved",
+  "solutions": [
+   "C1^2 * exp(x) - 2 * C1 * exp(x / 2) * (x + 2) + x * (x + 4) + 4"
+  ],
+  "wl": [
+   "C1^2*Exp[x] - 2*C1*Exp[x/2]*(x + 2) + x*(x + 4) + 4"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   false
+  ],
+  "integral": false,
+  "seconds": 0.15
+ },
+ {
+  "name": "ber-log",
+  "class": "bernoulli",
+  "expect": "solved",
+  "eq": "x*Derivative[1][y][x] - x^2*Log[x]*y[x]^2 + y[x]",
+  "status": "solved",
+  "solutions": [
+   "1 / (x * (C1 - x * log(x) + x))"
+  ],
+  "wl": [
+   "1/(x*(C1 - x*Log[x] + x))"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "integral": false,
+  "seconds": 0.014
+ },
+ {
+  "name": "ber-n32",
+  "class": "bernoulli",
+  "expect": "solved",
+  "eq": "Derivative[1][y][x] - x*y[x]^(3/2) - 2*y[x]/x",
+  "status": "solved",
+  "solutions": [
+   "36 * x^2 / (x^3 - 6 * C1)^2"
+  ],
+  "wl": [
+   "36*x^2/(x^3 - 6*C1)^2"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   false
+  ],
+  "integral": false,
+  "seconds": 0.083
+ },
+ {
+  "name": "hom-quad",
+  "class": "homogeneous",
+  "expect": "solved",
+  "eq": "Derivative[1][y][x] - (x^2 + y[x]^2)/(x*y[x])",
+  "status": "solved",
+  "solutions": [
+   "sqrt(x^2 * (C1 + 2 * log(x)))"
+  ],
+  "wl": [
+   "Sqrt[x^2*(C1 + 2*Log[x])]"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "integral": false,
+  "seconds": 0.005
+ },
+ {
+  "name": "hom-tan",
+  "class": "homogeneous",
+  "expect": "solved",
+  "eq": "Derivative[1][y][x] - Tan[y[x]/x] - y[x]/x",
+  "status": "solved",
+  "solutions": [
+   "log(sin(y(x) / x)^2) / 2 - log(x) = C1"
+  ],
+  "wl": [
+   "Log[Sin[y[x]/x]^2]/2 - Log[x] == C1"
+  ],
+  "implicit": true,
+  "integral": false,
+  "seconds": 0.016
+ },
+ {
+  "name": "hom-sqrt",
+  "class": "homogeneous",
+  "expect": "solved",
+  "eq": "x*Derivative[1][y][x] - y[x] - Sqrt[x^2 + y[x]^2]",
+  "status": "solved",
+  "solutions": [
+   "log(2 * sqrt(y(x)^2 / x^2 + 1) + 2 * y(x) / x) - log(x) = C1"
+  ],
+  "wl": [
+   "Log[2*Sqrt[y[x]^2/x^2 + 1] + 2*y[x]/x] - Log[x] == C1"
+  ],
+  "implicit": true,
+  "integral": false,
+  "seconds": 0.103
+ },
+ {
+  "name": "hom-ratio",
+  "class": "homogeneous",
+  "expect": "solved",
+  "eq": "Derivative[1][y][x] - (y[x] - x)/(x + y[x])",
+  "status": "solved",
+  "solutions": [
+   "-atan(y(x) / x) - log(x) - log(y(x)^2 / x^2 + 1) / 2 = C1"
+  ],
+  "wl": [
+   "-ArcTan[y[x]/x] - Log[x] - Log[y[x]^2/x^2 + 1]/2 == C1"
+  ],
+  "implicit": true,
+  "integral": false,
+  "seconds": 0.026
+ },
+ {
+  "name": "hom-log",
+  "class": "homogeneous",
+  "expect": "solved",
+  "eq": "x*Derivative[1][y][x] - Log[y[x]/x]*y[x]",
+  "status": "solved",
+  "solutions": [
+   "log((log(y(x) / x) - 1)^2) / 2 - log(x) = C1"
+  ],
+  "wl": [
+   "Log[(Log[y[x]/x] - 1)^2]/2 - Log[x] == C1"
+  ],
+  "implicit": true,
+  "integral": false,
+  "seconds": 0.009
+ },
+ {
+  "name": "hom-quad2",
+  "class": "homogeneous",
+  "expect": "solved",
+  "eq": "x^2*Derivative[1][y][x] - 2*x*y[x] - y[x]^2",
+  "status": "solved",
+  "solutions": [
+   "x^2 / (C1 - x)"
+  ],
+  "wl": [
+   "x^2/(C1 - x)"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "integral": false,
+  "seconds": 0.003
+ },
+ {
+  "name": "exa-poly",
+  "class": "exact",
+  "expect": "solved",
+  "eq": "2*x*y[x] + Derivative[1][y][x]*(x^2 - 1) + 3",
+  "status": "solved",
+  "solutions": [
+   "(C1 - 3 * x) / (x^2 - 1)"
+  ],
+  "wl": [
+   "(C1 - 3*x)/(x^2 - 1)"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "integral": false,
+  "seconds": 0.063
+ },
+ {
+  "name": "exa-exp",
+  "class": "exact",
+  "expect": "solved",
+  "eq": "2*x*Exp[y[x]] + Cos[x]*y[x] + Derivative[1][y][x]*(x^2*Exp[y[x]] + Sin[x] - 1)",
+  "status": "solved",
+  "solutions": [
+   "y(x) - x^2 * exp(y(x)) - sin(x) * y(x) = C1"
+  ],
+  "wl": [
+   "y[x] - x^2*Exp[y[x]] - Sin[x]*y[x] == C1"
+  ],
+  "implicit": true,
+  "integral": false,
+  "seconds": 0.016
+ },
+ {
+  "name": "exa-cubic",
+  "class": "exact",
+  "expect": "solved",
+  "eq": "3*x^2*y[x] + y[x]^3 + Derivative[1][y][x]*(x^3 + 3*x*y[x]^2)",
+  "status": "solved",
+  "solutions": [
+   "-log(x) - log(y(x) / x + y(x)^3 / x^3) / 4 = C1"
+  ],
+  "wl": [
+   "-Log[x] - Log[y[x]/x + y[x]^3/x^3]/4 == C1"
+  ],
+  "implicit": true,
+  "integral": false,
+  "seconds": 0.018
+ },
+ {
+  "name": "mu-xy",
+  "class": "intfactor",
+  "expect": "solved",
+  "eq": "3*x*y[x] + y[x]^2 + Derivative[1][y][x]*(x^2 + x*y[x])",
+  "status": "solved",
+  "solutions": [
+   "-log(x) - log(2 * y(x) / x + y(x)^2 / x^2) / 4 = C1"
+  ],
+  "wl": [
+   "-Log[x] - Log[2*y[x]/x + y[x]^2/x^2]/4 == C1"
+  ],
+  "implicit": true,
+  "integral": false,
+  "seconds": 0.043
+ },
+ {
+  "name": "mu-x",
+  "class": "intfactor",
+  "expect": "solved",
+  "eq": "x*y[x]*Derivative[1][y][x] + x^2 + y[x]^2 + x",
+  "status": "solved",
+  "solutions": [
+   "sqrt(C1 / x^2 - x^2 / 2 - 2 * x / 3)"
+  ],
+  "wl": [
+   "Sqrt[C1/x^2 - x^2/2 - 2*x/3]"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "integral": false,
+  "seconds": 0.034
+ },
+ {
+  "name": "mu-y",
+  "class": "intfactor",
+  "expect": "solved",
+  "eq": "Derivative[1][y][x]*(2*x*y[x] - Exp[-2*y[x]]) + y[x]",
+  "status": "solved",
+  "solutions": [
+   "log(y(x)) - x * exp(2 * y(x)) = C1"
+  ],
+  "wl": [
+   "Log[y[x]] - x*Exp[2*y[x]] == C1"
+  ],
+  "implicit": true,
+  "integral": false,
+  "seconds": 0.011
+ },
+ {
+  "name": "mu-power",
+  "class": "intfactor",
+  "expect": "solved",
+  "eq": "3*x*y[x] + 2*y[x]^2 + Derivative[1][y][x]*(2*x^2 + x*y[x])",
+  "status": "solved",
+  "solutions": [
+   "log(3 * y(x) / x + 5) / 15 - log(x) - 2 * log(y(x) / x) / 5 = C1"
+  ],
+  "wl": [
+   "Log[3*y[x]/x + 5]/15 - Log[x] - 2*Log[y[x]/x]/5 == C1"
+  ],
+  "implicit": true,
+  "integral": false,
+  "seconds": 0.048
+ },
+ {
+  "name": "mu-1overx2",
+  "class": "intfactor",
+  "expect": "solved",
+  "eq": "Derivative[1][y][x]*(x^2*y[x] - x) + y[x]",
+  "status": "solved",
+  "solutions": [
+   "(1 - I * sqrt(2 * C1 * x^2 - 1)) / x",
+   "(I * sqrt(2 * C1 * x^2 - 1) + 1) / x"
+  ],
+  "wl": [
+   "(1 - I*Sqrt[2*C1*x^2 - 1])/x",
+   "(I*Sqrt[2*C1*x^2 - 1] + 1)/x"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true,
+   true
+  ],
+  "integral": false,
+  "seconds": 0.009
+ },
+ {
+  "name": "mu-xplusy",
+  "class": "intfactor",
+  "expect": "solved",
+  "eq": "Derivative[1][y][x]*(x - y[x] + 3) + x + y[x] + 1",
+  "status": "solved",
+  "solutions": [
+   "x - I * sqrt(2 * C1 - 2 * x * (x + 4) - 9) + 3",
+   "x + I * sqrt(2 * C1 - 2 * x * (x + 4) - 9) + 3"
+  ],
+  "wl": [
+   "x - I*Sqrt[2*C1 - 2*x*(x + 4) - 9] + 3",
+   "x + I*Sqrt[2*C1 - 2*x*(x + 4) - 9] + 3"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true,
+   true
+  ],
+  "integral": false,
+  "seconds": 0.044
+ },
+ {
+  "name": "cla-quad",
+  "class": "clairaut",
+  "expect": "solved",
+  "eq": "y[x] - x*Derivative[1][y][x] - Derivative[1][y][x]^2",
+  "status": "solved",
+  "solutions": [
+   "C1 * (C1 + x)",
+   "-x^2 / 4"
+  ],
+  "wl": [
+   "C1*(C1 + x)",
+   "-x^2/4"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true,
+   true
+  ],
+  "integral": false,
+  "seconds": 0.002
+ },
+ {
+  "name": "cla-cubic",
+  "class": "clairaut",
+  "expect": "solved",
+  "eq": "Derivative[1][y][x]^3 - x*Derivative[1][y][x] + y[x]",
+  "status": "solved",
+  "solutions": [
+   "C1 * x - C1^3",
+   "-2 * sqrt(3) * x^(3/2) / 9",
+   "2 * sqrt(3) * x^(3/2) / 9"
+  ],
+  "wl": [
+   "C1*x - C1^3",
+   "-2*Sqrt[3]*x^(3/2)/9",
+   "2*Sqrt[3]*x^(3/2)/9"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true,
+   true,
+   true
+  ],
+  "integral": false,
+  "seconds": 0.004
+ },
+ {
+  "name": "hermite2",
+  "class": "kov1",
+  "expect": "solved",
+  "eq": "4*y[x] - 2*x*Derivative[1][y][x] + Derivative[2][y][x]",
+  "status": "solved",
+  "solutions": [
+   "((sqrt(pi) * C2 * erfi(x) + C1) * (2 * x^2 - 1) - 2 * C2 * x * exp(x^2)) / 2"
+  ],
+  "wl": [
+   "((Sqrt[Pi]*C2*Erfi[x] + C1)*(2*x^2 - 1) - 2*C2*x*Exp[x^2])/2"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "integral": false,
+  "seconds": 0.104
+ },
+ {
+  "name": "hermite3",
+  "class": "kov1",
+  "expect": "solved",
+  "eq": "6*y[x] - 2*x*Derivative[1][y][x] + Derivative[2][y][x]",
+  "status": "solved",
+  "solutions": [
+   "(x * (2 * sqrt(pi) * C2 * erfi(x) + 3 * C1) * (2 * x^2 - 3) - 4 * C2 * exp(x^2) * (x - 1) * (x + 1)) / 6"
+  ],
+  "wl": [
+   "(x*(2*Sqrt[Pi]*C2*Erfi[x] + 3*C1)*(2*x^2 - 3) - 4*C2*Exp[x^2]*(x - 1)*(x + 1))/6"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "integral": false,
+  "seconds": 0.214
+ },
+ {
+  "name": "legendre2",
+  "class": "kov1",
+  "expect": "solved",
+  "eq": "Derivative[2][y][x]*(1 - x^2) - 2*x*Derivative[1][y][x] + 6*y[x]",
+  "status": "solved",
+  "solutions": [
+   "(54 * C2 * x + (9 * C2 * log(x - 1) - 9 * C2 * log(x + 1) + 8 * C1) * (3 * x^2 - 1)) / 24"
+  ],
+  "wl": [
+   "(54*C2*x + (9*C2*Log[x - 1] - 9*C2*Log[x + 1] + 8*C1)*(3*x^2 - 1))/24"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "integral": false,
+  "seconds": 0.13
+ },
+ {
+  "name": "legendre3",
+  "class": "kov1",
+  "expect": "solved",
+  "eq": "Derivative[2][y][x]*(1 - x^2) - 2*x*Derivative[1][y][x] + 12*y[x]",
+  "status": "solved",
+  "solutions": [
+   "(120 * C1 * x^3 - 72 * C1 * x + C2 * (75 * x * (5 * x^2 - 3) * (log(x - 1) - log(x + 1)) + 750 * x^2 - 200)) / 120"
+  ],
+  "wl": [
+   "(120*C1*x^3 - 72*C1*x + C2*(75*x*(5*x^2 - 3)*(Log[x - 1] - Log[x + 1]) + 750*x^2 - 200))/120"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "integral": false,
+  "seconds": 0.171
+ },
+ {
+  "name": "laguerre2",
+  "class": "kov1",
+  "expect": "solved",
+  "eq": "x*Derivative[2][y][x] + Derivative[1][y][x]*(1 - x) + 2*y[x]",
+  "status": "solved",
+  "solutions": [
+   "((C2 * expIntegralEi(x) + 4 * C1) * (x * (x - 4) + 2) - C2 * exp(x) * (x - 3)) / 4"
+  ],
+  "wl": [
+   "((C2*ExpIntegralEi[x] + 4*C1)*(x*(x - 4) + 2) - C2*Exp[x]*(x - 3))/4"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "integral": false,
+  "seconds": 0.226
+ },
+ {
+  "name": "chebyshev3",
+  "class": "kov1",
+  "expect": "solved",
+  "eq": "Derivative[2][y][x]*(1 - x^2) - x*Derivative[1][y][x] + 9*y[x]",
+  "status": "solved",
+  "solutions": [
+   "C1 * x^3 + 4 * C2 * sqrt(x^2 - 1) * (4 * x^2 - 1) / 3 - 3 * C1 * x / 4"
+  ],
+  "wl": [
+   "C1*x^3 + 4*C2*Sqrt[x^2 - 1]*(4*x^2 - 1)/3 - 3*C1*x/4"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "integral": false,
+  "seconds": 0.099
+ },
+ {
+  "name": "sph-bessel0",
+  "class": "kov1",
+  "expect": "solved",
+  "eq": "x*y[x] + x*Derivative[2][y][x] + 2*Derivative[1][y][x]",
+  "status": "solved",
+  "solutions": [
+   "C1 * cos(x) / x + C2 * sin(x) / x"
+  ],
+  "wl": [
+   "C1*Cos[x]/x + C2*Sin[x]/x"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "integral": false,
+  "seconds": 0.01
+ },
+ {
+  "name": "sph-bessel1",
+  "class": "kov1",
+  "expect": "solved",
+  "eq": "x^2*Derivative[2][y][x] + 2*x*Derivative[1][y][x] + y[x]*(x^2 - 2)",
+  "status": "solved",
+  "solutions": [
+   "C1 * (x * cos(x) - sin(x)) / x^2 + C2 * (x * sin(x) + cos(x)) / x^2"
+  ],
+  "wl": [
+   "C1*(x*Cos[x] - Sin[x])/x^2 + C2*(x*Sin[x] + Cos[x])/x^2"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "integral": false,
+  "seconds": 0.023
+ },
+ {
+  "name": "sph-bessel2",
+  "class": "kov1",
+  "expect": "solved",
+  "eq": "y[x]*(1 - 6/x^2) + Derivative[2][y][x]",
+  "status": "solved",
+  "solutions": [
+   "C1 * (cos(x) - 3 * (x * sin(x) + cos(x)) / x^2) + C2 * (sin(x) + 3 * cos(x) / x - 3 * sin(x) / x^2)"
+  ],
+  "wl": [
+   "C1*(Cos[x] - 3*(x*Sin[x] + Cos[x])/x^2) + C2*(Sin[x] + 3*Cos[x]/x - 3*Sin[x]/x^2)"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "integral": false,
+  "seconds": 0.06
+ },
+ {
+  "name": "mod-sph-bessel",
+  "class": "kov1",
+  "expect": "solved",
+  "eq": "Derivative[2][y][x] - y[x]*(2/x^2 + 1)",
+  "status": "solved",
+  "solutions": [
+   "C2 * exp(-x) * (1 / x + 1) + C1 * exp(x) * (x - 1) / x"
+  ],
+  "wl": [
+   "C2*Exp[-x]*(1/x + 1) + C1*Exp[x]*(x - 1)/x"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "integral": false,
+  "seconds": 0.007
+ },
+ {
+  "name": "bessel-half",
+  "class": "kov1",
+  "expect": "solved",
+  "eq": "x^2*Derivative[2][y][x] + x*Derivative[1][y][x] + y[x]*(x^2 - 1/4)",
+  "status": "solved",
+  "solutions": [
+   "C1 * cos(x) / sqrt(x) + C2 * sin(x) / sqrt(x)"
+  ],
+  "wl": [
+   "C1*Cos[x]/Sqrt[x] + C2*Sin[x]/Sqrt[x]"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "integral": false,
+  "seconds": 0.011
+ },
+ {
+  "name": "bessel-3half",
+  "class": "kov1",
+  "expect": "solved",
+  "eq": "x^2*Derivative[2][y][x] + x*Derivative[1][y][x] + y[x]*(x^2 - 9/4)",
+  "status": "solved",
+  "solutions": [
+   "C1 * (x * cos(x) - sin(x)) / x^(3/2) + C2 * (x * sin(x) + cos(x)) / x^(3/2)"
+  ],
+  "wl": [
+   "C1*(x*Cos[x] - Sin[x])/x^(3/2) + C2*(x*Sin[x] + Cos[x])/x^(3/2)"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "integral": false,
+  "seconds": 0.028
+ },
+ {
+  "name": "mod-bessel-half",
+  "class": "kov1",
+  "expect": "solved",
+  "eq": "x^2*Derivative[2][y][x] + x*Derivative[1][y][x] - y[x]*(x^2 + 1/4)",
+  "status": "solved",
+  "solutions": [
+   "C1 * exp(x) / sqrt(x) + C2 * exp(-x) / sqrt(x)"
+  ],
+  "wl": [
+   "C1*Exp[x]/Sqrt[x] + C2*Exp[-x]/Sqrt[x]"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "integral": false,
+  "seconds": 0.004
+ },
+ {
+  "name": "kamke-xex",
+  "class": "kov1",
+  "expect": "solved",
+  "eq": "x^2*Derivative[2][y][x] - x*Derivative[1][y][x]*(x + 2) + y[x]*(x + 2)",
+  "status": "solved",
+  "solutions": [
+   "x * (C2 * exp(x) + C1)"
+  ],
+  "wl": [
+   "x*(C2*Exp[x] + C1)"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "integral": false,
+  "seconds": 0.004
+ },
+ {
+  "name": "kamke-exp2",
+  "class": "kov1",
+  "expect": "solved",
+  "eq": "x*Derivative[2][y][x] + y[x]*(x + 1) - Derivative[1][y][x]*(2*x + 1)",
+  "status": "solved",
+  "solutions": [
+   "C1 * x^2 * exp(x) + C2 * exp(x)"
+  ],
+  "wl": [
+   "C1*x^2*Exp[x] + C2*Exp[x]"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "integral": false,
+  "seconds": 0.004
+ },
+ {
+  "name": "gauss-poles-i",
+  "class": "kov1",
+  "expect": "solved",
+  "eq": "Derivative[2][y][x]*(x^2 + 1) - 2*y[x]",
+  "status": "solved",
+  "solutions": [
+   "(C2 * x + (C2 * atan(x) + 2 * C1) * (x^2 + 1)) / 2"
+  ],
+  "wl": [
+   "(C2*x + (C2*ArcTan[x] + 2*C1)*(x^2 + 1))/2"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "integral": false,
+  "seconds": 0.032
+ },
+ {
+  "name": "gauss-pole-i2",
+  "class": "kov1",
+  "expect": "solved",
+  "eq": "2*x*Derivative[1][y][x]*(x^2 + 1) + Derivative[2][y][x]*(x^2 + 1)^2 + y[x]",
+  "status": "solved",
+  "solutions": [
+   "C2 * x / sqrt(x^2 + 1) + C1 / sqrt(x^2 + 1)"
+  ],
+  "wl": [
+   "C2*x/Sqrt[x^2 + 1] + C1/Sqrt[x^2 + 1]"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "integral": false,
+  "seconds": 0.009
+ },
+ {
+  "name": "integral-erf",
+  "class": "kov1",
+  "expect": "solved",
+  "eq": "x*Derivative[1][y][x] + y[x] + Derivative[2][y][x]",
+  "status": "solved",
+  "solutions": [
+   "C2 * x * hypergeometric1F1(1, 3/2, -x^2 / 2) + C1 * exp(-x^2 / 2)"
+  ],
+  "wl": [
+   "C2*x*Hypergeometric1F1[1, 3/2, -x^2/2] + C1*Exp[-x^2/2]"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "integral": false,
+  "seconds": 0.005
+ },
+ {
+  "name": "integral-nonelem",
+  "class": "kov1",
+  "expect": "solved",
+  "eq": "y[x] - x*Derivative[1][y][x] + Derivative[2][y][x]",
+  "status": "solved",
+  "solutions": [
+   "C2 * x * erfi(sqrt(2) * x / 2) * sqrt(2 * pi) / 2 + C1 * x - C2 * exp(x^2 / 2)"
+  ],
+  "wl": [
+   "C2*x*Erfi[Sqrt[2]*x/2]*Sqrt[2*Pi]/2 + C1*x - C2*Exp[x^2/2]"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "integral": false,
+  "seconds": 0.032
+ },
+ {
+  "name": "harmonic-damped",
+  "class": "kov1",
+  "expect": "solved",
+  "eq": "y[x]*(1/x^2 + 1) + Derivative[2][y][x] + 2*Derivative[1][y][x]/x",
+  "status": "solved",
+  "solutions": [
+   "(C1 * besselJ(1/2 * I * sqrt(3), x) + C2 * besselY(1/2 * I * sqrt(3), x)) / sqrt(x)"
+  ],
+  "wl": [
+   "(C1*BesselJ[1/2*I*Sqrt[3], x] + C2*BesselY[1/2*I*Sqrt[3], x])/Sqrt[x]"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "integral": false,
+  "seconds": 0.31
+ },
+ {
+  "name": "euler-rat",
+  "class": "kov1",
+  "expect": "solved",
+  "eq": "x^2*Derivative[2][y][x] - 2*y[x]",
+  "status": "solved",
+  "solutions": [
+   "(C1 * x^3 + C2) / x"
+  ],
+  "wl": [
+   "(C1*x^3 + C2)/x"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "integral": false,
+  "seconds": 0.002
+ },
+ {
+  "name": "kov3-textbook",
+  "class": "kov3",
+  "expect": "solved",
+  "eq": "Derivative[2][y][x] - y[x]*(3/(16*x*(x - 1)) - 3/(16*x^2) - 2/(9*(x - 1)^2))",
+  "status": "solved",
+  "solutions": [
+   "(C1 * x^(3/4) * hypergeometric2F1(13/12, 3/4, 3/2, x) + C2 * x^(1/4) * hypergeometric2F1(7/12, 1/4, 1/2, x)) * (1 - x)^(2/3)"
+  ],
+  "wl": [
+   "(C1*x^(3/4)*Hypergeometric2F1[13/12, 3/4, 3/2, x] + C2*x^(1/4)*Hypergeometric2F1[7/12, 1/4, 1/2, x])*(1 - x)^(2/3)"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "integral": false,
+  "seconds": 0.017
+ },
+ {
+  "name": "kov2-dihedral-1",
+  "class": "kov2",
+  "expect": "solved",
+  "eq": "y[x]*(3/(16*x^2) - 11/(72*x*(x - 1)) + 3/(16*(x - 1)^2)) + Derivative[2][y][x]",
+  "status": "solved",
+  "solutions": [
+   "(C1 * x^(3/4) * hypergeometric2F1(7/6, 5/6, 3/2, x) + C2 * x^(1/4) * hypergeometric2F1(2/3, 1/3, 1/2, x)) * (1 - x)^(3/4)"
+  ],
+  "wl": [
+   "(C1*x^(3/4)*Hypergeometric2F1[7/6, 5/6, 3/2, x] + C2*x^(1/4)*Hypergeometric2F1[2/3, 1/3, 1/2, x])*(1 - x)^(3/4)"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "integral": false,
+  "seconds": 0.017
+ },
+ {
+  "name": "kov2-dihedral-2",
+  "class": "kov2",
+  "expect": "solved",
+  "eq": "y[x]*(3/(16*x^2) - 17/(72*x*(x - 1)) + 3/(16*(x - 1)^2)) + Derivative[2][y][x]",
+  "status": "solved",
+  "solutions": [
+   "(C1 * x^(3/4) * hypergeometric2F1(4/3, 2/3, 3/2, x) + C2 * x^(1/4) * hypergeometric2F1(5/6, 1/6, 1/2, x)) * (1 - x)^(3/4)"
+  ],
+  "wl": [
+   "(C1*x^(3/4)*Hypergeometric2F1[4/3, 2/3, 3/2, x] + C2*x^(1/4)*Hypergeometric2F1[5/6, 1/6, 1/2, x])*(1 - x)^(3/4)"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "integral": false,
+  "seconds": 0.017
+ },
+ {
+  "name": "kov2-gauss",
+  "class": "kov2",
+  "expect": "solved",
+  "eq": "x*Derivative[2][y][x]*(1 - x) + Derivative[1][y][x]*(1/2 - 2*x) - 2*y[x]/9",
+  "status": "solved",
+  "solutions": [
+   "C2 * sqrt(x) * hypergeometric2F1(5/6, 7/6, 3/2, x) + C1 * hypergeometric2F1(1/3, 2/3, 1/2, x)"
+  ],
+  "wl": [
+   "C2*Sqrt[x]*Hypergeometric2F1[5/6, 7/6, 3/2, x] + C1*Hypergeometric2F1[1/3, 2/3, 1/2, x]"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "integral": false,
+  "seconds": 0.007
+ },
+ {
+  "name": "bessel-sqrt",
+  "class": "special",
+  "expect": "solved",
+  "eq": "x*Derivative[2][y][x] - y[x]",
+  "status": "solved",
+  "solutions": [
+   "sqrt(x) * (C1 * besselI(1, 2 * sqrt(x)) + C2 * besselK(1, 2 * sqrt(x)))"
+  ],
+  "wl": [
+   "Sqrt[x]*(C1*BesselI[1, 2*Sqrt[x]] + C2*BesselK[1, 2*Sqrt[x]])"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "integral": false,
+  "seconds": 0.24
+ },
+ {
+  "name": "kov3-tetra",
+  "class": "kov3",
+  "expect": "unsupported",
+  "eq": "y[x]*(3/(16*x^2) - 3/(16*x*(x - 1)) + 2/(9*(x - 1)^2)) + Derivative[2][y][x]",
+  "status": "solved",
+  "solutions": [
+   "(C1 * x^(3/4) * hypergeometric2F1(13/12, 3/4, 3/2, x) + C2 * x^(1/4) * hypergeometric2F1(7/12, 1/4, 1/2, x)) * (1 - x)^(2/3)"
+  ],
+  "wl": [
+   "(C1*x^(3/4)*Hypergeometric2F1[13/12, 3/4, 3/2, x] + C2*x^(1/4)*Hypergeometric2F1[7/12, 1/4, 1/2, x])*(1 - x)^(2/3)"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "integral": false,
+  "seconds": 0.017
+ },
+ {
+  "name": "kov3-octa",
+  "class": "kov3",
+  "expect": "unsupported",
+  "eq": "y[x]*(3/(16*x^2) - 101/(576*x*(x - 1)) + 2/(9*(x - 1)^2)) + Derivative[2][y][x]",
+  "status": "solved",
+  "solutions": [
+   "(C1 * x^(3/4) * hypergeometric2F1(25/24, 19/24, 3/2, x) + C2 * x^(1/4) * hypergeometric2F1(13/24, 7/24, 1/2, x)) * (1 - x)^(2/3)"
+  ],
+  "wl": [
+   "(C1*x^(3/4)*Hypergeometric2F1[25/24, 19/24, 3/2, x] + C2*x^(1/4)*Hypergeometric2F1[13/24, 7/24, 1/2, x])*(1 - x)^(2/3)"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "integral": false,
+  "seconds": 0.018
+ },
+ {
+  "name": "kov3-icosa",
+  "class": "kov3",
+  "expect": "unsupported",
+  "eq": "y[x]*(3/(16*x^2) - 611/(3600*x*(x - 1)) + 2/(9*(x - 1)^2)) + Derivative[2][y][x]",
+  "status": "solved",
+  "solutions": [
+   "(C1 * x^(3/4) * hypergeometric2F1(61/60, 49/60, 3/2, x) + C2 * x^(1/4) * hypergeometric2F1(31/60, 19/60, 1/2, x)) * (1 - x)^(2/3)"
+  ],
+  "wl": [
+   "(C1*x^(3/4)*Hypergeometric2F1[61/60, 49/60, 3/2, x] + C2*x^(1/4)*Hypergeometric2F1[31/60, 19/60, 1/2, x])*(1 - x)^(2/3)"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "integral": false,
+  "seconds": 0.017
+ },
+ {
+  "name": "airy",
+  "class": "special",
+  "expect": "solved",
+  "eq": "Derivative[2][y][x] - x*y[x]",
+  "status": "solved",
+  "solutions": [
+   "C1 * airyAi(x) + C2 * airyBi(x)"
+  ],
+  "wl": [
+   "C1*AiryAi[x] + C2*AiryBi[x]"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "integral": false,
+  "seconds": 0.001
+ },
+ {
+  "name": "airy-shift",
+  "class": "special",
+  "expect": "solved",
+  "eq": "Derivative[2][y][x] - y[x]*(x + 1)",
+  "status": "solved",
+  "solutions": [
+   "C1 * airyAi(x + 1) + C2 * airyBi(x + 1)"
+  ],
+  "wl": [
+   "C1*AiryAi[x + 1] + C2*AiryBi[x + 1]"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "integral": false,
+  "seconds": 0.002
+ },
+ {
+  "name": "bessel0",
+  "class": "special",
+  "expect": "solved",
+  "eq": "x*y[x] + x*Derivative[2][y][x] + Derivative[1][y][x]",
+  "status": "solved",
+  "solutions": [
+   "C1 * besselJ(0, x) + C2 * besselY(0, x)"
+  ],
+  "wl": [
+   "C1*BesselJ[0, x] + C2*BesselY[0, x]"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "integral": false,
+  "seconds": 0.165
+ },
+ {
+  "name": "bessel-third",
+  "class": "special",
+  "expect": "solved",
+  "eq": "x^2*Derivative[2][y][x] + x*Derivative[1][y][x] + y[x]*(x^2 - 1/9)",
+  "status": "solved",
+  "solutions": [
+   "C1 * besselJ(1/3, x) + C2 * besselY(1/3, x)"
+  ],
+  "wl": [
+   "C1*BesselJ[1/3, x] + C2*BesselY[1/3, x]"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "integral": false,
+  "seconds": 0.182
+ },
+ {
+  "name": "weber",
+  "class": "none",
+  "expect": "unsupported",
+  "eq": "Derivative[2][y][x] - x^2*y[x]",
+  "status": "unsupported",
+  "message": "dsolve: Kovacic's algorithm proves that there is no Liouvillian solution (case 4: no solution in terms of exponentials, integrals and algebraic functions)",
+  "seconds": 0.001
+ },
+ {
+  "name": "weber2",
+  "class": "none",
+  "expect": "unsupported",
+  "eq": "y[x]*(x^2 + 1) + Derivative[2][y][x]",
+  "status": "unsupported",
+  "message": "dsolve: Kovacic's algorithm proves that there is no Liouvillian solution (case 4: no solution in terms of exponentials, integrals and algebraic functions)",
+  "seconds": 0.001
+ },
+ {
+  "name": "special-x3",
+  "class": "special",
+  "expect": "solved",
+  "eq": "Derivative[2][y][x] - x^3*y[x]",
+  "status": "solved",
+  "solutions": [
+   "5^(1/5) * C2 * x * Gamma(6/5) * besselI(1/5, 2 * sqrt(x^5) / 5) / (x^5)^(1/10) + 5^(4/5) * C1 * Gamma(4/5) * besselI(-1/5, 2 * sqrt(x^5) / 5) * (x^5)^(1/10) / 5"
+  ],
+  "wl": [
+   "5^(1/5)*C2*x*Gamma[6/5]*BesselI[1/5, 2*Sqrt[x^5]/5]/(x^5)^(1/10) + 5^(4/5)*C1*Gamma[4/5]*BesselI[-1/5, 2*Sqrt[x^5]/5]*(x^5)^(1/10)/5"
+  ],
+  "implicit": false,
+  "residual_ok": [
+   true
+  ],
+  "integral": false,
+  "seconds": 1.744
+ },
+ {
+  "name": "none-1overx6",
+  "class": "none",
+  "expect": "unsupported",
+  "eq": "Derivative[2][y][x] - y[x]/x^6",
+  "status": "unsupported",
+  "message": "dsolve: Kovacic's algorithm proves that there is no Liouvillian solution (case 4: no solution in terms of exponentials, integrals and algebraic functions)",
+  "seconds": 0.001
+ }
+]

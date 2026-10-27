@@ -19,8 +19,8 @@ and numerical evaluation in certified ball arithmetic (Arb).
         ("Derivatives", ["diff", "gradient", "jacobian", "hessian", "derivatives_at"]),
         ("Series", ["series", "Series", "Series.coefficient", "Series.terms", "Series.truncate", "Series.diff",
                     "Series.inverse", "Series.map_coefficients", "Series.to_text", "SeriesSum", "inverse_series",
-                    "asymptotic", "series_weighted", "GradedSeries"]),
-        ("Limits", ["limit", "directional_limit", "max_limit", "min_limit", "DirectedInfinity"]),
+                    "asymptotic", "asymptotic_solve", "series_weighted", "GradedSeries"]),
+        ("Limits", ["limit", "limit_multivariate", "directional_limit", "max_limit", "min_limit", "DirectedInfinity"]),
         ("Elementary and special functions", ["exp", "log", "sqrt", "sin", "cos", "tan", "sec", "sinh", "cosh", "tanh",
                                               "sech", "asin", "acos", "atan", "asinh", "acosh", "atanh", "gamma",
                                               "polygamma"]),
@@ -51,6 +51,24 @@ evaluate(gamma(rational(1, 3)), backend="arb", digits=30)   # certified ball
 )
 
 # ---------------------------------------------------------------- shared credits
+
+GRUNTZ_CREDITS = """
+- Gruntz's algorithm (MRV set, rewriting in w = exp(−A), recursion on the leading coefficient): D. Gruntz, *On computing limits in a symbolic
+  manipulation system*, PhD thesis, ETH Zurich (1996); multiseries view: B. Salvy and J. Shackell, *Symbolic asymptotics: multiseries of
+  inverse functions*, J. Symbolic Comput. 27 (1999); termination: J. van der Hoeven, *Transseries and real differential algebra*, LNM 1888 (2006).
+"""
+
+GRUNTZ_CREDITS_NEWTON = """
+- Newton polygon and Puiseux expansions: R. J. Walker, *Algebraic Curves* (Princeton, 1950); A. D. Bruno, *Asymptotic behaviour and expansions
+  of solutions of an ordinary differential equation*, Russian Math. Surveys 59 (2004).
+"""
+
+MULTILIMIT_CREDITS = """
+- J. Cadavid, S. Molina, J. Vélez, *Limits of quotients of bivariate real analytic functions*, J. Symbolic Comput. 50 (2013): Newton polygon /
+  weighted blow-up viewpoint, used for the weighted lower bounds.
+- P. Alvandi, M. Kazemi, M. Moreno Maza, *Computing limits of real multivariate rational functions*, ISSAC 2016: the problem posed as
+  critical-point analysis on spheres; here path families plus exact definiteness tests replace the regular-chain computations (sound, not complete).
+"""
 
 AD_CREDITS = """
 - Automatic differentiation (forward and reverse mode, Taylor propagation): A. Griewank,
@@ -394,15 +412,49 @@ ENTRIES += [
           related=["Series.inverse", "series"], guides=G),
 
     entry("asymptotic", [("asymptotic(f, x)", "the leading term of f as x → +∞ (an expression)."),
-                         ("asymptotic(f, x, a, terms=k)", "the first k nonzero terms at x = a, truncated.")],
-          details=["Equivalent to `series(f, x, a, terms=k).truncate()`: prefactors are kept (Stirling's formula for Γ).",
-                   "Mathematica: `Asymptotic[f, x -> a]` (leading term)."],
+                         ("asymptotic(f, x, a, n)", "the first n nonzero terms at x = a (`oo`, `-oo` or a finite point approached from above).")],
+          details=["Power-log expansions come from `series(f, x, a, terms=n).truncate()`: prefactors are kept (Stirling's formula for Γ). "
+                   "When the series engine cannot expand f (nested exponentials and logarithms such as `exp(x + exp(-x))`, `log(log(x))/x`), "
+                   "the terms are computed one at a time by Gruntz's algorithm in the exp-log scale and subtracted; "
+                   "an oscillating factor that does not decay raises UnsupportedDomainError.",
+                   "Mathematica: `Asymptotic[f, x -> a]` (leading term), `SeriesTermGoal -> n`."],
           setup=SETUP,
           examples={"Basic examples": ["asymptotic(gamma(u), u)", "asymptotic(x * sin(1/x), x, oo, 3)"],
                     "Scope": ["asymptotic(polygamma(0, u), u, oo, 3)", "asymptotic(sin(x) - x, x, 0)",
-                              "asymptotic(gamma(u + a) / gamma(u + b), u)"]},
-          algorithms=SERIES_CREDITS + SPECIAL_SERIES_CREDITS,
-          related=["series", "limit", "Series.truncate"], guides=G),
+                              "asymptotic(gamma(u + a) / gamma(u + b), u)"],
+                    "Nested exponentials": ["asymptotic(exp(x + exp(-x)), x, oo, 3)", "asymptotic(log(1 + exp(x)), x, oo, 3)",
+                                            "asymptotic(exp(exp(x)) / exp(exp(x - exp(-x))), x, oo, 2)"]},
+          algorithms=SERIES_CREDITS + SPECIAL_SERIES_CREDITS + GRUNTZ_CREDITS,
+          related=["series", "limit", "Series.truncate", "asymptotic_solve"], guides=G),
+
+    entry("asymptotic_solve", [("asymptotic_solve(F, y, x, n)", "the branches y(x) of the polynomial equation F(x, y) = 0 as x → +∞, up to n terms c·x^a each.")],
+          details=["The dominant balances are the edges of the upper convex hull of the exponent set {(j, i)} of the terms x^i y^j; the edge polynomial "
+                   "gives the coefficients c (exact roots, radicals up to degree 4 and `root` objects), and the branch is continued by substituting "
+                   "y = c x^a + u (Newton polygon / Puiseux method, ramified branches included). Coefficients must be rational numbers.",
+                   "Mathematica: `AsymptoticSolve[F == 0, y, {x, Infinity, n}]`."],
+          setup=SETUP,
+          examples={"Basic examples": ["asymptotic_solve(y**2 - x*y - 1, y, x, 2)", "asymptotic_solve(y**3 - x*y + 1, y, x, 2)"],
+                    "Scope": ["asymptotic_solve((y - x)**2 - x, y, x, 3)", "asymptotic_solve(y**3 + x*y + x**3 + 1, y, x, 2)"]},
+          algorithms=GRUNTZ_CREDITS_NEWTON,
+          related=["asymptotic", "limit", "series"], guides=G),
+
+    entry("limit_multivariate", [("limit_multivariate(f, [(x, a), (y, b), ...])", "the limit of f as the variables tend to the point (finite values, `oo`, `-oo`)."),
+                                 ("limit_multivariate(f, point, report=True)", "also returns the method and the witness paths.")],
+          details=["Returns the value, `oo`/`-oo`, `Indeterminate` when two paths with different limits exist (the report lists them), or `Unknown`. "
+                   "Paths: lines, parabolas, cubics and the curves of the Newton polygon of the denominator (with perturbations), and the two iterated limits. "
+                   "Proofs: weighted homogeneous lower bounds from the Newton polygon of the denominator when its edge form is definite "
+                   "(exact real root isolation), polar coordinates with bounded trigonometric coefficients, and continuity.",
+                   "The procedure is sound but not complete; quotients with `abs` or non-analytic denominators may stay `Unknown`. "
+                   "Mathematica: `Limit[f, {x, y} -> {a, b}]`."],
+          setup=SETUP,
+          examples={"Basic examples": ["limit_multivariate(x*y/(x**2 + y**2), [(x, 0), (y, 0)])",
+                                       "limit_multivariate(x**2*y/(x**2 + y**2), [(x, 0), (y, 0)])"],
+                    "Scope": ["limit_multivariate(x**3*y/(x**4 + y**2), [(x, 0), (y, 0)])",
+                              "limit_multivariate(x**2*y/(x**4 + y**2), [(x, 0), (y, 0)], report=True)",
+                              "limit_multivariate(1/(x**2 + y**2), [(x, 0), (y, 0)])",
+                              "limit_multivariate((x**2 + y**2)/(x + y)**2, [(x, oo), (y, oo)])"]},
+          algorithms=MULTILIMIT_CREDITS,
+          related=["limit", "directional_limit", "asymptotic"], guides=G),
 
     entry("series_weighted", [("series_weighted(f, {x: w1, y: w2, ...}, n)", "the multivariate expansion of f keeping the terms of total weight ≤ n."),
                               ("series_weighted(f, weights, n, points={x: a, u: oo})", "expands each variable at its point (0 by default; at `oo`, 1/u carries the weight).")],
@@ -448,6 +500,10 @@ ENTRIES += [
               "When the expansion fails (essential singularities such as sin(x) at ∞), a small sound analysis applies: bounded + "
               "(→ ±∞) gives ±∞, bounded × (→ 0) gives 0, an oscillation plus terms with finite limits has no limit (Indeterminate). "
               "Anything else is `Unknown`.",
+              "When the series engine answers `Unknown`, Gruntz's algorithm is tried (nested `exp`/`log` such as `exp(exp(x))/exp(exp(x - exp(-x)))` "
+              "→ e, `log(log(x))/log(x)`, `exp(x + exp(-x)) - exp(x)`; `sin`/`cos` of a divergent argument count as bounded parameters, so "
+              "`sin(x) exp(-x) x^100` → 0 while `(2 + sin x) x` stays `Unknown`). Sums of exponentials with incommensurable rates "
+              "(`(3^x + 5^x)^(1/x)`) are not covered. For several variables see `limit_multivariate`.",
               "Mathematica: `Limit[f, x -> a]`, `Direction -> \"FromAbove\"` is \"+\", `\"FromBelow\"` is \"-\"; the integers `-1` (from above) and `1` "
               "(from below), `\"Reals\"`, `\"Complexes\"` and complex rays are accepted too (see `directional_limit`). "
               "A pole of odd order gives `Indeterminate` (the one-sided limits ±∞ differ), as Mathematica's default real two-sided `Limit`.",
@@ -466,6 +522,8 @@ ENTRIES += [
                         "limit(x * sin(1/x), x, 0)", "limit(exp(-x) * sin(x), x, oo)", "limit(sin(x) + x, x, oo)"],
               "Options": ["limit(1/x, x, 0, '+'), limit(1/x, x, 0, '-'), limit(1/x, x, 0)",
                           "limit(exp(1/x), x, 0, '+'), limit(exp(1/x), x, 0, '-')"],
+              "Nested exponentials (Gruntz)": ["limit(exp(exp(x)) / exp(exp(x - exp(-x))), x, oo)", "limit(log(log(x)) / log(x), x, oo)",
+                                               "limit(exp(x + exp(-x)) - exp(x), x, oo)", "limit(x**3 * exp(-x) * sin(x), x, oo)"],
               "Sums over roots": ["F = integrate(1/(x**4 + x + 1), x)\nlimit(F, x, oo), limit(F, x, -oo), limit(F, x, 1)"],
               "Properties and relations": ["# Exponential growth beats any power:", "limit(exp(x) - x**10, x, oo)",
                                            "# Complex directions:", "limit(I / x**2, x, 0)", "limit(I * x, x, oo)"],
@@ -473,8 +531,8 @@ ENTRIES += [
                                   "# Undecided cases are Unknown, never a guess:", "limit(x**a, x, 0)",
                                   "limit(sin(x) + sin(2*x), x, oo)"],
           },
-          algorithms=SERIES_CREDITS,
-          related=["series", "asymptotic", "DirectedInfinity", "oo", "zoo", "Indeterminate", "Unknown"], guides=G),
+          algorithms=SERIES_CREDITS + GRUNTZ_CREDITS,
+          related=["series", "asymptotic", "limit_multivariate", "DirectedInfinity", "oo", "zoo", "Indeterminate", "Unknown"], guides=G),
 
     entry("directional_limit", [("directional_limit(f, x, a, direction)", "the limit of f as x → a with Mathematica's `Direction` vocabulary.")],
           details=[

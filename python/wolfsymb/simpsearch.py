@@ -357,7 +357,7 @@ def rule_moves(e, facts, lim):
     # a saturation round: all expanding rules at all their sites at once (egg applies every match per iteration)
     try:
         from .rewrite import rewrite_fixpoint
-        sat = rewrite_fixpoint(e, list(expanding) + extra, 8)
+        sat = rewrite_fixpoint(e, list(expanding) + [r for r, sp in zip(extra, MOVES) if not sp.get("single")], 8)
     except Exception:  # noqa: BLE001
         sat = e
     if sat != e:

@@ -13,6 +13,7 @@ wrong answer cannot count as a win.
 from __future__ import annotations
 
 import json
+import os
 import platform
 import random
 import statistics
@@ -265,7 +266,7 @@ def run(only=None):
         print(f"{r['id']:32s} {r.get('median_seconds', float('nan')):10.6f}  {str(r.get('signature', r.get('error')))[:70]}")
     out = dict(schema="wolfsymb-core-wave1/1", system="WolfSymb", python=sys.version.split()[0],
                machine=platform.machine(), platform=platform.platform(), results=rows)
-    (HERE / "core_wave1_wolfsymb.json").write_text(json.dumps(out, indent=1, default=str) + "\n")
+    (HERE / os.environ.get("WS_BENCH_OUT", "core_wave1_wolfsymb.json")).write_text(json.dumps(out, indent=1, default=str) + "\n")
 
 
 def _norm(s):

@@ -63,7 +63,7 @@ special_values(ellipticK(Fraction(1, 2)))
 special_values(besselK(Fraction(-5, 2), x))
 ```
 ```text
-= sqrt(2) * sqrt(pi) * exp(-x) * (3 / x + 3 / x^2 + 1) / (2 * sqrt(x))
+= exp(-x) * sqrt(2 * pi) * (3 / x + 3 / x^2 + 1) / (2 * sqrt(x))
 ```
 
 ### Properties and relations

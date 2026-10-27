@@ -2325,6 +2325,9 @@ def _linear_second_order(a: Expr, b: Expr, c: Expr, rhs: Expr, x: Expr, C1, C2):
             basis = _basis(_solve_for(m * (m - 1) + beta * m + gamma, m), x, euler=True)
     if basis is None:
         basis = _special_second_order(b1, c1, x)
+        if basis is not None and "bessel" in _core.to_text(basis[0], "surface"):
+            from .kovacic import prefer_elementary          # half-integer order: elementary (C7)
+            basis = prefer_elementary(basis, b1, c1, x)
     poly_error = None
     if basis is None:
         try:
@@ -2333,16 +2336,25 @@ def _linear_second_order(a: Expr, b: Expr, c: Expr, rhs: Expr, x: Expr, C1, C2):
             poly_error = err
     if basis is None:
         basis = _hypergeometric_basis([c1, b1, number(1)], x)
+    if basis is None:                               # Kovacic's algorithm: Liouvillian solutions (C7)
+        from .kovacic import VERIFIED, kovacic_try
+        basis, kov_error = kovacic_try(b1, c1, x)
+        if basis is not None:
+            VERIFIED.set(True)
+        elif kov_error is not None:
+            raise kov_error
     if basis is None and poly_error is not None:
         raise poly_error
     if basis is None:
         raise UnsupportedDomainError("dsolve: second-order linear equation with non-constant coefficients "
                                      "(try frobenius for series solutions)")
-    y1, y2 = [simplify_full(v) for v in basis]
+    y1, y2 = [simplify_full(v) if "integral" not in _names(v) else v for v in basis]
     hom = C1 * y1 + C2 * y2
     f = together(rhs / a)
     if f == 0:
         return hom
+    from .kovacic import VERIFIED
+    VERIFIED.set(False)
     W = simplify_full(y1 * diff(y2, x) - diff(y1, x) * y2)
     yp = -y1 * integrate(simplify_full(y2 * f / W), x) + y2 * integrate(simplify_full(y1 * f / W), x)
     yp = simplify_full(trig_reduce(expand(yp))) if _has_trig(yp) else simplify_full(yp)
@@ -2458,6 +2470,10 @@ def _polynomial_basis(b1: Expr, c1: Expr, x: Expr):
         y1 = factor(expand(substitute(y1, sol))) if ps else y1
         if y1 == 0:
             continue
+        if ps and any(str(v).startswith("wsP") for v in free_symbols(y1)):     # an undetermined coefficient left
+            y1 = substitute(y1, {p_: 0 for p_ in ps})
+            if y1 == 0 or not is_zero(expand(A * diff(y1, x, 2) + B * diff(y1, x) + C * y1)):
+                continue
         try:
             W = power_expand(simplify_full(exp(-integrate(b1, x))))
             y2 = simplify_full(y1 * integrate(simplify_full(W / y1 ** 2), x))
@@ -2572,11 +2588,17 @@ def dsolve(eq, func, *conditions):
     for k in sorted(jets, reverse=True):
         ej = replace(ej, jets[k], syms[k])
     C1, C2 = _constants(2, free_symbols(expr))
+    from .kovacic import VERIFIED
+    VERIFIED.set(False)
     if order == 1:
         y0, y1 = syms[0], syms[1]
         sols = []
-        for G in _solve_for(ej, y1):
-            sols.extend(_first_order(G, y0, x, C1))
+        try:
+            for G in _solve_for(ej, y1):
+                sols.extend(_first_order(G, y0, x, C1))
+        except UnsupportedDomainError as err:       # Riccati, exact, homogeneous, Clairaut, general Bernoulli (C7)
+            from .odeclasses import first_order_fallback
+            sols = first_order_fallback(ej, y0, y1, x, C1, func, err)
     elif order == 2:
         y2 = syms[2]
         if 0 not in syms or not _depends(ej, syms[0]):
@@ -2603,6 +2625,12 @@ def dsolve(eq, func, *conditions):
         sols = [sol]
     out = []
     for s in sols:
+        if isinstance(s, Equation):                 # implicit solution, checked by implicit differentiation
+            out.append(s)
+            continue
+        if VERIFIED.get():                          # Kovacic basis, checked in kovacic.py (integrals by the chain rule)
+            out.append(s)
+            continue
         s = simplify_full(s)
         residual = substitute_function(expr, func, s)
         if _has_hypergeometric(s):                  # HG-11: numerical check at points inside |x| < 1
@@ -2615,7 +2643,12 @@ def dsolve(eq, func, *conditions):
                 raise UnsupportedDomainError(f"dsolve: the solution {s} could not be verified")
         out.append(s)
     if conditions:
-        out = [_impose(s, func, conditions, consts if order > 2 else [C1, C2]) for s in out]
+        conds = [c for cs in conditions for c in (cs if isinstance(cs, list) else [cs])]
+        if any("integral" in _names(s) for s in out if not isinstance(s, Equation)):
+            raise UnsupportedDomainError("dsolve: initial conditions for a solution with an unevaluated integral")
+        from .odeclasses import impose_implicit
+        out = [_impose(s, func, conditions, consts if order > 2 else [C1, C2]) if not isinstance(s, Equation)
+               else impose_implicit(s, func, conds) for s in out]
     return out[0] if len(out) == 1 else out
 
 

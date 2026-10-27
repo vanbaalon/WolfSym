@@ -27,7 +27,7 @@ series(exp(x), x, 0, 4).truncate()
 series(gamma(u), u, oo, 1).normal()
 ```
 ```text
-= sqrt(2) * sqrt(pi) * exp(u * (log(u) - 1)) / sqrt(u)
+= exp(u * (log(u) - 1)) * sqrt(2 * pi) / sqrt(u)
 ```
 
 ### Scope
