@@ -1,0 +1,9 @@
+"""Explicit numerical workflows; optional backends are loaded only on use."""
+from .values import NumericValue, NumericArray, approx, numeric_array
+from .options import NumericOptions
+from .functions import NumericFunction, JacobianEstimate, numeric_function
+from .roots import RootResult, find_root
+from .interpolation import InterpolatingFunction, interpolation
+
+__all__=['NumericValue','NumericArray','approx','numeric_array','NumericOptions','NumericFunction',
+         'JacobianEstimate','numeric_function','RootResult','find_root','InterpolatingFunction','interpolation']

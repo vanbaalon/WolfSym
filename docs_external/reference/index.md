@@ -22,6 +22,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [Mathematica compatibility](guide-mathematica-compatibility.md) — Convert reviewed InputForm tasks with explicit semantic diagnostics. Conversion, execution and mathematical validation are separate outcomes.
 - [Exact matrices and sparse coefficient systems](guide-exact-matrices.md) — Exact Q(i)(parameters) matrix adapters with direct FLINT rational matrix operations and the existing modular, Dixon, interpolation and elimination engines. Generic results retain sufficient domain conditions; no numerical rank or spectral approximations.
 - [Integers and number theory](guide-number-theory.md) — Exact integer functions on FLINT: factorisation, primality, arithmetic functions, Jacobi and Kronecker symbols, modular arithmetic, digits and continued fractions. Integers of any size; symbolic input stays unevaluated, invalid input raises a coded error.
+- [Numerical functions, local roots and interpolation](guide-numeric-workflows.md) — Explicit approximate data, precision contracts, local nonlinear solves and one-dimensional interpolants.
 - [Physics special functions](guide-physics-special-functions.md) — Harmonic sums, shifted zeta, Barnes G, Jacobi theta and bounded special-function identities.
 - [Polynomials, rational functions, linear systems and code generation](guide-polynomials.md) — Exact algebra on polynomials and rational functions with coefficients in Q(i): expansion, the canonical
 - [Polynomial toolkit: division, gcd, subresultants, square-free parts, decomposition, root isolation](guide-polytools.md) — The polynomial operations of a computer algebra system beyond expansion and factorisation: quotient and remainder,
@@ -73,6 +74,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`apply_action`](apply_action.md) — applies one move (a dict as returned by `default_actions`) with exactly the semantics of `simplify`.
 - [`apply_op`](apply_op.md) — applies a named operation: `expand`, `together`, `cancel`, `factor`, `factor_terms`, `numerator`, `denominator`.
 - [`applyList`](applyList.md) — f called with the elements of list as its arguments: f(e1, e2, ...).
+- [`approx`](approx.md) — Adapt approximate real/complex data with explicit provenance.
 - [`arg`](arg.md) — the principal argument of z, in (−π, π].
 - [`array`](array.md) — the list {f(1), ..., f(n)}.
 - [`arrayFlatten`](arrayFlatten.md) — the matrix assembled from a list of rows of matrix blocks.
@@ -245,6 +247,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`factorial`](factorial.md) — n! for a non-negative integer n; Gamma(n + 1) for a rational n.
 - [`fderiv`](fderiv.md) — the derivative of u of orders k1, k2, ... at the point (a1, a2, ...).
 - [`fields`](fields.md) — the fields of the object as a list of rules a -> value.
+- [`find_root`](find_root.md) — Solve a local scalar equation or square nonlinear system.
 - [`first`](first.md) — the first element of list (or the first term or factor of a sum or product).
 - [`flatten`](flatten.md) — list with all nested lists spliced into one flat list.
 - [`floor`](floor.md) — the greatest integer ≤ x.
@@ -402,6 +405,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`integrate`](integrate.md) — an antiderivative of f in x (no constant).
 - [`integration.integrate_numeric`](integration.integrate_numeric.md) — the definite integral as a `Ball`, certified by Arb where possible.
 - [`interpolating_polynomial`](interpolating_polynomial.md) — the polynomial of degree below n through the values at x = 1, ..., n.
+- [`interpolation`](interpolation.md) — Construct a one-dimensional linear or cubic Hermite interpolant.
 - [`interrupt_all`](interrupt_all.md) — makes every running kernel operation, in any thread, stop at its next check.
 - [`intersection`](intersection.md) — the sorted distinct elements common to all the lists.
 - [`inverse`](inverse.md) — the inverse of a square matrix of expressions (a list of rows).
@@ -493,6 +497,9 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`number`](number.md) — the exact integer `n`.
 - [`numberQ`](numberQ.md) — true when e is an exact number or a numerical enclosure.
 - [`numerator`](numerator.md) — the numerator of the canonical rational form, with integer coefficients.
+- [`numeric_array`](numeric_array.md) — Build a rectangular array of approximate scalars.
+- [`numeric_function`](numeric_function.md) — Adapt exact expressions, compiled functions, callbacks or interpolants.
+- [`NumericOptions`](NumericOptions.md) — Separate arithmetic precision, stopping tests and work budgets.
 - [`oddQ`](oddQ.md) — true if n is an odd integer; false for any non-number.
 - [`oo`](oo.md) — positive infinity, as a limit value and as an expansion point.
 - [`op`](op.md) — the operator g -> f(g) from a function f (a pure function or a name), usable in sums, products and powers.
@@ -612,6 +619,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`root_reduce`](root_reduce.md) — expr with each algebraic subexpression replaced by one exact number.
 - [`root_sum`](root_sum.md) — the sum of form over the roots t of the polynomial p, with multiplicity (t is bound).
 - [`root_sum_explicit`](root_sum_explicit.md) — expr with its rootSum terms written explicitly where possible.
+- [`RootResult`](RootResult.md) — Structured local-root result; normally returned by find_root.
 - [`roots`](roots.md) — all roots of the polynomial p in x with multiplicities, exact, in root order.
 - [`row_reduce`](row_reduce.md) — exact reduced row-echelon form with generic domain information.
 - [`rsolve`](rsolve.md) — the closed form of f(n) for a recurrence and optional initial values f(k) = v (Mathematica's RSolve).

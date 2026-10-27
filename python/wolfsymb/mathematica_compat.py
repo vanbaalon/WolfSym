@@ -95,6 +95,8 @@ def _apply(value, rules):
     from .patterns import PatternRule, replace_all
     from .script import Rule, Scope, UserFunction, Operator, _substitute
     from .calculus import Equation
+    from .numerics.values import NumericValue
+    if isinstance(value, NumericValue):return value
     if isinstance(rules, Rule) or isinstance(rules, PatternRule):
         rules = [rules]
     if not isinstance(rules, list):
@@ -105,7 +107,7 @@ def _apply(value, rules):
         raise CompatibilityError("replacement contains a value that is not a rule")
     if isinstance(value, Equation):
         return Equation(_apply(value.lhs, rules), _apply(value.rhs, rules))
-    if any(isinstance(r, Rule) and (callable(r[1]) or isinstance(r[1], (UserFunction, Operator))) for r in rules):
+    if any(isinstance(r, Rule) and (callable(r[1]) or isinstance(r[1], (UserFunction, Operator, NumericValue))) for r in rules):
         return _substitute(value, rules)  # existing function-head/derivative replacement
     return replace_all(value, rules, lambda r, b: r.evaluate(r.rhs, Scope(r.env, b)))
 

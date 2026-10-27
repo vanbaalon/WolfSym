@@ -51,6 +51,17 @@ def to_mathematica_text(v, figure_dir=None) -> str:
         re = f"{v.real}`{digits}"
         return re if v._im == 0 else f"({re} + {v.imag}`{digits}*I)"
     kind = type(v).__name__
+    if kind == 'NumericValue':
+        from decimal import Decimal
+        def component(s):
+            parts=s.lower().split('e')
+            return parts[0]+f'`{v.digits}'+('*^'+parts[1] if len(parts)>1 else '')
+        return component(v.real) if Decimal(v.imag)==0 else f'({component(v.real)} + {component(v.imag)}*I)'
+    if kind == "NumericArray":
+        values=iter(v.values)
+        def nested(shape):
+            return [nested(shape[1:]) for _ in range(shape[0])] if shape else next(values)
+        return to_mathematica_text(nested(v.shape),figure_dir)
     if kind == "PackedMatrix":
         return to_mathematica_text(v.normal(), figure_dir)
     if kind == "SparseArray":

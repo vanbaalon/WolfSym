@@ -46,6 +46,9 @@ from .polytools import (RootInterval, decompose, factor_square_free, interpolati
                         polynomial_lcm, polynomial_quotient, polynomial_quotient_remainder, polynomial_reduce,
                         polynomial_remainder, root_intervals, subresultants)   # core plan C2
 from .geometry import Metric
+from .numerics import (NumericValue, NumericArray, approx, numeric_array, NumericOptions,
+                       NumericFunction, JacobianEstimate, numeric_function, RootResult, find_root,
+                       InterpolatingFunction, interpolation)
 from .physics_special import (harmonic_number, hurwitz_zeta, barnes_g, elliptic_theta, stieltjes_gamma,
                               whittaker_w, chebyshev_t, chebyshev_u, gegenbauer_c, function_expand)
 from .assumptions import Assumptions, assuming, refine, complex_expand, full_simplify

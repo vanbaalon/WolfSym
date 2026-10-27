@@ -134,6 +134,7 @@ _SAME.update({"HarmonicNumber": "harmonicNumber", "HurwitzZeta": "hurwitzZeta", 
               "EllipticTheta": "ellipticTheta", "StieltjesGamma": "stieltjesGamma",
               "WhittakerW": "whittakerW", "ChebyshevT": "chebyshevT", "ChebyshevU": "chebyshevU",
               "GegenbauerC": "gegenbauerC", "FunctionExpand": "functionExpand"})
+_SAME.update({'FindRoot':'findRoot','Interpolation':'interpolation'})
 _SAME.update({"LinearSolve": "linearSolve", "NullSpace": "nullSpace", "MatrixRank": "matrixRank",
               "RowReduce": "rowReduce", "CoefficientArrays": "coefficientArrays", "SparseArray": "sparseArray",
               "MatrixPower": "matrixPower", "LatticeReduce": "latticeReduce"})
@@ -145,12 +146,15 @@ _OPTION_START.update({h: 2 for h in ("Integrate", "Sum", "Product", "Solve", "NS
     "FindMinimum", "NMinimize", "ReplaceRepeated")})
 _OPTION_START.update({h: 1 for h in ("LinearSolve", "NullSpace", "MatrixRank", "RowReduce", "LatticeReduce")})
 _OPTION_START.update({"CoefficientArrays": 2, "MatrixPower": 2, "SparseArray": 2})
+_OPTION_START['Interpolation']=1
 _OPTION_CONTRACTS = {"FunctionExpand": {"Assumptions": "scoped_assumptions"}, "Simplify": {"Assumptions": "scoped_assumptions"},
                      "FullSimplify": {"Assumptions": "scoped_assumptions"},
                      "Refine": {"Assumptions": "scoped_assumptions"},
                      "Solve": {"Assumptions": "scoped_assumptions"},
                      "Integrate": {"Assumptions": "scoped_assumptions"},
                      "ReplaceRepeated": {"MaxIterations": "iteration_limit"}}
+_OPTION_CONTRACTS['FindRoot']={name:'numeric_option' for name in ('WorkingPrecision','AccuracyGoal','PrecisionGoal','MaxIterations')}
+_OPTION_CONTRACTS['Interpolation']={'InterpolationOrder':'numeric_option'}
 _DISPLAY_OPTIONS = set("ImageSize PlotRange PlotStyle AxesLabel PlotLegends Frame Background PlotLabel "
                        "FrameLabel LabelStyle AxesStyle FrameStyle ImagePadding AspectRatio".split())
 # wrappers that are the identity for a script (display, timing, messages)
@@ -294,6 +298,42 @@ def conv(t, ctx=None):
                 kept.append(a)
         if head in ("Simplify", "FullSimplify", "Refine") and len(kept) == 2:
             opts.append(C("Rule", S("Assumptions"), kept.pop()))
+        if head in ('FindRoot','Interpolation'):
+            names=[a['args'][0].get('value','').removeprefix('System`') for a in opts]
+            if len(set(names))!=len(names) or any(a['head']!='Rule' or n not in _OPTION_CONTRACTS[head] for a,n in zip(opts,names)):
+                return _unsupported(head,t,'unsupported or duplicate numerical option','option')
+            if any(a['args'][1].get('atom')!='int' for a in opts):
+                return _unsupported(head,t,'numeric options require explicit integers','option')
+            options={n:int(a['args'][1]['value']) for a,n in zip(opts,names)}
+            def has_real(node):
+                return node.get('atom')=='real' or any(has_real(a) for a in node.get('args',[]))
+            if head=='FindRoot' and options.get('WorkingPrecision',15)>15 and kept and has_real(kept[0]):
+                return _unsupported(head,t,'machine literals in the equation cannot be promoted to high precision; supply exact parameters','precision')
+            def numeric_data(node):
+                if node.get('atom')=='real':return C('machineNumber',_real(node['value']))
+                if node.get('head')=='List':return C('list',*[numeric_data(a) for a in node['args']])
+                return conv(node)
+            if head=='Interpolation':
+                order=options.get('InterpolationOrder')
+                if order not in (1,3):
+                    return _unsupported(head,t,'Interpolation requires explicit order 1 for samples or order 3 with supplied derivatives','option')
+                if len(kept)!=1 or kept[0].get('head')!='List':
+                    return _unsupported(head,t,'Interpolation requires explicit one-dimensional data rows','evaluation')
+                rows=[]
+                for row in kept[0]['args']:
+                    fields=row.get('args',[]) if row.get('head')=='List' else []
+                    if len(fields)!=(2 if order==1 else 3):
+                        return _unsupported(head,t,'unsupported interpolation data shape','evaluation')
+                    knot=fields[0]
+                    if knot.get('head')=='List':
+                        if len(knot['args'])!=1:return _unsupported(head,t,'only one-dimensional interpolation is supported','evaluation')
+                        knot=knot['args'][0]
+                    elif order==3:
+                        return _unsupported(head,t,'Hermite derivative data require singleton coordinate lists','evaluation')
+                    rows.append(C('list',numeric_data(knot),*[numeric_data(a) for a in fields[1:]]))
+                args_out=[C('list',*rows)]
+            else:args_out=[conv(a) for a in kept]
+            return C(_SAME[head],*args_out,*[C('->',S(n),conv(a['args'][1])) for a,n in zip(opts,names)])
         if opts:
             names = [a["args"][0].get("value", "<computed>").removeprefix("System`") for a in opts]
             if len(set(names)) != len(names):

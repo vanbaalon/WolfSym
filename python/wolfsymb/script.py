@@ -1545,6 +1545,10 @@ def _substitute(e, rules):
         return [_substitute(x, rules) for x in e]
     if isinstance(e, Equation):
         return Equation(_substitute(e.lhs, rules), _substitute(e.rhs, rules))
+    from .numerics.values import NumericValue
+    if any(isinstance(r, Rule) and isinstance(r[1], NumericValue) for r in flat):
+        from .numerics.script import numeric_substitute
+        return numeric_substitute(e, flat)
     e = _num(e)
     plain = {}
     for r in rules:
@@ -4103,6 +4107,10 @@ BUILTINS.update(_rewrite_script())
 
 from .physics_special import SCRIPT_FUNCTIONS as _PHYSICS_SPECIAL
 BUILTINS.update(_PHYSICS_SPECIAL)
+from .numerics.script import SCRIPT_FUNCTIONS as _NUMERIC_WORKFLOWS
+BUILTINS.update(_NUMERIC_WORKFLOWS)
+_NOT_LISTABLE.update(_NUMERIC_WORKFLOWS)
+_VARIABLE_POSITIONS.update({'findRoot': (1,), 'findRootReport': (1,), 'bracketRoot': (1,), 'numericFunction': (1,)})
 
 CONSTANTS = {"I": lambda: api.I, "pi": lambda: api.pi, "inf": lambda: api.oo, "EulerGamma": lambda: api.EulerGamma,
              "Catalan": lambda: api.Catalan,

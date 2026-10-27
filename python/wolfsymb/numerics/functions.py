@@ -1,0 +1,246 @@
+"""Shape, domain and precision contracts for scalar/vector numerical functions."""
+from dataclasses import dataclass
+from fractions import Fraction
+from .. import api
+from ..errors import UnsupportedDomainError
+from .values import NumericValue, NumericArray, context, scalar, input_precision, from_point, flatten
+
+
+@dataclass(frozen=True)
+class JacobianEstimate:
+    values: tuple
+    method: str
+    error_estimate: object = None
+    certified: bool = False
+
+
+def _point_expr(v,ctx):
+    # mpmath mantissas are exact dyadics; carry the represented point into Arb exactly.
+    def real(x):
+        if hasattr(x,'_mpf_'):
+            sign,man,ex,_=x._mpf_
+            f=Fraction((-1 if sign else 1)*man)*Fraction(2)**ex
+        else:
+            f=Fraction(float(x))
+        return api.number(f,ctx)
+    if getattr(v,'imag',0):
+        return real(v.real)+api.import_(api.I,ctx)*real(v.imag)
+    return real(v.real if hasattr(v,'real') else v)
+
+
+class NumericFunction:
+    """Callbacks use f(*coordinates); arbitrary-precision callbacks must accept ctx=.
+
+    A callback's precision contract is checked at the return boundary. It is never
+    certified without a separately validated interval extension (not supplied here).
+    """
+    def __init__(self, function, variables=None, *, dimension=1, shape=(), precision='machine',
+                 jacobian=None, domain=None, holomorphic=False):
+        self.domain=tuple(domain) if domain is not None else None
+        self.holomorphic=holomorphic
+        self._jac_callback=jacobian
+        self._expressions=None
+        self._compiled=None
+        self._lowered={}
+        if isinstance(function,api.Expr) or isinstance(function,(list,tuple)):
+            self.shape,exprs=flatten(function)
+            if len(self.shape)>1:raise ValueError('NumericFunction outputs must be scalar or a vector')
+            self._expressions=tuple(api._as_expr(e) for e in exprs)
+            variables=[variables] if isinstance(variables,api.Expr) else variables
+            self.variables=tuple(variables or sorted(set().union(*(api.free_symbols(e) for e in self._expressions)),key=str))
+            if any(v.kind!='symbol' for v in self.variables) or len(set(self.variables))!=len(self.variables):
+                raise ValueError('variables must be distinct symbols')
+            if any(api.free_symbols(e)-set(self.variables) for e in self._expressions):
+                raise ValueError('expression has unbound variables')
+            self.dimension=len(self.variables);self.precision_limit=None
+            self.holomorphic=all(n.head.is_builtin and n.name not in ('abs','re','im','conjugate','arg','piecewise','floor','ceil','sign','min','max')
+                                 for e in self._expressions for n in _walk(e) if n.kind=='call')
+            self._derivatives=None
+        else:
+            from ..codegen import CompiledFunction
+            if isinstance(function,CompiledFunction):
+                self._compiled=function;dimension=function.nin;shape=() if function.nout==1 else (function.nout,)
+                precision='machine'
+            if not callable(function):raise TypeError('a numeric function needs expressions or a callable')
+            self.dimension=dimension;self.shape=tuple(shape)
+            self.precision_limit=15 if precision=='machine' else (None if precision=='arbitrary' else int(precision))
+            self._callback=function
+        if self.dimension<1 or len(self.shape)>1 or any(n<1 for n in self.shape):
+            raise ValueError('positive input dimension and scalar/vector output shape required')
+        if self.domain is not None and len(self.domain)!=self.dimension:
+            raise ValueError('domain must have one interval per input')
+
+    @property
+    def derivative_method(self):
+        return 'symbolic' if self._expressions is not None else ('supplied' if self._jac_callback is not None or self._compiled and self._compiled.jacobian else 'central difference (estimated error)')
+
+    def _check(self,xs,digits,ctx):
+        if len(xs)!=self.dimension:raise ValueError('wrong number of function inputs')
+        if self.precision_limit is not None and digits>self.precision_limit:
+            raise UnsupportedDomainError(f'function supports at most {self.precision_limit} digits; requested {digits}')
+        if self.domain is not None:
+            for x,(lo,hi) in zip(xs,self.domain):
+                if ctx.im(x) or (lo is not None and x<scalar(lo,ctx)) or (hi is not None and x>scalar(hi,ctx)):
+                    raise UnsupportedDomainError('point outside numeric function domain')
+
+    def _values(self,xs,ctx,digits):
+        self._check(xs,digits,ctx)
+        if self._expressions is not None:
+            vals=[self._eval_expr(e,xs,ctx,digits) for e in self._expressions]
+        elif self._compiled is not None:
+            result=self._compiled([complex(x) if self._compiled.complex else float(x) for x in xs])
+            vals=list(result[0] if self._compiled.jacobian else result)
+        else:
+            result=self._callback(*xs,ctx=ctx) if self.precision_limit is None else self._callback(*xs)
+            shape,vals=flatten(result)
+            if shape!=self.shape:raise ValueError(f'callback returned shape {shape}; expected {self.shape}')
+            self._check_return(vals,digits)
+        vals=[scalar(v,ctx) for v in vals]
+        if any(not ctx.isfinite(v) for v in vals):raise UnsupportedDomainError('numeric function returned a nonfinite value')
+        return vals
+
+    def _check_return(self,vals,digits):
+        for v in vals:
+            if hasattr(v,'_mpf_') or hasattr(v,'_mpc_'):
+                if v.context.dps<digits:raise UnsupportedDomainError('callback used a lower-precision mpmath context')
+            else:
+                p=input_precision(v)
+                if p is not None and p<digits:raise UnsupportedDomainError('callback returned insufficient-precision data')
+
+    def _eval_expr(self,e,xs,ctx,digits):
+        # A prepared DAG program avoids recompiling C or rebuilding substitutions
+        # during each nonlinear iteration. Unsupported heads use the Arb engine.
+        key=(e,ctx.prec,id(ctx) if ctx.dps>15 else None)
+        if key not in self._lowered:
+            if len(self._lowered)>=64:self._lowered.clear()
+            nodes=list(_walk(e));positions={n:i for i,n in enumerate(nodes)};program=[]
+            for n in nodes:
+                if n in self.variables:program.append(('input',self.variables.index(n)));continue
+                if not api.free_symbols(n):program.append(('constant',scalar(n,ctx)));continue
+                args=[positions[a] for a in n.args]
+                if n.kind in ('add','mul','pow'):program.append((n.kind,args));continue
+                names={'Gamma':'gamma','polygamma':'polygamma','zeta':'zeta','hurwitzZeta':'zeta',
+                       'barnesG':'barnesg','harmonicNumber':'harmonic','conjugate':'conj','abs':'fabs'}
+                name=names.get(n.name,n.name)
+                fn=getattr(ctx,name,None) if n.kind=='call' and n.head.is_builtin and not n.head.orders else None
+                if n.name=='harmonicNumber' and len(n.args)==2:fn=None
+                if fn is None:
+                    self._lowered[key]=None;break
+                program.append(('call',(fn,args)))
+            else:self._lowered[key]=_compile_program(program,ctx)
+        program=self._lowered[key]
+        if program is None:
+            subs={v:_point_expr(x,e.context) for v,x in zip(self.variables,xs)}
+            b=api.evaluate(e,subs,backend='arb',digits=digits)
+            return scalar(b,ctx)
+        return program(xs)
+
+    def __call__(self,*xs,digits=15):
+        for x in xs:
+            p=input_precision(x)
+            if p is not None and digits>p:raise UnsupportedDomainError('input accuracy is below requested precision')
+        ctx=context(digits,shared=self._expressions is not None);values=self._values([scalar(x,ctx) for x in xs],ctx,digits)
+        converted=tuple(from_point(v,digits,ctx,source='function evaluation (not certified)') for v in values)
+        return converted[0] if not self.shape else NumericArray(self.shape,converted)
+
+    def _jacobian(self,xs,ctx,digits,*,evaluate=None):
+        self._check(xs,digits,ctx)
+        if self._expressions is not None:
+            try:
+                if self._derivatives is None:
+                    self._derivatives=[[api.diff(e,v) for v in self.variables] for e in self._expressions]
+                return JacobianEstimate(tuple(tuple(self._eval_expr(e,xs,ctx,digits) for e in row) for row in self._derivatives),'symbolic')
+            except UnsupportedDomainError:
+                pass  # declared derivatives without evaluators use explicit finite differences below
+        if self._compiled is not None and self._compiled.jacobian:
+            _,j=self._compiled(xs)
+            return JacobianEstimate(tuple(tuple(scalar(v,ctx) for v in row) for row in j),'compiled symbolic')
+        if self._jac_callback is not None:
+            j=self._jac_callback(*xs,ctx=ctx) if self.precision_limit is None else self._jac_callback(*xs)
+            shape,vals=flatten(j)
+            expected=(1,self.dimension) if not self.shape else (self.shape[0],self.dimension)
+            if shape==() and expected==(1,1):j=[[j]]
+            elif shape!=expected:raise ValueError(f'Jacobian shape {shape} differs from {expected}')
+            self._check_return(vals,digits)
+            return JacobianEstimate(tuple(tuple(scalar(v,ctx) for v in row) for row in j),'supplied')
+        rows=1 if not self.shape else self.shape[0];j=[[0]*self.dimension for _ in range(rows)];error=ctx.mpf(0)
+        for k,x in enumerate(xs):
+            h=ctx.eps**(ctx.mpf(1)/3)*max(1,abs(x));est=[]
+            for step in (h,h/2):
+                plus=list(xs);minus=list(xs);plus[k]+=step;minus[k]-=step
+                a=evaluate(plus) if evaluate else self._values(plus,ctx,digits)
+                b=evaluate(minus) if evaluate else self._values(minus,ctx,digits)
+                est.append([(u-v)/(2*step) for u,v in zip(a,b)])
+            for i in range(rows):
+                j[i][k]=est[1][i];error=max(error,abs(est[1][i]-est[0][i]))
+        return JacobianEstimate(tuple(map(tuple,j)),'central difference',error)
+
+    def jacobian(self,*xs,digits=15):
+        for x in xs:
+            p=input_precision(x)
+            if p is not None and digits>p:raise UnsupportedDomainError("input accuracy is below requested precision")
+        ctx=context(digits)
+        return self._jacobian([scalar(x,ctx) for x in xs],ctx,digits)
+
+    def enclose(self,*xs,digits=30):
+        """Certified Arb point evaluation for exact expression inputs; callbacks are not interval extensions."""
+        if self._expressions is None:
+            raise UnsupportedDomainError('callbacks and compiled machine functions have no certified interval extension')
+        if len(xs)!=self.dimension or any(input_precision(x) is not None for x in xs):
+            raise UnsupportedDomainError('enclose requires exact point inputs; uncertain data need interval propagation')
+        ctx=context(digits);self._check([scalar(x,ctx) for x in xs],digits,ctx)
+        out=[api.evaluate(e,dict(zip(self.variables,xs)),backend='arb',digits=digits) for e in self._expressions]
+        return out[0] if not self.shape else tuple(out)
+
+    def compose(self,inner):
+        if self.dimension!=1 or inner.shape:raise ValueError('composition currently requires a scalar inner function and one outer input')
+        limit=min([p for p in (self.precision_limit,inner.precision_limit) if p is not None],default=None)
+        def f(*xs,ctx):return _unflatten(self._values(inner._values(xs,ctx,ctx.dps),ctx,ctx.dps),self.shape)
+        if limit is None:return NumericFunction(f,dimension=inner.dimension,shape=self.shape,precision='arbitrary',domain=inner.domain,holomorphic=self.holomorphic and inner.holomorphic)
+        return NumericFunction(lambda *xs:f(*xs,ctx=context(limit)),dimension=inner.dimension,shape=self.shape,precision=limit,domain=inner.domain)
+
+    def __repr__(self):
+        return f'NumericFunction({self.dimension} inputs, shape={self.shape}, precision={self.precision_limit or "arbitrary"}, derivative={self.derivative_method})'
+
+
+def _unflatten(values,shape):return values[0] if not shape else values
+
+
+def _walk(e):
+    seen=set();out=[]
+    def visit(n):
+        if n in seen:return
+        seen.add(n)
+        for a in n.args:visit(a)
+        out.append(n)
+    visit(e)
+    return out
+
+
+def numeric_function(function,variables=None,**kwargs):
+    if hasattr(function,'as_numeric_function'):
+        return function.as_numeric_function()
+    return function if isinstance(function,NumericFunction) else NumericFunction(function,variables,**kwargs)
+
+
+def _compile_program(program,ctx):
+    """Lower trusted DAG opcodes to straight-line Python; no expression text is executed."""
+    constants=[];calls=[];lines=['def evaluate(xs):']
+    for i,(kind,a) in enumerate(program):
+        if kind=='input':rhs=f'xs[{a}]'
+        elif kind=='constant':
+            constants.append(a);rhs=f'constants[{len(constants)-1}]'
+        elif kind in ('add','mul'):
+            rhs=(' + ' if kind=='add' else ' * ').join(f'v{k}' for k in a)
+        elif kind=='pow':
+            exponent=program[a[1]]
+            if exponent[0]=='constant' and not ctx.im(exponent[1]) and abs(exponent[1])<=1024 and exponent[1]==int(exponent[1]):
+                rhs=f'v{a[0]} ** {int(exponent[1])}'
+            else:rhs=f'power(v{a[0]},v{a[1]})'
+        else:
+            fn,ids=a;calls.append(fn);rhs=f'calls[{len(calls)-1}]('+','.join(f'v{k}' for k in ids)+')'
+        lines.append(f'    v{i} = {rhs}')
+    lines.append(f'    return v{len(program)-1}')
+    env={'constants':tuple(constants),'calls':tuple(calls),'power':ctx.power,'__builtins__':{}}
+    exec(compile('\n'.join(lines),'<numeric expression DAG>','exec'),env)
+    return env['evaluate']

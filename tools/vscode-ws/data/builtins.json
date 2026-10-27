@@ -1026,6 +1026,18 @@
    "page": "applyList.md"
   },
   {
+   "name": "approx",
+   "summary": "Adapt approximate real/complex data with explicit provenance.",
+   "usage": [
+    [
+     "approx(value, *, digits=None)",
+     "Adapt approximate real/complex data with explicit provenance."
+    ]
+   ],
+   "example": "approx(1/3,30)\nmachineNumber(1/10)",
+   "page": "approx.md"
+  },
+  {
    "name": "arg",
    "summary": "the principal argument of z, in (−π, π].",
    "usage": [
@@ -1268,6 +1280,18 @@
    ],
    "example": "g := 1\nblock(g := g + 1, tmp := 5, g + tmp)\ng\ntmp",
    "page": "block.md"
+  },
+  {
+   "name": "bracketRoot",
+   "summary": "Solve a local scalar equation or square nonlinear system.",
+   "usage": [
+    [
+     "find_root(function, variables=None, initial=None, *, bracket=None, options=None, digits=15, ...)",
+     "Solve a local scalar equation or square nonlinear system."
+    ]
+   ],
+   "example": "findRoot(cos(x)-x,{x,1},WorkingPrecision->50)",
+   "page": "find_root.md"
   },
   {
    "name": "cached",
@@ -2814,6 +2838,30 @@
    "page": "fields.md"
   },
   {
+   "name": "findRoot",
+   "summary": "Solve a local scalar equation or square nonlinear system.",
+   "usage": [
+    [
+     "find_root(function, variables=None, initial=None, *, bracket=None, options=None, digits=15, ...)",
+     "Solve a local scalar equation or square nonlinear system."
+    ]
+   ],
+   "example": "findRoot(cos(x)-x,{x,1},WorkingPrecision->50)",
+   "page": "find_root.md"
+  },
+  {
+   "name": "findRootReport",
+   "summary": "Solve a local scalar equation or square nonlinear system.",
+   "usage": [
+    [
+     "find_root(function, variables=None, initial=None, *, bracket=None, options=None, digits=15, ...)",
+     "Solve a local scalar equation or square nonlinear system."
+    ]
+   ],
+   "example": "findRoot(cos(x)-x,{x,1},WorkingPrecision->50)",
+   "page": "find_root.md"
+  },
+  {
    "name": "first",
    "summary": "the first element of list (or the first term or factor of a sum or product).",
    "usage": [
@@ -3842,6 +3890,30 @@
    "page": "interpolating_polynomial.md"
   },
   {
+   "name": "interpolation",
+   "summary": "Construct a one-dimensional linear or cubic Hermite interpolant.",
+   "usage": [
+    [
+     "interpolation(knots, values=None, *, derivatives=None, extrapolation=\"error\", source_error=None, interpolation_error=None)",
+     "Construct a one-dimensional linear or cubic Hermite interpolant."
+    ]
+   ],
+   "example": "f := interpolation({{0,1,-2},{1,0,1}})\nf(1/2)",
+   "page": "interpolation.md"
+  },
+  {
+   "name": "interpolationDerivative",
+   "summary": "Construct a one-dimensional linear or cubic Hermite interpolant.",
+   "usage": [
+    [
+     "interpolation(knots, values=None, *, derivatives=None, extrapolation=\"error\", source_error=None, interpolation_error=None)",
+     "Construct a one-dimensional linear or cubic Hermite interpolant."
+    ]
+   ],
+   "example": "f := interpolation({{0,1,-2},{1,0,1}})\nf(1/2)",
+   "page": "interpolation.md"
+  },
+  {
    "name": "intersection",
    "summary": "the sorted distinct elements common to all the lists.",
    "usage": [
@@ -4308,6 +4380,18 @@
    ],
    "example": "g := metric({{r^2, 0}, {0, r^2 sin(th)^2}}, {th, ph})\nlower(g, {1, 2})",
    "page": "lower.md"
+  },
+  {
+   "name": "machineNumber",
+   "summary": "Adapt approximate real/complex data with explicit provenance.",
+   "usage": [
+    [
+     "approx(value, *, digits=None)",
+     "Adapt approximate real/complex data with explicit provenance."
+    ]
+   ],
+   "example": "approx(1/3,30)\nmachineNumber(1/10)",
+   "page": "approx.md"
   },
   {
    "name": "map",
@@ -4944,6 +5028,30 @@
    ],
    "example": "numerator(x/2 + 1/y)",
    "page": "numerator.md"
+  },
+  {
+   "name": "numericEvaluate",
+   "summary": "Adapt exact expressions, compiled functions, callbacks or interpolants.",
+   "usage": [
+    [
+     "numeric_function(function, variables=None, **contract)",
+     "Adapt exact expressions, compiled functions, callbacks or interpolants."
+    ]
+   ],
+   "example": "f := numericFunction(cos(x)-x,{x})\nnumericEvaluate(f,1,50)",
+   "page": "numeric_function.md"
+  },
+  {
+   "name": "numericFunction",
+   "summary": "Adapt exact expressions, compiled functions, callbacks or interpolants.",
+   "usage": [
+    [
+     "numeric_function(function, variables=None, **contract)",
+     "Adapt exact expressions, compiled functions, callbacks or interpolants."
+    ]
+   ],
+   "example": "f := numericFunction(cos(x)-x,{x})\nnumericEvaluate(f,1,50)",
+   "page": "numeric_function.md"
   },
   {
    "name": "oddQ",

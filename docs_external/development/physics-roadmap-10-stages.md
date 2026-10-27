@@ -292,6 +292,8 @@ separately. Avoid making expensive numerical work part of automatic exact constr
 
 ## Stage 5 — numerical contracts, nonlinear roots and interpolation
 
+**Status (2026-10-27): numerical implementation and acceptance verified.** See the [Stage 5 report](physics-stage5-report.md): explicit approximate values, NumericFunction adapters, local real/complex/system roots, linear/Hermite interpolation, a corpus horizon inversion and a 50-digit stiff implicit step. The isolated regression gate passes 179 tests and 27 Mathematica comparisons. Packaging-extra integration and pre-existing exact-only import issues are handed to the packaging/core owners. Performance is partially achieved; the report retains the slower bracket/interpolation cases.
+
 **Outcome:** one reusable numerical foundation for stages 6–9, including usable function objects and
 honest precision/error behavior.
 

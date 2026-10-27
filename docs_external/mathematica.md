@@ -159,6 +159,7 @@ translates the control structures (`Module`, `Table`, `Do`, `If`, ...) that have
 | `Exponent` | `WExponent` | `exponent` |  | the highest power of x in the expanded polynomial e (0 for e = 0 or free of x). |
 | `Factor` | `WFactor` | `factor` | `factor` | factorisation over Q (over Q(i) when a coefficient is non-real); rational functions factor numerator and denominator. |
 | `Factorial` | `WFactorial` | `factorial` |  | n! for a non-negative integer n; Gamma(n + 1) for a rational n. |
+| `FindRoot` | `WFindRoot` | `findRoot` | `find_root` | Solve a local scalar equation or square nonlinear system. |
 | `First` | `WFirst` | `first` |  | the first element of list (or the first term or factor of a sum or product). |
 | `Flatten` | `WFlatten` | `flatten` |  | list with all nested lists spliced into one flat list. |
 | `Floor` | `WFloor` | `floor` | `floor` | the greatest integer ≤ x. |
