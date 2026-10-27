@@ -58,9 +58,9 @@ def test_nonconvergence(source, reason):
     "N[Pi,AccuracyGoal->20]",
     "N[Pi,PrecisionGoal->20]",
     "Simplify[x,Assumptions->x>0,TimeConstraint->1]",
-    "HarmonicNumber[5]",
+    "System`UnknownStageOneBuiltin[5]",
     "System`UnknownNewBuiltin[x]",
-    "Map[HarmonicNumber,{1,2}]",
+    "Map[System`UnknownStageOneBuiltin,{1,2}]",
     "Hold[Print[1]]",
     "HoldComplete[x]",
     "Timing[1+1]",
@@ -95,7 +95,7 @@ def test_precision_is_honored():
 
 
 def test_inert_and_rejected_scripts_have_no_executable_prefix_even_keep_going():
-    for source, mode in [("a=99;HarmonicNumber[5];b=99", "strict"), ("a=99;b=99", "inert")]:
+    for source, mode in [("a=99;System`UnknownStageOneBuiltin[5];b=99", "strict"), ("a=99;b=99", "inert")]:
         report = convert_report(source, mode=mode)
         it = Interpreter(out=io.StringIO(), keep_going=True)
         it.run(report["script"])
@@ -107,13 +107,13 @@ def test_inert_and_rejected_scripts_have_no_executable_prefix_even_keep_going():
 def test_bridge_rejection_does_not_mutate_session():
     session = Session()
     session.eval("a=1")
-    reply = session.eval("a=99;HarmonicNumber[5]")
+    reply = session.eval("a=99;System`UnknownStageOneBuiltin[5]")
     assert not reply["ok"] and reply["printed"] == ""
     assert session.eval("a")["output"] == "1"
 
 
 def test_source_locations_and_nested_blank_lines():
-    report = convert_report("x=1;\n\n\n\nHarmonicNumber[5]", "example.m")
+    report = convert_report("x=1;\n\n\n\nSystem`UnknownStageOneBuiltin[5]", "example.m")
     assert report["diagnostics"][0]["where"]["line_start"] == 5
     assert Session().eval("Total[{1,\n\n2}]")["output"] == "3"
     report = convert_report("(* nested (* comment *)\n\nrest *)\nx+1")
@@ -129,7 +129,7 @@ def test_user_symbol_is_partial_and_never_claimed_validated():
 
 def test_cli_report_and_exit_status(tmp_path, capsys):
     path = tmp_path / "input.m"
-    path.write_text("HarmonicNumber[5]")
+    path.write_text("System`UnknownStageOneBuiltin[5]")
     assert main(["--report", str(path)]) == 1
     assert json.loads(capsys.readouterr().out)["status"] == "unsupported"
     path.write_text("x+1")
