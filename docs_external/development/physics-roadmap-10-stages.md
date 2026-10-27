@@ -1,5 +1,7 @@
 # Ten-stage plan: practical theoretical-physics calculations
 
+**Shared vector-program follow-up:** [joint numerical evaluation](physics-vector-programs.md) removes gradient-program cache churn in the 300/400-variable dense benchmarks, with fresh Mathematica comparisons and bounded scalar fallback.
+
 **Structured Hessian follow-up:** [compact derivative layouts and banded linear algebra](physics-structured-hessian.md) extend the cache work to 1,000-variable diagonal/chain systems, retaining all curvature eigenvalues and documenting the remaining dense evaluator-cache bottleneck.
 
 **Post-roadmap performance work:** [numerical preparation and cache reuse](physics-preparation-cache.md) implements the first Stage 9 optimization priority, with fresh Mathematica comparisons and explicit remaining slower cases.

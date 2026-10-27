@@ -269,3 +269,21 @@ CasADi/trlib/OSQP implementation is claimed.
 - Wolfram Research supplies fresh FindMinimum comparisons through the existing
   Wolfbook kernel. The benchmark objectives are authored diagonal, coupled-chain,
   wider-band and dense quadratics, not replayed downloaded notebook code.
+
+## Shared numerical vector programs
+
+The [vector-program follow-up](physics-vector-programs.md) independently extends
+WolfSymb's existing trusted-opcode Python generator to multiple outputs and an
+iterative shared DAG traversal. It reuses identical symbolic nodes, without
+algebraic reassociation or numerical answer caching. This is standard common
+subexpression reuse, not a novel numerical optimization algorithm.
+
+[CasADi's symbolic Function and code-generation architecture](https://web.casadi.org/docs/)
+remains the architectural reference identified in the Stage 9 review (Joel A. E.
+Andersson, Joris Gillis, Greg Horn, James B. Rawlings and Moritz Diehl). No CasADi
+code, package backend, automatic-differentiation implementation or C-code generator
+is incorporated here. Python supplies compilation of trusted generated opcodes;
+mpmath supplies the existing machine/multiprecision scalar functions; Arb supplies
+unsupported-head fallback. Existing SciPy/LAPACK optimization attribution remains
+unchanged. Wolfram Research supplies fresh independent FindMinimum and N timings
+through Wolfbook, using authored benchmark expressions only. No GPU was used.

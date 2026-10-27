@@ -8,6 +8,11 @@ from ..errors import UnsupportedDomainError
 from .values import NumericValue, NumericArray, context, scalar, input_precision, from_point, flatten
 
 
+_VECTOR_MAX_OUTPUTS=4096
+_VECTOR_MAX_NODES=20000
+_VECTOR_MAX_EDGES=250000
+
+
 @dataclass(frozen=True)
 class JacobianEstimate:
     values: tuple
@@ -87,7 +92,7 @@ class NumericFunction:
     def _values(self,xs,ctx,digits):
         self._check(xs,digits,ctx)
         if self._expressions is not None:
-            vals=[self._eval_expr(e,xs,ctx,digits) for e in self._expressions]
+            vals=self._eval_vector(xs,ctx,digits) if len(self._expressions)>1 else [self._eval_expr(self._expressions[0],xs,ctx,digits)]
         elif self._compiled is not None:
             result=self._compiled([complex(x) if self._compiled.complex else float(x) for x in xs])
             vals=list(result[0] if self._compiled.jacobian else result)
@@ -115,34 +120,43 @@ class NumericFunction:
         key=(e.context,e,self.variables,context_key(ctx),assumption_key())
         cache=caches()[0];program=cache.get(key)
         if program is _MISSING:
-            nodes=list(_walk(e));positions={n:i for i,n in enumerate(nodes)};instructions=[]
-            inputs={v:i for i,v in enumerate(self.variables)}
-            for n in nodes:
-                api.check_abort()
-                if n in inputs:instructions.append(('input',inputs[n]));continue
-                if not api.free_symbols(n):instructions.append(('constant',scalar(n,ctx)));continue
-                args=[positions[a] for a in n.args]
-                if n.kind in ('add','mul','pow'):instructions.append((n.kind,args));continue
-                names={'Gamma':'gamma','polygamma':'polygamma','zeta':'zeta','hurwitzZeta':'zeta',
-                       'barnesG':'barnesg','harmonicNumber':'harmonic','conjugate':'conj','abs':'fabs'}
-                name=names.get(n.name,n.name)
-                fn=getattr(ctx,name,None) if n.kind=='call' and n.head.is_builtin and not n.head.orders else None
-                if n.name=='harmonicNumber' and len(n.args)==2:fn=None
-                if fn is None:
-                    program=None;break
-                instructions.append(('call',(fn,args)))
-            else:program=_compile_program(instructions,ctx)
-            # Include retained expression/key references, code and converted constants.
-            weight=512+96*len(nodes)+8*len(self.variables)
-            if program is not None:
-                weight+=sys.getsizeof(program.__code__)+len(program.__code__.co_code)
-                weight+=sum(sys.getsizeof(v)+sys.getsizeof(getattr(v,'_mpf_',())) for v in program.__globals__['constants'])
+            nodes=_walk(e)
+            instructions=_lower_instructions(nodes,self.variables,ctx)
+            program=None if instructions is None else _compile_program(instructions,ctx)
+            weight=_program_weight(program,nodes,self.variables)
             api.check_abort()
             cache.put(key,program,weight)
         if program is None:
             subs={v:_point_expr(x,e.context) for v,x in zip(self.variables,xs)}
             b=api.evaluate(e,subs,backend='arb',digits=digits)
             return scalar(b,ctx)
+        return program(xs)
+
+    def _eval_vector(self,xs,ctx,digits):
+        """Share a single DAG/program across outputs, with bounded preparation."""
+        api.check_abort()
+        expressions=self._expressions
+        key=('vector',tuple(dict.fromkeys(e.context for e in expressions)),expressions,
+             self.variables,context_key(ctx),assumption_key())
+        cache=caches()[0];program=cache.get(key)
+        if program is _MISSING:
+            nodes=None if len(expressions)>_VECTOR_MAX_OUTPUTS else _walk_many(
+                expressions,max_nodes=_VECTOR_MAX_NODES,max_edges=_VECTOR_MAX_EDGES)
+            # Large/unsupported vectors use the existing per-output evaluator.
+            # Retain only a small negative entry, never a huge rejected program.
+            instructions=None if nodes is None else _lower_instructions(nodes,self.variables,ctx)
+            if instructions is None:
+                program=None;weight=512+8*(len(expressions)+len(self.variables))
+            else:
+                positions={n:i for i,n in enumerate(nodes)}
+                outputs=tuple(positions[e] for e in expressions)
+                program=_compile_program(instructions,ctx,outputs)
+                weight=_program_weight(program,nodes,self.variables)+8*len(expressions)
+                if weight>cache.budget:
+                    program=None;weight=512+8*(len(expressions)+len(self.variables))
+            api.check_abort()
+            cache.put(key,program,weight)
+        if program is None:return [self._eval_expr(e,xs,ctx,digits) for e in expressions]
         return program(xs)
 
     def __call__(self,*xs,digits=15):
@@ -255,15 +269,54 @@ class NumericFunction:
 def _unflatten(values,shape):return values[0] if not shape else values
 
 
-def _walk(e):
-    seen=set();out=[]
-    def visit(n):
-        if n in seen:return
-        seen.add(n)
-        for a in n.args:visit(a)
-        out.append(n)
-    visit(e)
+def _walk_many(expressions,*,max_nodes=None,max_edges=None):
+    # Iterative postorder preserves each scalar expression's arithmetic order.
+    seen=set();out=[];edges=0
+    for e in expressions:
+        stack=[(e,False)]
+        while stack:
+            n,ready=stack.pop()
+            if ready:out.append(n);continue
+            if n in seen:continue
+            seen.add(n);args=n.args;edges+=len(args)
+            if len(seen)%1024==0:api.check_abort()
+            if (max_nodes is not None and len(seen)>max_nodes or
+                    max_edges is not None and edges>max_edges):return None
+            stack.append((n,True));stack.extend((a,False) for a in reversed(args))
+        api.check_abort()
     return out
+
+
+def _walk(e):return _walk_many((e,))
+
+
+def _lower_instructions(nodes,variables,ctx):
+    positions={n:i for i,n in enumerate(nodes)};instructions=[]
+    inputs={v:i for i,v in enumerate(variables)}
+    names={'Gamma':'gamma','polygamma':'polygamma','zeta':'zeta','hurwitzZeta':'zeta',
+           'barnesG':'barnesg','harmonicNumber':'harmonic','conjugate':'conj','abs':'fabs'}
+    for n in nodes:
+        api.check_abort()
+        if n in inputs:instructions.append(('input',inputs[n]));continue
+        if not api.free_symbols(n):instructions.append(('constant',scalar(n,ctx)));continue
+        args=[positions[a] for a in n.args]
+        if n.kind in ('add','mul','pow'):instructions.append((n.kind,args));continue
+        name=names.get(n.name,n.name)
+        fn=getattr(ctx,name,None) if n.kind=='call' and n.head.is_builtin and not n.head.orders else None
+        if n.name=='harmonicNumber' and len(n.args)==2:fn=None
+        if fn is None:return None
+        instructions.append(('call',(fn,args)))
+    return instructions
+
+
+def _program_weight(program,nodes,variables):
+    # Include retained key/DAG references, bytecode, constants and call slots.
+    weight=512+96*len(nodes)+8*len(variables)
+    if program is not None:
+        weight+=sys.getsizeof(program.__code__)+len(program.__code__.co_code)
+        weight+=sum(sys.getsizeof(v)+sys.getsizeof(getattr(v,'_mpf_',())) for v in program.__globals__['constants'])
+        weight+=8*len(program.__globals__['calls'])
+    return weight
 
 
 def numeric_function(function,variables=None,**kwargs):
@@ -272,7 +325,7 @@ def numeric_function(function,variables=None,**kwargs):
     return function if isinstance(function,NumericFunction) else NumericFunction(function,variables,**kwargs)
 
 
-def _compile_program(program,ctx):
+def _compile_program(program,ctx,outputs=None):
     """Lower trusted DAG opcodes to straight-line Python; no expression text is executed."""
     constants=[];calls=[];lines=['def evaluate(xs):']
     for i,(kind,a) in enumerate(program):
@@ -289,7 +342,8 @@ def _compile_program(program,ctx):
         else:
             fn,ids=a;calls.append(fn);rhs=f'calls[{len(calls)-1}]('+','.join(f'v{k}' for k in ids)+')'
         lines.append(f'    v{i} = {rhs}')
-    lines.append(f'    return v{len(program)-1}')
+    result=f'v{len(program)-1}' if outputs is None else '('+','.join(f'v{i}' for i in outputs)+',)'
+    lines.append('    return '+result)
     env={'constants':tuple(constants),'calls':tuple(calls),'power':ctx.power,'__builtins__':{}}
     exec(compile('\n'.join(lines),'<numeric expression DAG>','exec'),env)
     return env['evaluate']

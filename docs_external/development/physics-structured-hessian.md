@@ -1,5 +1,7 @@
 # Compact Hessians and structured local optimization
 
+**Follow-up implemented:** [shared numerical vector programs](physics-vector-programs.md) address the dense evaluator-cache bottleneck diagnosed here. This page retains its original measurements.
+
 27 October 2026. Follow-up to [numerical preparation reuse](physics-preparation-cache.md),
 measured against commit `89a0eac` with the same frozen native extension.
 

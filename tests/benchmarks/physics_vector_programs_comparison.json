@@ -1,0 +1,87 @@
+{
+  "baseline_commit": "708ef23",
+  "native_sha256": "79222797d1d442fb04cecd740e443821d0d67afc86e882c6934a681893fe9cd4",
+  "full_spectra_match": true,
+  "rows": [
+    {
+      "name": "diagonal1000",
+      "before_ms": 6.2101660296320915,
+      "after_ms": 4.682333907112479,
+      "mathematica_ms": 234.60500000000002,
+      "speedup": 1.326297131479417,
+      "mathematica_over_after": 50.104286591700415
+    },
+    {
+      "name": "chain300",
+      "before_ms": 2.6083330158144236,
+      "after_ms": 2.15162499807775,
+      "mathematica_ms": 29.658,
+      "speedup": 1.2122619035123192,
+      "mathematica_over_after": 13.784000477079553
+    },
+    {
+      "name": "band2300",
+      "before_ms": 2.8875418938696384,
+      "after_ms": 2.4997908622026443,
+      "mathematica_ms": 39.926,
+      "speedup": 1.1551133886957785,
+      "mathematica_over_after": 15.971736117484625
+    },
+    {
+      "name": "dense20",
+      "before_ms": 0.22149994038045406,
+      "after_ms": 0.17608306370675564,
+      "mathematica_ms": 0.32,
+      "speedup": 1.257928705450824,
+      "mathematica_over_after": 1.8173241268275526
+    },
+    {
+      "name": "dense100",
+      "before_ms": 1.5687919221818447,
+      "after_ms": 1.053124899044633,
+      "mathematica_ms": 2.063,
+      "speedup": 1.4896541935386878,
+      "mathematica_over_after": 1.9589319385302724
+    },
+    {
+      "name": "dense300",
+      "before_ms": 1324.276708997786,
+      "after_ms": 5.7778749614953995,
+      "mathematica_ms": 19.843,
+      "speedup": 229.19788292805902,
+      "mathematica_over_after": 3.4343076186723738
+    },
+    {
+      "name": "dense400",
+      "before_ms": 2492.9180829785764,
+      "after_ms": 9.31374984793365,
+      "mathematica_ms": 47.533,
+      "speedup": 267.6599783847164,
+      "mathematica_over_after": 5.103529810879093
+    },
+    {
+      "name": "shared1000d15",
+      "before_ms": 2.595541998744011,
+      "after_ms": 1.5239589847624302,
+      "mathematica_ms": 2.6229999999999998,
+      "speedup": 1.703157384612047,
+      "mathematica_over_after": 1.7211749307077966
+    },
+    {
+      "name": "shared1000d50",
+      "before_ms": 6.199083058163524,
+      "after_ms": 3.7491668481379747,
+      "mathematica_ms": 2.5460000000000003,
+      "speedup": 1.6534561702001342,
+      "mathematica_over_after": 0.6790842080726474
+    },
+    {
+      "name": "independent1000",
+      "before_ms": 2.7874161023646593,
+      "after_ms": 2.000749809667468,
+      "mathematica_ms": 59.635,
+      "speedup": 1.3931857391144464,
+      "mathematica_over_after": 29.806325464507506
+    }
+  ]
+}

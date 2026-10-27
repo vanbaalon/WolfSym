@@ -15,12 +15,12 @@ def reset():
     clear_caches()
 
 @pytest.mark.parametrize('n',[63,64,65,100,300])
-def test_output_vector_reuses_every_program(n):
+def test_output_vector_reuses_shared_program(n):
     f=w.NumericFunction([(i+1)*x**2+x for i in range(n)],[x])
     with patch.object(nf,'_compile_program',wraps=nf._compile_program) as compiler:
         a=f(2);count=compiler.call_count
         b=f(3)
-        assert compiler.call_count==count==n
+        assert compiler.call_count==count==1
     assert [float(v) for v in a.values]==[4*(i+1)+2 for i in range(n)]
     assert [float(v) for v in b.values]==[9*(i+1)+3 for i in range(n)]
     assert caches()[0].info()['evictions']==0
