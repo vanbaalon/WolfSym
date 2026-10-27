@@ -167,7 +167,25 @@ def _is_zero(e: Expr) -> bool:
 
 
 def _simp(e: Expr) -> Expr:
+    """simplify, with a fast path for rational functions (most Laplace pairs): the smallest of the rule's own form
+    (kept on ties: (s + 1)^2 + 4 as Mathematica prints it), together and its factored form (30 ms -> 1 ms)."""
+    if _rational_function(e):
+        t = api.together(e)
+        n, d = api.numerator(t), api.denominator(t)
+        best = min((e, api.expand(n) / api.factor(d)), key=api.leaf_count)
+        f = api.factor(t)              # factored numerators only when clearly smaller ((s^2 - 4)/..., as Mathematica)
+        return f if api.leaf_count(f) + 2 < api.leaf_count(best) else best
     return api.simplify(e)
+
+
+def _rational_function(e: Expr) -> bool:
+    if e.kind in ("number", "symbol"):
+        return True
+    if e.kind in ("add", "mul"):
+        return all(_rational_function(a) for a in e.args)
+    if e.kind == "pow":
+        return _int(e.args[1]) is not None and _rational_function(e.args[0])
+    return False
 
 
 def _tidy(e: Expr) -> Expr:

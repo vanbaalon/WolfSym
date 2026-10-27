@@ -39,12 +39,13 @@ def thin(entries, n):
     return [entries[i] for i in idx[:n]]
 
 
-def main():
+def main(targets=None, outdir=None):
+    out_dir = pathlib.Path(outdir) if outdir else here
     import wolfsymb as w
     from wolfsymb.convert import convert_text
     conv = lambda t: convert_text(t) if isinstance(convert_text(t), str) else convert_text(t).text
     cases, problems = [], []
-    for cat, entries, n in TARGETS:
+    for cat, entries, n in (targets or TARGETS):
         for ent in thin(entries, n):
             expr = ent[0]
             if cat.startswith("Simplification modulo"):
@@ -89,8 +90,8 @@ def main():
             except Exception as ex:
                 problems.append((cid, expr, f"{type(ex).__name__}: {str(ex)[:100]}"))
             cases.append(case)
-    json.dump(cases, open(here / "cases.json", "w"), indent=1)
-    with open(here / "mathematica_in.wl", "w") as f:       # read by the kernel for the reference batches
+    json.dump(cases, open(out_dir / "cases.json", "w"), indent=1)
+    with open(out_dir / "mathematica_in.wl", "w") as f:       # read by the kernel for the reference batches
         f.write("caseIn = <|\n" + ",\n".join(
             f'"{c["id"]}" -> {{"{c["mma"].replace(chr(92), chr(92)*2).replace(chr(34), chr(92)+chr(34))}", '
             f'"{c["assume_mma"].replace(chr(34), chr(92)+chr(34))}", "{c["mode"]}"}}' for c in cases) + "\n|>;\n")

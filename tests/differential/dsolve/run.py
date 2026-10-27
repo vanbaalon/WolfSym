@@ -13,7 +13,8 @@ sys.path.insert(0, str(HERE))
 
 from corpus import CASES                                   # noqa: E402
 from wolfsymb import (diff, dsolve, evaluate, function, rational, substitute, symbol, to_mathematica)   # noqa: E402
-from wolfsymb.calculus import Equation, substitute_function       # noqa: E402
+from wolfsymb.calculus import Equation, dsolve_domains, substitute_function       # noqa: E402
+from wolfsymb.odeclasses import holds                              # noqa: E402
 from wolfsymb.errors import UnsupportedDomainError                # noqa: E402
 
 x = symbol("x")
@@ -33,22 +34,26 @@ def _alarm(signum, frame):
     raise _Timeout
 
 
-def residual_ok(eq, sol, consts):
-    """The residual of an explicit solution at three rational points with the constants at sample values
-    (certified balls, 30 digits); None when it cannot be evaluated (unevaluated integrals)."""
+def residual_ok(eq, sol, consts, cond=None):
+    """The residual of an explicit solution at rational points with the constants at sample values (certified balls,
+    30 digits), at every point where the solution's domain condition holds (at least 3 such points); None when it
+    cannot be evaluated (unevaluated integrals)."""
     if "integral" in str(sol):
         return None
-    vals = {symbol(c): rational(k + 2, k + 3) for k, c in enumerate(consts)}
-    solv = substitute(sol, vals)
-    res = substitute_function(eq, y, lambda t: substitute(solv, {x: t}))
-    try:
-        worst = 0.0
-        for p in (rational(3, 7), rational(5, 4), rational(9, 5)):
-            v = complex(evaluate(substitute(res, {x: p}), backend="arb", digits=30))
-            worst = max(worst, abs(v))
-        return worst < 1e-15
-    except Exception:  # noqa: BLE001
-        return None
+    worst, n = 0.0, 0
+    for j in range(3):
+        vals = {symbol(c): rational(k + 2 + 3 * j, k + 3) for k, c in enumerate(consts)}
+        solv = substitute(sol, vals)
+        res = substitute_function(eq, y, lambda t: substitute(solv, {x: t}))
+        for p in (rational(3, 7), rational(5, 4), rational(9, 5), rational(13, 6)):
+            if cond is not None and not holds(substitute(cond, vals), {x: p}):
+                continue
+            try:
+                v = complex(evaluate(substitute(res, {x: p}), backend="arb", digits=30))
+            except Exception:  # noqa: BLE001
+                continue
+            worst, n = max(worst, abs(v)), n + 1
+    return (worst < 1e-15 and n >= 3) if n else None
 
 
 def main():
@@ -71,7 +76,9 @@ def main():
                          else to_mathematica(s) for s in sols]
             row["implicit"] = any(isinstance(s, Equation) for s in sols)
             if not row["implicit"]:
-                row["residual_ok"] = [residual_ok(eq, s, ["C1", "C2"]) for s in sols]
+                doms = dsolve_domains()
+                row["residual_ok"] = [residual_ok(eq, s, ["C1", "C2"], d) for s, d in zip(sols, doms)]
+                row["domain"] = [None if d is None else to_mathematica(d) for d in doms]
             row["integral"] = any("integral" in str(s) for s in sols)
         except UnsupportedDomainError as err:
             row["status"], row["message"] = "unsupported", str(err)[:200]

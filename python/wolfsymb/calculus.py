@@ -2264,12 +2264,8 @@ def _first_order(G: Expr, ysym: Expr, x: Expr, C: Expr):
         cs = {}
     if len(cs) == 2 and 1 in cs and all(not _depends(c, ysym) for c in cs.values()):
         n = next(k for k in cs if k != 1)
-        p_, q_ = cs[1], cs[n]
-        v = symbol("wsBernoulli")
-        out = []
-        for vsol in _first_order(together((1 - n) * (p_ * v + q_)), v, x, C):
-            out.append(simplify_full(vsol ** (number(1) / (1 - n))))
-        return out
+        from .odeclasses import bernoulli_solutions
+        return bernoulli_solutions(cs[1], cs[n], number(n), x, C)
     raise UnsupportedDomainError("dsolve: first-order equation of an unsupported type")
 
 
@@ -2286,10 +2282,23 @@ def _invert(H: Expr, X: Expr, ysym: Expr, C: Expr):
         return [simplify_full(r) for r in _solve_for(prod - rhs, ysym)]
     c, core = _split_constant(H, ysym)
     if core.kind == "pow" and core.args[1].is_number() and not _depends(core.args[1], ysym):
-        # c u(y)^p = X + C  ->  u(y) = ((X + C)/c)^(1/p)
-        u = core.args[0]
-        target = ((X + C) / c) ** (1 / core.args[1])
-        return [simplify_full(r) for r in _solve_for(u - target, ysym)]
+        # c u(y)^p = X + C  ->  u(y) = w ((X + C)/c)^(1/p), w^|p| = 1 when p is an integer (the +- branches);
+        # for another p the real branch needs (X + C)/c > 0, recorded in the domains (odeclasses.DOMAINS)
+        from .api import gt, rational
+        from .odeclasses import note_domain
+        u, p = core.args[0], core.args[1]
+        base = (X + C) / c
+        target = base ** (1 / p)
+        if str(p).lstrip("-").isdigit() and abs(int(str(p))) >= 2:
+            k_ = abs(int(str(p)))
+            ws_ = [number(1)] + [(number(-1) if (2 * k // k_) % 2 else number(1)) if 2 * k % k_ == 0
+                                 else number(-1) ** rational(2 * k, k_) for k in range(1, k_)]
+            return [simplify_full(r) for w_ in ws_ for r in _solve_for(u - w_ * target, ysym)]
+        out = [simplify_full(r) for r in _solve_for(u - target, ysym)]
+        if not str(p).lstrip("-").isdigit():
+            for r in out:
+                note_domain(r, gt(base, 0))
+        return out
     return [simplify_full(r) for r in _solve_for(H - X - C, ysym)]
 
 
@@ -2589,7 +2598,9 @@ def dsolve(eq, func, *conditions):
         ej = replace(ej, jets[k], syms[k])
     C1, C2 = _constants(2, free_symbols(expr))
     from .kovacic import VERIFIED
+    from .odeclasses import DOMAINS
     VERIFIED.set(False)
+    DOMAINS.set({})
     if order == 1:
         y0, y1 = syms[0], syms[1]
         sols = []
@@ -2623,13 +2634,16 @@ def dsolve(eq, func, *conditions):
     else:
         sol, consts = _linear_higher_order(ej, syms, x, order, free_symbols(expr))
         sols = [sol]
-    out = []
+    out, doms = [], []
     for s in sols:
+        cond = DOMAINS.get().get(str(s))
         if isinstance(s, Equation):                 # implicit solution, checked by implicit differentiation
             out.append(s)
+            doms.append(cond)
             continue
         if VERIFIED.get():                          # Kovacic basis, checked in kovacic.py (integrals by the chain rule)
             out.append(s)
+            doms.append(DOMAINS.get().get(str(s)))
             continue
         s = simplify_full(s)
         residual = substitute_function(expr, func, s)
@@ -2637,31 +2651,149 @@ def dsolve(eq, func, *conditions):
             from .hypergeom.recognize import residual_zero
             if not residual_zero(residual, x):
                 raise UnsupportedDomainError(f"dsolve: the solution {s} could not be verified")
-        elif not is_zero(residual, positive=True):
-            special = any(h in _core.to_text(s, "surface") for h in _SPECIAL_HEADS)
-            if not (special and _numeric_zero(residual)):
-                raise UnsupportedDomainError(f"dsolve: the solution {s} could not be verified")
+        elif not is_zero(residual):
+            if is_zero(residual, positive=True):    # the identity needs x > 0 (logarithms, fractional powers)
+                cond = _and_condition(cond, x)
+            else:
+                special = any(h in _core.to_text(s, "surface") for h in _SPECIAL_HEADS)
+                if not (special and _numeric_zero(residual)):
+                    raise UnsupportedDomainError(f"dsolve: the solution {s} could not be verified")
         out.append(s)
+        doms.append(cond)
+    _LAST_DOMAINS.set(doms)
     if conditions:
         conds = [c for cs in conditions for c in (cs if isinstance(cs, list) else [cs])]
+        ints = {}
         if any("integral" in _names(s) for s in out if not isinstance(s, Equation)):
-            raise UnsupportedDomainError("dsolve: initial conditions for a solution with an unevaluated integral")
+            out, ints = _integrals_to_placeholders(out, x)         # int_x0^x f: W(x0) = 0, W' = f
         from .odeclasses import impose_implicit
-        out = [_impose(s, func, conditions, consts if order > 2 else [C1, C2]) if not isinstance(s, Equation)
-               else impose_implicit(s, func, conds) for s in out]
+        imposed, err, doms2 = [], None, []
+        for s, d0 in zip(out, doms):
+            try:
+                r = (_impose(s, func, conditions, consts if order > 2 else [C1, C2], d0, doms2, ints) if not isinstance(s, Equation)
+                     else impose_implicit(s, func, conds))
+            except UnsupportedDomainError as e_:       # a branch (one sign of a root) that cannot meet the conditions
+                err = err or e_
+                continue
+            if isinstance(s, Equation):
+                doms2.append(None)
+            imposed.extend(r if isinstance(r, list) else [r])
+        if not imposed:
+            raise err
+        out = imposed
+        if ints:
+            out = [_placeholders_to_integrals(o, ints, x, func, conditions) for o in out]
+        _LAST_DOMAINS.set(doms2)
     return out[0] if len(out) == 1 else out
 
 
-def _impose(sol: Expr, func: Expr, conditions, constants):
+_LAST_DOMAINS = _cv_rational.ContextVar("wolfsymb_dsolve_last_domains", default=[])
+
+
+def _and_condition(cond, x):
+    from .api import function, gt
+    pos = gt(x, 0)
+    return pos if cond is None else function("and", 2)(cond, pos)
+
+
+def dsolve_domains():
+    """For the solutions returned by the last dsolve call (a list in the same order, also for a single solution):
+    None when the solution is exact, else the condition (on x and the constants) under which it solves the equation:
+    v > 0 for the real branch of a fractional power in Bernoulli and separable solutions, x > 0 where the exact
+    zero test needs it."""
+    return list(_LAST_DOMAINS.get())
+
+
+def _integrals_to_placeholders(sols, x):
+    from .api import function
+    """The solutions with each integral(f, x) replaced by W_k(x), W_k a placeholder function (W_k(x0) = 0, W_k' = f
+    once the lower limit is the point x0 of the conditions); also {name: f}."""
+    ints, nodes = {}, {}
+    for s in sols:
+        if isinstance(s, Equation):
+            continue
+        for n in _core_nodes(s):
+            if n.kind == "call" and n.name == "integral" and len(n.args) == 2 and n.args[1] == x and n not in nodes:
+                nodes[n] = function(f"wsIntegral{len(nodes)}", 1)
+                ints[f"wsIntegral{len(ints)}"] = n.args[0]
+    out = []
+    for s in sols:
+        if not isinstance(s, Equation):
+            for n, W in nodes.items():
+                s = replace(s, n, W(x))
+        out.append(s)
+    return out, ints
+
+
+def _resolve_placeholders(e, ints, x):
+    """W_k(x0) -> 0 and the n-th derivative of W_k at a point -> the (n-1)-th derivative of f there."""
+    for name, f in ints.items():
+        for node, orders in list(_func_nodes(e, name).items()):
+            n = orders[0]
+            e = replace(e, node, number(0) if n == 0 else substitute(diff(f, x, n - 1), {x: node.args[0]}))
+    return e
+
+
+def _placeholders_to_integrals(s, ints, x, func, conditions):
+    from .api import function
+    """W_k(x) -> integral(f(t), t, x0, x), x0 the point of the conditions (all conditions must be at one point)."""
+    pts = {n.args[0] for c in conditions for n in _func_nodes(_as_zero_form(c), func.name)}
+    if len(pts) != 1:
+        raise UnsupportedDomainError("dsolve: conditions at several points for a solution with an integral")
+    x0 = next(iter(pts))
+    t = symbol("t")
+    if t in free_symbols(s) or any(t in free_symbols(f) for f in ints.values()):
+        t = symbol("wsT")
+    for name, f in ints.items():
+        for node in list(_func_nodes(s, name)):
+            s = replace(s, node, function("integral", 4)(substitute(f, {x: t}), t, x0, x))
+    return s
+
+
+def _solve_square_root_constant(e: Expr, C: Expr):
+    """Candidate values of the constant C in e = 0 when C occurs under one square root r = sqrt(g(C)) (a separable or
+    Bernoulli solution: y = sqrt(2 C1 + 2 x)). With R a symbol for r, e reduces modulo R^2 = g to a + b R (a, b rational
+    in C), so R = -a/b and a^2 - b^2 g = 0 is a polynomial in C. The candidates still have to be checked by the
+    caller (squaring can add a wrong sign)."""
+    from .api import coefficients, numerator
+    atoms = {}
+    def visit(n, new):
+        if n.kind == "pow" and _depends(n.args[0], C) and n.args[1] == rational(1, 2):
+            atoms[n] = n
+        return n
+    _walk(e, visit, {})
+    if len(atoms) != 1:
+        raise UnsupportedDomainError("dsolve: the conditions cannot be solved for the constant")
+    r = next(iter(atoms))
+    g = r.args[0]
+    R = symbol("wsSqrtConst")
+    num = numerator(together(replace(e, r, R)))
+    cs = coefficients(expand(num), R)
+    a = b = number(0)
+    for k, v in cs.items():                       # R^k = g^(k//2) R^(k%2)
+        if k < 0:
+            raise UnsupportedDomainError("dsolve: the conditions cannot be solved for the constant")
+        if k % 2:
+            b = b + v * g ** (k // 2)
+        else:
+            a = a + v * g ** (k // 2)
+    return _solve_for(expand(a ** 2 - b ** 2 * g), C)
+
+
+def _impose(sol: Expr, func: Expr, conditions, constants, cond=None, cond_out=None, ints=None):
     """sol with its integration constants fixed by the conditions (a linear system)."""
     from .algebra import solve_linear
     used = [c for c in constants if c in free_symbols(sol)]
-    eqs = [together(substitute_function(_as_zero_form(c), func, sol)) for c in conditions]
+    res = (lambda e: _resolve_placeholders(e, ints, x_)) if ints else (lambda e: e)
+    x_ = func.args[0]
+    eqs = [together(res(substitute_function(_as_zero_form(c), func, sol))) for c in conditions]
     if len(eqs) > len(used):
         raise UnsupportedDomainError("dsolve: more conditions than integration constants")
     unknowns = used[:len(eqs)]
     try:
         lin = solve_linear(eqs, unknowns)
+        if cond_out is not None:
+            cond_out.append(None if cond is None else substitute(cond, {c: lin[c] for c in unknowns}))
         return simplify_full(substitute(sol, {c: lin[c] for c in unknowns}))
     except UnsupportedDomainError:
         pass
@@ -2669,15 +2801,30 @@ def _impose(sol: Expr, func: Expr, conditions, constants):
     from .api import numerator
     nums = [numerator(together(e)) for e in eqs]
     if len(unknowns) == 1:
-        values = [{unknowns[0]: r} for r in _solve_for(nums[0], unknowns[0])]
+        try:
+            values = [{unknowns[0]: r} for r in _solve_for(nums[0], unknowns[0])]
+        except UnsupportedDomainError:
+            values = [{unknowns[0]: r} for r in _solve_square_root_constant(eqs[0], unknowns[0])]
     else:
         from .solve import solve as poly_solve
         values = poly_solve(nums, unknowns).exact()
     outs = []
+    x0 = None
+    for c0 in conditions:
+        nodes = list(_func_nodes(_as_zero_form(c0), func.name))
+        if nodes:
+            x0 = nodes[0].args[0]
+            break
     for v in values:
+        if cond is not None and x0 is not None:     # the branch of a fractional power must be the real one at x0
+            from .odeclasses import holds
+            if not holds(substitute(cond, v), {func.args[0]: x0}):
+                continue
         s = simplify_full(substitute(sol, v))
-        if all(is_zero(together(substitute_function(_as_zero_form(c), func, s))) for c in conditions) and s not in outs:
+        if all(is_zero(together(res(substitute_function(_as_zero_form(c), func, s)))) for c in conditions) and s not in outs:
             outs.append(s)
+            if cond_out is not None:
+                cond_out.append(None if cond is None else substitute(cond, v))
     if not outs:
         raise UnsupportedDomainError("dsolve: the conditions cannot be met by this solution")
     return outs[0] if len(outs) == 1 else outs

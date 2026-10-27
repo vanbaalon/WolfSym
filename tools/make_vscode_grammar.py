@@ -70,6 +70,15 @@ def words(names):
     return sorted({n for n in names if re.fullmatch(r"[A-Za-z][A-Za-z0-9]*", n)}, key=lambda s: (-len(s), s))
 
 
+# Unicode identifier letters (cpp/core/utf8.hpp): Latin-1/Extended, Greek, Cyrillic, letterlike symbols, math alphabets.
+# pi is the constant, so it is excluded from the letter class; marks and subscripts continue an identifier.
+UNI_LETTER = ("\\x{00C0}-\\x{00D6}\\x{00D8}-\\x{00F6}\\x{00F8}-\\x{024F}\\x{1E00}-\\x{1EFF}\\x{0386}-\\x{03BF}"
+              "\\x{03C1}-\\x{03FF}\\x{0400}-\\x{04FF}\\x{2107}\\x{2113}\\x{2118}\\x{2128}\\x{212C}-\\x{212D}"
+              "\\x{2130}-\\x{2131}\\x{2133}-\\x{2134}\\x{210A}-\\x{2112}\\x{2135}-\\x{2138}\\x{1D400}-\\x{1D7CB}")
+UNI_CONT = "\\x{0300}-\\x{036F}\\x{20D0}-\\x{20F0}\\x{2080}-\\x{2089}\\x{2090}-\\x{209C}\\x{1D62}-\\x{1D6A}"
+UNI_IDENT = f"[A-Za-z]*[{UNI_LETTER}][A-Za-z0-9{UNI_LETTER}{UNI_CONT}]*"
+
+
 def grammar():
     builtins = [n for n in words(set(BUILTINS) | set(SPECIAL)) if n not in KEYWORDS]
     return {
@@ -79,7 +88,9 @@ def grammar():
         "patterns": [
             {"include": "#comments"}, {"include": "#strings"}, {"include": "#numbers"},
             {"include": "#definitions"}, {"include": "#keywords"}, {"include": "#builtins"},
-            {"include": "#constants"}, {"include": "#patterns"}, {"include": "#operators"},
+            {"include": "#constants"}, {"include": "#patterns"}, {"include": "#unicodeNumbers"},
+            {"include": "#unicodeDomains"}, {"include": "#unicodeCalculus"}, {"include": "#unicodeRoots"},
+            {"include": "#operators"}, {"include": "#unicodeIdentifiers"},
         ],
         "repository": {
             "comments": {"patterns": [
@@ -93,10 +104,19 @@ def grammar():
             "keywords": {"name": "keyword.control.wolfsymb", "match": "\\b(" + "|".join(sorted(KEYWORDS, key=len, reverse=True)) + ")\\b"},
             "builtins": {"name": "support.function.wolfsymb", "match": "\\b(" + "|".join(builtins) + ")(?=\\s*[\\(\\[])"},
             "constants": {"name": "constant.language.wolfsymb",
-                          "match": "\\b(" + "|".join(words(set(CONSTANTS) | {"true", "false"})) + ")\\b|[πℯ∞ⅈ]"},
+                          "match": "\\b(" + "|".join(words(set(CONSTANTS) | {"true", "false"})) + ")\\b|[πℯ∞ⅈħℏ]"},
             "patterns": {"name": "variable.parameter.wolfsymb", "match": "\\?[\\p{L}][\\p{L}\\p{N}]*(\\.\\.\\.\\??)?"},
             "operators": {"name": "keyword.operator.wolfsymb",
-                          "match": ":=|::|\\|->|->|/\\.|//|&&|\\|\\||<=|>=|!=|==|@|[+\\-*/^=<>!]|[→↦≤≥≠]"},
+                          "match": ":=|::|\\|->|->|/\\.|//|&&|\\|\\||<=|>=|!=|==|@|[+\\-*/^=<>!]|[→⟶↦≤≥≠⩽⩾≔×·⋅÷−∧∨¬∈]"},
+            "unicodeNumbers": {"patterns": [
+                {"name": "constant.numeric.fraction.wolfsymb", "match": "[¼½¾⅐-⅞]"},
+                {"name": "constant.numeric.degree.wolfsymb", "match": "°"},
+                {"name": "constant.numeric.superscript.wolfsymb", "match": "[⁰¹²³⁴-⁹⁺⁻ⁿ]+"},
+                {"name": "keyword.operator.prime.wolfsymb", "match": "[′″‴]"}]},
+            "unicodeDomains": {"name": "support.constant.domain.wolfsymb", "match": "[ℝℂℤℚℙ]"},
+            "unicodeCalculus": {"name": "keyword.operator.calculus.wolfsymb", "match": "[∂∑∏∫]"},
+            "unicodeRoots": {"name": "keyword.operator.root.wolfsymb", "match": "[√∛∜]"},
+            "unicodeIdentifiers": {"name": "variable.other.unicode.wolfsymb", "match": UNI_IDENT},
         },
     }
 

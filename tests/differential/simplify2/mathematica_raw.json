@@ -1,0 +1,3682 @@
+{
+	"simp001":{
+		"simplify":{
+			"out":"Sqrt[2*Sqrt[-1 + a] + a]",
+			"leafcount":15,
+			"seconds":3.668e-3,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"Sqrt[2*Sqrt[-1 + a] + a]",
+			"leafcount":15,
+			"seconds":5.105e-3,
+			"timeout":false
+		},
+		"input_leafcount":15,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp002":{
+		"simplify":{
+			"out":"Sqrt[-2*Sqrt[-1 + a] + a]",
+			"leafcount":15,
+			"seconds":2.479e-3,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"Sqrt[-2*Sqrt[-1 + a] + a]",
+			"leafcount":15,
+			"seconds":4.644e-3,
+			"timeout":false
+		},
+		"input_leafcount":15,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp003":{
+		"simplify":{
+			"out":"Sqrt[2*x + 2*Sqrt[-1 + x^2]]",
+			"leafcount":19,
+			"seconds":2.738e-3,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"Sqrt[2*x + 2*Sqrt[-1 + x^2]]",
+			"leafcount":19,
+			"seconds":5.66e-3,
+			"timeout":false
+		},
+		"input_leafcount":19,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp004":{
+		"simplify":{
+			"out":"Sqrt[x + Sqrt[-1 + x^2]]",
+			"leafcount":15,
+			"seconds":2.113e-3,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"Sqrt[x + Sqrt[-1 + x^2]]",
+			"leafcount":15,
+			"seconds":4.165e-3,
+			"timeout":false
+		},
+		"input_leafcount":15,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp005":{
+		"simplify":{
+			"out":"Sqrt[a + b + 2*Sqrt[a*b]]",
+			"leafcount":16,
+			"seconds":2.851e-3,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"Sqrt[a + b + 2*Sqrt[a*b]]",
+			"leafcount":16,
+			"seconds":5.328e-3,
+			"timeout":false
+		},
+		"input_leafcount":16,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp006":{
+		"simplify":{
+			"out":"Sqrt[a + b - 2*Sqrt[a*b]]",
+			"leafcount":16,
+			"seconds":4.459e-3,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"Sqrt[a + b - 2*Sqrt[a*b]]",
+			"leafcount":16,
+			"seconds":6.31e-3,
+			"timeout":false
+		},
+		"input_leafcount":16,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp007":{
+		"simplify":{
+			"out":"2*(a + Sqrt[-1 + a^2])",
+			"leafcount":13,
+			"seconds":1.584e-3,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"2*(a + Sqrt[-1 + a^2])",
+			"leafcount":13,
+			"seconds":3.184e-3,
+			"timeout":false
+		},
+		"input_leafcount":17,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp008":{
+		"simplify":{
+			"out":"2",
+			"leafcount":1,
+			"seconds":2.18e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"2",
+			"leafcount":1,
+			"seconds":1.77e-4,
+			"timeout":false
+		},
+		"input_leafcount":33,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp009":{
+		"simplify":{
+			"out":"(Sqrt[a] + Sqrt[1 + a])^(-1)",
+			"leafcount":15,
+			"seconds":6.34e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"(Sqrt[a] + Sqrt[1 + a])^(-1)",
+			"leafcount":15,
+			"seconds":2.123e-3,
+			"timeout":false
+		},
+		"input_leafcount":15,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp010":{
+		"simplify":{
+			"out":"Sqrt[-2*Sqrt[-1 + x] + x] + Sqrt[2*Sqrt[-1 + x] + x]",
+			"leafcount":31,
+			"seconds":3.893e-3,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"Sqrt[-2*Sqrt[-1 + x] + x] + Sqrt[2*Sqrt[-1 + x] + x]",
+			"leafcount":31,
+			"seconds":7.735e-3,
+			"timeout":false
+		},
+		"input_leafcount":31,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp011":{
+		"simplify":{
+			"out":"b^2",
+			"leafcount":3,
+			"seconds":2.87e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"b^2",
+			"leafcount":3,
+			"seconds":4.08e-4,
+			"timeout":false
+		},
+		"input_leafcount":33,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp012":{
+		"simplify":{
+			"out":"(Sqrt[a - Sqrt[a^2 - b^2]] + Sqrt[a + Sqrt[a^2 - b^2]])\/Sqrt[2]",
+			"leafcount":47,
+			"seconds":1.0828e-2,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"(Sqrt[a - Sqrt[a^2 - b^2]] + Sqrt[a + Sqrt[a^2 - b^2]])\/Sqrt[2]",
+			"leafcount":47,
+			"seconds":2.6224e-2,
+			"timeout":false
+		},
+		"input_leafcount":53,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp013":{
+		"simplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":1.575e-3,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":7.31e-4,
+			"timeout":false
+		},
+		"input_leafcount":49,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp014":{
+		"simplify":{
+			"out":"Sqrt[2*(4 + Sqrt[15])]",
+			"leafcount":13,
+			"seconds":1.61e-3,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"Sqrt[2*(4 + Sqrt[15])]",
+			"leafcount":13,
+			"seconds":7.333e-3,
+			"timeout":false
+		},
+		"input_leafcount":13,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp015":{
+		"simplify":{
+			"out":"Sqrt[(5 + Sqrt[21])\/2]",
+			"leafcount":15,
+			"seconds":1.764e-3,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"Sqrt[(5 + Sqrt[21])\/2]",
+			"leafcount":15,
+			"seconds":9.007e-3,
+			"timeout":false
+		},
+		"input_leafcount":15,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp016":{
+		"simplify":{
+			"out":"-(-2 + Sqrt[5])^(1\/3) + (2 + Sqrt[5])^(1\/3)",
+			"leafcount":25,
+			"seconds":2.612e-3,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"1",
+			"leafcount":1,
+			"seconds":1.885e-3,
+			"timeout":false
+		},
+		"input_leafcount":25,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp017":{
+		"simplify":{
+			"out":"(7 + 5*Sqrt[2])^(1\/3)",
+			"leafcount":13,
+			"seconds":9.63e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"1 + Sqrt[2]",
+			"leafcount":7,
+			"seconds":3.767e-3,
+			"timeout":false
+		},
+		"input_leafcount":13,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp018":{
+		"simplify":{
+			"out":"(26 + 15*Sqrt[3])^(1\/3)",
+			"leafcount":13,
+			"seconds":1.004e-3,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"2 + Sqrt[3]",
+			"leafcount":7,
+			"seconds":3.486e-3,
+			"timeout":false
+		},
+		"input_leafcount":13,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp019":{
+		"simplify":{
+			"out":"a + Sqrt[b]",
+			"leafcount":7,
+			"seconds":8.54e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"a + Sqrt[b]",
+			"leafcount":7,
+			"seconds":1.029e-3,
+			"timeout":false
+		},
+		"input_leafcount":17,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp020":{
+		"simplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":8.36e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":5.63e-4,
+			"timeout":false
+		},
+		"input_leafcount":27,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp021":{
+		"simplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":1.917e-3,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":6.7e-4,
+			"timeout":false
+		},
+		"input_leafcount":31,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp022":{
+		"simplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":3.33e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":2.03e-4,
+			"timeout":false
+		},
+		"input_leafcount":39,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp023":{
+		"simplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":2.876e-3,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":1.65e-3,
+			"timeout":false
+		},
+		"input_leafcount":44,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp024":{
+		"simplify":{
+			"out":"1",
+			"leafcount":1,
+			"seconds":8.68e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"1",
+			"leafcount":1,
+			"seconds":6.11e-4,
+			"timeout":false
+		},
+		"input_leafcount":21,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp025":{
+		"simplify":{
+			"out":"Tan[x]^2",
+			"leafcount":4,
+			"seconds":5.11e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"Tan[x]^2",
+			"leafcount":4,
+			"seconds":3.17e-3,
+			"timeout":false
+		},
+		"input_leafcount":17,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp026":{
+		"simplify":{
+			"out":"Tan[x]",
+			"leafcount":2,
+			"seconds":4.79e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"Tan[x]",
+			"leafcount":2,
+			"seconds":1.12e-3,
+			"timeout":false
+		},
+		"input_leafcount":13,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp027":{
+		"simplify":{
+			"out":"Tan[2*x]",
+			"leafcount":4,
+			"seconds":1.128e-3,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"Tan[2*x]",
+			"leafcount":4,
+			"seconds":1.67e-3,
+			"timeout":false
+		},
+		"input_leafcount":17,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp028":{
+		"simplify":{
+			"out":"Tan[a]",
+			"leafcount":2,
+			"seconds":1.127e-3,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"Tan[a]",
+			"leafcount":2,
+			"seconds":1.574e-3,
+			"timeout":false
+		},
+		"input_leafcount":25,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp029":{
+		"simplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":2.39e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":2.44e-4,
+			"timeout":false
+		},
+		"input_leafcount":23,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp030":{
+		"simplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":1.88e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":1.78e-4,
+			"timeout":false
+		},
+		"input_leafcount":15,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp031":{
+		"simplify":{
+			"out":"Csc[x]*Sec[x]",
+			"leafcount":5,
+			"seconds":8.53e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"Csc[x]*Sec[x]",
+			"leafcount":5,
+			"seconds":3.156e-3,
+			"timeout":false
+		},
+		"input_leafcount":5,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp032":{
+		"simplify":{
+			"out":"Cot[x] - Tan[x]",
+			"leafcount":7,
+			"seconds":1.253e-3,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"Cot[x] - Tan[x]",
+			"leafcount":7,
+			"seconds":6.828e-3,
+			"timeout":false
+		},
+		"input_leafcount":7,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp033":{
+		"simplify":{
+			"out":"2*Sec[x]^2",
+			"leafcount":6,
+			"seconds":1.18e-3,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"2*Sec[x]^2",
+			"leafcount":6,
+			"seconds":3.048e-3,
+			"timeout":false
+		},
+		"input_leafcount":15,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp034":{
+		"simplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":2.09e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":1.92e-4,
+			"timeout":false
+		},
+		"input_leafcount":22,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp035":{
+		"simplify":{
+			"out":"Tanh[x]^2",
+			"leafcount":4,
+			"seconds":3.91e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"Tanh[x]^2",
+			"leafcount":4,
+			"seconds":1.766e-3,
+			"timeout":false
+		},
+		"input_leafcount":15,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp036":{
+		"simplify":{
+			"out":"Tanh[a + b]",
+			"leafcount":4,
+			"seconds":6.274e-3,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"Tanh[a + b]",
+			"leafcount":4,
+			"seconds":4.821e-3,
+			"timeout":false
+		},
+		"input_leafcount":15,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp037":{
+		"simplify":{
+			"out":"Tanh[2*x]",
+			"leafcount":4,
+			"seconds":1.52e-3,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"Tanh[2*x]",
+			"leafcount":4,
+			"seconds":1.862e-3,
+			"timeout":false
+		},
+		"input_leafcount":12,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp038":{
+		"simplify":{
+			"out":"Sin[4*x]\/4",
+			"leafcount":8,
+			"seconds":1.469e-3,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"Sin[4*x]\/4",
+			"leafcount":8,
+			"seconds":2.581e-3,
+			"timeout":false
+		},
+		"input_leafcount":16,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp039":{
+		"simplify":{
+			"out":"Cos[x]^4 + Sin[x]^4",
+			"leafcount":9,
+			"seconds":6.7e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"Cos[x]^4 + Sin[x]^4",
+			"leafcount":9,
+			"seconds":3.822e-3,
+			"timeout":false
+		},
+		"input_leafcount":9,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp040":{
+		"simplify":{
+			"out":"Cos[x]^2*Sin[x]^2",
+			"leafcount":9,
+			"seconds":9.36e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"Cos[x]^2*Sin[x]^2",
+			"leafcount":9,
+			"seconds":4.006e-3,
+			"timeout":false
+		},
+		"input_leafcount":9,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp041":{
+		"simplify":{
+			"out":"2*Csc[x]",
+			"leafcount":4,
+			"seconds":1.725e-3,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"2*Csc[x]",
+			"leafcount":4,
+			"seconds":2.629e-3,
+			"timeout":false
+		},
+		"input_leafcount":17,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp042":{
+		"simplify":{
+			"out":"2*Cos[x\/2]^2",
+			"leafcount":10,
+			"seconds":1.1e-3,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"1 + Cos[x]",
+			"leafcount":4,
+			"seconds":2.026e-3,
+			"timeout":false
+		},
+		"input_leafcount":13,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp043":{
+		"simplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":7.61e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":5.79e-4,
+			"timeout":false
+		},
+		"input_leafcount":20,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp044":{
+		"simplify":{
+			"out":"(-Cosh[2*x] + Cosh[2*y])\/2",
+			"leafcount":15,
+			"seconds":1.706e-3,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"-(Sinh[x - y]*Sinh[x + y])",
+			"leafcount":12,
+			"seconds":7.337e-3,
+			"timeout":false
+		},
+		"input_leafcount":20,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp045":{
+		"simplify":{
+			"out":"Cos[a] + Sin[a]",
+			"leafcount":5,
+			"seconds":6.48e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"Cos[a] + Sin[a]",
+			"leafcount":5,
+			"seconds":2.269e-3,
+			"timeout":false
+		},
+		"input_leafcount":14,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp046":{
+		"simplify":{
+			"out":"-Cos[n*x] + (Cos[x] + I*Sin[x])^n - I*Sin[n*x]",
+			"leafcount":26,
+			"seconds":3.149e-3,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":9.583e-3,
+			"timeout":false
+		},
+		"input_leafcount":26,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp047":{
+		"simplify":{
+			"out":"1",
+			"leafcount":1,
+			"seconds":3.14e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"1",
+			"leafcount":1,
+			"seconds":1.94e-4,
+			"timeout":false
+		},
+		"input_leafcount":19,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp048":{
+		"simplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":2.938e-3,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":2.267e-3,
+			"timeout":false
+		},
+		"input_leafcount":28,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp049":{
+		"simplify":{
+			"out":"Gamma[2 + n]\/Gamma[n]",
+			"leafcount":9,
+			"seconds":9.0e-5,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"n*(1 + n)",
+			"leafcount":5,
+			"seconds":6.96e-4,
+			"timeout":false
+		},
+		"input_leafcount":9,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp050":{
+		"simplify":{
+			"out":"Gamma[1 + n]^2\/(Gamma[n]*Gamma[2 + n])",
+			"leafcount":17,
+			"seconds":1.77e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"n\/(1 + n)",
+			"leafcount":7,
+			"seconds":2.488e-3,
+			"timeout":false
+		},
+		"input_leafcount":17,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp051":{
+		"simplify":{
+			"out":"Pochhammer[a, 1 + n]\/Pochhammer[a, n]",
+			"leafcount":11,
+			"seconds":2.47e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"a + n",
+			"leafcount":3,
+			"seconds":7.23e-4,
+			"timeout":false
+		},
+		"input_leafcount":11,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp052":{
+		"simplify":{
+			"out":"Gamma[a + n]\/Gamma[a] - Pochhammer[a, n]",
+			"leafcount":15,
+			"seconds":7.73e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":8.34e-4,
+			"timeout":false
+		},
+		"input_leafcount":15,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp053":{
+		"simplify":{
+			"out":"Beta[1 + a, b]\/Beta[a, b]",
+			"leafcount":11,
+			"seconds":2.82e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"a\/(a + b)",
+			"leafcount":7,
+			"seconds":1.494e-3,
+			"timeout":false
+		},
+		"input_leafcount":11,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp054":{
+		"simplify":{
+			"out":"-Beta[a, b] + Beta[a, 1 + b] + Beta[1 + a, b]",
+			"leafcount":16,
+			"seconds":5.27e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":2.72e-3,
+			"timeout":false
+		},
+		"input_leafcount":16,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp055":{
+		"simplify":{
+			"out":"-Binomial[n, -1 + k] - Binomial[n, k] + Binomial[1 + n, k]",
+			"leafcount":18,
+			"seconds":6.0e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":4.838e-3,
+			"timeout":false
+		},
+		"input_leafcount":18,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp056":{
+		"simplify":{
+			"out":"Binomial[n, k]\/Binomial[n, -1 + k]",
+			"leafcount":11,
+			"seconds":2.44e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"(1 - k + n)\/k",
+			"leafcount":10,
+			"seconds":2.793e-3,
+			"timeout":false
+		},
+		"input_leafcount":11,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp057":{
+		"simplify":{
+			"out":"(Gamma[1 - z]*Gamma[z]*Sin[Pi*z])\/Pi",
+			"leafcount":16,
+			"seconds":1.224e-3,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"1",
+			"leafcount":1,
+			"seconds":1.634e-3,
+			"timeout":false
+		},
+		"input_leafcount":16,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp058":{
+		"simplify":{
+			"out":"(Cos[Pi*z]*Gamma[1\/2 - z]*Gamma[1\/2 + z])\/Pi",
+			"leafcount":22,
+			"seconds":1.316e-3,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"1",
+			"leafcount":1,
+			"seconds":1.838e-3,
+			"timeout":false
+		},
+		"input_leafcount":22,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp059":{
+		"simplify":{
+			"out":"Gamma[2*z] - (2^(-1 + 2*z)*Gamma[z]*Gamma[1\/2 + z])\/Sqrt[Pi]",
+			"leafcount":27,
+			"seconds":3.504e-3,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":3.76e-3,
+			"timeout":false
+		},
+		"input_leafcount":27,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp060":{
+		"simplify":{
+			"out":"Gamma[1 + n]\/(n*Gamma[n])",
+			"leafcount":12,
+			"seconds":3.0e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"1",
+			"leafcount":1,
+			"seconds":8.85e-4,
+			"timeout":false
+		},
+		"input_leafcount":12,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp061":{
+		"simplify":{
+			"out":"(1 + n)!\/(-1 + n)!",
+			"leafcount":11,
+			"seconds":9.53e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"n*(1 + n)",
+			"leafcount":5,
+			"seconds":1.263e-3,
+			"timeout":false
+		},
+		"input_leafcount":11,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp062":{
+		"simplify":{
+			"out":"(Gamma[1 + a]*Gamma[1 + b])\/Gamma[2 + a + b]",
+			"leafcount":16,
+			"seconds":4.34e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"(Gamma[1 + a]*Gamma[1 + b])\/Gamma[2 + a + b]",
+			"leafcount":16,
+			"seconds":3.398e-3,
+			"timeout":false
+		},
+		"input_leafcount":16,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp063":{
+		"simplify":{
+			"out":"(Gamma[-1 + a]*Gamma[2 + a])\/(Gamma[a]*Gamma[1 + a])",
+			"leafcount":19,
+			"seconds":5.33e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"(1 + a)\/(-1 + a)",
+			"leafcount":9,
+			"seconds":3.742e-3,
+			"timeout":false
+		},
+		"input_leafcount":19,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp064":{
+		"simplify":{
+			"out":"-PolyGamma[0, n] + PolyGamma[0, 1 + n]",
+			"leafcount":11,
+			"seconds":3.71e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"n^(-1)",
+			"leafcount":3,
+			"seconds":9.05e-4,
+			"timeout":false
+		},
+		"input_leafcount":11,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp065":{
+		"simplify":{
+			"out":"-PolyGamma[1, x] + PolyGamma[1, 1 + x]",
+			"leafcount":11,
+			"seconds":2.94e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"-x^(-2)",
+			"leafcount":5,
+			"seconds":9.47e-4,
+			"timeout":false
+		},
+		"input_leafcount":11,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp066":{
+		"simplify":{
+			"out":"2 + x",
+			"leafcount":3,
+			"seconds":1.22e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"2 + x",
+			"leafcount":3,
+			"seconds":2.75e-4,
+			"timeout":false
+		},
+		"input_leafcount":3,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp067":{
+		"simplify":{
+			"out":"Gamma[1\/2 + n]\/Gamma[n]",
+			"leafcount":11,
+			"seconds":2.58e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"Gamma[1\/2 + n]\/Gamma[n]",
+			"leafcount":11,
+			"seconds":1.694e-3,
+			"timeout":false
+		},
+		"input_leafcount":11,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp068":{
+		"simplify":{
+			"out":"Gamma[3\/2 + n]\/Gamma[1\/2 + n]",
+			"leafcount":15,
+			"seconds":2.53e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"1\/2 + n",
+			"leafcount":5,
+			"seconds":7.65e-4,
+			"timeout":false
+		},
+		"input_leafcount":15,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp069":{
+		"simplify":{
+			"out":"-Pochhammer[a, m + n] + Pochhammer[a, n]*Pochhammer[a + n, m]",
+			"leafcount":17,
+			"seconds":4.66e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":5.61e-4,
+			"timeout":false
+		},
+		"input_leafcount":17,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp070":{
+		"simplify":{
+			"out":"-2 - 3*x - x^2 + Gamma[3 + x]\/Gamma[1 + x]",
+			"leafcount":21,
+			"seconds":1.471e-3,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":2.343e-3,
+			"timeout":false
+		},
+		"input_leafcount":21,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp071":{
+		"simplify":{
+			"out":"(Gamma[1 - eps]*Gamma[1 + eps]*Sin[eps*Pi])\/(eps*Pi)",
+			"leafcount":21,
+			"seconds":1.659e-3,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"1",
+			"leafcount":1,
+			"seconds":2.515e-3,
+			"timeout":false
+		},
+		"input_leafcount":21,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp072":{
+		"simplify":{
+			"out":"1",
+			"leafcount":1,
+			"seconds":1.35e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"1",
+			"leafcount":1,
+			"seconds":9.8e-5,
+			"timeout":false
+		},
+		"input_leafcount":1,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp073":{
+		"simplify":{
+			"out":"(Pi^2 - 6*Log[2]^2)\/12",
+			"leafcount":14,
+			"seconds":3.88e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"(Pi^2 - 6*Log[2]^2)\/12",
+			"leafcount":14,
+			"seconds":2.718e-3,
+			"timeout":false
+		},
+		"input_leafcount":16,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp074":{
+		"simplify":{
+			"out":"-1\/12*Pi^2",
+			"leafcount":7,
+			"seconds":3.3e-5,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"-1\/12*Pi^2",
+			"leafcount":7,
+			"seconds":1.54e-4,
+			"timeout":false
+		},
+		"input_leafcount":7,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp075":{
+		"simplify":{
+			"out":"-1\/6*Pi^2 + Log[1 - x]*Log[x] + PolyLog[2, 1 - x] + PolyLog[2, x]",
+			"leafcount":27,
+			"seconds":1.231e-3,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":1.103e-2,
+			"timeout":false
+		},
+		"input_leafcount":27,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp076":{
+		"simplify":{
+			"out":"PolyLog[2, -x] + PolyLog[2, x] - PolyLog[2, x^2]\/2",
+			"leafcount":18,
+			"seconds":6.4e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":3.982e-3,
+			"timeout":false
+		},
+		"input_leafcount":18,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp077":{
+		"simplify":{
+			"out":"Pi^2\/6 + Log[x]^2\/2 + PolyLog[2, -x^(-1)] + PolyLog[2, -x]",
+			"leafcount":28,
+			"seconds":1.746e-3,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":1.5038e-2,
+			"timeout":false
+		},
+		"input_leafcount":28,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp078":{
+		"simplify":{
+			"out":"1",
+			"leafcount":1,
+			"seconds":1.1e-5,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"1",
+			"leafcount":1,
+			"seconds":5.0e-6,
+			"timeout":false
+		},
+		"input_leafcount":1,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp079":{
+		"simplify":{
+			"out":"5\/2",
+			"leafcount":3,
+			"seconds":6.0e-6,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"5\/2",
+			"leafcount":3,
+			"seconds":5.0e-6,
+			"timeout":false
+		},
+		"input_leafcount":3,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp080":{
+		"simplify":{
+			"out":"8\/35",
+			"leafcount":3,
+			"seconds":6.0e-6,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"8\/35",
+			"leafcount":3,
+			"seconds":4.0e-6,
+			"timeout":false
+		},
+		"input_leafcount":3,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp081":{
+		"simplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":6.0e-6,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":4.0e-6,
+			"timeout":false
+		},
+		"input_leafcount":1,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp082":{
+		"simplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":8.8e-5,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":8.1e-5,
+			"timeout":false
+		},
+		"input_leafcount":1,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp083":{
+		"simplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":7.2e-5,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":6.8e-5,
+			"timeout":false
+		},
+		"input_leafcount":1,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp084":{
+		"simplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":8.2e-5,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":6.8e-5,
+			"timeout":false
+		},
+		"input_leafcount":1,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp085":{
+		"simplify":{
+			"out":"-x^(-2) + HurwitzZeta[2, x] - HurwitzZeta[2, 1 + x]",
+			"leafcount":16,
+			"seconds":1.161e-3,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":2.206e-3,
+			"timeout":false
+		},
+		"input_leafcount":16,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp086":{
+		"simplify":{
+			"out":"EulerGamma + Log[4] + PolyGamma[0, 1\/2]",
+			"leafcount":9,
+			"seconds":2.09e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":8.71e-4,
+			"timeout":false
+		},
+		"input_leafcount":11,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp087":{
+		"simplify":{
+			"out":"PolyGamma[2, 1] + 2*Zeta[3]",
+			"leafcount":8,
+			"seconds":1.4e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":5.17e-4,
+			"timeout":false
+		},
+		"input_leafcount":8,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp088":{
+		"simplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":9.0e-6,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":4.0e-6,
+			"timeout":false
+		},
+		"input_leafcount":1,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp089":{
+		"simplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":6.0e-6,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":5.0e-6,
+			"timeout":false
+		},
+		"input_leafcount":1,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp090":{
+		"simplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":6.0e-6,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":5.0e-6,
+			"timeout":false
+		},
+		"input_leafcount":1,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp091":{
+		"simplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":5.0e-6,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":3.0e-6,
+			"timeout":false
+		},
+		"input_leafcount":1,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp092":{
+		"simplify":{
+			"out":"Pi^2\/6 + Log[1 - x]*Log[x] - PolyLog[2, 1 - x] - PolyLog[2, x]",
+			"leafcount":31,
+			"seconds":1.304e-3,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"2*Log[1 - x]*Log[x]",
+			"leafcount":10,
+			"seconds":9.722e-3,
+			"timeout":false
+		},
+		"input_leafcount":31,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp093":{
+		"simplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":2.6e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":1.56e-4,
+			"timeout":false
+		},
+		"input_leafcount":13,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp094":{
+		"simplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":1.636e-3,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":6.41e-4,
+			"timeout":false
+		},
+		"input_leafcount":21,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp095":{
+		"simplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":1.084e-3,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":4.29e-4,
+			"timeout":false
+		},
+		"input_leafcount":21,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp096":{
+		"simplify":{
+			"out":"2*ArcTanh[a] + Log[(1 - a)\/(1 + a)]",
+			"leafcount":17,
+			"seconds":1.623e-3,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":4.86e-3,
+			"timeout":false
+		},
+		"input_leafcount":17,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp097":{
+		"simplify":{
+			"out":"(-2*ArcTanh[a] + Log[(1 + a)\/(1 - a)])\/2",
+			"leafcount":21,
+			"seconds":1.679e-3,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":5.372e-3,
+			"timeout":false
+		},
+		"input_leafcount":21,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp098":{
+		"simplify":{
+			"out":"-ArcCosh[a^(-1)] + Log[(1 + Sqrt[1 - a^2])\/a]",
+			"leafcount":25,
+			"seconds":3.813e-3,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"-ArcSech[a] + Log[(1 + Sqrt[1 - a^2])\/a]",
+			"leafcount":23,
+			"seconds":3.4429e-2,
+			"timeout":false
+		},
+		"input_leafcount":25,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp099":{
+		"simplify":{
+			"out":"-ArcSinh[x] + Log[x + Sqrt[1 + x^2]]",
+			"leafcount":17,
+			"seconds":2.524e-3,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":1.91e-3,
+			"timeout":false
+		},
+		"input_leafcount":17,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp100":{
+		"simplify":{
+			"out":"-ArcCosh[x] + Log[x + Sqrt[-1 + x^2]]",
+			"leafcount":17,
+			"seconds":2.627e-3,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":8.277e-3,
+			"timeout":false
+		},
+		"input_leafcount":17,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp101":{
+		"simplify":{
+			"out":"x^a",
+			"leafcount":3,
+			"seconds":2.52e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"x^a",
+			"leafcount":3,
+			"seconds":6.12e-4,
+			"timeout":false
+		},
+		"input_leafcount":3,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp102":{
+		"simplify":{
+			"out":"x^(a*b)",
+			"leafcount":5,
+			"seconds":5.48e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"x^(a*b)",
+			"leafcount":5,
+			"seconds":8.76e-4,
+			"timeout":false
+		},
+		"input_leafcount":5,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp103":{
+		"simplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":4.97e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":2.76e-4,
+			"timeout":false
+		},
+		"input_leafcount":11,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp104":{
+		"simplify":{
+			"out":"1",
+			"leafcount":1,
+			"seconds":1.02e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"1",
+			"leafcount":1,
+			"seconds":8.5e-5,
+			"timeout":false
+		},
+		"input_leafcount":1,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp105":{
+		"simplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":4.57e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":2.87e-4,
+			"timeout":false
+		},
+		"input_leafcount":16,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp106":{
+		"simplify":{
+			"out":"a^2\/b",
+			"leafcount":7,
+			"seconds":1.63e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"a^2\/b",
+			"leafcount":7,
+			"seconds":5.42e-4,
+			"timeout":false
+		},
+		"input_leafcount":7,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp107":{
+		"simplify":{
+			"out":"1",
+			"leafcount":1,
+			"seconds":7.5e-5,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"1",
+			"leafcount":1,
+			"seconds":5.6e-5,
+			"timeout":false
+		},
+		"input_leafcount":1,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp108":{
+		"simplify":{
+			"out":"E^(x\/2)",
+			"leafcount":7,
+			"seconds":3.64e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"E^(x\/2)",
+			"leafcount":7,
+			"seconds":7.44e-4,
+			"timeout":false
+		},
+		"input_leafcount":7,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp109":{
+		"simplify":{
+			"out":"E^x",
+			"leafcount":3,
+			"seconds":2.94e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"E^x",
+			"leafcount":3,
+			"seconds":5.39e-4,
+			"timeout":false
+		},
+		"input_leafcount":9,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp110":{
+		"simplify":{
+			"out":"-x - Log[1 + E^(-2*x)] + Log[2*Cosh[x]]",
+			"leafcount":19,
+			"seconds":3.838e-3,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":2.1398e-2,
+			"timeout":false
+		},
+		"input_leafcount":19,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp111":{
+		"simplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":1.039e-3,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":4.73e-4,
+			"timeout":false
+		},
+		"input_leafcount":20,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp112":{
+		"simplify":{
+			"out":"E^x\/(1 + E^x)",
+			"leafcount":11,
+			"seconds":6.21e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"(1 + E^(-x))^(-1)",
+			"leafcount":9,
+			"seconds":3.777e-3,
+			"timeout":false
+		},
+		"input_leafcount":11,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp113":{
+		"simplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":4.6e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":3.0e-4,
+			"timeout":false
+		},
+		"input_leafcount":12,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp114":{
+		"simplify":{
+			"out":"a",
+			"leafcount":1,
+			"seconds":1.0e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"a",
+			"leafcount":1,
+			"seconds":1.4e-4,
+			"timeout":false
+		},
+		"input_leafcount":1,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp115":{
+		"simplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":3.26e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":1.94e-4,
+			"timeout":false
+		},
+		"input_leafcount":9,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp116":{
+		"simplify":{
+			"out":"-2*Log[a] + Log[a^2]",
+			"leafcount":9,
+			"seconds":8.99e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"(-2*I)*Pi",
+			"leafcount":5,
+			"seconds":1.291e-3,
+			"timeout":false
+		},
+		"input_leafcount":9,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp117":{
+		"simplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":2.74e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":2.32e-4,
+			"timeout":false
+		},
+		"input_leafcount":18,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp118":{
+		"simplify":{
+			"out":"Cosh[th1 - th2]",
+			"leafcount":6,
+			"seconds":5.07e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"Cosh[th1 - th2]",
+			"leafcount":6,
+			"seconds":1.962e-3,
+			"timeout":false
+		},
+		"input_leafcount":12,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp119":{
+		"simplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":4.303e-3,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":3.507e-3,
+			"timeout":false
+		},
+		"input_leafcount":26,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp120":{
+		"simplify":{
+			"out":"Sqrt[2]*m*Sqrt[-1 + Cosh[th]]",
+			"leafcount":15,
+			"seconds":2.881e-3,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"Sqrt[2]*m*Sqrt[-1 + Cosh[th]]",
+			"leafcount":15,
+			"seconds":6.406e-3,
+			"timeout":false
+		},
+		"input_leafcount":18,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp121":{
+		"simplify":{
+			"out":"Tanh[th\/2]",
+			"leafcount":6,
+			"seconds":7.32e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"Tanh[th\/2]",
+			"leafcount":6,
+			"seconds":1.168e-3,
+			"timeout":false
+		},
+		"input_leafcount":16,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp122":{
+		"simplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":3.77e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":3.38e-4,
+			"timeout":false
+		},
+		"input_leafcount":66,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp123":{
+		"simplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":1.52e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":1.39e-4,
+			"timeout":false
+		},
+		"input_leafcount":41,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp124":{
+		"simplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":6.49e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":4.98e-4,
+			"timeout":false
+		},
+		"input_leafcount":43,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp125":{
+		"simplify":{
+			"out":"m*Cosh[th]",
+			"leafcount":4,
+			"seconds":1.154e-3,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"m*Cosh[th]",
+			"leafcount":4,
+			"seconds":1.884e-3,
+			"timeout":false
+		},
+		"input_leafcount":16,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp126":{
+		"simplify":{
+			"out":"m*Sinh[th]",
+			"leafcount":4,
+			"seconds":1.19e-3,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"m*Sinh[th]",
+			"leafcount":4,
+			"seconds":1.945e-3,
+			"timeout":false
+		},
+		"input_leafcount":18,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp127":{
+		"simplify":{
+			"out":"Cosh[Log[(E0 + p)\/(E0 - p)]\/2]",
+			"leafcount":17,
+			"seconds":1.762e-3,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"E0\/Sqrt[(E0 - p)*(E0 + p)]",
+			"leafcount":15,
+			"seconds":1.7243e-2,
+			"timeout":false
+		},
+		"input_leafcount":17,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp128":{
+		"simplify":{
+			"out":"E^ArcTanh[b]",
+			"leafcount":4,
+			"seconds":2.01e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"E^ArcTanh[b]",
+			"leafcount":4,
+			"seconds":7.744e-3,
+			"timeout":false
+		},
+		"input_leafcount":4,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp129":{
+		"simplify":{
+			"out":"1\/Sqrt[1 - b^2]",
+			"leafcount":11,
+			"seconds":5.14e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"1\/Sqrt[1 - b^2]",
+			"leafcount":11,
+			"seconds":1.948e-3,
+			"timeout":false
+		},
+		"input_leafcount":11,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp130":{
+		"simplify":{
+			"out":"Sinh[2*ArcTanh[b]]",
+			"leafcount":5,
+			"seconds":1.51e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"Sinh[2*ArcTanh[b]]",
+			"leafcount":5,
+			"seconds":5.083e-3,
+			"timeout":false
+		},
+		"input_leafcount":5,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp131":{
+		"simplify":{
+			"out":"Tanh[ArcTanh[b1] + ArcTanh[b2]]",
+			"leafcount":6,
+			"seconds":2.31e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"Tanh[ArcTanh[b1] + ArcTanh[b2]]",
+			"leafcount":6,
+			"seconds":1.4932e-2,
+			"timeout":false
+		},
+		"input_leafcount":6,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp132":{
+		"simplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":1.75e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":1.44e-4,
+			"timeout":false
+		},
+		"input_leafcount":57,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp133":{
+		"simplify":{
+			"out":"c",
+			"leafcount":1,
+			"seconds":2.22e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"c",
+			"leafcount":1,
+			"seconds":2.02e-4,
+			"timeout":false
+		},
+		"input_leafcount":26,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp134":{
+		"simplify":{
+			"out":"m^2",
+			"leafcount":3,
+			"seconds":3.0e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"m^2",
+			"leafcount":3,
+			"seconds":4.01e-4,
+			"timeout":false
+		},
+		"input_leafcount":20,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp135":{
+		"simplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":1.64e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":1.52e-4,
+			"timeout":false
+		},
+		"input_leafcount":12,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp136":{
+		"simplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":2.76e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":2.87e-4,
+			"timeout":false
+		},
+		"input_leafcount":27,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp137":{
+		"simplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":2.24e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":1.77e-4,
+			"timeout":false
+		},
+		"input_leafcount":17,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp138":{
+		"simplify":{
+			"out":"Tanh[(a + b)\/2]",
+			"leafcount":8,
+			"seconds":5.253e-3,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"Tanh[(a + b)\/2]",
+			"leafcount":8,
+			"seconds":3.461e-3,
+			"timeout":false
+		},
+		"input_leafcount":17,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp139":{
+		"simplify":{
+			"out":"b",
+			"leafcount":1,
+			"seconds":9.7e-5,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"b",
+			"leafcount":1,
+			"seconds":1.34e-4,
+			"timeout":false
+		},
+		"input_leafcount":1,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp140":{
+		"simplify":{
+			"out":"(-2*ArcTanh[b] + Log[(1 + b)\/(1 - b)])\/2",
+			"leafcount":21,
+			"seconds":2.623e-3,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":6.395e-3,
+			"timeout":false
+		},
+		"input_leafcount":21,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp141":{
+		"simplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":2.0e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":1.57e-4,
+			"timeout":false
+		},
+		"input_leafcount":62,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp142":{
+		"simplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":3.0e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":2.82e-4,
+			"timeout":false
+		},
+		"input_leafcount":80,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp143":{
+		"simplify":{
+			"out":"-1",
+			"leafcount":1,
+			"seconds":1.36e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"-1",
+			"leafcount":1,
+			"seconds":1.28e-4,
+			"timeout":false
+		},
+		"input_leafcount":32,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp144":{
+		"simplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":2.27e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":1.24e-4,
+			"timeout":false
+		},
+		"input_leafcount":39,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp145":{
+		"simplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":2.18e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":1.71e-4,
+			"timeout":false
+		},
+		"input_leafcount":35,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp146":{
+		"simplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":1.18e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":1.68e-4,
+			"timeout":false
+		},
+		"input_leafcount":31,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp147":{
+		"simplify":{
+			"out":"-(G^2*M^2 + (M^2 - s)^2)^(-1) + Im[(I*G*M - M^2 + s)^(-1)]\/(G*M)",
+			"leafcount":45,
+			"seconds":5.481e-3,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"-2\/(G^2*M^2 + (M^2 - s)^2)",
+			"leafcount":21,
+			"seconds":6.8968e-2,
+			"timeout":false
+		},
+		"input_leafcount":45,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp148":{
+		"simplify":{
+			"out":"(M^2 - s)\/(G^2*M^2 + (M^2 - s)^2) + Re[(I*G*M - M^2 + s)^(-1)]",
+			"leafcount":44,
+			"seconds":4.224e-3,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"(M^2 - s)\/(G^2*M^2 + (M^2 - s)^2) + Re[(I*G*M - M^2 + s)^(-1)]",
+			"leafcount":44,
+			"seconds":4.9257e-2,
+			"timeout":false
+		},
+		"input_leafcount":45,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp149":{
+		"simplify":{
+			"out":"Abs[I*G*M - M^2 + s]^(-2)",
+			"leafcount":16,
+			"seconds":6.36e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"Abs[I*G*M - M^2 + s]^(-2)",
+			"leafcount":16,
+			"seconds":1.9016e-2,
+			"timeout":false
+		},
+		"input_leafcount":16,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp150":{
+		"simplify":{
+			"out":"1",
+			"leafcount":1,
+			"seconds":1.62e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"1",
+			"leafcount":1,
+			"seconds":1.39e-4,
+			"timeout":false
+		},
+		"input_leafcount":15,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp151":{
+		"simplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":1.14e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":1.62e-4,
+			"timeout":false
+		},
+		"input_leafcount":26,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp152":{
+		"simplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":1.91e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":1.14e-4,
+			"timeout":false
+		},
+		"input_leafcount":31,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp153":{
+		"simplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":2.9e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":2.43e-4,
+			"timeout":false
+		},
+		"input_leafcount":72,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp154":{
+		"simplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":2.19e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":1.7e-4,
+			"timeout":false
+		},
+		"input_leafcount":28,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp155":{
+		"simplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":1.7e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":2.28e-4,
+			"timeout":false
+		},
+		"input_leafcount":32,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp156":{
+		"simplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":3.24e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":1.79e-4,
+			"timeout":false
+		},
+		"input_leafcount":45,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp157":{
+		"simplify":{
+			"out":"-(1\/((k^2 - m^2)*(k^2 - M^2)))",
+			"leafcount":24,
+			"seconds":1.12e-3,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"1\/((-k^2 + m^2)*(k^2 - M^2))",
+			"leafcount":23,
+			"seconds":8.625e-3,
+			"timeout":false
+		},
+		"input_leafcount":37,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp158":{
+		"simplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":2.99e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":1.8e-4,
+			"timeout":false
+		},
+		"input_leafcount":77,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp159":{
+		"simplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":1.19e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":2.19e-4,
+			"timeout":false
+		},
+		"input_leafcount":22,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp160":{
+		"simplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":1.81e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":2.27e-4,
+			"timeout":false
+		},
+		"input_leafcount":34,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp161":{
+		"simplify":{
+			"out":"1",
+			"leafcount":1,
+			"seconds":9.8e-5,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"1",
+			"leafcount":1,
+			"seconds":1.89e-4,
+			"timeout":false
+		},
+		"input_leafcount":34,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp162":{
+		"simplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":1.68e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":9.1e-5,
+			"timeout":false
+		},
+		"input_leafcount":1,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp163":{
+		"simplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":2.109e-3,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":1.714e-3,
+			"timeout":false
+		},
+		"input_leafcount":38,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp164":{
+		"simplify":{
+			"out":"Cot[x]",
+			"leafcount":2,
+			"seconds":2.07e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"Cot[x]",
+			"leafcount":2,
+			"seconds":9.37e-4,
+			"timeout":false
+		},
+		"input_leafcount":2,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp165":{
+		"simplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":2.976e-3,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":2.637e-3,
+			"timeout":false
+		},
+		"input_leafcount":56,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp166":{
+		"simplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":1.963e-3,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":1.768e-3,
+			"timeout":false
+		},
+		"input_leafcount":38,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp167":{
+		"simplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":1.4e-3,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":1.118e-3,
+			"timeout":false
+		},
+		"input_leafcount":44,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp168":{
+		"simplify":{
+			"out":"1 + x^(-1)",
+			"leafcount":5,
+			"seconds":2.61e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"1 + x^(-1)",
+			"leafcount":5,
+			"seconds":7.58e-4,
+			"timeout":false
+		},
+		"input_leafcount":5,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp169":{
+		"simplify":{
+			"out":"BesselJ[-1 + n, x] - (2*n*BesselJ[n, x])\/x + BesselJ[1 + n, x]",
+			"leafcount":20,
+			"seconds":1.625e-3,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":1.832e-3,
+			"timeout":false
+		},
+		"input_leafcount":20,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp170":{
+		"simplify":{
+			"out":"BesselI[-1 + n, x] - (2*n*BesselI[n, x])\/x - BesselI[1 + n, x]",
+			"leafcount":22,
+			"seconds":1.598e-3,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":1.757e-3,
+			"timeout":false
+		},
+		"input_leafcount":22,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp171":{
+		"simplify":{
+			"out":"-BesselK[-1 + n, x] - (2*n*BesselK[n, x])\/x + BesselK[1 + n, x]",
+			"leafcount":22,
+			"seconds":2.663e-3,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":2.099e-3,
+			"timeout":false
+		},
+		"input_leafcount":22,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp172":{
+		"simplify":{
+			"out":"2\/(Pi*x)",
+			"leafcount":8,
+			"seconds":5.08e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"2\/(Pi*x)",
+			"leafcount":8,
+			"seconds":1.007e-3,
+			"timeout":false
+		},
+		"input_leafcount":25,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp173":{
+		"simplify":{
+			"out":"EllipticK[1\/2] - Gamma[1\/4]^2\/(4*Sqrt[Pi])",
+			"leafcount":20,
+			"seconds":1.625e-3,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"EllipticK[1\/2] - (4*Gamma[5\/4]^2)\/Sqrt[Pi]",
+			"leafcount":18,
+			"seconds":1.9708e-2,
+			"timeout":false
+		},
+		"input_leafcount":20,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp174":{
+		"simplify":{
+			"out":"-1\/2*Pi + (2*EllipticE[1\/2] - EllipticK[1\/2])*EllipticK[1\/2]",
+			"leafcount":24,
+			"seconds":9.97e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":4.5e-3,
+			"timeout":false
+		},
+		"input_leafcount":24,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp175":{
+		"simplify":{
+			"out":"1",
+			"leafcount":1,
+			"seconds":1.5e-5,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"1",
+			"leafcount":1,
+			"seconds":1.0e-5,
+			"timeout":false
+		},
+		"input_leafcount":1,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp176":{
+		"simplify":{
+			"out":"Erf[x] + Erfc[x]",
+			"leafcount":5,
+			"seconds":1.89e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"1",
+			"leafcount":1,
+			"seconds":2.73e-4,
+			"timeout":false
+		},
+		"input_leafcount":5,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp177":{
+		"simplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":9.3e-5,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":6.7e-5,
+			"timeout":false
+		},
+		"input_leafcount":1,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp178":{
+		"simplify":{
+			"out":"ProductLog[E^x*x]",
+			"leafcount":6,
+			"seconds":2.34e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"x",
+			"leafcount":1,
+			"seconds":2.82e-4,
+			"timeout":false
+		},
+		"input_leafcount":6,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp179":{
+		"simplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":1.88e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":1.63e-4,
+			"timeout":false
+		},
+		"input_leafcount":12,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp180":{
+		"simplify":{
+			"out":"Log[ProductLog[x]\/x] + ProductLog[x]",
+			"leafcount":10,
+			"seconds":1.829e-3,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":1.706e-3,
+			"timeout":false
+		},
+		"input_leafcount":10,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp181":{
+		"simplify":{
+			"out":"1",
+			"leafcount":1,
+			"seconds":1.3e-5,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"1",
+			"leafcount":1,
+			"seconds":6.0e-6,
+			"timeout":false
+		},
+		"input_leafcount":1,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp182":{
+		"simplify":{
+			"out":"-(Sin[x]\/x) + SphericalBesselJ[0, x]",
+			"leafcount":11,
+			"seconds":1.6e-3,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":2.757e-3,
+			"timeout":false
+		},
+		"input_leafcount":11,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp183":{
+		"simplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":4.7e-5,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":3.1e-5,
+			"timeout":false
+		},
+		"input_leafcount":33,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp184":{
+		"simplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":3.5e-5,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":2.4e-5,
+			"timeout":false
+		},
+		"input_leafcount":39,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp185":{
+		"simplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":3.08e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":2.77e-4,
+			"timeout":false
+		},
+		"input_leafcount":31,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp186":{
+		"simplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":1.365e-3,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":1.219e-3,
+			"timeout":false
+		},
+		"input_leafcount":20,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp187":{
+		"simplify":{
+			"out":"1",
+			"leafcount":1,
+			"seconds":8.1e-5,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"1",
+			"leafcount":1,
+			"seconds":5.8e-5,
+			"timeout":false
+		},
+		"input_leafcount":20,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp188":{
+		"simplify":{
+			"out":"Cos[Pi\/14]*Cos[(3*Pi)\/14]*Sin[Pi\/7]",
+			"leafcount":19,
+			"seconds":7.91e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"Sqrt[7]\/8",
+			"leafcount":9,
+			"seconds":1.072e-2,
+			"timeout":false
+		},
+		"input_leafcount":19,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp189":{
+		"simplify":{
+			"out":"1\/2",
+			"leafcount":3,
+			"seconds":7.93e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"1\/2",
+			"leafcount":3,
+			"seconds":7.9e-4,
+			"timeout":false
+		},
+		"input_leafcount":25,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp190":{
+		"simplify":{
+			"out":"ArcTan[1\/3] + ArcTan[1\/2]",
+			"leafcount":9,
+			"seconds":2.17e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"Pi\/4",
+			"leafcount":5,
+			"seconds":5.88e-4,
+			"timeout":false
+		},
+		"input_leafcount":9,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp191":{
+		"simplify":{
+			"out":"ArcTan[1\/8] + ArcTan[1\/5] + ArcTan[1\/2]",
+			"leafcount":13,
+			"seconds":3.14e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"Pi\/4",
+			"leafcount":5,
+			"seconds":7.99e-4,
+			"timeout":false
+		},
+		"input_leafcount":13,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp192":{
+		"simplify":{
+			"out":"Sqrt[2 + Sqrt[2 + Sqrt[2]]] - 2*Cos[Pi\/16]",
+			"leafcount":26,
+			"seconds":3.082e-3,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":5.599e-3,
+			"timeout":false
+		},
+		"input_leafcount":26,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp193":{
+		"simplify":{
+			"out":"-(-1)^n - Fibonacci[n]^2 + Fibonacci[-1 + n]*Fibonacci[1 + n]",
+			"leafcount":21,
+			"seconds":1.635e-3,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":0.179139,
+			"timeout":false
+		},
+		"input_leafcount":21,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp194":{
+		"simplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":6.79e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":4.76e-4,
+			"timeout":false
+		},
+		"input_leafcount":24,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp195":{
+		"simplify":{
+			"out":"2",
+			"leafcount":1,
+			"seconds":1.053e-3,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"2",
+			"leafcount":1,
+			"seconds":9.91e-4,
+			"timeout":false
+		},
+		"input_leafcount":24,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp196":{
+		"simplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":1.007e-3,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":1.183e-3,
+			"timeout":false
+		},
+		"input_leafcount":19,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp197":{
+		"simplify":{
+			"out":"1",
+			"leafcount":1,
+			"seconds":1.45e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"1",
+			"leafcount":1,
+			"seconds":1.08e-4,
+			"timeout":false
+		},
+		"input_leafcount":1,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp198":{
+		"simplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":1.082e-3,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":9.15e-4,
+			"timeout":false
+		},
+		"input_leafcount":16,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp199":{
+		"simplify":{
+			"out":"(-1 + x^2)\/(1 + x^2) + Cos[2*ArcTan[x]]",
+			"leafcount":19,
+			"seconds":3.511e-3,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":4.557e-3,
+			"timeout":false
+		},
+		"input_leafcount":22,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp200":{
+		"simplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":1.12e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":1.16e-4,
+			"timeout":false
+		},
+		"input_leafcount":1,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp201":{
+		"simplify":{
+			"out":"-1\/2*Pi + ArcCos[x] + ArcSin[x]",
+			"leafcount":10,
+			"seconds":3.96e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":5.04e-4,
+			"timeout":false
+		},
+		"input_leafcount":10,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp202":{
+		"simplify":{
+			"out":"ArcTan[x^(-1)] + ArcTan[x]",
+			"leafcount":7,
+			"seconds":2.45e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"ArcCot[x] + ArcTan[x]",
+			"leafcount":5,
+			"seconds":9.452e-3,
+			"timeout":false
+		},
+		"input_leafcount":7,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp203":{
+		"simplify":{
+			"out":"-1\/4*Pi + ArcTan[x] + ArcTan[(1 - x)\/(1 + x)]",
+			"leafcount":20,
+			"seconds":1.172e-3,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"-1\/4*Pi + ArcTan[x] + ArcTan[(1 - x)\/(1 + x)]",
+			"leafcount":20,
+			"seconds":2.0816e-2,
+			"timeout":false
+		},
+		"input_leafcount":20,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp204":{
+		"simplify":{
+			"out":"2",
+			"leafcount":1,
+			"seconds":2.61e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"2",
+			"leafcount":1,
+			"seconds":1.99e-4,
+			"timeout":false
+		},
+		"input_leafcount":17,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp205":{
+		"simplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":1.65e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":1.36e-4,
+			"timeout":false
+		},
+		"input_leafcount":12,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp206":{
+		"simplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":2.42e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":1.84e-4,
+			"timeout":false
+		},
+		"input_leafcount":20,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp207":{
+		"simplify":{
+			"out":"1",
+			"leafcount":1,
+			"seconds":6.56e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"1",
+			"leafcount":1,
+			"seconds":5.21e-4,
+			"timeout":false
+		},
+		"input_leafcount":14,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp208":{
+		"simplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":3.22e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":2.62e-4,
+			"timeout":false
+		},
+		"input_leafcount":18,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp209":{
+		"simplify":{
+			"out":"1",
+			"leafcount":1,
+			"seconds":3.94e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"1",
+			"leafcount":1,
+			"seconds":3.57e-4,
+			"timeout":false
+		},
+		"input_leafcount":13,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp210":{
+		"simplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":2.81e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":2.8e-4,
+			"timeout":false
+		},
+		"input_leafcount":21,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp211":{
+		"simplify":{
+			"out":"Sqrt[m^2]",
+			"leafcount":7,
+			"seconds":2.191e-3,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"Sqrt[m^2]",
+			"leafcount":7,
+			"seconds":3.862e-3,
+			"timeout":false
+		},
+		"input_leafcount":13,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp212":{
+		"simplify":{
+			"out":"1",
+			"leafcount":1,
+			"seconds":4.84e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"1",
+			"leafcount":1,
+			"seconds":4.11e-4,
+			"timeout":false
+		},
+		"input_leafcount":12,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp213":{
+		"simplify":{
+			"out":"t*u + s*(t + u)",
+			"leafcount":9,
+			"seconds":1.26e-3,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"t*u + s*(t + u)",
+			"leafcount":9,
+			"seconds":3.258e-3,
+			"timeout":false
+		},
+		"input_leafcount":10,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp214":{
+		"simplify":{
+			"out":"1",
+			"leafcount":1,
+			"seconds":3.75e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"1",
+			"leafcount":1,
+			"seconds":3.57e-4,
+			"timeout":false
+		},
+		"input_leafcount":21,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp215":{
+		"simplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":2.98e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":2.31e-4,
+			"timeout":false
+		},
+		"input_leafcount":22,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp216":{
+		"simplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":1.85e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":1.98e-4,
+			"timeout":false
+		},
+		"input_leafcount":15,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp217":{
+		"simplify":{
+			"out":"1 + 2*sh^2",
+			"leafcount":7,
+			"seconds":7.11e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"1 + 2*sh^2",
+			"leafcount":7,
+			"seconds":1.52e-3,
+			"timeout":false
+		},
+		"input_leafcount":9,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp218":{
+		"simplify":{
+			"out":"sh^2 + 2*sh^4",
+			"leafcount":9,
+			"seconds":8.87e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"sh^2 + 2*sh^4",
+			"leafcount":9,
+			"seconds":1.825e-3,
+			"timeout":false
+		},
+		"input_leafcount":11,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp219":{
+		"simplify":{
+			"out":"1",
+			"leafcount":1,
+			"seconds":4.07e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"1",
+			"leafcount":1,
+			"seconds":2.99e-4,
+			"timeout":false
+		},
+		"input_leafcount":34,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp220":{
+		"simplify":{
+			"out":"c*s",
+			"leafcount":3,
+			"seconds":3.9e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"c*s",
+			"leafcount":3,
+			"seconds":5.55e-4,
+			"timeout":false
+		},
+		"input_leafcount":11,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp221":{
+		"simplify":{
+			"out":"1",
+			"leafcount":1,
+			"seconds":3.24e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"1",
+			"leafcount":1,
+			"seconds":3.14e-4,
+			"timeout":false
+		},
+		"input_leafcount":11,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp222":{
+		"simplify":{
+			"out":"-1",
+			"leafcount":1,
+			"seconds":1.81e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"-1",
+			"leafcount":1,
+			"seconds":1.81e-4,
+			"timeout":false
+		},
+		"input_leafcount":7,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp223":{
+		"simplify":{
+			"out":"(1 + z)\/z^2",
+			"leafcount":7,
+			"seconds":1.177e-3,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"(1 + z)\/z^2",
+			"leafcount":7,
+			"seconds":1.633e-3,
+			"timeout":false
+		},
+		"input_leafcount":7,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp224":{
+		"simplify":{
+			"out":"6",
+			"leafcount":1,
+			"seconds":1.56e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"6",
+			"leafcount":1,
+			"seconds":1.68e-4,
+			"timeout":false
+		},
+		"input_leafcount":7,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp225":{
+		"simplify":{
+			"out":"(1 + r)^(-1)",
+			"leafcount":5,
+			"seconds":2.99e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"(1 + r)^(-1)",
+			"leafcount":5,
+			"seconds":6.7e-4,
+			"timeout":false
+		},
+		"input_leafcount":5,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp226":{
+		"simplify":{
+			"out":"(1 + t + t^2)^(-1)",
+			"leafcount":8,
+			"seconds":3.87e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"(1 + t + t^2)^(-1)",
+			"leafcount":8,
+			"seconds":1.488e-3,
+			"timeout":false
+		},
+		"input_leafcount":8,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp227":{
+		"simplify":{
+			"out":"b^3",
+			"leafcount":3,
+			"seconds":2.91e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"b^3",
+			"leafcount":3,
+			"seconds":4.32e-4,
+			"timeout":false
+		},
+		"input_leafcount":3,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp228":{
+		"simplify":{
+			"out":"-1 + g^2",
+			"leafcount":5,
+			"seconds":5.56e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"-1 + g^2",
+			"leafcount":5,
+			"seconds":9.77e-4,
+			"timeout":false
+		},
+		"input_leafcount":7,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp229":{
+		"simplify":{
+			"out":"1\/(2*pk)",
+			"leafcount":7,
+			"seconds":6.94e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"1\/(2*pk)",
+			"leafcount":7,
+			"seconds":9.9e-4,
+			"timeout":false
+		},
+		"input_leafcount":10,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	},
+	"simp230":{
+		"simplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":3.51e-4,
+			"timeout":false
+		},
+		"fullsimplify":{
+			"out":"0",
+			"leafcount":1,
+			"seconds":2.99e-4,
+			"timeout":false
+		},
+		"input_leafcount":23,
+		"kernel":"K0 Mathematica 15.0.1 ARM"
+	}
+}

@@ -1,0 +1,239 @@
+{
+	"system":"15.0.1 for Mac OS X ARM (64-bit) (July 2, 2026)",
+	"kernel":0,
+	"date":"2026-10-27",
+	"results":[
+		{
+			"id":"cad01",
+			"mma_seconds":3.4700000000000003e-4,
+			"check":"True",
+			"mma_leaves":35,
+			"ws_leaves":35,
+			"mma":"Inequality[-1, Less, x, Less, 1] && Inequality[-Sqrt[1 - x^2], Less, y, Less, Sqrt[1 - x^2]]"
+		},
+		{
+			"id":"cad02",
+			"mma_seconds":4.58e-4,
+			"check":"True",
+			"mma_leaves":50,
+			"ws_leaves":35,
+			"mma":"(x == -1 && y == 0) || (Inequality[-1, Less, x, Less, 1] && Inequality[-Sqrt[1 - x^2], LessEqual, y, LessEqual, Sqrt[1 - x^2]]) || (x == 1 && y == 0)"
+		},
+		{
+			"id":"cad03",
+			"mma_seconds":4.907000000000001e-4,
+			"check":"True",
+			"mma_leaves":44,
+			"ws_leaves":62,
+			"mma":"(Inequality[0, Less, x, Less, 1] && (y == -Sqrt[1 - x^2] || y == Sqrt[1 - x^2])) || (x == 1 && y == 0)"
+		},
+		{
+			"id":"cad04",
+			"mma_seconds":6.684e-4,
+			"check":"True",
+			"mma_leaves":160,
+			"ws_leaves":110,
+			"mma":"(x < Root[-27 + 4*#1^3 & , 1, 0] && y > Root[1 - x*#1 + #1^3 & , 1]) || (x == Root[-27 + 4*#1^3 & , 1, 0] && (Inequality[Root[1 - x*#1 + #1^3 & , 1], Less, y, Less, Root[1 - x*#1 + #1^3 & , 2]] || y > Root[1 - x*#1 + #1^3 & , 2])) || (x > Root[-27 + 4*#1^3 & , 1, 0] && (Inequality[Root[1 - x*#1 + #1^3 & , 1], Less, y, Less, Root[1 - x*#1 + #1^3 & , 2]] || y > Root[1 - x*#1 + #1^3 & , 3]))"
+		},
+		{
+			"id":"cad05",
+			"mma_seconds":4.7910000000000004e-4,
+			"check":"True",
+			"mma_leaves":43,
+			"ws_leaves":43,
+			"mma":"(x < 0 && y < x^(-1)) || (Inequality[2 - Sqrt[3], Less, x, Less, 2 + Sqrt[3]] && Inequality[x^(-1), Less, y, Less, 4 - x])"
+		},
+		{
+			"id":"cad06",
+			"mma_seconds":8.568e-4,
+			"check":"True",
+			"mma_leaves":91,
+			"ws_leaves":136,
+			"mma":"(x == -1 && y == 0) || (Inequality[-1, Less, x, Less, 0] && (y == -Sqrt[-x + x^3] || y == Sqrt[-x + x^3])) || (x == 0 && y == 0) || (x == 1 && y == 0) || (x > 1 && (y == -Sqrt[-x + x^3] || y == Sqrt[-x + x^3]))"
+		},
+		{
+			"id":"cad07",
+			"mma_seconds":4.932e-4,
+			"check":"True",
+			"mma_leaves":35,
+			"ws_leaves":35,
+			"mma":"Inequality[-1, Less, x, Less, 1] && Inequality[Root[-1 + x^4 + #1^4 & , 1], Less, y, Less, Root[-1 + x^4 + #1^4 & , 2]]"
+		},
+		{
+			"id":"cad08",
+			"mma_seconds":1.46505e-3,
+			"check":"True",
+			"mma_leaves":205,
+			"ws_leaves":213,
+			"mma":"(x < -1 && y > x) || (Inequality[-1, LessEqual, x, Less, -(1\/Sqrt[2])] && (Inequality[x, Less, y, Less, -Sqrt[1 - x^2]] || y > Sqrt[1 - x^2])) || (x == -(1\/Sqrt[2]) && y > Sqrt[1 - x^2]) || (Inequality[-(1\/Sqrt[2]), Less, x, Less, 1\/Sqrt[2]] && (Inequality[-Sqrt[1 - x^2], Less, y, Less, x] || y > Sqrt[1 - x^2])) || (x == 1\/Sqrt[2] && (Inequality[-Sqrt[1 - x^2], Less, y, Less, x] || y > x)) || (Inequality[1\/Sqrt[2], Less, x, LessEqual, 1] && (Inequality[-Sqrt[1 - x^2], Less, y, Less, Sqrt[1 - x^2]] || y > x)) || (x > 1 && y > x)"
+		},
+		{
+			"id":"cad09",
+			"mma_seconds":3.3665e-4,
+			"check":"True",
+			"mma_leaves":27,
+			"ws_leaves":27,
+			"mma":"Inequality[0, Less, x, Less, 2] && Inequality[-Sqrt[x^3], Less, y, Less, Sqrt[x^3]]"
+		},
+		{
+			"id":"cad10",
+			"mma_seconds":1.1639999999999999e-3,
+			"check":"True",
+			"mma_leaves":104,
+			"ws_leaves":110,
+			"mma":"(Inequality[-2, Less, x, Less, 0] && Inequality[-Sqrt[4 - x^2], Less, y, Less, Sqrt[4 - x^2]]) || (Inequality[0, LessEqual, x, Less, 2] && (Inequality[-Sqrt[4 - x^2], Less, y, Less, -Sqrt[2*x - x^2]] || Inequality[Sqrt[2*x - x^2], Less, y, Less, Sqrt[4 - x^2]]))"
+		},
+		{
+			"id":"cad11",
+			"mma_seconds":6.023500000000001e-4,
+			"check":"True",
+			"mma_leaves":73,
+			"ws_leaves":73,
+			"mma":"Inequality[-1, Less, x, Less, 1] && Inequality[-Sqrt[1 - x^2], Less, y, Less, Sqrt[1 - x^2]] && Inequality[-Sqrt[1 - x^2 - y^2], Less, z, Less, Sqrt[1 - x^2 - y^2]]"
+		},
+		{
+			"id":"cad12",
+			"mma_seconds":8.1228e-3,
+			"check":"True",
+			"mma_leaves":1025,
+			"ws_leaves":1089,
+			"mma":"(Inequality[-Sqrt[2\/3], Less, x, LessEqual, -(1\/Sqrt[2])] && Inequality[-1\/2*x - Sqrt[2 - 3*x^2]\/2, Less, y, Less, -1\/2*x + Sqrt[2 - 3*x^2]\/2] && z == Sqrt[1 - x^2 - y^2]) || (Inequality[-(1\/Sqrt[2]), Less, x, LessEqual, 1\/Sqrt[2]] && ((Inequality[-1\/2*x - Sqrt[2 - 3*x^2]\/2, Less, y, LessEqual, -1\/2*x + Sqrt[2 - 3*x^2]\/2] && z == Sqrt[1 - x^2 - y^2]) || (Inequality[-1\/2*x + Sqrt[2 - 3*x^2]\/2, Less, y, Less, Sqrt[1 - x^2]] && (z == -Sqrt[1 - x^2 - y^2] || z == Sqrt[1 - x^2 - y^2])) || (y == Sqrt[1 - x^2] && z == -Sqrt[1 - x^2 - y^2]))) || (Inequality[1\/Sqrt[2], Less, x, Less, Sqrt[2\/3]] && ((y == -Sqrt[1 - x^2] && z == -Sqrt[1 - x^2 - y^2]) || (Inequality[-Sqrt[1 - x^2], Less, y, Less, -1\/2*x - Sqrt[2 - 3*x^2]\/2] && (z == -Sqrt[1 - x^2 - y^2] || z == Sqrt[1 - x^2 - y^2])) || (Inequality[-1\/2*x - Sqrt[2 - 3*x^2]\/2, LessEqual, y, LessEqual, -1\/2*x + Sqrt[2 - 3*x^2]\/2] && z == Sqrt[1 - x^2 - y^2]) || (Inequality[-1\/2*x + Sqrt[2 - 3*x^2]\/2, Less, y, Less, Sqrt[1 - x^2]] && (z == -Sqrt[1 - x^2 - y^2] || z == Sqrt[1 - x^2 - y^2])) || (y == Sqrt[1 - x^2] && z == -Sqrt[1 - x^2 - y^2]))) || (x == Sqrt[2\/3] && ((y == -Sqrt[1 - x^2] && z == -Sqrt[1 - x^2 - y^2]) || (Inequality[-Sqrt[1 - x^2], Less, y, Less, -1\/2*x - Sqrt[2 - 3*x^2]\/2] && (z == -Sqrt[1 - x^2 - y^2] || z == Sqrt[1 - x^2 - y^2])) || (y == -1\/2*x - Sqrt[2 - 3*x^2]\/2 && z == Sqrt[1 - x^2 - y^2]) || (Inequality[-1\/2*x - Sqrt[2 - 3*x^2]\/2, Less, y, Less, Sqrt[1 - x^2]] && (z == -Sqrt[1 - x^2 - y^2] || z == Sqrt[1 - x^2 - y^2])) || (y == Sqrt[1 - x^2] && z == -Sqrt[1 - x^2 - y^2]))) || (Inequality[Sqrt[2\/3], Less, x, Less, 1] && ((y == -Sqrt[1 - x^2] && z == -Sqrt[1 - x^2 - y^2]) || (Inequality[-Sqrt[1 - x^2], Less, y, Less, Sqrt[1 - x^2]] && (z == -Sqrt[1 - x^2 - y^2] || z == Sqrt[1 - x^2 - y^2])) || (y == Sqrt[1 - x^2] && z == -Sqrt[1 - x^2 - y^2]))) || (x == 1 && y == 0 && z == 0)"
+		},
+		{
+			"id":"cad13",
+			"mma_seconds":6.30125e-3,
+			"check":"True",
+			"mma_leaves":417,
+			"ws_leaves":477,
+			"mma":"(Inequality[Root[-2 - 4*#1 + #1^3 & , 1, 0], Less, x, Less, Root[-2 - 4*#1 + #1^3 & , 2, 0]] && ((Inequality[Root[1 + (-4*x^2 + x^4)*#1^2 + x^2*#1^4 & , 1], Less, y, Less, Root[1 + (-4*x^2 + x^4)*#1^2 + x^2*#1^4 & , 2]] && Inequality[1\/(x*y), Less, z, Less, Sqrt[4 - x^2 - y^2]]) || (Inequality[Root[1 + (-4*x^2 + x^4)*#1^2 + x^2*#1^4 & , 3], Less, y, Less, Root[1 + (-4*x^2 + x^4)*#1^2 + x^2*#1^4 & , 4]] && Inequality[-Sqrt[4 - x^2 - y^2], Less, z, Less, 1\/(x*y)]))) || (Inequality[Root[2 - 4*#1 + #1^3 & , 2, 0], Less, x, Less, Root[2 - 4*#1 + #1^3 & , 3, 0]] && ((Inequality[Root[1 + (-4*x^2 + x^4)*#1^2 + x^2*#1^4 & , 1], Less, y, Less, Root[1 + (-4*x^2 + x^4)*#1^2 + x^2*#1^4 & , 2]] && Inequality[-Sqrt[4 - x^2 - y^2], Less, z, Less, 1\/(x*y)]) || (Inequality[Root[1 + (-4*x^2 + x^4)*#1^2 + x^2*#1^4 & , 3], Less, y, Less, Root[1 + (-4*x^2 + x^4)*#1^2 + x^2*#1^4 & , 4]] && Inequality[1\/(x*y), Less, z, Less, Sqrt[4 - x^2 - y^2]])))"
+		},
+		{
+			"id":"cad14",
+			"mma_seconds":1.1001000000000001e-3,
+			"check":"True",
+			"mma_leaves":89,
+			"ws_leaves":89,
+			"mma":"(Inequality[-1, Less, x, Less, 0] && Inequality[-Sqrt[1 - x^2], Less, y, Less, 0] && Inequality[-Sqrt[x*y], Less, z, Less, Sqrt[x*y]]) || (Inequality[0, Less, x, Less, 1] && Inequality[0, Less, y, Less, Sqrt[1 - x^2]] && Inequality[-Sqrt[x*y], Less, z, Less, Sqrt[x*y]])"
+		},
+		{
+			"id":"qe01",
+			"mma_seconds":1.117e-3,
+			"check":"True",
+			"mma_leaves":49,
+			"ws_leaves":27,
+			"mma":"(a == 0 && b == 0 && c > 0) || (a >= 0 && b == 0 && c > 0 && -b^2 + 4*a*c > 0) || (a > 0 && -b^2 + 4*a*c > 0)"
+		},
+		{
+			"id":"qe02",
+			"mma_seconds":6.758000000000001e-4,
+			"check":"True",
+			"mma_leaves":7,
+			"ws_leaves":7,
+			"mma":"a <= -2 || a >= 2"
+		},
+		{
+			"id":"qe03",
+			"mma_seconds":8.3745e-4,
+			"check":"True",
+			"mma_leaves":10,
+			"ws_leaves":11,
+			"mma":"Inequality[-1, Less, x, Less, 1\/Sqrt[2]]"
+		},
+		{
+			"id":"qe04",
+			"mma_seconds":5.718499999999999e-4,
+			"check":"True",
+			"mma_leaves":13,
+			"ws_leaves":9,
+			"mma":"a^2 - 4*b <= 0 && b >= 0"
+		},
+		{
+			"id":"qe05",
+			"mma_seconds":6.2225e-4,
+			"check":"True",
+			"mma_leaves":16,
+			"ws_leaves":17,
+			"mma":"Inequality[-Sqrt[2], LessEqual, a, LessEqual, Sqrt[2]]"
+		},
+		{
+			"id":"qe06",
+			"mma_seconds":1.6170000000000002e-3,
+			"check":"True",
+			"mma_leaves":32,
+			"ws_leaves":32,
+			"mma":"(a < 0 && b <= (2*Sqrt[-a^3])\/(3*Sqrt[3])) || (a >= 0 && b < 0)"
+		},
+		{
+			"id":"qe07",
+			"mma_seconds":1.03885e-3,
+			"check":"True",
+			"mma_leaves":6,
+			"ws_leaves":7,
+			"mma":"Inequality[-1, LessEqual, a, LessEqual, 1]"
+		},
+		{
+			"id":"qe08",
+			"mma_seconds":2.0935e-4,
+			"check":"True",
+			"mma_leaves":1,
+			"ws_leaves":1,
+			"mma":"True"
+		},
+		{
+			"id":"qe09",
+			"mma_seconds":5.692000000000001e-4,
+			"check":"True",
+			"mma_leaves":1,
+			"ws_leaves":1,
+			"mma":"False"
+		},
+		{
+			"id":"qe10",
+			"mma_seconds":7.2105e-4,
+			"check":"True",
+			"mma_leaves":21,
+			"ws_leaves":21,
+			"mma":"(a^2 - 4*b < 0 && b > 0) || (a > 0 && b > 0)"
+		},
+		{
+			"id":"fi01",
+			"mma_seconds":1.384e-3,
+			"check":"True",
+			"mma_leaves":18,
+			"ws_leaves":18,
+			"mma":"{{x -> -5\/8, y -> -1\/8*Sqrt[39]}}"
+		},
+		{
+			"id":"fi02",
+			"mma_seconds":6.0535e-4,
+			"check":"True",
+			"mma_leaves":14,
+			"ws_leaves":17,
+			"mma":"{{x -> 2, y -> -7^(1\/3)}}"
+		},
+		{
+			"id":"fi03",
+			"mma_seconds":9.892500000000001e-4,
+			"check":"True",
+			"mma_leaves":17,
+			"ws_leaves":17,
+			"mma":"{{x -> 25\/64, y -> 75\/128, z -> 35\/64}}"
+		},
+		{
+			"id":"fi04",
+			"mma_seconds":4.3145e-4,
+			"check":"True",
+			"mma_leaves":1,
+			"ws_leaves":1,
+			"mma":"{}"
+		},
+		{
+			"id":"fi05",
+			"mma_seconds":7.3165e-4,
+			"check":"True",
+			"mma_leaves":22,
+			"ws_leaves":21,
+			"mma":"{{x -> Sqrt[2], y -> 2^(1\/4)*Sqrt[3]}}"
+		}
+	]
+}

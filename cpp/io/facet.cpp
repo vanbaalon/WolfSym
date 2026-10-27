@@ -398,7 +398,7 @@ std::vector<Tok> lex(const std::string& in) {
             }
             if (in.compare(i, 4, "...?") == 0) i += 4;
             else if (in.compare(i, 3, "...") == 0) i += 3;
-            out.push_back({T::Ident, in.substr(start, i - start), start, space});
+            out.push_back({T::Ident, utf8_nfc_identifier(in.substr(start, i - start)), start, space});
             continue;
         }
         if (c == '"') {

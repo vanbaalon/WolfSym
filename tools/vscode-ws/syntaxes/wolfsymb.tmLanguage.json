@@ -28,7 +28,22 @@
    "include": "#patterns"
   },
   {
+   "include": "#unicodeNumbers"
+  },
+  {
+   "include": "#unicodeDomains"
+  },
+  {
+   "include": "#unicodeCalculus"
+  },
+  {
+   "include": "#unicodeRoots"
+  },
+  {
    "include": "#operators"
+  },
+  {
+   "include": "#unicodeIdentifiers"
   }
  ],
  "repository": {
@@ -74,11 +89,11 @@
   },
   "builtins": {
    "name": "support.function.wolfsymb",
-   "match": "\\b(hypergeometric0F1Regularized|hypergeometric1F1Regularized|hypergeometric2F1Regularized|hypergeometricPFQRegularized|hypergeometricPFQDerivative|polynomialQuotientRemainder|interpolatingPolynomial|interpolationDerivative|inverseFourierTransform|inverseLaplaceTransform|inverseMellinTransform|rationalizeDenominator|fromContinuedFraction|covariantDerivative|hyperParameterLimit|numericEigenvectors|polynomialRemainder|contiguousRelation|generatingFunction|hyperEpsilonExpand|hyperMonodromyPlot|linearSystemSeries|numericEigensystem|numericEigenvalues|polynomialQuotient|changeCoordinates|coefficientArrays|continuedFraction|hypergeometric0F1|hypergeometric1F1|hypergeometric2F1|hypergeometricPFQ|integerPartitions|linearSystemValue|minimalPolynomial|multistartMinimum|seriesCoefficient|taylorCoefficient|weierstrassPPrime|chineseRemainder|deleteDuplicates|factorSquareFree|fourierTransform|hyperShiftReduce|laplaceTransform|numericMatrixExp|polynomialReduce|primitiveElement|weierstrassSigma|coefficientList|expandNumerator|expressionGraph|hyperAsymptotic|hypergeometricU|jacobiAmplitude|kroneckerSymbol|mellinTransform|numericEvaluate|numericFunction|powerRecurrence|replaceRepeated|rewriteFixpoint|riemannSymmetry|weierstrassZeta|diagonalMatrix|findRootReport|fractionalPart|functionExpand|harmonicNumber|hyperMonodromy|mmaRuleDelayed|mmaUnsupported|parametricPlot|simplifyModulo|splittingField|stieltjesGamma|antisymmetric|appellF1Slice|complexExpand|constantArray|ellipticTheta|enclosurePlot|eulerLagrange|expIntegralEi|factorInteger|gammaSimplify|groebnerBasis|hyperContinue|hyperExplorer|hyperPathPlot|hyperSimplify|integerDigits|interpolation|latticeReduce|machineNumber|mmaReplaceAll|numericalRank|polynomialGCD|polynomialLCM|powerSimplify|riemannTensor|rootIntervals|specialValues|stringReplace|subresultants|tensorNetwork|arrayFlatten|canonicalize|coshIntegral|discriminant|divisorSigma|dsolveLinear|eigenvectors|expIntegralE|findInstance|fullSimplify|hyperLaurent|hyperRiemann|intersection|jacobiSymbol|metricTensor|mmaConjugate|ndsolveValue|packedMatrix|permutations|sinhIntegral|stringRiffle|tensorReduce|trigSimplify|weierstrassP|airyAiPrime|airyBiPrime|annihilator|bracketRoot|christoffel|coefficient|contourPlot|convergents|cosIntegral|deleteCases|denominator|densityPlot|differences|eigensystem|eigenvalues|extendedGCD|findMinimum|gegenbauerC|hurwitzZeta|hyperSheets|kretschmann|linearSolve|logIntegral|matrixPower|numberField|overlayPlot|powerExpand|publishPlot|rationalize|ricciScalar|sinIntegral|sparseArray|tensorBasis|accumulate|chebyshevT|chebyshevU|complement|components|dimensions|ellipticPi|equivalent|hyperPlane|hyperPoles|indexRange|indexSpace|jordanForm|leviCivita|lieAlgebra|matrixRank|nintegrate|pochhammer|productLog|reduceReal|rootReduce|samplePlot|stringJoin|tensorHead|toRadicals|trigExpand|trigFactor|trigReduce|whittakerW|withDomain|applyList|carlsonRC|carlsonRD|carlsonRF|carlsonRG|carlsonRJ|conjugate|decompose|eliminate|ellipticE|ellipticF|ellipticK|expToTrig|factorial|frobenius|geodesics|hyperEval|hyperFast|hyperGerm|hyperPlan|hyperPlot|laplacian|legendreP|legendreQ|mapThread|matrixExp|moebiusMu|nextPrime|nullSpace|numerator|partition|piecewise|polygamma|rangeList|resultant|rowReduce|signature|symmetric|timesList|transpose|trigToExp|variables|anticomm|appellF1|appellF2|appellF3|appellF4|binomial|divisors|einstein|eulerPhi|exponent|findRoot|fresnelC|fresnelS|gridPlot|identity|integerQ|jacobiCN|jacobiDN|jacobiSN|listPlot|mapApply|nestList|numericQ|odeEvent|padRight|position|powerMod|quotient|savePlot|simplify|solveFor|toString|together|truncate|unitStep|zeroForm|algebra|barnesG|besselI|besselJ|besselK|besselY|ceiling|collect|epsilon|explain|flatten|indices|inverse|memberQ|members|mmaRule|ndsolve|numberQ|options|padLeft|partial|polyLog|prepend|primePi|residue|reverse|rewrite|riemann|rootSum|setCase|setPart|sqrtDet|subsets|airyAi|airyBi|append|approx|cached|cancel|delete|denest|dsolve|expand|factor|fderiv|isZero|length|matchQ|matrix|metric|normal|nsolve|plot3d|primeQ|refine|riffle|rsolve|search|select|slider|thread|tuples|abort|acosh|apart|apply|array|asinh|atan2|atanh|cases|clamp|clear|count|delta|evenQ|first|floor|freeQ|gamma|guide|headQ|hyper|limit|listQ|lower|mapAt|mixed|mmaIm|mmaRe|nabla|names|outer|prime|raise|range|ricci|roots|round|solve|subst|total|trace|union|acos|asin|atan|ceil|chop|clip|comm|cond|cosh|coth|csch|deps|diag|drop|erfc|erfi|fold|help|info|join|last|list|load|most|nest|oddQ|part|plot|reap|rest|root|save|sech|sign|sinh|sort|span|sqrt|take|tanh|void|zeta|abs|arg|cos|cot|csc|det|dot|erf|exp|gcd|get|hpl|lam|lcm|lhs|log|map|max|min|mod|mpl|neg|not|rhs|sec|set|sin|sow|tan|at|im|op|re|N)(?=\\s*[\\(\\[])"
+   "match": "\\b(hypergeometric0F1Regularized|hypergeometric1F1Regularized|hypergeometric2F1Regularized|hypergeometricPFQRegularized|hypergeometricPFQDerivative|polynomialQuotientRemainder|cylindricalDecomposition|interpolatingPolynomial|interpolationDerivative|inverseFourierTransform|inverseLaplaceTransform|inverseMellinTransform|rationalizeDenominator|fromContinuedFraction|covariantDerivative|hyperParameterLimit|numericEigenvectors|polynomialRemainder|contiguousRelation|generatingFunction|hyperEpsilonExpand|hyperMonodromyPlot|linearSystemSeries|numericEigensystem|numericEigenvalues|polynomialQuotient|changeCoordinates|coefficientArrays|continuedFraction|hypergeometric0F1|hypergeometric1F1|hypergeometric2F1|hypergeometricPFQ|integerPartitions|linearSystemValue|minimalPolynomial|multistartMinimum|seriesCoefficient|taylorCoefficient|weierstrassPPrime|chineseRemainder|deleteDuplicates|factorSquareFree|fourierTransform|hyperShiftReduce|laplaceTransform|numericMatrixExp|polynomialReduce|primitiveElement|weierstrassSigma|coefficientList|expandNumerator|expressionGraph|hyperAsymptotic|hypergeometricU|jacobiAmplitude|kroneckerSymbol|mellinTransform|numericEvaluate|numericFunction|powerRecurrence|replaceRepeated|rewriteFixpoint|riemannSymmetry|transitiveGroup|weierstrassZeta|diagonalMatrix|findRootReport|fractionalPart|functionExpand|harmonicNumber|hyperMonodromy|mmaRuleDelayed|mmaUnsupported|parametricPlot|simplifyModulo|splittingField|stieltjesGamma|antisymmetric|appellF1Slice|complexExpand|constantArray|ellipticTheta|enclosurePlot|eulerLagrange|expIntegralEi|factorInteger|gammaSimplify|groebnerBasis|hyperContinue|hyperExplorer|hyperPathPlot|hyperSimplify|integerDigits|interpolation|latticeReduce|machineNumber|mmaReplaceAll|numericalRank|polynomialGCD|polynomialLCM|powerSimplify|riemannTensor|rootIntervals|specialValues|stringReplace|subresultants|tensorNetwork|arrayFlatten|canonicalize|coshIntegral|discriminant|divisorSigma|dsolveLinear|eigenvectors|expIntegralE|findInstance|fullSimplify|hyperLaurent|hyperRiemann|intersection|jacobiSymbol|metricTensor|mmaConjugate|ndsolveValue|packedMatrix|permutations|sinhIntegral|stringRiffle|tensorReduce|trigSimplify|weierstrassP|airyAiPrime|airyBiPrime|annihilator|bracketRoot|christoffel|coefficient|contourPlot|convergents|cosIntegral|deleteCases|denominator|densityPlot|differences|eigensystem|eigenvalues|extendedGCD|findMinimum|galoisGroup|gegenbauerC|hurwitzZeta|hyperSheets|kretschmann|linearSolve|logIntegral|matrixPower|numberField|overlayPlot|powerExpand|publishPlot|rationalize|ricciScalar|sinIntegral|solveAlways|sparseArray|tensorBasis|accumulate|chebyshevT|chebyshevU|complement|components|dimensions|ellipticPi|equivalent|hyperPlane|hyperPoles|indexRange|indexSpace|jordanForm|leviCivita|lieAlgebra|matrixRank|nintegrate|pochhammer|productLog|reduceReal|rootReduce|samplePlot|stringJoin|tensorHead|toRadicals|trigExpand|trigFactor|trigReduce|whittakerW|withDomain|applyList|carlsonRC|carlsonRD|carlsonRF|carlsonRG|carlsonRJ|conjugate|decompose|eliminate|ellipticE|ellipticF|ellipticK|expToTrig|factorial|frobenius|geodesics|hyperEval|hyperFast|hyperGerm|hyperPlan|hyperPlot|laplacian|legendreP|legendreQ|mapThread|matrixExp|moebiusMu|nextPrime|nullSpace|numerator|partition|piecewise|polygamma|rangeList|resultant|rowReduce|signature|symmetric|timesList|transpose|trigToExp|variables|anticomm|appellF1|appellF2|appellF3|appellF4|binomial|divisors|einstein|eulerPhi|exponent|findRoot|fresnelC|fresnelS|gridPlot|identity|integerQ|jacobiCN|jacobiDN|jacobiSN|listPlot|mapApply|nestList|numericQ|odeEvent|padRight|position|powerMod|quotient|savePlot|simplify|solveFor|toString|together|truncate|unitStep|zeroForm|algebra|barnesG|besselI|besselJ|besselK|besselY|ceiling|collect|epsilon|explain|flatten|indices|inverse|memberQ|members|mmaRule|ndsolve|numberQ|options|padLeft|partial|polyLog|prepend|primePi|residue|resolve|reverse|rewrite|riemann|rootSum|setCase|setPart|sqrtDet|subsets|airyAi|airyBi|append|approx|cached|cancel|delete|denest|dsolve|expand|factor|fderiv|isZero|length|matchQ|matrix|metric|normal|nsolve|plot3d|primeQ|refine|riffle|rsolve|search|select|slider|thread|tuples|abort|acosh|apart|apply|array|asinh|atan2|atanh|cases|clamp|clear|count|delta|evenQ|first|floor|freeQ|gamma|guide|headQ|hyper|limit|listQ|lower|mapAt|mixed|mmaIm|mmaRe|nabla|names|outer|prime|raise|range|ricci|roots|round|solve|subst|total|trace|union|acos|asin|atan|ceil|chop|clip|comm|cond|cosh|coth|csch|deps|diag|drop|erfc|erfi|fold|help|info|join|last|list|load|most|nest|oddQ|part|plot|reap|rest|root|save|sech|sign|sinh|sort|span|sqrt|take|tanh|void|zeta|abs|arg|cos|cot|csc|det|dot|erf|exp|gcd|get|hpl|lam|lcm|lhs|log|map|max|min|mod|mpl|neg|not|rhs|sec|set|sin|sow|tan|at|im|op|re|N)(?=\\s*[\\(\\[])"
   },
   "constants": {
    "name": "constant.language.wolfsymb",
-   "match": "\\b(EulerGamma|Catalan|false|true|All|inf|oo|pi|I)\\b|[πℯ∞ⅈ]"
+   "match": "\\b(EulerGamma|Catalan|false|true|All|inf|oo|pi|I)\\b|[πℯ∞ⅈħℏ]"
   },
   "patterns": {
    "name": "variable.parameter.wolfsymb",
@@ -86,7 +101,43 @@
   },
   "operators": {
    "name": "keyword.operator.wolfsymb",
-   "match": ":=|::|\\|->|->|/\\.|//|&&|\\|\\||<=|>=|!=|==|@|[+\\-*/^=<>!]|[→↦≤≥≠]"
+   "match": ":=|::|\\|->|->|/\\.|//|&&|\\|\\||<=|>=|!=|==|@|[+\\-*/^=<>!]|[→⟶↦≤≥≠⩽⩾≔×·⋅÷−∧∨¬∈]"
+  },
+  "unicodeNumbers": {
+   "patterns": [
+    {
+     "name": "constant.numeric.fraction.wolfsymb",
+     "match": "[¼½¾⅐-⅞]"
+    },
+    {
+     "name": "constant.numeric.degree.wolfsymb",
+     "match": "°"
+    },
+    {
+     "name": "constant.numeric.superscript.wolfsymb",
+     "match": "[⁰¹²³⁴-⁹⁺⁻ⁿ]+"
+    },
+    {
+     "name": "keyword.operator.prime.wolfsymb",
+     "match": "[′″‴]"
+    }
+   ]
+  },
+  "unicodeDomains": {
+   "name": "support.constant.domain.wolfsymb",
+   "match": "[ℝℂℤℚℙ]"
+  },
+  "unicodeCalculus": {
+   "name": "keyword.operator.calculus.wolfsymb",
+   "match": "[∂∑∏∫]"
+  },
+  "unicodeRoots": {
+   "name": "keyword.operator.root.wolfsymb",
+   "match": "[√∛∜]"
+  },
+  "unicodeIdentifiers": {
+   "name": "variable.other.unicode.wolfsymb",
+   "match": "[A-Za-z]*[\\x{00C0}-\\x{00D6}\\x{00D8}-\\x{00F6}\\x{00F8}-\\x{024F}\\x{1E00}-\\x{1EFF}\\x{0386}-\\x{03BF}\\x{03C1}-\\x{03FF}\\x{0400}-\\x{04FF}\\x{2107}\\x{2113}\\x{2118}\\x{2128}\\x{212C}-\\x{212D}\\x{2130}-\\x{2131}\\x{2133}-\\x{2134}\\x{210A}-\\x{2112}\\x{2135}-\\x{2138}\\x{1D400}-\\x{1D7CB}][A-Za-z0-9\\x{00C0}-\\x{00D6}\\x{00D8}-\\x{00F6}\\x{00F8}-\\x{024F}\\x{1E00}-\\x{1EFF}\\x{0386}-\\x{03BF}\\x{03C1}-\\x{03FF}\\x{0400}-\\x{04FF}\\x{2107}\\x{2113}\\x{2118}\\x{2128}\\x{212C}-\\x{212D}\\x{2130}-\\x{2131}\\x{2133}-\\x{2134}\\x{210A}-\\x{2112}\\x{2135}-\\x{2138}\\x{1D400}-\\x{1D7CB}\\x{0300}-\\x{036F}\\x{20D0}-\\x{20F0}\\x{2080}-\\x{2089}\\x{2090}-\\x{209C}\\x{1D62}-\\x{1D6A}]*"
   }
  }
 }

@@ -88,7 +88,7 @@ def worker_main():
             if op == "run":
                 fn = "simplify" if msg["mode"] == "S" else "fullSimplify"
                 a = msg["assume_ws"]
-                eqs = [a.replace(" = ", " == ")] if msg.get("sampler") else None   # equation cases: modulo=
+                eqs = [x.replace(" = ", " == ") for x in a.split(" && ")] if msg.get("sampler") else None   # equation cases: modulo=
                 text = f"assuming({a}, {fn}({msg['ws']}))" if a else f"{fn}({msg['ws']})"
                 t0 = time.perf_counter()
                 out = w.simplify(w.parse(msg["ws"]), modulo=eqs) if eqs else run_text(text)
@@ -137,7 +137,7 @@ def worker_main():
                     a = msg0["assume_ws"]
                     expr = f"({out}) - ({msg0['ws']})"
                     if msg0.get("sampler"):
-                        reply["exact"] = str(w.simplify(w.parse(expr), modulo=[a.replace(" = ", " == ")])) == "0"
+                        reply["exact"] = str(w.simplify(w.parse(expr), modulo=[x.replace(" = ", " == ") for x in a.split(" && ")])) == "0"
                     else:
                         text = f"assuming({a}, simplify({expr}))" if a else f"simplify({expr})"
                         reply["exact"] = str(run_text(text)) == "0"

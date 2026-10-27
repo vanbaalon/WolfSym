@@ -5,6 +5,7 @@
 #include <map>
 #include <set>
 
+#include "core/utf8.hpp"
 #include "expr/ops.hpp"
 
 namespace wolfsymb {
@@ -548,7 +549,66 @@ const std::vector<std::pair<std::string, std::string>>& greek_names() {
     return g;
 }
 
+// Subscript characters at the end of a name (x₁, vₓ) -> Subscript[x, 1] / Subscript[v, x]: Mathematica symbols
+// cannot contain them. Returns the ASCII/Greek letter or digit a subscript code point stands for, else "".
+const char* mma_subscript_char(uint32_t cp) {
+    static const char* digits[] = {"0", "1", "2", "3", "4", "5", "6", "7", "8", "9"};
+    if (cp >= 0x2080 && cp <= 0x2089) return digits[cp - 0x2080];
+    switch (cp) {
+        case 0x2090: return "a"; case 0x2091: return "e"; case 0x2092: return "o"; case 0x2093: return "x";
+        case 0x2095: return "h"; case 0x2096: return "k"; case 0x2097: return "l"; case 0x2098: return "m";
+        case 0x2099: return "n"; case 0x209A: return "p"; case 0x209B: return "s"; case 0x209C: return "t";
+        case 0x1D62: return "i"; case 0x1D63: return "r"; case 0x1D64: return "u"; case 0x1D65: return "v";
+        case 0x1D66: return "\\[Beta]"; case 0x1D67: return "\\[Gamma]"; case 0x1D68: return "\\[Rho]";
+        case 0x1D69: return "\\[Phi]"; case 0x1D6A: return "\\[Chi]";
+        default: return "";
+    }
+}
+
+// Inverse of the printer's Subscript[x, 1] handling: the subscript text for a digit string or a letter string
+// (every character must have a subscript form), or "" when there is none.
+std::string mma_subscript_text(const std::string& t) {
+    std::string out;
+    for (char c : t) {
+        uint32_t cp = 0;
+        if (c >= '0' && c <= '9') cp = 0x2080 + (c - '0');
+        else {
+            for (uint32_t k : {0x2090u, 0x2091u, 0x2092u, 0x2093u, 0x2095u, 0x2096u, 0x2097u, 0x2098u, 0x2099u, 0x209Au,
+                               0x209Bu, 0x209Cu, 0x1D62u, 0x1D63u, 0x1D64u, 0x1D65u})
+                if (mma_subscript_char(k)[0] == c && mma_subscript_char(k)[1] == 0) cp = k;
+        }
+        if (!cp) return "";
+        utf8_append(out, cp);
+    }
+    return out;
+}
+
 std::string mma_symbol(const std::string& s) {
+    {   // trailing run of subscript characters
+        size_t cut = s.size();
+        std::vector<std::string> parts;                 // subscript pieces, right to left
+        while (cut > 0) {
+            size_t b = cut - 1;
+            while (b > 0 && ((unsigned char)s[b] & 0xC0) == 0x80) --b;
+            uint32_t cp = 0;
+            if (!utf8_decode(s, b, cp)) break;
+            const char* t = mma_subscript_char(cp);
+            if (!*t) break;
+            parts.push_back(t);
+            cut = b;
+        }
+        if (cut > 0 && cut < s.size()) {
+            std::string digits, letters, sub;
+            for (auto it = parts.rbegin(); it != parts.rend(); ++it) {
+                bool d = (*it)[0] >= '0' && (*it)[0] <= '9';
+                if (d) { if (!letters.empty()) { sub += (sub.empty() ? "" : ", ") + letters; letters.clear(); } digits += *it; }
+                else { if (!digits.empty()) { sub += (sub.empty() ? "" : ", ") + digits; digits.clear(); } letters += *it; }
+            }
+            if (!digits.empty()) sub += (sub.empty() ? "" : ", ") + digits;
+            if (!letters.empty()) sub += (sub.empty() ? "" : ", ") + letters;
+            return "Subscript[" + mma_symbol(s.substr(0, cut)) + ", " + sub + "]";
+        }
+    }
     if (s == "pi") return "Pi";
     if (s == "true") return "True";
     if (s == "false") return "False";
@@ -1180,6 +1240,11 @@ private:
             if (needs.size() > 1) fail(h + ": Modulus and Gaussian integers cannot be combined");
             if (needs.empty()) return F::compound(op_it->second, args);
             return F::compound(op_it->second, args, {{"need", needs[0]}});
+        }
+        if (h == "Subscript" && a.size() == 2 && a[0]->tag == F::Tag::Sym &&
+            (a[1]->tag == F::Tag::Int || a[1]->tag == F::Tag::Sym) && a[1]->text[0] != '-') {   // Subscript[x, 1] -> x₁
+            std::string sub = mma_subscript_text(a[1]->text);
+            if (!sub.empty()) return F::sym(a[0]->text + sub);
         }
         if (h == "Plus") return F::compound("+", a);
         if (h == "NonCommutativeMultiply") return F::compound("ncmul", a);

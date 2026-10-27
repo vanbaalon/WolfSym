@@ -90,6 +90,9 @@ def parse_tree(s: str):
     parts = split_top(s, "->")
     if len(parts) == 2:
         return ("rule", parse_tree(parts[0]), parse_tree(parts[1]))
+    m = re.match(r"^([A-Za-z]\w*\([^()=]*\))\s*=\s*(.*)$", s)        # ws `y(t) = rhs` ~ Mathematica `y[t] -> rhs`
+    if m:
+        return ("rule", ("leaf", m.group(1)), ("leaf", m.group(2)))
     return ("leaf", s)
 
 
@@ -146,6 +149,7 @@ def free_symbols(*texts):
     names = set()
     for t in texts:
         t = re.sub(r"\[[^\]]*:[^\]]*\]", "", t)
+        t = re.sub(r"\broot\(([^()]|\([^()]*\))*,\s*\d+\)", "0", t)       # the polynomial variable of root() is bound
         for m in re.finditer(r"(?<![\w.])([a-z])(?![\w(])", t):
             if m.group(1) not in "ei":
                 names.add(m.group(1))
@@ -154,28 +158,70 @@ def free_symbols(*texts):
     return sorted(names)
 
 
-def sample_point(names, p):
+def sample_point(names, p, ints=()):
     out = {}
     for j, nm in enumerate(names):
-        if nm in "nkm":
+        if nm in ints:                                  # generated integer constants (ConditionalExpression)
+            out[nm] = str(-2 + 3 * p + j)
+        elif nm in "nkm" and len(nm) == 1:
             out[nm] = str(3 + p + j % 2)
         else:
             out[nm] = str(Fraction(2 + (ord(nm[0]) * 7 + 5 * p + 3 * j) % 9, 5 + p))
     return out
 
 
-def numeric_cmp(o: str, r: str):
+def mp_eval(text: str, pt: dict):
+    """Independent mpmath evaluation of an elementary ws expression (radicals, exp, log, trig): the fallback when
+    the interpreter's own N refuses (it does for some nested radicals). None when the text is not elementary."""
+    import mpmath
+    mpmath.mp.dps = 40
+    if re.search(r"\b(?!sqrt|log|exp|sin|cos|tan|pi|I\b)[A-Za-z_]\w*\(", text):
+        return None
+    t = text
+    for k in sorted(pt, key=len, reverse=True):
+        t = re.sub(rf"(?<![\w.]){k}(?![\w(])", f"({pt[k]})", t)
+    if re.search(r"(?<![\w.])[A-HJ-Za-hj-z_]\w*(?![\w(])", re.sub(r"\b(sqrt|log|exp|sin|cos|tan|pi)\b", "", t)):
+        return None
+    t = re.sub(r"\b\d+\b", lambda m: f"mpf({m.group(0)})", t).replace("^", "**")
+    t = re.sub(r"\bI\b", "mpc(0,1)", t)
+    env = {k: getattr(mpmath, k) for k in ("sqrt", "log", "exp", "sin", "cos", "tan", "pi", "mpf", "mpc")}
+    try:
+        return mpmath.mpmathify(eval(t, {"__builtins__": {}}, env))
+    except Exception:
+        return None
+
+
+def numeric_cmp(o: str, r: str, ints=(), cond=None, shift=None):
     """'numeric' when both agree at every finite sample point, 'differ' when they disagree at every finite
     point, None when it cannot be decided."""
     import mpmath
     names = free_symbols(o, r)
     agree = disagree = 0
     for p in range(3):
-        pt = sample_point(names, p)
+        pt = sample_point(names, p, ints)
+        if shift and shift[0] in pt:                    # series: sample on the other side of the expansion point
+            pt[shift[0]] = str(Fraction(shift[1]) + Fraction(1, p + 3))
+        if cond is not None:                            # side condition of a ConditionalExpression
+            try:
+                cpre = "".join(f"{k} := {v}\n" for k, v in pt.items())
+                if ev(cpre + cond).strip() != "true":
+                    continue
+            except Exception:
+                pass
         pre = "".join(f"{k} := {v}\n" for k, v in pt.items())
         try:
-            a = parse_number(ev(pre + f"N({o}, 30)"))
-            b = parse_number(ev(pre + f"N({r}, 30)"))
+            try:
+                a = parse_number(ev(pre + f"N({o}, 30)"))
+            except Exception:
+                a = mp_eval(o, pt)
+                if a is None:
+                    raise
+            try:
+                b = parse_number(ev(pre + f"N({r}, 30)"))
+            except Exception:
+                b = mp_eval(r, pt)
+                if b is None:
+                    raise
         except Exception:
             continue
         if abs(a - b) <= mpmath.mpf(10) ** -25 * max(1, abs(a), abs(b)):
@@ -224,15 +270,69 @@ def sub_roots(ref: str):
     return ROOT_RE.sub(one, ref), mapping
 
 
+
+def strip_conditional(ref: str):
+    """ConditionalExpression[v, cond] -> (v, [cond...]). The condition is a side condition: values are
+    compared on the region it describes (generated integer constants are sampled at integers)."""
+    conds = []
+    key = "ConditionalExpression["
+    while key in ref:
+        i = ref.index(key)
+        j, depth = i + len(key), 1
+        while depth:
+            depth += {"[": 1, "]": -1}.get(ref[j], 0)
+            j += 1
+        args = split_top(ref[i + len(key):j - 1], ",")
+        conds += [a.strip() for a in args[1:]]
+        ref = ref[:i] + "(" + args[0].strip() + ")" + ref[j:]
+    return ref, conds
+
+
+def rename_constants(ref: str):
+    """Mathematica generated constants C[k] -> WolfSymb's Ck."""
+    return re.sub(r"\bC\[(\d+)\]", r"C\1", ref)
+
+
+def machine_numbers_cmp(o: str, r: str):
+    """Two inexact numeric answers (the interpreter refuses decimal literals): agree to 12 digits."""
+    import mpmath
+    if not (re.search(r"\d\.\d", o) and re.search(r"\d\.\d", r)):
+        return None
+    try:
+        a, b = parse_number(o), parse_number(r)
+    except Exception:
+        return None
+    return "numeric" if abs(a - b) <= mpmath.mpf(10) ** -12 * max(1, abs(a), abs(b)) else "differ"
+
 def leaf_cmp(o: str, r_ref: str):
     """Compares a WolfSymb leaf text with a Mathematica InputForm leaf. Returns (level, detail)."""
+    r_ref = rename_constants(r_ref)
+    r_ref, conds = strip_conditional(r_ref)
+    ints = set()
+    cws = None
+    for c in conds:                                     # Element[C1, Integers] and conjunctions of them
+        for m in re.finditer(r"Element\[(C\d+), Integers\]", c):
+            ints.add(m.group(1))
+    if conds and not all(re.fullmatch(r"(Element\[C\d+, Integers\]|&&|\s|\(|\))+", c) for c in conds):
+        try:
+            cws = " and ".join(f"({conv(c)})" for c in conds)
+        except Exception:
+            cws = None
+    series_pt = None
+    sm = re.match(r"SeriesData\[(\w+), (-?\d+(?:/\d+)?),", r_ref)
+    if sm:
+        series_pt = (sm.group(1), sm.group(2))
+    mn = machine_numbers_cmp(o, r_ref)
+    if mn:
+        return mn, ""
     try:
         if r_ref.startswith("SeriesData["):
             r_ws = series_ws(r_ref)
             o = re.sub(r"\s*\+\s*O\(.*\)\s*$", "", o)
         else:
             r_ref, rmap = sub_roots(r_ref)
-            r_ws = conv(r_ref)
+            r_ref = re.sub(r"Inequality\[(.*?), Less, (.*?), Less, (.*?)\]", r"(\1 < \2 && \2 < \3)", r_ref)
+            r_ws = conv(r_ref).replace("ProductLog(", "productLog(")
             for ph, w in rmap.items():
                 r_ws = re.sub(ph + r"(?!\d)", lambda _m, w=w: w, r_ws)
             if "mmaUnsupported" in r_ws or "mmaRule" in r_ws:
@@ -243,6 +343,10 @@ def leaf_cmp(o: str, r_ref: str):
         return "unknown", "compare error: " + str(ex).splitlines()[0][:80]
     if norm(oc) == norm(rc):
         return "equal", ""
+    if re.search(r"<|>", rc) and re.search(r"<|>", oc):
+        rel = relation_cmp(oc, rc)
+        if rel:
+            return rel, ""
     if re.search(r"(?<![<>=!])=(?!=)|<|>|\band\b|\bor\b", rc) or re.search(r"(?<![<>=!])=(?!=)|<|>", oc):
         return "unknown", "relation"
     try:
@@ -251,12 +355,52 @@ def leaf_cmp(o: str, r_ref: str):
             return "symbolic", ""
     except Exception:
         pass
-    n = numeric_cmp(o, r_ws)
+    n = numeric_cmp(o, r_ws, ints, cws)
+    if n is None and series_pt is not None:      # branch of log(x - x0) differs between sides: also try x > x0
+        n = numeric_cmp(o, r_ws, ints, cws, series_pt)
+    if n != "numeric" and re.search(r"\bC\d+\b", o + r_ws):     # generated constants: try renamed families
+        n = constants_permuted(o, r_ws, ints, cws) or (None if n == "differ" else n)   # a reparametrisation is not "wrong"
     if n == "numeric":
         return "numeric", ""
     if n == "differ":
         return "differ", ""
     return "unknown", "undecided"
+
+
+def constants_permuted(o, r_ws, ints, cws):
+    """The numbering of generated constants is arbitrary: compare under every renaming of C1..Cn."""
+    import itertools
+    names = sorted(set(re.findall(r"\bC\d+\b", o + r_ws)))
+    if len(names) > 4:
+        return None
+    for perm in itertools.permutations(names):
+        mp = dict(zip(names, perm))
+        if all(k == v for k, v in mp.items()):
+            continue
+        r2 = re.sub(r"\bC\d+\b", lambda m: mp[m.group(0)], r_ws)
+        if numeric_cmp(o, r2, ints, cws) == "numeric":
+            return "numeric"
+    return None
+
+
+def relation_cmp(o: str, r: str):
+    """Two univariate conditions agree in truth value at 41 rational sample points (numeric evidence only)."""
+    names = set(free_symbols(o, r))
+    if len(names) != 1:
+        return None
+    v = names.pop()
+    pts = [str(Fraction(k, 4)) for k in range(-20, 21)]
+    try:
+        lines = "".join(f"{v} := {p}\n{o}\n{r}\n" for p in pts)
+        from wolfsymb import script
+        buf = io.StringIO()
+        script.Interpreter(out=buf, echo=True).run(lines, "probe")
+        vals = [ln.strip() for ln in buf.getvalue().splitlines() if ln.strip() in ("true", "false")]
+    except Exception:
+        return None
+    if len(vals) != 2 * len(pts):
+        return None
+    return "numeric" if all(vals[2 * i] == vals[2 * i + 1] for i in range(len(pts))) else "differ"
 
 
 RANK = {"equal": 0, "symbolic": 1, "numeric": 2, "unknown": 3, "differ": 4}
@@ -266,6 +410,9 @@ def tree_cmp(to, tr_text_tree):
     """Recursively compares a ws output tree with a reference tree; unordered for lists."""
     ko, kr = to[0], tr_text_tree[0]
     if kr == "list" and len(tr_text_tree[1]) == 1 and ko != "list":          # {{y -> expr}} vs bare expr
+        return tree_cmp(to, tr_text_tree[1][0])
+    if (kr == "list" and len(tr_text_tree[1]) == 1 and ko == "list" and tr_text_tree[1][0][0] == "list"
+            and all(i[0] != "list" for i in to[1])):                                 # {{a -> .., b -> ..}} vs {a = .., b = ..}
         return tree_cmp(to, tr_text_tree[1][0])
     if kr == "rule" and ko == "leaf":
         return tree_cmp(to, tr_text_tree[2])

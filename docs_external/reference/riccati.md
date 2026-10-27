@@ -97,7 +97,7 @@ dsolve(diff(y(x), x) - y(x)**2 - 1, y(x), (y(0), 1))
 dsolve(diff(y(x), x) - (x**2 + y(x)**2)/(x*y(x)), y(x))
 ```
 ```text
-= sqrt(x^2 * (C1 + 2 * log(x)))
+= [sqrt(x^2 * (C1 + 2 * log(x))), -sqrt(x^2 * (C1 + 2 * log(x)))]
 ```
 
 ## Options

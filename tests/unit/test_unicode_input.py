@@ -67,3 +67,58 @@ def test_operator_glyphs(src, out):
 ])
 def test_math_notation(src, out):
     assert run(src) == out
+
+
+# --- NFC at the lexer, VS Code grammar, Mathematica subscripts ---------------------------------------------
+
+@pytest.mark.parametrize("decomposed, precomposed", [
+    ("é", "é"),                    # é
+    ("ā", "ā"),                    # ā
+    ("ế", "ế"),              # ế (stacked marks)
+    ("ά", "ά"),               # ά
+    ("й", "й"),               # й
+    ("ö", "ö"),                    # ö
+])
+def test_nfc_identifiers(decomposed, precomposed):
+    assert run(f"{precomposed} := 3\nprint({decomposed} + 1)") == "4"
+    assert run(f"{decomposed} := 5\nprint({precomposed} * 2)") == "10"
+    assert run(f"print({decomposed} - {precomposed})") == "0"
+
+
+def test_nfc_leaves_uncomposable_marks():
+    assert run("print(x̄ - x̄)") == "0"          # x + macron has no precomposed form
+    assert run("print(é₁ - é₁)") == "0"
+
+
+@pytest.mark.parametrize("text, mma", [
+    ("x₁", "Subscript[x, 1]"),
+    ("x₁₂", "Subscript[x, 12]"),
+    ("vₓ", "Subscript[v, x]"),
+    ("x₁ + x₂*y", "Subscript[x, 2]*y + Subscript[x, 1]"),
+    ("αᵢ", "Subscript[α, i]"),
+])
+def test_mathematica_subscripts(text, mma):
+    from wolfsymb import from_mathematica, parse, to_mathematica
+    e = parse(text)
+    assert to_mathematica(e) == mma
+    if "α" not in mma:                                      # the reader takes ASCII input only
+        assert from_mathematica(to_mathematica(e)) == e
+
+
+def test_vscode_grammar_scopes():
+    import json
+    from pathlib import Path
+    g = json.loads((Path(__file__).parents[2] / "tools/vscode-ws/syntaxes/wolfsymb.tmLanguage.json").read_text())
+    rep = g["repository"]
+    ops = rep["operators"]["match"]
+    for ch in "→⟶≤≥≠≔×·÷−∧∨¬∈":
+        assert ch in ops
+    for key, chars in (("unicodeRoots", "√∛∜"), ("unicodeCalculus", "∂∑∏∫"), ("unicodeDomains", "ℝℂℤℚℙ"),
+                       ("unicodeNumbers", "°½⁻²")):
+        m = json.dumps(rep[key], ensure_ascii=False)
+        assert all(c in m for c in chars), key
+    assert "ħ" in rep["constants"]["match"]
+    ident = rep["unicodeIdentifiers"]["match"]
+    for rng in ("03B1" if False else "0386", "1D400", "2080", "1E00", "0400"):
+        assert rng in ident
+    assert {"include": "#unicodeIdentifiers"} in g["patterns"]

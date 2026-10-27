@@ -25,6 +25,7 @@ algebraic-numbers: Algebraic numbers and root objects
 algebras: Commutative quotients and noncommutative algebras
 assumptions: Assumptions and conditional calculation
 calculus: Calculus, series, limits and numerics
+constraints-optimization: Admissibility and local optimization
 core: Expressions, syntax and contexts
 derivations: Integration, differential equations and variational calculus
 eta-zeta: η-functions, zeta values and polylogarithms
@@ -47,6 +48,7 @@ numeric-workflows: Numerical functions, local roots and interpolation
 physics-special-functions: Physics special functions
 polynomials: Polynomials, rational functions, linear systems and code generation
 polytools: Polynomial toolkit: division, gcd, subresultants, square-free parts, decomposition, root isolation
+rational-systems: Rational differential systems
 recurrences: Recurrences and generating functions
 rewriting: Rules and rewriting
 script-language: Scripts: the language

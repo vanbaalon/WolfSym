@@ -46,6 +46,21 @@ from . import _core, api
 from .algebraic import AlgNum, _clear, _ferrari, _frac, _fr, from_algnum, is_root, to_algnum
 from .errors import UnsupportedDomainError
 
+
+def _keep_mp_precision(fn):
+    """The resolvent and PSLQ code sets mpmath.mp.dps; restore the caller's precision afterwards."""
+    import functools
+    import mpmath
+
+    @functools.wraps(fn)
+    def wrapper(*args, **kw):
+        prec = mpmath.mp.prec
+        try:
+            return fn(*args, **kw)
+        finally:
+            mpmath.mp.prec = prec
+    return wrapper
+
 __all__ = ["to_radicals", "zeta_expr", "is_solvable_quintic", "SCRIPT_FUNCTIONS"]
 
 _BUDGET = 4000
@@ -209,6 +224,7 @@ def _unity_small(n: int):
             12: (sq3 + api.I) / 2}.get(n)
 
 
+@_keep_mp_precision
 def zeta_expr(n: int):
     """An expression in radicals for exp(2 pi i / n), proved equal to it (None when it is too large or n is
     out of the supported range)."""
@@ -285,7 +301,7 @@ def _zeta_prime(p: int):
     return _cache[key]
 
 
-_MAX_PRIME = 19            # larger primes: the exact check of the tower costs minutes (qqbar degree p^q)
+_MAX_PRIME = 31            # the exact check is the identity R^q = T in Q(zeta_pq) (see _resolvent_power_identity)
 
 
 def _zeta_prime_build(p: int):
@@ -357,10 +373,14 @@ def _zeta_prime_build(p: int):
                             cz = cz + api.number(c) * omp[w]
                     total = total + _tidy(cz) * eta[cl]
                 rs_true = sum((omt ** (s * j) * true[j] for j in range(q)), mpmath.mpc(0))
+                if not _resolvent_power_identity(p, q, m, mq, t, s, gp, coef):
+                    return None                         # R_s^q = T_s fails in Q(zeta_pq): cannot happen
                 root_q = total ** api.rational(1, q)
                 cands = [root_q * omp[b] for b in range(q)]
                 hit = _pick_num(cands, rs_true)
-                if hit is None:
+                # res / R_s^true is a q-th root of unity (equal q-th powers); the candidates differ by at least
+                # |omega - 1| >= 0.6 in relative size, so closeness to 1e-25 proves the branch
+                if hit is None or abs(_num(hit) - rs_true) > mpmath.mpf(10) ** -25 * (1 + abs(rs_true)):
                     return None
                 res.append(hit)
             for j in range(q):
@@ -370,9 +390,63 @@ def _zeta_prime_build(p: int):
                 new[t + j * m] = acc / api.number(q)
         eta = new
         m = mq
-    if not _eq(eta[0], zt):
+    # exact check in Q(zeta_p) is the identity R_s^q = T_s at every step plus the branch margins above; the final
+    # value is also compared numerically (it is zeta_p by the induction, this guards against a coding error)
+    if abs(_num(eta[0]) - mpmath.expjpi(mpmath.mpf(2) / p)) > mpmath.mpf(10) ** -25:
         return None
     return {i: eta[i] for i in range(p - 1)}
+
+
+def _cyc_mul(a, b, n):
+    r = [0] * n
+    for i, x in enumerate(a):
+        if x:
+            for j, y in enumerate(b):
+                if y:
+                    r[(i + j) % n] += x * y
+    return r
+
+
+def _cyc_reduce(a, n):
+    """a (a vector mod x^n - 1) reduced modulo the n-th cyclotomic polynomial, as a list of ints."""
+    phi = _cyclotomic_cached(n)
+    a = list(a)
+    d = len(phi) - 1
+    for i in range(len(a) - 1, d - 1, -1):
+        c = a[i]
+        if c:
+            for j, y in enumerate(phi):
+                a[i - d + j] -= c * y
+    return a[:d]
+
+
+def _cyclotomic_cached(n):
+    key = ("phi", n)
+    if key not in _cache:
+        _cache[key] = _cyclotomic(n)
+    return _cache[key]
+
+
+def _resolvent_power_identity(p, q, m, mq, t, s, gp, coef) -> bool:
+    """Exact check in Q(zeta_N), N = p q: with omega = zeta_N^p, zeta_p = zeta_N^q, the Lagrange resolvent
+    R_s = sum_j omega^(s j) eta_{t + j m} (periods of index mq) satisfies R_s^q = T_s = sum over cosets cl and
+    w of coef[cl][w] omega^w eta_cl (periods of index m)."""
+    N = p * q
+    R = [0] * N
+    for j in range(q):
+        for i in range(t + j * m, p - 1, mq):
+            R[(p * s * j + q * gp[i]) % N] += 1
+    pw = R
+    for _ in range(q - 1):
+        pw = _cyc_mul(pw, R, N)
+    T = [0] * N
+    for cl, d in coef.items():
+        for w, c in d.items():
+            if c:
+                for i in range(cl, p - 1, m):
+                    T[(p * w + q * gp[i]) % N] += c
+    diff = [a - b for a, b in zip(pw, T)]
+    return not any(_cyc_reduce(diff, N))
 
 
 # ------------------------------------------------------------------------------------------------ small degrees
@@ -543,8 +617,10 @@ def _in_cyclotomic_field(a, budget):
     disc = int(abs(_disc(cs)))
     if disc == 0:
         return None
-    primes = list(_factorint(disc)) if disc < 10 ** 30 else []
-    if not primes or max(primes) > 64:
+    # the ramified primes of Q(zeta_n) divide disc; large prime factors may be index divisors, so only the small
+    # ones are candidates (no factorisation of disc is needed)
+    primes = [p for p in _primes_upto(64) if disc % p == 0]
+    if not primes or not _maybe_abelian(cs):
         return None
     real = a.is_real()
     ns = []
@@ -601,6 +677,25 @@ def _in_cyclotomic_field(a, budget):
     return None
 
 
+def _primes_upto(n):
+    return [p for p in range(2, n + 1) if all(p % q for q in range(2, int(p ** 0.5) + 1))]
+
+
+def _maybe_abelian(cs) -> bool:
+    """False when Q(a) is provably not an abelian field, hence not inside any Q(zeta_n) (Kronecker-Weber): a
+    Frobenius cycle type with unequal parts means Q(a) is not normal; for degree <= 7 the Galois group decides."""
+    from . import galois
+    d = len(cs) - 1
+    if any(len(set(t)) > 1 for t in galois.frobenius_cycle_types(cs, 12)):
+        return False
+    if d <= 7:
+        try:
+            return galois.galois_group(cs).is_abelian()
+        except UnsupportedDomainError:
+            return True
+    return True
+
+
 def _disc(cs):
     """Discriminant of the integer polynomial (low to high) via the resultant with its derivative."""
     x = api.symbol("wsDiscVar")
@@ -610,7 +705,19 @@ def _disc(cs):
     return int(str(api.discriminant(p, x)))
 
 
+@_keep_mp_precision
 def is_solvable_quintic(poly):
+    """Decide whether an irreducible rational quintic (coefficients low to high) has a solvable Galois group:
+    Dummit's sextic resolvent below, and :func:`wolfsymb.galois.galois_group` when the resolvent has a repeated
+    root (it needs a Tschirnhaus transformation, which galois_group applies). Returns True or False."""
+    r = _dummit_solvable(poly)
+    if r is None:
+        from .galois import galois_group
+        r = galois_group([int(c) for c in poly]).solvable
+    return r
+
+
+def _dummit_solvable(poly):
     """Decide whether an irreducible rational quintic (coefficients low to high) has a solvable Galois group.
 
     The group is solvable iff it lies in the Frobenius group F20 (up to conjugacy), iff the sextic resolvent
@@ -701,6 +808,7 @@ def _expr(a, budget, depth=0):
     return None
 
 
+@_keep_mp_precision
 def to_radicals(expr, budget: int = _BUDGET):
     """Replace every ``root`` object of expr by a proved-equal expression in radicals when one is found
     (see the module docstring); the others are left unchanged.

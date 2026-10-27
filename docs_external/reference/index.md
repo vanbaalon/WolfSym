@@ -108,6 +108,12 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`budget`](budget.md) — an immutable `Budget` (None means unlimited).
 - [`Budget`](Budget-class.md) — an immutable resource budget for one operation.
 - [`cached`](cached.md) — the list of members of the object that have been computed.
+- [`cad.cylindrical_decomposition`](cad.cylindrical_decomposition.md) — an equivalent formula in cylindrical form: x1 in intervals, then x2 between bounds that depend on x1, and so on.
+- [`cad.decompose`](cad.decompose.md) — the CAD itself: a list of `Cell` objects with exact sample points and truth values.
+- [`cad.find_instance_real`](cad.find_instance_real.md) — up to n exact real points satisfying the formula; [] proves there is none.
+- [`cad.reduce_real`](cad.reduce_real.md) — a quantifier-free formula in the variables vars (or free) equivalent to the formula over the reals, after eliminating exists/forall.
+- [`cad.resolve_real`](cad.resolve_real.md) — eliminate the quantifier prefix [("exists" or "forAll", variables), ...] (outermost first) over the reals.
+- [`cad.solve_always`](cad.solve_always.md) — the parameter values for which the equations hold identically in vars (all coefficients vanish).
 - [`cancel`](cancel.md) — the same canonical rational form as `together(e)`.
 - [`canonical`](canonical.md) — the L0 normal form of `e`; the identity on every constructed expression.
 - [`canonicalize_indices`](canonicalize_indices.md) — the canonical form of a tensor expression.
@@ -285,6 +291,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`function_catalogue`](function_catalogue.md) — for every typed function head: identity, arity, domain, branch convention and the evaluators that implement it.
 - [`function_expand`](function_expand.md) — Apply bounded, branch-aware special-function identities.
 - [`FunctionHead`](FunctionHead.md) — the class of function heads returned by `function`; calling one builds a call.
+- [`galois_group`](galois_group.md) — the Galois group of an irreducible polynomial over Q of degree 2 to 7, as `TransitiveGroup(n, k)`.
 - [`gamma`](gamma.md) — Euler's Gamma function Γ(z) (FacetIR head `Gamma`).
 - [`gamma_simplify`](gamma_simplify.md) — reduce ratios and products of Gamma, factorial, binomial, pochhammer and beta.
 - [`gcd`](gcd.md) — the greatest common divisor of integers or rationals.
@@ -781,6 +788,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`total`](total.md) — the sum of the elements of list (0 for the empty list).
 - [`trace`](trace.md) — the sum of the diagonal entries of a square matrix.
 - [`TranscendentalSolutions`](TranscendentalSolutions.md) — returns a TranscendentalSolutions: one {x: value} per solution family.
+- [`transitive_group`](transitive_group.md) — the transitive group TransitiveGroup(n, k) of degree n <= 7.
 - [`transpose`](transpose.md) — the transposed matrix; rows of a rectangular matrix become columns.
 - [`trig.exact_values`](trig.exact_values.md) — expr with the exact values of trigonometric functions at rational multiples of π with denominators 5, 8, 10, 12, of their inverses, and of polygamma(1, 1/4), polygamma(1, 3/4).
 - [`trig.shift_reduce`](trig.shift_reduce.md) — sin, cos, tan, cot, sec, csc with multiples of π/2 in the argument removed.

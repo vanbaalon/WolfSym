@@ -6,7 +6,11 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <algorithm>
 #include <string>
+#include <vector>
+
+#include "core/utf8_nfc.hpp"
 
 namespace wolfsymb {
 
@@ -77,6 +81,44 @@ inline size_t utf8_continuation_len(const std::string& s, size_t i) {
     uint32_t cp = 0;
     size_t n = utf8_decode(s, i, cp);
     return n && (unicode_identifier_letter(cp) || unicode_identifier_continuation(cp)) ? n : 0;
+}
+
+inline void utf8_append(std::string& out, uint32_t cp) {
+    if (cp < 0x80) out.push_back((char)cp);
+    else if (cp < 0x800) { out.push_back((char)(0xC0 | cp >> 6)); out.push_back((char)(0x80 | (cp & 0x3F))); }
+    else if (cp < 0x10000) {
+        out.push_back((char)(0xE0 | cp >> 12)); out.push_back((char)(0x80 | ((cp >> 6) & 0x3F)));
+        out.push_back((char)(0x80 | (cp & 0x3F)));
+    } else {
+        out.push_back((char)(0xF0 | cp >> 18)); out.push_back((char)(0x80 | ((cp >> 12) & 0x3F)));
+        out.push_back((char)(0x80 | ((cp >> 6) & 0x3F))); out.push_back((char)(0x80 | (cp & 0x3F)));
+    }
+}
+
+// An identifier in NFC: a base letter followed by a combining mark is replaced by the precomposed letter
+// (e + U+0301 -> é, also stacked: e + ^ + acute -> ế) for the letters of unicode_identifier_letter. Marks with
+// no precomposed form (x̄, v⃗) stay as typed. Pure ASCII and mark-free text is returned unchanged.
+inline std::string utf8_nfc_identifier(const std::string& s) {
+    bool has_mark = false;
+    for (size_t i = 0; i + 1 < s.size(); ++i)
+        if ((unsigned char)s[i] == 0xCC || (unsigned char)s[i] == 0xCD) { has_mark = true; break; }
+    if (!has_mark) return s;
+    std::vector<uint32_t> cps;
+    for (size_t i = 0; i < s.size();) {
+        uint32_t cp = (unsigned char)s[i];
+        size_t n = cp < 0x80 ? 1 : utf8_decode(s, i, cp);
+        if (!n) { cp = (unsigned char)s[i]; n = 1; }
+        if (!cps.empty() && cp >= 0x300 && cp <= 0x36F) {
+            const NfcPair* e = std::lower_bound(std::begin(kNfcPairs), std::end(kNfcPairs), NfcPair{cps.back(), cp, 0},
+                [](const NfcPair& a, const NfcPair& b) { return a.base != b.base ? a.base < b.base : a.mark < b.mark; });
+            if (e != std::end(kNfcPairs) && e->base == cps.back() && e->mark == cp) { cps.back() = e->composed; i += n; continue; }
+        }
+        cps.push_back(cp);
+        i += n;
+    }
+    std::string out;
+    for (uint32_t cp : cps) utf8_append(out, cp);
+    return out;
 }
 
 }  // namespace wolfsymb

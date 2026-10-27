@@ -15,8 +15,11 @@
   "residual_ok": [
    true
   ],
+  "domain": [
+   null
+  ],
   "integral": false,
-  "seconds": 0.052
+  "seconds": 0.051
  },
  {
   "name": "ric-shift",
@@ -34,8 +37,11 @@
   "residual_ok": [
    true
   ],
+  "domain": [
+   null
+  ],
   "integral": false,
-  "seconds": 0.049
+  "seconds": 0.048
  },
  {
   "name": "ric-2overx2",
@@ -53,8 +59,11 @@
   "residual_ok": [
    true
   ],
+  "domain": [
+   null
+  ],
   "integral": false,
-  "seconds": 0.013
+  "seconds": 0.014
  },
  {
   "name": "ric-euler",
@@ -72,8 +81,11 @@
   "residual_ok": [
    true
   ],
+  "domain": [
+   null
+  ],
   "integral": false,
-  "seconds": 0.016
+  "seconds": 0.015
  },
  {
   "name": "ric-hermite",
@@ -91,8 +103,11 @@
   "residual_ok": [
    true
   ],
+  "domain": [
+   null
+  ],
   "integral": false,
-  "seconds": 0.062
+  "seconds": 0.06
  },
  {
   "name": "ric-x2y2",
@@ -110,8 +125,11 @@
   "residual_ok": [
    true
   ],
+  "domain": [
+   null
+  ],
   "integral": false,
-  "seconds": 0.738
+  "seconds": 1.249
  },
  {
   "name": "ric-airy",
@@ -129,8 +147,11 @@
   "residual_ok": [
    true
   ],
+  "domain": [
+   null
+  ],
   "integral": false,
-  "seconds": 0.045
+  "seconds": 0.041
  },
  {
   "name": "ric-expcoef",
@@ -148,8 +169,11 @@
   "residual_ok": [
    true
   ],
+  "domain": [
+   null
+  ],
   "integral": false,
-  "seconds": 0.044
+  "seconds": 0.042
  },
  {
   "name": "ric-spherical",
@@ -167,8 +191,11 @@
   "residual_ok": [
    true
   ],
+  "domain": [
+   null
+  ],
   "integral": false,
-  "seconds": 0.076
+  "seconds": 0.066
  },
  {
   "name": "ber-n3",
@@ -177,17 +204,24 @@
   "eq": "y[x] - x*y[x]^3 + Derivative[1][y][x]",
   "status": "solved",
   "solutions": [
-   "1 / sqrt(C1 * exp(2 * x) + x + 1/2)"
+   "1 / sqrt(C1 * exp(2 * x) + x + 1/2)",
+   "-1 / sqrt(C1 * exp(2 * x) + x + 1/2)"
   ],
   "wl": [
-   "1/Sqrt[C1*Exp[2*x] + x + 1/2]"
+   "1/Sqrt[C1*Exp[2*x] + x + 1/2]",
+   "-1/Sqrt[C1*Exp[2*x] + x + 1/2]"
   ],
   "implicit": false,
   "residual_ok": [
+   true,
    true
   ],
+  "domain": [
+   null,
+   null
+  ],
   "integral": false,
-  "seconds": 0.008
+  "seconds": 0.013
  },
  {
   "name": "ber-n2",
@@ -205,6 +239,9 @@
   "residual_ok": [
    true
   ],
+  "domain": [
+   null
+  ],
   "integral": false,
   "seconds": 0.004
  },
@@ -215,17 +252,24 @@
   "eq": "Derivative[1][y][x] - x^2/(2*y[x]) - y[x]/(2*x)",
   "status": "solved",
   "solutions": [
-   "sqrt(x^3 / 2 + C1 * x)"
+   "sqrt(x^3 / 2 + C1 * x)",
+   "-sqrt(x^3 / 2 + C1 * x)"
   ],
   "wl": [
-   "Sqrt[x^3/2 + C1*x]"
+   "Sqrt[x^3/2 + C1*x]",
+   "-Sqrt[x^3/2 + C1*x]"
   ],
   "implicit": false,
   "residual_ok": [
+   true,
    true
   ],
+  "domain": [
+   null,
+   null
+  ],
   "integral": false,
-  "seconds": 0.004
+  "seconds": 0.008
  },
  {
   "name": "ber-sqrt",
@@ -241,10 +285,13 @@
   ],
   "implicit": false,
   "residual_ok": [
-   false
+   true
+  ],
+  "domain": [
+   "0 < C1*Exp[x/2] - x - 2"
   ],
   "integral": false,
-  "seconds": 0.15
+  "seconds": 0.177
  },
  {
   "name": "ber-log",
@@ -262,8 +309,11 @@
   "residual_ok": [
    true
   ],
+  "domain": [
+   null
+  ],
   "integral": false,
-  "seconds": 0.014
+  "seconds": 0.013
  },
  {
   "name": "ber-n32",
@@ -279,10 +329,13 @@
   ],
   "implicit": false,
   "residual_ok": [
-   false
+   true
+  ],
+  "domain": [
+   "0 < (C1 - x^3/6)/x"
   ],
   "integral": false,
-  "seconds": 0.083
+  "seconds": 0.114
  },
  {
   "name": "hom-quad",
@@ -291,17 +344,24 @@
   "eq": "Derivative[1][y][x] - (x^2 + y[x]^2)/(x*y[x])",
   "status": "solved",
   "solutions": [
-   "sqrt(x^2 * (C1 + 2 * log(x)))"
+   "sqrt(x^2 * (C1 + 2 * log(x)))",
+   "-sqrt(x^2 * (C1 + 2 * log(x)))"
   ],
   "wl": [
-   "Sqrt[x^2*(C1 + 2*Log[x])]"
+   "Sqrt[x^2*(C1 + 2*Log[x])]",
+   "-Sqrt[x^2*(C1 + 2*Log[x])]"
   ],
   "implicit": false,
   "residual_ok": [
+   true,
    true
   ],
+  "domain": [
+   null,
+   null
+  ],
   "integral": false,
-  "seconds": 0.005
+  "seconds": 0.01
  },
  {
   "name": "hom-tan",
@@ -317,7 +377,7 @@
   ],
   "implicit": true,
   "integral": false,
-  "seconds": 0.016
+  "seconds": 0.015
  },
  {
   "name": "hom-sqrt",
@@ -333,7 +393,7 @@
   ],
   "implicit": true,
   "integral": false,
-  "seconds": 0.103
+  "seconds": 0.095
  },
  {
   "name": "hom-ratio",
@@ -349,7 +409,7 @@
   ],
   "implicit": true,
   "integral": false,
-  "seconds": 0.026
+  "seconds": 0.024
  },
  {
   "name": "hom-log",
@@ -365,7 +425,7 @@
   ],
   "implicit": true,
   "integral": false,
-  "seconds": 0.009
+  "seconds": 0.008
  },
  {
   "name": "hom-quad2",
@@ -382,6 +442,9 @@
   "implicit": false,
   "residual_ok": [
    true
+  ],
+  "domain": [
+   null
   ],
   "integral": false,
   "seconds": 0.003
@@ -402,8 +465,11 @@
   "residual_ok": [
    true
   ],
+  "domain": [
+   null
+  ],
   "integral": false,
-  "seconds": 0.063
+  "seconds": 0.055
  },
  {
   "name": "exa-exp",
@@ -419,7 +485,7 @@
   ],
   "implicit": true,
   "integral": false,
-  "seconds": 0.016
+  "seconds": 0.014
  },
  {
   "name": "exa-cubic",
@@ -435,7 +501,7 @@
   ],
   "implicit": true,
   "integral": false,
-  "seconds": 0.018
+  "seconds": 0.016
  },
  {
   "name": "mu-xy",
@@ -451,7 +517,7 @@
   ],
   "implicit": true,
   "integral": false,
-  "seconds": 0.043
+  "seconds": 0.039
  },
  {
   "name": "mu-x",
@@ -460,17 +526,24 @@
   "eq": "x*y[x]*Derivative[1][y][x] + x^2 + y[x]^2 + x",
   "status": "solved",
   "solutions": [
-   "sqrt(C1 / x^2 - x^2 / 2 - 2 * x / 3)"
+   "sqrt(C1 / x^2 - x^2 / 2 - 2 * x / 3)",
+   "-sqrt(C1 / x^2 - x^2 / 2 - 2 * x / 3)"
   ],
   "wl": [
-   "Sqrt[C1/x^2 - x^2/2 - 2*x/3]"
+   "Sqrt[C1/x^2 - x^2/2 - 2*x/3]",
+   "-Sqrt[C1/x^2 - x^2/2 - 2*x/3]"
   ],
   "implicit": false,
   "residual_ok": [
+   true,
    true
   ],
+  "domain": [
+   null,
+   null
+  ],
   "integral": false,
-  "seconds": 0.034
+  "seconds": 0.071
  },
  {
   "name": "mu-y",
@@ -486,7 +559,7 @@
   ],
   "implicit": true,
   "integral": false,
-  "seconds": 0.011
+  "seconds": 0.009
  },
  {
   "name": "mu-power",
@@ -502,7 +575,7 @@
   ],
   "implicit": true,
   "integral": false,
-  "seconds": 0.048
+  "seconds": 0.045
  },
  {
   "name": "mu-1overx2",
@@ -523,8 +596,12 @@
    true,
    true
   ],
+  "domain": [
+   null,
+   null
+  ],
   "integral": false,
-  "seconds": 0.009
+  "seconds": 0.008
  },
  {
   "name": "mu-xplusy",
@@ -545,8 +622,12 @@
    true,
    true
   ],
+  "domain": [
+   null,
+   null
+  ],
   "integral": false,
-  "seconds": 0.044
+  "seconds": 0.039
  },
  {
   "name": "cla-quad",
@@ -566,6 +647,10 @@
   "residual_ok": [
    true,
    true
+  ],
+  "domain": [
+   null,
+   null
   ],
   "integral": false,
   "seconds": 0.002
@@ -592,8 +677,13 @@
    true,
    true
   ],
+  "domain": [
+   null,
+   null,
+   null
+  ],
   "integral": false,
-  "seconds": 0.004
+  "seconds": 0.005
  },
  {
   "name": "hermite2",
@@ -611,8 +701,11 @@
   "residual_ok": [
    true
   ],
+  "domain": [
+   null
+  ],
   "integral": false,
-  "seconds": 0.104
+  "seconds": 0.094
  },
  {
   "name": "hermite3",
@@ -630,8 +723,11 @@
   "residual_ok": [
    true
   ],
+  "domain": [
+   null
+  ],
   "integral": false,
-  "seconds": 0.214
+  "seconds": 0.186
  },
  {
   "name": "legendre2",
@@ -649,8 +745,11 @@
   "residual_ok": [
    true
   ],
+  "domain": [
+   null
+  ],
   "integral": false,
-  "seconds": 0.13
+  "seconds": 0.118
  },
  {
   "name": "legendre3",
@@ -668,8 +767,11 @@
   "residual_ok": [
    true
   ],
+  "domain": [
+   null
+  ],
   "integral": false,
-  "seconds": 0.171
+  "seconds": 0.17
  },
  {
   "name": "laguerre2",
@@ -687,8 +789,11 @@
   "residual_ok": [
    true
   ],
+  "domain": [
+   null
+  ],
   "integral": false,
-  "seconds": 0.226
+  "seconds": 0.215
  },
  {
   "name": "chebyshev3",
@@ -706,8 +811,11 @@
   "residual_ok": [
    true
   ],
+  "domain": [
+   null
+  ],
   "integral": false,
-  "seconds": 0.099
+  "seconds": 0.091
  },
  {
   "name": "sph-bessel0",
@@ -725,8 +833,11 @@
   "residual_ok": [
    true
   ],
+  "domain": [
+   null
+  ],
   "integral": false,
-  "seconds": 0.01
+  "seconds": 0.009
  },
  {
   "name": "sph-bessel1",
@@ -744,8 +855,11 @@
   "residual_ok": [
    true
   ],
+  "domain": [
+   null
+  ],
   "integral": false,
-  "seconds": 0.023
+  "seconds": 0.02
  },
  {
   "name": "sph-bessel2",
@@ -763,8 +877,11 @@
   "residual_ok": [
    true
   ],
+  "domain": [
+   null
+  ],
   "integral": false,
-  "seconds": 0.06
+  "seconds": 0.058
  },
  {
   "name": "mod-sph-bessel",
@@ -782,8 +899,11 @@
   "residual_ok": [
    true
   ],
+  "domain": [
+   null
+  ],
   "integral": false,
-  "seconds": 0.007
+  "seconds": 0.008
  },
  {
   "name": "bessel-half",
@@ -800,6 +920,9 @@
   "implicit": false,
   "residual_ok": [
    true
+  ],
+  "domain": [
+   null
   ],
   "integral": false,
   "seconds": 0.011
@@ -820,8 +943,11 @@
   "residual_ok": [
    true
   ],
+  "domain": [
+   null
+  ],
   "integral": false,
-  "seconds": 0.028
+  "seconds": 0.025
  },
  {
   "name": "mod-bessel-half",
@@ -839,8 +965,11 @@
   "residual_ok": [
    true
   ],
+  "domain": [
+   null
+  ],
   "integral": false,
-  "seconds": 0.004
+  "seconds": 0.005
  },
  {
   "name": "kamke-xex",
@@ -857,6 +986,9 @@
   "implicit": false,
   "residual_ok": [
    true
+  ],
+  "domain": [
+   null
   ],
   "integral": false,
   "seconds": 0.004
@@ -877,6 +1009,9 @@
   "residual_ok": [
    true
   ],
+  "domain": [
+   null
+  ],
   "integral": false,
   "seconds": 0.004
  },
@@ -895,6 +1030,9 @@
   "implicit": false,
   "residual_ok": [
    true
+  ],
+  "domain": [
+   null
   ],
   "integral": false,
   "seconds": 0.032
@@ -915,6 +1053,9 @@
   "residual_ok": [
    true
   ],
+  "domain": [
+   null
+  ],
   "integral": false,
   "seconds": 0.009
  },
@@ -933,6 +1074,9 @@
   "implicit": false,
   "residual_ok": [
    true
+  ],
+  "domain": [
+   null
   ],
   "integral": false,
   "seconds": 0.005
@@ -953,8 +1097,11 @@
   "residual_ok": [
    true
   ],
+  "domain": [
+   null
+  ],
   "integral": false,
-  "seconds": 0.032
+  "seconds": 0.077
  },
  {
   "name": "harmonic-damped",
@@ -972,8 +1119,11 @@
   "residual_ok": [
    true
   ],
+  "domain": [
+   null
+  ],
   "integral": false,
-  "seconds": 0.31
+  "seconds": 0.409
  },
  {
   "name": "euler-rat",
@@ -990,6 +1140,9 @@
   "implicit": false,
   "residual_ok": [
    true
+  ],
+  "domain": [
+   null
   ],
   "integral": false,
   "seconds": 0.002
@@ -1010,8 +1163,11 @@
   "residual_ok": [
    true
   ],
+  "domain": [
+   null
+  ],
   "integral": false,
-  "seconds": 0.017
+  "seconds": 0.019
  },
  {
   "name": "kov2-dihedral-1",
@@ -1029,8 +1185,11 @@
   "residual_ok": [
    true
   ],
+  "domain": [
+   null
+  ],
   "integral": false,
-  "seconds": 0.017
+  "seconds": 0.02
  },
  {
   "name": "kov2-dihedral-2",
@@ -1048,8 +1207,11 @@
   "residual_ok": [
    true
   ],
+  "domain": [
+   null
+  ],
   "integral": false,
-  "seconds": 0.017
+  "seconds": 0.02
  },
  {
   "name": "kov2-gauss",
@@ -1067,8 +1229,11 @@
   "residual_ok": [
    true
   ],
+  "domain": [
+   null
+  ],
   "integral": false,
-  "seconds": 0.007
+  "seconds": 0.011
  },
  {
   "name": "bessel-sqrt",
@@ -1086,8 +1251,11 @@
   "residual_ok": [
    true
   ],
+  "domain": [
+   null
+  ],
   "integral": false,
-  "seconds": 0.24
+  "seconds": 0.308
  },
  {
   "name": "kov3-tetra",
@@ -1105,8 +1273,11 @@
   "residual_ok": [
    true
   ],
+  "domain": [
+   null
+  ],
   "integral": false,
-  "seconds": 0.017
+  "seconds": 0.02
  },
  {
   "name": "kov3-octa",
@@ -1124,8 +1295,11 @@
   "residual_ok": [
    true
   ],
+  "domain": [
+   null
+  ],
   "integral": false,
-  "seconds": 0.018
+  "seconds": 0.02
  },
  {
   "name": "kov3-icosa",
@@ -1143,8 +1317,11 @@
   "residual_ok": [
    true
   ],
+  "domain": [
+   null
+  ],
   "integral": false,
-  "seconds": 0.017
+  "seconds": 0.02
  },
  {
   "name": "airy",
@@ -1161,6 +1338,9 @@
   "implicit": false,
   "residual_ok": [
    true
+  ],
+  "domain": [
+   null
   ],
   "integral": false,
   "seconds": 0.001
@@ -1181,6 +1361,9 @@
   "residual_ok": [
    true
   ],
+  "domain": [
+   null
+  ],
   "integral": false,
   "seconds": 0.002
  },
@@ -1200,8 +1383,11 @@
   "residual_ok": [
    true
   ],
+  "domain": [
+   null
+  ],
   "integral": false,
-  "seconds": 0.165
+  "seconds": 0.213
  },
  {
   "name": "bessel-third",
@@ -1219,8 +1405,11 @@
   "residual_ok": [
    true
   ],
+  "domain": [
+   null
+  ],
   "integral": false,
-  "seconds": 0.182
+  "seconds": 0.244
  },
  {
   "name": "weber",
@@ -1256,8 +1445,11 @@
   "residual_ok": [
    true
   ],
+  "domain": [
+   null
+  ],
   "integral": false,
-  "seconds": 1.744
+  "seconds": 2.786
  },
  {
   "name": "none-1overx6",

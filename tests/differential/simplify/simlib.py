@@ -28,7 +28,8 @@ def to_mma(assume: str | None) -> str:
     return " && ".join(out)
 
 
-_NATIVE = {"Beta(": "beta(", "LambertW(": "productLog("}   # heads the converter leaves capitalised
+_NATIVE = {"Beta(": "beta(", "LambertW(": "productLog(", "EulerGamma": "eulerGamma", "Fibonacci(": "fibonacci(",
+           "DirichletEta(": "dirichletEta(", "SphericalBesselJ(": "sphericalBesselJ("}   # heads the converter leaves capitalised
 
 
 def convert_expr(text: str, conv) -> str:
@@ -97,7 +98,7 @@ def _ucall(name, a, mp):
         "erf": mp.erf, "erfc": mp.erfc, "erfi": mp.erfi, "lambertW": lambda z: mp.lambertw(z), "productLog": lambda z: mp.lambertw(z),
         "harmonicNumber": mp.harmonic, "fibonacci": mp.fib, "unitStep": lambda z: 1 if mp.re(z) >= 0 else 0,
         "heavisideTheta": lambda z: 1 if mp.re(z) > 0 else 0, "digamma": mp.digamma, "log": mp.log,
-        "factorial2": lambda z: mp.fac2(z), "truncate": lambda z: mp.floor(mp.re(z)) if mp.re(z) >= 0 else mp.ceil(mp.re(z)),
+        "factorial2": lambda z: mp.fac2(z), "ellipticK": mp.ellipk, "ellipticE": mp.ellipe, "dirichletEta": mp.altzeta, "truncate": lambda z: mp.floor(mp.re(z)) if mp.re(z) >= 0 else mp.ceil(mp.re(z)),
     }.get(name)
     return f(a) if f else None
 
@@ -108,7 +109,8 @@ def _bcall(name, a, b, mp):
         "binomial": mp.binomial, "beta": mp.beta, "polygamma": lambda n, z: mp.polygamma(int(n), z),
         "besselJ": mp.besselj, "besselI": mp.besseli, "besselK": mp.besselk, "besselY": mp.bessely,
         "mod": lambda x, m: x - m * mp.floor(mp.re(x / m)), "max": max, "min": min, "gamma": lambda s, z: mp.gammainc(s, z),
-        "harmonicNumber": lambda n, r: mp.harmonic(n), "hurwitzZeta": mp.zeta,
+        "harmonicNumber": lambda n, r: mp.harmonic(n), "hurwitzZeta": mp.zeta, "polyLog": mp.polylog,
+        "sphericalBesselJ": lambda n, z: mp.sqrt(mp.pi / (2 * z)) * mp.besselj(n + mp.mpf(1) / 2, z),
     }.get(name)
     return f(a, b) if f else None
 

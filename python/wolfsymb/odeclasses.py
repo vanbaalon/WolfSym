@@ -20,9 +20,38 @@ Classes and sources:
 
 from __future__ import annotations
 
+from contextvars import ContextVar
+
 from .errors import UnsupportedDomainError
 
-__all__ = ["first_order_fallback", "riccati", "bernoulli", "homogeneous", "exact", "clairaut"]
+__all__ = ["first_order_fallback", "riccati", "bernoulli", "bernoulli_solutions", "homogeneous", "exact", "clairaut",
+           "DOMAINS"]
+
+# {str(solution): condition} for solutions that are exact only where the condition holds (a fractional power of
+# the linearised unknown: the real branch needs v > 0); dsolve reads it and reports it (calculus.dsolve_domains).
+DOMAINS: ContextVar[dict] = ContextVar("wolfsymb_dsolve_domains", default={})
+
+
+def note_domain(sol, cond) -> None:
+    d = dict(DOMAINS.get())
+    d[str(sol)] = cond
+    DOMAINS.set(d)
+
+
+def holds(cond, vals) -> bool:
+    """The domain condition (a comparison, or an `and` of them) is true at the point vals."""
+    from .api import truth
+    if cond.kind == "call" and cond.name == "and":
+        return all(holds(a, vals) for a in cond.args)
+    return truth(cond, vals) is True
+
+
+def carry_domain(old, new):
+    """new inherits the domain condition of old (a solution rewritten without changing where it holds)."""
+    cond = DOMAINS.get().get(str(old))
+    if cond is not None:
+        note_domain(new, cond)
+    return new
 
 
 def _cal():
@@ -105,11 +134,38 @@ def bernoulli(G, y, x, C, func=None):
     n = next(e for e in parts if e != 1)
     if n == 0:
         return None
-    p, q = parts[number(1)], parts[n]
+    return bernoulli_solutions(parts[number(1)], parts[n], n, x, C)
+
+
+def bernoulli_solutions(p, q, n, x, C):
+    """All solutions of y' = p y + q y^n (n numeric, not 0 or 1). v = y^m, m = 1 - n, solves the linear
+    v' = m (p v + q) and y = v^(1/m). For an integer m with |m| >= 2 the |m| branches y = w v^(1/m) (w^|m| = 1)
+    are all returned, as Mathematica does (n = 3, -1: the signs). For other m (a fractional power of y) the single
+    solution v^(1/m) is exact where v > 0 (the real branch of y^m = v): the condition is recorded in DOMAINS."""
+    from .api import gt, number, rational, symbol
+    c = _cal()
+    m = 1 - n
     v = symbol("wsBernoulliV")
     out = []
-    for vs in c._first_order(c.together((1 - n) * (p * v + q)), v, x, C):
-        out.append(_simp(vs ** (1 / (1 - n))))
+    integer = m.is_number() and str(m).lstrip("-").isdigit()
+    for vs in c._first_order(c.together(m * (p * v + q)), v, x, C):
+        base = vs
+        if integer and abs(int(str(m))) >= 2:
+            k_ = abs(int(str(m)))
+            root = _simp(base ** (number(1) / m))
+            for k in range(k_):
+                if k == 0:
+                    w_ = number(1)
+                elif 2 * k % k_ == 0:
+                    w_ = number(-1) if (2 * k // k_) % 2 else number(1)
+                else:
+                    w_ = number(-1) ** rational(2 * k, k_)
+                out.append(_simp(w_ * root))
+        else:
+            sol = _simp(base ** (number(1) / m))
+            out.append(sol)
+            if not integer:
+                note_domain(sol, gt(base, 0))
     return out
 
 
@@ -126,7 +182,8 @@ def homogeneous(G, y, x, C, func=None):
     if c._depends(Gu, x):
         return None
     try:
-        return [_simp(x * s) for s in c._first_order(c.power_expand(_simp(c.together((Gu - u) / x))), u, x, C)]
+        return [carry_domain(s, _simp(x * s))
+                for s in c._first_order(c.power_expand(_simp(c.together((Gu - u) / x))), u, x, C)]
     except UnsupportedDomainError:
         pass
     try:
@@ -343,25 +400,46 @@ def first_order_fallback(ej, y0, y1, x, C, func, err):
 
 
 def _verified(ej, y0, y1, x, s) -> bool:
-    """ej(x, s, s') = 0 exactly, or at sample points with certified balls (branches of fractional powers make the
-    exact zero test fail for some Bernoulli solutions); the constants take rational values."""
+    """ej(x, s, s') = 0 exactly, else at every sample point (certified balls, 30 digits) where the solution's
+    domain condition (DOMAINS) holds: all of at least six points must pass. Sample points: x in a rational grid and
+    several values of each constant."""
     from .api import diff, evaluate, rational, substitute
     c = _cal()
     res = substitute(ej, {y0: s, y1: diff(s, x)})
-    if _zero(res):
+    if _exact_zero(res, x, s):
         return True
+    cond = DOMAINS.get().get(str(s))
     consts = sorted((v for v in c.free_symbols(res) if str(v).startswith("C")), key=str)
     good = 0
-    for k, p in enumerate((rational(3, 7), rational(5, 4), rational(9, 5), rational(13, 6), rational(7, 3), rational(11, 5))):
-        vals = {v: rational(k + 2, 3) for v in consts}
-        vals[x] = p
-        try:
-            v = complex(evaluate(substitute(res, vals), backend="arb", digits=30))
-        except Exception:  # noqa: BLE001 - a singular point proves nothing
-            continue
-        if abs(v) <= 1e-15:
-            good += 1                        # a wrong branch of a fractional power fails at some points only
-    return good >= 3
+    xs = (rational(3, 7), rational(5, 4), rational(9, 5), rational(13, 6), rational(7, 3), rational(11, 5),
+          rational(1, 3), rational(17, 5))
+    for k, p in enumerate(xs):
+        for j in range(4):
+            vals = {v: rational(k + 2 + 3 * j, 3) * (1 if (j % 2 == 0) else -1) for v in consts}
+            vals[x] = p
+            if cond is not None and not holds(cond, vals):
+                continue
+            try:
+                v = complex(evaluate(substitute(res, vals), backend="arb", digits=30))
+            except Exception:  # noqa: BLE001 - a singular point proves nothing
+                continue
+            if not abs(v) <= 1e-15:
+                return False
+            good += 1
+    return good >= 6
+
+
+def _exact_zero(res, x, s) -> bool:
+    """res = 0 by the symbolic zero test: without assumptions, else for x > 0 (recorded as a domain)."""
+    from .api import function, gt, together
+    c = _cal()
+    if c.is_zero(together(res)):
+        return True
+    if c.is_zero(together(res), positive=True):
+        old = DOMAINS.get().get(str(s))
+        note_domain(s, gt(x, 0) if old is None else function("and", 2)(old, gt(x, 0)))
+        return True
+    return False
 
 
 def impose_implicit(sol, func, conditions):
