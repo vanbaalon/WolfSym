@@ -35,6 +35,8 @@ class _JoinedSolution(ODESolution):
         self.event_detection=[{**{k:a[k]+b[k] for k in ('polynomial_steps','sign_steps','identically_zero_steps')},
             'fallback_reasons':list(dict.fromkeys(a['fallback_reasons']+b['fallback_reasons']))}
             for a,b in zip(left.event_detection,right.event_detection)]
+        if left.implicit_diagnostics is not None or right.implicit_diagnostics is not None:
+            self.implicit_diagnostics={'left':left.implicit_diagnostics,'right':right.implicit_diagnostics}
         self.complete=left.complete and right.complete
         self.reason=left.reason if left.reason==right.reason else 'left:'+left.reason+';right:'+right.reason
         self.segments=list(reversed(left.segments))+right.segments

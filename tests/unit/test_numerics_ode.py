@@ -99,7 +99,7 @@ def test_precision_and_budget_contracts():
  for inputs in [(0,1.0),(0,1)]:
   with pytest.raises(UnsupportedDomainError):w.solve_ivp(s,inputs,[1.0],digits=50)
  with pytest.raises(UnsupportedDomainError):w.solve_ivp(w.ODESystem(lambda t,y:[-y[0]],dimension=1),(0,1),[1],digits=50)
- with pytest.raises(UnsupportedDomainError):w.solve_ivp(s,(0,1),[1],digits=50,method='Radau')
+ with pytest.raises(UnsupportedDomainError):w.solve_ivp(s,(0,1),[1],digits=50,method='BDF')
  with pytest.raises(ValueError):w.solve_ivp(s,(0,1),[1],breakpoints=[1])
  with pytest.raises(UnsupportedDomainError):w.solve_ivp(w.ODESystem([u*u],[u],t),(0,1),[1],digits=50,method='Exponential')
  a=w.solve_ivp(s,(0,10),[1],max_steps=1,method="DOP853")

@@ -1,8 +1,8 @@
 """Initial-value ODEs: explicit precision contracts, reusable dense output and events.
 
 Machine backends are SciPy DOP853/Radau/BDF. Multiprecision supports adaptive
-Taylor series and *exactly closed* polynomial lifts, never truncated Carleman
-systems. Error tolerances are local controls, not certified global error bounds.
+Taylor series, explicit real Radau IIA, and *exactly closed* polynomial lifts,
+never truncated Carleman systems. Error tolerances are local controls, not certified global error bounds.
 """
 from dataclasses import dataclass
 from bisect import bisect_right
@@ -202,6 +202,7 @@ class ODESolution:
         self.working_digits=digits;self.rtol=rtol;self.atol=atol;self.backend=method
         self.steps=0;self.evaluations=0;self.jacobian_evaluations=0;self.linear_factorizations=0
         self.event_detection=[];self.events=[];self.segments=[];self.complete=False;self.reason='not_started';self.certified=False
+        self.implicit_diagnostics=None
         self.accuracy_digits=None;self._c=context(digits if digits<=15 else digits+20)
         self._start=scalar(interval[0],self._c);self._end=self._start;self._direction=1 if scalar(interval[1],self._c)>self._start else -1
         self._ends=[]
@@ -294,7 +295,7 @@ class _WorkLimit(Exception):pass
 
 
 def solve_ivp(system, interval, initial, *, digits=15, method='auto', rtol=None, atol=None,
-              max_steps=100000, max_evaluations=1000000, max_step=None, events=(), breakpoints=()):
+              max_steps=100000, max_evaluations=1000000, max_step=None, events=(), breakpoints=(), radau_stages=None):
     """Integrate an ODESystem. Failed work budgets return a bounded partial solution.
 
     Events are continuous real scalars; direction follows integration order. Roots
@@ -309,10 +310,14 @@ def solve_ivp(system, interval, initial, *, digits=15, method='auto', rtol=None,
     for limit in (max_steps,max_evaluations):
         if not isinstance(limit,int) or isinstance(limit,bool) or limit<1:raise ValueError('positive integer work budgets required')
     if method not in ('auto','DOP853','Radau','BDF','Taylor','Exponential'):raise ValueError('unknown ODE method')
-    if digits>15 and method in ('DOP853','Radau','BDF'):raise UnsupportedDomainError('SciPy ODE methods are machine precision only')
+    if digits>15 and method in ('DOP853','BDF'):raise UnsupportedDomainError('SciPy ODE methods are machine precision only')
     if digits<=15 and method=='Taylor':raise UnsupportedDomainError('Taylor requires digits>15')
+    mp_radau=method=='Radau' and digits>15
+    if radau_stages is not None and not mp_radau:raise ValueError('radau_stages applies only to MP Radau')
+    from .ode_radau import Radau,RadauFailure,stage_count
+    stages=stage_count(digits,radau_stages) if mp_radau else None
     _precision([*interval,*initial,*breakpoints],digits)
-    c=context(digits if digits<=15 else digits+20);a,b=[scalar(v,c) for v in interval];y=[scalar(v,c) for v in initial]
+    c=context(digits+max(25,stages+12) if mp_radau else digits if digits<=15 else digits+20);a,b=[scalar(v,c) for v in interval];y=[scalar(v,c) for v in initial]
     if a==b or any(c.im(v) or not c.isfinite(v) for v in (a,b)):raise ValueError('distinct finite real endpoints required')
     if any(not c.isfinite(v) for v in y):raise ValueError('finite initial state required')
     direction=1 if b>a else -1
@@ -328,14 +333,19 @@ def solve_ivp(system, interval, initial, *, digits=15, method='auto', rtol=None,
     lift=system.polynomial_lift() if method in ('auto','Exponential') else None
     if method=='Exponential' and lift is None:raise UnsupportedDomainError('no finite polynomial closure within 48 monomials and degree 8; truncation is forbidden')
     selected=('Exponential' if lift else 'Taylor' if digits>15 else 'DOP853') if method=='auto' else method
-    if selected=='Taylor' and system.function.precision_limit is not None:
-        raise UnsupportedDomainError('Taylor requires exact symbolic input or an arbitrary-precision callback honoring ctx at elevated precision')
+    if (selected=='Taylor' or mp_radau) and system.function.precision_limit is not None:
+        raise UnsupportedDomainError('MP Taylor/Radau require exact symbolic input or an arbitrary-precision callback honoring ctx')
     result=ODESolution(system,interval,initial,digits,rt,at,selected)
+    if mp_radau:
+        if any(c.im(v) for v in y):raise UnsupportedDomainError('MP Radau currently supports real states only')
+        if min(rt,at)<=1000*c.eps:raise UnsupportedDomainError('Radau tolerances are below guarded arithmetic precision')
+        result._c=c;result.backend='Radau MP'
     if system.function.precision_limit is not None and system.function.precision_limit<digits:raise UnsupportedDomainError('RHS precision is below requested ODE precision')
     def rhs(t,state,ctx=c):
         if result.evaluations>=max_evaluations:raise _WorkLimit('evaluation_limit')
         result.evaluations+=1;return system.values(t,state,ctx,digits)
-    rhs(a,y)  # Singular initial points are invalid problems, not successful partial solutions.
+    initial_rhs=rhs(a,y)  # Singular initial points are invalid problems, not successful partial solutions.
+    if mp_radau and any(c.im(v) for v in initial_rhs):raise UnsupportedDomainError('MP Radau currently supports real right-hand sides only')
     evs=tuple(events)
     if any(not isinstance(e,ODEEvent) for e in evs):raise TypeError('events must be ODEEvent objects')
     event_functions=[NumericFunction(e.function,(system.time,*system.states)) if isinstance(e.function,api.Expr) else e.function for e in evs]
@@ -400,7 +410,11 @@ def solve_ivp(system, interval, initial, *, digits=15, method='auto', rtol=None,
         result.segments.append((left,end,dense));result._ends.append(direction*end);result._end=end;result.steps+=1
         y=dense(end);previous=current
         return terminal is not None
-    t=a;program=None
+    t=a;program=None;implicit=None
+    diagonal_jacobian=None
+    if mp_radau and system.rhs is not None and system.jacobian_sparsity is not None:
+        if all(not present or i==j for i,row in enumerate(system.jacobian_sparsity) for j,present in enumerate(row)):
+            diagonal_jacobian=NumericFunction([api.diff(e,v) for e,v in zip(system.rhs,system.states)],(system.time,*system.states))
     if selected=='Taylor' and system.rhs is not None:
         from .ode_taylor import TaylorProgram
         try:program=TaylorProgram(system,c)
@@ -414,7 +428,37 @@ def solve_ivp(system, interval, initial, *, digits=15, method='auto', rtol=None,
                 if x==segment_start and segment_start!=a:return x+direction*delta
                 if x==stop and stop!=b:return x-direction*delta
                 return x
-            if selected in ('DOP853','Radau','BDF'):
+            if mp_radau:
+                def implicit_rhs(x,v):return rhs(mp_sided(x,c),v)
+                def implicit_jac(x,v):
+                    x=mp_sided(x,c)
+                    if diagonal_jacobian is not None:
+                        return True,diagonal_jacobian._values([x,*v],c,digits),'symbolic diagonal'
+                    estimate=system.function._jacobian([x,*v],c,digits,evaluate=lambda z:rhs(x,z[1:]))
+                    J=[list(row[1:]) for row in estimate.values]
+                    diagonal=all(value==0 or i==j for i,row in enumerate(J) for j,value in enumerate(row))
+                    return diagonal,([row[i] for i,row in enumerate(J)] if diagonal else J),estimate.method
+                if implicit is None:implicit=Radau(c,stages,implicit_rhs,implicit_jac,result,rt,at)
+                else:
+                    implicit.rhs=implicit_rhs;implicit.jacobian=implicit_jac;implicit.clear_factors()
+                sample=implicit_rhs(t,y)
+                ratios=[max(abs(v),at/rt)/abs(f) for v,f in zip(y,sample) if f]
+                h=direction*min(cap,abs(stop-t)/8,min(ratios)/100 if ratios else abs(stop-t)/8)
+                while direction*(stop-t)>0:
+                    api.check_abort()
+                    if result.steps>=max_steps:raise _WorkLimit('step_limit')
+                    size=system.dimension*(stages+1)
+                    if implicit.info['retained_coefficients']+2*size>implicit.max_coefficients:
+                        raise _WorkLimit('dense_output_limit')
+                    h=direction*min(abs(h),cap,abs(stop-t))
+                    taken,next_h,first,second=implicit.advance(t,y,h)
+                    midpoint=t+taken/2;right=t+taken
+                    for left,end,dense in ((t,midpoint,first),(midpoint,right,second)):
+                        if result.steps>=max_steps:raise _WorkLimit('step_limit')
+                        implicit.info['retained_coefficients']+=size
+                        if accept(left,end,dense):result.complete=True;result.reason='terminal_event';return result
+                    t=right;h=next_h
+            elif selected in ('DOP853','Radau','BDF'):
                 import numpy as np
                 from scipy.integrate import DOP853,Radau,BDF
                 sample=rhs(t,y);split=any(c.im(v) for v in (*y,*sample))
@@ -487,6 +531,6 @@ def solve_ivp(system, interval, initial, *, digits=15, method='auto', rtol=None,
                     t=right
             t=stop
         result.complete=True;result.reason='end_of_interval'
-    except _WorkLimit as exc:result.reason=str(exc)
+    except (_WorkLimit,RadauFailure) as exc:result.reason=str(exc)
     except _MassMatrixError as exc:result.reason="mass_matrix_failure: "+str(exc)
     return result
