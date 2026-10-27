@@ -779,3 +779,5 @@ sampled checks do not prove uniqueness. Events/resets, adjoints and precision
 promotion remain unsupported. See development/physics-d3-sensitivities.md.
 
 Live output N1: wolfsymb.live.canvas with bounded named slots, snapshots and null/text/atomic-file sinks. See docs_external/live-calculations.md and reference/live.canvas.md. Wolfbook has a read-only WBPrint watcher; controls, LiveRun, workers and numerical steppers remain N2/N3 proposals.
+
+Live controls N2: wolfsymb.live.start / LiveSession own imported function workers, bounded JSON transfers and checkpoint controls. Explicit session.serve(run) supplies the tested loopback browser host; native Wolfbook/Jupyter controls remain unsupported. See docs_external/live-widgets.md and development/physics-n2-live-controls.md. N3 numerical steppers are next.

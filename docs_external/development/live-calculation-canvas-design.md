@@ -1,9 +1,9 @@
 # Live canvases and persistent function widgets
 
-27 October 2026. **N1 output subset is implemented; N2/N3 remain proposed.**
+27 October 2026. **N1 output and a bounded N2 runtime are implemented; N3 and the remaining host adapters are proposed.**
 The [live-output guide](../live-calculations.md) documents executable APIs;
-the examples below containing `live.start`, controls or `checkpoint` remain
-illustrative designs. This document specifies
+the [N2 guide](../live-widgets.md) documents the supported `live.start`, controls
+and `checkpoint` subset. The richer examples below remain design illustrations. This document specifies
 N1–N3 of the [next-round plan](physics-next-round-plan.md). Initial user target:
 Wolfbook/VS Code, with a common Python/.ws model and an optional Jupyter adapter.
 A host must pass the capability tests before being advertised as supported.

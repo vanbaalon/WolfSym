@@ -1,0 +1,22 @@
+{
+  "browser": "141.0.7390.37",
+  "initial_status": "running · requested revision 0 · applied revision 0",
+  "sha256": {
+    "python/wolfsymb/live/controls.js": "12be720ff861b2a5aed677944c90e76debe9c57829250f81104f0d7aed1b6aa5",
+    "python/wolfsymb/live/host.py": "60b0e19c299a43b304dc333748e02b37d3d45a96b3597c67a536b0ee35f5a842",
+    "python/wolfsymb/live/viewer.js": "ec1e43b766373b32c6189c1e175d5f5272f1be513ae3844a6f4d8639b04614c0",
+    "tests/benchmarks/physics_n2_browser.cjs": "e3703002fe42c53cad7a3eba16a4c470f69741d01ea03007e38b05d721b4652e"
+  },
+  "checks": [
+    "actual HTTP controls during worker execution",
+    "pause preserves state",
+    "parameter applied while paused",
+    "button acknowledgement",
+    "stable control DOM",
+    "two views share a run",
+    "one view closing does not stop another",
+    "resume advances state",
+    "targeted stop",
+    "no page errors"
+  ]
+}

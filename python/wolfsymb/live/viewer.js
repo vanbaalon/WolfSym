@@ -43,8 +43,9 @@
         if (!slot) {
           const box=element('section'), label=element('h3',key), body=element('div');
           box.dataset.slot=key; box.append(label,body); root.append(box);
-          slot={box,body,kind:v.kind}; slots.set(key,slot);
+          slot={box,body,label,kind:v.kind}; slots.set(key,slot);
         }
+        slot.label.textContent=key+(Number.isSafeInteger(v.updated_revision)?` (updated at r${v.updated_revision})`:'');
         const b=slot.body;
         if (v.kind==='text') b.textContent=v.text;
         if (v.kind==='metric') b.textContent=v.value?.numeric_value ?

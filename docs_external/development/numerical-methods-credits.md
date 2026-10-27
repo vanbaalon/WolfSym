@@ -660,3 +660,26 @@ and Chromium are used for browser validation through the existing development
 tooling. The finite velocity-Verlet oscillator is a demonstration of reporting,
 not a claim of a new integration algorithm. See the
 [N1 report](physics-n1-live-output.md) for measured behavior and limitations.
+
+## N2 persistent controls and worker ownership (27 October 2026)
+
+The subprocess owner, bounded atomic command mailbox, checkpoint control state,
+local-browser transport and UI are original WolfSymb code. The implementation
+reuses the existing N1 canvas and WolfViz renderer, Python's standard library,
+and existing Playwright/Chromium validation tooling; no third-party source is
+ported and no new runtime dependency is introduced.
+
+[anywidget AFM](https://anywidget.dev/en/afm/) (Trevor Manz and contributors)
+informed the separation of model and view lifetime and cleanup. The
+[Project Jupyter/ipywidgets async guide](https://ipywidgets.readthedocs.io/en/8.1.2/examples/Widget%20Asynchronous.html)
+explains the busy-kernel messaging constraint. Microsoft's
+[VS Code notebook API](https://code.visualstudio.com/api/extension-guides/notebook)
+informs the remaining native renderer/extension messaging adapter. These primary
+sources were checked again for this packet. N2 implements neither AFM nor Jupyter
+comms and does not modify the external Wolfbook extension. See the
+[host integration ticket](live-host-integration.md) and
+[N2 report](physics-n2-live-controls.md).
+
+The driven oscillator remains a finite velocity-Verlet demonstration. Its live
+parameter changes affect future force evaluations; no new integrator, adjoint,
+static-problem restart or Mathematica speed advantage is claimed.

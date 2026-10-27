@@ -60,3 +60,6 @@ SCRIPT_FUNCTIONS = {
     'canvasFinish': lambda c:(c.finish(),c)[1],
     'saveCanvas': save,
 }
+
+from .run_script import SCRIPT_FUNCTIONS as _RUN_FUNCTIONS
+SCRIPT_FUNCTIONS.update(_RUN_FUNCTIONS)

@@ -85,4 +85,5 @@ guides: [visual system plan](visual_system_plan_v1.md) (a design proposal),
 ## Live calculation output
 
 [Live canvases](live-calculations.md) provide bounded progress, metrics, curves
-and figure snapshots, with a read-only Wolfbook watcher. Controls are planned for N2.
+and figure snapshots, with a read-only Wolfbook watcher. [Persistent browser controls and owned runs](live-widgets.md) are available in N2;
+native Wolfbook control integration remains separate.

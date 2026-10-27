@@ -1,0 +1,43 @@
+# Live host integration: remaining adapters
+
+27 October 2026. N2's bidirectional host is the explicit standard-library
+loopback bridge in `wolfsymb.live.host`. It reuses the N1 renderer and has real
+browser/worker tests. This is a transport adapter, not a new plotting framework
+or a claim of native notebook support.
+
+## Wolfbook extension work
+
+The installed Wolfbook 2.10.1 `WBPrint` path provides replacement output only.
+Do not route controls through a Wolfram evaluation queued behind a busy watcher.
+A native implementation needs an extension-owned renderer messaging bridge:
+
+1. Register a live-run output renderer and keep its view identity stable.
+2. Resolve a run capability in the extension, not from arbitrary cell text.
+3. Forward bounded commands independently of notebook kernel evaluation. Preserve
+   run ID, command ID, expected revision and accepted/applied acknowledgements.
+4. Feed full snapshots or explicitly revisioned patches to the renderer. Reopen
+   saved notebooks as frozen views, requiring an explicit reconnect action.
+5. Forward view attachment, heartbeat, disposal and rerun events. A removed last
+   view must cancel after the declared grace, while another view preserves the run.
+6. Test controls with a busy worker and busy Wolfram cell, reruns, disconnection,
+   two views, crashes and rejected/stale commands. Do not restart the shared kernel.
+
+The [VS Code notebook API](https://code.visualstudio.com/api/extension-guides/notebook)
+is the primary reference for renderer-to-extension messaging. Standard notebook
+HTML or a custom MIME object alone does not establish that channel. No installed
+Wolfbook extension file was modified for N2.
+
+## Optional Jupyter adapter
+
+An [anywidget AFM](https://anywidget.dev/en/afm/) adapter could bind the same model
+and renderer to view lifecycle and comm messages. Current AFM documentation includes
+cleanup/abort signaling for view lifetime. Check the actual host version before
+using newer facilities. The [ipywidgets async guide](https://ipywidgets.readthedocs.io/en/8.1.2/examples/Widget%20Asynchronous.html)
+explains why ordinary busy kernel evaluation blocks widget messages. Keep compute
+in the owned worker, with parent-side dispatch available; do not assume `async`
+alone makes arbitrary native computation interruptible.
+
+Neither anywidget nor a Jupyter kernel is a dependency of N2. These are open host
+integration tasks, not completed acceptance tests. The browser bridge intentionally
+sets `frame-ancestors 'none'`; embedding it into notebook output is not a substitute
+for the native capability/lifecycle adapter.

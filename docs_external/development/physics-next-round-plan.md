@@ -1,6 +1,6 @@
 # Next development round: live calculations and numerical physics
 
-27 October 2026. Planning baseline: `d7faec0`. **N1 output implemented; N2–N10 remain proposals.**
+27 October 2026. Planning baseline: `d7faec0`. **N1 output and the bounded N2 browser runtime are implemented; N3–N10 remain proposals.**
 See the [N1 delivery report](physics-n1-live-output.md) and
 [live-output guide](../live-calculations.md) for the tested scope.
 This updates delivery priorities after D3; it does not renumber the original
@@ -63,6 +63,19 @@ on UI completion. The remaining D9 LP/convex-QP and constrained-MP work stays on
 the backlog: integrate its diagnostics with N3, but do not pretend N9 surrogate
 work implements constrained optimization. MP BVPs, reset/grazing derivatives,
 general DAEs and non-Hermitian nonlinear eigenproblems retain separate gates.
+
+## N2 delivery — owned runs and browser controls
+
+[N2](physics-n2-live-controls.md) implements importable workers, bounded command
+history, checkpoint controls, accepted/applied revisions, pause/resume/stop,
+view grace/reconnect and frozen export. The explicit loopback browser bridge is
+the tested bidirectional host; native Wolfbook and optional Jupyter adapters
+remain in the [host integration ticket](live-host-integration.md). JSON transfers
+are the first supported boundary. Solver steppers, arbitrary object transport,
+static-problem restart and indefinite detach remain outside this packet.
+
+Next numerical packet: N3, starting with one accepted-step ODE observer/stepper
+and a parameter scan, preserving current ordinary solver return types.
 
 ## First implementation packet: N1 — delivered bounded output
 

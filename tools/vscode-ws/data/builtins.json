@@ -4790,6 +4790,330 @@
    "page": "live.canvas.md"
   },
   {
+   "name": "liveDispose",
+   "summary": "Start an imported function in an owned worker; return a LiveRun handle.",
+   "usage": [
+    [
+     "live.start(function, *args, **kwargs)",
+     "Start an imported function in an owned worker; return a LiveRun handle."
+    ],
+    [
+     "live.LiveSession(max_runs=1, max_commands=256, stop_grace=1.0, view_grace=5.0)",
+     "Explicit owner for bounded runs and the optional local-browser bridge."
+    ],
+    [
+     "session.start(function, *args, title=\"Calculation\", wall_seconds=45, max_bytes=16777216, max_result_bytes=1048576, **kwargs)",
+     "Start an importable module:function with JSON arguments; the worker supplies canvas."
+    ],
+    [
+     "session.serve(run)",
+     "Return a loopback capability URL for live controls; do not open a browser."
+    ],
+    [
+     "liveStart(function, args); liveServe(run); liveSnapshot(run)",
+     "Script: start a worker, expose its browser view, or obtain an owned snapshot."
+    ],
+    [
+     "liveSet(run, rules, revision); livePause(run); liveResume(run); liveStop(run)",
+     "Script: submit validated edits or lifecycle commands."
+    ],
+    [
+     "liveResult(run); liveDispose(run)",
+     "Script: wait for a JSON result or dispose the owned worker."
+    ]
+   ],
+   "example": "r := liveStart(\"wolfsymb.live.examples:driven_oscillator\", {20, 0})\nanswer := liveResult(r)\nliveDispose(r)",
+   "page": "live.start.md"
+  },
+  {
+   "name": "livePause",
+   "summary": "Start an imported function in an owned worker; return a LiveRun handle.",
+   "usage": [
+    [
+     "live.start(function, *args, **kwargs)",
+     "Start an imported function in an owned worker; return a LiveRun handle."
+    ],
+    [
+     "live.LiveSession(max_runs=1, max_commands=256, stop_grace=1.0, view_grace=5.0)",
+     "Explicit owner for bounded runs and the optional local-browser bridge."
+    ],
+    [
+     "session.start(function, *args, title=\"Calculation\", wall_seconds=45, max_bytes=16777216, max_result_bytes=1048576, **kwargs)",
+     "Start an importable module:function with JSON arguments; the worker supplies canvas."
+    ],
+    [
+     "session.serve(run)",
+     "Return a loopback capability URL for live controls; do not open a browser."
+    ],
+    [
+     "liveStart(function, args); liveServe(run); liveSnapshot(run)",
+     "Script: start a worker, expose its browser view, or obtain an owned snapshot."
+    ],
+    [
+     "liveSet(run, rules, revision); livePause(run); liveResume(run); liveStop(run)",
+     "Script: submit validated edits or lifecycle commands."
+    ],
+    [
+     "liveResult(run); liveDispose(run)",
+     "Script: wait for a JSON result or dispose the owned worker."
+    ]
+   ],
+   "example": "r := liveStart(\"wolfsymb.live.examples:driven_oscillator\", {20, 0})\nanswer := liveResult(r)\nliveDispose(r)",
+   "page": "live.start.md"
+  },
+  {
+   "name": "liveResult",
+   "summary": "Start an imported function in an owned worker; return a LiveRun handle.",
+   "usage": [
+    [
+     "live.start(function, *args, **kwargs)",
+     "Start an imported function in an owned worker; return a LiveRun handle."
+    ],
+    [
+     "live.LiveSession(max_runs=1, max_commands=256, stop_grace=1.0, view_grace=5.0)",
+     "Explicit owner for bounded runs and the optional local-browser bridge."
+    ],
+    [
+     "session.start(function, *args, title=\"Calculation\", wall_seconds=45, max_bytes=16777216, max_result_bytes=1048576, **kwargs)",
+     "Start an importable module:function with JSON arguments; the worker supplies canvas."
+    ],
+    [
+     "session.serve(run)",
+     "Return a loopback capability URL for live controls; do not open a browser."
+    ],
+    [
+     "liveStart(function, args); liveServe(run); liveSnapshot(run)",
+     "Script: start a worker, expose its browser view, or obtain an owned snapshot."
+    ],
+    [
+     "liveSet(run, rules, revision); livePause(run); liveResume(run); liveStop(run)",
+     "Script: submit validated edits or lifecycle commands."
+    ],
+    [
+     "liveResult(run); liveDispose(run)",
+     "Script: wait for a JSON result or dispose the owned worker."
+    ]
+   ],
+   "example": "r := liveStart(\"wolfsymb.live.examples:driven_oscillator\", {20, 0})\nanswer := liveResult(r)\nliveDispose(r)",
+   "page": "live.start.md"
+  },
+  {
+   "name": "liveResume",
+   "summary": "Start an imported function in an owned worker; return a LiveRun handle.",
+   "usage": [
+    [
+     "live.start(function, *args, **kwargs)",
+     "Start an imported function in an owned worker; return a LiveRun handle."
+    ],
+    [
+     "live.LiveSession(max_runs=1, max_commands=256, stop_grace=1.0, view_grace=5.0)",
+     "Explicit owner for bounded runs and the optional local-browser bridge."
+    ],
+    [
+     "session.start(function, *args, title=\"Calculation\", wall_seconds=45, max_bytes=16777216, max_result_bytes=1048576, **kwargs)",
+     "Start an importable module:function with JSON arguments; the worker supplies canvas."
+    ],
+    [
+     "session.serve(run)",
+     "Return a loopback capability URL for live controls; do not open a browser."
+    ],
+    [
+     "liveStart(function, args); liveServe(run); liveSnapshot(run)",
+     "Script: start a worker, expose its browser view, or obtain an owned snapshot."
+    ],
+    [
+     "liveSet(run, rules, revision); livePause(run); liveResume(run); liveStop(run)",
+     "Script: submit validated edits or lifecycle commands."
+    ],
+    [
+     "liveResult(run); liveDispose(run)",
+     "Script: wait for a JSON result or dispose the owned worker."
+    ]
+   ],
+   "example": "r := liveStart(\"wolfsymb.live.examples:driven_oscillator\", {20, 0})\nanswer := liveResult(r)\nliveDispose(r)",
+   "page": "live.start.md"
+  },
+  {
+   "name": "liveServe",
+   "summary": "Start an imported function in an owned worker; return a LiveRun handle.",
+   "usage": [
+    [
+     "live.start(function, *args, **kwargs)",
+     "Start an imported function in an owned worker; return a LiveRun handle."
+    ],
+    [
+     "live.LiveSession(max_runs=1, max_commands=256, stop_grace=1.0, view_grace=5.0)",
+     "Explicit owner for bounded runs and the optional local-browser bridge."
+    ],
+    [
+     "session.start(function, *args, title=\"Calculation\", wall_seconds=45, max_bytes=16777216, max_result_bytes=1048576, **kwargs)",
+     "Start an importable module:function with JSON arguments; the worker supplies canvas."
+    ],
+    [
+     "session.serve(run)",
+     "Return a loopback capability URL for live controls; do not open a browser."
+    ],
+    [
+     "liveStart(function, args); liveServe(run); liveSnapshot(run)",
+     "Script: start a worker, expose its browser view, or obtain an owned snapshot."
+    ],
+    [
+     "liveSet(run, rules, revision); livePause(run); liveResume(run); liveStop(run)",
+     "Script: submit validated edits or lifecycle commands."
+    ],
+    [
+     "liveResult(run); liveDispose(run)",
+     "Script: wait for a JSON result or dispose the owned worker."
+    ]
+   ],
+   "example": "r := liveStart(\"wolfsymb.live.examples:driven_oscillator\", {20, 0})\nanswer := liveResult(r)\nliveDispose(r)",
+   "page": "live.start.md"
+  },
+  {
+   "name": "liveSet",
+   "summary": "Start an imported function in an owned worker; return a LiveRun handle.",
+   "usage": [
+    [
+     "live.start(function, *args, **kwargs)",
+     "Start an imported function in an owned worker; return a LiveRun handle."
+    ],
+    [
+     "live.LiveSession(max_runs=1, max_commands=256, stop_grace=1.0, view_grace=5.0)",
+     "Explicit owner for bounded runs and the optional local-browser bridge."
+    ],
+    [
+     "session.start(function, *args, title=\"Calculation\", wall_seconds=45, max_bytes=16777216, max_result_bytes=1048576, **kwargs)",
+     "Start an importable module:function with JSON arguments; the worker supplies canvas."
+    ],
+    [
+     "session.serve(run)",
+     "Return a loopback capability URL for live controls; do not open a browser."
+    ],
+    [
+     "liveStart(function, args); liveServe(run); liveSnapshot(run)",
+     "Script: start a worker, expose its browser view, or obtain an owned snapshot."
+    ],
+    [
+     "liveSet(run, rules, revision); livePause(run); liveResume(run); liveStop(run)",
+     "Script: submit validated edits or lifecycle commands."
+    ],
+    [
+     "liveResult(run); liveDispose(run)",
+     "Script: wait for a JSON result or dispose the owned worker."
+    ]
+   ],
+   "example": "r := liveStart(\"wolfsymb.live.examples:driven_oscillator\", {20, 0})\nanswer := liveResult(r)\nliveDispose(r)",
+   "page": "live.start.md"
+  },
+  {
+   "name": "liveSnapshot",
+   "summary": "Start an imported function in an owned worker; return a LiveRun handle.",
+   "usage": [
+    [
+     "live.start(function, *args, **kwargs)",
+     "Start an imported function in an owned worker; return a LiveRun handle."
+    ],
+    [
+     "live.LiveSession(max_runs=1, max_commands=256, stop_grace=1.0, view_grace=5.0)",
+     "Explicit owner for bounded runs and the optional local-browser bridge."
+    ],
+    [
+     "session.start(function, *args, title=\"Calculation\", wall_seconds=45, max_bytes=16777216, max_result_bytes=1048576, **kwargs)",
+     "Start an importable module:function with JSON arguments; the worker supplies canvas."
+    ],
+    [
+     "session.serve(run)",
+     "Return a loopback capability URL for live controls; do not open a browser."
+    ],
+    [
+     "liveStart(function, args); liveServe(run); liveSnapshot(run)",
+     "Script: start a worker, expose its browser view, or obtain an owned snapshot."
+    ],
+    [
+     "liveSet(run, rules, revision); livePause(run); liveResume(run); liveStop(run)",
+     "Script: submit validated edits or lifecycle commands."
+    ],
+    [
+     "liveResult(run); liveDispose(run)",
+     "Script: wait for a JSON result or dispose the owned worker."
+    ]
+   ],
+   "example": "r := liveStart(\"wolfsymb.live.examples:driven_oscillator\", {20, 0})\nanswer := liveResult(r)\nliveDispose(r)",
+   "page": "live.start.md"
+  },
+  {
+   "name": "liveStart",
+   "summary": "Start an imported function in an owned worker; return a LiveRun handle.",
+   "usage": [
+    [
+     "live.start(function, *args, **kwargs)",
+     "Start an imported function in an owned worker; return a LiveRun handle."
+    ],
+    [
+     "live.LiveSession(max_runs=1, max_commands=256, stop_grace=1.0, view_grace=5.0)",
+     "Explicit owner for bounded runs and the optional local-browser bridge."
+    ],
+    [
+     "session.start(function, *args, title=\"Calculation\", wall_seconds=45, max_bytes=16777216, max_result_bytes=1048576, **kwargs)",
+     "Start an importable module:function with JSON arguments; the worker supplies canvas."
+    ],
+    [
+     "session.serve(run)",
+     "Return a loopback capability URL for live controls; do not open a browser."
+    ],
+    [
+     "liveStart(function, args); liveServe(run); liveSnapshot(run)",
+     "Script: start a worker, expose its browser view, or obtain an owned snapshot."
+    ],
+    [
+     "liveSet(run, rules, revision); livePause(run); liveResume(run); liveStop(run)",
+     "Script: submit validated edits or lifecycle commands."
+    ],
+    [
+     "liveResult(run); liveDispose(run)",
+     "Script: wait for a JSON result or dispose the owned worker."
+    ]
+   ],
+   "example": "r := liveStart(\"wolfsymb.live.examples:driven_oscillator\", {20, 0})\nanswer := liveResult(r)\nliveDispose(r)",
+   "page": "live.start.md"
+  },
+  {
+   "name": "liveStop",
+   "summary": "Start an imported function in an owned worker; return a LiveRun handle.",
+   "usage": [
+    [
+     "live.start(function, *args, **kwargs)",
+     "Start an imported function in an owned worker; return a LiveRun handle."
+    ],
+    [
+     "live.LiveSession(max_runs=1, max_commands=256, stop_grace=1.0, view_grace=5.0)",
+     "Explicit owner for bounded runs and the optional local-browser bridge."
+    ],
+    [
+     "session.start(function, *args, title=\"Calculation\", wall_seconds=45, max_bytes=16777216, max_result_bytes=1048576, **kwargs)",
+     "Start an importable module:function with JSON arguments; the worker supplies canvas."
+    ],
+    [
+     "session.serve(run)",
+     "Return a loopback capability URL for live controls; do not open a browser."
+    ],
+    [
+     "liveStart(function, args); liveServe(run); liveSnapshot(run)",
+     "Script: start a worker, expose its browser view, or obtain an owned snapshot."
+    ],
+    [
+     "liveSet(run, rules, revision); livePause(run); liveResume(run); liveStop(run)",
+     "Script: submit validated edits or lifecycle commands."
+    ],
+    [
+     "liveResult(run); liveDispose(run)",
+     "Script: wait for a JSON result or dispose the owned worker."
+    ]
+   ],
+   "example": "r := liveStart(\"wolfsymb.live.examples:driven_oscillator\", {20, 0})\nanswer := liveResult(r)\nliveDispose(r)",
+   "page": "live.start.md"
+  },
+  {
    "name": "load",
    "summary": "restores an object saved with save.",
    "usage": [

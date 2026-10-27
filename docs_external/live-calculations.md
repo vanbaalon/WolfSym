@@ -2,7 +2,7 @@
 
 N1 adds a canvas that an ordinary Python or `.ws` function can update as it
 works. The function keeps its usual return value. This release provides output;
-controls and persistent numerical jobs are the next packet, N2.
+the [N2 runtime](live-widgets.md) adds owned workers and browser controls.
 
 ```python
 from pathlib import Path
@@ -142,7 +142,8 @@ display numbers. The [API reference](reference/live.canvas.md) includes executed
 Python/script examples. Failed script jobs should be handled by their caller;
 there is no implicit script-wide canvas registry or automatic disposal.
 
-N2 will add persistent calls, worker ownership, controls with acknowledged
-revisions and disposal. N3 will connect that runtime to steppable numerical jobs.
+[N2 now adds](live-widgets.md) persistent calls, worker ownership, browser controls
+with acknowledged revisions and disposal. N3 will connect that runtime to
+steppable numerical jobs.
 The [design document](development/live-calculation-canvas-design.md) describes
 those proposed APIs; they are not part of the N1 implementation.

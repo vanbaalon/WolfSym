@@ -1,7 +1,8 @@
-"""Bounded live output for ordinary functions. No background compute or controls.
+"""Bounded live output and explicit owned runs for ordinary functions.
 
 Use ``from wolfsymb import live``. Sinks are explicit: construction never starts a
-server, browser, worker or kernel. See docs_external/live-calculations.md.
+server, browser, worker or kernel. Explicit start() creates an owned worker;
+LiveSession.serve() adds a local browser bridge. See docs_external/live-widgets.md.
 """
 from __future__ import annotations
 
@@ -329,3 +330,7 @@ def snapshot_html(snapshot):
 
 __all__ = ['LiveCanvas', 'Series', 'canvas', 'NullSink', 'TextSink', 'SnapshotFileSink',
            'wolfbook_adapter', 'snapshot_html']
+
+# Import after the canvas definitions: runtime reuses the N1 snapshot contract.
+from .runtime import LiveRun, LiveSession, start
+__all__ += ["LiveRun", "LiveSession", "start"]

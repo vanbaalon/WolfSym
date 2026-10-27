@@ -1016,3 +1016,5 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 
 - [Live calculation output guide](guide-live-output.md)
 - [`live.canvas`](live.canvas.md) — bounded live output and the script facade.
+
+- [`live.start`](live.start.md) — owned persistent runs, controls and a local-browser bridge.
