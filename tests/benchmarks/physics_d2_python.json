@@ -1,0 +1,1195 @@
+{
+  "date": "2026-10-27",
+  "schema": "wolfsymb-d2/1",
+  "head": "0ebf81260787d2938779878b6ac6b967313e6161",
+  "python": "3.14.6",
+  "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+  "source_sha256": {
+    "python/wolfsymb/numerics/ode.py": "038241eecd455ce1859c15795d27b2f1c7046bfbc423d6f7a7f6d98629a5bd5f",
+    "python/wolfsymb/numerics/ode_radau.py": "62b92b6239cbb68b984463e824a03d1b90ccc4a3b7006ca7e8738b6d8dd1a3c9",
+    "python/wolfsymb/numerics/ode_equations.py": "f7fbe0e08e09e0380e2db7d9148f78e7f54131dd590788911c7067e7c3afcfac",
+    "python/wolfsymb/_core.cpython-314-darwin.so": "7f4c45944d3204c86ae001b192c46f8aea3b1a02f2d7cd83c6dbae4656bcd772",
+    "tests/benchmarks/physics_d2.py": "f8bac868545d4c7190ee78af2ee2484cd29ddb6a1c910354f968cd479fc256ef"
+  },
+  "limits": {
+    "wall_seconds": 60,
+    "rss_bytes": 536870912,
+    "monitor": "parent watchdog polling RSS; not a kernel-enforced allocation limit"
+  },
+  "rows": [
+    {
+      "fixture": "slow",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 100,
+      "complete": true,
+      "reason": "end_of_interval",
+      "prepare_seconds": 0.00043308292515575886,
+      "solve_seconds": 0.5802622919436544,
+      "steps": 14,
+      "evaluations": 1651,
+      "jacobians": 14,
+      "factorizations": 54,
+      "implicit": {
+        "stages": 17,
+        "classical_order": 33,
+        "dense_degree": 17,
+        "arithmetic_digits": 59,
+        "attempted_steps": 7,
+        "rejected_steps": 0,
+        "newton_iterations": 97,
+        "newton_failures": 0,
+        "jacobian_refreshes": 13,
+        "full_newton_iterations": 0,
+        "linear_solves": 194,
+        "factor_reuses": 140,
+        "retained_coefficients": 504,
+        "max_accepted_error_ratio": "0.0012923644712331865799512690344787506739629169924264750168705",
+        "max_linear_residual": "1.0871688485559532949957633460489275922077695479521714245388e-60",
+        "max_stage_residual_ratio": "0.00006114430857581943649720754188799336104347236506212279286075",
+        "jacobian_methods": [
+          "symbolic diagonal"
+        ],
+        "linear_structure": [
+          "diagonal"
+        ],
+        "error_control": "unscaled full/half-step differences at six dense samples",
+        "certified": false
+      },
+      "actual_domain": [
+        "0.0",
+        "1.0"
+      ],
+      "target": "1e-20",
+      "query_seconds": 0.00966154201887548,
+      "solve_and_query_seconds": 0.5899238339625299,
+      "endpoint": [
+        "0.500000000000000000000000000002",
+        "0.5"
+      ],
+      "scaled_sample_error": "0.000000000000000000000000000005034912718204488778054862842892768079800498753117206982543640897755610971792812216206419816338598952",
+      "scaled_defect": "3.8285281863918251264619809033620633394931459029855509780161e-28",
+      "meets_target": true,
+      "peak_rss_bytes": 96124928,
+      "status": "completed",
+      "cold_process_seconds": 0.8661991669796407,
+      "observed_peak_rss_bytes": 95993856
+    },
+    {
+      "fixture": "slow",
+      "n": 2,
+      "digits": 50,
+      "stiffness": 100,
+      "complete": true,
+      "reason": "end_of_interval",
+      "prepare_seconds": 0.0004015411250293255,
+      "solve_seconds": 2.4632988339290023,
+      "steps": 16,
+      "evaluations": 3296,
+      "jacobians": 23,
+      "factorizations": 76,
+      "implicit": {
+        "stages": 27,
+        "classical_order": 53,
+        "dense_degree": 27,
+        "arithmetic_digits": 89,
+        "attempted_steps": 8,
+        "rejected_steps": 0,
+        "newton_iterations": 122,
+        "newton_failures": 0,
+        "jacobian_refreshes": 22,
+        "full_newton_iterations": 0,
+        "linear_solves": 244,
+        "factor_reuses": 168,
+        "retained_coefficients": 896,
+        "max_accepted_error_ratio": "0.00014334243565138518372319694878063192953077711920388425959059106865974156595872844548139646",
+        "max_linear_residual": "9.6500459437793683043602967754419478211661595703964962493541084806018154256031741450064025e-91",
+        "max_stage_residual_ratio": "0.0024876520994677047223656236422488604397603215686030126581828612376823266268640744424986199",
+        "jacobian_methods": [
+          "symbolic diagonal"
+        ],
+        "linear_structure": [
+          "diagonal"
+        ],
+        "error_control": "unscaled full/half-step differences at six dense samples",
+        "certified": false
+      },
+      "actual_domain": [
+        "0.0",
+        "1.0"
+      ],
+      "target": "1e-35",
+      "query_seconds": 0.01555479085072875,
+      "solve_and_query_seconds": 2.478853624779731,
+      "endpoint": [
+        "0.50000000000000000000000000000000000000000011099302",
+        "0.5"
+      ],
+      "scaled_sample_error": "6.90538381176165803108808290155440414507772020725388601036269430051813471502590669481038982367502684817404513180375717962e-42",
+      "scaled_defect": "1.5147363221531645211697231030675057773092465600237399403610079018687733452737137441611858e-46",
+      "meets_target": true,
+      "peak_rss_bytes": 97878016,
+      "status": "completed",
+      "cold_process_seconds": 2.828866375144571,
+      "observed_peak_rss_bytes": 97796096
+    },
+    {
+      "fixture": "slow",
+      "n": 2,
+      "digits": 80,
+      "stiffness": 100,
+      "complete": true,
+      "reason": "end_of_interval",
+      "prepare_seconds": 0.00046262494288384914,
+      "solve_seconds": 13.900253416970372,
+      "steps": 28,
+      "evaluations": 9596,
+      "jacobians": 44,
+      "factorizations": 140,
+      "implicit": {
+        "stages": 41,
+        "classical_order": 81,
+        "dense_degree": 41,
+        "arithmetic_digits": 133,
+        "attempted_steps": 14,
+        "rejected_steps": 0,
+        "newton_iterations": 234,
+        "newton_failures": 0,
+        "jacobian_refreshes": 42,
+        "full_newton_iterations": 0,
+        "linear_solves": 468,
+        "factor_reuses": 328,
+        "retained_coefficients": 2352,
+        "max_accepted_error_ratio": "0.0000102974845427804372439238003683351300057784019359308114029151477313312908860913721583727104971176363348851870318320105364172224909371",
+        "max_linear_residual": "1.304358808599338606325524434468275421208221009061501379888044057400745359894305078673531160993414996406521678547370599864791802696052e-134",
+        "max_stage_residual_ratio": "0.009385945605540825943292120197246480783104331059071076881156901845875246640127323658187890530817770824098071141590100293150582733756418",
+        "jacobian_methods": [
+          "symbolic diagonal"
+        ],
+        "linear_structure": [
+          "diagonal"
+        ],
+        "error_control": "unscaled full/half-step differences at six dense samples",
+        "certified": false
+      },
+      "actual_domain": [
+        "0.0",
+        "1.0"
+      ],
+      "target": "1e-60",
+      "query_seconds": 0.026273917173966765,
+      "solve_and_query_seconds": 13.926527334144339,
+      "endpoint": [
+        "0.5000000000000000000000000000000000000000000000000000000000000000001517472877554",
+        "0.5"
+      ],
+      "scaled_sample_error": "1.7907063766604431554524361948955916473317865429234338747099767981438515081206496519719111541038507839767730468720846407737904538841446085099229506995e-67",
+      "scaled_defect": "5.58798266719011747880203061016771444756359291942295581706042532432375468390487780198144764355611792900112764845871907600932274521527e-78",
+      "meets_target": true,
+      "peak_rss_bytes": 103546880,
+      "status": "completed",
+      "cold_process_seconds": 14.296123082982376,
+      "observed_peak_rss_bytes": 103563264
+    },
+    {
+      "fixture": "slow",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 100000,
+      "complete": true,
+      "reason": "end_of_interval",
+      "prepare_seconds": 0.00034316699020564556,
+      "solve_seconds": 0.6083551249466836,
+      "steps": 14,
+      "evaluations": 1651,
+      "jacobians": 14,
+      "factorizations": 54,
+      "implicit": {
+        "stages": 17,
+        "classical_order": 33,
+        "dense_degree": 17,
+        "arithmetic_digits": 59,
+        "attempted_steps": 7,
+        "rejected_steps": 0,
+        "newton_iterations": 97,
+        "newton_failures": 0,
+        "jacobian_refreshes": 13,
+        "full_newton_iterations": 0,
+        "linear_solves": 194,
+        "factor_reuses": 140,
+        "retained_coefficients": 504,
+        "max_accepted_error_ratio": "0.001223935766272034585452311929064482868181279685208963943331",
+        "max_linear_residual": "1.4276966753629943191286648518992993549707894950143861379694e-60",
+        "max_stage_residual_ratio": "0.00006114430857581943649720754188799336104347236506212279286075",
+        "jacobian_methods": [
+          "symbolic diagonal"
+        ],
+        "linear_structure": [
+          "diagonal"
+        ],
+        "error_control": "unscaled full/half-step differences at six dense samples",
+        "certified": false
+      },
+      "actual_domain": [
+        "0.0",
+        "1.0"
+      ],
+      "target": "1e-20",
+      "query_seconds": 0.010858042165637016,
+      "solve_and_query_seconds": 0.6192131671123207,
+      "endpoint": [
+        "0.500000000000000000000000000005",
+        "0.5"
+      ],
+      "scaled_sample_error": "0.000000000000000000000000000006936218678815489749430523917995444191343963553530751708428246013667425967019492144291113243514745909",
+      "scaled_defect": "6.6244372457104601090522044204304265590695942880534176519747e-26",
+      "meets_target": true,
+      "peak_rss_bytes": 96124928,
+      "status": "completed",
+      "cold_process_seconds": 0.9804068331141025,
+      "observed_peak_rss_bytes": 95977472
+    },
+    {
+      "fixture": "slow",
+      "n": 2,
+      "digits": 50,
+      "stiffness": 100000,
+      "complete": true,
+      "reason": "end_of_interval",
+      "prepare_seconds": 0.0004012079443782568,
+      "solve_seconds": 2.623808375094086,
+      "steps": 16,
+      "evaluations": 3296,
+      "jacobians": 23,
+      "factorizations": 76,
+      "implicit": {
+        "stages": 27,
+        "classical_order": 53,
+        "dense_degree": 27,
+        "arithmetic_digits": 89,
+        "attempted_steps": 8,
+        "rejected_steps": 0,
+        "newton_iterations": 122,
+        "newton_failures": 0,
+        "jacobian_refreshes": 22,
+        "full_newton_iterations": 0,
+        "linear_solves": 244,
+        "factor_reuses": 168,
+        "retained_coefficients": 896,
+        "max_accepted_error_ratio": "0.00011498584399794685395637854587684806990061747938835013883415912749713453287776504152082385",
+        "max_linear_residual": "1.555761328238589457011717148587199864590579552454696231635344005720191467863913072707068e-90",
+        "max_stage_residual_ratio": "0.0024876520994677047223656236422488604397603215686030126581828612376823266268640744424986199",
+        "jacobian_methods": [
+          "symbolic diagonal"
+        ],
+        "linear_structure": [
+          "diagonal"
+        ],
+        "error_control": "unscaled full/half-step differences at six dense samples",
+        "certified": false
+      },
+      "actual_domain": [
+        "0.0",
+        "1.0"
+      ],
+      "target": "1e-35",
+      "query_seconds": 0.01564008300192654,
+      "solve_and_query_seconds": 2.6394484580960125,
+      "endpoint": [
+        "0.50000000000000000000000000000000000000000011099301",
+        "0.5"
+      ],
+      "scaled_sample_error": "1.50065357616580310880829015544041450777202072538860103626943005181347150259067326994332405223406685888842601550437779169e-43",
+      "scaled_defect": "1.6542751562056002117299270989053578825417055642247558666928228733201703427054163581922439e-45",
+      "meets_target": true,
+      "peak_rss_bytes": 98418688,
+      "status": "completed",
+      "cold_process_seconds": 2.935852915979922,
+      "observed_peak_rss_bytes": 98353152
+    },
+    {
+      "fixture": "slow",
+      "n": 2,
+      "digits": 80,
+      "stiffness": 100000,
+      "complete": true,
+      "reason": "end_of_interval",
+      "prepare_seconds": 0.00037458399310708046,
+      "solve_seconds": 11.972935499856248,
+      "steps": 26,
+      "evaluations": 8940,
+      "jacobians": 41,
+      "factorizations": 130,
+      "implicit": {
+        "stages": 41,
+        "classical_order": 81,
+        "dense_degree": 41,
+        "arithmetic_digits": 133,
+        "attempted_steps": 13,
+        "rejected_steps": 0,
+        "newton_iterations": 218,
+        "newton_failures": 0,
+        "jacobian_refreshes": 39,
+        "full_newton_iterations": 0,
+        "linear_solves": 436,
+        "factor_reuses": 306,
+        "retained_coefficients": 2184,
+        "max_accepted_error_ratio": "0.000005839287175706981756468357385069400771627564524643044075997929500196168689761725629203949033963539461612909381528570418973815663753091",
+        "max_linear_residual": "1.75791407500731652938476204248613209601708892061872344701043182973079915361317485473654893952557500588580215138060933360910586118213e-134",
+        "max_stage_residual_ratio": "0.006371200003876942440138267523642654860964282944614425125851245421994914759398228365520490625220593630048131998638090804189779237814449",
+        "jacobian_methods": [
+          "symbolic diagonal"
+        ],
+        "linear_structure": [
+          "diagonal"
+        ],
+        "error_control": "unscaled full/half-step differences at six dense samples",
+        "certified": false
+      },
+      "actual_domain": [
+        "0.0",
+        "1.0"
+      ],
+      "target": "1e-60",
+      "query_seconds": 0.0212505420204252,
+      "solve_and_query_seconds": 11.994186041876674,
+      "endpoint": [
+        "0.50000000000000000000000000000000000000000000000000000000000000000008567215650988",
+        "0.5"
+      ],
+      "scaled_sample_error": "1.05477547605408899521531100478468899521531100478468899521531100478468899521531100478488200403130980263952961808421251324180260799351502810048967966027e-67",
+      "scaled_defect": "2.575993082445653267399910754659770548015254765738995887235233247265422649292562961360464310065640551768141601219676886458844861738888e-76",
+      "meets_target": true,
+      "peak_rss_bytes": 103383040,
+      "status": "completed",
+      "cold_process_seconds": 12.345786624820903,
+      "observed_peak_rss_bytes": 103399424
+    },
+    {
+      "fixture": "transient",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 100,
+      "complete": true,
+      "reason": "end_of_interval",
+      "prepare_seconds": 0.0003547081723809242,
+      "solve_seconds": 1.4904214581474662,
+      "steps": 30,
+      "evaluations": 5289,
+      "jacobians": 47,
+      "factorizations": 150,
+      "implicit": {
+        "stages": 17,
+        "classical_order": 33,
+        "dense_degree": 17,
+        "arithmetic_digits": 59,
+        "attempted_steps": 15,
+        "rejected_steps": 0,
+        "newton_iterations": 311,
+        "newton_failures": 0,
+        "jacobian_refreshes": 45,
+        "full_newton_iterations": 0,
+        "linear_solves": 622,
+        "factor_reuses": 472,
+        "retained_coefficients": 1080,
+        "max_accepted_error_ratio": "0.0018602409669970917012734163385306549990136552782854617880537",
+        "max_linear_residual": "1.0391112687884125918859535800267067572235231564348139585557e-60",
+        "max_stage_residual_ratio": "0.006818222988098120843382374612665712061713095037546414699496",
+        "jacobian_methods": [
+          "symbolic diagonal"
+        ],
+        "linear_structure": [
+          "diagonal"
+        ],
+        "error_control": "unscaled full/half-step differences at six dense samples",
+        "certified": false
+      },
+      "actual_domain": [
+        "0.0",
+        "0.1"
+      ],
+      "target": "1e-20",
+      "query_seconds": 0.008799375034868717,
+      "solve_and_query_seconds": 1.499220833182335,
+      "endpoint": [
+        "1.73530377733303264736296340375",
+        "0.909135859536621918268579122766"
+      ],
+      "scaled_sample_error": "0.000000000000000000000000003161559746494196236419702140236459406678611093353063444083360777644682685648268456403211867069136171",
+      "scaled_defect": "2.3635440969340068031153702734599111039572483455788041011601e-27",
+      "meets_target": true,
+      "peak_rss_bytes": 95911936,
+      "status": "completed",
+      "cold_process_seconds": 1.7294197080191225,
+      "observed_peak_rss_bytes": 95780864
+    },
+    {
+      "fixture": "transient",
+      "n": 2,
+      "digits": 50,
+      "stiffness": 100,
+      "complete": true,
+      "reason": "end_of_interval",
+      "prepare_seconds": 0.00035620899870991707,
+      "solve_seconds": 7.081426166929305,
+      "steps": 40,
+      "evaluations": 15230,
+      "jacobians": 63,
+      "factorizations": 200,
+      "implicit": {
+        "stages": 27,
+        "classical_order": 53,
+        "dense_degree": 27,
+        "arithmetic_digits": 89,
+        "attempted_steps": 20,
+        "rejected_steps": 0,
+        "newton_iterations": 564,
+        "newton_failures": 0,
+        "jacobian_refreshes": 60,
+        "full_newton_iterations": 0,
+        "linear_solves": 1128,
+        "factor_reuses": 928,
+        "retained_coefficients": 2240,
+        "max_accepted_error_ratio": "0.000068526683761787213772059438520720560453346949847314882634124712081450897340840250821985273",
+        "max_linear_residual": "5.7682046880697513517793050379902816099317601555801660043954008370150760283490754481831304e-91",
+        "max_stage_residual_ratio": "0.0086849600599665494517759231733388017055936684219704461957217600525789849464379473164896129",
+        "jacobian_methods": [
+          "symbolic diagonal"
+        ],
+        "linear_structure": [
+          "diagonal"
+        ],
+        "error_control": "unscaled full/half-step differences at six dense samples",
+        "certified": false
+      },
+      "actual_domain": [
+        "0.0",
+        "0.1"
+      ],
+      "target": "1e-35",
+      "query_seconds": 0.013813124969601631,
+      "solve_and_query_seconds": 7.095239291898906,
+      "endpoint": [
+        "1.7353037773330326473629634078694244529707436879783",
+        "0.90913585953662191826857912282736721334074247456194"
+      ],
+      "scaled_sample_error": "3.16146462137437374601556894085579053304967082114737272997024071378406349690814945974763253166681811889223955393305463954e-42",
+      "scaled_defect": "1.3529346904568602802312364866217079920994885420363515260550905046802018019186363135429806e-43",
+      "meets_target": true,
+      "peak_rss_bytes": 98271232,
+      "status": "completed",
+      "cold_process_seconds": 7.341666916850954,
+      "observed_peak_rss_bytes": 98222080
+    },
+    {
+      "fixture": "transient",
+      "n": 2,
+      "digits": 80,
+      "stiffness": 100,
+      "complete": true,
+      "reason": "end_of_interval",
+      "prepare_seconds": 0.0003814580850303173,
+      "solve_seconds": 38.95994774997234,
+      "steps": 46,
+      "evaluations": 26160,
+      "jacobians": 3885,
+      "factorizations": 450,
+      "implicit": {
+        "stages": 41,
+        "classical_order": 81,
+        "dense_degree": 41,
+        "arithmetic_digits": 133,
+        "attempted_steps": 23,
+        "rejected_steps": 0,
+        "newton_iterations": 638,
+        "newton_failures": 0,
+        "jacobian_refreshes": 3882,
+        "full_newton_iterations": 93,
+        "linear_solves": 1276,
+        "factor_reuses": 826,
+        "retained_coefficients": 3864,
+        "max_accepted_error_ratio": "0.0000232557420880246911534266506976382187540279641324343217933503394276583643595952210010338175873996409162034754074188571027270261264528",
+        "max_linear_residual": "1.464683252569186330348137313635126727709806644141141827509733690275418594720510922606670324691253465652505527289199038238283258044064e-134",
+        "max_stage_residual_ratio": "0.009242928701170876107486621090065832974416830322315597238443739474113986922535137353869205922526070194472449893084965816689500125033597",
+        "jacobian_methods": [
+          "symbolic diagonal"
+        ],
+        "linear_structure": [
+          "diagonal"
+        ],
+        "error_control": "unscaled full/half-step differences at six dense samples",
+        "certified": false
+      },
+      "actual_domain": [
+        "0.0",
+        "0.1"
+      ],
+      "target": "1e-60",
+      "query_seconds": 0.023906415794044733,
+      "solve_and_query_seconds": 38.98385416576639,
+      "endpoint": [
+        "1.7353037773330326473629634078694244529707447421196318698713309113873907380126393",
+        "0.90913585953662191826857912282736721334074248290411716486314891708675282265654584"
+      ],
+      "scaled_sample_error": "2.79062807619350163095461155353634858023994881096919393899924741578271578574275063009900169233315800277813088024483053963989205215748735409164871440507e-67",
+      "scaled_defect": "1.418174818880979077737774293462273611624111399475388478953417839265156036899482747092846980597233912119131368771495267556189695301507e-70",
+      "meets_target": true,
+      "peak_rss_bytes": 103710720,
+      "status": "completed",
+      "cold_process_seconds": 39.260232999920845,
+      "observed_peak_rss_bytes": 103710720
+    },
+    {
+      "fixture": "transient",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 100000,
+      "complete": true,
+      "reason": "end_of_interval",
+      "prepare_seconds": 0.0004246670287102461,
+      "solve_seconds": 1.0501096250955015,
+      "steps": 26,
+      "evaluations": 3215,
+      "jacobians": 33,
+      "factorizations": 114,
+      "implicit": {
+        "stages": 17,
+        "classical_order": 33,
+        "dense_degree": 17,
+        "arithmetic_digits": 59,
+        "attempted_steps": 13,
+        "rejected_steps": 0,
+        "newton_iterations": 189,
+        "newton_failures": 0,
+        "jacobian_refreshes": 31,
+        "full_newton_iterations": 0,
+        "linear_solves": 378,
+        "factor_reuses": 264,
+        "retained_coefficients": 936,
+        "max_accepted_error_ratio": "0.0046072993609773230746853044832087195575981807490360762397042",
+        "max_linear_residual": "8.5686155792859849577572103853479136743794436982756012180769e-61",
+        "max_stage_residual_ratio": "0.00648251351172556066220600918370884947649693713564943106414",
+        "jacobian_methods": [
+          "symbolic diagonal"
+        ],
+        "linear_structure": [
+          "diagonal"
+        ],
+        "error_control": "unscaled full/half-step differences at six dense samples",
+        "certified": false
+      },
+      "actual_domain": [
+        "0.0",
+        "0.0001"
+      ],
+      "target": "1e-20",
+      "query_seconds": 0.009022083133459091,
+      "solve_and_query_seconds": 1.0591317082289606,
+      "endpoint": [
+        "1.99970003999466739156651400636",
+        "0.999945409474788438288274050534"
+      ],
+      "scaled_sample_error": "0.00000000000000000000000003453989389924179594613165400926540750052728170009324711530011340967997568533972221120907029395624096",
+      "scaled_defect": "1.373294565781243171151951106780550464714344003978351253732e-25",
+      "meets_target": true,
+      "peak_rss_bytes": 95813632,
+      "status": "completed",
+      "cold_process_seconds": 1.3053327919915318,
+      "observed_peak_rss_bytes": 95682560
+    },
+    {
+      "fixture": "transient",
+      "n": 2,
+      "digits": 50,
+      "stiffness": 100000,
+      "complete": true,
+      "reason": "end_of_interval",
+      "prepare_seconds": 0.00038116611540317535,
+      "solve_seconds": 6.007062958786264,
+      "steps": 38,
+      "evaluations": 10046,
+      "jacobians": 60,
+      "factorizations": 190,
+      "implicit": {
+        "stages": 27,
+        "classical_order": 53,
+        "dense_degree": 27,
+        "arithmetic_digits": 89,
+        "attempted_steps": 19,
+        "rejected_steps": 0,
+        "newton_iterations": 372,
+        "newton_failures": 0,
+        "jacobian_refreshes": 57,
+        "full_newton_iterations": 0,
+        "linear_solves": 744,
+        "factor_reuses": 554,
+        "retained_coefficients": 2128,
+        "max_accepted_error_ratio": "0.000071220279382897612400643243165599834351282046009502468730578700135860651328844948851655316",
+        "max_linear_residual": "7.5293507972741538414783404728766215011908465283759135651355631411539961964858954169303384e-91",
+        "max_stage_residual_ratio": "0.009718448726915058386884400412100232159064585939660781627639823161478088400794603827837218",
+        "jacobian_methods": [
+          "symbolic diagonal"
+        ],
+        "linear_structure": [
+          "diagonal"
+        ],
+        "error_control": "unscaled full/half-step differences at six dense samples",
+        "certified": false
+      },
+      "actual_domain": [
+        "0.0",
+        "0.0001"
+      ],
+      "target": "1e-35",
+      "query_seconds": 0.013528000097721815,
+      "solve_and_query_seconds": 6.020590958883986,
+      "endpoint": [
+        "1.9997000399946673915665140063569076955596311195161",
+        "0.99994540947478843828827405058832208781747194407226"
+      ],
+      "scaled_sample_error": "6.8328666524873189677792982500731039702956174178306645739812966197610600900123807026457433799939590711920258291543044349e-42",
+      "scaled_defect": "1.334977188988614248228295897967327674220429058813160067579586623442672983753168626720324e-42",
+      "meets_target": true,
+      "peak_rss_bytes": 98385920,
+      "status": "completed",
+      "cold_process_seconds": 6.273323666071519,
+      "observed_peak_rss_bytes": 98320384
+    },
+    {
+      "fixture": "transient",
+      "n": 2,
+      "digits": 80,
+      "stiffness": 100000,
+      "complete": true,
+      "reason": "end_of_interval",
+      "prepare_seconds": 0.0003654160536825657,
+      "solve_seconds": 35.94701858400367,
+      "steps": 70,
+      "evaluations": 38542,
+      "jacobians": 110,
+      "factorizations": 350,
+      "implicit": {
+        "stages": 41,
+        "classical_order": 81,
+        "dense_degree": 41,
+        "arithmetic_digits": 133,
+        "attempted_steps": 35,
+        "rejected_steps": 0,
+        "newton_iterations": 940,
+        "newton_failures": 0,
+        "jacobian_refreshes": 105,
+        "full_newton_iterations": 0,
+        "linear_solves": 1880,
+        "factor_reuses": 1530,
+        "retained_coefficients": 5880,
+        "max_accepted_error_ratio": "0.00002691607479360665298074134054071683663277596992629545781765584010777787141585510382886568093563186701047294212789194541072760515004208",
+        "max_linear_residual": "6.769697060801757288538935112693604738251037984450893246139845828058443473018506844409398473558093406841138200815449410148410629026244e-135",
+        "max_stage_residual_ratio": "0.008600813421941683815887519677313498389913904726130257576115449528771425074619509299181034617049831669575153155918577200141267500440919",
+        "jacobian_methods": [
+          "symbolic diagonal"
+        ],
+        "linear_structure": [
+          "diagonal"
+        ],
+        "error_control": "unscaled full/half-step differences at six dense samples",
+        "certified": false
+      },
+      "actual_domain": [
+        "0.0",
+        "0.0001"
+      ],
+      "target": "1e-60",
+      "query_seconds": 0.021489833015948534,
+      "solve_and_query_seconds": 35.96850841701962,
+      "endpoint": [
+        "1.9997000399946673915665140063569076955596311195161361977721727626027991986306092",
+        "0.9999454094747884382882740505883220878174719464293590913290900161915631029245362"
+      ],
+      "scaled_sample_error": "2.54769775038129958034788968071310591369688691951054758253296271744889204208631674367608423764290578923678339597429130452349013872019150076938425896316e-67",
+      "scaled_defect": "4.997789408603349951210095894421894190692030113814102175973819958126496125826930579782130081137462971185034553499956313539012897111249e-69",
+      "meets_target": true,
+      "peak_rss_bytes": 103596032,
+      "status": "completed",
+      "cold_process_seconds": 36.30289520788938,
+      "observed_peak_rss_bytes": 103579648
+    },
+    {
+      "fixture": "gamma",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 100,
+      "complete": true,
+      "reason": "end_of_interval",
+      "prepare_seconds": 0.00020808307453989983,
+      "solve_seconds": 0.465408582938835,
+      "steps": 14,
+      "evaluations": 1498,
+      "jacobians": 5,
+      "factorizations": 36,
+      "implicit": {
+        "stages": 17,
+        "classical_order": 33,
+        "dense_degree": 17,
+        "arithmetic_digits": 59,
+        "attempted_steps": 7,
+        "rejected_steps": 0,
+        "newton_iterations": 88,
+        "newton_failures": 0,
+        "jacobian_refreshes": 4,
+        "full_newton_iterations": 0,
+        "linear_solves": 176,
+        "factor_reuses": 140,
+        "retained_coefficients": 504,
+        "max_accepted_error_ratio": "0.0015214112002437380012488907739194062884868981101933903630012",
+        "max_linear_residual": "9.8773797235959651514458805210026615129088662644316828675763e-61",
+        "max_stage_residual_ratio": "0.0020922817356993707485419868705983483053080057355002286497594",
+        "jacobian_methods": [
+          "supplied"
+        ],
+        "linear_structure": [
+          "diagonal"
+        ],
+        "error_control": "unscaled full/half-step differences at six dense samples",
+        "certified": false
+      },
+      "actual_domain": [
+        "0.0",
+        "1.0"
+      ],
+      "target": "1e-20",
+      "query_seconds": 0.008658667095005512,
+      "solve_and_query_seconds": 0.47406725003384054,
+      "endpoint": [
+        "0.500000000000000000000000005637",
+        "0.5"
+      ],
+      "scaled_sample_error": "0.000000000000000000000000004626060836501901140684410646387832699619771863117870722433460076045627376420566455203109131900917708",
+      "scaled_defect": "4.761694605027262237058760799459541997167972877252412501977e-28",
+      "meets_target": true,
+      "peak_rss_bytes": 95797248,
+      "status": "completed",
+      "cold_process_seconds": 0.7599213749635965,
+      "observed_peak_rss_bytes": 95682560
+    },
+    {
+      "fixture": "gamma",
+      "n": 2,
+      "digits": 50,
+      "stiffness": 100,
+      "complete": true,
+      "reason": "end_of_interval",
+      "prepare_seconds": 0.00021520815789699554,
+      "solve_seconds": 2.835753707913682,
+      "steps": 20,
+      "evaluations": 3890,
+      "jacobians": 26,
+      "factorizations": 88,
+      "implicit": {
+        "stages": 27,
+        "classical_order": 53,
+        "dense_degree": 27,
+        "arithmetic_digits": 89,
+        "attempted_steps": 10,
+        "rejected_steps": 0,
+        "newton_iterations": 144,
+        "newton_failures": 0,
+        "jacobian_refreshes": 24,
+        "full_newton_iterations": 0,
+        "linear_solves": 288,
+        "factor_reuses": 200,
+        "retained_coefficients": 1120,
+        "max_accepted_error_ratio": "0.00012460101415362800319475728799735903023082908935192298083832593966694560299431243587654922",
+        "max_linear_residual": "1.2863597550824977346109301633006929266253674384767578985395507006639596475460634050780735e-90",
+        "max_stage_residual_ratio": "0.0042427347783940785162365736770281589004904776079541890065183418280110547384274105050252231",
+        "jacobian_methods": [
+          "supplied"
+        ],
+        "linear_structure": [
+          "diagonal"
+        ],
+        "error_control": "unscaled full/half-step differences at six dense samples",
+        "certified": false
+      },
+      "actual_domain": [
+        "0.0",
+        "1.0"
+      ],
+      "target": "1e-35",
+      "query_seconds": 0.015572334174066782,
+      "solve_and_query_seconds": 2.8513260420877486,
+      "endpoint": [
+        "0.50000000000000000000000000000000000000000034038802",
+        "0.5"
+      ],
+      "scaled_sample_error": "8.62934009862595419847328244274809160305343511450381679389312977099236641221374048127283178752195391969880370760362513977e-42",
+      "scaled_defect": "2.3893274597126104687356931027714469668765202163874008696987909663652258038365223798304608e-46",
+      "meets_target": true,
+      "peak_rss_bytes": 99041280,
+      "status": "completed",
+      "cold_process_seconds": 3.1206659579183906,
+      "observed_peak_rss_bytes": 98926592
+    },
+    {
+      "fixture": "gamma",
+      "n": 2,
+      "digits": 80,
+      "stiffness": 100,
+      "complete": true,
+      "reason": "end_of_interval",
+      "prepare_seconds": 0.0002174160908907652,
+      "solve_seconds": 13.092638792004436,
+      "steps": 28,
+      "evaluations": 9022,
+      "jacobians": 44,
+      "factorizations": 140,
+      "implicit": {
+        "stages": 41,
+        "classical_order": 81,
+        "dense_degree": 41,
+        "arithmetic_digits": 133,
+        "attempted_steps": 14,
+        "rejected_steps": 0,
+        "newton_iterations": 220,
+        "newton_failures": 0,
+        "jacobian_refreshes": 42,
+        "full_newton_iterations": 0,
+        "linear_solves": 440,
+        "factor_reuses": 300,
+        "retained_coefficients": 2352,
+        "max_accepted_error_ratio": "0.00001215922111650535349843953504570429843150849093940311431646680820932982887976382191974765076971571267931953806608017394981635157903857",
+        "max_linear_residual": "9.528294246057611314654884489224287569003544082790925422726198461968806933614435245950123373879769233530359334549797787392227348860405e-135",
+        "max_stage_residual_ratio": "0.007251034379594594906587405162384289348905474835618934022048277579234320401046238641858327922921967054341791820748433427395761834403845",
+        "jacobian_methods": [
+          "supplied"
+        ],
+        "linear_structure": [
+          "diagonal"
+        ],
+        "error_control": "unscaled full/half-step differences at six dense samples",
+        "certified": false
+      },
+      "actual_domain": [
+        "0.0",
+        "1.0"
+      ],
+      "target": "1e-60",
+      "query_seconds": 0.021393958944827318,
+      "solve_and_query_seconds": 13.114032750949264,
+      "endpoint": [
+        "0.50000000000000000000000000000000000000000000000000000000000000000035019590322242",
+        "0.50000000000000000000000000000000000000000000000000000000000000000000000002766575"
+      ],
+      "scaled_sample_error": "2.64585480214380712979890310786106032906764168190127970749542961608775137111517367458839912011610012485904161448850725708272426763517946406378917367367e-67",
+      "scaled_defect": "3.361313303118152489187087613729808816561918521308888228070351084788369811272444222787364355123268902320560821328093633171572196091748e-81",
+      "meets_target": true,
+      "peak_rss_bytes": 102924288,
+      "status": "completed",
+      "cold_process_seconds": 13.45556595781818,
+      "observed_peak_rss_bytes": 102858752
+    },
+    {
+      "fixture": "coupled",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 100,
+      "complete": true,
+      "reason": "end_of_interval",
+      "prepare_seconds": 0.0003714999184012413,
+      "solve_seconds": 1.2602044579107314,
+      "steps": 14,
+      "evaluations": 1651,
+      "jacobians": 14,
+      "factorizations": 27,
+      "implicit": {
+        "stages": 17,
+        "classical_order": 33,
+        "dense_degree": 17,
+        "arithmetic_digits": 59,
+        "attempted_steps": 7,
+        "rejected_steps": 0,
+        "newton_iterations": 97,
+        "newton_failures": 0,
+        "jacobian_refreshes": 13,
+        "full_newton_iterations": 0,
+        "linear_solves": 97,
+        "factor_reuses": 70,
+        "retained_coefficients": 504,
+        "max_accepted_error_ratio": "0.0013290904625680663130036932089685314456142484331852817188859",
+        "max_linear_residual": "1.2679753937830247374023922627057905204773225683679988354751e-60",
+        "max_stage_residual_ratio": "0.00011777311917257575923378184738630303339719488073593070499752",
+        "jacobian_methods": [
+          "symbolic"
+        ],
+        "linear_structure": [
+          "dense block"
+        ],
+        "error_control": "unscaled full/half-step differences at six dense samples",
+        "certified": false
+      },
+      "actual_domain": [
+        "0.0",
+        "1.0"
+      ],
+      "target": "1e-20",
+      "query_seconds": 0.008379125036299229,
+      "solve_and_query_seconds": 1.2685835829470307,
+      "endpoint": [
+        "1.0",
+        "1.55806870948815321017999455056e-30"
+      ],
+      "scaled_sample_error": "0.000000000000000000000000000004399999999999999999999999999999999999999999999999999999999999999999999999324606893281514294882513629",
+      "scaled_defect": "4.3191799082806494021934217998052026940047191773560243451195e-28",
+      "meets_target": true,
+      "peak_rss_bytes": 98172928,
+      "status": "completed",
+      "cold_process_seconds": 1.5242576249875128,
+      "observed_peak_rss_bytes": 98123776
+    },
+    {
+      "fixture": "coupled",
+      "n": 2,
+      "digits": 50,
+      "stiffness": 100,
+      "complete": true,
+      "reason": "end_of_interval",
+      "prepare_seconds": 0.0003822909202426672,
+      "solve_seconds": 6.929262500023469,
+      "steps": 18,
+      "evaluations": 3647,
+      "jacobians": 25,
+      "factorizations": 41,
+      "implicit": {
+        "stages": 27,
+        "classical_order": 53,
+        "dense_degree": 27,
+        "arithmetic_digits": 89,
+        "attempted_steps": 9,
+        "rejected_steps": 0,
+        "newton_iterations": 135,
+        "newton_failures": 0,
+        "jacobian_refreshes": 23,
+        "full_newton_iterations": 0,
+        "linear_solves": 135,
+        "factor_reuses": 94,
+        "retained_coefficients": 1008,
+        "max_accepted_error_ratio": "0.00049645268340335977633254270749459498595744042769379043432196411360657948664833205536169565",
+        "max_linear_residual": "9.6747882481618244611164452774787685264074405464413822422345769130365166428681710475137505e-91",
+        "max_stage_residual_ratio": "0.0091081150239244556004175473119663731906491167787622597807706316841454182249439211652080255",
+        "jacobian_methods": [
+          "symbolic"
+        ],
+        "linear_structure": [
+          "dense block"
+        ],
+        "error_control": "unscaled full/half-step differences at six dense samples",
+        "certified": false
+      },
+      "actual_domain": [
+        "0.0",
+        "1.0"
+      ],
+      "target": "1e-35",
+      "query_seconds": 0.013190458994358778,
+      "solve_and_query_seconds": 6.942452959017828,
+      "endpoint": [
+        "1.0000000000000000000000000000000000000000005370495",
+        "5.3704949896666938382082116618527200468939431702171e-43"
+      ],
+      "scaled_sample_error": "1.56703090593103448275862068965517241379310344827586206896551724137931034482758621109168825558051099639411529965091376137e-41",
+      "scaled_defect": "3.5489778152999794236057576746150655176318546176926454321136558394739283487052370217225521e-46",
+      "meets_target": true,
+      "peak_rss_bytes": 105250816,
+      "status": "completed",
+      "cold_process_seconds": 7.231339166872203,
+      "observed_peak_rss_bytes": 105250816
+    },
+    {
+      "fixture": "coupled",
+      "n": 2,
+      "digits": 80,
+      "stiffness": 100,
+      "complete": true,
+      "reason": "end_of_interval",
+      "prepare_seconds": 0.00039312499575316906,
+      "solve_seconds": 37.04843645798974,
+      "steps": 26,
+      "evaluations": 8940,
+      "jacobians": 41,
+      "factorizations": 65,
+      "implicit": {
+        "stages": 41,
+        "classical_order": 81,
+        "dense_degree": 41,
+        "arithmetic_digits": 133,
+        "attempted_steps": 13,
+        "rejected_steps": 0,
+        "newton_iterations": 218,
+        "newton_failures": 0,
+        "jacobian_refreshes": 39,
+        "full_newton_iterations": 0,
+        "linear_solves": 218,
+        "factor_reuses": 153,
+        "retained_coefficients": 2184,
+        "max_accepted_error_ratio": "0.000004762133313230823630503064641846461612707383229195174533268772420815566421042365039039983755932864851608291340525729428584263550196667",
+        "max_linear_residual": "1.845646931609420314826002030881999913012586780981128693886938792520145422766036635463320783123566501655274659668468687241114809738545e-134",
+        "max_stage_residual_ratio": "0.007958102331624281771684402998555854905422000326315248153017440516256332475467695718170528864223256892032201161640161068706332183901925",
+        "jacobian_methods": [
+          "symbolic"
+        ],
+        "linear_structure": [
+          "dense block"
+        ],
+        "error_control": "unscaled full/half-step differences at six dense samples",
+        "certified": false
+      },
+      "actual_domain": [
+        "0.0",
+        "1.0"
+      ],
+      "target": "1e-60",
+      "query_seconds": 0.024066542042419314,
+      "solve_and_query_seconds": 37.07250300003216,
+      "endpoint": [
+        "1.0000000000000000000000000000000000000000000000000000000000000000000412050698302",
+        "4.1205069830186918779321542024428015015253836953137069315863009554776010714657973e-68"
+      ],
+      "scaled_sample_error": "5.88340338577296900489396411092985318107667210440456769983686786296900489396411092985355810315851190105457064895222836406675942922898775576741489417113e-68",
+      "scaled_defect": "6.353860603891031329342525252386448674173958172573765632459070608204089691152450499189101248735790475019027548882387515947362135049054e-78",
+      "meets_target": true,
+      "peak_rss_bytes": 124420096,
+      "status": "completed",
+      "cold_process_seconds": 37.405743083916605,
+      "observed_peak_rss_bytes": 124420096
+    },
+    {
+      "fixture": "rg2",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 0,
+      "stages": 9,
+      "complete": true,
+      "reason": "end_of_interval",
+      "prepare_seconds": 0.000201833201572299,
+      "solve_seconds": 0.21496287500485778,
+      "steps": 6,
+      "evaluations": 245,
+      "jacobians": 1,
+      "factorizations": 6,
+      "implicit": {
+        "stages": 9,
+        "classical_order": 17,
+        "dense_degree": 9,
+        "arithmetic_digits": 55,
+        "attempted_steps": 3,
+        "rejected_steps": 0,
+        "newton_iterations": 27,
+        "newton_failures": 0,
+        "jacobian_refreshes": 0,
+        "full_newton_iterations": 0,
+        "linear_solves": 27,
+        "factor_reuses": 21,
+        "retained_coefficients": 120,
+        "max_accepted_error_ratio": "3.455934772452116190264079257343587950016488960492002607e-19",
+        "max_linear_residual": "1.244508727309275684722990303878096025874479497018588781e-60",
+        "max_stage_residual_ratio": "0.00000000000003071342890471719884628415652347921873393411937057937843",
+        "jacobian_methods": [
+          "supplied"
+        ],
+        "linear_structure": [
+          "dense block"
+        ],
+        "error_control": "unscaled full/half-step differences at six dense samples",
+        "certified": false
+      },
+      "actual_domain": [
+        "-0.1",
+        "0.0"
+      ],
+      "target": "1e-20",
+      "query_seconds": 0.006389625137671828,
+      "solve_and_query_seconds": 0.2213525001425296,
+      "endpoint": [
+        "1.0001515948673534043438695372",
+        "0.999999999970775569780760062512"
+      ],
+      "peak_rss_bytes": 95010816,
+      "status": "completed",
+      "cold_process_seconds": 0.545464042108506,
+      "observed_peak_rss_bytes": 95027200
+    },
+    {
+      "fixture": "rg20",
+      "n": 20,
+      "digits": 30,
+      "stiffness": 0,
+      "stages": 7,
+      "complete": true,
+      "reason": "end_of_interval",
+      "prepare_seconds": 0.004343208158388734,
+      "solve_seconds": 16.90291791711934,
+      "steps": 6,
+      "evaluations": 191,
+      "jacobians": 1,
+      "factorizations": 6,
+      "implicit": {
+        "stages": 7,
+        "classical_order": 13,
+        "dense_degree": 7,
+        "arithmetic_digits": 55,
+        "attempted_steps": 3,
+        "rejected_steps": 0,
+        "newton_iterations": 27,
+        "newton_failures": 0,
+        "jacobian_refreshes": 0,
+        "full_newton_iterations": 0,
+        "linear_solves": 27,
+        "factor_reuses": 21,
+        "retained_coefficients": 960,
+        "max_accepted_error_ratio": "0.000000000001266654530561612439336194887344112209240673277199101944",
+        "max_linear_residual": "9.953206278492800842745114133184239210312553096982007614e-60",
+        "max_stage_residual_ratio": "0.0000001064137233335049516957138665239716822339121916652529844",
+        "jacobian_methods": [
+          "symbolic"
+        ],
+        "linear_structure": [
+          "dense block"
+        ],
+        "error_control": "unscaled full/half-step differences at six dense samples",
+        "certified": false
+      },
+      "actual_domain": [
+        "-0.1",
+        "0.0"
+      ],
+      "target": "1e-20",
+      "query_seconds": 0.039269458036869764,
+      "solve_and_query_seconds": 16.94218737515621,
+      "endpoint": [
+        "1.0001604002552584021132598883",
+        "1.00000891505062033052505117495",
+        "1.0001517057032086044817417477",
+        "1.00000891503709537831597028601",
+        "1.00015159486735380271836240956",
+        "0.999999999970775309241156035137",
+        "1.00048459336448097082013030859",
+        "1.0000564727035095205801821678",
+        "1.00048459336448097082013030859",
+        "1.0000564727035095205801821678",
+        "1.00048459336448097082013030859",
+        "1.0000564727035095205801821678",
+        "0.999999769494872858124281597515",
+        "1.00001760858366949691664147047",
+        "1.00001760854951928005939934083",
+        "0.999999781869860049933467711291",
+        "1.0",
+        "1.0",
+        "1.0",
+        "1.0"
+      ],
+      "peak_rss_bytes": 153124864,
+      "status": "completed",
+      "cold_process_seconds": 17.236251499969512,
+      "observed_peak_rss_bytes": 153124864
+    }
+  ]
+}

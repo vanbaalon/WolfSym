@@ -63,8 +63,8 @@ class Dense:
 class Radau:
     """Private step engine. Factor caches are bounded and keyed by exact matrices.
 
-    Frozen Jacobians implement simplified Newton; one representative-stage
-    refresh is permitted, then the caller reduces the step on failure. Every
+    Frozen Jacobians implement simplified Newton; slow convergence switches to
+    stage-dependent Newton, then the caller reduces the step on failure. Every
     accepted stage set passes both residual and correction checks. No estimate
     here certifies a global error or root of the original ODE.
     """
@@ -76,16 +76,18 @@ class Radau:
     def __init__(self,c,s,rhs,jacobian,result,rtol,atol):
         self.c=c;self.s=s;self.rhs=rhs;self.jacobian=jacobian;self.result=result
         self.rtol=rtol;self.atol=atol;self.factors=OrderedDict()
+        self.frozen=None;self.jac_age=0
         self.nodes,self.A,self.basis=coefficients(c,s)
         self.info=dict(stages=s,classical_order=2*s-1,dense_degree=s,arithmetic_digits=c.dps,
                        attempted_steps=0,rejected_steps=0,newton_iterations=0,newton_failures=0,
-                       jacobian_refreshes=0,linear_solves=0,factor_reuses=0,retained_coefficients=0,
+                       jacobian_refreshes=0,full_newton_iterations=0,linear_solves=0,factor_reuses=0,retained_coefficients=0,
                        max_accepted_error_ratio='0',max_linear_residual='0',max_stage_residual_ratio='0',
                        jacobian_methods=[],linear_structure=[],error_control='unscaled full/half-step differences at six dense samples',
                        certified=False)
         result.implicit_diagnostics=self.info
 
-    def clear_factors(self):self.factors.clear()
+    def clear_factors(self):
+        self.factors.clear();self.frozen=None;self.jac_age=0
 
     def f(self,t,y):
         api.check_abort()
@@ -108,16 +110,18 @@ class Radau:
             raise UnsupportedDomainError('MP Radau dense stage system exceeds 256 rows; reduce radau_stages or use a smaller system')
         return diagonal,J
 
-    def factor(self,h,diagonal,J):
+    def factor(self,h,diagonal,J,stage_dependent=False):
         c,s,A=self.c,self.s,self.A
-        payload=J if diagonal else tuple(tuple(row) for row in J)
-        key=(c.prec,s,h,diagonal,payload)
+        def freeze(x):
+            return tuple(freeze(v) for v in x) if isinstance(x,(list,tuple)) else x
+        key=(c.prec,s,h,diagonal,stage_dependent,freeze(J))
         if key in self.factors:
             factor=self.factors.pop(key);self.factors[key]=factor;return factor
-        if diagonal:M=c.matrix([[(1 if i==j else 0)-h*A[i][j]*J for j in range(s)] for i in range(s)])
+        if diagonal:
+            M=c.matrix([[(1 if i==j else 0)-h*A[i][j]*(J[j] if stage_dependent else J) for j in range(s)] for i in range(s)])
         else:
-            n=len(J)
-            M=c.matrix([[(1 if i==j and k==l else 0)-h*A[i][j]*J[k][l] for j in range(s) for l in range(n)] for i in range(s) for k in range(n)])
+            n=len(J[0]) if stage_dependent else len(J)
+            M=c.matrix([[(1 if i==j and k==l else 0)-h*A[i][j]*(J[j][k][l] if stage_dependent else J[k][l]) for j in range(s) for l in range(n)] for i in range(s) for k in range(n)])
         self.result.linear_factorizations+=1
         try:LU,piv=c.LU_decomp(M.copy(),use_cache=False)
         except ZeroDivisionError as e:raise _NewtonFailure('singular iteration matrix') from e
@@ -141,20 +145,38 @@ class Radau:
         c,s,A=self.c,self.s,self.A;n=len(y)
         diagonal,J=self.jac(t,y) if jac is None else jac
         Z=[list(y) for _ in range(s)]
+        previous=None;full=False;stage_dependent=False
         for iteration in range(self.max_iterations):
             api.check_abort()
             if iteration==4:
-                diagonal,J=self.jac(t+self.nodes[s//2]*h,Z[s//2]);self.info['jacobian_refreshes']+=1
+                diagonal,J=self.jac(t+self.nodes[s//2]*h,Z[s//2])
+                self.info['jacobian_refreshes']+=1
             K=[self.f(t+self.nodes[i]*h,Z[i]) for i in range(s)]
             R=[[y[k]+h*c.fsum(A[i][j]*K[j][k] for j in range(s))-Z[i][k] for k in range(n)] for i in range(s)]
             scales=[[self.atol+self.rtol*max(abs(y[k]),abs(Z[i][k])) for k in range(n)] for i in range(s)]
             residual=max(abs(R[i][k])/scales[i][k] for i in range(s) for k in range(n))
             self.info['newton_iterations']+=1
+            # Switch only when observed simplified-Newton contraction cannot
+            # reach the acceptance threshold within the remaining budget.
+            if iteration>=6 and previous is not None and residual>c.mpf(1)/100:
+                rate=residual/previous if previous else c.inf
+                if rate>=1 or residual*rate**(self.max_iterations-iteration-1)>c.mpf(1)/100:
+                    full=True
+            if full and residual>c.mpf(1)/100:
+                stage_jac=[self.jac(t+self.nodes[j]*h,Z[j]) for j in range(s)]
+                diagonal=all(d for d,_ in stage_jac)
+                if not diagonal and n*s>self.max_block:
+                    raise UnsupportedDomainError('MP Radau dense stage system exceeds 256 rows')
+                J=[j if diagonal or not d else [[j[k] if k==l else c.zero for l in range(n)] for k in range(n)] for d,j in stage_jac]
+                stage_dependent=True
+                self.info['jacobian_refreshes']+=s
+                self.info['full_newton_iterations']+=1
+            previous=residual
             if diagonal:
-                columns=[self.linear(self.factor(h,True,J[k]),c.matrix([R[i][k] for i in range(s)])) for k in range(n)]
+                columns=[self.linear(self.factor(h,True,[j[k] for j in J] if stage_dependent else J[k],stage_dependent),c.matrix([R[i][k] for i in range(s)])) for k in range(n)]
                 D=[[columns[k][i] for k in range(n)] for i in range(s)]
             else:
-                delta=self.linear(self.factor(h,False,J),c.matrix([v for row in R for v in row]))
+                delta=self.linear(self.factor(h,False,J,stage_dependent),c.matrix([v for row in R for v in row]))
                 D=[[delta[i*n+k] for k in range(n)] for i in range(s)]
             correction=max(abs(D[i][k])/scales[i][k] for i in range(s) for k in range(n))
             if residual<=c.mpf(1)/100 and correction<=c.mpf(1)/100:
@@ -167,10 +189,12 @@ class Radau:
 
     def trial(self,t,y,h):
         self.info['attempted_steps']+=1
-        jac=self.jac(t,y)
+        if self.frozen is None or self.jac_age>=8:
+            self.frozen=self.jac(t,y);self.jac_age=0
+        jac=self.frozen;self.jac_age+=1
         _,coarse=self.step(t,y,h,jac)
         mid,first=self.step(t,y,h/2,jac)
-        end,second=self.step(t+h/2,mid,h/2)
+        end,second=self.step(t+h/2,mid,h/2,jac)
         c=self.c;error=c.zero
         for numerator in (1,2,3,4,5,6):
             x=t+h*numerator/6
@@ -186,6 +210,7 @@ class Radau:
                 error,first,second=self.trial(t,y,h)
             except _NewtonFailure:
                 self.info['newton_failures']+=1;self.info['rejected_steps']+=1
+                self.frozen=None
                 h/=4;continue
             if not c.isfinite(error):raise RadauFailure('radau_nonfinite_error_estimate')
             # Conservative differences: no Richardson divisor or cancellation
@@ -194,5 +219,5 @@ class Radau:
             if error<=1:
                 self.info['max_accepted_error_ratio']=str(max(c.mpf(self.info['max_accepted_error_ratio']),error))
                 return h,h*factor,first,second
-            self.info['rejected_steps']+=1;h*=min(c.mpf(4)/5,factor)
+            self.info['rejected_steps']+=1;h*=c.mpf(1)/2 if factor>=c.mpf(1)/2 else c.mpf(1)/4
         raise RadauFailure('radau_rejection_limit')

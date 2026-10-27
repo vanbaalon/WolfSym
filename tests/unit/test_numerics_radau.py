@@ -172,3 +172,40 @@ def test_factor_keys_and_corruption_residual_guard():
     first[1][0,0]+=1
     with pytest.raises(_NewtonFailure,match='residual'):s.linear(first,c.ones(5,1))
     assert len(s.factors)<=4
+
+
+def test_stage_dependent_newton_matrix_and_frozen_policy():
+    c=context(60);s=engine(c);h=c.mpf(1)/10
+    j=[-c.mpf(i+1) for i in range(s.s)]
+    d=s.factor(h,True,j,True)
+    assert all(d[0][i,k]==(i==k)-h*s.A[i][k]*j[k] for i in range(s.s) for k in range(s.s))
+    blocks=[[[x,c.one],[c.zero,2*x]] for x in j]
+    f=s.factor(h,False,blocks,True)
+    for i in range(s.s):
+        for k in range(2):
+            for z in range(s.s):
+                for l in range(2):
+                    assert f[0][2*i+k,2*z+l]==(i==z and k==l)-h*s.A[i][z]*blocks[z][k][l]
+    s.advance(c.zero,[c.one],c.mpf(1)/10000)
+    assert s.frozen is not None
+    s.clear_factors()
+    assert s.frozen is None and s.jac_age==0 and not s.factors
+
+
+def test_full_newton_converges_for_high_precision_nonlinear_step():
+    c=context(85);s=engine(c);s.rtol=s.atol=c.mpf('1e-50')
+    y,dense=s.step(c.zero,[c.one],c.mpf(1)/10000)
+    assert s.info['full_newton_iterations']>0
+    # This tests Newton's collocation residual, not high-order truncation error.
+    assert c.mpf(s.info['max_stage_residual_ratio'])<=c.mpf(1)/100
+    assert all(c.isfinite(v) for v in y)
+
+
+def test_converted_explicit_mp_radau_option_and_dense_component():
+    from wolfsymb.convert import convert_text
+    from wolfsymb.script import run_text
+    source='s=NDSolveValue[{y\'[t]==-y[t]-y[t]^2,y[0]==1},y,{t,0,1/10},WorkingPrecision->30,AccuracyGoal->20,PrecisionGoal->20,Method->"Radau"]; a=s[1/20];'
+    out=run_text(convert_text(source))
+    c=context(50);x=c.mpf(1)/20;truth=c.exp(-x)/(2-c.exp(-x))
+    a=out.env['a']
+    assert abs(a.to_mpmath(c)-truth)<c.mpf('1e-20')

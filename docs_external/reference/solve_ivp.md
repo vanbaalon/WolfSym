@@ -1,6 +1,6 @@
 # solve_ivp
 
-> `solve_ivp(system, interval, initial, *, digits=15, method="auto", rtol=None, atol=None, max_steps=100000, max_evaluations=1000000, max_step=None, events=(), breakpoints=())`
+> `solve_ivp(system, interval, initial, *, digits=15, method="auto", rtol=None, atol=None, max_steps=100000, max_evaluations=1000000, max_step=None, events=(), breakpoints=(), radau_stages=None)`
 > Integrate an ODESystem and return reusable dense output with termination metadata.
 
 *Module:* `wolfsymb`
@@ -9,14 +9,24 @@
 
 - ODESolution exposes requested_interval, domain (sorted actual bounds), integration_interval (oriented actual bounds), steps, evaluations, jacobian_evaluations, linear_factorizations, events, complete, reason, backend, working_digits, rtol and atol. Work budgets return complete=False with a usable partial domain. Invalid inputs and singular initial points fail explicitly. Terminal events count as successful termination, with a shortened domain.
 - Calling solution(t) returns NumericArray of state values; solution.derivative(t) differentiates the actual dense representation. component(i) selects a zero-based state and provides a scalar NumericFunction through as_numeric_function(). Dense values can be root-solved and integrated by numeric callbacks. No extrapolation or precision promotion is allowed. restart(end,state=None,**options) starts a new solve at the actual endpoint; tolerances/method/event options are supplied afresh.
-- auto prefers exact finite polynomial closure and exponential propagation. Otherwise machine precision uses DOP853; choose Radau or BDF for stiff problems outside the closed class. Exact closed stiff nonlinear systems such as u'=-1000u+v^2, v'=-v are handled at high precision by adding v^2 as a state. General stiff multiprecision ODEs are not promised.
-- At digits>15, the nonclosed route is adaptive Taylor integration: supported analytic symbolic heads use sequential power-series coefficients on the expression DAG; arbitrary callbacks/other supported expressions use mpmath Taylor differentiation at elevated internal precision. Callbacks must honor ctx at that elevated precision. Finite-precision callbacks/parameters cannot enter that route. Highest-coefficient estimates and three independent dense defects limit steps. Working precision is restricted to 2..200 digits.
+- auto prefers exact finite polynomial closure and exponential propagation. Otherwise machine precision uses DOP853; choose Radau or BDF for stiff problems outside the closed class. Exact closed stiff nonlinear systems such as u'=-1000u+v^2, v'=-v are handled at high precision by adding v^2 as a state. At digits>15, explicit method="Radau" selects a bounded real multiprecision implicit backend. Automatic selection is unchanged.
+- At digits>15, the automatic nonclosed route is adaptive Taylor integration: supported analytic symbolic heads use sequential power-series coefficients on the expression DAG; arbitrary callbacks/other supported expressions use mpmath Taylor differentiation at elevated internal precision. Callbacks must honor ctx at that elevated precision. Finite-precision callbacks/parameters cannot enter that route. Highest-coefficient estimates and three independent dense defects limit steps. Working precision is restricted to 2..200 digits.
+- MP Radau requires exact symbolic inputs or an arbitrary-precision callback honoring ctx; symbolic, supplied or central-difference state Jacobians are supported. radau_stages optionally selects an integer from 3 through 41; the default increases with requested precision. Arithmetic uses digits+max(25,stages+12) guard digits. Classical endpoint order is 2*stages-1, dense polynomial degree is stages. Six unscaled full/half-step differences control accepted pairs of dense intervals; this is a sampled local estimate, not a global certificate.
+- MP Radau uses frozen-Jacobian Newton, a representative-stage refresh, and stage-dependent Newton when convergence is slow. Exact iteration matrix and precision keys bound the LU cache to four factors; scaled linear residual and stage residual/correction checks precede acceptance. Limits are 12 Newton iterations, 32 retries, 256 rows per coupled dense stage matrix, and one million retained dense coefficients. Diagonal systems avoid the coupled matrix. Complex states, general DAEs and state-polynomial all-roots events are outside this backend. Time-polynomial events remain available; auto state-event detection reports its sign fallback.
+- implicit_diagnostics records stages, arithmetic digits, attempted/rejected steps, Newton failures/iterations, refreshes, factor reuse, residual maxima and retained coefficients (None for other backends). Interior-start results retain left/right diagnostics. Work, storage and exhausted Newton retries return a usable partial domain with an explicit reason; unsupported inputs raise. A stage count or working precision is never a promise of achieved accuracy.
 - Defaults atol=rtol=10^(-max(3,digits-3)). Tolerances are local controls, not global guarantees; certified=False and accuracy_digits=None. Machine rtol below 100 machine eps is rejected. Taylor/exponential results require independent accuracy checks for a particular problem. Approximate initial data/parameters cannot be padded into more precise input.
 - Interior distinct breakpoints force separate solves and one-sided RHS evaluation, in either direction. A solver restart occurs even when the state is continuous. Event direction follows the integration direction. max_steps counts accepted intervals; max_evaluations bounds RHS calls, not DAG arithmetic or time in foreign matrix routines. Cancellation is cooperative between operations; it does not interrupt a running foreign library call.
 
 ## Examples
 
 ### Basic examples
+
+```python
+s=solve_ivp(ODESystem([-1000*u-u*u],[u],t),(0,Fraction(1,100)),[1],digits=30,method="Radau",rtol="1e-20",atol="1e-22"); s.complete,s.backend
+```
+```text
+= (True, 'Radau MP')
+```
 
 ```python
 s=solve_ivp(system,(0,1),[1,0],digits=50); s.complete,s.backend,s(1).shape
@@ -52,6 +62,7 @@ s=solve_ivp(ODESystem([1],[u],t),(0,1),[0],events=[ODEEvent(u-Fraction(1,3),True
 | `max_step` |  | `None` |  |
 | `events` |  | `'()'` |  |
 | `breakpoints` |  | `'()'` |  |
+| `radau_stages` |  | `None` | Optional MP Radau stage count (integer 3..41); only valid with method=Radau and digits>15. |
 
 ## Errors
 
@@ -60,7 +71,7 @@ s=solve_ivp(ODESystem([1],[u],t),(0,1),[0],events=[ODEEvent(u-Fraction(1,3),True
 
 ## Algorithms and credits
 
-See the [Stage 7 report](../development/physics-stage7-report.md) and [numerical-method credits](../development/numerical-methods-credits.md). Machine adaptive integration calls SciPy DOP853/Radau/BDF. Arbitrary precision uses formal power-series recurrence on the expression DAG, mpmath Taylor fallback, or a verified finite polynomial closure with a matrix exponential. No infinite Carleman series is truncated. The [R1 formulation report](../development/physics-round2-r1-ode-formulations.md) documents checked mass-matrix lowering, branch joins and source-fixture attribution. The [R3a event report](../development/physics-r3-events.md) credits Biscani-Izzo event isolation and Mourrain-Rouillier-Roy Bernstein/de Casteljau isolation; no heyoka source is copied.
+See the [Stage 7 report](../development/physics-stage7-report.md) and [numerical-method credits](../development/numerical-methods-credits.md). Machine adaptive integration calls SciPy DOP853/Radau/BDF. Arbitrary precision uses formal power-series recurrence on the expression DAG, mpmath Taylor fallback, or a verified finite polynomial closure with a matrix exponential. Explicit multiprecision Radau uses original Radau IIA collocation, bounded Newton iterations, mpmath quadrature/LU and dense step-doubling control; see the [D2 report](../development/physics-r3b-adaptive.md) for Butcher/mpmath credits and limits. No infinite Carleman series is truncated. The [R1 formulation report](../development/physics-round2-r1-ode-formulations.md) documents checked mass-matrix lowering, branch joins and source-fixture attribution. The [R3a event report](../development/physics-r3-events.md) credits Biscani-Izzo event isolation and Mourrain-Rouillier-Roy Bernstein/de Casteljau isolation; no heyoka source is copied.
 
 ## Related functions
 

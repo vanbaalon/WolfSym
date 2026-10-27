@@ -5,7 +5,7 @@ are separate. Cases retain all dense intervals and never stream the solution.
 """
 from pathlib import Path
 from fractions import Fraction as F
-import argparse,hashlib,json,os,platform,resource,subprocess,sys,time
+import argparse,hashlib,json,os,platform,resource,signal,subprocess,sys,time
 import wolfsymb as w
 from wolfsymb.numerics.values import context,scalar
 from physics_r3b_methods import analytic_fixture,rg_fixture
@@ -49,6 +49,9 @@ def build(case):
 
 
 def one(case):
+    if case['fixture']=='rg_validation':
+        from physics_d2_rg_validation import validate
+        return {**case,**validate(case['n'])}
     start=time.perf_counter();system,interval,initial,exact=build(case);prepare=time.perf_counter()-start
     digits=case['digits'];goal={30:20,50:35,80:60}[digits]
     options=dict(digits=digits,method='Radau',rtol=F(1,10**(goal+2)),atol=F(1,10**(goal+2)),max_steps=10000,max_evaluations=500000)
@@ -81,6 +84,12 @@ def child(case):
     env=dict(os.environ,OMP_NUM_THREADS='1',OPENBLAS_NUM_THREADS='1',VECLIB_MAXIMUM_THREADS='1')
     cmd=[sys.executable,str(Path(__file__).resolve()),'--case',json.dumps(case)]
     begin=time.perf_counter();proc=subprocess.Popen(cmd,env=env,text=True,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
+    def stop_child(*_):
+        proc.terminate()
+        try:proc.wait(timeout=2)
+        except subprocess.TimeoutExpired:proc.kill();proc.wait()
+        raise SystemExit(143)
+    old_handler=signal.signal(signal.SIGTERM,stop_child)
     status=None;peak=0
     while proc.poll() is None:
         try:
@@ -96,6 +105,7 @@ def child(case):
             break
         time.sleep(.1)
     out,err=proc.communicate()
+    signal.signal(signal.SIGTERM,old_handler)
     if status:row=dict(**case,status=status,complete=False)
     elif proc.returncode:row=dict(**case,status='failed',failure=err[-3000:],complete=False)
     else:row=json.loads(out);row['status']='completed' if row['complete'] else 'partial'
@@ -103,20 +113,21 @@ def child(case):
     return row
 
 
-def suite(output,scale=False):
+def suite(output,scale=False,quick=False):
     cases=([dict(fixture='slow',n=n,digits=d,stiffness=k) for n in [2,20,100] for d in [30,50,80] for k in [100,10**5,10**8]] if scale else
            [dict(fixture=f,n=2,digits=d,stiffness=k) for f,k in [('slow',100),('slow',10**5),('transient',100),('transient',10**5),('gamma',100),('coupled',100)] for d in [30,50,80]])
-    if not scale:cases += [dict(fixture='rg2',n=2,digits=30,stiffness=0,stages=9),dict(fixture='rg20',n=20,digits=30,stiffness=0,stages=7)]
+    if quick:cases=[dict(fixture='slow',n=n,digits=d,stiffness=10**8,seconds=20) for n in [2,20,100] for d in [30,50,80]]
+    if not scale and not quick:cases += [dict(fixture='rg2',n=2,digits=30,stiffness=0,stages=9),dict(fixture='rg20',n=20,digits=30,stiffness=0,stages=7)]
     paths=[ROOT/'python/wolfsymb/numerics/ode.py',ROOT/'python/wolfsymb/numerics/ode_radau.py',ROOT/'python/wolfsymb/numerics/ode_equations.py',Path(w._core.__file__),Path(__file__).resolve()]
     data=dict(date='2026-10-27',schema='wolfsymb-d2/1',head=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),python=platform.python_version(),platform=platform.platform(),
-              source_sha256={str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest() for p in paths},limits={'wall_seconds':60,'rss_bytes':512*2**20,'monitor':'parent watchdog polling RSS; not a kernel-enforced allocation limit'},rows=[])
+              source_sha256={str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest() for p in paths},limits={'wall_seconds':20 if quick else 60,'rss_bytes':512*2**20,'monitor':'parent watchdog polling RSS; not a kernel-enforced allocation limit'},rows=[])
     for case in cases:
         row=child(case);data['rows'].append(row);Path(output).write_text(json.dumps(data,indent=2)+'\n')
         print(case,row['status'],row.get('solve_and_query_seconds'),row.get('scaled_sample_error'),flush=True)
 
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--case');p.add_argument('--output');p.add_argument('--scale',action='store_true');a=p.parse_args()
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--case');p.add_argument('--output');p.add_argument('--scale',action='store_true');p.add_argument('--scale-quick',action='store_true');a=p.parse_args()
     if a.case:print(json.dumps(one(json.loads(a.case))))
-    elif a.output:suite(a.output,a.scale)
+    elif a.output:suite(a.output,a.scale,a.scale_quick)
     else:p.error('--output or --case required')

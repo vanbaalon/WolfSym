@@ -1,0 +1,39 @@
+{
+ "cells": [
+  {
+   "kind": 1,
+   "value": "# D2 multiprecision stiff IVPs\nAuthored analytic and reviewed RG controls; 192 retained dense output queries. Existing shared kernel, bounded sequential evaluations. See physics-r3b-adaptive.md.",
+   "languageId": "markdown",
+   "outputs": [],
+   "metadata": {}
+  },
+  {
+   "kind": 2,
+   "value": "Get[FileNameJoin[{NotebookDirectory[], \"physics_d2_mathematica.wl\"}]]",
+   "languageId": "wolfram",
+   "outputs": [],
+   "metadata": {}
+  },
+  {
+   "kind": 1,
+   "value": "## Recorded validation — 27 October 2026\nThe authored drivers were evaluated through Wolfbook in the existing shared kernel; JSON receipts are saved beside this notebook. The benchmark batch needs a 1200-second outer tool budget, with 60-second / 512-MiB additional-memory limits per case. No downloaded notebook was executed.\n\nPython: 20/20 ordinary cases completed; 18/18 analytic targets passed. Six of nine diagonal scale cases completed under a separate 20-second limit, including 100 states at 30 digits. Mathematica: 14/18 completed; four slow-manifold controls hit time/memory limits. Mathematica remains much faster on the reduced RG system. RG dense values agree within 2.46e-30 with independent 55/75-digit reference calculations. See docs_external/development/physics-r3b-adaptive.md for methods, timings, limitations and credits.",
+   "languageId": "markdown",
+   "outputs": [],
+   "metadata": {}
+  },
+  {
+   "kind": 2,
+   "value": "Get[FileNameJoin[{NotebookDirectory[], \"physics_d2_rg_validation.wl\"}]]",
+   "languageId": "wolfram",
+   "outputs": [],
+   "metadata": {}
+  }
+ ],
+ "metadata": {
+  "wolframSettings": {
+   "context": "PhysicsD2`"
+  },
+  "createdBy": "wolfbook_newNotebook",
+  "createdAt": "2026-10-27T18:58:50.653Z"
+ }
+}

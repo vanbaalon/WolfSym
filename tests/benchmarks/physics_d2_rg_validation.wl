@@ -1,0 +1,19 @@
+(* Independent precision refinement of the reviewed source reductions. *)
+Module[{dir=DirectoryName[$InputFileName],rows={},t,vars,rhs,q,sol,raw,eq,wp,n,xs={-1/30,-1/15,-1/10}},
+ Do[
+  vars=Table[Unique["d2rg"],{n}];
+  Block[{PhysicsStage7`rgVariables,PhysicsStage7`rgRhs},
+   Get[FileNameJoin[{dir,"physics_stage7_rg_rhs.wl"}]];q=PhysicsStage7`rgVariables;
+   rhs=If[n==2,(PhysicsStage7`rgRhs[[{5,6}]]/.Thread[Delete[q,{{5},{6}}]->1])/.Thread[q[[{5,6}]]->(#[t]&/@vars)],PhysicsStage7`rgRhs/.Thread[q->(#[t]&/@vars)]]];
+  eq=Join[Thread[(Derivative[1][#][t]&/@vars)==rhs],Thread[(#[0]&/@vars)==1]];
+  Do[
+   raw=TimeConstrained[MemoryConstrained[
+    sol=With[{e=eq,u=vars,p=wp},NDSolveValue[e,u,{t,-1/10,0},WorkingPrecision->p,AccuracyGoal->p-15,PrecisionGoal->p-15,InterpolationOrder->All,MaxSteps->100000]];
+    If[MatchQ[sol,{__InterpolatingFunction}]&&And@@(#["Domain"][[1,1]]<=-1/10&/@sol),
+     <|"n"->n,"wp"->wp,"status"->"completed","values"->Table[ToString[#[x],InputForm]&/@sol,{x,xs}]|>,
+     <|"n"->n,"wp"->wp,"status"->"partial"|>],512*1024^2,$Aborted],60,$Aborted];
+   AppendTo[rows,If[raw===$Aborted,<|"n"->n,"wp"->wp,"status"->"time_or_memory_limit"|>,raw]],
+   {wp,{55,75}}],{n,{2,20}}];
+ Export[FileNameJoin[{dir,"physics_d2_rg_validation_mathematica.json"}],<|"version"->$Version,"times"->{"-1/30","-1/15","-1/10"},"rows"->rows|>,"RawJSON"];
+ Grid[Prepend[({#["n"],#["wp"],#["status"]}&/@rows),{"states","precision","status"}],Frame->All]
+]

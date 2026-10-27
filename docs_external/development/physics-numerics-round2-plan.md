@@ -1,6 +1,6 @@
 # Next numerical round: notebook workflows, missing capabilities and performance
 
-27 October 2026. Original audit baseline: **`30dc40e`**; execution-plan revision at **`489d582`**. Status: **R1–R2 implemented and validated; R3a polynomial events implemented; D1/R3b.1 method study delivered; production D2/R3b.2 and R4–R10 remain planned**.
+27 October 2026. Original audit baseline: **`30dc40e`**; execution-plan revision at **`489d582`**. Status: **R1–R2 implemented and validated; R3a polynomial events implemented; D1/R3b.1 method study delivered; D2/R3b.2 opt-in real MP Radau is implemented with bounded validation; broader RG/Higgs acceptance, automatic stiff switching and R4–R10 remain open**.
 See the [R1 implementation and measurements](physics-round2-r1-ode-formulations.md). This follows the original ten stages and their
 performance follow-ups. It does not reopen already completed root, interpolation,
 ODE, quadrature or spectral engines as if they were absent.
@@ -105,7 +105,7 @@ performance guarantee for other numerical problems.
 | Stage / priority | Deliverable and bounded commits | Dependencies | Completion evidence |
 |---|---|---|---|
 | **D1 / P0 — MP stiff-method decision** (R3b.1), [delivered](physics-r3b-method-study.md) | Refresh the 13 gap probes; freeze a stiff fixture suite; compare two serious MP candidates; publish a method decision, rejected alternatives and costs. Research/benchmark commit first. | Current R1/R3a contracts; existing machine and Taylor baselines. | Independent error/residual controls, work/precision curves and documented native/MP backend availability. A prototype is not a production solver. |
-| **D2 / P0 — Production MP stiff IVPs** (R3b.2) | Explicit method, bounded Newton/stage solves, Jacobian/factor reuse, dense output, counters and failure domains; then reduced RG/Higgs workflow and carefully gated automatic selection. Separate implementation and validation commits. | D1 chooses a viable method. | Stiff/nonstiff controls, precision refinement, original-equation defects, event behavior and resource limits. No default dispatch change merely because a method exists. |
+| **D2 / P0 — Production MP stiff IVPs** (R3b.2; bounded opt-in backend delivered) | Explicit method, bounded Newton/stage solves, Jacobian/factor reuse, dense output, counters and failure domains; then reduced RG/Higgs workflow and carefully gated automatic selection. Separate implementation and validation commits. | D1 chooses a viable method. | Stiff/nonstiff controls, precision refinement, original-equation defects, event behavior and resource limits. No default dispatch change merely because a method exists. |
 | **D3 / P1 — Derivatives of solved quantities** (R4a + R5 inverse branch) | Forward parameter/initial-state sensitivities; sensitivity-based shooting Jacobians; prepared inverse-root branches with implicit derivatives. First smooth problems, then explicitly supported event-time sensitivities. | Existing ODE/root engines; D2 only for stiff MP cases. | Independent perturbation checks at refined precision, 1/4/20 parameters, branch/singularity detection. Reject grazing/reset derivatives unless justified. |
 | **D4 / P1 — BVPs and continuation** (R4b) | Machine collocation adapter, normalized modes and boundary layers; then pseudo-arclength correction through a Bratu fold. Select an MP collocation method in a separate study. | D3 for efficient shooting; machine collocation can proceed independently of D2. | Boundary residuals, interior defects and 20/100/500-point mesh refinement. Preserve branch identity and report correction failure. |
 | **D5 / P1 — Expensive precision integrals** (R5) | Bounded reusable quadrature preparation; inverse-root integral using D3; one-dimensional Levin prototype and selected high-precision/nested source observables. Separate established-rule improvements from a new oscillatory method. | D3 for inverse differentiation; R2 interpolants already available. | Endpoint/log/oscillatory controls at 50/80/150 digits; branch checks; cutoff/regulator/tail refinement. No speed ratio hides a smaller sum or changed contour. |
@@ -511,3 +511,27 @@ interpolation APIs still trail Mathematica on the measured scaling fixtures;
 [batched design evaluation and cheaper polynomial/result preparation](physics-r2-performance.md)
 are now measured and implemented through 16384 samples. Native MP thin-factor
 backends and further native residual/output preparation remain candidates.
+
+
+## D2 delivery — 27 October 2026
+
+[Implementation, validation and limits](physics-r3b-adaptive.md): explicit real
+MP Radau now supplies reusable dense solutions, residual-checked bounded Newton,
+Jacobian/factor reuse, counters, partial domains, event fallback diagnostics and
+source-derived two/twenty-state RG controls. Implementation baseline `0ebf812`
+and a separate optimization/validation commit preserve D1's delivery sequence.
+Public help/reference and method/source credits are updated together.
+
+Automatic method selection remains unchanged. General sparse/large coupled MP
+systems, state-event resets, full RG/Higgs reproduction and automatic switching
+are not promoted by these controls. A coupled stage matrix has a 256-row guard;
+large diagonal state families follow a separate bounded path. See the report
+for achieved accuracy, Mathematica comparisons, resource limits and remaining
+performance gaps. This closes the bounded explicit backend unit, not every R3b
+acceptance ambition.
+
+Next: D3 smooth forward sensitivities (parameters/initial data), independent
+refined finite-perturbation checks, then sensitivity-based shooting. Keep event
+time derivatives, grazing/reset cases and adjoints outside the first contract.
+Large coupled MP acceleration is a measured follow-up, not a default dispatch
+change or a reason to block the independent smooth D3 subset.

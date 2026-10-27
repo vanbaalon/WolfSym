@@ -801,3 +801,10 @@ reports fallback reasons. These intervals do not certify the ODE trajectory.
 R3b general MP stiffness is unfinished. See development/physics-r3-events.md.
 
 - [D1 MP stiff-method study](development/physics-r3b-method-study.md): research-only SDIRK/ESDIRK/Radau prototypes, fresh 13-probe audit, gated 2/20/100-state work/precision sweep, independent Mathematica controls, credits and production limitations. General MP stiff solve_ivp remains unsupported.
+
+D2 multiprecision stiff IVPs: explicit solve_ivp(..., digits>15, method="Radau")
+uses real MP Radau IIA with bounded residual-checked Newton, dense step-doubling,
+partial-domain failures and implicit_diagnostics. Optional radau_stages=3..41;
+256-row coupled stage-matrix and 1,000,000 dense-coefficient limits. Automatic
+selection is unchanged. State-polynomial events explicitly fall back to signs;
+working digits are not certified accuracy. See development/physics-r3b-adaptive.md.

@@ -184,3 +184,19 @@ measured dense-output bottleneck motivates adaptive order/step control, block
 linear algebra and comparison with variable-order implicit extrapolation before
 promising 50/80-digit production stiff solves. Mathematical/software credits and
 source-port distinctions are in the [credit ledger](numerical-methods-credits.md).
+
+## D2 implementation follow-through — 27 October 2026
+
+[D2 MP Radau](physics-r3b-adaptive.md) implements the collocation candidate chosen
+in D1, with sampled dense step-doubling, bounded simplified/full Newton and exact
+factor keys. This implements established mathematics rather than claiming a new
+2026 algorithm. Butcher and mpmath are credited in the
+[numerical-methods ledger](numerical-methods-credits.md#d2-opt-in-multiprecision-radau-27-october-2026).
+
+The [official Wolfram extrapolation tutorial](https://reference.wolfram.com/language/tutorial/NDSolveExtrapolation.html)
+was rechecked on 27 October 2026. It documents explicit stiff extrapolation with
+`Method -> {"Extrapolation", Method -> "LinearlyImplicitEuler"}`. D2 uses this as
+a stronger independent comparison than relying solely on Automatic or
+StiffnessSwitching. It is not an implemented WolfSymb method. The earlier
+SUNDIALS/SciML leads remain candidates for subsequent sparse/large-system and
+variable-order work; benchmarking them is still outstanding.

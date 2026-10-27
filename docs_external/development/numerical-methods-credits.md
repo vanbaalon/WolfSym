@@ -563,3 +563,25 @@ MP stiff solver or new runtime dependency is introduced.
 SciML is a consulted reference, not a runtime dependency or measured competitor.
 The current SUNDIALS catalogue's later ESDIRK defaults and the 2026 update paper
 are literature leads, not algorithms claimed implemented by this packet.
+
+## D2 opt-in multiprecision Radau (27 October 2026)
+
+The [D2 report](physics-r3b-adaptive.md) documents the production adapter in
+`numerics/ode_radau.py`, integration contracts and independent comparisons.
+Credit **John C. Butcher** for Radau IIA collocation/order theory (the book and
+primary tutorial cited above), and **Fredrik Johansson and the mpmath
+contributors** for arbitrary-precision arithmetic, Gauss–Jacobi nodes and pivoted
+LU. Collocation coefficient construction, dense step-doubling, bounded
+simplified/full Newton and residual-checked factor reuse are original local
+implementations of established methods. They are not a new numerical method.
+The runtime uses mpmath 1.3.0 private LU helpers with explicit matrix/residual tests;
+this is a dependency compatibility risk, not copied dependency source.
+
+Credit **Eichhorn, Gyftopoulos and Held**, arXiv:2507.18304, for the source RG
+system, reused through the reviewed Stage 7 transcription. The two-state frozen
+spectator and twenty-state UV reductions disable the original event explicitly;
+these controls do not reproduce the full Higgs workflow or a published result.
+Credit **Wolfram Research** for independent Mathematica 15.0.1 calculations and
+its [documented stiff extrapolation method](https://reference.wolfram.com/language/tutorial/NDSolveExtrapolation.html).
+No proprietary implementation is reproduced. No new runtime dependency,
+SciML/SUNDIALS source port, GPU algorithm or automatic stiff dispatch is added.

@@ -239,3 +239,9 @@ Python benchmarks. `physics_r3b_report.py` summarizes the committed artifact
 filenames; it performs no fresh timing. See the
 [credit ledger](numerical-methods-credits.md#d1-mp-stiff-method-study-27-october-2026)
 for mathematical and software attribution.
+
+
+D2 follow-through (27 October 2026): the [bounded production Radau report](physics-r3b-adaptive.md)
+records the subsequent opt-in backend, full-solution benchmarks, accuracy checks
+and remaining limits. The D1 measurements and decision above remain historical;
+streamed prototype timings are not substituted for D2 retained-solution timings.
