@@ -297,3 +297,11 @@ evaluation. The 20-parameter MP control improves 2.72x with unchanged targets;
 Mathematica still leads that warm comparison by about 3.2x. Ordinary MP Taylor
 solutions also benefit. Degree/precision bounds, old-native fallback, resource
 receipts and library credits are recorded in the report.
+
+
+[Next-round plan](physics-next-round-plan.md), 27 October 2026: add a bounded live
+calculation interface, steppable jobs and reusable diagnostics; then pursue BVPs,
+remaining MP preparation/factorization costs, derivatives of observables and
+operator actions. The [research register](physics-next-round-literature.md)
+reviews recent Levin, Krylov and rational-approximation work, with explicit
+experiments and attribution rather than assumed speedups.

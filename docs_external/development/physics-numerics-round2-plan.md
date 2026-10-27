@@ -565,3 +565,16 @@ constant Taylor factors. The 20-parameter MP workload improves 2.72x; all measur
 accuracy targets pass. Mathematica remains faster. Remaining optimization work
 includes coefficient convolutions/output conversion and D2 coupled factorization;
 D4's capability scope above is unchanged.
+
+
+## Next-round priority update — 27 October 2026
+
+The [live calculations and numerical physics plan](physics-next-round-plan.md)
+sets the next execution order after `d7faec0`: live output, persistent function
+widgets and steppable numerical jobs first, then D4 BVPs/continuation and the
+remaining measured numerical improvements. Its N1–N10 labels are new delivery
+packets; the D4–D10 capability contracts above remain open until their own gates
+pass. [Canvas/runtime design](live-calculation-canvas-design.md) and
+[research decisions/credits](physics-next-round-literature.md) are proposals,
+not implementations. This priority update supersedes the older “next is D4”
+scheduling sentence without marking D4 complete.

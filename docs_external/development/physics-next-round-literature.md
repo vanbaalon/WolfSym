@@ -1,0 +1,89 @@
+# Research register for live calculations and the next numerical round
+
+Reviewed 27 October 2026 against baseline `d7faec0`. See the
+[delivery plan](physics-next-round-plan.md) and [live-canvas design](live-calculation-canvas-design.md).
+These are source-backed design decisions and experiments, **not new implementation
+or benchmark claims**. The earlier [numerical research register](physics-numerics-round2-literature.md)
+remains the record for D1–D10; established methods are not relabelled novel.
+
+## Live scientific interfaces: reuse the model, retain WolfViz
+
+| Source and credit | Relevant evidence | Decision |
+|---|---|---|
+| Trevor Manz and anywidget contributors: [AFM](https://anywidget.dev/en/afm/), [widget communication](https://anywidget.dev/en/jupyter-widgets-the-good-parts/) | Portable front-end modules, separate model/view lifetime, state/messages and cleanup. | Best first optional Jupyter adapter candidate. Reuse the existing renderer; verify actual Wolfbook support independently. Use a host-neutral run protocol so this is not a mandatory numerical dependency. |
+| Project Jupyter/ipywidgets contributors: [asynchronous widgets](https://ipywidgets.readthedocs.io/en/8.1.2/examples/Widget%20Asynchronous.html), [messaging specification](https://jupyter-client.readthedocs.io/en/stable/messaging.html) | Busy execution and event-loop integration affect control delivery; messaging and evaluation are distinct concerns. | Explicit safe points and independent dispatch. Merely displaying controls does not establish that a blocking solver can receive changes. |
+| Microsoft/VS Code contributors: [notebook API](https://code.visualstudio.com/api/extension-guides/notebook) | Notebook output rendering and host messaging interfaces. | Use to define an integration ticket and capability test. The local .ws editor extension is not the full Wolfbook host. |
+| HoloViz/Panel contributors: [async callbacks](https://panel.holoviz.org/en/docs/latest/how_to/callbacks/async.html) | Async application updates and UI callback patterns. | Architecture/reference example; do not introduce an independent dashboard server or replace WolfViz in the first milestone. |
+| ipycanvas contributors: [animation and batched drawing](https://ipycanvas.readthedocs.io/en/latest/animations.html) | Batching drawing commands reduces communication overhead. | Batch patches/series and cap rendering rate. Retain existing scientific figure/export semantics rather than making all output an unstructured bitmap canvas. |
+| Wolfram Research: [Monitor](https://reference.wolfram.com/language/ref/Monitor.html), [DynamicModule](https://reference.wolfram.com/language/ref/DynamicModule.html) | Useful behavioral references for progress and local interactive state. | Author matched progress/interaction fixtures. No proprietary code port or blanket Dynamic/Manipulate compatibility claim. |
+
+## Numerical methods and project candidates
+
+| Source / maturity | Useful idea and physics target | Decision and experiment |
+|---|---|---|
+| SciPy contributors; Kierzenka–Shampine lineage in [solve_bvp](https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.solve_bvp.html). Established. | Residual-controlled two-point BVPs, unknown parameters and analytic Jacobians. | **Adopt adapter first, N4.** Normalized modes and boundary layers; report interior and boundary residuals. This is a machine backend, not arbitrary-precision collocation. |
+| Romain Veltz and BifurcationKit contributors: [project](https://github.com/bifurcationkit/BifurcationKit.jl), [pseudo-arclength method](https://github.com/bifurcationkit/BifurcationKitDocs.jl/blob/main/docs/src/PALC.md). Established method, maintained package. | Bordered Newton correction and continuation through folds; deflation as a possible later branch-discovery tool. | **Design/reference, N4.** Bratu first; Julia optional for comparison, not a required runtime. Deflation is not evidence of exhaustive branch discovery. |
+| Patrick Kidger and Diffrax contributors: [manual stepping](https://docs.kidger.site/diffrax/usage/manual-stepping/), [adjoints](https://docs.kidger.site/diffrax/api/adjoints/). Maintained JAX package. | Explicit solver state and checkpointed derivatives; distinction between discretized-solver and continuous adjoints. | **Reference, N3/N6.** Start with controllable steppers, then scalar-objective gradients. No assumption that JAX autodiff or fixed floating-point kernels support WolfSymb exact/MP expressions. |
+| SciML/LinearSolve contributors: [interface](https://docs.sciml.ai/LinearSolve/), [solver choices](https://github.com/SciML/LinearSolve.jl/blob/main/docs/src/solvers/solvers.md). Maintained package. | Prepared solver choices, structured factors, mixed precision and CPU/GPU alternatives. | **Reference, N5.** Existing WolfSymb refinement is already implemented. Study repeated coupled Radau factors/native MP kernels; measure conditioning, residuals, conversions and setup before dispatch. No borrowed speed factors. |
+| Arieh Iserles and Georg Maierhofer: [accelerated Levin–Clenshaw–Curtis](https://arxiv.org/html/2404.11448v2), [2025 BIT publication](https://link.springer.com/article/10.1007/s10543-025-01079-4). Recent peer-reviewed method. | Banded Chebyshev operator structure and fast transforms reduce collocation cost for supported oscillators. | **Prototype, N7.** Scalar nonstationary phase first, then vector/Bessel weights. Measure across frequencies and retain explicit singular/stationary-point handling. General black-box integrands do not automatically supply the required oscillator structure. |
+| Nicolas L. Guidotti, Per-Gunnar Martinsson, Juan A. Acebrón and José Monteiro: [randomized restarted Krylov](https://arxiv.org/html/2503.22631v5), revision 9 September 2026. Preprint; [HighFM project](https://gitlab.com/highfm/highfm). | Sketching reduces basis work for matrix-function actions. The paper supplies a C++20 implementation reference. | **Experiment, N8, after deterministic baseline.** Test nonnormal/ill-conditioned controls and multiple seeds. Restarted projected matrices still grow; memory/time must include them. HighFM's reported MKL setup is not an Apple/Metal portability result. License/build verification precedes any source reuse. |
+| David Persson, Tyler Chen and Christopher Musco: [randomized block-Krylov matrix functions](https://arxiv.org/abs/2502.01888v2), 2025 revision. Research. | Reuse Krylov information when constructing low-rank approximations to matrix functions. | **Later experiment, N8/N9.** Heat kernels/thermal operators with actual compressibility. Do not substitute low-rank truncation for a general unitary propagator or a requested full exact matrix. |
+| Awad H. Al-Mohy, Nicholas J. Higham and SciPy contributors: [expm_multiply](https://docs.scipy.org/doc/scipy/reference/generated/scipy.sparse.linalg.expm_multiply.html), 2011 method. Established. | Apply an exponential without forming its dense matrix. | **Adopt adapter first, N8.** Reference for time propagation and operator interfaces; distinguish this action problem from existing full matrix functions. |
+| William Mitchell: [AAAsmooth and AAAbudget](https://arxiv.org/abs/2508.11169v1), August 2025 preprint. Recent research. | AAAbudget uses first derivatives to reduce rational-approximation construction work; AAAsmooth targets troublesome real-data poles. | **Prototype after baseline, N9.** D3 may supply useful derivatives for expensive observables. Include derivative acquisition cost, held-out validation, poles and branch changes. No guaranteed global error from sample fit. |
+| Linus Balicki and Serkan Gugercin: [low-rank p-AAA](https://link.springer.com/article/10.1007/s10444-026-10330-7), published 8 July 2026. Recent peer-reviewed research. | Low-rank tensor structure in multivariate barycentric approximation. | **Defer until N9's 1-D contract succeeds.** Explore small parameter surfaces before high-dimensional claims; include sample generation and rank growth in cost. |
+| Yuji Nakatsukasa, Olivier Sète, Lloyd N. Trefethen and SciPy contributors: [AAA](https://docs.scipy.org/doc/scipy/reference/generated/scipy.interpolate.AAA.html), original 2018 method. Established. | Rational approximation with pole/residue information and doublet cleanup. | **Baseline, N9.** Compare existing cubic/Hermite/PCHIP as well; use a rational model only where it reduces total original solves at validated accuracy. |
+| quadax contributors: [documentation](https://quadax.readthedocs.io/en/latest/), [project](https://github.com/f0uriest/quadax). JAX package. | Batched/differentiable adaptive quadrature, including pluggable derivative approaches. | **Reference/optional machine benchmark, N6/N7.** Do not infer MP/certification from differentiability, or confuse derivative-through-adaptation with the derivative of an exact integral. |
+| GeometricIntegrators.jl contributors: [project documentation](https://juliagni.github.io/GeometricIntegrators.jl/stable/). Established geometric methods in a maintained library. | Symplectic/splitting/variational methods for long-time structured dynamics. | **Bounded feature, N10.** Separable Hamiltonians and fixed-step splitting first; long-time phase/invariant tests. Ordinary adaptive step changes do not automatically preserve symplecticity. |
+| SLEPc contributors; Sakurai–Sugiura, Asakura et al., Yokota–Sakurai, Maeda–Sakurai–Roman: [NEPCISS](https://slepc.upv.es/release/manualpages/NEP/NEPCISS.html). Established contour methods. | Nonlinear spectral problems for resonances and frequency-dependent operators. | **Separate later gate.** Original nonlinear residuals and contour/refinement checks; do not call this generalized Hermitian eigensolving or promise that every enclosed mode was found numerically. PETSc/SLEPc build cost is substantial for an initial dependency. |
+
+The new register adds live-runtime references, the 2026 Krylov revision, derivative-
+assisted/low-rank rational approximation and geometric dynamics to the older
+priorities. Existing PRIMME, pySecDec QMC, SUNDIALS and heyoka research remains in
+the earlier register. They are not forgotten, but neither is a mandatory new
+installation for the next UI/BVP packet.
+
+## Research depth and practical constraints
+
+The Levin review checked the method structure and stated asymptotic hypotheses,
+including the nonstationary scalar case, rather than assuming all oscillatory
+integrals have frequency-independent cost. The randomized Krylov review checked
+the restart construction and implementation appendix; growing projected work and
+remaining theoretical questions rule out an unconditional automatic replacement.
+For AAAbudget and p-AAA, this pass reviewed primary abstracts/publication records;
+full derivation and code/license review belong to their experiment packet, before
+implementation. An inaccessible/empty HTML conversion is not a reviewed proof.
+
+Small research experiments must answer a specific question:
+
+- **Levin:** does banded preparation pay for repeated frequencies at the same
+  achieved integral accuracy, including prep/transforms/special-function weights?
+- **Adjoint:** at what parameter count do saved trajectories/recomputation beat
+  the existing forward tangent solve for a scalar observable, without gradient
+  instability? Use refined directional checks, not optimizer success alone.
+- **Krylov:** does reduced orthogonalization still win after sketch construction,
+  restart projected solves and independent accuracy checks on our hardware?
+- **AAAbudget:** do fewer expensive observable evaluations outweigh the cost of
+  acquiring derivatives? Test near resonances as well as smooth easy functions.
+- **Low-rank p-AAA:** does the measured rank stay small on a useful parameter
+  surface? Abort the study if sample and storage costs remove the benefit.
+
+## Credit, dependency and source-reuse policy
+
+This planning packet introduces no dependency or copied third-party source. It
+credits algorithms to their authors and software to its maintainers. Before any
+adapter/port lands, record the exact version or commit, upstream citation, license
+file, local modifications, and whether the work is an original implementation of
+a published method, a source adaptation, or a call to a dependency.
+
+Directly checked license files: anywidget is [MIT](https://raw.githubusercontent.com/manzt/anywidget/main/LICENSE),
+BifurcationKit is [MIT](https://raw.githubusercontent.com/bifurcationkit/BifurcationKit.jl/master/LICENSE.md),
+and Diffrax is [Apache-2.0](https://raw.githubusercontent.com/patrick-kidger/diffrax/main/LICENSE).
+Retain applicable notices when distributing code. Other candidate package licenses
+and transitive dependencies must be checked at the selected revision before reuse;
+public source visibility alone is not an integration decision. Existing SciPy,
+FLINT, NumPy, mpmath and WolfViz notices continue to apply.
+
+Prefer adapter reuse where it is sound and small. For novel algorithms, publish
+a failed or negative experiment as such; it still informs the plan. No source
+citation is evidence that an unimplemented feature is available or that WolfSymb
+will match a paper's hardware-dependent speedup.

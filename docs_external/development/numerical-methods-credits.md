@@ -623,3 +623,21 @@ was copied and no new runtime dependency or license was introduced.
 **Wolfram Research** supplies the independent repeated Mathematica controls.
 The [D3 follow-up](physics-d3-sensitivities.md#dense-taylor-optimization-follow-up--27-october-2026)
 records full-output before/after timings, crossover costs and the remaining gap.
+
+
+## Next-round research and live-runtime design (27 October 2026)
+
+The [research register](physics-next-round-literature.md) credits Trevor Manz and
+anywidget, Jupyter/ipywidgets, HoloViz/Panel, ipycanvas, Microsoft/VS Code, Patrick
+Kidger and Diffrax, Romain Veltz and BifurcationKit, SciML, quadax,
+GeometricIntegrators and SLEPc contributors for the interfaces and software
+reviewed. Wolfram Research supplies behavioral/comparison references.
+
+Recent algorithm candidates are attributed to Arieh Iserles and Georg Maierhofer
+(accelerated Levin quadrature), Nicolas L. Guidotti, Per-Gunnar Martinsson,
+Juan A. Acebrón and José Monteiro (randomized restarted Krylov), David Persson,
+Tyler Chen and Christopher Musco (block-Krylov matrix-function approximation),
+William Mitchell (AAAsmooth/AAAbudget), and Linus Balicki and Serkan Gugercin
+(low-rank p-AAA). The register links primary sources and maturity/validation gates.
+These are planning credits; this packet implements none of these methods, ports
+no dependency source and introduces no new runtime dependency.
