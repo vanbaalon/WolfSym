@@ -683,3 +683,16 @@ comms and does not modify the external Wolfbook extension. See the
 The driven oscillator remains a finite velocity-Verlet demonstration. Its live
 parameter changes affect future force evaluations; no new integrator, adjoint,
 static-problem restart or Mathematica speed advantage is claimed.
+
+## Isolated live-run adapter lab (27 October 2026)
+
+The private companion extension, transport and compact data renderer are original
+code. They implement the existing N2 protocol without copying Wolfbook code,
+bundling WolfSymb/WolfViz, or introducing runtime package dependencies. Microsoft's
+[Webview API](https://code.visualstudio.com/api/extension-guides/webview) informs
+message passing, local resources, CSP and disposal; its
+[extension-testing guide](https://code.visualstudio.com/api/working-with-extensions/testing-extension)
+informs the separate Extension Development Host qualification gate. Node's test
+runner and the existing Playwright/Chromium installation supply validation.
+See the [private adapter README](../../tools/live-run-adapter-lab/README.md).
+No Wolfbook release, Marketplace publication or extension installation occurred.

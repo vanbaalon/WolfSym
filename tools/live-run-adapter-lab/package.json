@@ -1,0 +1,20 @@
+{
+  "name": "live-run-adapter-lab",
+  "displayName": "Live Run Adapter Lab (Development Only)",
+  "description": "Private companion panel for testing local live-run transports beside Wolfbook.",
+  "version": "0.0.1-dev",
+  "publisher": "wolfsymb-dev",
+  "private": true,
+  "engines": {"vscode": "^1.85.0"},
+  "extensionKind": ["ui"],
+  "main": "./extension.cjs",
+  "activationEvents": ["onCommand:liveRunLab.attach"],
+  "capabilities": {"untrustedWorkspaces": {"supported": false}, "virtualWorkspaces": false},
+  "contributes": {"commands": [{"command": "liveRunLab.attach", "title": "Live Run Lab: Attach to Local Run"}]},
+  "scripts": {
+    "test": "node --test test/*.test.cjs",
+    "vscode:prepublish": "node release-blocked.cjs",
+    "package": "node release-blocked.cjs",
+    "publish": "node release-blocked.cjs"
+  }
+}

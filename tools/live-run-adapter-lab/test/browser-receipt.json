@@ -1,0 +1,18 @@
+{
+  "browser": "141.0.7390.37",
+  "transport": "actual N2 HTTP backend",
+  "host": "simulated VS Code message API in Chromium",
+  "checks": [
+    "attach",
+    "pause",
+    "atomic parameter edit",
+    "resume",
+    "stop",
+    "no page errors"
+  ],
+  "sha256": {
+    "transport.cjs": "940d0962b7bb7c538459425ef3ee22a40bf729493912843f85fc61e44cb5aa22",
+    "media/panel.js": "483b17060708414f22222c4f5e9e0b76b8a381e1429df061beb23012b42d80f2",
+    "test/browser.cjs": "037d4e07cd7f33e539d68ad2c9105ae5fb5df93e1847c0ad2897c4348b9feb1b"
+  }
+}
