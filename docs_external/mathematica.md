@@ -138,7 +138,9 @@ translates the control structures (`Module`, `Table`, `Do`, `If`, ...) that have
 | `Dimensions` | `WDimensions` | `dimensions` |  | the list {n1, n2, ...} of the sizes of a nested list along each level. |
 | `Dot` | `WDot` | `dot` |  | the matrix, matrix-vector or vector (inner) product of lists, applied left to right. |
 | `Drop` | `WDrop` | `drop` |  | list without its first n elements. |
-| `Eigenvalues` | `WEigenvalues` | `eigenvalues` |  | the eigenvalues of a square matrix, with multiplicity. |
+| `Eigensystem` | `WEigensystem` | `eigensystem` | `eigensystem` | Numerical right eigenpairs and diagnostics for A v = lambda B v. |
+| `Eigenvalues` | `WEigenvalues` | `eigenvalues` | `eigenvalues` | Exact ordinary values, or explicit numerical values; generalized results preserve alpha/beta. |
+| `Eigenvectors` | `WEigenvectors` | `eigenvectors` | `eigenvectors` | Numerical normalized right eigenvectors as columns. |
 | `Eliminate` | `WEliminate` | `eliminate` |  | the equations implied by eqs that do not contain the variables vars. |
 | `EllipticE` | `WEllipticE` | `ellipticE` | `ellipticE` | the complete elliptic integral of the second kind. |
 | `EllipticF` | `WEllipticF` | `ellipticF` | `ellipticF` | the incomplete elliptic integral of the first kind ∫₀^φ dθ/√(1 − m sin²θ). |

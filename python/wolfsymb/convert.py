@@ -134,7 +134,7 @@ _SAME.update({"HarmonicNumber": "harmonicNumber", "HurwitzZeta": "hurwitzZeta", 
               "EllipticTheta": "ellipticTheta", "StieltjesGamma": "stieltjesGamma",
               "WhittakerW": "whittakerW", "ChebyshevT": "chebyshevT", "ChebyshevU": "chebyshevU",
               "GegenbauerC": "gegenbauerC", "FunctionExpand": "functionExpand"})
-_SAME.update({'FindRoot':'findRoot','Interpolation':'interpolation'})
+_SAME.update({'FindRoot':'findRoot','Interpolation':'interpolation','Eigensystem':'eigensystem','Eigenvectors':'eigenvectors'})
 _SAME.update({"LinearSolve": "linearSolve", "NullSpace": "nullSpace", "MatrixRank": "matrixRank",
               "RowReduce": "rowReduce", "CoefficientArrays": "coefficientArrays", "SparseArray": "sparseArray",
               "MatrixPower": "matrixPower", "LatticeReduce": "latticeReduce"})
@@ -269,6 +269,36 @@ def conv(t, ctx=None):
     if explicit_system:
         head = head[7:]
         t = {**t, "head": head}
+    # Preserve numerical intent before ordinary N conversion exactifies real atoms.
+    spectral = {"Eigenvalues":"numericEigenvalues", "Eigenvectors":"numericEigenvectors",
+                "Eigensystem":"numericEigensystem", "MatrixExp":"numericMatrixExp"}
+    def matrix_numeric_data(node):
+        if node.get('atom') == 'real':return C('machineNumber', _real(node['value']))
+        if node.get('head') == 'List':return C('list', *[matrix_numeric_data(x) for x in node['args']])
+        def has_real(t):return t.get('atom')=='real' or any(has_real(x) for x in t.get('args',[]))
+        if has_real(node):return C('machineNumber',conv(node))
+        return conv(node)
+    if head == 'MatrixRank' and len(args)==1:
+        def has_real(t):return t.get('atom')=='real' or any(has_real(x) for x in t.get('args',[]))
+        if has_real(args[0]):return C('numericalRank',matrix_numeric_data(args[0]))
+    if head == 'N' and args and args[0].get('head', '').removeprefix('System`') in spectral:
+        inner=args[0];name=inner['head'].removeprefix('System`');items=inner['args']
+        if len(args)>2 or not items or len(items)>2 or any(x.get('head') in ('Rule','RuleDelayed') for x in items):
+            return _unsupported(name,t,'unsupported numerical spectrum arguments/options','option')
+        if name=='MatrixExp' and len(items)!=1:return _unsupported(name,t,'MatrixExp action on a vector is unsupported','evaluation')
+        return C(spectral[name],matrix_numeric_data(items[0]),conv(args[1]) if len(args)==2 else {"atom":"int","value":"15"},*[conv(x) for x in items[1:]])
+    if head in spectral:
+        def exact_literal(t):
+            if t.get('atom')=='int':return True
+            if t.get('atom')=='sym':return t.get('value') in ('I','Pi','E')
+            return t.get('head') in ('List','Plus','Times','Power','Rational') and all(exact_literal(x) for x in t.get('args',[]))
+        if head in ('Eigensystem','Eigenvectors') and args and exact_literal(args[0]):
+            return _unsupported(head,t,'exact eigensystems/eigenvectors are unsupported; request N[...,digits]','evaluation')
+        if not args or len(args)>2 or any(x.get('head') in ('Rule','RuleDelayed') for x in args):
+            return _unsupported(head,t,'unsupported matrix arguments/options','option')
+        if head=='MatrixExp' and len(args)!=1:return _unsupported(head,t,'MatrixExp action on a vector is unsupported','evaluation')
+        names={'Eigenvalues':'eigenvalues','Eigenvectors':'eigenvectors','Eigensystem':'eigensystem','MatrixExp':'matrixExp'}
+        return C(names[head],matrix_numeric_data(args[0]),*[conv(x) for x in args[1:]])
     if head in _HELD:
         return _unsupported(head, t, "held/evaluation-sensitive semantics are not implemented", "evaluation")
     if head in ("Get", "Needs", "ParallelNeeds"):

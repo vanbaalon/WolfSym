@@ -1,0 +1,64 @@
+{
+  "version": "15.0.1 for Mac OS X ARM (64-bit) (July 2, 2026)",
+  "methodology": "Prepared inputs; public Eigensystem/MatrixExp; warm call, median of five batches. No root/answer cache. Sparse Arnoldi shift 0, tolerance 1e-13, max iterations 1000.",
+  "rows": [
+    {
+      "name": "sparse-512",
+      "digits": 15,
+      "operation": "partial",
+      "dimension": 512,
+      "seconds": 0.011834,
+      "real": [
+        "0.0010162870195182714",
+        "0.0007578185870885989",
+        "0.00017363246629698782",
+        "0.0000398124217705895"
+      ],
+      "imag": [
+        "0",
+        "0",
+        "0",
+        "0"
+      ]
+    },
+    {
+      "name": "sparse-4096",
+      "digits": 15,
+      "operation": "partial",
+      "dimension": 4096,
+      "seconds": 0.097451,
+      "real": [
+        "0.0014784581423529285",
+        "0.0006976758558686115",
+        "0.00023987759408060374",
+        "0.000057913602175768254"
+      ],
+      "imag": [
+        "0",
+        "0",
+        "0",
+        "0"
+      ]
+    },
+    {
+      "name": "sparse-8192",
+      "digits": 15,
+      "operation": "partial",
+      "dimension": 8192,
+      "seconds": 0.181905,
+      "real": [
+        "0.001438752142787261",
+        "0.0006800188365426533",
+        "0.00021140228675032392",
+        "0.00005178138129827589"
+      ],
+      "imag": [
+        "0",
+        "0",
+        "0",
+        "0"
+      ]
+    }
+  ],
+  "note": "Superseded Arnoldi smallest-magnitude attempt. Wolfbook recorded Eigensystem::maxit2. Retained for transparency; not used for speedup ratios."
+}

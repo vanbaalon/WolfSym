@@ -1,0 +1,39 @@
+{
+  "schema": "wolfsymb-physics-stage6-source/1",
+  "classification": "authored_physics_analogue",
+  "original_notebook_replayed": false,
+  "source": {
+    "file": "/Users/k0959535/Dropbox/Programming/2026 WolfSymb/wolf_neural_module/local/arxiv-hep-th-notebooks/2412.02741/HigherMagnonChecks.nb",
+    "sha256": "520a8a564081b29e7a20fd54e7ade211d8b9b9000d87e5e6cc8b690be8f76670",
+    "bytes": 395183,
+    "origin": "disk"
+  },
+  "read_only": true,
+  "cells": [
+    {
+      "kind": 2,
+      "value": "(* Anomalous dimension matrix *)\ntAD = ConjugateTranspose[tS].tS+ConjugateTranspose[tQ].tQ;\n\n(* Diagonalising *)\ntE = Eigensystem[tAD];",
+      "languageId": "wolfram",
+      "outputs": [],
+      "metadata": {
+        "virtualCellId": "vcell_520a8a564081b29e_10"
+      },
+      "cellNumber": 10,
+      "cellId": "vcell_520a8a564081b29e_10"
+    }
+  ],
+  "dependency_note": "Cell 9 calls Supercharges3PointBothSupercharges at twist w0=20 with three-field truncations; no original supercharges were evaluated.",
+  "analogue": {
+    "Q": "I - cyclic shift on six sites",
+    "S": "Q/2",
+    "A": "S^H S + Q^H Q = (5/4) Q^T Q",
+    "spectrum": "(5/4)*(2-2*cos(2*pi*k/6)), k=0..5",
+    "limitation": "Tests positive-semidefinite Gram construction and degenerate Fourier subspaces, not the original orbifold anomalous dimensions."
+  },
+  "mass_example": {
+    "classification": "authored quadratic-potential Hessian",
+    "potential": "V(x,y,z,t) = x^2 + (3/2)xy + y^2/2 + 3z^2/2 + 2t^2",
+    "spectrum": "(3-sqrt(10))/2, (3+sqrt(10))/2, 3, 4",
+    "criterion": "Negative eigenvalue implies local instability for canonical positive kinetic metric."
+  }
+}

@@ -2370,16 +2370,40 @@
    "page": "dynamicBlock.md"
   },
   {
-   "name": "eigenvalues",
-   "summary": "the eigenvalues of a square matrix, with multiplicity.",
+   "name": "eigensystem",
+   "summary": "Numerical right eigenpairs and diagnostics for A v = lambda B v.",
    "usage": [
     [
-     "eigenvalues(m)",
-     "the eigenvalues of a square matrix, with multiplicity."
+     "eigensystem(matrix, b=None, *, digits=15, hermitian=None, k=None, which=\"LM\", sigma=None, tolerance=None, max_iterations=1000, certified=False)",
+     "Numerical right eigenpairs and diagnostics for A v = lambda B v."
     ]
    ],
-   "example": "eigenvalues({{2, 1}, {1, 2}})\neigenvalues({{0, 1}, {-1, 0}})",
+   "example": "numericEigensystem({{2,1},{1,2}},30)",
+   "page": "eigensystem.md"
+  },
+  {
+   "name": "eigenvalues",
+   "summary": "Exact ordinary values, or explicit numerical values; generalized results preserve alpha/beta.",
+   "usage": [
+    [
+     "eigenvalues(matrix, b=None, *, digits=None, **options)",
+     "Exact ordinary values, or explicit numerical values; generalized results preserve alpha/beta."
+    ]
+   ],
+   "example": "eigenvalues(a,digits=50)",
    "page": "eigenvalues.md"
+  },
+  {
+   "name": "eigenvectors",
+   "summary": "Numerical normalized right eigenvectors as columns.",
+   "usage": [
+    [
+     "eigenvectors(matrix, b=None, *, digits=15, **options)",
+     "Numerical normalized right eigenvectors as columns."
+    ]
+   ],
+   "example": "numericEigenvectors({{2,1},{1,2}},30)",
+   "page": "eigenvectors.md"
   },
   {
    "name": "einstein",
@@ -5062,6 +5086,54 @@
    "page": "numerator.md"
   },
   {
+   "name": "numericalRank",
+   "summary": "Tolerance-dependent rank from singular values, separate from exact matrix_rank.",
+   "usage": [
+    [
+     "numerical_rank(matrix, *, digits=15, tolerance=None, report=False)",
+     "Tolerance-dependent rank from singular values, separate from exact matrix_rank."
+    ]
+   ],
+   "example": "numericalRank({{1,0},{0,1/10^20}},15)",
+   "page": "numerical_rank.md"
+  },
+  {
+   "name": "numericEigensystem",
+   "summary": "Numerical right eigenpairs and diagnostics for A v = lambda B v.",
+   "usage": [
+    [
+     "eigensystem(matrix, b=None, *, digits=15, hermitian=None, k=None, which=\"LM\", sigma=None, tolerance=None, max_iterations=1000, certified=False)",
+     "Numerical right eigenpairs and diagnostics for A v = lambda B v."
+    ]
+   ],
+   "example": "numericEigensystem({{2,1},{1,2}},30)",
+   "page": "eigensystem.md"
+  },
+  {
+   "name": "numericEigenvalues",
+   "summary": "Exact ordinary values, or explicit numerical values; generalized results preserve alpha/beta.",
+   "usage": [
+    [
+     "eigenvalues(matrix, b=None, *, digits=None, **options)",
+     "Exact ordinary values, or explicit numerical values; generalized results preserve alpha/beta."
+    ]
+   ],
+   "example": "eigenvalues(a,digits=50)",
+   "page": "eigenvalues.md"
+  },
+  {
+   "name": "numericEigenvectors",
+   "summary": "Numerical normalized right eigenvectors as columns.",
+   "usage": [
+    [
+     "eigenvectors(matrix, b=None, *, digits=15, **options)",
+     "Numerical normalized right eigenvectors as columns."
+    ]
+   ],
+   "example": "numericEigenvectors({{2,1},{1,2}},30)",
+   "page": "eigenvectors.md"
+  },
+  {
    "name": "numericEvaluate",
    "summary": "Adapt exact expressions, compiled functions, callbacks or interpolants.",
    "usage": [
@@ -5084,6 +5156,18 @@
    ],
    "example": "f := numericFunction(cos(x)-x,{x})\nnumericEvaluate(f,1,50)",
    "page": "numeric_function.md"
+  },
+  {
+   "name": "numericMatrixExp",
+   "summary": "Numerical matrix exponential, including defective matrices.",
+   "usage": [
+    [
+     "numerical_matrix_exp(matrix, *, digits=15, certified=False)",
+     "Numerical matrix exponential, including defective matrices."
+    ]
+   ],
+   "example": "numericMatrixExp({{1,1},{0,1}},30)",
+   "page": "numerical_matrix_exp.md"
   },
   {
    "name": "oddQ",

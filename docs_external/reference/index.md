@@ -23,6 +23,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [Exact matrices and sparse coefficient systems](guide-exact-matrices.md) — Exact Q(i)(parameters) matrix adapters with direct FLINT rational matrix operations and the existing modular, Dixon, interpolation and elimination engines. Generic results retain sufficient domain conditions; no numerical rank or spectral approximations.
 - [Simplification modulo equations and zero recognition](guide-simplification-modulo-zero.md) — simplify_modulo reduces an expression by the Groebner basis of equation assumptions (trigonometric and exponential atoms become polynomial variables); is_zero and the script functions isZero and equivalent decide whether a constant or expression is zero by an exact ladder and never answer True from numerics alone.
 - [Integers and number theory](guide-number-theory.md) — Exact integer functions on FLINT: factorisation, primality, arithmetic functions, Jacobi and Kronecker symbols, modular arithmetic, digits and continued fractions. Integers of any size; symbolic input stays unevaluated, invalid input raises a coded error.
+- [Numerical spectra and matrix functions](guide-numeric-spectra.md) — Dense and sparse eigenpairs, homogeneous pencils, matrix exponentials and numerical rank.
 - [Numerical functions, local roots and interpolation](guide-numeric-workflows.md) — Explicit approximate data, precision contracts, local nonlinear solves and one-dimensional interpolants.
 - [Physics special functions](guide-physics-special-functions.md) — Harmonic sums, shifted zeta, Barnes G, Jacobi theta and bounded special-function identities.
 - [Polynomials, rational functions, linear systems and code generation](guide-polynomials.md) — Exact algebra on polynomials and rational functions with coefficients in Q(i): expansion, the canonical
@@ -186,7 +187,9 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`dsolve`](dsolve.md) — the general solution of an ordinary differential equation (eq is an expression = 0 or a pair (lhs, rhs)).
 - [`dynamicBlock`](dynamicBlock.md) — evaluates the body with the globals x, y temporarily given the values, restoring them afterwards.
 - [`E`](E.md) — Euler's number e, represented as the call `exp(1)`.
-- [`eigenvalues`](eigenvalues.md) — the eigenvalues of a square matrix, with multiplicity.
+- [`eigensystem`](eigensystem.md) — Numerical right eigenpairs and diagnostics for A v = lambda B v.
+- [`eigenvalues`](eigenvalues.md) — Exact ordinary values, or explicit numerical values; generalized results preserve alpha/beta.
+- [`eigenvectors`](eigenvectors.md) — Numerical normalized right eigenvectors as columns.
 - [`einstein`](einstein.md) — the Einstein tensor G_ab = R_ab - R g_ab / 2 as a matrix.
 - [`eliminate`](eliminate.md) — the equations implied by eqs that do not contain the variables vars.
 - [`elliptic.definite`](elliptic.definite.md) — ∫_lo^hi f dx for f = R(x)/√(cubic or quartic), in Carlson or Legendre form, or None.
@@ -501,6 +504,8 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`numerator`](numerator.md) — the numerator of the canonical rational form, with integer coefficients.
 - [`numeric_array`](numeric_array.md) — Build a rectangular array of approximate scalars.
 - [`numeric_function`](numeric_function.md) — Adapt exact expressions, compiled functions, callbacks or interpolants.
+- [`numerical_matrix_exp`](numerical_matrix_exp.md) — Numerical matrix exponential, including defective matrices.
+- [`numerical_rank`](numerical_rank.md) — Tolerance-dependent rank from singular values, separate from exact matrix_rank.
 - [`NumericOptions`](NumericOptions.md) — Separate arithmetic precision, stopping tests and work budgets.
 - [`oddQ`](oddQ.md) — true if n is an odd integer; false for any non-number.
 - [`oo`](oo.md) — positive infinity, as a limit value and as an expansion point.

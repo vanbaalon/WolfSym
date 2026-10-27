@@ -7,3 +7,8 @@ from .interpolation import InterpolatingFunction, interpolation
 
 __all__=['NumericValue','NumericArray','approx','numeric_array','NumericOptions','NumericFunction',
          'JacobianEstimate','numeric_function','RootResult','find_root','InterpolatingFunction','interpolation']
+
+from .spectra import (eigensystem, eigenvalues, eigenvectors, numerical_matrix_exp, numerical_rank,
+                      SpectrumResult, HomogeneousEigenvalue, NumericalRankResult)
+__all__ += ["eigensystem", "eigenvalues", "eigenvectors", "numerical_matrix_exp", "numerical_rank",
+            "SpectrumResult", "HomogeneousEigenvalue", "NumericalRankResult"]

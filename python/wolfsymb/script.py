@@ -4112,6 +4112,9 @@ from .physics_special import SCRIPT_FUNCTIONS as _PHYSICS_SPECIAL
 BUILTINS.update(_PHYSICS_SPECIAL)
 from .numerics.script import SCRIPT_FUNCTIONS as _NUMERIC_WORKFLOWS
 BUILTINS.update(_NUMERIC_WORKFLOWS)
+from .numerics.spectral_script import SCRIPT_FUNCTIONS as _NUMERIC_SPECTRA
+BUILTINS.update(_NUMERIC_SPECTRA)
+_NOT_LISTABLE.update(_NUMERIC_SPECTRA)
 _NOT_LISTABLE.update(_NUMERIC_WORKFLOWS)
 _VARIABLE_POSITIONS.update({'findRoot': (1,), 'findRootReport': (1,), 'bracketRoot': (1,), 'numericFunction': (1,)})
 

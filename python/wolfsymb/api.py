@@ -2348,6 +2348,7 @@ _CAPABILITIES = (
     "interrupt_all", "run", "set_threads", "simplify", "default_actions", "apply_action", "measure",
     "Assumptions", "assuming", "refine", "complex_expand", "full_simplify",
     "PackedMatrix", "packed_matrix", "normal", "SparseArray", "linear_solve", "row_reduce", "matrix_rank", "null_space", "coefficient_arrays",
+    "eigensystem", "eigenvalues", "eigenvectors", "numerical_matrix_exp", "numerical_rank",
     "matrix_power", "matrix_dot", "matrix_transpose", "matrix_det", "matrix_inverse", "lattice_reduce",
     "AbortController", "abort_scope", "abort", "check_abort",
     "quotient_ring", "algebra", "commutator", "anticommutator", "weyl_algebra", "lie_algebra",

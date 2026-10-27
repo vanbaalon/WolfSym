@@ -1,7 +1,7 @@
 # Numerical methods: credits and provenance
 
-This page records the methods and software used by the Stage-5 numerical workflows
-and their acceleration follow-up (2026-10-27). See the
+This page records the methods and software used by the Stage-5 and Stage-6 numerical workflows
+and the acceleration follow-up (2026-10-27). See the
 [acceleration report](physics-numerical-acceleration.md) for implementation scope,
 benchmark conditions, gains and remaining losses. Earlier exact-matrix research is
 in the [linear-algebra review](linear-algebra-research-2026-10-26.md).
@@ -44,3 +44,31 @@ Performance claims apply only to recorded workloads and precision settings.
 Future numerical stage commits should update public behavior documentation,
 benchmark evidence and relevant credits together, distinguishing implemented
 methods from research proposals.
+
+## Stage 6: spectra and matrix functions
+
+- Joris van der Hoeven and Bernard Mourrain (2017),
+  [Efficient certification of numeric solutions to eigenproblems](https://www.texmacs.org/joris/certeigen/certeigen.html).
+  FLINT's `acb_mat_eig_simple` supplies this validation algorithm; WolfSymb calls
+  the library and exposes eigenvalue enclosures for simple spectra. See the
+  [FLINT eigenvalue API](https://fredrikj.net/fdoc/html/acb_mat/eigenvalues.html).
+  Approximate QR output alone is never marked certified. Multiple-spectrum
+  certification and certified normalized eigenvectors are not exposed here.
+- The LAPACK and SciPy contributors supply Hermitian divide-and-conquer solving,
+  general/homogeneous generalized eigensystems and SVD. The ARPACK contributors
+  supply implicitly restarted Arnoldi/Lanczos iteration through
+  [SciPy's sparse interface](https://docs.scipy.org/doc/scipy/reference/generated/scipy.sparse.linalg.eigsh.html).
+  These are backend calls, not new implementations of the underlying solvers.
+- Awad H. Al-Mohy and Nicholas J. Higham (2009),
+  [A New Scaling and Squaring Algorithm for the Matrix Exponential](https://doi.org/10.1137/09074721X),
+  is the algorithm used by [SciPy expm](https://docs.scipy.org/doc/scipy/reference/generated/scipy.linalg.expm.html).
+  Arb supplies its own rigorous matrix exponential for exact multiprecision input;
+  mpmath supplies approximate multiprecision fallbacks.
+- Matthias R. Gaberdiel, Dennis Kempel and Beat Nairz (2024),
+  [AdS3 × S3 magnons in the symmetric orbifold](https://arxiv.org/abs/2412.02741),
+  and their `HigherMagnonChecks.nb` motivate the Gram-matrix spectral workflow.
+  Only selected source cells were read. The six-site Fourier/magnon benchmark is
+  an authored analogue, not a reproduction of the paper's anomalous dimensions.
+
+The [Stage 6 report](physics-stage6-report.md) records backend restrictions,
+independent validation, failed benchmark attempts and matched Mathematica timings.

@@ -339,6 +339,8 @@ Avoid a second symbolic number system. Optional dependencies must not break exac
 
 ## Stage 6 — numerical spectra and matrix functions
 
+**Status (2026-10-27): implemented and validated within the boundaries below.** Dense real/complex spectra, homogeneous generalized pencils, sparse partial spectra, defective matrix exponentials and tolerance-dependent rank are available. See the [Stage 6 report](physics-stage6-report.md), [numerical spectra guide](../reference/guide-numeric-spectra.md) and [credits](numerical-methods-credits.md). The selected regression gate passes 516 tests; 26 matched comparisons cover 15/50/80 digits, dense matrices through 512 and sparse matrices through 8192. Sparse shift-invert beats the matched Mathematica reciprocal-pencil baseline on these three sizes; small/dense cases remain slower. Higher-precision generalized/sparse pencils and repeated-spectrum certification are explicitly unsupported.
+
 **Outcome:** numerical mass matrices and mode operators are no longer restricted to exact quadratic
 characteristic factors.
 
