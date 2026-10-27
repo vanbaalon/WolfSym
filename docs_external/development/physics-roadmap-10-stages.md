@@ -526,6 +526,12 @@ admissibility case and a bounded tadpole-constraint case, and validate stationar
 optimization of general transcendental potentials remain outside this plan. Near-flat physical
 directions require precision studies and must not be classified solely by machine eigenvalue signs.
 
+**Post-Stage-9 performance follow-up:** the
+[optimization review](physics-stage9-optimization-review.md) prioritizes prepared
+problem reuse and the 64-entry evaluator-cache cliff, then structured Hessians
+and scalar MP quadratics. It records validated exploratory 20/100/300-variable
+measurements, not production optimizations or new Mathematica wins.
+
 ## Stage 10 — linear differential systems and complete physics tasks
 
 **Outcome:** the pieces combine into useful analytic/numerical differential-system workflows and a

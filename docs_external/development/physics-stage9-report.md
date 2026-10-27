@@ -186,3 +186,12 @@ arbitrary nonlinear MP constraints or critical-cone copositivity solver is
 claimed. Non-polynomial objective singularities and nonsmooth points can still
 cause local evaluation failure; a local algorithm does not establish global
 regularity or global feasibility.
+
+## Further optimization review
+
+The [post-Stage-9 review](physics-stage9-optimization-review.md) identifies the
+64-program cache-thrashing threshold and measures prepared-evaluator reuse on
+20/100/300-variable quadratics. Its prototypes retain existing validation but
+are not production changes or fresh Mathematica comparisons. The review ranks
+cache/preparation reuse, structured Hessians and scalar MP specialization, with
+acceptance gates and primary-source credits.

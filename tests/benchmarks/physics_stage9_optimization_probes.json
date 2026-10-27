@@ -1,0 +1,1013 @@
+{
+  "source_commit": "f94b7c43c4e2bfb898a38aa7dc734edff5519609",
+  "native_sha256": "4a9573f87734ed4073d5e3b60ebfe43a090da5bd58b17b02ed23d37b88dc0526",
+  "python": "3.14.6",
+  "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+  "scipy": "1.18.1",
+  "numpy": "2.5.4",
+  "mpmath": "1.3.0",
+  "scope": "Single-process exploratory monkeypatches; public solver plus existing independent validation. First-call timing clears symbolic derivative cache and includes any lazy backend imports. Seven warm samples. No new Mathematica runs. Prepared cache machine-only, single-threaded; not production-ready.",
+  "rows": [
+    {
+      "name": "diagonal20",
+      "n": 20,
+      "first_call_seconds": 0.1595097080571577,
+      "baseline": {
+        "seconds": 0.0014384170062839985,
+        "samples": [
+          0.001467082998715341,
+          0.0014849170111119747,
+          0.0014384170062839985,
+          0.0014243749901652336,
+          0.0016048329416662455,
+          0.0014085420407354832,
+          0.0014201669255271554
+        ]
+      },
+      "profile": [
+        {
+          "file": "numerics/functions.py",
+          "line": 86,
+          "function": "_values",
+          "calls": 3,
+          "self_seconds": 2.0501000000000002e-05,
+          "cumulative_seconds": 0.001642042
+        },
+        {
+          "file": "numerics/functions.py",
+          "line": 110,
+          "function": "_eval_expr",
+          "calls": 41,
+          "self_seconds": 0.00023445400000000002,
+          "cumulative_seconds": 0.0015095
+        },
+        {
+          "file": "numerics/optimize.py",
+          "line": 226,
+          "function": "_quadratic_candidate",
+          "calls": 1,
+          "self_seconds": 2.9167e-05,
+          "cumulative_seconds": 0.0010638330000000001
+        },
+        {
+          "file": "numerics/functions.py",
+          "line": 265,
+          "function": "_compile_program",
+          "calls": 21,
+          "self_seconds": 9.832600000000001e-05,
+          "cumulative_seconds": 0.0007443360000000001
+        },
+        {
+          "file": "numerics/optimize.py",
+          "line": 102,
+          "function": "__init__",
+          "calls": 1,
+          "self_seconds": 2.3707000000000002e-05,
+          "cumulative_seconds": 0.00065525
+        },
+        {
+          "file": "numerics/optimize.py",
+          "line": 80,
+          "function": "__init__",
+          "calls": 3,
+          "self_seconds": 6.8429e-05,
+          "cumulative_seconds": 0.000475834
+        },
+        {
+          "file": "numerics/values.py",
+          "line": 45,
+          "function": "scalar",
+          "calls": 142,
+          "self_seconds": 0.000142113,
+          "cumulative_seconds": 0.00045711600000000003
+        },
+        {
+          "file": "numerics/optimize.py",
+          "line": 152,
+          "function": "_stability",
+          "calls": 1,
+          "self_seconds": 4.0997e-05,
+          "cumulative_seconds": 0.0002135
+        },
+        {
+          "file": "numerics/functions.py",
+          "line": 37,
+          "function": "__init__",
+          "calls": 2,
+          "self_seconds": 1.755e-05,
+          "cumulative_seconds": 0.000206459
+        },
+        {
+          "file": "numerics/values.py",
+          "line": 14,
+          "function": "__init__",
+          "calls": 1,
+          "self_seconds": 8.400000000000001e-08,
+          "cumulative_seconds": 8.400000000000001e-08
+        }
+      ],
+      "hessian_entries": 400,
+      "hessian_nonzeros": 20,
+      "reuse_machine_preparation": {
+        "seconds": 0.00020345905795693398,
+        "samples": [
+          0.00022912502754479647,
+          0.00020949996542185545,
+          0.0002055830555036664,
+          0.00020345905795693398,
+          0.00020129093900322914,
+          0.00020183308515697718,
+          0.00020300003234297037
+        ]
+      },
+      "rational_conversion": {
+        "seconds": 0.0013403749326243997,
+        "samples": [
+          0.0013923330698162317,
+          0.0014268329832702875,
+          0.0013313749805092812,
+          0.0015328750014305115,
+          0.0013403749326243997,
+          0.0013389999512583017,
+          0.0013267910107970238
+        ]
+      },
+      "output_cache": {
+        "seconds": 0.0014756660675629973,
+        "samples": [
+          0.0014756660675629973,
+          0.0014936670195311308,
+          0.002283666981384158,
+          0.0014287499943748116,
+          0.0014259170275181532,
+          0.0014695830177515745,
+          0.0015090410597622395
+        ]
+      },
+      "combined": {
+        "seconds": 0.0002051249612122774,
+        "samples": [
+          0.00022325001191347837,
+          0.00020620808936655521,
+          0.00020237499848008156,
+          0.0002051249612122774,
+          0.00020183296874165535,
+          0.00021233304869383574,
+          0.00020479108206927776
+        ]
+      },
+      "combined_profile": [
+        {
+          "file": "numerics/optimize.py",
+          "line": 152,
+          "function": "_stability",
+          "calls": 1,
+          "self_seconds": 3.9127e-05,
+          "cumulative_seconds": 0.000206125
+        },
+        {
+          "file": "numerics/optimize.py",
+          "line": 226,
+          "function": "_quadratic_candidate",
+          "calls": 1,
+          "self_seconds": 2.5003e-05,
+          "cumulative_seconds": 0.00018879200000000002
+        },
+        {
+          "file": "numerics/functions.py",
+          "line": 86,
+          "function": "_values",
+          "calls": 3,
+          "self_seconds": 1.6414000000000002e-05,
+          "cumulative_seconds": 0.000177166
+        },
+        {
+          "file": "numerics/optimize.py",
+          "line": 102,
+          "function": "__init__",
+          "calls": 1,
+          "self_seconds": 2.1331000000000003e-05,
+          "cumulative_seconds": 0.000177042
+        },
+        {
+          "file": "numerics/values.py",
+          "line": 45,
+          "function": "scalar",
+          "calls": 61,
+          "self_seconds": 5.9276000000000006e-05,
+          "cumulative_seconds": 0.00012149900000000001
+        },
+        {
+          "file": "numerics/values.py",
+          "line": 14,
+          "function": "__init__",
+          "calls": 1,
+          "self_seconds": 8.3e-08,
+          "cumulative_seconds": 8.3e-08
+        }
+      ]
+    },
+    {
+      "name": "diagonal100",
+      "n": 100,
+      "first_call_seconds": 0.021252333070151508,
+      "baseline": {
+        "seconds": 0.014727166970260441,
+        "samples": [
+          0.014727166970260441,
+          0.01464479195419699,
+          0.014711958006955683,
+          0.014428999973461032,
+          0.014827458071522415,
+          0.014868833939544857,
+          0.014799791970290244
+        ]
+      },
+      "profile": [
+        {
+          "file": "numerics/functions.py",
+          "line": 86,
+          "function": "_values",
+          "calls": 3,
+          "self_seconds": 7.281e-05,
+          "cumulative_seconds": 0.014818125000000001
+        },
+        {
+          "file": "numerics/functions.py",
+          "line": 110,
+          "function": "_eval_expr",
+          "calls": 201,
+          "self_seconds": 0.0042178680000000005,
+          "cumulative_seconds": 0.014243515000000002
+        },
+        {
+          "file": "numerics/optimize.py",
+          "line": 152,
+          "function": "_stability",
+          "calls": 1,
+          "self_seconds": 0.000387584,
+          "cumulative_seconds": 0.006630459
+        },
+        {
+          "file": "numerics/optimize.py",
+          "line": 226,
+          "function": "_quadratic_candidate",
+          "calls": 1,
+          "self_seconds": 0.00034522000000000003,
+          "cumulative_seconds": 0.006001834
+        },
+        {
+          "file": "numerics/functions.py",
+          "line": 265,
+          "function": "_compile_program",
+          "calls": 201,
+          "self_seconds": 0.000710592,
+          "cumulative_seconds": 0.005820378
+        },
+        {
+          "file": "numerics/optimize.py",
+          "line": 102,
+          "function": "__init__",
+          "calls": 1,
+          "self_seconds": 6.133600000000001e-05,
+          "cumulative_seconds": 0.004666458
+        },
+        {
+          "file": "numerics/optimize.py",
+          "line": 80,
+          "function": "__init__",
+          "calls": 3,
+          "self_seconds": 0.0009007710000000001,
+          "cumulative_seconds": 0.0039795410000000005
+        },
+        {
+          "file": "numerics/values.py",
+          "line": 45,
+          "function": "scalar",
+          "calls": 902,
+          "self_seconds": 0.0008145040000000001,
+          "cumulative_seconds": 0.002861105
+        },
+        {
+          "file": "numerics/functions.py",
+          "line": 37,
+          "function": "__init__",
+          "calls": 2,
+          "self_seconds": 3.9590000000000006e-05,
+          "cumulative_seconds": 0.0011036660000000001
+        },
+        {
+          "file": "numerics/values.py",
+          "line": 14,
+          "function": "__init__",
+          "calls": 1,
+          "self_seconds": 8.3e-08,
+          "cumulative_seconds": 8.3e-08
+        }
+      ],
+      "hessian_entries": 10000,
+      "hessian_nonzeros": 100,
+      "reuse_machine_preparation": {
+        "seconds": 0.009515790967270732,
+        "samples": [
+          0.009455707971937954,
+          0.009686083998531103,
+          0.009401999996043742,
+          0.009488874929957092,
+          0.009515790967270732,
+          0.009578666999004781,
+          0.009522916981950402
+        ]
+      },
+      "rational_conversion": {
+        "seconds": 0.013917375006712973,
+        "samples": [
+          0.013917375006712973,
+          0.014097458915784955,
+          0.013964832993224263,
+          0.01384854200296104,
+          0.013961500022560358,
+          0.013777165906503797,
+          0.0138531249249354
+        ]
+      },
+      "output_cache": {
+        "seconds": 0.010887749958783388,
+        "samples": [
+          0.010707292007282376,
+          0.010887749958783388,
+          0.010589667013846338,
+          0.010933540994301438,
+          0.010962584055960178,
+          0.011032624985091388,
+          0.010601709014736116
+        ]
+      },
+      "combined": {
+        "seconds": 0.001761042047291994,
+        "samples": [
+          0.0017909160815179348,
+          0.0017462919931858778,
+          0.0017512079793959856,
+          0.001761666964739561,
+          0.0018049579812213778,
+          0.001753707998432219,
+          0.001761042047291994
+        ]
+      },
+      "combined_profile": [
+        {
+          "file": "numerics/optimize.py",
+          "line": 152,
+          "function": "_stability",
+          "calls": 1,
+          "self_seconds": 0.00037188600000000004,
+          "cumulative_seconds": 0.001285958
+        },
+        {
+          "file": "numerics/optimize.py",
+          "line": 226,
+          "function": "_quadratic_candidate",
+          "calls": 1,
+          "self_seconds": 0.00034175700000000004,
+          "cumulative_seconds": 0.001062042
+        },
+        {
+          "file": "numerics/functions.py",
+          "line": 86,
+          "function": "_values",
+          "calls": 3,
+          "self_seconds": 5.5076000000000006e-05,
+          "cumulative_seconds": 0.000805833
+        },
+        {
+          "file": "numerics/optimize.py",
+          "line": 102,
+          "function": "__init__",
+          "calls": 1,
+          "self_seconds": 5.462e-05,
+          "cumulative_seconds": 0.000712625
+        },
+        {
+          "file": "numerics/values.py",
+          "line": 45,
+          "function": "scalar",
+          "calls": 301,
+          "self_seconds": 0.000273711,
+          "cumulative_seconds": 0.000568963
+        },
+        {
+          "file": "numerics/values.py",
+          "line": 14,
+          "function": "__init__",
+          "calls": 1,
+          "self_seconds": 1.66e-07,
+          "cumulative_seconds": 1.66e-07
+        }
+      ]
+    },
+    {
+      "name": "diagonal300",
+      "n": 300,
+      "first_call_seconds": 0.13912783400155604,
+      "baseline": {
+        "seconds": 0.07854808296542615,
+        "samples": [
+          0.08204954105895013,
+          0.07779662497341633,
+          0.07830583304166794,
+          0.08660433394834399,
+          0.07823466707486659,
+          0.07854808296542615,
+          0.07857433299068362
+        ]
+      },
+      "profile": [
+        {
+          "file": "numerics/functions.py",
+          "line": 86,
+          "function": "_values",
+          "calls": 3,
+          "self_seconds": 0.00019868900000000002,
+          "cumulative_seconds": 0.064021958
+        },
+        {
+          "file": "numerics/functions.py",
+          "line": 110,
+          "function": "_eval_expr",
+          "calls": 601,
+          "self_seconds": 0.029068041000000003,
+          "cumulative_seconds": 0.062557029
+        },
+        {
+          "file": "numerics/optimize.py",
+          "line": 152,
+          "function": "_stability",
+          "calls": 1,
+          "self_seconds": 0.0032054210000000004,
+          "cumulative_seconds": 0.028898875
+        },
+        {
+          "file": "numerics/optimize.py",
+          "line": 102,
+          "function": "__init__",
+          "calls": 1,
+          "self_seconds": 0.00013013800000000002,
+          "cumulative_seconds": 0.028498875000000003
+        },
+        {
+          "file": "numerics/optimize.py",
+          "line": 226,
+          "function": "_quadratic_candidate",
+          "calls": 1,
+          "self_seconds": 0.0029398270000000003,
+          "cumulative_seconds": 0.028137958
+        },
+        {
+          "file": "numerics/optimize.py",
+          "line": 80,
+          "function": "__init__",
+          "calls": 3,
+          "self_seconds": 0.007401411,
+          "cumulative_seconds": 0.026649375000000003
+        },
+        {
+          "file": "numerics/functions.py",
+          "line": 265,
+          "function": "_compile_program",
+          "calls": 601,
+          "self_seconds": 0.0021583410000000003,
+          "cumulative_seconds": 0.018114353
+        },
+        {
+          "file": "numerics/values.py",
+          "line": 45,
+          "function": "scalar",
+          "calls": 2702,
+          "self_seconds": 0.002386317,
+          "cumulative_seconds": 0.008602962
+        },
+        {
+          "file": "numerics/functions.py",
+          "line": 37,
+          "function": "__init__",
+          "calls": 2,
+          "self_seconds": 8.387000000000001e-05,
+          "cumulative_seconds": 0.0047124590000000004
+        },
+        {
+          "file": "numerics/values.py",
+          "line": 14,
+          "function": "__init__",
+          "calls": 1,
+          "self_seconds": 1.2500000000000002e-07,
+          "cumulative_seconds": 1.2500000000000002e-07
+        }
+      ],
+      "hessian_entries": 90000,
+      "hessian_nonzeros": 300,
+      "reuse_machine_preparation": {
+        "seconds": 0.04789733293000609,
+        "samples": [
+          0.047583166975528,
+          0.0480809579603374,
+          0.04813141701743007,
+          0.04760862502735108,
+          0.04789733293000609,
+          0.04791866696905345,
+          0.047651999979279935
+        ]
+      },
+      "rational_conversion": {
+        "seconds": 0.07579008396714926,
+        "samples": [
+          0.07594979205168784,
+          0.07577708305325359,
+          0.07579008396714926,
+          0.07558708300348371,
+          0.07577670901082456,
+          0.07787450007162988,
+          0.07840579107869416
+        ]
+      },
+      "output_cache": {
+        "seconds": 0.061237082933075726,
+        "samples": [
+          0.06160191597882658,
+          0.06270708295051008,
+          0.06354329199530184,
+          0.060965375043451786,
+          0.06050687504466623,
+          0.061237082933075726,
+          0.060037832939997315
+        ]
+      },
+      "combined": {
+        "seconds": 0.011864665895700455,
+        "samples": [
+          0.011923208017833531,
+          0.011953209061175585,
+          0.011736584012396634,
+          0.011782709043473005,
+          0.011929792002774775,
+          0.011844709049910307,
+          0.011864665895700455
+        ]
+      },
+      "combined_profile": [
+        {
+          "file": "numerics/optimize.py",
+          "line": 152,
+          "function": "_stability",
+          "calls": 1,
+          "self_seconds": 0.003244442,
+          "cumulative_seconds": 0.007340583
+        },
+        {
+          "file": "numerics/optimize.py",
+          "line": 226,
+          "function": "_quadratic_candidate",
+          "calls": 1,
+          "self_seconds": 0.002938584,
+          "cumulative_seconds": 0.0057973750000000004
+        },
+        {
+          "file": "numerics/functions.py",
+          "line": 86,
+          "function": "_values",
+          "calls": 3,
+          "self_seconds": 0.000145374,
+          "cumulative_seconds": 0.0023402510000000002
+        },
+        {
+          "file": "numerics/optimize.py",
+          "line": 102,
+          "function": "__init__",
+          "calls": 1,
+          "self_seconds": 0.000135122,
+          "cumulative_seconds": 0.0020241670000000003
+        },
+        {
+          "file": "numerics/values.py",
+          "line": 45,
+          "function": "scalar",
+          "calls": 901,
+          "self_seconds": 0.0007887780000000001,
+          "cumulative_seconds": 0.0016637450000000001
+        },
+        {
+          "file": "numerics/values.py",
+          "line": 14,
+          "function": "__init__",
+          "calls": 1,
+          "self_seconds": 1.2500000000000002e-07,
+          "cumulative_seconds": 1.2500000000000002e-07
+        }
+      ]
+    },
+    {
+      "name": "chain100",
+      "n": 100,
+      "first_call_seconds": 0.03379641706123948,
+      "baseline": {
+        "seconds": 0.023305749986320734,
+        "samples": [
+          0.023052082979120314,
+          0.023305749986320734,
+          0.02287304203491658,
+          0.023308041971176863,
+          0.022835540934465826,
+          0.02344345801975578,
+          0.02367662498727441
+        ]
+      },
+      "profile": [
+        {
+          "file": "numerics/functions.py",
+          "line": 86,
+          "function": "_values",
+          "calls": 3,
+          "self_seconds": 7.9071e-05,
+          "cumulative_seconds": 0.024871416
+        },
+        {
+          "file": "numerics/functions.py",
+          "line": 110,
+          "function": "_eval_expr",
+          "calls": 201,
+          "self_seconds": 0.007177346,
+          "cumulative_seconds": 0.024329039
+        },
+        {
+          "file": "numerics/optimize.py",
+          "line": 152,
+          "function": "_stability",
+          "calls": 1,
+          "self_seconds": 0.00037925700000000003,
+          "cumulative_seconds": 0.010691250000000001
+        },
+        {
+          "file": "numerics/optimize.py",
+          "line": 226,
+          "function": "_quadratic_candidate",
+          "calls": 1,
+          "self_seconds": 0.00035512,
+          "cumulative_seconds": 0.0098175
+        },
+        {
+          "file": "numerics/functions.py",
+          "line": 265,
+          "function": "_compile_program",
+          "calls": 201,
+          "self_seconds": 0.0011291480000000002,
+          "cumulative_seconds": 0.009615799000000001
+        },
+        {
+          "file": "numerics/optimize.py",
+          "line": 102,
+          "function": "__init__",
+          "calls": 1,
+          "self_seconds": 5.906e-05,
+          "cumulative_seconds": 0.005377042
+        },
+        {
+          "file": "numerics/optimize.py",
+          "line": 80,
+          "function": "__init__",
+          "calls": 3,
+          "self_seconds": 0.00090667,
+          "cumulative_seconds": 0.004696209000000001
+        },
+        {
+          "file": "numerics/values.py",
+          "line": 45,
+          "function": "scalar",
+          "calls": 1100,
+          "self_seconds": 0.001002742,
+          "cumulative_seconds": 0.0036915320000000004
+        },
+        {
+          "file": "numerics/functions.py",
+          "line": 37,
+          "function": "__init__",
+          "calls": 2,
+          "self_seconds": 4.0709e-05,
+          "cumulative_seconds": 0.0017108330000000001
+        },
+        {
+          "file": "numerics/values.py",
+          "line": 14,
+          "function": "__init__",
+          "calls": 1,
+          "self_seconds": 8.3e-08,
+          "cumulative_seconds": 8.3e-08
+        }
+      ],
+      "hessian_entries": 10000,
+      "hessian_nonzeros": 298,
+      "reuse_machine_preparation": {
+        "seconds": 0.015540166990831494,
+        "samples": [
+          0.015506666037254035,
+          0.015269082970917225,
+          0.015272207907401025,
+          0.015540166990831494,
+          0.015546915936283767,
+          0.015613374998793006,
+          0.015545041998848319
+        ]
+      },
+      "rational_conversion": {
+        "seconds": 0.021898083039559424,
+        "samples": [
+          0.021898083039559424,
+          0.02204458392225206,
+          0.02214087499305606,
+          0.02188508294057101,
+          0.021812708931975067,
+          0.021738250041380525,
+          0.022351999999955297
+        ]
+      },
+      "output_cache": {
+        "seconds": 0.01609612489119172,
+        "samples": [
+          0.016048082965426147,
+          0.01609612489119172,
+          0.016198917059227824,
+          0.01599083305336535,
+          0.016030750004574656,
+          0.016264792066067457,
+          0.016189250047318637
+        ]
+      },
+      "combined": {
+        "seconds": 0.0018501669401302934,
+        "samples": [
+          0.001961541944183409,
+          0.0018222919898107648,
+          0.001842375029809773,
+          0.0018684170208871365,
+          0.0018501669401302934,
+          0.0018497919663786888,
+          0.0018939160509034991
+        ]
+      },
+      "combined_profile": [
+        {
+          "file": "numerics/optimize.py",
+          "line": 152,
+          "function": "_stability",
+          "calls": 1,
+          "self_seconds": 0.000377131,
+          "cumulative_seconds": 0.001387959
+        },
+        {
+          "file": "numerics/optimize.py",
+          "line": 226,
+          "function": "_quadratic_candidate",
+          "calls": 1,
+          "self_seconds": 0.000337349,
+          "cumulative_seconds": 0.0010651670000000001
+        },
+        {
+          "file": "numerics/functions.py",
+          "line": 86,
+          "function": "_values",
+          "calls": 3,
+          "self_seconds": 5.4806000000000003e-05,
+          "cumulative_seconds": 0.000832749
+        },
+        {
+          "file": "numerics/optimize.py",
+          "line": 102,
+          "function": "__init__",
+          "calls": 1,
+          "self_seconds": 5.6082e-05,
+          "cumulative_seconds": 0.0006759170000000001
+        },
+        {
+          "file": "numerics/values.py",
+          "line": 45,
+          "function": "scalar",
+          "calls": 301,
+          "self_seconds": 0.0002598,
+          "cumulative_seconds": 0.000541176
+        },
+        {
+          "file": "numerics/values.py",
+          "line": 14,
+          "function": "__init__",
+          "calls": 1,
+          "self_seconds": 1.2500000000000002e-07,
+          "cumulative_seconds": 1.2500000000000002e-07
+        }
+      ]
+    },
+    {
+      "name": "cancellation70",
+      "n": 0,
+      "first_call_seconds": 0.0007540000369772315,
+      "baseline": {
+        "seconds": 0.00034208293072879314,
+        "samples": [
+          0.00035258405841886997,
+          0.0005027499282732606,
+          0.00033591699320822954,
+          0.0003553329734131694,
+          0.0003377079265192151,
+          0.00034208293072879314,
+          0.00033908302430063486
+        ]
+      },
+      "profile": [
+        {
+          "file": "numerics/optimize.py",
+          "line": 102,
+          "function": "__init__",
+          "calls": 1,
+          "self_seconds": 1.4208e-05,
+          "cumulative_seconds": 0.0003345
+        },
+        {
+          "file": "numerics/optimize.py",
+          "line": 226,
+          "function": "_quadratic_candidate",
+          "calls": 1,
+          "self_seconds": 1.3664000000000002e-05,
+          "cumulative_seconds": 0.000256625
+        },
+        {
+          "file": "numerics/functions.py",
+          "line": 86,
+          "function": "_values",
+          "calls": 3,
+          "self_seconds": 7.249e-06,
+          "cumulative_seconds": 0.000191874
+        },
+        {
+          "file": "numerics/functions.py",
+          "line": 110,
+          "function": "_eval_expr",
+          "calls": 3,
+          "self_seconds": 1.6876000000000002e-05,
+          "cumulative_seconds": 0.000169084
+        },
+        {
+          "file": "numerics/optimize.py",
+          "line": 152,
+          "function": "_stability",
+          "calls": 1,
+          "self_seconds": 1.5081e-05,
+          "cumulative_seconds": 9.333300000000001e-05
+        },
+        {
+          "file": "numerics/values.py",
+          "line": 45,
+          "function": "scalar",
+          "calls": 9,
+          "self_seconds": 1.4584000000000001e-05,
+          "cumulative_seconds": 9.3126e-05
+        },
+        {
+          "file": "numerics/optimize.py",
+          "line": 80,
+          "function": "__init__",
+          "calls": 3,
+          "self_seconds": 1.4622000000000002e-05,
+          "cumulative_seconds": 7.4083e-05
+        },
+        {
+          "file": "numerics/functions.py",
+          "line": 265,
+          "function": "_compile_program",
+          "calls": 2,
+          "self_seconds": 1.2119e-05,
+          "cumulative_seconds": 6.529100000000001e-05
+        },
+        {
+          "file": "numerics/functions.py",
+          "line": 37,
+          "function": "__init__",
+          "calls": 2,
+          "self_seconds": 9.67e-06,
+          "cumulative_seconds": 2.9500000000000002e-05
+        }
+      ],
+      "reuse_machine_preparation": {
+        "seconds": 0.0003348750760778785,
+        "samples": [
+          0.00034366699401289225,
+          0.0003367919707670808,
+          0.0005056250374764204,
+          0.0003315410576760769,
+          0.00033483398146927357,
+          0.0003348750760778785,
+          0.00033441593404859304
+        ]
+      },
+      "rational_conversion": {
+        "seconds": 0.0003208750858902931,
+        "samples": [
+          0.0003696250496432185,
+          0.000512166996486485,
+          0.0003114159917458892,
+          0.00031041703186929226,
+          0.0003208750858902931,
+          0.00033141602762043476,
+          0.0003139160107821226
+        ]
+      },
+      "output_cache": {
+        "seconds": 0.00034324999433010817,
+        "samples": [
+          0.0005125419702380896,
+          0.00034987495746463537,
+          0.000343583058565855,
+          0.00034020794555544853,
+          0.00034075009170919657,
+          0.0003363749710842967,
+          0.00034324999433010817
+        ]
+      },
+      "combined": {
+        "seconds": 0.0003187920665368438,
+        "samples": [
+          0.0004273749655112624,
+          0.0003397919936105609,
+          0.0004902500659227371,
+          0.000306959031149745,
+          0.00030670897103846073,
+          0.0003187920665368438,
+          0.00030987500213086605
+        ]
+      },
+      "combined_profile": [
+        {
+          "file": "numerics/optimize.py",
+          "line": 102,
+          "function": "__init__",
+          "calls": 1,
+          "self_seconds": 1.4458000000000001e-05,
+          "cumulative_seconds": 0.000318667
+        },
+        {
+          "file": "numerics/optimize.py",
+          "line": 226,
+          "function": "_quadratic_candidate",
+          "calls": 1,
+          "self_seconds": 1.2623000000000001e-05,
+          "cumulative_seconds": 0.000235416
+        },
+        {
+          "file": "numerics/functions.py",
+          "line": 86,
+          "function": "_values",
+          "calls": 3,
+          "self_seconds": 7.252e-06,
+          "cumulative_seconds": 0.0001675
+        },
+        {
+          "file": "numerics/optimize.py",
+          "line": 152,
+          "function": "_stability",
+          "calls": 1,
+          "self_seconds": 1.5208e-05,
+          "cumulative_seconds": 9.2916e-05
+        },
+        {
+          "file": "numerics/functions.py",
+          "line": 265,
+          "function": "_compile_program",
+          "calls": 2,
+          "self_seconds": 1.1454e-05,
+          "cumulative_seconds": 6.337500000000001e-05
+        },
+        {
+          "file": "numerics/optimize.py",
+          "line": 80,
+          "function": "__init__",
+          "calls": 3,
+          "self_seconds": 1.4166000000000001e-05,
+          "cumulative_seconds": 6.2916e-05
+        },
+        {
+          "file": "numerics/functions.py",
+          "line": 37,
+          "function": "__init__",
+          "calls": 2,
+          "self_seconds": 9.209000000000001e-06,
+          "cumulative_seconds": 2.8458e-05
+        },
+        {
+          "file": "numerics/values.py",
+          "line": 45,
+          "function": "scalar",
+          "calls": 4,
+          "self_seconds": 6.7940000000000005e-06,
+          "cumulative_seconds": 1.575e-05
+        }
+      ]
+    }
+  ]
+}

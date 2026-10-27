@@ -189,3 +189,16 @@ environment and numerical results are linked from the review.
   [Stage 9 report](physics-stage9-report.md) records all timings, remaining slower
   cases, parameter restrictions and source hashes. Downloaded notebooks are read
   without execution. No borrowed source implementation or GPU acceleration is claimed.
+
+## Post-Stage-9 optimization candidates (not implemented)
+
+The [Stage 9 optimization review](physics-stage9-optimization-review.md) records
+an independently authored evaluator/cache prototype and its measured limits.
+Architectural references are [CasADi's sparse symbolic/function code generation](https://web.casadi.org/docs/),
+Felix Lenders, Christian Kirches and Andreas Potschka's
+[trlib/GLTR implementation](https://arxiv.org/abs/1611.04718), and
+Bartolomeo Stellato, Goran Banjac, Paul Goulart, Alberto Bemporad and Stephen Boyd's
+[OSQP](https://stanford.edu/~boyd/papers/osqp.html). SciPy documents the available
+[trust-region Hessian-vector interface](https://docs.scipy.org/doc/scipy/tutorial/optimize.html).
+These are proposed adaptations; no CasADi, trlib or OSQP backend, new global
+certificate, production cache change or GPU acceleration is delivered by this review.
