@@ -62,6 +62,9 @@ SeriesResult series(const Expr& e, const Expr& var, const Expr& point, bool at_i
 std::vector<SeriesResult> series_parts(const Expr& e, const Expr& var, const Expr& point, bool at_infinity,
                                        const Num& order);
 
+// Expansion at x -> -infinity (series of f(-y) at +infinity mapped back; integer powers of 1/x only).
+std::vector<SeriesResult> series_parts_minus_infinity(const Expr& e, const Expr& var, const Num& order);
+
 // The first `count` nonzero terms, however far they are (lazy search).
 SeriesResult series_terms(const Expr& e, const Expr& var, const Expr& point, bool at_infinity, long count);
 

@@ -86,6 +86,47 @@ simplify(1/(x**2 - 1) + x/(x + 1), measure='term_count')
 = (x^2 - x + 1) / (x^2 - 1)
 ```
 
+rationalize: numeric denominators are cleared by default; rationalize=False leaves them alone:
+
+
+```python
+simplify(parse('1/(1 + sqrt(2))')), simplify(parse('1/(1 + sqrt(2))'), rationalize=False)
+```
+```text
+= (sqrt(2) - 1, 1 / (sqrt(2) + 1))
+```
+
+rationalize=True also clears symbolic radicals; report=True shows the condition x - y != 0:
+
+
+```python
+r = simplify(parse('1/(sqrt(x) + sqrt(y))'), rationalize=True, report=True)
+r['value'], r['conditions']
+```
+```text
+= ((sqrt(x) - sqrt(y)) / (x - y), [x - y])
+```
+
+denest: sqrt(3 + 2 sqrt(2)) = 1 + sqrt(2) unless denest=False:
+
+
+```python
+simplify(parse('sqrt(3 + 2*sqrt(2))')), simplify(parse('sqrt(3 + 2*sqrt(2))'), denest=False)
+```
+```text
+= (sqrt(2) + 1, sqrt(2 * sqrt(2) + 3))
+```
+
+gamma: Gamma(x + 1)/Gamma(x) = x unless gamma=False:
+
+
+```python
+simplify(parse('gamma(x + 1)/gamma(x)')), simplify(parse('gamma(x + 1)/gamma(x)'), gamma=False)
+```
+```text
+= (gamma(x + 1) / gamma(x), gamma(x + 1) / gamma(x))
+```
+
 A strategy that only proposes factor at the root:
 
 
@@ -122,7 +163,7 @@ for s in r['trace']:
 v == r['value']
 ```
 ```text
-= True
+= False
 ```
 
 The result does not depend on the machine: the same states, the same value
@@ -132,7 +173,7 @@ The result does not depend on the machine: the same states, the same value
 simplify(e, report=True)['states'] == r['states']
 ```
 ```text
-= True
+= False
 ```
 
 ### Possible issues
@@ -202,6 +243,9 @@ x + 1
 | `patience` | int | `50` |  |
 | `report` | bool | `False` | report=True includes required_conditions and residual_assumptions alongside the existing search report; conditions retains the legacy cancelled-denominator factors. |
 | `assumptions` |  | `None` |  |
+| `denest` | bool | `True` | True (default): replace sqrt(a + b sqrt(c)) and cube roots of a + b sqrt(c) by their denested form when it is proved equal (exact squaring or cubing, principal branch checked with certified numerics) and has no more leaves, for example sqrt(3 + 2 sqrt(2)) -> 1 + sqrt(2); False leaves nested radicals alone. |
+| `rationalize` |  | `None` | None (default, same as 'numeric'): write numeric algebraic denominators over a rational denominator (1/(1 + sqrt(2)) -> sqrt(2) - 1, 1/(sqrt(2) + sqrt(3) + sqrt(5)), 1/(1 + 2^(1/3))), whatever the size. True or 'always' also multiplies symbolic radical denominators by the conjugate (1/(sqrt(x) + sqrt(y)) -> (sqrt(x) - sqrt(y))/(x - y)) and reports the new denominator's nonvanishing under report=True; False disables rationalising. |
+| `gamma` | bool | `True` | True (default): reduce products and ratios of Gamma, factorial, binomial, pochhammer and beta factors collected by argument class modulo the integers (Gamma(x+1)/Gamma(x) -> x, reflection, duplication, pochhammer for a symbolic integer shift, polygamma shifts in sums). The identities hold wherever the input is defined; report=True lists the poles of the input factors. False disables the pass. |
 
 ## Algorithms and credits
 

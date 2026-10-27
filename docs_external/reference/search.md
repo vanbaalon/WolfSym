@@ -67,7 +67,7 @@ search('bessel', limit=1)
 search("bessel")
 ```
 ```text
-{besselJ: Bessel functions of the first and second kind., telescoping.holonomicODE: The parameter ODE of a definite integral of a holonomic integrand (Bessel, Airy, K, E, pFq kernels)., airyAi: the Airy functions (entire)., erf: the error function 2/√π ∫₀ᶻ e^(−t²) dt (entire)., expIntegralEi: the exponential integral Ei(z) = −PV∫_{−z}^∞ e^(−t)/t dt., samplePlot: sample f with the core evaluator (257 points, Arb) into an offline plot., help: Prints help on a function, a glob of names, or (for other objects) Python's help., ellipticK: the complete elliptic integral of the first kind, parameter m., names: Function names matching a glob pattern., telescoping.holonomicSystem: The Pfaffian system of a holonomic integrand (hyperexponential factor times special functions).}
+{besselJ: Bessel functions of the first and second kind., special_values: Rewrites every subexpression with a tabulated exact value (zeta, polylog, Bessel, Gamma, elliptic, trig)., besselint.mellinIntegral: Mellin transforms of Bessel functions over (0, ∞) with their convergence conditions., besselint.holonomicAntiderivative: Antiderivatives of Bessel, Airy, elliptic K/E, Legendre and pFq kernels that stay in their own module., telescoping.holonomicODE: The parameter ODE of a definite integral of a holonomic integrand (Bessel, Airy, K, E, pFq kernels)., airyAi: the Airy functions (entire)., erf: the error function 2/√π ∫₀ᶻ e^(−t²) dt (entire)., expIntegralEi: the exponential integral Ei(z) = −PV∫_{−z}^∞ e^(−t)/t dt., samplePlot: sample f with the core evaluator (257 points, Arb) into an offline plot., help: Prints help on a function, a glob of names, or (for other objects) Python's help.}
 ```
 
 ## Options

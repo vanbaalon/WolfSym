@@ -7,6 +7,7 @@
 #include <cstdio>
 #include <cstring>
 #include <map>
+#include <set>
 #include <sstream>
 
 #include "core/error.hpp"
@@ -52,6 +53,65 @@ bool same_tree(const Ref& a, const Ref& b) {
         if (a->attrs[i].first != b->attrs[i].first || !same_tree(a->attrs[i].second, b->attrs[i].second))
             return false;
     return true;
+}
+
+bool is_root_node(const Node& r) {
+    if (r.tag != Tag::Compound || r.text != "root" || !r.attrs.empty() || r.args.size() < 4) return false;
+    for (auto& a : r.args)
+        if (a->tag != Tag::Int) return false;
+    const std::string& k = r.args[0]->text;
+    return !k.empty() && k[0] != '-' && k != "0";
+}
+
+bool is_root_call(const Ref& r) { return is_root_node(*r); }
+
+namespace {
+bool scan_roots(const Ref& r, std::set<std::string>& syms) {
+    bool found = false;
+    if (r->tag == Tag::Sym) syms.insert(r->text);
+    if (r->tag != Tag::Compound) return false;
+    if (is_root_node(*r)) found = true;
+    for (auto& a : r->args) found = scan_roots(a, syms) || found;
+    for (auto& kv : r->attrs) found = scan_roots(kv.second, syms) || found;
+    return found;
+}
+}  // namespace
+
+std::string root_placeholder(const Ref& tree) {
+    std::set<std::string> syms;
+    if (!scan_roots(tree, syms)) return "x";
+    for (const char* c : {"x", "y", "z", "t", "u", "v", "w"})
+        if (!syms.count(c)) return c;
+    for (int i = 1;; ++i) {
+        std::string c = "x" + std::to_string(i);
+        if (!syms.count(c)) return c;
+    }
+}
+
+std::string root_poly_node(const Node& call, const std::string& var, bool latex) {
+    const auto& a = call.args;
+    std::string out;
+    for (long i = (long)a.size() - 1; i >= 1; --i) {
+        long deg = i - 1;
+        std::string c = a[(size_t)i]->text;
+        if (c == "0") continue;
+        bool neg = c[0] == '-';
+        std::string mag = neg ? c.substr(1) : c;
+        bool unit = mag == "1" && deg > 0;
+        std::string term = unit ? "" : mag;
+        if (deg > 0) {
+            if (!unit && !latex) term += "*";
+            term += var;
+            if (deg > 1) term += latex ? "^{" + std::to_string(deg) + "}" : "^" + std::to_string(deg);
+        }
+        if (out.empty()) out = (neg ? "-" : "") + term;
+        else out += (neg ? " - " : " + ") + term;
+    }
+    return out.empty() ? "0" : out;
+}
+
+std::string root_poly_text(const Ref& call, const std::string& var, bool latex) {
+    return root_poly_node(*call, var, latex);
 }
 
 namespace {
@@ -185,6 +245,29 @@ std::vector<Tok> lex(const std::string& in) {
                 {"\xCF\x80", T::Ident, "pi"},  {"\xE2\x88\x9E", T::Ident, "inf"}, {"\xE2\x85\x88", T::Ident, "I"},
                 {"\xE2\x86\x92", T::Op, "->"}, {"\xE2\x86\xA6", T::Op, "|->"},  {"\xE2\x89\xA4", T::Op, "<="},
                 {"\xE2\x89\xA5", T::Op, ">="}, {"\xE2\x89\xA0", T::Op, "!="},
+                {"\xE2\x9F\xB6", T::Op, "->"},   // ⟶
+                {"\xE2\xA9\xBD", T::Op, "<="},   // ⩽
+                {"\xE2\xA9\xBE", T::Op, ">="},   // ⩾
+                {"\xE2\x89\x94", T::Op, ":="},   // ≔
+                {"\xC3\x97", T::Op, "*"},        // ×
+                {"\xC2\xB7", T::Op, "*"},        // · (middle dot)
+                {"\xE2\x8B\x85", T::Op, "*"},    // ⋅ (dot operator)
+                {"\xC3\xB7", T::Op, "/"},        // ÷
+                {"\xE2\x88\x92", T::Op, "-"},    // − (minus sign)
+                {"\xE2\x88\xA7", T::Op, "&&"},   // ∧
+                {"\xE2\x88\xA8", T::Op, "||"},   // ∨
+                {"\xC2\xAC", T::Op, "!"},        // ¬
+                {"\xE2\x88\x88", T::Op, "\xE2\x88\x88"},  // ∈: element(a, b)
+                {"\xE2\x80\xB2", T::Op, "'"},    // ′ (prime): u′(x)
+                {"\xE2\x88\x82", T::Ident, "diff"},       // ∂
+                {"\xE2\x88\x91", T::Ident, "sum"},        // ∑
+                {"\xE2\x88\x8F", T::Ident, "product"},    // ∏
+                {"\xE2\x88\xAB", T::Ident, "integrate"},  // ∫
+                {"\xE2\x84\x9D", T::Ident, "Reals"},      // ℝ
+                {"\xE2\x84\x82", T::Ident, "Complexes"},  // ℂ
+                {"\xE2\x84\xA4", T::Ident, "Integers"},   // ℤ
+                {"\xE2\x84\x9A", T::Ident, "Rationals"},  // ℚ
+                {"\xE2\x84\x99", T::Ident, "Primes"},     // ℙ
             };
             bool hit = false;
             for (const auto& u : uni) {
@@ -197,6 +280,105 @@ std::vector<Tok> lex(const std::string& in) {
                 }
             }
             if (hit) continue;
+            // ″ ‴: second and third primes
+            if (in.compare(i, 3, "\xE2\x80\xB3") == 0 || in.compare(i, 3, "\xE2\x80\xB4") == 0) {
+                int k = in[i + 2] == '\xB3' ? 2 : 3;
+                for (int j = 0; j < k; ++j) out.push_back({T::Op, "'", start, j == 0 && space});
+                i += 3;
+                continue;
+            }
+            // √x, ∛x, ∜x: prefix roots of the following operand
+            if (in.compare(i, 3, "\xE2\x88\x9A") == 0 || in.compare(i, 3, "\xE2\x88\x9B") == 0 ||
+                in.compare(i, 3, "\xE2\x88\x9C") == 0) {
+                const char kind = in[i + 2];
+                out.push_back({T::Op, kind == '\x9A' ? "\xE2\x88\x9A" : kind == '\x9B' ? "\xE2\x88\x9B" : "\xE2\x88\x9C",
+                               start, space});
+                i += 3;
+                continue;
+            }
+            // x², x⁻¹, xⁿ: superscript exponents, x^2, x^-1 and x^n
+            {
+                std::string digits;
+                bool neg = false, letter_n = false;
+                size_t j = i;
+                while (j < n) {
+                    uint32_t cp = 0;
+                    size_t len = utf8_decode(in, j, cp);
+                    if (!len) break;
+                    int d = cp == 0x2070 ? 0 : cp == 0x00B9 ? 1 : cp == 0x00B2 ? 2 : cp == 0x00B3 ? 3
+                          : (cp >= 0x2074 && cp <= 0x2079) ? (int)(cp - 0x2070) : -1;
+                    if (d >= 0 && !letter_n) digits += (char)('0' + d);
+                    else if (cp == 0x207B && digits.empty() && !neg && j == i) neg = true;
+                    else if (cp == 0x207A && digits.empty() && j == i) {}
+                    else if (cp == 0x207F && digits.empty() && j == i + (neg ? 3 : 0)) letter_n = true;
+                    else break;
+                    j += len;
+                }
+                if (!digits.empty() || letter_n) {
+                    out.push_back({T::Op, "^", start, false});
+                    if (letter_n) {
+                        if (neg) out.push_back({T::Op, "-", start, false});
+                        out.push_back({T::Ident, "n", start, false});
+                    } else {
+                        out.push_back({T::Int, (neg ? "-" : "") + digits, start, false});
+                    }
+                    i = j;
+                    continue;
+                }
+            }
+            // °: degrees, a factor pi/180
+            if (in.compare(i, 2, "\xC2\xB0") == 0) {
+                for (const char* s : {"*", "(", "pi", "/", "180", ")"})
+                    out.push_back({std::isdigit((unsigned char)s[0]) ? T::Int : std::isalpha((unsigned char)s[0]) ? T::Ident : T::Op,
+                                   s, start, false});
+                i += 2;
+                continue;
+            }
+            // ½ ⅓ ¼ ...: vulgar fractions, as the parenthesised rational
+            {
+                uint32_t cp = 0;
+                size_t len = utf8_decode(in, i, cp);
+                static const struct { uint32_t cp; const char* num; const char* den; } fr[] = {
+                    {0x00BD, "1", "2"},  {0x2153, "1", "3"}, {0x2154, "2", "3"}, {0x00BC, "1", "4"}, {0x00BE, "3", "4"},
+                    {0x2155, "1", "5"},  {0x2156, "2", "5"}, {0x2157, "3", "5"}, {0x2158, "4", "5"}, {0x2159, "1", "6"},
+                    {0x215A, "5", "6"},  {0x2150, "1", "7"}, {0x215B, "1", "8"}, {0x215C, "3", "8"}, {0x215D, "5", "8"},
+                    {0x215E, "7", "8"},  {0x2151, "1", "9"}, {0x2152, "1", "10"},
+                };
+                bool found = false;
+                if (len)
+                    for (const auto& f : fr)
+                        if (f.cp == cp) {
+                            out.push_back({T::Op, "(", start, space});
+                            out.push_back({T::Int, f.num, start, false});
+                            out.push_back({T::Op, "/", start, false});
+                            out.push_back({T::Int, f.den, start, false});
+                            out.push_back({T::Op, ")", start, false});
+                            i += len;
+                            found = true;
+                            break;
+                        }
+                if (found) continue;
+            }
+            // ℏ is the same identifier as ħ
+            if (in.compare(i, 3, "\xE2\x84\x8F") == 0) {
+                std::string name = "\xC4\xA7";
+                i += 3;
+                while (i < n) {
+                    if (ident_cont(in[i])) { name += in[i++]; continue; }
+                    size_t u = utf8_continuation_len(in, i);
+                    if (!u) break;
+                    name += in.substr(i, u);
+                    i += u;
+                }
+                out.push_back({T::Ident, name, start, space});
+                continue;
+            }
+            // non-breaking and thin spaces separate tokens like ASCII space
+            if (in.compare(i, 2, "\xC2\xA0") == 0 || in.compare(i, 3, "\xE2\x80\x89") == 0 ||
+                in.compare(i, 3, "\xE2\x80\xAF") == 0) {
+                i += (unsigned char)in[i] == 0xC2 ? 2 : 3;
+                continue;
+            }
             if (in.compare(i, 3, "\xE2\x84\xAF") == 0 || in.compare(i, 3, "\xE2\x85\x87") == 0) {
                 // ℯ, ⅇ: Euler's number, written exp(1) (the name e stays free for variables)
                 out.push_back({T::Ident, "exp", start, space});
@@ -210,7 +392,7 @@ std::vector<Tok> lex(const std::string& in) {
         if (ident_start(c) || utf8_letter_len(in, i)) {
             while (i < n) {
                 if (ident_cont(in[i])) { ++i; continue; }
-                size_t u = utf8_letter_len(in, i);
+                size_t u = utf8_continuation_len(in, i);
                 if (!u) break;
                 i += u;
             }
@@ -260,7 +442,8 @@ const std::map<std::string, BinOp>& binops() {
         {"~>", {20, false, "~>"}}, {"~=", {20, false, "~="}},  {":=", {25, false, ":="}},
         {"=", {30, false, "="}},   {"===", {30, false, "==="}}, {"!=", {30, false, "!="}},
         {">", {30, false, ">"}},   {"<", {30, false, "<"}},    {">=", {30, false, ">="}},
-        {"<=", {30, false, "<="}}, {"..", {35, false, "range"}}, {"|->", {40, true, "lam"}},
+        {"<=", {30, false, "<="}}, {"\xE2\x88\x88", {30, false, "element"}},  // x ∈ Reals
+        {"..", {35, false, "range"}}, {"|->", {40, true, "lam"}},
         {"->", {45, true, "->"}},  {"+", {50, false, "+"}},    {"-", {50, false, "-"}},
         {"*", {60, false, "*"}},   {"/", {60, false, "/"}},    {"^", {70, true, "^"}},
     };
@@ -304,7 +487,12 @@ private:
     static bool starts_operand(const Tok& t) {
         if (t.t == T::Ident) return t.s != "rule" && t.s != "goal" && t.s != "when" && t.s != "with";
         if (t.t == T::Int || t.t == T::Real) return t.s[0] != '-';
-        return t.t == T::Op && t.s == "(";
+        return t.t == T::Op && (t.s == "(" || is_root_glyph(t.s));
+    }
+
+    // √ ∛ ∜: prefix roots (2√2 is a product)
+    static bool is_root_glyph(const std::string& s) {
+        return s == "\xE2\x88\x9A" || s == "\xE2\x88\x9B" || s == "\xE2\x88\x9C";
     }
 
     Ref expr(int min_prec) {
@@ -454,6 +642,14 @@ private:
                     // !p is not(p): above && and ||, below comparisons (!a = b is not(a = b))
                     DepthGuard g(depth_, t.pos);
                     return compound("not", {expr(kNotPrec)});
+                }
+                if (is_root_glyph(t.s)) {
+                    // √x, √(x + 1), ∛x: the root of the next operand, binding tighter than ^ (√x^2 is (√x)^2)
+                    DepthGuard g(depth_, t.pos);
+                    Ref a = expr(binops().at("^").prec + 1);
+                    if (t.s == "\xE2\x88\x9A") return compound("sqrt", {a});
+                    const char* den = t.s == "\xE2\x88\x9B" ? "3" : "4";
+                    return compound("^", {a, compound("/", {integer("1"), integer(den)})});
                 }
                 if (t.s == "{") return compound("list", args_until("}"));   // {a, b}: a list
                 // Lenient: strict-style operator call such as +(x, y).
@@ -918,6 +1114,7 @@ bool simple_ident(const std::string& s) {
 
 class SurfacePrinter {
 public:
+    explicit SurfacePrinter(std::string var = "x") : var_(std::move(var)) {}
     std::string print(const Ref& r) {
         std::string s = body(r);
         if (!r->is_compound() || r->is("meta")) return s;  // meta prints its :kind as ?a / ?a...
@@ -926,6 +1123,7 @@ public:
     }
 
 private:
+    std::string var_;
     std::string wrap(const Ref& r, bool w) { return w ? "(" + print(r) + ")" : print(r); }
 
     std::string join(const std::vector<Ref>& a, size_t from = 0) {
@@ -968,6 +1166,7 @@ private:
             }
             return s;
         }
+        if (is_root_call(r)) return "root(" + root_poly_text(r, var_) + ", " + a[0]->text + ")";
         if (n.text == "fderiv" && a.size() == 3 && a[0]->tag == Tag::Sym && a[1]->is("seq") &&
             a[1]->args.size() == 1 && a[1]->args[0]->tag == Tag::Int && a[2]->tag != Tag::Sym) {
             int k = std::stoi(a[1]->args[0]->text);   // u'(0): the derivative at a point
@@ -1116,6 +1315,7 @@ const std::map<std::string, std::string>& greek() {
 
 class LatexPrinter {
 public:
+    explicit LatexPrinter(std::string var = "x") : var_(std::move(var)) {}
     std::string print(const Ref& r) {
         switch (r->tag) {
             case Tag::Sym: {
@@ -1146,6 +1346,8 @@ private:
         for (size_t i = from; i < a.size(); ++i) s += (i > from ? ", " : "") + print(a[i]);
         return s;
     }
+
+    std::string var_;
 
     std::string compound_(const Node& n) {
         const auto& a = n.args;
@@ -1343,6 +1545,9 @@ private:
         }
         auto it = fn.find(n.text);
         if (it != fn.end()) return it->second + paren(args(a));
+        if (is_root_node(n))
+            return "\\operatorname{root}\\left(" + root_poly_node(n, var_, true) + ", " +
+                   a[0]->text + "\\right)";
         std::string head = n.text.size() == 1 ? n.text : "\\operatorname{" + n.text + "}";
         return head + paren(args(a));
     }
@@ -1355,10 +1560,10 @@ Ref read_strict(const std::string& input) { return StrictParser(input).parse(); 
 Ref read_core(const std::string& input) { return CoreParser(input).parse(); }
 Ref read_object(const std::string& input) { return ObjectParser(input).parse(); }
 
-std::string print_surface(const Ref& r) { return SurfacePrinter().print(r); }
+std::string print_surface(const Ref& r) { return SurfacePrinter(root_placeholder(r)).print(r); }
 std::string print_strict(const Ref& r) { std::string s; strict_into(r, s); return s; }
 std::string print_core(const Ref& r) { std::string s; core_into(r, s); return s; }
 std::string print_object(const Ref& r) { std::string s; object_into(r, s); return s; }
-std::string print_latex(const Ref& r) { return LatexPrinter().print(r); }
+std::string print_latex(const Ref& r) { return LatexPrinter(root_placeholder(r)).print(r); }
 
 }  // namespace wolfsymb::facet

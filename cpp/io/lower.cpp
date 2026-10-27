@@ -575,6 +575,11 @@ std::string mma_input(const F::Ref& r) {
     const auto& a = r->args;
     const std::string& h = r->text;
     int p = mma_prec(r);
+    if (F::is_root_call(r)) {   // Root[#^5-#+1&, 1]
+        std::string poly, compact = F::root_poly_text(r, "#");
+        for (char c : compact) if (c != ' ') poly += c;
+        return "Root[" + poly + "&, " + a[0]->text + "]";
+    }
     if (h == "ncmul" && a.size() >= 2) {
         std::string out;
         for (size_t i = 0; i < a.size(); ++i) out += (i ? "**" : "") + mma_wrap(a[i], mma_prec(a[i]) <= 510);
@@ -1094,7 +1099,12 @@ private:
                 const F::Ref& d = a[i]->args[1];
                 std::string side;
                 // Mathematica: Direction -> -1 or "FromAbove" approaches from larger values.
-                if ((d->tag == F::Tag::Str && d->text == "FromAbove") || (d->tag == F::Tag::Int && d->text == "-1"))
+                // -1 reaches here as the integer "-1" or as neg(1) / -(1) / Times[-1]
+                auto is_int = [](const F::Ref& v, const char* text) { return v->tag == F::Tag::Int && v->text == text; };
+                bool minus_one = is_int(d, "-1") ||
+                                 ((d->is("neg") || d->is("-") || d->is("Times")) && d->args.size() == 1 && is_int(d->args[0], "1")) ||
+                                 (d->is("Times") && d->args.size() == 2 && is_int(d->args[0], "-1") && is_int(d->args[1], "1"));
+                if ((d->tag == F::Tag::Str && d->text == "FromAbove") || minus_one)
                     side = "above";
                 else if ((d->tag == F::Tag::Str && d->text == "FromBelow") || (d->tag == F::Tag::Int && d->text == "1"))
                     side = "below";

@@ -47,6 +47,8 @@ ellipticE                    the complete elliptic integral of the first kind, p
 ellipticF                    The incomplete elliptic integrals F(φ|m) and E(φ|m), parameter m = k².
 ellipticK                    the complete elliptic integral of the first kind, parameter m.
 ellipticPi                   The elliptic integral of the third kind Π(n; φ|m).
+hyperelliptic.numeric_value  The value of an antiderivative with unevaluated `integral` nodes, by certified quadrature.
+hyperelliptic.reduce         Hermite reduction in the hyperelliptic function field y² = s(x) (genus ≥ 2) over Q(parameters).
 telescoping.ellipticMoment   Moments of the complete elliptic integrals over the modulus (G&R 6.14x), exactly.
 ```
 
@@ -58,6 +60,9 @@ help('Integrate')  # the Mathematica name
 ```text
 integrate(f, x)
     an antiderivative of f in x (no constant).
+
+integrate(f, x, assumptions=conditions, report=True)
+    scoped refinement plus retained input-domain and residual-assumption metadata.
 
 integrate(f, x, a, b)
     the definite integral from a to b (a, b may be -oo, oo).
@@ -71,7 +76,13 @@ integrate(f, x, a, b, backend="arb", digits=30)
 integrate(f, x, special=False)
     an elementary antiderivative only; NonElementaryError with a proof when none exists.
 
-Options: assume=None, backend='exact', digits=30, special=True
+integrate(f, x, rational_forms="radicals")
+    logarithmic parts of rational integrals as explicit real forms whatever their size.
+
+integrate(f, x, real=True)
+    logarithms of real functions that change sign written as log(u²)/2 (= log|u|): integrate(1/x, x, real=True) = log(x²)/2.
+
+Options: assume=None, assumptions=None, backend='exact', digits=30, rational_forms='auto', real=False, report=False, special=True
 
 More: help('integrate', full=True)
 ```

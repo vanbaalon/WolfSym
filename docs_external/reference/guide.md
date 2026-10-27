@@ -21,11 +21,14 @@
 print(guide())
 ```
 ```text
+algebraic-numbers: Algebraic numbers and root objects
 algebras: Commutative quotients and noncommutative algebras
+assumptions: Assumptions and conditional calculation
 calculus: Calculus, series, limits and numerics
 core: Expressions, syntax and contexts
 derivations: Integration, differential equations and variational calculus
 eta-zeta: η-functions, zeta values and polylogarithms
+exact-matrices: Exact matrices and sparse coefficient systems
 geometry: Metrics in components
 hypergeometric: Hypergeometric functions
 hypergeometric-continuation: Hypergeometric continuation, monodromy and asymptotics
@@ -33,12 +36,21 @@ hypergeometric-multivariate: Multivariate hypergeometric functions (Appell, Laur
 hypergeometric-symbolic: Hypergeometric shifts, poles and limits
 hypergeometric-visual: Hypergeometric functions: fast batches, plots and visual analysis
 integration: Integration, summation and elliptic integrals
+legendre: Legendre functions
+mathematica-compatibility: Mathematica compatibility
+number-theory: Integers and number theory
 polynomials: Polynomials, rational functions, linear systems and code generation
+polytools: Polynomial toolkit: division, gcd, subresultants, square-free parts, decomposition, root isolation
+recurrences: Recurrences and generating functions
+rewriting: Rules and rewriting
 script-language: Scripts: the language
 script-lists: Scripts: lists and structure
 script-math: Scripts: mathematics, matrices and geometry
 scripts: Scripts (.ws): derivations in FacetIR syntax
+simplification-radicals-gamma: Radicals and Gamma ratios in simplify
+special-values: Special values
 tensors: Indexed tensors
+transcendental-solve: Transcendental and radical equations
 trigonometry: Trigonometric identities
 visualization: Plotting: scripts and wolfsymb.viz
 ```
@@ -56,8 +68,13 @@ Lazard-Rioboo-Trager (real logarithms and arctangents, or `rootSum`); elementary
 Risch-Norman and the transcendental Risch algorithm, which proves "not elementary" (NonElementaryError) where no
 special-function answer (Ei, li, erf, Si, Ci, Fresnel, Li₂, 2F1) exists. Integrands R(x, sqrt(P)) with P of degree 3
 or 4 are reduced by Carlson's method to R_F, R_D, R_J and written in Legendre's F, E, Pi; trigonometric forms such
-as 1/sqrt(1 - k^2 sin^2 x) give G&R's F(x, k), E(x, k), Pi(x, n, k). Pseudo-elliptic integrals are decided by the
-torsion test (`algint.pseudoelliptic`). Definite integrals also use residues, hyperlogarithms (MZVs), creative
+as 1/sqrt(1 - k^2 sin^2 x) give G&R's F(x, k), E(x, k), Pi(x, n, k); the antiderivative of a quartic without real
+roots is real and continuous on the whole line, third kind included, and a radicand with several real intervals gives
+a piecewise function. Pseudo-elliptic integrals are decided by the torsion test (`algint.pseudoelliptic`: parameters,
+residue fields to degree 12, Q-relations detected). R(x, sqrt(P)) with deg P >= 5 (genus >= 2) is reduced in the
+hyperelliptic function field (`hyperelliptic.reduce`): the algebraic part and logarithms of Pell-Abel units come out
+explicitly, the remaining basis integrals stay unevaluated `integral` nodes with certified numerics.
+Definite integrals also use residues, hyperlogarithms (MZVs), creative
 telescoping (hyperexponential and holonomic integrands) and, last, numerical identification by PSLQ (message
 W_IDENTIFIED: not a proof). On Gradshteyn-Ryzhik 3.13-3.18 (583 definite entries) and 2.58-2.62 (298 indefinite
 entries) all are solved and correct. Sums with symbolic or infinite bounds: polynomial, geometric, rational
@@ -94,6 +111,8 @@ Reduction and conversion
   algint.integrate_algebraic Indefinite integrals of algebraic functions R(x, √P): elementary, or with elliptic integrals.
   algint.integrate_trig    Trigonometric-algebraic integrands by t = sin, cos, tan or tan(x/2), back in G&R's F(x, k), E(x, k).
   algint.pseudoelliptic    Decides whether an integral of R(x, √P) (deg P = 3, 4, rational coefficients) is elementary.
+  hyperelliptic.reduce     Hermite reduction in the hyperelliptic function field y² = s(x) (genus ≥ 2) over Q(parameters).
+  hyperelliptic.numeric_value The value of an antiderivative with unevaluated `integral` nodes, by certified quadrature.
 
 Definite integrals: residues and hyperlogarithms
   residues.residueIntegral Definite integrals by residues: real line, Fourier type, keyhole and periodic integrands.
@@ -110,6 +129,8 @@ Definite integrals: parametric methods
   telescoping.holonomicTelescoping Creative telescoping for holonomic integrands (Chyzak's algorithm in Koutschan's ansatz form).
   telescoping.holonomicODE The parameter ODE of a definite integral of a holonomic integrand (Bessel, Airy, K, E, pFq kernels).
   telescoping.ellipticMoment Moments of the complete elliptic integrals over the modulus (G&R 6.14x), exactly.
+  besselint.holonomicAntiderivative Antiderivatives of Bessel, Airy, elliptic K/E, Legendre and pFq kernels that stay in their own module.
+  besselint.mellinIntegral Mellin transforms of Bessel functions over (0, ∞) with their convergence conditions.
 
 Identification and diagnostics
   definite.identifyIntegral Numerical identification of a definite integral by PSLQ over small bases of constants (not a proof).

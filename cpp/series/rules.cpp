@@ -12,6 +12,7 @@ typename Engine<R>::NodeP Engine<R>::build_call(const Expr& e) {
     auto& cn = as<CallNode>(e);
     const Head* h = cn.head;
     auto B = [&](Builtin b) { return ctx->builtin(b); };
+    if (NodeP special = build_c6(e)) return special;
     if (h->builtin != Builtin::None && !h->is_derivative()) {
         switch (h->builtin) {
             case Builtin::Exp: {

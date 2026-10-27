@@ -152,12 +152,13 @@ Expr constant(Context* ctx, ConstantId id) {
 }
 
 bool valid_identifier(const std::string& name) {
-    // [A-Za-z][A-Za-z0-9]*, where Greek and Latin-1/Latin Extended-A letters count as letters
+    // [A-Za-z][A-Za-z0-9]*, where the Unicode identifier letters of core/utf8.hpp count as letters and,
+    // after the first letter, combining marks and subscripts may follow (x₁, x̄, v⃗)
     if (name.empty()) return false;
     for (size_t i = 0; i < name.size();) {
         char c = name[i];
         if (ascii_alpha(c) || (i > 0 && ascii_digit(c))) { ++i; continue; }
-        size_t u = utf8_letter_len(name, i);
+        size_t u = i == 0 ? utf8_letter_len(name, i) : utf8_continuation_len(name, i);
         if (!u) return false;
         i += u;
     }

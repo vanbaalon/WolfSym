@@ -191,6 +191,16 @@ void refine(arb_t out, const fmpz_poly_t f, const Isolated& r, slong bits, slong
         arf_mul_2exp_si(b, b, -r.k);
         fmpz_clear(n1);
         int sa = sign_at(f, a, 64);
+        if (sa == 0) {
+            // a is a neighbouring root (an exact dyadic root on the boundary of this interval).
+            // f is squarefree, so just right of a the sign of f is the sign of f'(a); without
+            // this the bisection would converge onto a instead of the interior root.
+            fmpz_poly_t df;
+            fmpz_poly_init(df);
+            fmpz_poly_derivative(df, f);
+            sa = sign_at(df, a, 64);
+            fmpz_poly_clear(df);
+        }
         arb_poly_t fp;
         arb_poly_init(fp);
         arb_poly_set_fmpz_poly(fp, f, prec);
@@ -523,6 +533,135 @@ std::vector<std::vector<BallResult>> evaluate_at_real_roots(const std::vector<Ex
     for (auto& p : nq) fmpq_poly_clear(&p);
     fmpq_poly_clear(fq);
     fmpq_poly_clear(dq);
+    return out;
+}
+
+// Isolating intervals [lo, hi] of the real roots of the squarefree integer polynomial (decimal coefficient strings,
+// low to high), increasing, as exact "p/q" strings. An exactly found root gives lo == hi. Otherwise the interval holds
+// one root and neither endpoint is a root (f(lo) f(hi) < 0). Descartes/VCA bisection: cheap when few roots are real.
+std::vector<std::pair<std::string, std::string>> isolate_real_roots(const std::vector<std::string>& coeffs) {
+    fmpz_poly_t fz, fneg;
+    fmpz_poly_init(fz);
+    fmpz_poly_init(fneg);
+    fmpz_t z;
+    fmpz_init(z);
+    for (size_t i = 0; i < coeffs.size(); ++i) {
+        if (fmpz_set_str(z, coeffs[i].c_str(), 10) != 0) {
+            fmpz_clear(z);
+            fmpz_poly_clear(fz);
+            fmpz_poly_clear(fneg);
+            throw UnsupportedDomainError("real_root_intervals: bad coefficient");
+        }
+        fmpz_poly_set_coeff_fmpz(fz, (slong)i, z);
+    }
+    fmpz_clear(z);
+    struct Iv { fmpq_t lo, hi; Iv() { fmpq_init(lo); fmpq_init(hi); } Iv(const Iv& o) { fmpq_init(lo); fmpq_init(hi); fmpq_set(lo, o.lo); fmpq_set(hi, o.hi); }
+                Iv& operator=(const Iv& o) { fmpq_set(lo, o.lo); fmpq_set(hi, o.hi); return *this; } ~Iv() { fmpq_clear(lo); fmpq_clear(hi); } };
+    std::vector<Iv> res;
+    if (fmpz_poly_degree(fz) >= 1) {
+        bool zero_root = fmpz_is_zero(fmpz_poly_get_coeff_ptr(fz, 0));
+        fmpz_poly_t full_pos, full_neg;  // with the zero root: the endpoint 0 is a root of these
+        fmpz_poly_init(full_pos);
+        fmpz_poly_init(full_neg);
+        fmpz_poly_set(full_pos, fz);
+        fmpz_poly_set(full_neg, fz);
+        for (slong i = 1; i <= fmpz_poly_degree(full_neg); i += 2)
+            fmpz_neg(fmpz_poly_get_coeff_ptr(full_neg, i), fmpz_poly_get_coeff_ptr(full_neg, i));
+        if (zero_root) fmpz_poly_shift_right(fz, fz, 1);
+        fmpz_poly_set(fneg, fz);
+        for (slong i = 1; i <= fmpz_poly_degree(fneg); i += 2)
+            fmpz_neg(fmpz_poly_get_coeff_ptr(fneg, i), fmpz_poly_get_coeff_ptr(fneg, i));
+        fmpz_poly_t df;
+        fmpz_poly_init(df);
+        fmpq_t m, t, v;
+        fmpq_init(m);
+        fmpq_init(t);
+        fmpq_init(v);
+        auto sgn = [&](const fmpz_poly_t g, const fmpq_t x) {
+            fmpq_t r;
+            fmpq_init(r);
+            fmpz_poly_evaluate_fmpq(r, g, x);
+            int sg = fmpq_sgn(r);
+            fmpq_clear(r);
+            return sg;
+        };
+        auto dyadic = [&](fmpq_t out, const fmpz_t num, slong k) {
+            fmpz_set(fmpq_numref(out), num);
+            fmpz_one(fmpq_denref(out));
+            if (k >= 0) fmpq_div_2exp(out, out, (ulong)k);
+            else fmpq_mul_2exp(out, out, (ulong)(-k));
+        };
+        auto run = [&](const fmpz_poly_t g0, bool negate) {
+            const fmpz_poly_struct* g = negate ? full_neg : full_pos;  // sign tests use the full polynomial
+            fmpz_poly_derivative(df, g);
+            std::vector<Iv> part;
+            for (const Isolated& r : positive_roots(g0)) {
+                Iv iv;
+                dyadic(iv.lo, r.num, r.k);
+                if (r.exact) {
+                    fmpq_set(iv.hi, iv.lo);
+                } else {
+                    fmpz_t n1;
+                    fmpz_init(n1);
+                    fmpz_add_ui(n1, r.num, 1);
+                    dyadic(iv.hi, n1, r.k);
+                    fmpz_clear(n1);
+                    // Make both endpoints non-roots, keeping the one root inside (see refine()): for x in
+                    // the open interval, the root lies right of x iff f(x) has the sign just right of lo.
+                    int sa = sgn(g, iv.lo);
+                    if (sa == 0) sa = sgn(df, iv.lo);
+                    bool exact_found = false;
+                    if (sgn(g, iv.lo) == 0) {
+                        fmpq_sub(t, iv.hi, iv.lo);
+                        for (int j = 1; j < 100000 && !exact_found; ++j) {
+                            fmpq_div_2exp(t, t, 1);
+                            fmpq_add(m, iv.lo, t);
+                            int sm = sgn(g, m);
+                            if (sm == 0) { fmpq_set(iv.lo, m); fmpq_set(iv.hi, m); exact_found = true; }
+                            else if (sm == sa) { fmpq_set(iv.lo, m); break; }
+                        }
+                    }
+                    if (!exact_found && sgn(g, iv.hi) == 0) {
+                        fmpq_sub(t, iv.hi, iv.lo);
+                        for (int j = 1; j < 100000 && !exact_found; ++j) {
+                            fmpq_div_2exp(t, t, 1);
+                            fmpq_sub(m, iv.hi, t);
+                            int sm = sgn(g, m);
+                            if (sm == 0) { fmpq_set(iv.lo, m); fmpq_set(iv.hi, m); exact_found = true; }
+                            else if (sm != sa) { fmpq_set(iv.hi, m); break; }
+                        }
+                    }
+                }
+                if (negate) {
+                    fmpq_neg(iv.lo, iv.lo);
+                    fmpq_neg(iv.hi, iv.hi);
+                    fmpq_swap(iv.lo, iv.hi);
+                }
+                part.push_back(iv);
+            }
+            for (auto& iv : part) res.push_back(iv);
+        };
+        run(fneg, true);
+        if (zero_root) res.emplace_back();  // [0, 0]
+        run(fz, false);
+        std::sort(res.begin(), res.end(), [](const Iv& a, const Iv& b) { return fmpq_cmp(a.lo, b.lo) < 0; });
+        fmpq_clear(m);
+        fmpq_clear(t);
+        fmpq_clear(v);
+        fmpz_poly_clear(df);
+        fmpz_poly_clear(full_pos);
+        fmpz_poly_clear(full_neg);
+    }
+    std::vector<std::pair<std::string, std::string>> out;
+    auto str = [](const fmpq_t q) {
+        char* c = fmpq_get_str(nullptr, 10, q);
+        std::string r(c);
+        flint_free(c);
+        return r;
+    };
+    for (auto& iv : res) out.emplace_back(str(iv.lo), str(iv.hi));
+    fmpz_poly_clear(fz);
+    fmpz_poly_clear(fneg);
     return out;
 }
 

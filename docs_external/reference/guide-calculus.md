@@ -35,6 +35,9 @@ and numerical evaluation in certified ball arithmetic (Arb).
 ## Limits
 
 - [`limit`](limit.md) — the two-sided limit of f as x → a.
+- [`directional_limit`](directional_limit.md) — the limit of f as x → a with Mathematica's `Direction` vocabulary.
+- [`max_limit`](max_limit.md) — the upper limit (lim sup) of f as x → a (a finite point, `oo` or `-oo`).
+- [`min_limit`](min_limit.md) — the lower limit (lim inf) of f as x → a; see `max_limit`.
 - [`DirectedInfinity`](DirectedInfinity.md) — an infinite limit in the complex direction z (a unit number): |f| → ∞ with arg f → arg z, like Mathematica's `DirectedInfinity[z]`.
 
 ## Elementary and special functions
@@ -122,5 +125,6 @@ series(gamma(u + a) / gamma(u), u, oo, 2)    # Stirling: u^a (1 + ...)
 series(zeta(1 + x), x, 0, 1)                 # Laurent series with Stieltjes constants
 inverse_series(series(x * exp(x), x, 0, 5))  # Lambert W: x - x^2 + 3 x^3/2 - ...
 limit((1 + 1/x)**x, x, oo)                   # exp(1)
+max_limit(sin(x), x, oo), min_limit(sin(x), x, oo)   # 1 and -1: limsup and liminf of an oscillation
 evaluate(gamma(rational(1, 3)), backend="arb", digits=30)   # certified ball
 ```

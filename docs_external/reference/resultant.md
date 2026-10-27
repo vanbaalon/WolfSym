@@ -29,6 +29,15 @@ resultant(x**2 + y**2 - 1, x - y, x)
 = 2 * y^2 - 1
 ```
 
+### Scripts
+
+```ws
+resultant(x^2 - a, x - b, x)
+```
+```text
+b^2 - a
+```
+
 ## Related functions
 
 [`discriminant`](discriminant.md) · [`gcd_poly`](gcd_poly.md) · [`solve`](solve.md)

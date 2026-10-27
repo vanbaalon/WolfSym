@@ -2,6 +2,8 @@
 // functions evaluated at them (for the solutions of polynomial systems).
 #pragma once
 
+#include <string>
+#include <utility>
 #include <vector>
 
 #include "expr/expr.hpp"
@@ -23,5 +25,10 @@ std::vector<std::vector<BallResult>> evaluate_at_roots(const std::vector<Expr>& 
 std::vector<std::vector<BallResult>> evaluate_at_real_roots(const std::vector<Expr>& f,
                                                             const std::vector<std::vector<Expr>>& nums,
                                                             const std::vector<Expr>& den, long digits);
+
+// Isolating intervals of the real roots of a squarefree integer polynomial (decimal coefficient strings, low to
+// high), increasing, as exact "p/q" strings: lo == hi for an exactly found root, otherwise f(lo) f(hi) < 0 with a
+// single root inside. Vincent-Collins-Akritas, so cheap when few roots are real.
+std::vector<std::pair<std::string, std::string>> isolate_real_roots(const std::vector<std::string>& coeffs);
 
 }  // namespace wolfsymb

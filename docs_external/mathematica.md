@@ -251,7 +251,7 @@ translates the control structures (`Module`, `Table`, `Do`, `If`, ...) that have
 | `Sec` | `WSec` | `sec` | `sec` | the secant 1/cos(z). |
 | `Sech` | `WSech` | `sech` | `sech` | the hyperbolic secant 1/cosh(z). |
 | `Series` | `WSeries` | `series` | `series` | the series of f at x = a with the terms of exponent ≤ n (Mathematica's `Series[f, {x, a, n}]`). |
-| `SeriesCoefficient` | `WSeriesCoefficient` | `seriesCoefficient` |  | the coefficient of (x - a)^n in the Taylor expansion of e about x = a. |
+| `SeriesCoefficient` | `WSeriesCoefficient` | `seriesCoefficient` | `series_coefficient` | the coefficient of (x - a)^n in the Taylor expansion of e about x = a. |
 | `Show` | `WShow` | `overlayPlot` |  | one figure with the curves of all in a single coordinate system. |
 | `Sign` | `WSign` | `sign` | `sign` | −1, 0 or 1 for real x (not the phase of a complex number). |
 | `Signature` | `WSignature` | `signature` |  | the sign (+1, -1 or 0) of a list of integers read as a permutation. |

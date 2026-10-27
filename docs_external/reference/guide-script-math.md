@@ -36,7 +36,7 @@ Everything is exact: no floating-point numbers appear unless `N` is asked for th
 - [`exponent`](exponent.md) — the highest power of x in the expanded polynomial e (0 for e = 0 or free of x).
 - [`variables`](variables.md) — the list of free symbols of e, sorted by name.
 - [`expandNumerator`](expandNumerator.md) — e with the numerator of each rational part expanded, denominator kept as is.
-- [`normal`](normal.md) — the polynomial part of a series object, as an ordinary expression.
+- [`normal`](normal.md) — materializes packed matrices and sparse arrays, or removes a series O term.
 - [`seriesCoefficient`](seriesCoefficient.md) — the coefficient of (x - a)^n in the Taylor expansion of e about x = a.
 - [`taylorCoefficient`](taylorCoefficient.md) — the coefficient of (x - a)^n in the Taylor series of e at x = a.
 - [`solveFor`](solveFor.md) — the solution of the equation eq for u: a single value, or a list of values if there are several.

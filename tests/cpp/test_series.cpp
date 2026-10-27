@@ -182,3 +182,44 @@ TEST_CASE("weighted multivariate truncation", "[series][weighted]") {
                                                        WeightedVar{P("y"), Expr(), false, Num(1)}}, Num(2));
     REQUIRE(together(sub(t.truncate(), P("1 + x + y + (x + y)^2/2"))) == P("0"));
 }
+
+// ---------------------------------------------------------------- track C6 (rules_c6.cpp, minus_infinity.cpp)
+
+TEST_CASE("polylogarithms at 0, 1 and infinity", "[series][c6]") {
+    // Li_2 at 0: no division by zero (the former crash of the generic Taylor rule)
+    REQUIRE(expand(ser("polyLog(2, x)", "0", 3).truncate()) == S("x + x^2/4 + x^3/9"));
+    // Li_2 at 1, right side convention (log(x - 1)): pi^2/6 + (1 - i pi - log(x-1)) (x-1) + ...
+    REQUIRE(expand(sub(ser("polyLog(2, x)", "1", 1).truncate(), S("zeta(2)"))) ==
+            expand(S("(1 - I*pi - log(x - 1)) * (x - 1)")));
+    // Li_0(z) = z/(1-z) = -1 - 1/(z-1)
+    REQUIRE(expand(ser("polyLog(0, x)", "1", 1).truncate()) == S("-1 - 1/(x - 1)"));
+    // Li_2 at infinity: pi^2/3 - i pi log x - log(x)^2/2 - 1/x - 1/(4 x^2)
+    REQUIRE(expand(ser("polyLog(2, x)", "oo", 2).truncate()) ==
+            expand(S("pi^2/3 - I*pi*log(x) - log(x)^2/2 - 1/x - 1/(4*x^2)")));
+}
+
+TEST_CASE("log-type asymptotics at infinity", "[series][c6]") {
+    REQUIRE(expand(ser("asinh(x)", "oo", 3).truncate()) == expand(S("log(2) + log(x) + 1/(4*x^2)")));
+    REQUIRE(expand(ser("acosh(x)", "oo", 3).truncate()) == expand(S("log(2) + log(x) - 1/(4*x^2)")));
+    REQUIRE(expand(ser("atanh(x)", "oo", 3).truncate()) == expand(S("-I*pi/2 + 1/x + 1/(3*x^3)")));
+    REQUIRE(expand(ser("LogGamma(x)", "oo", 3).truncate()) ==
+            expand(S("x*(log(x) - 1) + (log(2*pi) - log(x))/2 + 1/(12*x) - 1/(360*x^3)")));
+}
+
+TEST_CASE("series at minus infinity", "[series][c6]") {
+    auto parts = series_parts_minus_infinity(S("asinh(x)"), X(), Num(3));
+    REQUIRE(parts.size() == 1);
+    REQUIRE(expand(parts[0].truncate()) == expand(S("-log(2) - log(-x) - 1/(4*x^2)")));
+    parts = series_parts_minus_infinity(S("exp(1/x)"), X(), Num(2));
+    REQUIRE(expand(parts[0].truncate()) == S("1 + 1/x + 1/(2*x^2)"));
+}
+
+TEST_CASE("limits with logarithmic ratios", "[limit][c6]") {
+    REQUIRE(finite(lim("(x*log(x) - x)/(x*log(x))", "oo"), "1"));
+    REQUIRE(finite(lim("asinh(x)/log(x)", "oo"), "1"));
+    REQUIRE(finite(lim("log(x)/log(2*x)", "oo"), "1"));
+    REQUIRE(finite(lim("log(x)/x", "oo"), "0"));
+    REQUIRE(lim("x/log(x)", "oo").kind == LimitKind::PlusInfinity);
+    REQUIRE(lim("log(x)^2/log(x)", "0").kind == LimitKind::MinusInfinity);
+    REQUIRE(finite(lim("asinh(x) - log(x)", "oo"), "log(2)"));
+}

@@ -1530,6 +1530,13 @@
    "page": "changeCoordinates.md"
   },
   {
+   "name": "chineseRemainder",
+   "summary": "",
+   "usage": [],
+   "example": "",
+   "page": ""
+  },
+  {
    "name": "chop",
    "summary": "x with numerically tiny real and imaginary parts replaced by 0.",
    "usage": [
@@ -1778,6 +1785,13 @@
    "page": "hypergeom.contiguous_relation.md"
   },
   {
+   "name": "continuedFraction",
+   "summary": "",
+   "usage": [],
+   "example": "",
+   "page": ""
+  },
+  {
    "name": "contourPlot",
    "summary": "contour lines of f(x, y) over the rectangle (nine levels).",
    "usage": [
@@ -1792,6 +1806,13 @@
    ],
    "example": "contourPlot(x^2 + y^2, {x, -3, 3}, {y, -3, 3})",
    "page": "contourPlot.md"
+  },
+  {
+   "name": "convergents",
+   "summary": "",
+   "usage": [],
+   "example": "",
+   "page": ""
   },
   {
    "name": "cos",
@@ -1962,6 +1983,13 @@
    "page": "sech.md"
   },
   {
+   "name": "decompose",
+   "summary": "",
+   "usage": [],
+   "example": "",
+   "page": ""
+  },
+  {
    "name": "delete",
    "summary": "list without its k-th element (negative k counts from the end).",
    "usage": [
@@ -2016,6 +2044,13 @@
    ],
    "example": "delta(1, 1)\ndelta(1, 2)",
    "page": "delta.md"
+  },
+  {
+   "name": "denest",
+   "summary": "",
+   "usage": [],
+   "example": "",
+   "page": ""
   },
   {
    "name": "denominator",
@@ -2140,6 +2175,32 @@
    ],
    "example": "dimensions({{1, 2, 3}, {4, 5, 6}})\ndimensions({1, 2, 3})",
    "page": "dimensions.md"
+  },
+  {
+   "name": "discriminant",
+   "summary": "the discriminant of a polynomial with respect to x.",
+   "usage": [
+    [
+     "discriminant(f, x)",
+     "the discriminant of a polynomial with respect to x."
+    ]
+   ],
+   "example": "",
+   "page": "discriminant.md"
+  },
+  {
+   "name": "divisors",
+   "summary": "",
+   "usage": [],
+   "example": "",
+   "page": ""
+  },
+  {
+   "name": "divisorSigma",
+   "summary": "",
+   "usage": [],
+   "example": "",
+   "page": ""
   },
   {
    "name": "do",
@@ -2402,6 +2463,13 @@
    "page": "euler_lagrange.md"
   },
   {
+   "name": "eulerPhi",
+   "summary": "",
+   "usage": [],
+   "example": "",
+   "page": ""
+  },
+  {
    "name": "evenQ",
    "summary": "true if n is an even integer; false for any non-number.",
    "usage": [
@@ -2558,6 +2626,13 @@
    "page": "exp_to_trig.md"
   },
   {
+   "name": "extendedGCD",
+   "summary": "",
+   "usage": [],
+   "example": "",
+   "page": ""
+  },
+  {
    "name": "factor",
    "summary": "factorisation over Q (over Q(i) when a coefficient is non-real); rational functions factor numerator and denominator.",
    "usage": [
@@ -2588,6 +2663,20 @@
    ],
    "example": "factorial(5)\nfactorial(20)",
    "page": "factorial.md"
+  },
+  {
+   "name": "factorInteger",
+   "summary": "",
+   "usage": [],
+   "example": "",
+   "page": ""
+  },
+  {
+   "name": "factorSquareFree",
+   "summary": "",
+   "usage": [],
+   "example": "",
+   "page": ""
   },
   {
    "name": "fderiv",
@@ -2770,6 +2859,13 @@
    "page": "frobenius.md"
   },
   {
+   "name": "fromContinuedFraction",
+   "summary": "",
+   "usage": [],
+   "example": "",
+   "page": ""
+  },
+  {
    "name": "fullSimplify",
    "summary": "refines, then searches with the full 400/96/100 profile.",
    "usage": [
@@ -2794,6 +2890,13 @@
    "page": "gamma.md"
   },
   {
+   "name": "gammaSimplify",
+   "summary": "",
+   "usage": [],
+   "example": "",
+   "page": ""
+  },
+  {
    "name": "gcd",
    "summary": "the greatest common divisor of integers or rationals.",
    "usage": [
@@ -2804,6 +2907,13 @@
    ],
    "example": "gcd(12, 18)\ngcd(12, 18, 30)",
    "page": "gcd.md"
+  },
+  {
+   "name": "generatingFunction",
+   "summary": "",
+   "usage": [],
+   "example": "",
+   "page": ""
   },
   {
    "name": "geodesics",
@@ -3454,6 +3564,13 @@
    "page": "info.md"
   },
   {
+   "name": "integerDigits",
+   "summary": "",
+   "usage": [],
+   "example": "",
+   "page": ""
+  },
+  {
    "name": "integerPartitions",
    "summary": "all partitions of n into positive parts, each in decreasing order.",
    "usage": [
@@ -3516,6 +3633,13 @@
    ],
    "example": "integrate(1/(2 + cos(x)), x, 0, 2*pi)",
    "page": "integrate.md"
+  },
+  {
+   "name": "interpolatingPolynomial",
+   "summary": "",
+   "usage": [],
+   "example": "",
+   "page": ""
   },
   {
    "name": "intersection",
@@ -3638,6 +3762,13 @@
    "page": "jacobiSN.md"
   },
   {
+   "name": "jacobiSymbol",
+   "summary": "",
+   "usage": [],
+   "example": "",
+   "page": ""
+  },
+  {
    "name": "join",
    "summary": "the concatenation of the lists (any number, including none empty).",
    "usage": [
@@ -3660,6 +3791,13 @@
    ],
    "example": "g := metric({{r^2, 0}, {0, r^2 sin(th)^2}}, {th, ph})\nkretschmann(g)",
    "page": "kretschmann.md"
+  },
+  {
+   "name": "kroneckerSymbol",
+   "summary": "",
+   "usage": [],
+   "example": "",
+   "page": ""
   },
   {
    "name": "lam",
@@ -4194,6 +4332,13 @@
    "page": "minimum.md"
   },
   {
+   "name": "minimalPolynomial",
+   "summary": "",
+   "usage": [],
+   "example": "",
+   "page": ""
+  },
+  {
    "name": "mixed",
    "summary": "T^a_b from T_ab: the first index raised.",
    "usage": [
@@ -4398,6 +4543,13 @@
    "page": "module.md"
   },
   {
+   "name": "moebiusMu",
+   "summary": "",
+   "usage": [],
+   "example": "",
+   "page": ""
+  },
+  {
    "name": "most",
    "summary": "list without its last element.",
    "usage": [
@@ -4488,6 +4640,13 @@
    ],
    "example": "nestList(f, x, 3)\nnestList(x |-> x^2, 2, 4)",
    "page": "nestList.md"
+  },
+  {
+   "name": "nextPrime",
+   "summary": "",
+   "usage": [],
+   "example": "",
+   "page": ""
   },
   {
    "name": "normal",
@@ -4878,6 +5037,48 @@
    "page": "polyLog.md"
   },
   {
+   "name": "polynomialGCD",
+   "summary": "",
+   "usage": [],
+   "example": "",
+   "page": ""
+  },
+  {
+   "name": "polynomialLCM",
+   "summary": "",
+   "usage": [],
+   "example": "",
+   "page": ""
+  },
+  {
+   "name": "polynomialQuotient",
+   "summary": "",
+   "usage": [],
+   "example": "",
+   "page": ""
+  },
+  {
+   "name": "polynomialQuotientRemainder",
+   "summary": "",
+   "usage": [],
+   "example": "",
+   "page": ""
+  },
+  {
+   "name": "polynomialReduce",
+   "summary": "",
+   "usage": [],
+   "example": "",
+   "page": ""
+  },
+  {
+   "name": "polynomialRemainder",
+   "summary": "",
+   "usage": [],
+   "example": "",
+   "page": ""
+  },
+  {
    "name": "position",
    "summary": "the list of the positions {k1, k2, ...} of the parts of expr that match p (a value or a pattern), at every level.",
    "usage": [
@@ -4902,6 +5103,13 @@
    "page": "power_expand.md"
   },
   {
+   "name": "powerMod",
+   "summary": "",
+   "usage": [],
+   "example": "",
+   "page": ""
+  },
+  {
    "name": "powerRecurrence",
    "summary": "{j: c_j(m)} with L[x^m] = Σ_j c_j(m) x^(m+j) for the linear operator L of the equation.",
    "usage": [
@@ -4924,6 +5132,27 @@
    ],
    "example": "prepend({1, 2}, 0)",
    "page": "prepend.md"
+  },
+  {
+   "name": "prime",
+   "summary": "",
+   "usage": [],
+   "example": "",
+   "page": ""
+  },
+  {
+   "name": "primePi",
+   "summary": "",
+   "usage": [],
+   "example": "",
+   "page": ""
+  },
+  {
+   "name": "primeQ",
+   "summary": "",
+   "usage": [],
+   "example": "",
+   "page": ""
   },
   {
    "name": "print",
@@ -4952,6 +5181,13 @@
    ],
    "example": "product[k : 1 .. 5](k)\nproduct[k : 1 .. 0](k)",
    "page": "product.md"
+  },
+  {
+   "name": "productLog",
+   "summary": "",
+   "usage": [],
+   "example": "",
+   "page": ""
   },
   {
    "name": "publishPlot",
@@ -5050,6 +5286,13 @@
    "page": "rationalize.md"
   },
   {
+   "name": "rationalizeDenominator",
+   "summary": "",
+   "usage": [],
+   "example": "",
+   "page": ""
+  },
+  {
    "name": "re",
    "summary": "the real part of z.",
    "usage": [
@@ -5122,6 +5365,18 @@
    "page": "rest.md"
   },
   {
+   "name": "resultant",
+   "summary": "the resultant of two polynomials with respect to x.",
+   "usage": [
+    [
+     "resultant(f, g, x)",
+     "the resultant of two polynomials with respect to x."
+    ]
+   ],
+   "example": "",
+   "page": "resultant.md"
+  },
+  {
    "name": "reverse",
    "summary": "list in reverse order.",
    "usage": [
@@ -5132,6 +5387,20 @@
    ],
    "example": "reverse({1, 2, 3})",
    "page": "reverse.md"
+  },
+  {
+   "name": "rewrite",
+   "summary": "",
+   "usage": [],
+   "example": "",
+   "page": ""
+  },
+  {
+   "name": "rewriteFixpoint",
+   "summary": "",
+   "usage": [],
+   "example": "",
+   "page": ""
   },
   {
    "name": "rhs",
@@ -5218,6 +5487,34 @@
    "page": "riffle.md"
   },
   {
+   "name": "root",
+   "summary": "",
+   "usage": [],
+   "example": "",
+   "page": ""
+  },
+  {
+   "name": "rootIntervals",
+   "summary": "",
+   "usage": [],
+   "example": "",
+   "page": ""
+  },
+  {
+   "name": "rootReduce",
+   "summary": "",
+   "usage": [],
+   "example": "",
+   "page": ""
+  },
+  {
+   "name": "roots",
+   "summary": "",
+   "usage": [],
+   "example": "",
+   "page": ""
+  },
+  {
    "name": "rootSum",
    "summary": "Sum over the roots of a polynomial (Mathematica's RootSum).",
    "usage": [
@@ -5268,6 +5565,13 @@
    ],
    "example": "rowReduce({{1,2,3},{2,4,6}})",
    "page": "row_reduce.md"
+  },
+  {
+   "name": "rsolve",
+   "summary": "",
+   "usage": [],
+   "example": "",
+   "page": ""
   },
   {
    "name": "samplePlot",
@@ -5682,6 +5986,13 @@
    "page": "SparseArray.md"
   },
   {
+   "name": "specialValues",
+   "summary": "",
+   "usage": [],
+   "example": "",
+   "page": ""
+  },
+  {
    "name": "sqrt",
    "summary": "the principal square root z^(1/2) (a power, not a function head).",
    "usage": [
@@ -5748,6 +6059,13 @@
    ],
    "example": "stringRiffle({1, 2, 3}, \", \")\nstringRiffle({a, b})",
    "page": "stringRiffle.md"
+  },
+  {
+   "name": "subresultants",
+   "summary": "",
+   "usage": [],
+   "example": "",
+   "page": ""
   },
   {
    "name": "subsets",

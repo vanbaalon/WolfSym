@@ -2339,6 +2339,9 @@ def dsolve(eq, func, *conditions):
     Integration constants are C1, C2. Returns the solution (or a list when there are several
     branches); every solution is substituted back and checked. Conditions such as
     y(0) = 1 or (y'(x) /. x -> 0) = 0 (Equation objects or (lhs, rhs) pairs) fix the constants."""
+    if isinstance(eq, (list, tuple)) or isinstance(func, (list, tuple)):
+        raise UnsupportedDomainError("dsolve: systems of differential equations are not supported yet "
+                                     "(linear systems: core plan C7); give one equation and one unknown y(x)")
     expr = _as_zero_form(eq)
     if not isinstance(func, Expr) or func.kind != "call" or len(func.args) != 1:
         raise UnsupportedDomainError("dsolve: give the unknown as an applied function y(x)")

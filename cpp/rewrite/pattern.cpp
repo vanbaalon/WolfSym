@@ -1,0 +1,678 @@
+#include "rewrite/pattern.hpp"
+
+#include <algorithm>
+#include <stdexcept>
+#include <type_traits>
+
+#include "tools/rewrite.hpp"
+
+namespace wolfsymb::rw {
+
+// ---------------------------------------------------------------- constraints
+
+const char* type_name(Type t) {
+    switch (t) {
+        case Type::Any: return "any";
+        case Type::Integer: return "integer";
+        case Type::Rational: return "rational";
+        case Type::Real: return "real";
+        case Type::Number: return "number";
+        case Type::Positive: return "positive";
+        case Type::Negative: return "negative";
+        case Type::Nonnegative: return "nonnegative";
+        case Type::Nonzero: return "nonzero";
+        case Type::Symbol: return "symbol";
+        case Type::Atom: return "atom";
+        case Type::NonNumber: return "nonnumber";
+    }
+    return "any";
+}
+
+std::optional<Type> type_from_name(const std::string& s) {
+    static const Type all[] = {Type::Any,      Type::Integer, Type::Rational, Type::Real,   Type::Number, Type::Positive,
+                               Type::Negative, Type::Nonnegative, Type::Nonzero, Type::Symbol, Type::Atom,  Type::NonNumber};
+    for (Type t : all)
+        if (s == type_name(t)) return t;
+    return std::nullopt;
+}
+
+static bool type_ok(Type t, const Expr& e) {
+    switch (t) {
+        case Type::Any: return true;
+        case Type::Integer: return is_number(e) && num_of(e).is_integer();
+        case Type::Rational: return is_number(e) && num_of(e).is_real();
+        case Type::Real: return is_known_real(e);
+        case Type::Number: return is_number(e);
+        case Type::Positive: return known_sign(e) > 0;
+        case Type::Negative: return known_sign(e) < 0;
+        case Type::Nonnegative:
+            if (known_sign(e) > 0) return true;
+            if (is_number(e)) return num_of(e).is_real() && !num_of(e).is_negative_real();
+            return e.kind() == Kind::Symbol && (as<SymbolNode>(e).assumptions & (kNonnegative | kPositive));
+        case Type::Nonzero:
+            if (known_sign(e) != 0) return true;
+            return e.kind() == Kind::Symbol && (as<SymbolNode>(e).assumptions & (kNonzero | kPositive | kNegative));
+        case Type::Symbol: return e.kind() == Kind::Symbol;
+        case Type::Atom: return e.kind() == Kind::Number || e.kind() == Kind::Constant || e.kind() == Kind::Symbol;
+        case Type::NonNumber: return !is_number(e);
+    }
+    return true;
+}
+
+bool satisfies(const Constraint& c, const Expr& e) {
+    if (c.kind && e.kind() != *c.kind) return false;
+    if (c.head && !(e.kind() == Kind::Call && as<CallNode>(e).head == c.head)) return false;
+    if (!c.head_name.empty() &&
+        !(e.kind() == Kind::Call && !as<CallNode>(e).head->is_derivative() && as<CallNode>(e).head->name == c.head_name))
+        return false;
+    if (c.type != Type::Any && !type_ok(c.type, e)) return false;
+    if (c.test && !c.test(e)) return false;
+    return true;
+}
+
+// ---------------------------------------------------------------- builders
+
+static PatPtr node(Pat&& p) { return std::make_shared<const Pat>(std::move(p)); }
+
+PatPtr p_lit(const Expr& e) {
+    Pat p;
+    p.kind = PKind::Lit;
+    p.lit = e;
+    return node(std::move(p));
+}
+PatPtr p_blank(const std::string& name, Constraint c) {
+    Pat p;
+    p.kind = PKind::Blank;
+    p.name = name;
+    p.con = std::move(c);
+    return node(std::move(p));
+}
+PatPtr p_seq(const std::string& name, int min_len, Constraint c) {
+    if (min_len != 0 && min_len != 1) throw std::invalid_argument("a sequence pattern takes min_len 0 or 1");
+    Pat p;
+    p.kind = PKind::Seq;
+    p.name = name;
+    p.min_len = min_len;
+    p.con = std::move(c);
+    return node(std::move(p));
+}
+PatPtr p_call_named(const std::string& head_name, std::vector<PatPtr> args) {
+    Pat p;
+    p.kind = PKind::Call;
+    p.head_name = head_name;
+    p.args = std::move(args);
+    return node(std::move(p));
+}
+PatPtr p_call(const Head* head, std::vector<PatPtr> args) {
+    Pat p;
+    p.kind = PKind::Call;
+    p.head = head;
+    p.args = std::move(args);
+    return node(std::move(p));
+}
+static PatPtr p_ac(PKind k, std::vector<PatPtr> args) {
+    Pat p;
+    p.kind = k;
+    for (auto& a : args) {  // flat: a nested sum inside a sum pattern is spliced
+        if (a->kind == k) p.args.insert(p.args.end(), a->args.begin(), a->args.end());
+        else p.args.push_back(std::move(a));
+    }
+    return node(std::move(p));
+}
+PatPtr p_add(std::vector<PatPtr> args) { return p_ac(PKind::Add, std::move(args)); }
+PatPtr p_mul(std::vector<PatPtr> args) { return p_ac(PKind::Mul, std::move(args)); }
+PatPtr p_pow(PatPtr base, PatPtr exp) {
+    Pat p;
+    p.kind = PKind::Pow;
+    p.args = {std::move(base), std::move(exp)};
+    return node(std::move(p));
+}
+PatPtr p_cond(PatPtr q, CondFn cond) {
+    Pat p;
+    p.kind = PKind::Cond;
+    p.args = {std::move(q)};
+    p.cond = std::move(cond);
+    return node(std::move(p));
+}
+
+std::vector<Expr> term_view(const Expr& e) {
+    Context* c = e.ctx();
+    std::vector<Expr> r;
+    if (e.kind() == Kind::Add) {
+        auto& a = as<AddNode>(e);
+        r.reserve(a.terms.size() + 1);
+        if (!a.constant.is_zero()) r.push_back(number(c, a.constant));
+        for (size_t i = 0; i < a.terms.size(); ++i) r.push_back(scale(a.coeffs[i], a.terms[i]));
+    } else if (e.kind() == Kind::Mul) {
+        auto& m = as<MulNode>(e);
+        r.reserve(m.factors.size() + 1);
+        if (!m.coeff.is_one()) r.push_back(number(c, m.coeff));
+        r.insert(r.end(), m.factors.begin(), m.factors.end());
+    }
+    return r;
+}
+
+PatPtr pattern_from_expr(const Expr& e, const std::vector<std::pair<std::string, VarSpec>>& vars) {
+    auto conv = [&](const Expr& x, auto&& self) -> PatPtr {
+        switch (x.kind()) {
+            case Kind::Symbol: {
+                const std::string& n = as<SymbolNode>(x).name;
+                for (auto& [vn, spec] : vars)
+                    if (vn == n) return spec.is_seq ? p_seq(n, spec.min_len, spec.con) : p_blank(n, spec.con);
+                return p_lit(x);
+            }
+            case Kind::Add:
+            case Kind::Mul: {
+                std::vector<PatPtr> args;
+                for (const Expr& t : term_view(x)) args.push_back(self(t, self));
+                return x.kind() == Kind::Add ? p_add(std::move(args)) : p_mul(std::move(args));
+            }
+            case Kind::Pow: return p_pow(self(as<PowNode>(x).base, self), self(as<PowNode>(x).exp, self));
+            case Kind::Call: {
+                std::vector<PatPtr> args;
+                for (const Expr& t : as<CallNode>(x).args) args.push_back(self(t, self));
+                return p_call(as<CallNode>(x).head, std::move(args));
+            }
+            default: return p_lit(x);
+        }
+    };
+    return conv(e, conv);
+}
+
+// ---------------------------------------------------------------- bindings
+
+const Binding* Bindings::find(const std::string& name) const {
+    if (!names_) return nullptr;
+    for (size_t i = 0; i < names_->size(); ++i)
+        if ((*names_)[i] == name) return slots_[i].bound ? &slots_[i] : nullptr;
+    return nullptr;
+}
+
+static Expr combine(const Binding& s, Context* ctx, const std::string& name) {
+    if (!s.is_seq) return s.one;
+    if (s.ac && *s.ac == Kind::Add) return s.items.size() == 1 ? s.items[0] : add(ctx, s.items);
+    if (s.ac && *s.ac == Kind::Mul) return s.items.size() == 1 ? s.items[0] : mul(ctx, s.items);
+    if (s.items.size() == 1) return s.items[0];
+    throw std::invalid_argument("sequence variable '" + name + "' is used where one expression is needed");
+}
+
+Expr Bindings::value(const std::string& name, Context* ctx) const {
+    const Binding* s = find(name);
+    if (!s) throw std::invalid_argument("variable '" + name + "' is not bound");
+    return combine(*s, ctx, name);
+}
+
+std::vector<Expr> Bindings::values(const std::string& name) const {
+    const Binding* s = find(name);
+    if (!s) throw std::invalid_argument("variable '" + name + "' is not bound");
+    if (s->is_seq) return s->items;
+    return {s->one};
+}
+
+// ---------------------------------------------------------------- compilation
+
+static PatPtr compile(const PatPtr& p, std::vector<std::string>& names, bool closed, bool in_args) {
+    if (p->kind == PKind::Seq && !in_args)
+        throw std::invalid_argument("a sequence pattern '" + p->name + "' is only allowed among the arguments of a call, sum or product");
+    auto q = std::make_shared<Pat>(*p);
+    if (p->kind == PKind::Blank || p->kind == PKind::Seq) {
+        q->slot = -1;
+        if (!p->name.empty()) {
+            auto it = std::find(names.begin(), names.end(), p->name);
+            if (it == names.end()) {
+                if (closed) throw std::invalid_argument("template variable '" + p->name + "' does not occur in the pattern");
+                names.push_back(p->name);
+                it = names.end() - 1;
+            }
+            q->slot = (int)(it - names.begin());
+        }
+    }
+    bool args_ok = p->kind == PKind::Call || p->kind == PKind::Add || p->kind == PKind::Mul;
+    for (auto& a : q->args) a = compile(a, names, closed, args_ok);
+    return q;
+}
+
+Pattern::Pattern(const PatPtr& root) {
+    auto names = std::make_shared<std::vector<std::string>>();
+    root_ = compile(root, *names, false, false);
+    names_ = std::move(names);
+}
+
+Pattern Pattern::in_scope(const PatPtr& root, const Pattern& scope) {
+    Pattern r;
+    auto names = std::make_shared<std::vector<std::string>>(scope.names());
+    r.root_ = compile(root, *names, true, false);
+    r.names_ = scope.names_ptr();
+    return r;
+}
+
+static bool call_head_ok(const Pat* p, const CallNode& c) {
+    if (p->head) return c.head == p->head;
+    return !c.head->is_derivative() && c.head->name == p->head_name;
+}
+
+// ---------------------------------------------------------------- matcher
+
+namespace {
+
+// A non-owning reference to a callable returning bool (true: keep enumerating).
+class Cont {
+public:
+    template <class F, class = std::enable_if_t<!std::is_same_v<std::decay_t<F>, Cont>>>
+    Cont(F&& f) : o_((void*)&f), fn_([](void* o) { return (*static_cast<std::remove_reference_t<F>*>(o))(); }) {}
+    bool operator()() const { return fn_(o_); }
+
+private:
+    void* o_;
+    bool (*fn_)(void*);
+};
+
+struct Matcher {
+    Bindings& b;
+
+    // Every function returns false iff the visitor asked to stop.
+    bool match(const Pat* p, const Expr& e, Cont k) {
+        switch (p->kind) {
+            case PKind::Lit: return p->lit == e ? k() : true;
+            case PKind::Blank: {
+                if (!satisfies(p->con, e)) return true;
+                if (p->slot < 0) return k();
+                Binding& s = b.slot((size_t)p->slot);
+                if (s.bound) return (!s.is_seq && s.one == e) ? k() : true;
+                s.bound = true;
+                s.is_seq = false;
+                s.one = e;
+                bool r = k();
+                s.bound = false;
+                s.one = Expr();
+                return r;
+            }
+            case PKind::Seq: return true;  // rejected at compile time
+            case PKind::Call: {
+                if (e.kind() != Kind::Call || !call_head_ok(p, as<CallNode>(e))) return true;
+                return match_args(p->args, 0, as<CallNode>(e).args, 0, k);
+            }
+            case PKind::Pow: {
+                if (e.kind() != Kind::Pow) return true;
+                const auto& pw = as<PowNode>(e);
+                auto k2 = [&] { return match(p->args[1].get(), pw.exp, k); };
+                return match(p->args[0].get(), pw.base, k2);
+            }
+            case PKind::Add:
+            case PKind::Mul: {
+                Kind want = p->kind == PKind::Add ? Kind::Add : Kind::Mul;
+                if (e.kind() != want) return true;
+                std::vector<Expr> terms = term_view(e);
+                return match_ac(p, terms, want, e.ctx(), k);
+            }
+            case PKind::Cond: {
+                auto k2 = [&] { return p->cond(b) ? k() : true; };
+                return match(p->args[0].get(), e, k2);
+            }
+        }
+        return true;
+    }
+
+    bool bind_seq(const Pat* p, const Expr* items, size_t n, std::optional<Kind> ac, Cont k) {
+        if (!p->con.trivial())
+            for (size_t i = 0; i < n; ++i)
+                if (!satisfies(p->con, items[i])) return true;
+        if (p->slot < 0) return k();
+        Binding& s = b.slot((size_t)p->slot);
+        if (s.bound) {
+            if (s.is_seq) {
+                if (s.items.size() != n) return true;
+                for (size_t i = 0; i < n; ++i)
+                    if (s.items[i] != items[i]) return true;
+                return k();
+            }
+            return (n == 1 && s.one == items[0]) ? k() : true;
+        }
+        s.bound = true;
+        s.is_seq = true;
+        s.ac = ac;
+        s.items.assign(items, items + n);
+        bool r = k();
+        s.bound = false;
+        s.is_seq = false;
+        s.ac.reset();
+        s.items.clear();
+        return r;
+    }
+
+    static size_t min_rest(const std::vector<PatPtr>& ps, size_t from) {
+        size_t m = 0;
+        for (size_t i = from; i < ps.size(); ++i)
+            if (!(ps[i]->kind == PKind::Seq && ps[i]->min_len == 0)) ++m;
+        return m;
+    }
+
+    bool match_args(const std::vector<PatPtr>& ps, size_t i, const std::vector<Expr>& es, size_t j, Cont k) {
+        if (i == ps.size()) return j == es.size() ? k() : true;
+        const Pat* p = ps[i].get();
+        if (p->kind == PKind::Seq) {
+            size_t rest = min_rest(ps, i + 1);
+            if (es.size() < j + rest) return true;
+            size_t avail = es.size() - j - rest;
+            for (size_t len = (size_t)p->min_len; len <= avail; ++len) {
+                auto k2 = [&] { return match_args(ps, i + 1, es, j + len, k); };
+                if (!bind_seq(p, es.data() + j, len, std::nullopt, k2)) return false;
+            }
+            return true;
+        }
+        if (j >= es.size()) return true;
+        auto k2 = [&] { return match_args(ps, i + 1, es, j + 1, k); };
+        return match(p, es[j], k2);
+    }
+
+    // Orderless, flat matching (see the module comment).
+    struct Ac {
+        std::vector<const Pat*> fixed, seqs;
+        const Pat* absorber = nullptr;
+        const std::vector<Expr>* terms = nullptr;
+        std::vector<char> used;
+        Kind kind;
+        Context* ctx;
+    };
+
+    bool match_ac(const Pat* p, const std::vector<Expr>& terms, Kind kind, Context* ctx, Cont k) {
+        Ac ac;
+        for (auto& a : p->args) (a->kind == PKind::Seq ? ac.seqs : ac.fixed).push_back(a.get());
+        if (ac.seqs.empty()) {  // the last blank (the arguments are orderless) absorbs the leftover terms
+            for (size_t i = ac.fixed.size(); i-- > 0;)
+                if (ac.fixed[i]->kind == PKind::Blank) {
+                    ac.absorber = ac.fixed[i];
+                    ac.fixed.erase(ac.fixed.begin() + (long)i);
+                    break;
+                }
+        }
+        size_t need = ac.fixed.size() + (ac.absorber ? 1 : 0);
+        for (auto* s : ac.seqs) need += (size_t)s->min_len;
+        size_t n = terms.size();
+        if (n < need) return true;
+        if (!ac.absorber && ac.seqs.empty() && n != ac.fixed.size()) return true;
+        ac.terms = &terms;
+        ac.used.assign(n, 0);
+        ac.kind = kind;
+        ac.ctx = ctx;
+        return assign(ac, 0, k);
+    }
+
+    bool assign(Ac& ac, size_t i, Cont k) {
+        const auto& terms = *ac.terms;
+        if (i == ac.fixed.size()) return finish(ac, k);
+        for (size_t j = 0; j < terms.size(); ++j) {
+            if (ac.used[j]) continue;
+            ac.used[j] = 1;
+            auto k2 = [&] { return assign(ac, i + 1, k); };
+            bool r = match(ac.fixed[i], terms[j], k2);
+            ac.used[j] = 0;
+            if (!r) return false;
+        }
+        return true;
+    }
+
+    bool finish(Ac& ac, Cont k) {
+        std::vector<Expr> rest;
+        for (size_t j = 0; j < ac.terms->size(); ++j)
+            if (!ac.used[j]) rest.push_back((*ac.terms)[j]);
+        if (ac.absorber) {
+            if (rest.empty()) return true;
+            Expr v = rest.size() == 1 ? rest[0] : (ac.kind == Kind::Add ? add(ac.ctx, rest) : mul(ac.ctx, rest));
+            return match(ac.absorber, v, k);
+        }
+        if (ac.seqs.empty()) return rest.empty() ? k() : true;
+        std::vector<std::vector<Expr>> groups(ac.seqs.size());
+        return distribute(ac, rest, 0, groups, k);
+    }
+
+    // Every way of giving each leftover term to one of the sequence variables (terms keep canonical order).
+    bool distribute(Ac& ac, const std::vector<Expr>& rest, size_t idx, std::vector<std::vector<Expr>>& groups, Cont k) {
+        size_t m = ac.seqs.size();
+        if (m == 1) {
+            if ((int)rest.size() < ac.seqs[0]->min_len) return true;
+            return bind_seq(ac.seqs[0], rest.data(), rest.size(), ac.kind, k);
+        }
+        if (idx == rest.size()) {
+            for (size_t g = 0; g < m; ++g)
+                if ((int)groups[g].size() < ac.seqs[g]->min_len) return true;
+            return bind_groups(ac, groups, 0, k);
+        }
+        for (size_t g = 0; g < m; ++g) {
+            groups[g].push_back(rest[idx]);
+            bool r = distribute(ac, rest, idx + 1, groups, k);
+            groups[g].pop_back();
+            if (!r) return false;
+        }
+        return true;
+    }
+
+    bool bind_groups(Ac& ac, std::vector<std::vector<Expr>>& groups, size_t g, Cont k) {
+        if (g == groups.size()) return k();
+        auto k2 = [&] { return bind_groups(ac, groups, g + 1, k); };
+        return bind_seq(ac.seqs[g], groups[g].data(), groups[g].size(), ac.kind, k2);
+    }
+};
+
+// Cheap test of the pattern's root against the subject before any bindings are allocated.
+bool root_compatible(const Pat* p, const Expr& e) {
+    switch (p->kind) {
+        case PKind::Lit: return p->lit == e;
+        case PKind::Blank: return satisfies(p->con, e);
+        case PKind::Call: return e.kind() == Kind::Call && call_head_ok(p, as<CallNode>(e));
+        case PKind::Add: return e.kind() == Kind::Add;
+        case PKind::Mul: return e.kind() == Kind::Mul;
+        case PKind::Pow: return e.kind() == Kind::Pow;
+        case PKind::Cond: return root_compatible(p->args[0].get(), e);
+        default: return true;
+    }
+}
+
+}  // namespace
+
+bool for_each_match(const Pattern& p, const Expr& e, const std::function<bool(const Bindings&)>& visit) {
+    if (!p.root()) return true;
+    if (!root_compatible(p.root().get(), e)) return true;
+    Bindings b(p.names_ptr());
+    Matcher m{b};
+    auto k = [&] { return visit(b); };
+    return m.match(p.root().get(), e, k);
+}
+
+std::optional<Bindings> first_match(const Pattern& p, const Expr& e) {
+    std::optional<Bindings> out;
+    for_each_match(p, e, [&](const Bindings& b) {
+        out = b;
+        return false;
+    });
+    return out;
+}
+
+std::vector<Bindings> all_matches(const Pattern& p, const Expr& e, size_t limit) {
+    std::vector<Bindings> out;
+    for_each_match(p, e, [&](const Bindings& b) {
+        out.push_back(b);
+        return limit == 0 || out.size() < limit;
+    });
+    return out;
+}
+
+// ---------------------------------------------------------------- instantiation
+
+namespace {
+
+Expr inst(const Pat* p, const Bindings& b, Context* ctx);
+
+void inst_args(const std::vector<PatPtr>& args, const Bindings& b, Context* ctx, std::vector<Expr>& out) {
+    for (auto& a : args) {
+        if ((a->kind == PKind::Blank || a->kind == PKind::Seq) && a->slot >= 0) {
+            const Binding& s = b.slot((size_t)a->slot);
+            if (!s.bound) throw std::invalid_argument("variable '" + a->name + "' is not bound");
+            if (s.is_seq) {
+                out.insert(out.end(), s.items.begin(), s.items.end());
+                continue;
+            }
+        }
+        out.push_back(inst(a.get(), b, ctx));
+    }
+}
+
+Expr inst(const Pat* p, const Bindings& b, Context* ctx) {
+    switch (p->kind) {
+        case PKind::Lit: return p->lit;
+        case PKind::Blank:
+        case PKind::Seq: {
+            if (p->slot < 0) throw std::invalid_argument("an anonymous blank cannot appear in a right-hand side");
+            const Binding& s = b.slot((size_t)p->slot);
+            if (!s.bound) throw std::invalid_argument("variable '" + p->name + "' is not bound");
+            return combine(s, ctx, p->name);
+        }
+        case PKind::Call: {
+            std::vector<Expr> args;
+            inst_args(p->args, b, ctx, args);
+            return call(p->head ? p->head : ctx->function(p->head_name, (int)args.size()), args, ctx);
+        }
+        case PKind::Add:
+        case PKind::Mul: {
+            std::vector<Expr> args;
+            inst_args(p->args, b, ctx, args);
+            return p->kind == PKind::Add ? add(ctx, args) : mul(ctx, args);
+        }
+        case PKind::Pow: return pow(inst(p->args[0].get(), b, ctx), inst(p->args[1].get(), b, ctx));
+        case PKind::Cond: return inst(p->args[0].get(), b, ctx);
+    }
+    return Expr();
+}
+
+}  // namespace
+
+Expr instantiate(const Pattern& tmpl, const Bindings& b, Context* ctx) { return inst(tmpl.root().get(), b, ctx); }
+
+// ---------------------------------------------------------------- rules
+
+Rule make_rule(const PatPtr& lhs, const PatPtr& rhs, CondFn cond, const std::string& name) {
+    Rule r;
+    r.lhs = Pattern(lhs);
+    r.rhs = Pattern::in_scope(rhs, r.lhs);
+    r.cond = std::move(cond);
+    r.name = name;
+    return r;
+}
+
+Rule make_rule_fn(const PatPtr& lhs, RhsFn fn, CondFn cond, const std::string& name) {
+    Rule r;
+    r.lhs = Pattern(lhs);
+    r.fn = std::move(fn);
+    r.cond = std::move(cond);
+    r.name = name;
+    return r;
+}
+
+namespace {
+
+struct Engine {
+    const std::vector<Rule>& rules;
+    ExprMap<Expr> memo;
+    size_t applications = 0;
+
+    bool fire(const Rule& r, const Expr& v, Expr& out) {
+        bool fired = false;
+        for_each_match(r.lhs, v, [&](const Bindings& b) {
+            if (r.cond && !r.cond(b)) return true;
+            out = r.fn ? r.fn(b, v.ctx()) : instantiate(r.rhs, b, v.ctx());
+            fired = true;
+            return false;
+        });
+        return fired;
+    }
+
+    Expr go(const Expr& v) {
+        auto it = memo.find(v);
+        if (it != memo.end()) return it->second;
+        Expr out;
+        for (const Rule& r : rules) {
+            if (fire(r, v, out)) {
+                ++applications;
+                memo.emplace(v, out);
+                return out;
+            }
+        }
+        out = descend(v);
+        memo.emplace(v, out);
+        return out;
+    }
+
+    Expr descend(const Expr& v) {
+        Context* ctx = v.ctx();
+        switch (v.kind()) {
+            case Kind::Call: {
+                const auto& c = as<CallNode>(v);
+                std::vector<Expr> kids;
+                kids.reserve(c.args.size());
+                bool changed = false;
+                for (const Expr& a : c.args) {
+                    kids.push_back(go(a));
+                    changed |= kids.back() != a;
+                }
+                return changed ? call(c.head, kids, ctx) : v;
+            }
+            case Kind::Pow: {
+                const auto& p = as<PowNode>(v);
+                Expr b = go(p.base), e = go(p.exp);
+                return (b == p.base && e == p.exp) ? v : pow(b, e);
+            }
+            case Kind::Add:
+            case Kind::Mul: {
+                std::vector<Expr> terms = term_view(v), kids;
+                kids.reserve(terms.size());
+                bool changed = false;
+                for (const Expr& t : terms) {
+                    kids.push_back(go(t));
+                    changed |= kids.back() != t;
+                }
+                if (!changed) return v;
+                return v.kind() == Kind::Add ? add(ctx, kids) : mul(ctx, kids);
+            }
+            default: return v;
+        }
+    }
+};
+
+}  // namespace
+
+Expr rewrite(const Expr& e, const std::vector<Rule>& rules, RewriteStats* stats) {
+    Engine eng{rules, {}, 0};
+    Expr r = eng.go(e);
+    if (stats) {
+        stats->steps += 1;
+        stats->applications += eng.applications;
+    }
+    return r;
+}
+
+Expr rewrite_fixpoint(const Expr& e, const std::vector<Rule>& rules, size_t max_steps, RewriteStats* stats) {
+    Engine eng{rules, {}, 0};
+    std::vector<Expr> history{e};
+    ExprMap<size_t> seen;  // DAG nodes are canonical per context, so node identity is structural equality
+    seen.emplace(e, 0);
+    Expr cur = e;
+    for (size_t step = 1; step <= max_steps; ++step) {
+        Expr next = eng.go(cur);
+        if (stats) {
+            stats->steps = step;
+            stats->applications = eng.applications;
+        }
+        if (next == cur) return cur;
+        auto it = seen.find(next);
+        if (it != seen.end())
+            throw ReplacementLimitError("rewriteFixpoint: the rules cycle (period " +
+                                        std::to_string(history.size() - it->second) + ", back at the state of step " +
+                                        std::to_string(it->second) + " after " + std::to_string(step) + " steps)");
+        seen.emplace(next, history.size());
+        history.push_back(next);
+        cur = std::move(next);
+    }
+    throw ReplacementLimitError("rewriteFixpoint: no fixed point within " + std::to_string(max_steps) + " steps");
+}
+
+}  // namespace wolfsymb::rw

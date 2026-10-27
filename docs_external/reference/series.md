@@ -289,7 +289,7 @@ str(evaluate(c, backend='arb', digits=15)), str(evaluate(exp(sin(1)), backend='a
 series(1/x, x, -oo, 3)
 ```
 ```text
-! UnsupportedDomainError: expansions at -oo: substitute x -> -x and expand at oo
+= 1 / x + O(1 / x^4)
 ```
 
 ```python

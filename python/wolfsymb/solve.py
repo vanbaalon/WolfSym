@@ -606,7 +606,7 @@ class AssumedSolutions:
 
 
 @_accepts_budget
-def solve(equations, unknowns, *, assumptions=None, report=False):
+def solve(equations, unknowns, *, assumptions=None, report=False, domain=None, principal=False):
     """Solve polynomial equations, optionally filtering under scoped assumptions.
 
     With facts, returns AssumedSolutions with exact candidates and residual
@@ -619,6 +619,12 @@ def solve(equations, unknowns, *, assumptions=None, report=False):
     facts = Assumptions(current_assumptions(), assumptions)
     equations = list(equations)
     unknowns = list(unknowns)
+    from . import transsolve      # C5a: non-polynomial equations (and domain=) go to transsolve
+    if domain is not None or transsolve.is_nonpolynomial(equations, unknowns):
+        value = transsolve.solve_nonpolynomial(equations, unknowns, domain=domain or "complexes",
+                                               principal=principal, assumptions=assumptions)
+        return {"value": value, "assumptions": list(facts.predicates), "residual_assumptions": list(facts.residual),
+                "required_conditions": [], "solution_conditions": list(value.conditions)} if report else value
     required = []
     if facts.predicates or report:
         for e in equations:

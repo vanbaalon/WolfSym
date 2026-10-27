@@ -28,6 +28,15 @@ discriminant(x**3 - a*x + b, x)
 = 4 * a^3 - 27 * b^2
 ```
 
+### Scripts
+
+```ws
+discriminant(a x^2 + b x + c, x)
+```
+```text
+b^2 - 4 * a * c
+```
+
 ## Related functions
 
 [`resultant`](resultant.md) · [`solve`](solve.md)

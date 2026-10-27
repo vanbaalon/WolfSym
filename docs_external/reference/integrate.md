@@ -3,6 +3,9 @@
 > `integrate(f, x)`  
 > an antiderivative of f in x (no constant).
 >
+> `integrate(f, x, assumptions=conditions, report=True)`  
+> scoped refinement plus retained input-domain and residual-assumption metadata.
+>
 > `integrate(f, x, a, b)`  
 > the definite integral from a to b (a, b may be -oo, oo).
 >
@@ -14,6 +17,12 @@
 >
 > `integrate(f, x, special=False)`  
 > an elementary antiderivative only; NonElementaryError with a proof when none exists.
+>
+> `integrate(f, x, rational_forms="radicals")`  
+> logarithmic parts of rational integrals as explicit real forms whatever their size.
+>
+> `integrate(f, x, real=True)`  
+> logarithms of real functions that change sign written as log(u²)/2 (= log|u|): integrate(1/x, x, real=True) = log(x²)/2.
 
 *Module:* `wolfsymb`
 
@@ -35,6 +44,13 @@
 ## Examples
 
 ### Basic examples
+
+```python
+integrate(sqrt(k*k), x, assumptions='k>=0', report=True)['value']
+```
+```text
+= k * x
+```
 
 ```python
 integrate(x * sin(3*x), x)
@@ -125,6 +141,20 @@ integrate(besselK(0, x), x, 0, oo, backend='arb', digits=20)
 ```
 
 ```python
+integrate(1/(x**3 + x + 1), x, rational_forms='rootsum')
+```
+```text
+= rootSum(t^3 + t + 1, log(x - t) / (3 * t^2 + 1), t)
+```
+
+```python
+integrate(1/(x**4 + 1), x, rational_forms='radicals')
+```
+```text
+= sqrt(2) * atan(sqrt(2) * x - 1) / 4 + sqrt(2) * atan(sqrt(2) * x + 1) / 4 - sqrt(2) * log(x^2 - sqrt(2) * x + 1) / 8 + sqrt(2) * log(x^2 + sqrt(2) * x + 1) / 8
+```
+
+```python
 a, b, c, u = symbols('a b c u')
 integrate(1/sqrt((a - x)*(b - x)*(x - c)), x, c, u, assume='a > b > u > c')
 ```
@@ -157,7 +187,7 @@ integrate(1/sqrt(1 - k**2*sin(x)**2), x)
 integrate(sqrt(x**2 + x + 1), x)
 ```
 ```text
-= x * sqrt(x^2 + x + 1) / 2 + 3 * log(2 * x + 2 * sqrt(x^2 + x + 1) + 1) / 8 + sqrt(x^2 + x + 1) / 4
+= sqrt(x^2 + x + 1) * (x / 2 + 1/4) + 3 * log(2 * x + 2 * sqrt(x^2 + x + 1) + 1) / 8
 ```
 
 ```python
@@ -255,7 +285,7 @@ except Exception as err:
     print(err)
 ```
 ```text
-integrate: the integral diverges at 0: the integrand behaves like x^(-1) with Re <= -1 there (Gamma(0) is infinite) (Euler integrals); the antiderivative route: integrate: the limit at oo is not decided
+integrate: the integral diverges at 0: the integrand behaves like x^(-1) with Re <= -1 there (Gamma(0) is infinite) (Euler integrals); the antiderivative route: integrate: the integral diverges at 0 (the antiderivative expIntegralEi(-x) tends to -oo)
 ```
 
 ### Real and continuous forms
@@ -378,6 +408,59 @@ integrate(exp(exp(x)), x)
 = expIntegralEi(exp(x))
 ```
 
+```python
+# Ei of complex arguments, in the conjugate pair that is real for real x
+integrate(exp(x)*sin(x)/x, x)
+```
+```text
+= 1/2 * I * (expIntegralEi((1 - I) * x) - expIntegralEi((1 + I) * x))
+```
+
+```python
+# polylogarithms of higher weight
+integrate(log(x)**2/(1 - x), x)
+```
+```text
+= 2 * polyLog(3, x) - log(x)^2 * log(1 - x) - 2 * log(x) * polyLog(2, x)
+```
+
+```python
+integrate(log(1 + x)**2/x, x)
+```
+```text
+= log(-x) * log(x + 1)^2 + 2 * log(x + 1) * polyLog(2, x + 1) - 2 * polyLog(3, x + 1)
+```
+
+```python
+integrate(polyLog(2, x)/x, x)
+```
+```text
+= polyLog(3, x)
+```
+
+```python
+# trigonometric functions of inverse functions are rewritten algebraically
+integrate(sin(atan(x)), x)
+```
+```text
+= sqrt(x^2 + 1)
+```
+
+```python
+integrate(log(exp(x**2)), x)
+```
+```text
+= x^3 / 3
+```
+
+```python
+# real=True: log|u| forms
+integrate(1/x, x, real=True)
+```
+```text
+= log(x^2) / 2
+```
+
 ### Hypergeometric answers
 
 ```python
@@ -439,10 +522,14 @@ pi / 4
 | `digits` | int | `30` | correct significant digits of the Ball returned with backend="arb" (default 30); ignored by the exact backend. |
 | `assume` |  | `None` | region of the parameters, as a string of inequality chains ("a > b > u > c", "0 < k < 1 && p > 0") or comparison expressions. Sample values inside it orient the factors of elliptic integrals, decide convergence conditions and the half plane of parameter-dependent poles; the result holds on that region. None (default): the result is piecewise(value, region, integral(...)) on the region of default sample values. |
 | `special` | bool | `True` | True (default): special-function answers (Ei, li, erf, erfi, Si, Ci, Shi, Chi, Fresnel, Li₂, hypergeometric) are allowed when no elementary antiderivative exists; False: elementary answers only, and an integral that the Risch algorithm proves non-elementary raises NonElementaryError (E_NOT_ELEMENTARY) with the proof in `err.data["proof"]`. |
+| `real` | bool | `False` | False (default): the antiderivative keeps Mathematica's convention, integrate(1/x, x) = log(x) (complex by the constant iπ for x < 0); logarithms of transcendental or algebraic functions that change sign are always made real by `realform`. True: every log(u) of a real u that is negative somewhere on the real domain of f becomes log(u²)/2 (same derivative u'/u, real on both sides); checked numerically, and left alone when the check fails. |
+| `rational_forms` | str | `'auto'` | how logarithmic parts of rational integrals are written. "auto" (default): real logarithms and arctangents of polynomials (Rioboo; radicals, real radical towers Q(sqrt a, sqrt b, ...) or cos/sin of rational multiples of pi) when that form is verified and has at most max(600, 3 x the rootSum's) leaves, and forms needing a non-pure cubic (Cardano, cosine form) only when not longer than the rootSum; otherwise rootSum. "radicals": the shortest verified explicit form, up to 20000 leaves. "rootsum": rootSum for every part whose residue polynomial has degree >= 3. |
+| `assumptions` |  | `None` | Stage 2 scoped predicates or Assumptions; distinct from the legacy assume region-selection option. Unsupported facts remain residual constraints. For definite integration these may constrain parameters, but assumptions on the integration variable are rejected until interval-wide validity can be proved; use the bounds for its domain. |
+| `report` | bool | `False` | False: the existing expression/Ball return. True: value, assumptions, residual_assumptions and required_conditions from the retained input domain. |
 
 ## Returns
 
-An expression. Without `assume`, a definite integral whose value depends on the region of its parameters is `piecewise(value, region, integral(f, x, a, b))`; a result valid under a convergence condition is `piecewise(value, condition, divergent())`. With backend="arb" a `Ball`.
+An expression. Without `assume`, a definite integral whose value depends on the region of its parameters is `piecewise(value, region, integral(f, x, a, b))`; a result valid under a convergence condition is `piecewise(value, condition, divergent())`. With backend="arb" a `Ball`. With report=True, a dictionary containing the value and scoped/domain metadata.
 
 ## Conventions
 

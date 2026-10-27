@@ -36,13 +36,26 @@ from .algebra import (
 from ._core import Context, Expr, FunctionHead
 from .solve import AlgebraicFunction, AlgebraicNumber, ParametricSolutions, Solutions, AssumedSolutions, solve
 from .trig import exp_to_trig, trig_expand, trig_identity, trig_reduce, trig_simplify, trig_to_exp
+from .specialvalues import special_value, special_values
 from .calculus import dsolve, euler_lagrange, integrate, power_expand, power_recurrence, substitute_function
 from .rootsum import root_sum, root_sum_explicit   # integration plan P4
+from .algebraic import root, roots, minimal_polynomial, root_reduce   # C1a algebraic numbers
+from .transsolve import (solve_transcendental, TranscendentalSolutions, product_log, product_log_numeric,   # C5a
+                         product_log_derivative)
+from .polytools import (RootInterval, decompose, factor_square_free, interpolating_polynomial, polynomial_gcd,
+                        polynomial_lcm, polynomial_quotient, polynomial_quotient_remainder, polynomial_reduce,
+                        polynomial_remainder, root_intervals, subresultants)   # core plan C2
 from .geometry import Metric
 from .assumptions import Assumptions, assuming, refine, complex_expand, full_simplify
 from .matrices import (PackedMatrix, packed_matrix, normal, SparseArray, linear_solve, LinearSolveFunction, row_reduce, matrix_rank,
                        null_space, coefficient_arrays, matrix_power, matrix_dot, matrix_transpose,
                        matrix_det, matrix_inverse, lattice_reduce)
+from .numbertheory import (factor_integer, prime_q, next_prime, prime, prime_pi, divisors, divisor_sigma, euler_phi,
+                           moebius_mu, jacobi_symbol, kronecker_symbol, power_mod, chinese_remainder, extended_gcd,
+                           integer_digits, continued_fraction, from_continued_fraction, convergents)   # C8
+from .rsolve import rsolve, generating_function, series_coefficient   # C7 recurrences
+from .denest import rationalize_denominator, denest as denest_radicals   # C1b-lite: denesting, rationalising
+from .gammasimp import gamma_simplify   # C3.5
 from .script import run_script
 from .api import (
     add,
@@ -264,6 +277,7 @@ from .api import (
     mpl,
 )
 from .eta import EtaAlgebra
+from .limits_c6 import max_limit, min_limit, directional_limit  # C6: limsup/liminf, Mathematica Direction
 from .api import eta  # the function, not the submodule wolfsymb.eta
 from . import viz  # portable browser graphics; no renderer process at import time
 from . import polylog  # numerics: wolfsymb.polylog.mzv, hpl, G, ...

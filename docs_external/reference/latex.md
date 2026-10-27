@@ -52,7 +52,8 @@ latex(diff(f(x), x))
 latex(x**2/y, page_width=None)
 ```
 ```text
-= \frac{x^{2}}{y}
+! UsageError: latex: unknown option 'page_width'
+  hint: latex accepts: expr
 ```
 
 ### Possible issues
@@ -66,12 +67,6 @@ latex(E)
 ```text
 = e^{1}
 ```
-
-## Options
-
-| Option | Type | Default | Meaning |
-|---|---|---|---|
-| `page_width` | float \| None | `None` | Omit ``page_width`` for the original canonical single-line projection. For pagination use ``wolfsymb.math_layout.layout_latex`` on that projection. |
 
 ## Related functions
 

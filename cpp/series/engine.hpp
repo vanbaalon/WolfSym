@@ -464,6 +464,7 @@ public:
 
 private:
     NodeP build_call(const Expr& e);
+    NodeP build_c6(const Expr& e);  // rules_c6.cpp: polylogarithms, inverse hyperbolics at infinity, LogGamma; nullptr = not handled
     std::vector<std::unique_ptr<Node<R>>> pool_;
     ExprMap<NodeP> memo_;
     ExprMap<bool> dep_;

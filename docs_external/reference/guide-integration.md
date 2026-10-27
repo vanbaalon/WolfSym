@@ -7,8 +7,13 @@ Lazard-Rioboo-Trager (real logarithms and arctangents, or `rootSum`); elementary
 Risch-Norman and the transcendental Risch algorithm, which proves "not elementary" (NonElementaryError) where no
 special-function answer (Ei, li, erf, Si, Ci, Fresnel, Li₂, 2F1) exists. Integrands R(x, sqrt(P)) with P of degree 3
 or 4 are reduced by Carlson's method to R_F, R_D, R_J and written in Legendre's F, E, Pi; trigonometric forms such
-as 1/sqrt(1 - k^2 sin^2 x) give G&R's F(x, k), E(x, k), Pi(x, n, k). Pseudo-elliptic integrals are decided by the
-torsion test (`algint.pseudoelliptic`). Definite integrals also use residues, hyperlogarithms (MZVs), creative
+as 1/sqrt(1 - k^2 sin^2 x) give G&R's F(x, k), E(x, k), Pi(x, n, k); the antiderivative of a quartic without real
+roots is real and continuous on the whole line, third kind included, and a radicand with several real intervals gives
+a piecewise function. Pseudo-elliptic integrals are decided by the torsion test (`algint.pseudoelliptic`: parameters,
+residue fields to degree 12, Q-relations detected). R(x, sqrt(P)) with deg P >= 5 (genus >= 2) is reduced in the
+hyperelliptic function field (`hyperelliptic.reduce`): the algebraic part and logarithms of Pell-Abel units come out
+explicitly, the remaining basis integrals stay unevaluated `integral` nodes with certified numerics.
+Definite integrals also use residues, hyperlogarithms (MZVs), creative
 telescoping (hyperexponential and holonomic integrands) and, last, numerical identification by PSLQ (message
 W_IDENTIFIED: not a proof). On Gradshteyn-Ryzhik 3.13-3.18 (583 definite entries) and 2.58-2.62 (298 indefinite
 entries) all are solved and correct. Sums with symbolic or infinite bounds: polynomial, geometric, rational
@@ -50,6 +55,8 @@ modulus k. The guide docs_external/definite-integration.md walks through all rou
 - [`algint.integrate_algebraic`](algint.integrate_algebraic.md) — an antiderivative of a sum of R(x)·√P terms (deg P ≤ 4), valid around the sample.
 - [`algint.integrate_trig`](algint.integrate_trig.md) — an antiderivative of an algebraic function of sin, cos (tan, …) of c·x.
 - [`algint.pseudoelliptic`](algint.pseudoelliptic.md) — the pseudo-elliptic decision for ∫ R(x, √P) dx, deg P = 3 or 4: elementary or not, the torsion orders, an antiderivative.
+- [`hyperelliptic.reduce`](hyperelliptic.reduce.md) — (G, B, extras): R/√s = d(G√s) + Σ B[i] x^i/√s + Σ A_j/q_j/√s, deg s ≥ 5.
+- [`hyperelliptic.numeric_value`](hyperelliptic.numeric_value.md) — (value, radius): F with `integral` nodes at a real point.
 
 ## Definite integrals: residues and hyperlogarithms
 
@@ -68,6 +75,8 @@ modulus k. The guide docs_external/definite-integration.md walks through all rou
 - [`telescoping.holonomicTelescoping`](telescoping.holonomicTelescoping.md) — (coefficients [c_0, ..., c_r], certificate Q) with Σ c_j D_tʲ f = D_x Q for a holonomic f(x, t), or None.
 - [`telescoping.holonomicODE`](telescoping.holonomicODE.md) — the ODE of F(t) = ∫_a^b f dx for a holonomic integrand, or None.
 - [`telescoping.ellipticMoment`](telescoping.ellipticMoment.md) — ∫₀¹ g(x) K(x²) dx (or E with kind="E") for a polynomial g, exactly.
+- [`besselint.holonomicAntiderivative`](besselint.holonomicAntiderivative.md) — an antiderivative of P(x) g(x) in the module of the special factor g and its derivative, or None.
+- [`besselint.mellinIntegral`](besselint.mellinIntegral.md) — ∫₀^∞ f dx for c x^s B(a x), B = K, J, Y, or a product of two equal-argument K or J, by the Mellin table.
 
 ## Identification and diagnostics
 

@@ -67,7 +67,7 @@ x + oo
 series(exp(x), x, -oo, 3)
 ```
 ```text
-! UnsupportedDomainError: expansions at -oo: substitute x -> -x and expand at oo
+= exp(x) * (1 + O(1 / x^4))
 ```
 
 ## Related functions

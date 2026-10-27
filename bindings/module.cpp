@@ -46,6 +46,11 @@ using namespace wolfsymb;
 
 void bind_algebra(nb::module_& m);  // bindings/algebra.cpp
 void bind_polylog(nb::module_& m);  // bindings/polylog.cpp
+void bind_polytools(nb::module_& m);  // bindings/polytools.cpp
+void bind_rewrite(nb::module_& m);  // bindings/rewrite.cpp
+void bind_numbertheory(nb::module_& m);  // bindings/numbertheory.cpp
+void bind_algebraic(nb::module_& m);  // bindings/algebraic.cpp
+void bind_lambertw(nb::module_& m);  // bindings/lambertw.cpp
 int wolfsymb_display_mode();
 
 namespace {
@@ -680,6 +685,15 @@ NB_MODULE(_core, m) {
         },
         nb::arg("expr"), nb::arg("var"), nb::arg("point"), nb::arg("at_infinity"), nb::arg("order"), nb::arg("side") = 1);
     m.def(
+        "series_parts_minus_infinity",
+        [](const Expr& e, const Expr& var, nb::handle order) {
+            Num n = num_from_python(order);
+            nb::gil_scoped_release release;
+            InterruptScope interruptible;
+            return series_parts_minus_infinity(e, var, n);
+        },
+        nb::arg("expr"), nb::arg("var"), nb::arg("order"));
+    m.def(
         "series_terms",
         [](const Expr& e, const Expr& var, nb::handle point, bool at_infinity, long count) {
             Expr p = at_infinity ? var.ctx()->zero() : need(point, var.ctx());
@@ -955,6 +969,11 @@ NB_MODULE(_core, m) {
 
     bind_algebra(m);
     bind_polylog(m);
+    bind_polytools(m);
+    bind_rewrite(m);
+    bind_numbertheory(m);
+    bind_algebraic(m);
+    bind_lambertw(m);
 
     m.def("set_display_syntax", [](const std::string& s) {
         if (s == "facet") g_display = 0;

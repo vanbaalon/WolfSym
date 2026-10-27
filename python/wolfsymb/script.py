@@ -2032,6 +2032,7 @@ _NOT_LISTABLE = {"solve", "solveFor", "dsolve", "eliminate", "groebner",
                  "part", "first", "last", "flatten", "map", "apply", "get", "det", "dot", "inverse", "matrix",
                  "eigenvalues", "matrixExp", "linearSolve", "matrixRank", "rowReduce", "nullSpace",
                  "coefficientArrays", "sparseArray", "matrixPower", "latticeReduce",
+                 "chineseRemainder", "extendedGCD", "fromContinuedFraction", "convergents",
                  "transpose", "trace", "diag", "metric", "components", "listPlot", "gridPlot", "overlayPlot",
                  "savePlot", "publishPlot", "expressionGraph", "tensorNetwork"}
 _FIRST_LISTABLE = {"seriesCoefficient", "coefficient", "coefficientList", "exponent", "taylorCoefficient"}
@@ -2348,7 +2349,24 @@ def _rhs(eq):
     return eq.rhs if isinstance(eq, Equation) else eq
 
 
-def _solve(eqs, unknowns):
+def _factor_call(e, extra):
+    """factor(e, ...): GaussianIntegers -> True is supported, Extension -> ... is a coded error (C1c)."""
+    from .algebraic import factor_args
+    pos, kw = factor_args(extra)
+    return _deep(lambda x: api.factor(x, *pos, **kw), e)
+
+
+def _canon_solution(v, radicals=True):
+    """A solution value as an expression: the solver's AlgebraicNumber (irreducible factors of degree >= 3) becomes
+    radicals (degree 3-4, radicals=True) or a root(...) object (core plan C1a)."""
+    from .solve import AlgebraicNumber
+    if isinstance(v, AlgebraicNumber):
+        from .algebraic import algebraic_number_to_expr
+        v = algebraic_number_to_expr(v, radicals)
+    return calculus.canonical(v)
+
+
+def _solve(eqs, unknowns, *opts):
     from .assumptions import current_assumptions, filter_solutions
     from .domain import domain_info
     facts = current_assumptions()
@@ -2368,7 +2386,9 @@ def _solve(eqs, unknowns):
                 pass  # nonpolynomial solver paths keep their existing contract
     if any(facts.ask(p) is False for p in required):
         raise UnsupportedDomainError("assumptions select an excluded or nongeneric solve domain; specialize the equations first")
-    result = _solve_unconditional(eqs, unknowns)
+    radicals = not any(isinstance(o, tuple) and len(o) == 2 and str(o[0]).lower() == "radicals"
+                       and str(o[1]).lower() in ("false", "0") for o in opts)
+    result = _solve_unconditional(eqs, unknowns, radicals, _transsolve_options(opts))
     rows, conditions = filter_solutions([dict(row) for row in result], facts, required)
     if _CURRENT is not None and hasattr(_CURRENT, "compatibility_domains"):
         _CURRENT.compatibility_domains.extend({"condition": str(p), "discharged": False,
@@ -2379,7 +2399,17 @@ def _solve(eqs, unknowns):
     return [[Rule((s, v)) for s, v in row.items()] for row in rows]
 
 
-def _solve_unconditional(eqs, unknowns):
+def _transsolve_options(opts):
+    """domain -> reals|complexes|positives|integers and principal -> true for non-polynomial solve (C5a)."""
+    out = {}
+    for o in opts:
+        if isinstance(o, tuple) and len(o) == 2 and str(o[0]).lower() in ("domain", "principal"):
+            v = str(o[1]).strip('"').lower()
+            out[str(o[0]).lower()] = v if str(o[0]).lower() == "domain" else v in ("true", "1")
+    return out
+
+
+def _solve_unconditional(eqs, unknowns, radicals=True, transopts=None):
     """Solutions as a list of lists of rules (one list per solution)."""
     eqs = eqs if isinstance(eqs, list) else [eqs]
     unknowns = unknowns if isinstance(unknowns, list) else [unknowns]
@@ -2394,6 +2424,13 @@ def _solve_unconditional(eqs, unknowns):
                 roots = calculus._solve_for(forms[0], u)
             except UnsupportedDomainError:
                 roots = None
+            if roots is None or (transopts and "domain" in transopts):
+                from . import transsolve
+                if transsolve.is_nonpolynomial([forms[0]], [u]) or (transopts and "domain" in transopts):
+                    S = transsolve.solve_nonpolynomial([forms[0]], [u], **(transopts or {}))
+                    if _CURRENT is not None and not S.complete:
+                        _CURRENT.warn("solve: the solution list may be incomplete: " + "; ".join(S.messages), "W_REGION")
+                    return [[Rule((u, v[u]))] for v in S.exact()]
         if roots is not None:
             return [[Rule((u, simplify_full(r)))] for r in roots]
     # systems: replace applied functions by symbols, try the linear solver, then the polynomial
@@ -2409,7 +2446,7 @@ def _solve_unconditional(eqs, unknowns):
     from .solve import solve as poly_solve
     nums = [api.numerator(api.together(f)) for f in forms]
     result = poly_solve(nums, syms).exact()
-    return [[Rule((u, calculus.canonical(sol[s]))) for u, s in zip(unknowns, syms)] for sol in result]
+    return [[Rule((u, _canon_solution(sol[s], radicals))) for u, s in zip(unknowns, syms)] for sol in result]
 
 
 def _replace_all(e, olds, news):
@@ -2869,6 +2906,9 @@ def _numeric_or_symbolic(e, digits=20):
         return [_numeric_or_symbolic(x, digits) for x in e]
     e = _num(e)
     if isinstance(e, Expr) and not api.free_symbols(e):
+        if "root" in _core.function_names(e):   # exact algebraic numbers (core plan C1a)
+            from .algebraic import root_n
+            return root_n(e, digits)
         return _numeric(e, digits)
     return e
 
@@ -3979,7 +4019,7 @@ BUILTINS = {
     "rootSum": lambda p, form, t: __import__("wolfsymb.rootsum", fromlist=["root_sum"]).root_sum(_num(p), _num(form), t),
     # algebra
     "expand": lambda e, *a: _deep(lambda x: api.expand(x, *a), e), "together": lambda e, *a: _deep(lambda x: api.together(x, *a), e), "cancel": lambda e, *a: _deep(lambda x: api.cancel(x, *a), e),
-    "factor": lambda e, *a: _deep(lambda x: api.factor(x, *a), e), "apart": lambda e, x=None: api.apart(_num(e), x) if x is not None else api.apart(_num(e)),
+    "factor": lambda e, *a: _factor_call(e, a), "apart": lambda e, x=None: api.apart(_num(e), x) if x is not None else api.apart(_num(e)),
     "simplify": lambda e: _deep(api.simplify, e),
     "fullSimplify": lambda e: _deep(__import__("wolfsymb.assumptions", fromlist=["full_simplify"]).full_simplify, e),
     "mmaRe": lambda e: _deep(api.re, e), "mmaIm": lambda e: _deep(api.im, e),
@@ -3995,6 +4035,12 @@ BUILTINS = {
     "coefficientArrays": matrices.coefficient_arrays, "sparseArray": matrices.script_sparse,
     "packedMatrix": matrices.packed_matrix,
     "matrixPower": matrices.matrix_power, "latticeReduce": matrices.lattice_reduce,
+    **__import__("wolfsymb.numbertheory", fromlist=["SCRIPT_FUNCTIONS"]).SCRIPT_FUNCTIONS,   # C8 number theory
+    **__import__("wolfsymb.rsolve", fromlist=["SCRIPT_FUNCTIONS"]).SCRIPT_FUNCTIONS,   # C7 rsolve, generatingFunction
+    **__import__("wolfsymb.transsolve", fromlist=["SCRIPT_FUNCTIONS"]).SCRIPT_FUNCTIONS,   # C5a productLog
+    **__import__("wolfsymb.algebraic", fromlist=["SCRIPT_FUNCTIONS"]).SCRIPT_FUNCTIONS,   # C1a root, roots, minimalPolynomial, rootReduce
+    **__import__("wolfsymb.denest", fromlist=["SCRIPT_FUNCTIONS"]).SCRIPT_FUNCTIONS,   # denest, rationalizeDenominator
+    **__import__("wolfsymb.gammasimp", fromlist=["SCRIPT_FUNCTIONS"]).SCRIPT_FUNCTIONS,   # gammaSimplify
     "residue": _residue, "nsolve": lambda eqs, xs: [[Rule((r[0], _numeric_or_symbolic(r[1]))) for r in sol] for sol in _solve(eqs, xs)],
     "solve": _solve, "solveFor": _solve_for, "lhs": _lhs, "rhs": _rhs, "zeroForm": lambda eq: calculus._as_zero_form(eq),
     # calculus
@@ -4012,6 +4058,7 @@ BUILTINS = {
     "trigReduce": lambda e: trig.trig_reduce(_num(e)), "trigExpand": lambda e: trig.trig_expand(_num(e)),
     "trigSimplify": lambda e: trig.trig_simplify(_num(e)), "trigToExp": lambda e: trig.trig_to_exp(_num(e)),
     "expToTrig": lambda e: trig.exp_to_trig(_num(e)),
+    "specialValues": lambda e: __import__("wolfsymb.specialvalues", fromlist=["special_values"]).special_values(_num(e)),
     # metrics in components
     "metric": _metric, "diag": geometry.diag, "matrix": _matrix, "inverse": _exact_inverse,
     "det": _exact_det,
@@ -4047,6 +4094,13 @@ BUILTINS = {
     "map": lambda f, xs: _map(f, xs), "get": _at_key, "first": lambda v: _nonempty(v, "first")[0],
     "last": lambda v: _nonempty(v, "last")[-1], "flatten": lambda v, n=None: _flatten(v, n),
 }
+from .polytools import SCRIPT_VARIABLE_POSITIONS as _POLYTOOLS_VARS, script_builtins as _polytools_script   # core plan C2
+BUILTINS.update(_polytools_script())
+_VARIABLE_POSITIONS.update(_POLYTOOLS_VARS)
+from .rewrite import script_builtins as _rewrite_script   # core plan C9
+LIBRARY.update(_rewrite_script())   # library functions take their lists whole (no listable threading)
+BUILTINS.update(_rewrite_script())
+
 CONSTANTS = {"I": lambda: api.I, "pi": lambda: api.pi, "inf": lambda: api.oo, "EulerGamma": lambda: api.EulerGamma,
              "Catalan": lambda: api.Catalan,
              "All": lambda: api.symbol("All"),

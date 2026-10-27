@@ -714,7 +714,11 @@ def parse(text: str, dialect: str | None = None, symbols: Mapping[str, Expr] | N
     """
     if dialect is None:
         dialect = "mathematica" if _syntax == "mathematica" else "surface"
-    return _core.parse(text, dialect, dict(symbols or {}), context, strict)
+    e = _core.parse(text, dialect, dict(symbols or {}), context, strict)
+    if "root" in text:   # root(x^5 - x + 1, 1) reads back as the canonical root object
+        from .algebraic import canonical_roots
+        e = canonical_roots(e)
+    return e
 
 
 def to_text(expr: Expr, projection: str = "surface") -> str:
@@ -1701,6 +1705,9 @@ def series(expr, x: Expr, point=0, order=6, *, terms: int | None = None, side: i
     side=+1 writes log(x - point), the principal-branch expansion for x > point.
     """
     expr = _as_expr(expr, x.context)
+    if point is _minus_oo and terms is None:  # x -> -oo: expansion in 1/x, logarithms as log(-x)
+        parts = _core.series_parts_minus_infinity(expr, x, order)
+        return parts[0] if len(parts) == 1 else SeriesSum(parts)
     p, inf = _point(point, x.context)
     if terms is not None:
         return _core.series_terms(expr, x, p if p is not None else 0, inf, terms)
@@ -1781,11 +1788,16 @@ def limit(expr, x: Expr, point, direction: str = "both"):
     ``direction``: "both" (default), "+" (from above) or "-" (from below).
     Returns an expression, oo, -oo, zoo (complex infinity), Indeterminate
     (one-sided limits differ) or Unknown (not decided).
+
+    Mathematica's Direction vocabulary is also accepted (see ``limits_c6``): "FromAbove" and -1 (through
+    larger values), "FromBelow" and 1 (through smaller values), "Reals", "Complexes", or a complex number
+    d for the ray x = point - d s (``direction=-1j``: from the upper half plane).
     """
     expr = _as_expr(expr, x.context)
     dirs = {"both": 0, "+": 1, "above": 1, "-": -1, "below": -1}
-    if direction not in dirs:
-        raise ValueError("direction must be 'both', '+' or '-'")
+    if not isinstance(direction, str) or direction not in dirs:
+        from .limits_c6 import directional_limit
+        return directional_limit(expr, x, point, direction)
     if point is oo or point is _minus_oo:
         v = _limit_value(_core.limit(expr, x, 0, 1 if point is oo else -1, 0))
     else:
@@ -2208,8 +2220,14 @@ def _has_trig(e) -> bool:
 
 def simplify(expr, propose=None, estimate=None, measure: str = "leaf_count",
              budget: Budget | None = None, max_states: int = 200, max_candidates: int = 64,
-             patience: int = 50, report: bool = False, assumptions=None):
+             patience: int = 50, report: bool = False, assumptions=None,
+             denest: bool = True, rationalize=None, gamma: bool = True):
     """Refine under scoped assumptions, then run bounded exact simplification search.
+
+    ``denest`` (default True) denests ``sqrt(a + b sqrt(c))`` and cube roots when the result is proved equal and not
+    larger; ``rationalize`` (default None = numeric algebraic denominators always; True or "always" also conjugates
+    symbolic radicals with conditions; False off); ``gamma`` (default True) reduces Gamma, factorial, binomial,
+    pochhammer and beta ratios (wolfsymb.denest, wolfsymb.gammasimp).
 
     Assumptions accepts native predicates, strings or Assumptions. report=True
     includes required_conditions and residual_assumptions alongside the existing
@@ -2219,11 +2237,19 @@ def simplify(expr, propose=None, estimate=None, measure: str = "leaf_count",
     original = _as_expr(expr)
     facts = Assumptions(current_assumptions(), assumptions)
     e = _refine(original, facts)
+    _ext = dict(denest=denest, rationalize=rationalize, gamma=gamma, facts=facts)
+    from .simplifyext import pre_simplify as _pre_simplify
+    e, _pre_conditions = _pre_simplify(e, **_ext)
     forward = symbol_substitutions(e, facts)
     back = {v: k for k, v in forward.items()}
     r = _simplify_search(substitute(e, forward) if forward else e, propose, estimate, measure,
                          budget, max_states, max_candidates, patience, report=True)
     r["value"] = _refine(substitute(r["value"], back) if back else r["value"], facts)
+    _post, _post_conditions = _pre_simplify(r["value"], **_ext)
+    if _post is not r["value"]:
+        r["value"] = _post
+        if measure == "leaf_count":
+            r["cost_after"] = leaf_count(_post)
     if not report:
         return r["value"]
     if back:
@@ -2231,6 +2257,7 @@ def simplify(expr, propose=None, estimate=None, measure: str = "leaf_count",
         r["trace"] = [{**step, "result": substitute(step["result"], back)} for step in r["trace"]]
     result = {**r, **_report(r["value"], original, facts, "simplify")}
     result["required_conditions"] += [ne(p, 0) for p in r["conditions"] if facts.ask(ne(p, 0)) is not True]
+    result["required_conditions"] += list(_pre_conditions) + list(_post_conditions)
     result["required_conditions"] = sorted(set(result["required_conditions"]), key=str)
     result["profile"] = f"search:{max_states}/{max_candidates}/{patience}"
     return result
@@ -2261,6 +2288,9 @@ def _simplify_search(expr, propose=None, estimate=None, measure: str = "leaf_cou
     """
     e = _as_expr(expr)
     seconds = budget.seconds if budget is not None and budget.seconds is not None else 60.0
+    from .specialvalues import call_heads as _sv_heads, special_values as _special_values
+    if _has_heads(e, _sv_heads()):
+        e = _special_values(e)      # registry of special values (wolfsymb.specialvalues, plan C4)
     if _has_heads(e, _EXACT_VALUE_HEADS):
         # exact values with nested radicals (sin(pi/12), atan(2 - sqrt(3)), polygamma(1, 1/4)): wolfsymb.trig
         from .trig import exact_values

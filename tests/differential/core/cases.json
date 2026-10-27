@@ -1,0 +1,1660 @@
+[
+ {
+  "id": "core001",
+  "input": "Simplify[Sin[x]^2+Cos[x]^2]",
+  "group": "Simplification",
+  "mathematica": {
+   "inputform": "1",
+   "leafcount": 1,
+   "seconds": 0.000294,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core002",
+  "input": "Simplify[Sqrt[8]+Sqrt[2]]",
+  "group": "Algebraic numbers",
+  "mathematica": {
+   "inputform": "3*Sqrt[2]",
+   "leafcount": 7,
+   "seconds": 0.001404,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core003",
+  "input": "Simplify[Log[x y]-Log[x]-Log[y], x>0 && y>0]",
+  "group": "Simplification",
+  "mathematica": {
+   "inputform": "0",
+   "leafcount": 1,
+   "seconds": 0.00064,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core004",
+  "input": "Simplify[Sqrt[3+2 Sqrt[2]]]",
+  "group": "Algebraic numbers",
+  "mathematica": {
+   "inputform": "Sqrt[3 + 2*Sqrt[2]]",
+   "leafcount": 13,
+   "seconds": 0.001457,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core005",
+  "input": "Simplify[Gamma[x+1]/Gamma[x]]",
+  "group": "Simplification",
+  "mathematica": {
+   "inputform": "Gamma[1 + x]/Gamma[x]",
+   "leafcount": 9,
+   "seconds": 0.000163,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core006",
+  "input": "Simplify[Cos[x]^4-Sin[x]^4-Cos[2x]]",
+  "group": "Simplification",
+  "mathematica": {
+   "inputform": "0",
+   "leafcount": 1,
+   "seconds": 0.000179,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core007",
+  "input": "FullSimplify[ArcTan[x]+ArcTan[1/x], x>0]",
+  "group": "Simplification",
+  "mathematica": {
+   "inputform": "ArcCot[x] + ArcTan[x]",
+   "leafcount": 5,
+   "seconds": 0.014846,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core008",
+  "input": "Simplify[Sqrt[x^2], x<0]",
+  "group": "Simplification",
+  "mathematica": {
+   "inputform": "-x",
+   "leafcount": 3,
+   "seconds": 0.002075,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core009",
+  "input": "Factor[x^4+1, Extension->Sqrt[2]]",
+  "group": "Algebraic numbers",
+  "mathematica": {
+   "inputform": "-((-1 + Sqrt[2]*x - x^2)*(1 + Sqrt[2]*x + x^2))",
+   "leafcount": 28,
+   "seconds": 0.001136,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core010",
+  "input": "Factor[x^4+1, GaussianIntegers->True]",
+  "group": "Algebraic numbers",
+  "mathematica": {
+   "inputform": "(-I + x^2)*(I + x^2)",
+   "leafcount": 15,
+   "seconds": 0.000198,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core011",
+  "input": "Limit[Sin[x]/x, x->0]",
+  "group": "Series and limits",
+  "mathematica": {
+   "inputform": "1",
+   "leafcount": 1,
+   "seconds": 0.010662,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core012",
+  "input": "Limit[(1+1/x)^x, x->Infinity]",
+  "group": "Series and limits",
+  "mathematica": {
+   "inputform": "E",
+   "leafcount": 1,
+   "seconds": 0.005695,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core013",
+  "input": "Limit[x Log[x], x->0]",
+  "group": "Series and limits",
+  "mathematica": {
+   "inputform": "0",
+   "leafcount": 1,
+   "seconds": 0.004344,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core014",
+  "input": "Limit[x^(1/x), x->Infinity]",
+  "group": "Series and limits",
+  "mathematica": {
+   "inputform": "1",
+   "leafcount": 1,
+   "seconds": 0.002129,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core015",
+  "input": "Limit[Gamma[x] x, x->0]",
+  "group": "Series and limits",
+  "mathematica": {
+   "inputform": "1",
+   "leafcount": 1,
+   "seconds": 0.185157,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core016",
+  "input": "Limit[(Sin[x]-x)/x^3, x->0]",
+  "group": "Series and limits",
+  "mathematica": {
+   "inputform": "-1/6",
+   "leafcount": 3,
+   "seconds": 0.005468,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core017",
+  "input": "Limit[Exp[-1/x^2]/x^10, x->0]",
+  "group": "Series and limits",
+  "mathematica": {
+   "inputform": "0",
+   "leafcount": 1,
+   "seconds": 0.019206,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core018",
+  "input": "Limit[Sqrt[x^2+x]-x, x->Infinity]",
+  "group": "Series and limits",
+  "mathematica": {
+   "inputform": "1/2",
+   "leafcount": 3,
+   "seconds": 0.007054,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core019",
+  "input": "Series[Tan[x], {x,0,8}]",
+  "group": "Series and limits",
+  "mathematica": {
+   "inputform": "SeriesData[x, 0, {1, 0, 1/3, 0, 2/15, 0, 17/315}, 1, 9, 1]",
+   "leafcount": 20,
+   "seconds": 0.0003,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core020",
+  "input": "Series[Gamma[x], {x,0,2}]",
+  "group": "Series and limits",
+  "mathematica": {
+   "inputform": "SeriesData[x, 0, {1, -EulerGamma, (6*EulerGamma^2 + Pi^2)/12, (-2*EulerGamma^3 - EulerGamma*Pi^2 + 2*PolyGamma[2, 1])/12}, -1, 3, 1]",
+   "leafcount": 45,
+   "seconds": 0.05326,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core021",
+  "input": "Series[x^x, {x,0,2}]",
+  "group": "Series and limits",
+  "mathematica": {
+   "inputform": "SeriesData[x, 0, {1, Log[x], Log[x]^2/2}, 0, 3, 1]",
+   "leafcount": 18,
+   "seconds": 0.001165,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core022",
+  "input": "Series[Exp[1/x], {x,Infinity,3}]",
+  "group": "Series and limits",
+  "mathematica": {
+   "inputform": "SeriesData[x, Infinity, {1, 1, 1/2, 1/6}, 0, 4, 1]",
+   "leafcount": 16,
+   "seconds": 0.000727,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core023",
+  "input": "Series[ArcSinh[x], {x,Infinity,3}]",
+  "group": "Series and limits",
+  "mathematica": {
+   "inputform": "SeriesData[x, Infinity, {Log[4*x^2]/2, 0, 1/4}, 0, 4, 1]",
+   "leafcount": 22,
+   "seconds": 0.050874,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core024",
+  "input": "Solve[x^5-x+1==0, x]",
+  "group": "Algebraic numbers",
+  "mathematica": {
+   "inputform": "{{x -> Root[1 - #1 + #1^5 & , 1, 0]}, {x -> Root[1 - #1 + #1^5 & , 2, 0]}, {x -> Root[1 - #1 + #1^5 & , 3, 0]}, {x -> Root[1 - #1 + #1^5 & , 4, 0]}, {x -> Root[1 - #1 + #1^5 & , 5, 0]}}",
+   "leafcount": 86,
+   "seconds": 0.003332,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core025",
+  "input": "Solve[Sin[x]==1/2, x]",
+  "group": "Solving",
+  "mathematica": {
+   "inputform": "{{x -> ConditionalExpression[Pi/6 + 2*Pi*C[1], Element[C[1], Integers]]}, {x -> ConditionalExpression[(5*Pi)/6 + 2*Pi*C[1], Element[C[1], Integers]]}}",
+   "leafcount": 39,
+   "seconds": 0.002446,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core026",
+  "input": "Solve[Exp[x]==2, x]",
+  "group": "Solving",
+  "mathematica": {
+   "inputform": "{{x -> ConditionalExpression[(2*I)*Pi*C[1] + Log[2], Element[C[1], Integers]]}}",
+   "leafcount": 19,
+   "seconds": 0.001823,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core027",
+  "input": "Solve[x^x==2, x]",
+  "group": "Solving",
+  "mathematica": {
+   "inputform": "{{x -> Log[2]/ProductLog[Log[2]]}}",
+   "leafcount": 12,
+   "seconds": 0.031535,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core028",
+  "input": "Solve[{x^2+y^2==1, x+y==1}, {x,y}]",
+  "group": "Solving",
+  "mathematica": {
+   "inputform": "{{x -> 0, y -> 1}, {x -> 1, y -> 0}}",
+   "leafcount": 15,
+   "seconds": 0.002338,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core029",
+  "input": "Sum[1/k^2, {k,1,Infinity}]",
+  "group": "Baseline (working)",
+  "mathematica": {
+   "inputform": "Pi^2/6",
+   "leafcount": 7,
+   "seconds": 0.040521,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core030",
+  "input": "Sum[Binomial[n,k], {k,0,n}]",
+  "group": "Baseline (working)",
+  "mathematica": {
+   "inputform": "2^n",
+   "leafcount": 3,
+   "seconds": 0.006971,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core031",
+  "input": "Sum[k^3, {k,1,n}]",
+  "group": "Baseline (working)",
+  "mathematica": {
+   "inputform": "(n^2*(1 + n)^2)/4",
+   "leafcount": 12,
+   "seconds": 0.001002,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core032",
+  "input": "Sum[x^k/k!, {k,0,Infinity}]",
+  "group": "Baseline (working)",
+  "mathematica": {
+   "inputform": "E^x",
+   "leafcount": 3,
+   "seconds": 0.001183,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core033",
+  "input": "Integrate[Exp[-x^2], {x,-Infinity,Infinity}]",
+  "group": "Baseline (working)",
+  "mathematica": {
+   "inputform": "Sqrt[Pi]",
+   "leafcount": 5,
+   "seconds": 0.132835,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core034",
+  "input": "Integrate[Sin[x]/x, {x,0,Infinity}]",
+  "group": "Baseline (working)",
+  "mathematica": {
+   "inputform": "Pi/2",
+   "leafcount": 5,
+   "seconds": 0.223616,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core035",
+  "input": "Integrate[Log[x]^2/(1+x^2), {x,0,Infinity}]",
+  "group": "Baseline (working)",
+  "mathematica": {
+   "inputform": "Pi^3/8",
+   "leafcount": 7,
+   "seconds": 3.501866,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core036",
+  "input": "Integrate[x^2 Exp[-a x], {x,0,Infinity}, Assumptions->a>0]",
+  "group": "Baseline (working)",
+  "mathematica": {
+   "inputform": "2/a^3",
+   "leafcount": 5,
+   "seconds": 0.091297,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core037",
+  "input": "Integrate[1/(x^4+1), x]",
+  "group": "Baseline (working)",
+  "mathematica": {
+   "inputform": "(-2*ArcTan[1 - Sqrt[2]*x] + 2*ArcTan[1 + Sqrt[2]*x] - Log[1 - Sqrt[2]*x + x^2] + Log[1 + Sqrt[2]*x + x^2])/(4*Sqrt[2])",
+   "leafcount": 64,
+   "seconds": 0.012838,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core038",
+  "input": "Integrate[Sqrt[Tan[x]], x]",
+  "group": "Baseline (working)",
+  "mathematica": {
+   "inputform": "(-1)^(3/4)*(ArcTan[(-1)^(3/4)*Sqrt[Tan[x]]] - ArcTanh[(-1)^(3/4)*Sqrt[Tan[x]]])",
+   "leafcount": 35,
+   "seconds": 0.017402,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core039",
+  "input": "DSolve[y''[x]+y[x]==0, y[x], x]",
+  "group": "Solving",
+  "mathematica": {
+   "inputform": "{{y[x] -> C[1]*Cos[x] + C[2]*Sin[x]}}",
+   "leafcount": 16,
+   "seconds": 0.021597,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core040",
+  "input": "DSolve[y'[x]==y[x]^2+x^2, y[x], x]",
+  "group": "Solving",
+  "mathematica": {
+   "inputform": "{{y[x] -> (-(BesselJ[-1/4, x^2/2]*C[1]) + x^2*(-2*BesselJ[-3/4, x^2/2] - BesselJ[-5/4, x^2/2]*C[1] + BesselJ[3/4, x^2/2]*C[1]))/(2*x*(BesselJ[1/4, x^2/2] + BesselJ[-1/4, x^2/2]*C[1]))}}",
+   "leafcount": 103,
+   "seconds": 0.059434,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core041",
+  "input": "Reduce[x^2<1, x]",
+  "group": "Solving",
+  "mathematica": {
+   "inputform": "Inequality[-1, Less, x, Less, 1]",
+   "leafcount": 6,
+   "seconds": 0.000243,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  },
+  "ws_native": "reduce(x^2 < 1, x)"
+ },
+ {
+  "id": "core042",
+  "input": "Reduce[x^2-3x+2>0 && x<5, x, Reals]",
+  "group": "Solving",
+  "mathematica": {
+   "inputform": "x < 1 || Inequality[2, Less, x, Less, 5]",
+   "leafcount": 10,
+   "seconds": 0.000365,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  },
+  "ws_native": "reduce(x^2 - 3*x + 2 > 0 and x < 5, x)"
+ },
+ {
+  "id": "core043",
+  "input": "Refine[Sqrt[x^2], x<0]",
+  "group": "Simplification",
+  "mathematica": {
+   "inputform": "-x",
+   "leafcount": 3,
+   "seconds": 0.001897,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core044",
+  "input": "ComplexExpand[Re[Exp[I x]]]",
+  "group": "Simplification",
+  "mathematica": {
+   "inputform": "Cos[x]",
+   "leafcount": 2,
+   "seconds": 0.000364,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core045",
+  "input": "FunctionExpand[Gamma[z+1]/Gamma[z]]",
+  "group": "Simplification",
+  "mathematica": {
+   "inputform": "z",
+   "leafcount": 1,
+   "seconds": 0.000626,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  },
+  "ws_native": "functionExpand(gamma(z+1)/gamma(z))"
+ },
+ {
+  "id": "core046",
+  "input": "PowerExpand[Log[x^2 y]]",
+  "group": "Simplification",
+  "mathematica": {
+   "inputform": "2*Log[x] + Log[y]",
+   "leafcount": 7,
+   "seconds": 0.000127,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core047",
+  "input": "TrigToExp[Sin[x]]",
+  "group": "Simplification",
+  "mathematica": {
+   "inputform": "(I/2)/E^(I*x) - (I/2)*E^(I*x)",
+   "leafcount": 27,
+   "seconds": 3.6e-05,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core048",
+  "input": "Apart[(x^3+1)/(x^2-4), x]",
+  "group": "Polynomial toolkit",
+  "mathematica": {
+   "inputform": "9/(4*(-2 + x)) + x + 7/(4*(2 + x))",
+   "leafcount": 20,
+   "seconds": 9.9e-05,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core049",
+  "input": "Collect[a x + b x^2 + c x, x]",
+  "group": "Polynomial toolkit",
+  "mathematica": {
+   "inputform": "(a + c)*x + b*x^2",
+   "leafcount": 11,
+   "seconds": 0.000147,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core050",
+  "input": "Resultant[x^2-2, x^3-3, x]",
+  "group": "Polynomial toolkit",
+  "mathematica": {
+   "inputform": "1",
+   "leafcount": 1,
+   "seconds": 3e-05,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core051",
+  "input": "GroebnerBasis[{x^2+y-1, x y-2}, {x,y}]",
+  "group": "Polynomial toolkit",
+  "mathematica": {
+   "inputform": "{4 - y^2 + y^3, 2*x - y + y^2}",
+   "leafcount": 21,
+   "seconds": 0.000356,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core052",
+  "input": "D[ArcTan[x/y], x, y]",
+  "group": "Baseline (working)",
+  "mathematica": {
+   "inputform": "(2*x^2)/((1 + x^2/y^2)^2*y^4) - 1/((1 + x^2/y^2)*y^2)",
+   "leafcount": 36,
+   "seconds": 7.5e-05,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core053",
+  "input": "Normal[Series[Sqrt[1+x], {x,0,3}]]",
+  "group": "Series and limits",
+  "mathematica": {
+   "inputform": "1 + x/2 - x^2/8 + x^3/16",
+   "leafcount": 21,
+   "seconds": 0.000599,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core054",
+  "input": "PolynomialReduce[x^3+y, {x^2-y}, {x,y}]",
+  "group": "Polynomial toolkit",
+  "mathematica": {
+   "inputform": "{{x}, y + x*y}",
+   "leafcount": 8,
+   "seconds": 0.000101,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core055",
+  "input": "RootReduce[Root[#^3-2&,1]^2]",
+  "group": "Algebraic numbers",
+  "mathematica": {
+   "inputform": "Root[-4 + #1^3 & , 1, 0]",
+   "leafcount": 10,
+   "seconds": 0.000436,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  },
+  "ws_native": null
+ },
+ {
+  "id": "core056",
+  "input": "MinimalPolynomial[Sqrt[2]+Sqrt[3], x]",
+  "group": "Algebraic numbers",
+  "mathematica": {
+   "inputform": "1 - 10*x^2 + x^4",
+   "leafcount": 10,
+   "seconds": 0.00066,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core057",
+  "input": "Simplify[(x^(1/3))^3]",
+  "group": "Simplification",
+  "mathematica": {
+   "inputform": "x",
+   "leafcount": 1,
+   "seconds": 0.000101,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core058",
+  "input": "Simplify[Abs[x]^2, x\\[Element]Reals]",
+  "group": "Simplification",
+  "mathematica": {
+   "inputform": "x^2",
+   "leafcount": 3,
+   "seconds": 0.000755,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  },
+  "ws_native": "assuming(element(x, Reals), simplify(abs(x)^2))"
+ },
+ {
+  "id": "core059",
+  "input": "Simplify[Floor[x]+FractionalPart[x]]",
+  "group": "Simplification",
+  "mathematica": {
+   "inputform": "Floor[x] + FractionalPart[x]",
+   "leafcount": 5,
+   "seconds": 0.000548,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core060",
+  "input": "Simplify[Sum[k, {k,1,n}] - n(n+1)/2]",
+  "group": "Simplification",
+  "mathematica": {
+   "inputform": "0",
+   "leafcount": 1,
+   "seconds": 0.00156,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  },
+  "ws_native": "simplify(sum[k : 1 .. n](k) - n*(n+1)/2)"
+ },
+ {
+  "id": "core061",
+  "input": "Simplify[HarmonicNumber[n+1]-HarmonicNumber[n]]",
+  "group": "Simplification",
+  "mathematica": {
+   "inputform": "-HarmonicNumber[n] + HarmonicNumber[1 + n]",
+   "leafcount": 9,
+   "seconds": 0.000417,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  },
+  "ws_native": "simplify(harmonicNumber(n+1) - harmonicNumber(n))"
+ },
+ {
+  "id": "core062",
+  "input": "Simplify[Zeta[2]]",
+  "group": "Special values",
+  "mathematica": {
+   "inputform": "Pi^2/6",
+   "leafcount": 7,
+   "seconds": 4.3e-05,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core063",
+  "input": "Simplify[PolyLog[2,1/2]]",
+  "group": "Special values",
+  "mathematica": {
+   "inputform": "(Pi^2 - 6*Log[2]^2)/12",
+   "leafcount": 14,
+   "seconds": 0.000846,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core064",
+  "input": "Discriminant[x^3+a x+b, x]",
+  "group": "Polynomial toolkit",
+  "mathematica": {
+   "inputform": "-4*a^3 - 27*b^2",
+   "leafcount": 11,
+   "seconds": 0.004449,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core065",
+  "input": "FactorInteger[2^64+1]",
+  "group": "Number theory",
+  "mathematica": {
+   "inputform": "{{274177, 1}, {67280421310721, 1}}",
+   "leafcount": 7,
+   "seconds": 0.0006,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  },
+  "ws_native": "factorInteger(2^64+1)"
+ },
+ {
+  "id": "core066",
+  "input": "PrimeQ[2^61-1]",
+  "group": "Number theory",
+  "mathematica": {
+   "inputform": "True",
+   "leafcount": 1,
+   "seconds": 3.3e-05,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core067",
+  "input": "Mod[3^100, 7]",
+  "group": "Number theory",
+  "mathematica": {
+   "inputform": "4",
+   "leafcount": 1,
+   "seconds": 1.7e-05,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core068",
+  "input": "Factor[x^6-y^6]",
+  "group": "Polynomial toolkit",
+  "mathematica": {
+   "inputform": "(x - y)*(x + y)*(x^2 - x*y + y^2)*(x^2 + x*y + y^2)",
+   "leafcount": 30,
+   "seconds": 0.000188,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core069",
+  "input": "Factor[x^2 y + x y^2 + x + y]",
+  "group": "Polynomial toolkit",
+  "mathematica": {
+   "inputform": "(x + y)*(1 + x*y)",
+   "leafcount": 9,
+   "seconds": 7.9e-05,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core070",
+  "input": "FactorSquareFree[x^3-x^2-x+1]",
+  "group": "Polynomial toolkit",
+  "mathematica": {
+   "inputform": "(-1 + x)^2*(1 + x)",
+   "leafcount": 9,
+   "seconds": 6.2e-05,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core071",
+  "input": "PolynomialGCD[x^4-1, x^6-1]",
+  "group": "Polynomial toolkit",
+  "mathematica": {
+   "inputform": "-1 + x^2",
+   "leafcount": 5,
+   "seconds": 0.000113,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  },
+  "ws_native": "polynomialGCD(x^4-1, x^6-1)"
+ },
+ {
+  "id": "core072",
+  "input": "PolynomialQuotient[x^3+1, x+2, x]",
+  "group": "Polynomial toolkit",
+  "mathematica": {
+   "inputform": "4 - 2*x + x^2",
+   "leafcount": 8,
+   "seconds": 0.000279,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core073",
+  "input": "Roots[x^3-2==0, x]",
+  "group": "Algebraic numbers",
+  "mathematica": {
+   "inputform": "x == (-1)^(2/3)*2^(1/3) || x == -(-2)^(1/3) || x == 2^(1/3)",
+   "leafcount": 30,
+   "seconds": 0.000188,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  },
+  "ws_native": "roots(x^3 - 2 = 0, x)"
+ },
+ {
+  "id": "core074",
+  "input": "Solve[x^3+x+1==0, x]",
+  "group": "Algebraic numbers",
+  "mathematica": {
+   "inputform": "{{x -> Root[1 + #1 + #1^3 & , 1, 0]}, {x -> Root[1 + #1 + #1^3 & , 2, 0]}, {x -> Root[1 + #1 + #1^3 & , 3, 0]}}",
+   "leafcount": 46,
+   "seconds": 0.000628,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core075",
+  "input": "Solve[x^4+x+1==0, x]",
+  "group": "Algebraic numbers",
+  "mathematica": {
+   "inputform": "{{x -> Root[1 + #1 + #1^4 & , 1, 0]}, {x -> Root[1 + #1 + #1^4 & , 2, 0]}, {x -> Root[1 + #1 + #1^4 & , 3, 0]}, {x -> Root[1 + #1 + #1^4 & , 4, 0]}}",
+   "leafcount": 61,
+   "seconds": 0.000473,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core076",
+  "input": "NSolve[x^5-x+1==0, x]",
+  "group": "Algebraic numbers",
+  "mathematica": {
+   "inputform": "{{x -> -1.1673039782614187}, {x -> -0.18123244446987535 - 1.0839541013177107*I}, {x -> -0.18123244446987535 + 1.0839541013177107*I}, {x -> 0.7648844336005847 - 0.3524715460317262*I}, {x -> 0.7648844336005847 + 0.3524715460317262*I}}",
+   "leafcount": 29,
+   "seconds": 0.005526,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core077",
+  "input": "Solve[a x^2+b x+c==0, x]",
+  "group": "Solving",
+  "mathematica": {
+   "inputform": "{{x -> (-b - Sqrt[b^2 - 4*a*c])/(2*a)}, {x -> (-b + Sqrt[b^2 - 4*a*c])/(2*a)}}",
+   "leafcount": 55,
+   "seconds": 0.001551,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core078",
+  "input": "Eliminate[{x==t^2, y==t^3}, t]",
+  "group": "Solving",
+  "mathematica": {
+   "inputform": "x^3 - y^2 == 0",
+   "leafcount": 11,
+   "seconds": 0.000708,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core079",
+  "input": "ToRadicals[Root[#^3-#-1&,1]]",
+  "group": "Algebraic numbers",
+  "mathematica": {
+   "inputform": "(27/2 - (3*Sqrt[69])/2)^(1/3)/3 + ((9 + Sqrt[69])/2)^(1/3)/3^(2/3)",
+   "leafcount": 43,
+   "seconds": 0.001332,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  },
+  "ws_native": null
+ },
+ {
+  "id": "core080",
+  "input": "Simplify[Root[#^2-2&,2]^2]",
+  "group": "Algebraic numbers",
+  "mathematica": {
+   "inputform": "2",
+   "leafcount": 1,
+   "seconds": 0.000227,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  },
+  "ws_native": null
+ },
+ {
+  "id": "core081",
+  "input": "x /. Solve[x^2==2, x]",
+  "group": "Algebraic numbers",
+  "mathematica": {
+   "inputform": "{-Sqrt[2], Sqrt[2]}",
+   "leafcount": 13,
+   "seconds": 0.000585,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core082",
+  "input": "Element[Sqrt[2], Algebraics]",
+  "group": "Algebraic numbers",
+  "mathematica": {
+   "inputform": "True",
+   "leafcount": 1,
+   "seconds": 2.7e-05,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core083",
+  "input": "Simplify[Sin[x]^2, Cos[x]==1/2]",
+  "group": "Simplification",
+  "mathematica": {
+   "inputform": "Sin[x]^2",
+   "leafcount": 4,
+   "seconds": 0.002613,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core084",
+  "input": "Simplify[a^2-b^2, a==b+1]",
+  "group": "Simplification",
+  "mathematica": {
+   "inputform": "1 + 2*b",
+   "leafcount": 5,
+   "seconds": 0.001723,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core085",
+  "input": "Piecewise[{{x, x>0}, {-x, True}}] /. x->-3",
+  "group": "Simplification",
+  "mathematica": {
+   "inputform": "3",
+   "leafcount": 1,
+   "seconds": 9.2e-05,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core086",
+  "input": "Simplify[Piecewise[{{x, x>0}, {-x, True}}] - Abs[x], x\\[Element]Reals]",
+  "group": "Simplification",
+  "mathematica": {
+   "inputform": "0",
+   "leafcount": 1,
+   "seconds": 0.004744,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  },
+  "ws_native": "assuming(element(x, Reals), simplify(piecewise({{x, x > 0}, {-x, true}}) - abs(x)))"
+ },
+ {
+  "id": "core087",
+  "input": "Integrate[Abs[x], {x,-1,1}]",
+  "group": "Transforms and distributions",
+  "mathematica": {
+   "inputform": "1",
+   "leafcount": 1,
+   "seconds": 0.010386,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core088",
+  "input": "Integrate[UnitStep[x-1] x, {x,0,2}]",
+  "group": "Transforms and distributions",
+  "mathematica": {
+   "inputform": "3/2",
+   "leafcount": 3,
+   "seconds": 0.027744,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core089",
+  "input": "Integrate[DiracDelta[x-1] x^2, {x,0,2}]",
+  "group": "Transforms and distributions",
+  "mathematica": {
+   "inputform": "1",
+   "leafcount": 1,
+   "seconds": 0.016865,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  },
+  "ws_native": "integrate(diracDelta(x-1)*x^2, x, 0, 2)"
+ },
+ {
+  "id": "core090",
+  "input": "LaplaceTransform[t^2 Exp[-t], t, s]",
+  "group": "Transforms and distributions",
+  "mathematica": {
+   "inputform": "2/(1 + s)^3",
+   "leafcount": 7,
+   "seconds": 0.021965,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  },
+  "ws_native": "laplaceTransform(t^2*exp(-t), t, s)"
+ },
+ {
+  "id": "core091",
+  "input": "FourierTransform[Exp[-x^2], x, k]",
+  "group": "Transforms and distributions",
+  "mathematica": {
+   "inputform": "1/(Sqrt[2]*E^(k^2/4))",
+   "leafcount": 15,
+   "seconds": 0.007705,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  },
+  "ws_native": "fourierTransform(exp(-x^2), x, k)"
+ },
+ {
+  "id": "core092",
+  "input": "InverseLaplaceTransform[1/(s^2+1), s, t]",
+  "group": "Transforms and distributions",
+  "mathematica": {
+   "inputform": "Sin[t]",
+   "leafcount": 2,
+   "seconds": 0.024774,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  },
+  "ws_native": "inverseLaplaceTransform(1/(s^2+1), s, t)"
+ },
+ {
+  "id": "core093",
+  "input": "RSolve[{a[n+1]==2 a[n]+1, a[0]==0}, a[n], n]",
+  "group": "Solving",
+  "mathematica": {
+   "inputform": "{{a[n] -> -1 + 2^n}}",
+   "leafcount": 10,
+   "seconds": 0.150127,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core094",
+  "input": "DSolve[x^2 y''[x]+x y'[x]-y[x]==0, y[x], x]",
+  "group": "Solving",
+  "mathematica": {
+   "inputform": "{{y[x] -> C[1]/x + x*C[2]}}",
+   "leafcount": 16,
+   "seconds": 0.002203,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core095",
+  "input": "DSolve[{x'[t]==y[t], y'[t]==-x[t]}, {x[t],y[t]}, t]",
+  "group": "Solving",
+  "mathematica": {
+   "inputform": "{{x[t] -> C[1]*Cos[t] + C[2]*Sin[t], y[t] -> C[2]*Cos[t] - C[1]*Sin[t]}}",
+   "leafcount": 31,
+   "seconds": 0.024938,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core096",
+  "input": "D[f[g[x]], x]",
+  "group": "Baseline (working)",
+  "mathematica": {
+   "inputform": "Derivative[1][f][g[x]]*Derivative[1][g][x]",
+   "leafcount": 10,
+   "seconds": 0.000107,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core097",
+  "input": "Simplify[D[Integrate[f[t],{t,0,x}],x]]",
+  "group": "Baseline (working)",
+  "mathematica": {
+   "inputform": "f[x]",
+   "leafcount": 2,
+   "seconds": 0.044885,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core098",
+  "input": "Series[f[x], {x,0,2}]",
+  "group": "Series and limits",
+  "mathematica": {
+   "inputform": "SeriesData[x, 0, {f[0], Derivative[1][f][0], Derivative[2][f][0]/2}, 0, 3, 1]",
+   "leafcount": 21,
+   "seconds": 0.000232,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core099",
+  "input": "Limit[Sin[1/x], x->0]",
+  "group": "Series and limits",
+  "mathematica": {
+   "inputform": "Indeterminate",
+   "leafcount": 1,
+   "seconds": 0.00243,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core100",
+  "input": "Limit[1/x, x->0, Direction->\"FromAbove\"]",
+  "group": "Series and limits",
+  "mathematica": {
+   "inputform": "Infinity",
+   "leafcount": 2,
+   "seconds": 0.000355,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  },
+  "ws_native": "limit(1/x, x, 0, \"+\")"
+ },
+ {
+  "id": "core101",
+  "input": "Limit[(x^2+y^2)/(x+y), {x,y}->{0,0}]",
+  "group": "Series and limits",
+  "mathematica": {
+   "inputform": "Indeterminate",
+   "leafcount": 1,
+   "seconds": 0.001668,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core102",
+  "input": "MaxLimit[Sin[x], x->Infinity]",
+  "group": "Series and limits",
+  "mathematica": {
+   "inputform": "1",
+   "leafcount": 1,
+   "seconds": 0.001155,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core103",
+  "input": "Asymptotic[Gamma[x], x->Infinity]",
+  "group": "Series and limits",
+  "mathematica": {
+   "inputform": "(Sqrt[2*Pi]*x^(-1/2 + x))/E^x",
+   "leafcount": 20,
+   "seconds": 0.059397,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core104",
+  "input": "Series[Gamma[x], {x,Infinity,2}]",
+  "group": "Series and limits",
+  "mathematica": {
+   "inputform": "E^SeriesData[x, Infinity, {-1 + Log[x]}, -1, 3, 1]*SeriesData[x, Infinity, {Sqrt[2*Pi], 0, Sqrt[Pi/2]/6}, 1, 5, 2]",
+   "leafcount": 44,
+   "seconds": 0.066833,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core105",
+  "input": "Series[LogGamma[x], {x,Infinity,3}]",
+  "group": "Series and limits",
+  "mathematica": {
+   "inputform": "SeriesData[x, Infinity, {-1 + Log[x], (Log[2*Pi] - Log[x])/2, 1/12, 0, -1/360}, -1, 4, 1]",
+   "leafcount": 32,
+   "seconds": 0.010242,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core106",
+  "input": "Series[Zeta[s], {s,1,1}]",
+  "group": "Series and limits",
+  "mathematica": {
+   "inputform": "SeriesData[s, 1, {1, EulerGamma, -StieltjesGamma[1]}, -1, 2, 1]",
+   "leafcount": 13,
+   "seconds": 0.003248,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core107",
+  "input": "Series[PolyLog[2,x], {x,1,2}]",
+  "group": "Series and limits",
+  "mathematica": {
+   "inputform": "SeriesData[x, 1, {Pi^2/6, 1 - Log[1 - x], (-1 + 2*Log[1 - x])/4}, 0, 3, 1]",
+   "leafcount": 38,
+   "seconds": 0.006779,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core108",
+  "input": "Series[Hypergeometric2F1[a,b,c,x], {x,0,2}]",
+  "group": "Series and limits",
+  "mathematica": {
+   "inputform": "SeriesData[x, 0, {1, (a*b)/c, (a*(1 + a)*b*(1 + b))/(2*c*(1 + c))}, 0, 3, 1]",
+   "leafcount": 34,
+   "seconds": 0.004881,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core109",
+  "input": "Simplify[Exp[I Pi/3]]",
+  "group": "Simplification",
+  "mathematica": {
+   "inputform": "(-1)^(1/3)",
+   "leafcount": 5,
+   "seconds": 0.000234,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core110",
+  "input": "ComplexExpand[Abs[a+I b]]",
+  "group": "Simplification",
+  "mathematica": {
+   "inputform": "Sqrt[a^2 + b^2]",
+   "leafcount": 11,
+   "seconds": 0.000386,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core111",
+  "input": "Simplify[Re[z]^2+Im[z]^2-Abs[z]^2]",
+  "group": "Simplification",
+  "mathematica": {
+   "inputform": "-Abs[z]^2 + Im[z]^2 + Re[z]^2",
+   "leafcount": 15,
+   "seconds": 0.001729,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core112",
+  "input": "Arg[1+I]",
+  "group": "Special values",
+  "mathematica": {
+   "inputform": "Pi/4",
+   "leafcount": 5,
+   "seconds": 3.4e-05,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core113",
+  "input": "Together[Sqrt[2]/(1+Sqrt[2])]",
+  "group": "Algebraic numbers",
+  "mathematica": {
+   "inputform": "Sqrt[2]/(1 + Sqrt[2])",
+   "leafcount": 15,
+   "seconds": 0.000186,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core114",
+  "input": "RootReduce[1/(1+Sqrt[2])]",
+  "group": "Algebraic numbers",
+  "mathematica": {
+   "inputform": "-1 + Sqrt[2]",
+   "leafcount": 7,
+   "seconds": 0.001584,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core115",
+  "input": "Simplify[1/(1+Sqrt[2])]",
+  "group": "Algebraic numbers",
+  "mathematica": {
+   "inputform": "-1 + Sqrt[2]",
+   "leafcount": 7,
+   "seconds": 0.001523,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core116",
+  "input": "Simplify[(Sqrt[5]+1)^2/4 - (Sqrt[5]+3)/2]",
+  "group": "Algebraic numbers",
+  "mathematica": {
+   "inputform": "0",
+   "leafcount": 1,
+   "seconds": 0.002007,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core117",
+  "input": "FullSimplify[Sqrt[2] Sqrt[3] - Sqrt[6]]",
+  "group": "Algebraic numbers",
+  "mathematica": {
+   "inputform": "0",
+   "leafcount": 1,
+   "seconds": 5e-05,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core118",
+  "input": "Simplify[Sqrt[a b] - Sqrt[a] Sqrt[b], a>0 && b>0]",
+  "group": "Simplification",
+  "mathematica": {
+   "inputform": "0",
+   "leafcount": 1,
+   "seconds": 0.002578,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core119",
+  "input": "Simplify[Log[Exp[x]], x\\[Element]Reals]",
+  "group": "Simplification",
+  "mathematica": {
+   "inputform": "x",
+   "leafcount": 1,
+   "seconds": 0.001028,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  },
+  "ws_native": "assuming(element(x, Reals), simplify(log(exp(x))))"
+ },
+ {
+  "id": "core120",
+  "input": "Simplify[ArcSin[Sin[x]], -Pi/2<x<Pi/2]",
+  "group": "Simplification",
+  "mathematica": {
+   "inputform": "x",
+   "leafcount": 1,
+   "seconds": 0.000762,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core121",
+  "input": "TrigExpand[Sin[3x]]",
+  "group": "Simplification",
+  "mathematica": {
+   "inputform": "3*Cos[x]^2*Sin[x] - Sin[x]^3",
+   "leafcount": 15,
+   "seconds": 0.000132,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core122",
+  "input": "TrigFactor[Sin[x]+Sin[y]]",
+  "group": "Simplification",
+  "mathematica": {
+   "inputform": "2*Cos[x/2 - y/2]*Sin[x/2 + y/2]",
+   "leafcount": 26,
+   "seconds": 0.000697,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core123",
+  "input": "Simplify[Tan[x/2] - Sin[x]/(1+Cos[x])]",
+  "group": "Simplification",
+  "mathematica": {
+   "inputform": "0",
+   "leafcount": 1,
+   "seconds": 0.000943,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core124",
+  "input": "Simplify[Sinh[x]^2-Cosh[x]^2]",
+  "group": "Simplification",
+  "mathematica": {
+   "inputform": "-1",
+   "leafcount": 1,
+   "seconds": 0.000148,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core125",
+  "input": "Simplify[BesselJ[1/2,x]]",
+  "group": "Special values",
+  "mathematica": {
+   "inputform": "(Sqrt[2/Pi]*Sin[x])/Sqrt[x]",
+   "leafcount": 17,
+   "seconds": 0.004395,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  }
+ },
+ {
+  "id": "core126",
+  "input": "FunctionExpand[BesselJ[1/2,x]]",
+  "group": "Special values",
+  "mathematica": {
+   "inputform": "(Sqrt[2/Pi]*Sin[x])/Sqrt[x]",
+   "leafcount": 17,
+   "seconds": 0.000721,
+   "timeout": false,
+   "kernel": "K7",
+   "version": "15.0.1 ARM"
+  },
+  "ws_native": "functionExpand(besselJ(1/2, x))"
+ }
+]

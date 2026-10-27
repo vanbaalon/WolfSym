@@ -14,6 +14,7 @@
 #include "poly/mpoly.hpp"
 #include "poly/gaussian.hpp"
 #include "poly/rational.hpp"
+#include "poly/univariate.hpp"
 
 namespace wolfsymb {
 
@@ -225,8 +226,7 @@ Expr gcd_poly(const Expr& a, const Expr& b) {
     if (!ra.d.is_one() || !rb.d.is_one()) throw UnsupportedDomainError("gcd_poly: arguments must be polynomials");
     if (s.has_I(ra.n) || s.has_I(rb.n)) return s.to_expr(gcd_gaussian(s, ra.n, rb.n));
     MP g(s.ctx());
-    if (!fmpq_mpoly_gcd(g.get(), ra.n.get(), rb.n.get(), s.ctx()))
-        throw UnsupportedDomainError("gcd_poly: FLINT gcd failed");
+    if (!gcd_fast(g, ra.n, rb.n, s)) throw UnsupportedDomainError("gcd_poly: FLINT gcd failed");
     return s.to_expr(g);
 }
 
@@ -243,6 +243,40 @@ static Expr resultant_impl(const Expr& a, const Expr* b, const Expr& x, const ch
     RF rb = conv.canonicalize(conv.convert(b ? *b : a));
     if (!ra.d.is_one() || (b && !rb.d.is_one())) throw UnsupportedDomainError(std::string(name) + ": arguments must be polynomials");
     if (s.has_I(ra.n) || (b && s.has_I(rb.n))) throw UnsupportedDomainError(std::string(name) + ": rational coefficients only");
+    if (s.gens().size() == 1 && !ra.n.is_zero() && !rb.n.is_zero()) {  // univariate: fmpq_poly resultant
+        fmpq_poly_t fa, fb;
+        fmpq_poly_init(fa);
+        fmpq_poly_init(fb);
+        to_fmpq_poly(fa, ra.n, s);
+        to_fmpq_poly(fb, rb.n, s);
+        Expr out;
+        bool have = false;
+        fmpq_t r;
+        fmpq_init(r);
+        if (b) {
+            fmpq_poly_resultant(r, fa, fb);
+            have = true;
+        } else if (fmpq_poly_degree(fa) >= 2) {
+            slong n = fmpq_poly_degree(fa);
+            fmpq_poly_t d;
+            fmpq_poly_init(d);
+            fmpq_poly_derivative(d, fa);
+            fmpq_poly_resultant(r, fa, d);
+            fmpq_t lc;
+            fmpq_init(lc);
+            fmpq_poly_get_coeff_fmpq(lc, fa, n);
+            fmpq_div(r, r, lc);
+            if (((n * (n - 1)) / 2) & 1) fmpq_neg(r, r);
+            fmpq_clear(lc);
+            fmpq_poly_clear(d);
+            have = true;
+        }
+        if (have) out = number(a.ctx(), Num(r, Num(0).im()));
+        fmpq_clear(r);
+        fmpq_poly_clear(fa);
+        fmpq_poly_clear(fb);
+        if (have) return out;
+    }
     MP r(s.ctx());
     slong v = s.index(x);
     int ok = b ? fmpq_mpoly_resultant(r.get(), ra.n.get(), rb.n.get(), v, s.ctx()) : fmpq_mpoly_discriminant(r.get(), ra.n.get(), v, s.ctx());

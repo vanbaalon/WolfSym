@@ -53,4 +53,11 @@ std::string print_core(const Ref& r);
 std::string print_object(const Ref& r);
 std::string print_latex(const Ref& r);
 
+// Algebraic-number objects root(k, c0, ..., cn) (integer arguments only) print as root(x^5 - x + 1, 1): the
+// polynomial in a placeholder variable, then the index. The placeholder is the first of x, y, z, t, u, v, w, x1, ...
+// that is not a symbol anywhere in the printed tree.
+bool is_root_call(const Ref& r);
+std::string root_placeholder(const Ref& tree);
+std::string root_poly_text(const Ref& call, const std::string& var, bool latex = false);
+
 }  // namespace wolfsymb::facet

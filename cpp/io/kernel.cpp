@@ -115,9 +115,14 @@ private:
             Expr var, point;
             int infinity;
             binder(n, var, point, infinity);
-            if (infinity < 0) throw UnsupportedDomainError("series at -inf: substitute x -> -x and expand at inf");
             Expr f = as_expression(eval(n.args[1]), h);
             r.kind = RunResult::Kind::Series;
+            if (infinity < 0) {
+                std::vector<SeriesResult> parts = series_parts_minus_infinity(f, var, order_of(n, 6));
+                if (parts.size() != 1) throw UnsupportedDomainError("series at -inf: a sum of terms with different prefactors");
+                r.series = parts[0];
+                return r;
+            }
             r.series = series(f, var, point, infinity > 0, order_of(n, 6));
             return r;
         }

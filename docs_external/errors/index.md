@@ -6,6 +6,8 @@ Every WolfSymb error has a stable `.code` and a payload (`err.to_dict()`; `wolfs
 
 | Code | Meaning |
 |---|---|
+| [E_MMA_COMPAT](E_MMA_COMPAT.md) | A Mathematica calculation requests unsupported semantics; it was not silently approximated. |
+| [E_REPLACE_LIMIT](E_REPLACE_LIMIT.md) | ReplaceRepeated reached a cycle or exhausted its iteration budget. |
 | [E_UNKNOWN](E_UNKNOWN.md) | The base code of WolfSymbError; not raised directly. |
 | [E_PARSE](E_PARSE.md) | The text is not a valid expression in the requested dialect. |
 | [E_DESERIALIZATION](E_DESERIALIZATION.md) | The bytes are not WolfSymb CBOR data, or exceed the size bound. |
@@ -14,7 +16,7 @@ Every WolfSymb error has a stable `.code` and a payload (`err.to_dict()`; `wolfs
 | [E_SCRIPT](E_SCRIPT.md) | An error found by the script interpreter (a statement it cannot evaluate). |
 | [E_UNKNOWN_FUNCTION](E_UNKNOWN_FUNCTION.md) | A script calls a name that is neither a built-in nor defined, with arguments that cannot make a symbolic function (strings, lists, objects). |
 | [E_DECLARATION_CONFLICT](E_DECLARATION_CONFLICT.md) | A declaration conflicts with an existing one or with the naming rules. |
-| [E_ASSUMPTION](E_ASSUMPTION.md) | An unknown or unsupported assumption on a symbol. |
+| [E_ASSUMPTION](E_ASSUMPTION.md) | An invalid symbol declaration or inconsistent scoped assumption set. |
 | [E_CONTEXT_MISMATCH](E_CONTEXT_MISMATCH.md) | Expressions from different contexts (characteristic, conventions) were combined. |
 | [E_EXACTNESS](E_EXACTNESS.md) | A Python float or complex was given where an exact number is needed. |
 | [E_DIVISION_BY_ZERO](E_DIVISION_BY_ZERO.md) | An exact division by zero. |

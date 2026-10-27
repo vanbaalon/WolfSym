@@ -59,22 +59,47 @@ LimitResult from_leading(const Leading& lt, const Expr& var, const Expr& point, 
     Context* ctx = var.ctx();
     LimitResult res;
     Expr c = lt.c;
-    // Polynomial in L = log t (L -> -infinity).
+    // Rational function in L = log t (L -> -infinity): leading behaviour lc * L^d, d = deg(numerator) - deg(denominator).
     long d = 0;
     Expr lc = c;
     if (depends_on(c, lt.L)) {
-        try {
-            d = degree(c, lt.L);
-        } catch (const Error&) {
-            return res;
+        auto lead = [&](const Expr& p, long& deg_out, Expr& lc_out) -> bool {
+            Expr q = expand(p);
+            if (!depends_on(q, lt.L)) { deg_out = 0; lc_out = q; return true; }
+            try {
+                deg_out = degree(q, lt.L);
+                lc_out = coeff(q, deg_out == 1 ? lt.L : pow(lt.L, integer(ctx, deg_out)));
+            } catch (const Error&) {
+                return false;
+            }
+            return !depends_on(lc_out, lt.L);
+        };
+        Expr tc = together(c);
+        std::vector<Expr> nf, df;
+        auto place = [&](const Expr& f) {
+            if (f.kind() == Kind::Pow && is_integer_number(as<PowNode>(f).exp) && num_of(as<PowNode>(f).exp).is_negative_real())
+                df.push_back(pow(as<PowNode>(f).base, neg(as<PowNode>(f).exp)));
+            else
+                nf.push_back(f);
+        };
+        if (tc.kind() == Kind::Mul) {
+            nf.push_back(number(ctx, as<MulNode>(tc).coeff));
+            for (auto& f : as<MulNode>(tc).factors) place(f);
+        } else {
+            place(tc);
         }
-        lc = coeff(c, d == 1 ? lt.L : pow(lt.L, integer(ctx, d)));
-        if (depends_on(lc, lt.L)) return res;
+        long dn = 0, dd = 0;
+        Expr ln, ld;
+        if (!lead(mul(ctx, nf.empty() ? std::vector<Expr>{ctx->one()} : nf), dn, ln) ||
+            !lead(mul(ctx, df.empty() ? std::vector<Expr>{ctx->one()} : df), dd, ld))
+            return res;
+        d = dn - dd;
+        lc = df.empty() ? ln : div(ln, ld);
     }
     auto sign_with_log = [&]() -> int {
         int s = sign_of(lc);
         if (s == 2 || s == 0) return s;
-        return (d % 2 == 1) ? -s : s;  // L^d with L -> -infinity
+        return (d % 2 != 0) ? -s : s;  // L^d with L -> -infinity
     };
     if (lt.pre != ctx->one()) {
         // exp(P) prefactors: the exponent decides.
@@ -99,7 +124,12 @@ LimitResult from_leading(const Leading& lt, const Expr& var, const Expr& point, 
     }
     if (lt.v == 0 && d == 0) {
         res.kind = LimitKind::Finite;
-        res.value = c;
+        res.value = lc;
+        return res;
+    }
+    if (lt.v == 0 && d < 0) {  // c ~ L^d -> 0
+        res.kind = LimitKind::Finite;
+        res.value = ctx->zero();
         return res;
     }
     int sgn = sign_with_log();
@@ -113,7 +143,7 @@ LimitResult from_leading(const Leading& lt, const Expr& var, const Expr& point, 
         else rest.push_back(lc);
         int rs = rest.empty() ? 1 : sign_of(mul(ctx, rest));
         if ((rs == 1 || rs == -1) && !z.is_real()) {
-            if (d % 2 == 1) rs = -rs;  // L^d with L -> -infinity
+            if (d % 2 != 0) rs = -rs;  // L^d with L -> -infinity
             res.kind = LimitKind::DirectedInfinity;
             res.value = mul(number(ctx, z * Num(rs)), pow(number(ctx, z.abs2()), number(ctx, Num(-1, 2))));
             return res;

@@ -20,7 +20,7 @@ and numerical evaluation in certified ball arithmetic (Arb).
         ("Series", ["series", "Series", "Series.coefficient", "Series.terms", "Series.truncate", "Series.diff",
                     "Series.inverse", "Series.map_coefficients", "Series.to_text", "SeriesSum", "inverse_series",
                     "asymptotic", "series_weighted", "GradedSeries"]),
-        ("Limits", ["limit", "DirectedInfinity"]),
+        ("Limits", ["limit", "directional_limit", "max_limit", "min_limit", "DirectedInfinity"]),
         ("Elementary and special functions", ["exp", "log", "sqrt", "sin", "cos", "tan", "sec", "sinh", "cosh", "tanh",
                                               "sech", "asin", "acos", "atan", "asinh", "acosh", "atanh", "gamma",
                                               "polygamma"]),
@@ -44,6 +44,7 @@ series(gamma(u + a) / gamma(u), u, oo, 2)    # Stirling: u^a (1 + ...)
 series(zeta(1 + x), x, 0, 1)                 # Laurent series with Stieltjes constants
 inverse_series(series(x * exp(x), x, 0, 5))  # Lambert W: x - x^2 + 3 x^3/2 - ...
 limit((1 + 1/x)**x, x, oo)                   # exp(1)
+max_limit(sin(x), x, oo), min_limit(sin(x), x, oo)   # 1 and -1: limsup and liminf of an oscillation
 evaluate(gamma(rational(1, 3)), backend="arb", digits=30)   # certified ball
 ```
 """,
@@ -447,7 +448,8 @@ ENTRIES += [
               "When the expansion fails (essential singularities such as sin(x) at ∞), a small sound analysis applies: bounded + "
               "(→ ±∞) gives ±∞, bounded × (→ 0) gives 0, an oscillation plus terms with finite limits has no limit (Indeterminate). "
               "Anything else is `Unknown`.",
-              "Mathematica: `Limit[f, x -> a]`, `Direction -> \"FromAbove\"` is \"+\", `\"FromBelow\"` is \"-\". "
+              "Mathematica: `Limit[f, x -> a]`, `Direction -> \"FromAbove\"` is \"+\", `\"FromBelow\"` is \"-\"; the integers `-1` (from above) and `1` "
+              "(from below), `\"Reals\"`, `\"Complexes\"` and complex rays are accepted too (see `directional_limit`). "
               "A pole of odd order gives `Indeterminate` (the one-sided limits ±∞ differ), as Mathematica's default real two-sided `Limit`.",
               "Sums over roots (`rootSum(p, c(t) log S(t, x), t)`, from antiderivatives of rational functions) are taken "
               "termwise over the roots (wolfsymb.calculus): at ±∞ the finite part Σ c(r) log(lc(r)) plus the log|x| part "
@@ -473,6 +475,49 @@ ENTRIES += [
           },
           algorithms=SERIES_CREDITS,
           related=["series", "asymptotic", "DirectedInfinity", "oo", "zoo", "Indeterminate", "Unknown"], guides=G),
+
+    entry("directional_limit", [("directional_limit(f, x, a, direction)", "the limit of f as x → a with Mathematica's `Direction` vocabulary.")],
+          details=[
+              "`direction`: `\"FromAbove\"` or `-1` (x → a through larger values, Mathematica's convention), `\"FromBelow\"` or `1`, "
+              "`\"Reals\"` (both real sides, which must agree), `\"Complexes\"`, or a complex number d: the ray x = a − d s, s → 0+. "
+              "`limit(f, x, a, direction)` accepts the same values.",
+              "On a ray the engine takes principal branches, so `log(x)` at x → −1 with d = −i (approach from the upper half plane) is iπ and with d = i it is −iπ.",
+              "`\"Complexes\"` samples eight rays: it returns the common value, `zoo` when every ray diverges, `Indeterminate` otherwise. "
+              "It is not a proof for functions that are not meromorphic at the point.",
+          ],
+          setup=SETUP,
+          examples={
+              "Basic examples": ["directional_limit(1/x, x, 0, 'FromAbove'), directional_limit(1/x, x, 0, 'FromBelow')",
+                                 "directional_limit(1/x, x, 0, -1), directional_limit(1/x, x, 0, 1)"],
+              "Scope": ["directional_limit(log(x), x, -1, -I), directional_limit(log(x), x, -1, I)",
+                        "directional_limit(1/x, x, 0, 'Complexes')"],
+          },
+          algorithms=SERIES_CREDITS,
+          related=["limit", "max_limit", "min_limit"], guides=G),
+
+    entry("max_limit", [("max_limit(f, x, a)", "the upper limit (lim sup) of f as x → a (a finite point, `oo` or `-oo`).")],
+          details=[
+              "The ordinary limit when it exists. Otherwise the largest cluster value of a bounded oscillation built from sin, cos, "
+              "monotone functions, sums with a convergent part and products with a convergent or divergent factor: "
+              "`max_limit(sin(1/x), x, 0)` is 1, `max_limit(x sin(x), x, oo)` is `oo`.",
+              "A finite point is two-sided: the result is the larger of the one-sided values. A sum of several oscillating terms or any other "
+              "expression outside this class raises UnsupportedDomainError, never a guess.",
+              "Mathematica: `MaxLimit[f, x -> a]`.",
+          ],
+          setup=SETUP,
+          examples={
+              "Basic examples": ["max_limit(sin(1/x), x, 0)", "max_limit(x * sin(1/x), x, 0)", "max_limit(2 + 3*cos(x), x, oo)"],
+              "Scope": ["max_limit(x * sin(x), x, oo)", "max_limit(sin(sin(x)), x, oo)", "max_limit(sin(x)**2, x, oo)"],
+          },
+          algorithms=SERIES_CREDITS,
+          related=["min_limit", "limit", "directional_limit"], guides=G),
+
+    entry("min_limit", [("min_limit(f, x, a)", "the lower limit (lim inf) of f as x → a; see `max_limit`.")],
+          details=["Mathematica: `MinLimit[f, x -> a]`."],
+          setup=SETUP,
+          examples={"Basic examples": ["min_limit(sin(1/x), x, 0)", "min_limit(sin(x)**2, x, oo)", "min_limit(x * sin(x), x, oo)"]},
+          algorithms=SERIES_CREDITS,
+          related=["max_limit", "limit", "directional_limit"], guides=G),
 
     entry("DirectedInfinity", [("DirectedInfinity(z)", "an infinite limit in the complex direction z (a unit number): |f| → ∞ with arg f → arg z, like Mathematica's `DirectedInfinity[z]`.")],
           details=["Returned by `limit`; the real directions are `oo` and `-oo` instead. `.direction` is z.",

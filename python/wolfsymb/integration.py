@@ -112,6 +112,8 @@ def _real_roots(h, x, lo, hi):
         r = s[x]
         if not isinstance(r, Expr):
             return None                       # an AlgebraicNumber (degree >= 3 factor): not an exact expression
+        if api.free_symbols(r):
+            return None                       # a solution family (sin(x) = 0: x = pi C1) is not a finite list of points
         b = api.evaluate(r, backend="arb", digits=20)
         if b.imag and abs(float(b.imag)) > 1e-30:
             continue

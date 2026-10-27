@@ -85,6 +85,9 @@ info("integrate")
 `integrate(f, x)`  
 an antiderivative of f in x (no constant).
 
+`integrate(f, x, assumptions=conditions, report=True)`  
+scoped refinement plus retained input-domain and residual-assumption metadata.
+
 `integrate(f, x, a, b)`  
 the definite integral from a to b (a, b may be -oo, oo).
 
@@ -96,6 +99,12 @@ the numerical value as a certified `Ball`.
 
 `integrate(f, x, special=False)`  
 an elementary antiderivative only; NonElementaryError with a proof when none exists.
+
+`integrate(f, x, rational_forms="radicals")`  
+logarithmic parts of rational integrals as explicit real forms whatever their size.
+
+`integrate(f, x, real=True)`  
+logarithms of real functions that change sign written as log(u²)/2 (= log|u|): integrate(1/x, x, real=True) = log(x²)/2.
 
 Also: `Integrate`
 
@@ -119,13 +128,17 @@ Also: `Integrate`
 | Option | Type | Default | Meaning |
 |---|---|---|---|
 | `assume` |  | `None` | region of the parameters, as a string of inequality chains ("a > b > u > c", "0 < k < 1 && p > 0") or comparison expressions. Sample values inside it orient the factors of elliptic integrals, decide convergence conditions and the half plane of parameter-dependent poles; the result holds on that region. None (default): the result is piecewise(value, region, integral(...)) on the region of default sample values. |
+| `assumptions` |  | `None` | Stage 2 scoped predicates or Assumptions; distinct from the legacy assume region-selection option. Unsupported facts remain residual constraints. For definite integration these may constrain parameters, but assumptions on the integration variable are rejected until interval-wide validity can be proved; use the bounds for its domain. |
 | `backend` | str | `'exact'` | "exact" (default): a closed form, checked; "arb": the numerical value of a definite integral as a `Ball` (`integration.integrate_numeric`: certified by Arb's integrator where it applies, else a double-exponential estimate whose `.certified` is False). "arb" needs both limits; any other value raises UnsupportedDomainError. |
 | `digits` | int | `30` | correct significant digits of the Ball returned with backend="arb" (default 30); ignored by the exact backend. |
+| `rational_forms` | str | `'auto'` | how logarithmic parts of rational integrals are written. "auto" (default): real logarithms and arctangents of polynomials (Rioboo; radicals, real radical towers Q(sqrt a, sqrt b, ...) or cos/sin of rational multiples of pi) when that form is verified and has at most max(600, 3 x the rootSum's) leaves, and forms needing a non-pure cubic (Cardano, cosine form) only when not longer than the rootSum; otherwise rootSum. "radicals": the shortest verified explicit form, up to 20000 leaves. "rootsum": rootSum for every part whose residue polynomial has degree >= 3. |
+| `real` | bool | `False` | False (default): the antiderivative keeps Mathematica's convention, integrate(1/x, x) = log(x) (complex by the constant iπ for x < 0); logarithms of transcendental or algebraic functions that change sign are always made real by `realform`. True: every log(u) of a real u that is negative somewhere on the real domain of f becomes log(u²)/2 (same derivative u'/u, real on both sides); checked numerically, and left alone when the check fails. |
+| `report` | bool | `False` | False: the existing expression/Ball return. True: value, assumptions, residual_assumptions and required_conditions from the retained input domain. |
 | `special` | bool | `True` | True (default): special-function answers (Ei, li, erf, erfi, Si, Ci, Shi, Chi, Fresnel, Li₂, hypergeometric) are allowed when no elementary antiderivative exists; False: elementary answers only, and an integral that the Risch algorithm proves non-elementary raises NonElementaryError (E_NOT_ELEMENTARY) with the proof in `err.data["proof"]`. |
 
 ## Returns
 
-An expression. Without `assume`, a definite integral whose value depends on the region of its parameters is `piecewise(value, region, integral(f, x, a, b))`; a result valid under a convergence condition is `piecewise(value, condition, divergent())`. With backend="arb" a `Ball`.
+An expression. Without `assume`, a definite integral whose value depends on the region of its parameters is `piecewise(value, region, integral(f, x, a, b))`; a result valid under a convergence condition is `piecewise(value, condition, divergent())`. With backend="arb" a `Ball`. With report=True, a dictionary containing the value and scoped/domain metadata.
 
 ## Conventions
 
@@ -139,403 +152,6 @@ An expression. Without `assume`, a definite integral whose value depends on the 
 - `E_BUDGET_TIME`: a time budget ran out
 - `E_NOT_ELEMENTARY`: the transcendental Risch algorithm proves that the indefinite integral is not elementary (and no special-function answer was found, or special=False)
 - `E_UNSUPPORTED_DOMAIN`: no method applies (the message names the most specific refusal: a divergence, a pole inside the interval, a failed condition; all refusals in `err.data["refusals"]`), or a candidate disagrees with the numerical integral
-
-## Applications
-
-```python
-k = symbol('k')
-integrate(1/sqrt(1 - k**2*sin(x)**2), x)
-```
-```text
-= ellipticF(x, k^2)
-```
-
-```python
-integrate(sqrt(x**2 + x + 1), x)
-```
-```text
-= x * sqrt(x^2 + x + 1) / 2 + 3 * log(2 * x + 2 * sqrt(x^2 + x + 1) + 1) / 8 + sqrt(x^2 + x + 1) / 4
-```
-
-```python
-# definite integrals by residues, hyperlogarithms, creative telescoping
-integrate(1/(x**4 + 1), x, -oo, oo)
-```
-```text
-= sqrt(2) * pi / 2
-```
-
-```python
-integrate(sin(x)**2/x**2, x, -oo, oo)
-```
-```text
-= pi
-```
-
-```python
-integrate(1/(2 + cos(x)), x, 0, 2*pi)
-```
-```text
-= 2 * sqrt(3) * pi / 3
-```
-
-```python
-integrate(log(x)*log(1 - x)/x, x, 0, 1)
-```
-```text
-= zeta(3)
-```
-
-```python
-integrate(hpl(x, 0, 1)**2/x, x, 0, 1)
-```
-```text
-= pi^2 * zeta(3) / 3 - 3 * zeta(5)
-```
-
-```python
-integrate(log(1 + x)/(1 + x**2), x, 0, 1)
-```
-```text
-= pi * log(2) / 8
-```
-
-```python
-integrate(exp(-x**2)*cos(t*x), x, 0, oo)
-```
-```text
-= sqrt(pi) * exp(-t^2 / 4) / 2
-```
-
-```python
-integrate(ellipticK(x**2), x, 0, 1)
-```
-```text
-= 2 * Catalan
-```
-
-## Basic examples
-
-```python
-integrate(x * sin(3*x), x)
-```
-```text
-= sin(3 * x) / 9 - x * cos(3 * x) / 3
-```
-
-```python
-integrate((2*x + 3)/(x**2 + 2*x + 5), x)
-```
-```text
-= atan(x / 2 + 1/2) / 2 + log(x^2 + 2 * x + 5)
-```
-
-```python
-integrate(x**2 * exp(-x), x, 0, oo)
-```
-```text
-= 2
-```
-
-## Elementary and special-function answers
-
-```python
-integrate(log(x)**2, x)
-```
-```text
-= x * (log(x) * (log(x) - 2) + 2)
-```
-
-```python
-integrate(1/cos(x)**3, x)
-```
-```text
-= atanh(sin(x)) / 2 + sin(x) / (2 * cos(x)^2)
-```
-
-```python
-integrate(exp(x)/(1 + exp(2*x)), x)
-```
-```text
-= atan(exp(x))
-```
-
-```python
-integrate(log(log(x))/x, x)
-```
-```text
-= log(x) * (log(log(x)) - 1)
-```
-
-```python
-integrate(exp(x)/x, x)
-```
-```text
-= expIntegralEi(x)
-```
-
-```python
-integrate(sin(x)/x, x)
-```
-```text
-= sinIntegral(x)
-```
-
-```python
-integrate(log(x)/(1 - x), x)
-```
-```text
-= polyLog(2, 1 - x)
-```
-
-```python
-integrate(exp(exp(x)), x)
-```
-```text
-= expIntegralEi(exp(x))
-```
-
-## Holonomic integrands
-
-```python
-a, b = symbols('a b')
-integrate(exp(-a*x)*besselJ(0, b*x), x, 0, oo, assume='a > 0 && b > 0')
-```
-```text
-= 1 / sqrt(a^2 + b^2)
-```
-
-```python
-a, b = symbols('a b')
-integrate(exp(-a*x**2)*besselJ(0, b*x), x, 0, oo, assume='a > 0 && b > 0')
-```
-```text
-= sqrt(pi) * besselI(0, b^2 / (8 * a)) * exp(-b^2 / (8 * a)) / (2 * sqrt(a))
-```
-
-## Hypergeometric answers
-
-```python
-integrate(x**Fraction(1, 3) * (1 + x**2)**Fraction(1, 2), x)
-```
-```text
-= 3 * x^(4/3) * hypergeometric2F1(-1/2, 2/3, 5/3, -x^2) / 4
-```
-
-```python
-a, b = symbols('a b')
-integrate(x**a * (1 + x**2)**b, x)
-```
-```text
-= x^(a + 1) * hypergeometric2F1(-b, (a + 1) / 2, (a + 3) / 2, -x^2) / (a + 1)
-```
-
-```python
-b, c, z = symbols('b c z')
-integrate(x**(b - 1) * (1 - x)**(c - b - 1) * (1 - z*x)**(-a), x, 0, 1, assume='0 < b < c && z < 1')
-```
-```text
-= Gamma(b) * Gamma(c - b) * hypergeometric2F1(a, b, c, z) / Gamma(c)
-```
-
-```python
-# without assumptions the strip of convergence is the region of a piecewise result
-integrate(x**(b - 1) * (1 - x)**(c - b - 1) / sqrt(1 - x/3), x, 0, 1)
-```
-```text
-= piecewise(Gamma(b) * Gamma(c - b) * hypergeometric2F1(1/2, b, c, 1/3) / Gamma(c), 0 < b && 0 < c - b, integral(x^(b - 1) * (1 - x)^(c - b - 1) / sqrt(1 - x / 3), x, 0, 1))
-```
-
-```python
-integrate(sqrt(x) * exp(-2*x) * (1 + x)**Fraction(1, 3), x, 0, oo)
-```
-```text
-= sqrt(pi) * hypergeometricU(3/2, 17/6, 2) / 2
-```
-
-## Options
-
-```python
-integrate(1/sqrt((3 - x)*(2 - x)*(x - 1)), x, 1, Fraction(3, 2))
-```
-```text
-= 2 * carlsonRF(4, 3, 2)
-```
-
-```python
-integrate(besselK(0, x), x, 0, oo, backend='arb', digits=20)
-```
-```text
-= 1.5707963267948966192
-```
-
-```python
-a, b, c, u = symbols('a b c u')
-integrate(1/sqrt((a - x)*(b - x)*(x - c)), x, c, u, assume='a > b > u > c')
-```
-```text
-= 2 * ellipticF(asin(sqrt(-(c - u) / (b - c))), (b - c) / (a - c)) / sqrt(a - c)
-```
-
-```python
-from wolfsymb.errors import NonElementaryError
-try:
-    integrate(exp(x**2), x, special=False)
-except NonElementaryError as err:
-    print(err.code)
-```
-```text
-E_NOT_ELEMENTARY
-```
-
-## Possible issues
-
-```python
-# an integral proved not elementary raises NonElementaryError with the proof
-from wolfsymb.errors import NonElementaryError
-try:
-    integrate(x**x, x)
-except NonElementaryError as err:
-    print(err.data['proof'])
-```
-```text
-Risch differential equation: the coefficient of exp(x * log(x))^1 needs y in Q(i)(x, log(x)) with y' + (log(x) + 1) y = 1, and there is none
-```
-
-```python
-# a principal value is returned with the message W_PRINCIPAL
-integrate(cos(x)/(x - 1), x, -oo, oo)
-```
-```text
-= -pi * sin(1)
-```
-
-```python
-# a numerically identified value carries the message W_IDENTIFIED
-integrate(log(sin(x)), x, 0, pi/2)
-```
-```text
-= -pi * log(2) / 2
-```
-
-```python
-# a divergent integral: the reason of the method that showed it
-try:
-    integrate(exp(-x)/x, x, 0, oo)
-except Exception as err:
-    print(err)
-```
-```text
-integrate: the integral diverges at 0: the integrand behaves like x^(-1) with Re <= -1 there (Gamma(0) is infinite) (Euler integrals); the antiderivative route: integrate: the limit at oo is not decided
-```
-
-## Real and continuous forms
-
-```python
-integrate(sec(x), x)
-```
-```text
-= atanh(sin(x))
-```
-
-```python
-integrate(cot(x), x)
-```
-```text
-= log(sin(x)^2) / 2
-```
-
-```python
-integrate(1/(2 + cos(x)), x)
-```
-```text
-= sqrt(3) * (x + 2 * atan(sin(x) * (sqrt(3) - 2) / (1 - cos(x) * (sqrt(3) - 2)))) / 3
-```
-
-```python
-integrate(1/(x**8 + 1), x)
-```
-```text
-= atan((x - sin(pi / 8)) / cos(pi / 8)) * cos(pi / 8) / 4 + atan((x + sin(pi / 8)) / cos(pi / 8)) * cos(pi / 8) / 4 + atan((x - cos(pi / 8)) / sin(pi / 8)) * sin(pi / 8) / 4 + atan((x + cos(pi / 8)) / sin(pi / 8)) * sin(pi / 8) / 4 - cos(pi / 8) * log(x^2 - 2 * x * cos(pi / 8) + 1) / 8 + cos(pi / 8) * log(x^2 + 2 * x * cos(pi / 8) + 1) / 8 - log(x^2 - 2 * x * sin(pi / 8) + 1) * sin(pi / 8) / 8 + log(x^2 + 2 * x * sin(pi / 8) + 1) * sin(pi / 8) / 8
-```
-
-```python
-integrate(1/(x**4 + x + 1), x, -oo, oo)
-```
-```text
-= -rootSum(t^4 + t + 1, -I * pi * sign(im(t)) / (4 * t^3 + 1), t)
-```
-
-```python
-integrate(1/(x**8 + 1), x, 0, oo)
-```
-```text
-= pi / (8 * sin(pi / 8))
-```
-
-## Scope
-
-```python
-integrate(1/(x**4 + 1), x)
-```
-```text
-= sqrt(2) * atan(sqrt(2) * x - 1) / 4 + sqrt(2) * atan(sqrt(2) * x + 1) / 4 - sqrt(2) * log(x^2 - sqrt(2) * x + 1) / 8 + sqrt(2) * log(x^2 + sqrt(2) * x + 1) / 8
-```
-
-```python
-integrate((x**2 + 1)/(x**4 - x**2 + 1), x)
-```
-```text
-= atan(x) + atan(x^3)
-```
-
-```python
-integrate(1/(x**3 + x + 1), x)
-```
-```text
-= rootSum(t^3 + t + 1, log(x - t) / (3 * t^2 + 1), t)
-```
-
-```python
-integrate(sin(x)**2 * cos(x)**3, x)
-```
-```text
-= sin(x) / 8 - sin(3 * x) / 48 - sin(5 * x) / 80
-```
-
-```python
-integrate(exp(-x) * cos(x), x)
-```
-```text
-= -exp(-x) * (cos(x) - sin(x)) / 2
-```
-
-```python
-integrate(diff(A(r), r) / A(r), r)
-```
-```text
-= log(A(r))
-```
-
-```python
-integrate(x**2 * exp(-a*x**2), x, -oo, oo)
-```
-```text
-= sqrt(pi) / (2 * a^(3/2))
-```
-
-## Scripts
-
-```python
-integrate[x : 0 .. 1](x^2)
-integrate(x exp(x), x)
-integrate(1/(1 + x^2), x, 0, 1)
-```
-```text
-1/3
-exp(x) * (x - 1)
-pi / 4
-```
 
 ## Related
 

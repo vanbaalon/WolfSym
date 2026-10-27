@@ -17,7 +17,7 @@
 - Works from the leading term of the lazy series of f at the point (at ∞ in 1/x; x → −∞ by x → −y); logarithmic leading terms are handled (x log x → 0). A two-sided limit compares both one-sided limits.
 - In a sum whose terms tend to opposite infinities, a term with exponential growth beats any power.
 - When the expansion fails (essential singularities such as sin(x) at ∞), a small sound analysis applies: bounded + (→ ±∞) gives ±∞, bounded × (→ 0) gives 0, an oscillation plus terms with finite limits has no limit (Indeterminate). Anything else is `Unknown`.
-- Mathematica: `Limit[f, x -> a]`, `Direction -> "FromAbove"` is "+", `"FromBelow"` is "-". A pole of odd order gives `Indeterminate` (the one-sided limits ±∞ differ), as Mathematica's default real two-sided `Limit`.
+- Mathematica: `Limit[f, x -> a]`, `Direction -> "FromAbove"` is "+", `"FromBelow"` is "-"; the integers `-1` (from above) and `1` (from below), `"Reals"`, `"Complexes"` and complex rays are accepted too (see `directional_limit`). A pole of odd order gives `Indeterminate` (the one-sided limits ±∞ differ), as Mathematica's default real two-sided `Limit`.
 - Sums over roots (`rootSum(p, c(t) log S(t, x), t)`, from antiderivatives of rational functions) are taken termwise over the roots (wolfsymb.calculus): at ±∞ the finite part Σ c(r) log(lc(r)) plus the log|x| part combined with the rest of f (log(x − t) at −∞ takes the branch iπ (1 − 2[Im t > 0]), written with sign(im(t)) or unitStep); at a finite point each rootSum continuous there is replaced by its value. Differentiation is not needed and no root is computed.
 
 ## Examples
@@ -221,7 +221,7 @@ oo
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `direction` | str | `'both'` | ``direction``: "both" (default), "+" (from above) or "-" (from below). Returns an expression, oo, -oo, zoo (complex infinity), Indeterminate (one-sided limits differ) or Unknown (not decided). |
+| `direction` | str | `'both'` | ``direction``: "both" (default), "+" (from above) or "-" (from below). Returns an expression, oo, -oo, zoo (complex infinity), Indeterminate (one-sided limits differ) or Unknown (not decided). Mathematica's Direction vocabulary is also accepted (see ``limits_c6``): "FromAbove" and -1 (through larger values), "FromBelow" and 1 (through smaller values), "Reals", "Complexes", or a complex number d for the ray x = point - d s (``direction=-1j``: from the upper half plane). |
 
 ## Algorithms and credits
 

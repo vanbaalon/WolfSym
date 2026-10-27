@@ -1,0 +1,44 @@
+{
+ "core039": {
+  "status": "equivalent",
+  "evidence": "same solution; reference is {{y[x] -> ...}} with C[1], C[2]",
+  "note": "shape and constant names differ only",
+  "out": null
+ },
+ "core094": {
+  "status": "equivalent",
+  "evidence": "same general solution; constants C1, C2 exchanged",
+  "note": "C[1]/x + x C[2] versus C1 x + C2/x",
+  "out": null
+ },
+ "core051": {
+  "status": "worse form",
+  "evidence": "same ideal; output is not the reduced Groebner basis (carries both input generators)",
+  "note": "reference {4 - y^2 + y^3, 2 x - y + y^2}; ours adds x^2 + y - 1 and x y - 2, which lie in the ideal",
+  "out": null
+ },
+ "core096": {
+  "status": "equivalent",
+  "evidence": "chain rule; f'(g(x)) g'(x) in both notations",
+  "note": "Derivative[1][f][g[x]] Derivative[1][g][x]",
+  "out": null
+ },
+ "core098": {
+  "status": "equal",
+  "evidence": "term-by-term identical coefficients f(0), f'(0), f''(0)/2",
+  "note": "reference is SeriesData; converter has no SeriesData mapping",
+  "out": null
+ },
+ "core104": {
+  "status": "equivalent",
+  "evidence": "term-by-term: sqrt(2 pi), 0, sqrt(pi/2)/6 = sqrt(2 pi)/12 times exp(x (log x - 1))",
+  "note": "reference is a product of two SeriesData objects",
+  "out": null
+ },
+ "core106": {
+  "status": "equal",
+  "evidence": "term-by-term: 1/(s-1) + EulerGamma - StieltjesGamma[1] (s-1)",
+  "note": "the automatic comparison could not evaluate stieltjesGamma numerically",
+  "out": null
+ }
+}
