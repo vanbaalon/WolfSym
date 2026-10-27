@@ -10,3 +10,6 @@ This product links dynamically to the following libraries:
 
 The text syntax follows the FacetIR specification
 (https://github.com/vanbaalon/facet-ir); no FacetIR code is included.
+
+Numerical-method attribution and optional numerical backend acknowledgments:
+docs_external/development/numerical-methods-credits.md

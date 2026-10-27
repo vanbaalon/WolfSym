@@ -2,6 +2,12 @@
 
 Implemented 2026-10-27 against `b8ff95b`. PW-05.1, PW-05.3–5 and the numerical feasibility part of PW-05.2 are implemented. Packaging integration is a recorded handoff; the all-cases-faster performance target remains open.
 
+This is the baseline implementation report. Subsequent native interpolation,
+ITP/Taylor roots and mixed-precision/sparse system paths are documented in the
+[acceleration follow-up](physics-numerical-acceleration.md), with
+[algorithm and software credits](numerical-methods-credits.md). Timings and backend
+descriptions below describe the baseline, not the accelerated implementation.
+
 ## Public behavior
 
 `NumericValue` / `NumericArray` are explicit approximate data, separate from exact `Expr` and certified `Ball`. Input precision, working digits, residual/step tolerances, error estimates and certification are distinct. Machine data cannot be promoted to 50 digits by changing an option. Root outputs retain `accuracy_digits=None`, `certified=False`; a tiny residual alone is not a forward-error bound. The returned decimal point is reevaluated before reporting convergence, so rounding cannot silently defeat a requested tolerance.

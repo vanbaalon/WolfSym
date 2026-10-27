@@ -152,6 +152,7 @@ The very large ratios are algorithmic: lazy series against Mathematica's `Series
 Start at the [documentation index](docs_external/index.md), which maps every topic to its page.
 
 - [User guide](docs_external/user_guide.md): every capability with a short runnable example.
+- [Numerical-method credits](docs_external/development/numerical-methods-credits.md): algorithm authors, research adaptations and library backends.
 - [Function reference](docs_external/reference/index.md): one page per function with usage, options, details, executed examples, algorithms and credits, related functions; the same content is available at runtime through `help`.
 - Guides: [integration and summation](docs_external/definite-integration.md), [hypergeometric functions](docs_external/hypergeometric.md), [graphics](docs_external/visualization.md), [help and errors](docs_external/help-and-errors.md), [the `wolfsymb` command](docs_external/cli.md), [Mathematica package](docs_external/mathematica.md), [AI agents](docs_external/agents.md), [abort and continuation](docs_external/abort-and-continue.md), [search tools](docs_external/search_tools.md), [builds](docs_external/builds.md).
 - [Semantics](docs_external/semantics.md) is the precise contract (conventions, branch cuts, what L0 does); design decisions are in [docs_external/adr/](docs_external/adr/); [benchmarks](docs_external/benchmarks.md); runnable [examples](examples/).

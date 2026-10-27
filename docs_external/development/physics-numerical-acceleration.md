@@ -4,6 +4,9 @@ The implementation order is native batched interpolation, native bracketed roots
 with method comparisons, safeguarded Taylor-mode Halley, then mixed-precision and
 sparse system solves. Each completed part is committed independently.
 
+See [numerical-method credits and provenance](numerical-methods-credits.md) for
+algorithm authors, library backends and the scope of each research adaptation.
+
 ## Part 1: prepared native interpolation
 
 Implemented `InterpolatingFunction.evaluate_many(points, digits=15, order=0)`.
@@ -124,7 +127,7 @@ Mathematica converged. Representative microseconds per public solve:
 ITP substantially improves the old multiprecision loop but does not beat
 Mathematica on every function. Remaining overhead includes conversion/reporting
 and extra iterations near a flat or nearly rounded zero. Higher-order iteration
-is the next experiment; no root-result cache or reduced accuracy target is used.
+is evaluated in Part 3 below; no root-result cache or reduced accuracy target is used.
 
 ## Part 3: fused Taylor-mode Newton and safeguarded Halley
 
