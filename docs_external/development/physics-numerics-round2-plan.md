@@ -1,6 +1,6 @@
 # Next numerical round: notebook workflows, missing capabilities and performance
 
-27 October 2026. Original audit baseline: **`30dc40e`**; execution-plan revision at **`489d582`**. Status: **R1–R2 implemented and validated; R3a polynomial events implemented; D1/R3b.1 method study delivered; D2/R3b.2 opt-in real MP Radau is implemented with bounded validation; D3 smooth sensitivities, shooting Jacobians and declared inverse branches are implemented; broader RG/Higgs acceptance, automatic stiff switching, event/reset derivatives and D4–D10 remain open**.
+27 October 2026. Original audit baseline: **`30dc40e`**; execution-plan revision at **`489d582`**. Status: **R1–R2 implemented and validated; R3a polynomial events implemented; D1/R3b.1 method study delivered; D2/R3b.2 opt-in real MP Radau is implemented with bounded validation; D3 smooth sensitivities, shooting Jacobians and declared inverse branches are implemented; broader RG/Higgs acceptance, automatic stiff switching, event/reset derivatives and D4b–D10 remain open; D4a machine collocation is delivered**.
 See the [R1 implementation and measurements](physics-round2-r1-ode-formulations.md). This follows the original ten stages and their
 performance follow-ups. It does not reopen already completed root, interpolation,
 ODE, quadrature or spectral engines as if they were absent.
@@ -578,3 +578,13 @@ pass. [Canvas/runtime design](live-calculation-canvas-design.md) and
 [research decisions/credits](physics-next-round-literature.md) are proposals,
 not implementations. This priority update supersedes the older “next is D4”
 scheduling sentence without marking D4 complete.
+
+
+## D4a delivery — 27 October 2026
+
+[N4a/D4a machine collocation](physics-n4a-collocation.md) is implemented with
+unknown parameters, optional Jacobians, owned dense output, residual checks and
+work/storage limits. Normalized modes, boundary layers and Bratu solutions from
+separate guesses pass bounded tests. This supersedes the earlier scheduling
+notes: D4b pseudo-arclength continuation is next; fold tracking, automatic branch
+identity and MP collocation are not delivered by D4a.

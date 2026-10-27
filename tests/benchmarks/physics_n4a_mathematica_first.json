@@ -1,0 +1,48 @@
+{
+	"version":"15.0.1 for Mac OS X ARM (64-bit) (July 2, 2026)",
+	"scope":"machine NDSolve shooting, warm complete solve plus 501-point state output; 3 repetitions; no independent defect audit",
+	"cases":[
+		{
+			"case":"normalized_mode",
+			"status":"returned",
+			"seconds":[
+				7.028e-3,
+				8.497e-3,
+				6.725e-3
+			],
+			"median_seconds":7.028e-3,
+			"messages":[],
+			"max_value_error":3.0069312262348546e-7,
+			"parameter":9.869604408901157,
+			"full_output_points":501
+		},
+		{
+			"case":"boundary_layer",
+			"status":"returned",
+			"seconds":[
+				6.537e-3,
+				6.716e-3,
+				6.34e-3
+			],
+			"median_seconds":6.537e-3,
+			"messages":[],
+			"max_value_error":8.581762217518829e-8,
+			"parameter":null,
+			"full_output_points":501
+		},
+		{
+			"case":"unstable",
+			"status":"returned",
+			"seconds":[
+				7.91e-3,
+				7.381e-3,
+				7.366e-3
+			],
+			"median_seconds":7.381e-3,
+			"messages":[],
+			"max_value_error":0.197218718751486,
+			"parameter":null,
+			"full_output_points":501
+		}
+	]
+}

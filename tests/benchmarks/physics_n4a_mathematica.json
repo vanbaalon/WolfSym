@@ -1,0 +1,44 @@
+{
+  "version": "15.0.1 for Mac OS X ARM (64-bit) (July 2, 2026)",
+  "scope": "machine NDSolve shooting, warm complete solve plus 501-point state output; 3 repetitions; no independent defect audit",
+  "cases": [
+    {
+      "case": "normalized_mode",
+      "status": "passed_oracle",
+      "seconds": [
+        0.011566,
+        0.012168,
+        0.010971
+      ],
+      "median_seconds": 0.011566,
+      "messages": [],
+      "note": "Warnings, timeout or memory limit invalidate this reference",
+      "max_value_error": 5.539987446567807e-08,
+      "parameter": 9.869604401177401,
+      "full_output_points": 501
+    },
+    {
+      "case": "boundary_layer",
+      "status": "passed_oracle",
+      "seconds": [
+        0.007106,
+        0.008578,
+        0.007498
+      ],
+      "median_seconds": 0.007498,
+      "messages": [],
+      "note": "Warnings, timeout or memory limit invalidate this reference",
+      "max_value_error": 2.7833143900757307e-08,
+      "parameter": null,
+      "full_output_points": 501
+    },
+    {
+      "case": "unstable",
+      "status": "failed_or_limited",
+      "messages": [],
+      "note": "Warnings, timeout or memory limit invalidate this reference"
+    }
+  ],
+  "source_sha256": "6663317596d7f0f4a30ecc8ebc4e46818b0040d1c0204c91631dee92d7512ee8",
+  "wolfbook_operation": "e68525a7-a7b3-4731-8c57-b75e1d485b84"
+}

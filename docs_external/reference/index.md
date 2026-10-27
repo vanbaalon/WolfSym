@@ -1018,3 +1018,9 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`live.canvas`](live.canvas.md) — bounded live output and the script facade.
 
 - [`live.start`](live.start.md) — owned persistent runs, controls and a local-browser bridge.
+
+## Boundary-value collocation
+
+- [Boundary-value collocation guide](guide-numeric-bvp.md)
+- [`solve_bvp`](solve_bvp.md) — real machine two-point collocation with unknown parameters and sampled residual checks.
+- [`BVPSolution`](BVPSolution.md) — convergence diagnostics and guarded dense output.

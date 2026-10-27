@@ -1,0 +1,859 @@
+{
+  "refinement": [
+    {
+      "tolerance": 0.0001,
+      "nodes": 30,
+      "parameter_error": 1.0364734151835364e-05,
+      "max_value_error": 2.365935677151043e-06,
+      "max_scaled_defect": 0.00013272996894442708
+    },
+    {
+      "tolerance": 1e-06,
+      "nodes": 133,
+      "parameter_error": 1.4120432823006013e-08,
+      "max_value_error": 9.087110841576873e-09,
+      "max_scaled_defect": 1.2630729360357627e-06
+    },
+    {
+      "tolerance": 1e-08,
+      "nodes": 685,
+      "parameter_error": 1.220179512984032e-11,
+      "max_value_error": 1.092459456231154e-12,
+      "max_scaled_defect": 1.0699647942394077e-08
+    }
+  ],
+  "python": "3.14.6",
+  "scipy": "1.18.1",
+  "numpy": "2.5.4",
+  "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+  "scope": "warm whole solve and 501-point full-state interpolation; 5 repetitions; sequential cases; defaults analytic Jacobians where supplied",
+  "cases": [
+    {
+      "case": "normalized_mode",
+      "initial_nodes": 20,
+      "final_nodes": 237,
+      "iterations": 5,
+      "callback_counts": {
+        "rhs": 44,
+        "boundary": 18,
+        "rhs_jacobian": 10,
+        "boundary_jacobian": 5,
+        "rhs_points": 6062
+      },
+      "boundary_residual": 9.742202382404539e-19,
+      "max_scaled_defect": 1.329710041172102e-07,
+      "max_rms_residual": 9.548988291854963e-08,
+      "max_value_error": 8.062439604827887e-11,
+      "parameters": [
+        9.8696044020335
+      ],
+      "full_output_points": 501,
+      "wolfsymb": {
+        "seconds": [
+          0.0032196249812841415,
+          0.0034746669698506594,
+          0.0031862501055002213,
+          0.002704000100493431,
+          0.003094084095209837
+        ],
+        "median_seconds": 0.0031862501055002213
+      },
+      "raw_scipy": {
+        "seconds": [
+          0.0024850829504430294,
+          0.0022522080689668655,
+          0.001984334085136652,
+          0.00307879108004272,
+          0.002150417072698474
+        ],
+        "median_seconds": 0.0022522080689668655
+      },
+      "max_parameter_error": 9.441425419254301e-10
+    },
+    {
+      "case": "boundary_layer",
+      "initial_nodes": 20,
+      "final_nodes": 739,
+      "iterations": 7,
+      "callback_counts": {
+        "rhs": 60,
+        "boundary": 23,
+        "rhs_jacobian": 14,
+        "boundary_jacobian": 7,
+        "rhs_points": 15623
+      },
+      "boundary_residual": 1.5286299049516038e-26,
+      "max_scaled_defect": 1.3896883695150739e-07,
+      "max_rms_residual": 9.964131730379357e-08,
+      "max_value_error": 9.345446638775456e-11,
+      "parameters": [],
+      "full_output_points": 501,
+      "wolfsymb": {
+        "seconds": [
+          0.0028902089688926935,
+          0.003626791061833501,
+          0.003962791059166193,
+          0.0035578750539571047,
+          0.003417791798710823
+        ],
+        "median_seconds": 0.0035578750539571047
+      },
+      "raw_scipy": {
+        "seconds": [
+          0.003066540928557515,
+          0.0032275000121444464,
+          0.0026255419943481684,
+          0.0024984581395983696,
+          0.0032306660432368517
+        ],
+        "median_seconds": 0.003066540928557515
+      }
+    },
+    {
+      "case": "unstable",
+      "initial_nodes": 20,
+      "final_nodes": 41,
+      "iterations": 3,
+      "callback_counts": {
+        "rhs": 26,
+        "boundary": 23,
+        "rhs_jacobian": 6,
+        "boundary_jacobian": 0,
+        "rhs_points": 925
+      },
+      "boundary_residual": 1.1102230246251565e-16,
+      "max_scaled_defect": 1.4568735253783567e-07,
+      "max_rms_residual": 9.909686962359368e-08,
+      "max_value_error": 8.826458453015107e-10,
+      "parameters": [],
+      "full_output_points": 501,
+      "wolfsymb": {
+        "seconds": [
+          0.0012051251251250505,
+          0.0009713328909128904,
+          0.0013375829439610243,
+          0.0011970840860158205,
+          0.00110625009983778
+        ],
+        "median_seconds": 0.0011970840860158205
+      },
+      "raw_scipy": {
+        "seconds": [
+          0.000871000112965703,
+          0.0008520418778061867,
+          0.0008522081188857555,
+          0.0008340829517692327,
+          0.0010090828873217106
+        ],
+        "median_seconds": 0.0008522081188857555
+      }
+    },
+    {
+      "case": "parameters_1",
+      "initial_nodes": 20,
+      "final_nodes": 20,
+      "iterations": 1,
+      "callback_counts": {
+        "rhs": 10,
+        "boundary": 5,
+        "rhs_jacobian": 2,
+        "boundary_jacobian": 1,
+        "rhs_points": 232
+      },
+      "boundary_residual": 0.0,
+      "max_scaled_defect": 0.0,
+      "max_rms_residual": 0.0,
+      "max_value_error": 0.0,
+      "parameters": [
+        1.0
+      ],
+      "full_output_points": 501,
+      "wolfsymb": {
+        "seconds": [
+          0.0003427499905228615,
+          0.00032837502658367157,
+          0.0003276672214269638,
+          0.0003222080413252115,
+          0.0003216660115867853
+        ],
+        "median_seconds": 0.0003276672214269638
+      },
+      "raw_scipy": {
+        "seconds": [
+          0.0002129159402102232,
+          0.00021120905876159668,
+          0.00021116598509252071,
+          0.0002138339914381504,
+          0.00020958390086889267
+        ],
+        "median_seconds": 0.00021120905876159668
+      },
+      "max_parameter_error": 0.0
+    },
+    {
+      "case": "parameters_4",
+      "initial_nodes": 20,
+      "final_nodes": 20,
+      "iterations": 1,
+      "callback_counts": {
+        "rhs": 10,
+        "boundary": 5,
+        "rhs_jacobian": 2,
+        "boundary_jacobian": 1,
+        "rhs_points": 232
+      },
+      "boundary_residual": 8.326672684688674e-16,
+      "max_scaled_defect": 2.6645352591003757e-15,
+      "max_rms_residual": 3.0134566861993755e-15,
+      "max_value_error": 1.1102230246251565e-16,
+      "parameters": [
+        1.0,
+        2.0,
+        3.0,
+        4.0
+      ],
+      "full_output_points": 501,
+      "wolfsymb": {
+        "seconds": [
+          0.0004074580501765013,
+          0.0005963328294456005,
+          0.0006432498339563608,
+          0.0006677501369267702,
+          0.0005105000454932451
+        ],
+        "median_seconds": 0.0005963328294456005
+      },
+      "raw_scipy": {
+        "seconds": [
+          0.0003735409118235111,
+          0.00033066701143980026,
+          0.00034066615626215935,
+          0.00044325017370283604,
+          0.0002912080381065607
+        ],
+        "median_seconds": 0.00034066615626215935
+      },
+      "max_parameter_error": 0.0
+    },
+    {
+      "case": "parameters_20",
+      "initial_nodes": 20,
+      "final_nodes": 20,
+      "iterations": 1,
+      "callback_counts": {
+        "rhs": 10,
+        "boundary": 5,
+        "rhs_jacobian": 2,
+        "boundary_jacobian": 1,
+        "rhs_points": 232
+      },
+      "boundary_residual": 3.552713678800501e-15,
+      "max_scaled_defect": 2.3684757858670005e-15,
+      "max_rms_residual": 3.8380490357725255e-15,
+      "max_value_error": 0.0,
+      "parameters": [
+        1.0,
+        2.0,
+        3.0,
+        4.0,
+        5.0,
+        6.0,
+        7.0,
+        8.0,
+        9.0,
+        10.0,
+        11.0,
+        12.0,
+        13.0,
+        14.0,
+        15.0,
+        16.0,
+        17.0,
+        18.0,
+        19.0,
+        20.0
+      ],
+      "full_output_points": 501,
+      "wolfsymb": {
+        "seconds": [
+          0.0019341669976711273,
+          0.0017969170585274696,
+          0.0017615840770304203,
+          0.0017070840112864971,
+          0.001964875031262636
+        ],
+        "median_seconds": 0.0017969170585274696
+      },
+      "raw_scipy": {
+        "seconds": [
+          0.0016771669033914804,
+          0.001352500170469284,
+          0.0012172500137239695,
+          0.0011747090611606836,
+          0.0011615410912781954
+        ],
+        "median_seconds": 0.0012172500137239695
+      },
+      "max_parameter_error": 0.0
+    },
+    {
+      "case": "normalized_mode",
+      "initial_nodes": 100,
+      "final_nodes": 291,
+      "iterations": 3,
+      "callback_counts": {
+        "rhs": 26,
+        "boundary": 11,
+        "rhs_jacobian": 6,
+        "boundary_jacobian": 3,
+        "rhs_points": 5675
+      },
+      "boundary_residual": 6.641267702065749e-20,
+      "max_scaled_defect": 1.4021213204759588e-07,
+      "max_rms_residual": 9.999799874185489e-08,
+      "max_value_error": 1.8853851813105393e-10,
+      "parameters": [
+        9.86960440207
+      ],
+      "full_output_points": 501,
+      "wolfsymb": {
+        "seconds": [
+          0.001574082998558879,
+          0.0015549170784652233,
+          0.0015227501280605793,
+          0.0015715418849140406,
+          0.002113749971613288
+        ],
+        "median_seconds": 0.0015715418849140406
+      },
+      "raw_scipy": {
+        "seconds": [
+          0.001353333005681634,
+          0.0013249169569462538,
+          0.0012832500506192446,
+          0.0012845001183450222,
+          0.0012729589361697435
+        ],
+        "median_seconds": 0.0012845001183450222
+      },
+      "max_parameter_error": 9.80641345904587e-10
+    },
+    {
+      "case": "boundary_layer",
+      "initial_nodes": 100,
+      "final_nodes": 775,
+      "iterations": 6,
+      "callback_counts": {
+        "rhs": 52,
+        "boundary": 20,
+        "rhs_jacobian": 12,
+        "boundary_jacobian": 6,
+        "rhs_points": 20320
+      },
+      "boundary_residual": 3.77669332898368e-26,
+      "max_scaled_defect": 1.3959835834920752e-07,
+      "max_rms_residual": 9.958160408781035e-08,
+      "max_value_error": 1.622206813323146e-10,
+      "parameters": [],
+      "full_output_points": 501,
+      "wolfsymb": {
+        "seconds": [
+          0.0037182499654591084,
+          0.003995958948507905,
+          0.003109457902610302,
+          0.0032818340696394444,
+          0.0036243340000510216
+        ],
+        "median_seconds": 0.0036243340000510216
+      },
+      "raw_scipy": {
+        "seconds": [
+          0.0032161250710487366,
+          0.0029691250529140234,
+          0.002692708047106862,
+          0.002776833949610591,
+          0.002971624955534935
+        ],
+        "median_seconds": 0.0029691250529140234
+      }
+    },
+    {
+      "case": "unstable",
+      "initial_nodes": 100,
+      "final_nodes": 100,
+      "iterations": 1,
+      "callback_counts": {
+        "rhs": 10,
+        "boundary": 9,
+        "rhs_jacobian": 2,
+        "boundary_jacobian": 0,
+        "rhs_points": 1192
+      },
+      "boundary_residual": 1.2451319436950977e-16,
+      "max_scaled_defect": 8.26708564641532e-09,
+      "max_rms_residual": 5.902636985109103e-09,
+      "max_value_error": 1.969413521152319e-11,
+      "parameters": [],
+      "full_output_points": 501,
+      "wolfsymb": {
+        "seconds": [
+          0.00043000001460313797,
+          0.00041920808143913746,
+          0.0004038750194013119,
+          0.00040120910853147507,
+          0.0004013748839497566
+        ],
+        "median_seconds": 0.0004038750194013119
+      },
+      "raw_scipy": {
+        "seconds": [
+          0.0002794580068439245,
+          0.0004490420687943697,
+          0.0004668748006224632,
+          0.00048037501983344555,
+          0.0004552921745926142
+        ],
+        "median_seconds": 0.0004552921745926142
+      }
+    },
+    {
+      "case": "parameters_1",
+      "initial_nodes": 100,
+      "final_nodes": 100,
+      "iterations": 1,
+      "callback_counts": {
+        "rhs": 10,
+        "boundary": 5,
+        "rhs_jacobian": 2,
+        "boundary_jacobian": 1,
+        "rhs_points": 1192
+      },
+      "boundary_residual": 0.0,
+      "max_scaled_defect": 2.9976021664879234e-15,
+      "max_rms_residual": 2.2386677962714483e-15,
+      "max_value_error": 3.469446951953614e-17,
+      "parameters": [
+        1.0
+      ],
+      "full_output_points": 501,
+      "wolfsymb": {
+        "seconds": [
+          0.00038270815275609493,
+          0.00035379105247557163,
+          0.0003457919228821993,
+          0.00044308416545391083,
+          0.00038100010715425014
+        ],
+        "median_seconds": 0.00038100010715425014
+      },
+      "raw_scipy": {
+        "seconds": [
+          0.00022808299399912357,
+          0.00022549997083842754,
+          0.00022266688756644726,
+          0.00021929200738668442,
+          0.00021925009787082672
+        ],
+        "median_seconds": 0.00022266688756644726
+      },
+      "max_parameter_error": 0.0
+    },
+    {
+      "case": "parameters_4",
+      "initial_nodes": 100,
+      "final_nodes": 100,
+      "iterations": 1,
+      "callback_counts": {
+        "rhs": 10,
+        "boundary": 5,
+        "rhs_jacobian": 2,
+        "boundary_jacobian": 1,
+        "rhs_points": 1192
+      },
+      "boundary_residual": 4.440892098500626e-16,
+      "max_scaled_defect": 1.3000711618360588e-13,
+      "max_rms_residual": 9.514232399716045e-14,
+      "max_value_error": 3.469446951953614e-17,
+      "parameters": [
+        1.0,
+        2.0,
+        3.0,
+        4.0
+      ],
+      "full_output_points": 501,
+      "wolfsymb": {
+        "seconds": [
+          0.0005266671068966389,
+          0.0007473749574273825,
+          0.0008910829201340675,
+          0.0007188338786363602,
+          0.0006119590252637863
+        ],
+        "median_seconds": 0.0007188338786363602
+      },
+      "raw_scipy": {
+        "seconds": [
+          0.0004587499424815178,
+          0.0006095001008361578,
+          0.0005858750082552433,
+          0.0005342499352991581,
+          0.0004955001641064882
+        ],
+        "median_seconds": 0.0005342499352991581
+      },
+      "max_parameter_error": 0.0
+    },
+    {
+      "case": "parameters_20",
+      "initial_nodes": 100,
+      "final_nodes": 100,
+      "iterations": 1,
+      "callback_counts": {
+        "rhs": 10,
+        "boundary": 5,
+        "rhs_jacobian": 2,
+        "boundary_jacobian": 1,
+        "rhs_points": 1192
+      },
+      "boundary_residual": 8.881784197001252e-15,
+      "max_scaled_defect": 1.598721155460225e-13,
+      "max_rms_residual": 2.7259100372903877e-13,
+      "max_value_error": 2.220446049250313e-16,
+      "parameters": [
+        1.0,
+        2.0,
+        3.0,
+        4.0,
+        5.0,
+        6.0,
+        7.0,
+        8.0,
+        9.0,
+        10.0,
+        11.0,
+        12.0,
+        13.0,
+        14.0,
+        15.0,
+        16.0,
+        17.0,
+        18.0,
+        19.0,
+        20.0
+      ],
+      "full_output_points": 501,
+      "wolfsymb": {
+        "seconds": [
+          0.0055969159584492445,
+          0.005626958096399903,
+          0.005351708037778735,
+          0.005496875150129199,
+          0.0054182917810976505
+        ],
+        "median_seconds": 0.005496875150129199
+      },
+      "raw_scipy": {
+        "seconds": [
+          0.005839167162775993,
+          0.005799958016723394,
+          0.005546041997149587,
+          0.005661791888996959,
+          0.005984041141346097
+        ],
+        "median_seconds": 0.005799958016723394
+      },
+      "max_parameter_error": 0.0
+    },
+    {
+      "case": "normalized_mode",
+      "initial_nodes": 500,
+      "final_nodes": 500,
+      "iterations": 1,
+      "callback_counts": {
+        "rhs": 11,
+        "boundary": 5,
+        "rhs_jacobian": 2,
+        "boundary_jacobian": 1,
+        "rhs_points": 5992
+      },
+      "boundary_residual": 5.383325493863504e-18,
+      "max_scaled_defect": 2.7420475544303235e-08,
+      "max_rms_residual": 1.9208450215319286e-08,
+      "max_value_error": 1.928679438378822e-12,
+      "parameters": [
+        9.86960440113344
+      ],
+      "full_output_points": 501,
+      "wolfsymb": {
+        "seconds": [
+          0.0011978328693658113,
+          0.001338917063549161,
+          0.0010542499367147684,
+          0.0009702499955892563,
+          0.0012012911029160023
+        ],
+        "median_seconds": 0.0011978328693658113
+      },
+      "raw_scipy": {
+        "seconds": [
+          0.0009406248573213816,
+          0.0009279998484998941,
+          0.0012617087922990322,
+          0.0008752078283578157,
+          0.0007693341467529535
+        ],
+        "median_seconds": 0.0009279998484998941
+      },
+      "max_parameter_error": 4.4082071326556616e-11
+    },
+    {
+      "case": "boundary_layer",
+      "initial_nodes": 500,
+      "final_nodes": 1105,
+      "iterations": 4,
+      "callback_counts": {
+        "rhs": 37,
+        "boundary": 14,
+        "rhs_jacobian": 8,
+        "boundary_jacobian": 4,
+        "rhs_points": 28168
+      },
+      "boundary_residual": 4.569576721448634e-28,
+      "max_scaled_defect": 1.3887625901729595e-07,
+      "max_rms_residual": 9.940236967733006e-08,
+      "max_value_error": 2.7862878670958935e-11,
+      "parameters": [],
+      "full_output_points": 501,
+      "wolfsymb": {
+        "seconds": [
+          0.0033111250959336758,
+          0.003828125074505806,
+          0.0036819588858634233,
+          0.003596290946006775,
+          0.0030299590434879065
+        ],
+        "median_seconds": 0.003596290946006775
+      },
+      "raw_scipy": {
+        "seconds": [
+          0.002783625153824687,
+          0.0026074580382555723,
+          0.0025107089895755053,
+          0.003127374919131398,
+          0.002760208211839199
+        ],
+        "median_seconds": 0.002760208211839199
+      }
+    },
+    {
+      "case": "unstable",
+      "initial_nodes": 500,
+      "final_nodes": 500,
+      "iterations": 1,
+      "callback_counts": {
+        "rhs": 11,
+        "boundary": 9,
+        "rhs_jacobian": 2,
+        "boundary_jacobian": 0,
+        "rhs_points": 5992
+      },
+      "boundary_residual": 1.1102230246251565e-16,
+      "max_scaled_defect": 6.450838554485603e-11,
+      "max_rms_residual": 4.623699054952107e-11,
+      "max_value_error": 1.454392162258955e-14,
+      "parameters": [],
+      "full_output_points": 501,
+      "wolfsymb": {
+        "seconds": [
+          0.0007045830134302378,
+          0.0006919580046087503,
+          0.0006679999642074108,
+          0.0006644579116255045,
+          0.0008292498532682657
+        ],
+        "median_seconds": 0.0006919580046087503
+      },
+      "raw_scipy": {
+        "seconds": [
+          0.0005065840668976307,
+          0.0005047919694334269,
+          0.000531249912455678,
+          0.0004953329917043447,
+          0.0004953329917043447
+        ],
+        "median_seconds": 0.0005047919694334269
+      }
+    },
+    {
+      "case": "parameters_1",
+      "initial_nodes": 500,
+      "final_nodes": 500,
+      "iterations": 1,
+      "callback_counts": {
+        "rhs": 11,
+        "boundary": 5,
+        "rhs_jacobian": 2,
+        "boundary_jacobian": 1,
+        "rhs_points": 5992
+      },
+      "boundary_residual": 0.0,
+      "max_scaled_defect": 3.3306690738754704e-15,
+      "max_rms_residual": 2.384527344140779e-15,
+      "max_value_error": 7.806255641895632e-18,
+      "parameters": [
+        1.0
+      ],
+      "full_output_points": 501,
+      "wolfsymb": {
+        "seconds": [
+          0.0007696668617427349,
+          0.0007204168941825628,
+          0.0006379580590873957,
+          0.0006564999930560589,
+          0.0008905830327421427
+        ],
+        "median_seconds": 0.0007204168941825628
+      },
+      "raw_scipy": {
+        "seconds": [
+          0.00046600005589425564,
+          0.00038329209201037884,
+          0.000361874932423234,
+          0.0003610840067267418,
+          0.00035512493923306465
+        ],
+        "median_seconds": 0.000361874932423234
+      },
+      "max_parameter_error": 0.0
+    },
+    {
+      "case": "parameters_4",
+      "initial_nodes": 500,
+      "final_nodes": 500,
+      "iterations": 1,
+      "callback_counts": {
+        "rhs": 11,
+        "boundary": 5,
+        "rhs_jacobian": 2,
+        "boundary_jacobian": 1,
+        "rhs_points": 5992
+      },
+      "boundary_residual": 4.440892098500626e-16,
+      "max_scaled_defect": 6.793787754588723e-12,
+      "max_rms_residual": 4.961791968948547e-12,
+      "max_value_error": 1.1449174941446927e-16,
+      "parameters": [
+        1.0,
+        2.0,
+        3.0,
+        4.0
+      ],
+      "full_output_points": 501,
+      "wolfsymb": {
+        "seconds": [
+          0.0014483341947197914,
+          0.0017258340958505869,
+          0.0017334159929305315,
+          0.0017092081252485514,
+          0.0016152500174939632
+        ],
+        "median_seconds": 0.0017092081252485514
+      },
+      "raw_scipy": {
+        "seconds": [
+          0.001464292174205184,
+          0.001280791126191616,
+          0.0012218330521136522,
+          0.001202582847326994,
+          0.0012093749828636646
+        ],
+        "median_seconds": 0.0012218330521136522
+      },
+      "max_parameter_error": 0.0
+    },
+    {
+      "case": "parameters_20",
+      "initial_nodes": 500,
+      "final_nodes": 500,
+      "iterations": 1,
+      "callback_counts": {
+        "rhs": 11,
+        "boundary": 5,
+        "rhs_jacobian": 2,
+        "boundary_jacobian": 1,
+        "rhs_points": 5992
+      },
+      "boundary_residual": 8.881784197001252e-15,
+      "max_scaled_defect": 7.952476284327325e-12,
+      "max_rms_residual": 1.334727566183537e-11,
+      "max_value_error": 7.806255641895632e-18,
+      "parameters": [
+        1.0,
+        2.0,
+        3.0,
+        4.0,
+        5.0,
+        6.0,
+        7.0,
+        8.0,
+        9.0,
+        10.0,
+        11.0,
+        12.0,
+        13.0,
+        14.0,
+        15.0,
+        16.0,
+        17.0,
+        18.0,
+        19.0,
+        20.0
+      ],
+      "full_output_points": 501,
+      "wolfsymb": {
+        "seconds": [
+          0.02612483291886747,
+          0.026630291948094964,
+          0.026199458865448833,
+          0.02534745796583593,
+          0.02616233378648758
+        ],
+        "median_seconds": 0.02616233378648758
+      },
+      "raw_scipy": {
+        "seconds": [
+          0.025259458925575018,
+          0.025072624906897545,
+          0.0258522501681,
+          0.025728833861649036,
+          0.025366083020344377
+        ],
+        "median_seconds": 0.025366083020344377
+      },
+      "max_parameter_error": 0.0
+    }
+  ],
+  "shooting": {
+    "case": "unstable_shooting",
+    "times": {
+      "seconds": [
+        0.19278254103846848,
+        0.18978508305735886,
+        0.18460945808328688
+      ],
+      "median_seconds": 0.18978508305735886
+    },
+    "converged": false,
+    "reason": "ill_conditioned_flow: add shooting nodes",
+    "flow_integrations": 46,
+    "boundary_residual": "2.56893128991464e-09",
+    "flow_amplification": "4851651942",
+    "max_value_error": 2.5689315119592493e-09
+  },
+  "peak_rss_bytes": 231014400,
+  "sha256": {
+    "python/wolfsymb/numerics/bvp.py": "2b011223c4384046b3721c6a475cab0c413f14635b2beda158a1c0855176b2e4",
+    "tests/benchmarks/physics_n4a_cases.py": "8eba6229a986c4ea12205cc005ad7400be2636258387b294a8694cabaa9648fb",
+    "tests/benchmarks/physics_n4a_collocation.py": "b3b985c3b76bf445a82e1ea29ea8f0d554b0bb340ec498fad48131b1265e0ae8"
+  }
+}

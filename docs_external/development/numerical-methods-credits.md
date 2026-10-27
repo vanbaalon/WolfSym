@@ -743,3 +743,25 @@ macOS ARM64 / VS Code 1.142.0; it does not qualify a Wolfbook or WolfSymb releas
   diagnostic records and bounded live bridge are authored integration code.
   No new dependency, upstream code vendoring, or recently published numerical
   method is introduced. See [N3b evidence](physics-n3b-iteration-observers.md).
+
+
+## N4a / D4a boundary-value collocation (27 October 2026)
+
+- The installed [SciPy `solve_bvp`](https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.solve_bvp.html)
+  (BSD-3-Clause) supplies fourth-order collocation, residual control, damped
+  Newton correction and cubic dense output. We call its public API. No solver
+  source, coefficients or upstream tests were copied or vendored; no new
+  dependency was introduced.
+- Algorithmic references credited by that API: J. Kierzenka and L. F. Shampine,
+  “A BVP Solver Based on Residual Control and the Matlab PSE”, ACM TOMS 27(3),
+  299–316 (2001); L. F. Shampine, P. H. Muir and H. Xu, “A User-Friendly Fortran
+  BVP Solver”, JNAIAM 1(2), 201–217 (2006); U. Ascher, R. Mattheij and R. Russell,
+  [Numerical Solution of Boundary Value Problems for Ordinary Differential Equations](https://doi.org/10.1137/1.9781611971231),
+  SIAM (1995). This integration does not claim a novel collocation algorithm.
+- Owned callback arrays, conservative array/work budgets, independent sampled
+  defect checks, guarded result evaluation and the analytic fixtures are authored
+  integration work. [NDSolve documentation](https://reference.wolfram.com/language/ref/NDSolve.html)
+  supplies the shooting reference configuration, not implementation code.
+  The [delivery report](physics-n4a-collocation.md) distinguishes failed references
+  and residual diagnostics from certified errors. Continuation and an MP method
+  study remain open; no proposed modern continuation package is claimed as used.
