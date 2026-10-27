@@ -1334,6 +1334,202 @@
    "page": "canonicalize_indices.md"
   },
   {
+   "name": "canvasFigure",
+   "summary": "Bounded live text, metrics, progress, tables, curves and figure snapshots.",
+   "usage": [
+    [
+     "live.canvas(**kwargs)",
+     "Create bounded named output slots; no worker, browser, server or kernel is started."
+    ],
+    [
+     "liveCanvas(title, path)",
+     "Script: create a canvas with an optional atomic JSON snapshot file."
+    ],
+    [
+     "canvasText(c,key,text); canvasMetric(c,key,value); canvasProgress(c,fraction)",
+     "Script: replace text, a metric or progress."
+    ],
+    [
+     "canvasSeries(c,key,points,maxPoints); canvasFigure(c,key,figure)",
+     "Script: append a bounded coordinate batch or replace a portable Figure."
+    ],
+    [
+     "canvasFlush(c); canvasFinish(c); saveCanvas(c,path)",
+     "Script: deliver pending state, mark completed, or save a frozen HTML view."
+    ]
+   ],
+   "example": "c := liveCanvas(\"Script calculation\")\ncanvasText(c, \"phase\", \"working\")\ncanvasMetric(c, \"exact result\", 1/3)\ncanvasProgress(c, 1/2)\ncanvasSeries(c, \"history\", {{0, 1}, {1, 1/2}}, 100)\ncanvasFlush(c)\ncanvasFinish(c)",
+   "page": "live.canvas.md"
+  },
+  {
+   "name": "canvasFinish",
+   "summary": "Bounded live text, metrics, progress, tables, curves and figure snapshots.",
+   "usage": [
+    [
+     "live.canvas(**kwargs)",
+     "Create bounded named output slots; no worker, browser, server or kernel is started."
+    ],
+    [
+     "liveCanvas(title, path)",
+     "Script: create a canvas with an optional atomic JSON snapshot file."
+    ],
+    [
+     "canvasText(c,key,text); canvasMetric(c,key,value); canvasProgress(c,fraction)",
+     "Script: replace text, a metric or progress."
+    ],
+    [
+     "canvasSeries(c,key,points,maxPoints); canvasFigure(c,key,figure)",
+     "Script: append a bounded coordinate batch or replace a portable Figure."
+    ],
+    [
+     "canvasFlush(c); canvasFinish(c); saveCanvas(c,path)",
+     "Script: deliver pending state, mark completed, or save a frozen HTML view."
+    ]
+   ],
+   "example": "c := liveCanvas(\"Script calculation\")\ncanvasText(c, \"phase\", \"working\")\ncanvasMetric(c, \"exact result\", 1/3)\ncanvasProgress(c, 1/2)\ncanvasSeries(c, \"history\", {{0, 1}, {1, 1/2}}, 100)\ncanvasFlush(c)\ncanvasFinish(c)",
+   "page": "live.canvas.md"
+  },
+  {
+   "name": "canvasFlush",
+   "summary": "Bounded live text, metrics, progress, tables, curves and figure snapshots.",
+   "usage": [
+    [
+     "live.canvas(**kwargs)",
+     "Create bounded named output slots; no worker, browser, server or kernel is started."
+    ],
+    [
+     "liveCanvas(title, path)",
+     "Script: create a canvas with an optional atomic JSON snapshot file."
+    ],
+    [
+     "canvasText(c,key,text); canvasMetric(c,key,value); canvasProgress(c,fraction)",
+     "Script: replace text, a metric or progress."
+    ],
+    [
+     "canvasSeries(c,key,points,maxPoints); canvasFigure(c,key,figure)",
+     "Script: append a bounded coordinate batch or replace a portable Figure."
+    ],
+    [
+     "canvasFlush(c); canvasFinish(c); saveCanvas(c,path)",
+     "Script: deliver pending state, mark completed, or save a frozen HTML view."
+    ]
+   ],
+   "example": "c := liveCanvas(\"Script calculation\")\ncanvasText(c, \"phase\", \"working\")\ncanvasMetric(c, \"exact result\", 1/3)\ncanvasProgress(c, 1/2)\ncanvasSeries(c, \"history\", {{0, 1}, {1, 1/2}}, 100)\ncanvasFlush(c)\ncanvasFinish(c)",
+   "page": "live.canvas.md"
+  },
+  {
+   "name": "canvasMetric",
+   "summary": "Bounded live text, metrics, progress, tables, curves and figure snapshots.",
+   "usage": [
+    [
+     "live.canvas(**kwargs)",
+     "Create bounded named output slots; no worker, browser, server or kernel is started."
+    ],
+    [
+     "liveCanvas(title, path)",
+     "Script: create a canvas with an optional atomic JSON snapshot file."
+    ],
+    [
+     "canvasText(c,key,text); canvasMetric(c,key,value); canvasProgress(c,fraction)",
+     "Script: replace text, a metric or progress."
+    ],
+    [
+     "canvasSeries(c,key,points,maxPoints); canvasFigure(c,key,figure)",
+     "Script: append a bounded coordinate batch or replace a portable Figure."
+    ],
+    [
+     "canvasFlush(c); canvasFinish(c); saveCanvas(c,path)",
+     "Script: deliver pending state, mark completed, or save a frozen HTML view."
+    ]
+   ],
+   "example": "c := liveCanvas(\"Script calculation\")\ncanvasText(c, \"phase\", \"working\")\ncanvasMetric(c, \"exact result\", 1/3)\ncanvasProgress(c, 1/2)\ncanvasSeries(c, \"history\", {{0, 1}, {1, 1/2}}, 100)\ncanvasFlush(c)\ncanvasFinish(c)",
+   "page": "live.canvas.md"
+  },
+  {
+   "name": "canvasProgress",
+   "summary": "Bounded live text, metrics, progress, tables, curves and figure snapshots.",
+   "usage": [
+    [
+     "live.canvas(**kwargs)",
+     "Create bounded named output slots; no worker, browser, server or kernel is started."
+    ],
+    [
+     "liveCanvas(title, path)",
+     "Script: create a canvas with an optional atomic JSON snapshot file."
+    ],
+    [
+     "canvasText(c,key,text); canvasMetric(c,key,value); canvasProgress(c,fraction)",
+     "Script: replace text, a metric or progress."
+    ],
+    [
+     "canvasSeries(c,key,points,maxPoints); canvasFigure(c,key,figure)",
+     "Script: append a bounded coordinate batch or replace a portable Figure."
+    ],
+    [
+     "canvasFlush(c); canvasFinish(c); saveCanvas(c,path)",
+     "Script: deliver pending state, mark completed, or save a frozen HTML view."
+    ]
+   ],
+   "example": "c := liveCanvas(\"Script calculation\")\ncanvasText(c, \"phase\", \"working\")\ncanvasMetric(c, \"exact result\", 1/3)\ncanvasProgress(c, 1/2)\ncanvasSeries(c, \"history\", {{0, 1}, {1, 1/2}}, 100)\ncanvasFlush(c)\ncanvasFinish(c)",
+   "page": "live.canvas.md"
+  },
+  {
+   "name": "canvasSeries",
+   "summary": "Bounded live text, metrics, progress, tables, curves and figure snapshots.",
+   "usage": [
+    [
+     "live.canvas(**kwargs)",
+     "Create bounded named output slots; no worker, browser, server or kernel is started."
+    ],
+    [
+     "liveCanvas(title, path)",
+     "Script: create a canvas with an optional atomic JSON snapshot file."
+    ],
+    [
+     "canvasText(c,key,text); canvasMetric(c,key,value); canvasProgress(c,fraction)",
+     "Script: replace text, a metric or progress."
+    ],
+    [
+     "canvasSeries(c,key,points,maxPoints); canvasFigure(c,key,figure)",
+     "Script: append a bounded coordinate batch or replace a portable Figure."
+    ],
+    [
+     "canvasFlush(c); canvasFinish(c); saveCanvas(c,path)",
+     "Script: deliver pending state, mark completed, or save a frozen HTML view."
+    ]
+   ],
+   "example": "c := liveCanvas(\"Script calculation\")\ncanvasText(c, \"phase\", \"working\")\ncanvasMetric(c, \"exact result\", 1/3)\ncanvasProgress(c, 1/2)\ncanvasSeries(c, \"history\", {{0, 1}, {1, 1/2}}, 100)\ncanvasFlush(c)\ncanvasFinish(c)",
+   "page": "live.canvas.md"
+  },
+  {
+   "name": "canvasText",
+   "summary": "Bounded live text, metrics, progress, tables, curves and figure snapshots.",
+   "usage": [
+    [
+     "live.canvas(**kwargs)",
+     "Create bounded named output slots; no worker, browser, server or kernel is started."
+    ],
+    [
+     "liveCanvas(title, path)",
+     "Script: create a canvas with an optional atomic JSON snapshot file."
+    ],
+    [
+     "canvasText(c,key,text); canvasMetric(c,key,value); canvasProgress(c,fraction)",
+     "Script: replace text, a metric or progress."
+    ],
+    [
+     "canvasSeries(c,key,points,maxPoints); canvasFigure(c,key,figure)",
+     "Script: append a bounded coordinate batch or replace a portable Figure."
+    ],
+    [
+     "canvasFlush(c); canvasFinish(c); saveCanvas(c,path)",
+     "Script: deliver pending state, mark completed, or save a frozen HTML view."
+    ]
+   ],
+   "example": "c := liveCanvas(\"Script calculation\")\ncanvasText(c, \"phase\", \"working\")\ncanvasMetric(c, \"exact result\", 1/3)\ncanvasProgress(c, 1/2)\ncanvasSeries(c, \"history\", {{0, 1}, {1, 1/2}}, 100)\ncanvasFlush(c)\ncanvasFinish(c)",
+   "page": "live.canvas.md"
+  },
+  {
    "name": "carlsonRC",
    "summary": "Carlson's symmetric elliptic integrals R_F, R_D, R_J, R_C, R_G.",
    "usage": [
@@ -4566,6 +4762,34 @@
    "page": "listQ.md"
   },
   {
+   "name": "liveCanvas",
+   "summary": "Bounded live text, metrics, progress, tables, curves and figure snapshots.",
+   "usage": [
+    [
+     "live.canvas(**kwargs)",
+     "Create bounded named output slots; no worker, browser, server or kernel is started."
+    ],
+    [
+     "liveCanvas(title, path)",
+     "Script: create a canvas with an optional atomic JSON snapshot file."
+    ],
+    [
+     "canvasText(c,key,text); canvasMetric(c,key,value); canvasProgress(c,fraction)",
+     "Script: replace text, a metric or progress."
+    ],
+    [
+     "canvasSeries(c,key,points,maxPoints); canvasFigure(c,key,figure)",
+     "Script: append a bounded coordinate batch or replace a portable Figure."
+    ],
+    [
+     "canvasFlush(c); canvasFinish(c); saveCanvas(c,path)",
+     "Script: deliver pending state, mark completed, or save a frozen HTML view."
+    ]
+   ],
+   "example": "c := liveCanvas(\"Script calculation\")\ncanvasText(c, \"phase\", \"working\")\ncanvasMetric(c, \"exact result\", 1/3)\ncanvasProgress(c, 1/2)\ncanvasSeries(c, \"history\", {{0, 1}, {1, 1/2}}, 100)\ncanvasFlush(c)\ncanvasFinish(c)",
+   "page": "live.canvas.md"
+  },
+  {
    "name": "load",
    "summary": "restores an object saved with save.",
    "usage": [
@@ -6532,6 +6756,34 @@
    ],
    "example": "Pair := class(\"Two numbers.\", fields(a, b := 1), ratio := a / b, scaled(k) := k ratio)\np := Pair(a := 3, b := 4)\np::ratio\nsave(p, \"p.json\")\nload(\"p.json\")",
    "page": "save.md"
+  },
+  {
+   "name": "saveCanvas",
+   "summary": "Bounded live text, metrics, progress, tables, curves and figure snapshots.",
+   "usage": [
+    [
+     "live.canvas(**kwargs)",
+     "Create bounded named output slots; no worker, browser, server or kernel is started."
+    ],
+    [
+     "liveCanvas(title, path)",
+     "Script: create a canvas with an optional atomic JSON snapshot file."
+    ],
+    [
+     "canvasText(c,key,text); canvasMetric(c,key,value); canvasProgress(c,fraction)",
+     "Script: replace text, a metric or progress."
+    ],
+    [
+     "canvasSeries(c,key,points,maxPoints); canvasFigure(c,key,figure)",
+     "Script: append a bounded coordinate batch or replace a portable Figure."
+    ],
+    [
+     "canvasFlush(c); canvasFinish(c); saveCanvas(c,path)",
+     "Script: deliver pending state, mark completed, or save a frozen HTML view."
+    ]
+   ],
+   "example": "c := liveCanvas(\"Script calculation\")\ncanvasText(c, \"phase\", \"working\")\ncanvasMetric(c, \"exact result\", 1/3)\ncanvasProgress(c, 1/2)\ncanvasSeries(c, \"history\", {{0, 1}, {1, 1/2}}, 100)\ncanvasFlush(c)\ncanvasFinish(c)",
+   "page": "live.canvas.md"
   },
   {
    "name": "savePlot",

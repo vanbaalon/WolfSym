@@ -1,0 +1,85 @@
+{
+  "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+  "python": "3.14.6",
+  "steps": 200000,
+  "notes": [
+    "Same Verlet arithmetic and reporting-boundary branch with output on/off.",
+    "No sleep in timing. File sink is throttled at 10Hz; final flush forced.",
+    "No Mathematica numerical speed comparison: this packet adds output only."
+  ],
+  "disabled": {
+    "median_seconds": 0.011393334018066525,
+    "samples_seconds": [
+      0.011439000023528934,
+      0.011393334018066525,
+      0.01126362499780953,
+      0.011221917113289237,
+      0.011472290847450495
+    ]
+  },
+  "null_20_reports": {
+    "median_seconds": 0.011495500104501843,
+    "samples_seconds": [
+      0.01204016711562872,
+      0.011843499960377812,
+      0.011495500104501843,
+      0.011313416063785553,
+      0.011424124939367175
+    ],
+    "overhead_percent": 0.8967180833398869
+  },
+  "gated_200_boundaries": {
+    "median_seconds": 0.011139415903016925,
+    "samples_seconds": [
+      0.011134583037346601,
+      0.011139415903016925,
+      0.01114670792594552,
+      0.011109541868790984,
+      0.011190499877557158
+    ],
+    "overhead_percent": -2.228655059589757
+  },
+  "null_200_reports": {
+    "median_seconds": 0.025261666858568788,
+    "samples_seconds": [
+      0.02578245894983411,
+      0.025421000085771084,
+      0.025261666858568788,
+      0.025150083005428314,
+      0.025248249992728233
+    ],
+    "overhead_percent": 121.7232183179314
+  },
+  "file_20_reports": {
+    "median_seconds": 0.01192804193124175,
+    "samples_seconds": [
+      0.01204479206353426,
+      0.011860375059768558,
+      0.01192804193124175,
+      0.011887375032529235,
+      0.012694499921053648
+    ],
+    "overhead_percent": 4.693164549791429
+  },
+  "100000_points_batched": {
+    "median_seconds": 0.26288829115219414,
+    "samples_seconds": [
+      0.2713978330139071,
+      0.26288829115219414,
+      0.2592056659050286
+    ]
+  },
+  "bounded_window": {
+    "retained_points": 1000,
+    "total_points": 500000,
+    "retained_bytes_bound": 10595,
+    "traced_current_first_bytes": 128332,
+    "traced_current_second_bytes": 128332,
+    "traced_peak_bytes": 270156
+  },
+  "peak_rss_mib": 91.015625,
+  "sha256": {
+    "tests/benchmarks/physics_n1_output.py": "af8469ec1d090e8aa935f0ab35ce8f367f37078a730f9b977ceeca1fe6c81881",
+    "python/wolfsymb/live/__init__.py": "4f24ffb392e76e8c3e5f9496755ed449cf9f477ca925b31b62273ab50e39a55e"
+  }
+}

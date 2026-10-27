@@ -1,6 +1,8 @@
 # Next development round: live calculations and numerical physics
 
-27 October 2026. Planning baseline: `d7faec0`. **Proposal, not implemented.**
+27 October 2026. Planning baseline: `d7faec0`. **N1 output implemented; N2–N10 remain proposals.**
+See the [N1 delivery report](physics-n1-live-output.md) and
+[live-output guide](../live-calculations.md) for the tested scope.
 This updates delivery priorities after D3; it does not renumber the original
 completed ten stages or declare the remaining [D4–D10 contracts](physics-numerics-round2-plan.md)
 complete. Commit each bounded delivery with its tests, measurements and credits.
@@ -62,7 +64,14 @@ the backlog: integrate its diagnostics with N3, but do not pretend N9 surrogate
 work implements constrained optimization. MP BVPs, reset/grazing derivatives,
 general DAEs and non-Hermitian nonlinear eigenproblems retain separate gates.
 
-## First implementation packet: N1
+## First implementation packet: N1 — delivered bounded output
+
+Delivered: Python/.ws canvas, coalesced bounded snapshots, null/text/file sinks,
+renderer and offline export, and an actual Wolfbook busy-cell WBPrint check.
+N1 has a read-only watcher, not automatic function launching. Bidirectional
+transport, controls, worker ownership, child panels and automatic reconnect are
+N2 work. Compact curves auto-range; leaf Figure camera preservation is tested.
+The original packet outline below remains useful for tracing scope decisions.
 
 1. **Host feasibility and protocol fixture.** Identify the actual Wolfbook output
    extension/bridge owner and test bidirectional delivery during busy evaluation.

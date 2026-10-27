@@ -777,3 +777,5 @@ initial_jacobian and boundary_jacobian to assemble local Jacobians. inverse_bran
 provides bounded scalar root reuse and 1/f' on a caller-declared monotone branch;
 sampled checks do not prove uniqueness. Events/resets, adjoints and precision
 promotion remain unsupported. See development/physics-d3-sensitivities.md.
+
+Live output N1: wolfsymb.live.canvas with bounded named slots, snapshots and null/text/atomic-file sinks. See docs_external/live-calculations.md and reference/live.canvas.md. Wolfbook has a read-only WBPrint watcher; controls, LiveRun, workers and numerical steppers remain N2/N3 proposals.

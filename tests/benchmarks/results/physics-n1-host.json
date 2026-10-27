@@ -1,0 +1,78 @@
+{
+  "description": "Existing Wolfbook 2.10.1 kernel, one finite Python producer, WBPrint snapshot watcher",
+  "running": {
+    "ok": true,
+    "state": "running",
+    "code": "ok",
+    "message": "{",
+    "tool": "wolfbook_getCellOutput",
+    "target": {
+      "clientId": "VSCode[2026 WolfSymb]#2",
+      "notebook": "/Users/k0959535/Library/Caches/WolfSymb/physics-n1-live-output/tests/benchmarks/physics_n1_live.wb",
+      "kernelId": null,
+      "via": "explicit client_id",
+      "sharedSessions": 0
+    },
+    "nextAction": "wait",
+    "data": {
+      "cell_number": 1,
+      "cell_id": "W1sZmlsZQ",
+      "state": "running",
+      "output": "WBPrint: sequence=346 status=running[graphics]",
+      "messages": [],
+      "provenance": {
+        "operationId": "98cebe2a-e702-4692-b86c-72879e50d567",
+        "notebook": "/Users/k0959535/Library/Caches/WolfSymb/physics-n1-live-output/tests/benchmarks/physics_n1_live.wb",
+        "cellId": "W1sZmlsZQ",
+        "cellNumber": 1,
+        "sourceHash": "263ac4c85f4488eeb2c983276a684b0e61def055f995dce7ff7300c2319234a2",
+        "status": "running",
+        "startedAt": 1793133148190,
+        "completedAt": null,
+        "currentSourceHash": null,
+        "outputCount": 0,
+        "messageCount": 0,
+        "resultPreview": null,
+        "source": "Get[\"/Users/k0959535/Library/Caches/WolfSymb/physics-n1-live-output/python/wolfsymb/live/WolfLive.wl\"];\nModule[{s = WolfLive`WolfLiveWatch[\"/tmp/physics-n1-live.json\", 55]},\n Grid[{{\"Status\", Lookup[s, \"status\", \"no snapshot\"]}, {\"Sequence\", Lookup[s, \"sequence\", -1]}, {\"Retained slots\", Length[Lookup[s, \"slots\", <||>]]}}, Frame -> All]]",
+        "sourceTruncated": false
+      }
+    }
+  },
+  "completed": {
+    "ok": true,
+    "state": "success-with-output",
+    "code": "ok",
+    "message": "{",
+    "tool": "wolfbook_getCellOutput",
+    "target": {
+      "clientId": "VSCode[2026 WolfSymb]#2",
+      "notebook": "/Users/k0959535/Library/Caches/WolfSymb/physics-n1-live-output/tests/benchmarks/physics_n1_live.wb",
+      "kernelId": null,
+      "via": "explicit client_id",
+      "sharedSessions": 0
+    },
+    "data": {
+      "cell_number": 1,
+      "cell_id": "W1sZmlsZQ",
+      "state": "success-with-output",
+      "output": "WBPrint: sequence=404 status=completed[graphics]\nOut[136]= \\begin{array}{|c|c|}\\hline\\text{Status} & \\text{completed}\\\\\\hline\\text{Sequence} & 404\\\\\\hline\\text{Retained slots} & 6\\\\\\hline\\end{array}",
+      "messages": [],
+      "provenance": {
+        "operationId": "98cebe2a-e702-4692-b86c-72879e50d567",
+        "notebook": "/Users/k0959535/Library/Caches/WolfSymb/physics-n1-live-output/tests/benchmarks/physics_n1_live.wb",
+        "cellId": "W1sZmlsZQ",
+        "cellNumber": 1,
+        "sourceHash": "263ac4c85f4488eeb2c983276a684b0e61def055f995dce7ff7300c2319234a2",
+        "status": "success-with-output",
+        "startedAt": 1793133148190,
+        "completedAt": 1793133160791,
+        "currentSourceHash": "263ac4c85f4488eeb2c983276a684b0e61def055f995dce7ff7300c2319234a2",
+        "outputCount": 2,
+        "messageCount": 0,
+        "resultPreview": "WBPrint: sequence=404 status=completed[graphics]\nOut[136]= \\begin{array}{|c|c|}\\hline\\text{Status} & \\text{completed}\\\\\\hline\\text{Sequence} & 404\\\\\\hline\\text{Retained slots} & 6\\\\\\hline\\end{array}",
+        "source": "Get[\"/Users/k0959535/Library/Caches/WolfSymb/physics-n1-live-output/python/wolfsymb/live/WolfLive.wl\"];\nModule[{s = WolfLive`WolfLiveWatch[\"/tmp/physics-n1-live.json\", 55]},\n Grid[{{\"Status\", Lookup[s, \"status\", \"no snapshot\"]}, {\"Sequence\", Lookup[s, \"sequence\", -1]}, {\"Retained slots\", Length[Lookup[s, \"slots\", <||>]]}}, Frame -> All]]",
+        "sourceTruncated": false
+      }
+    }
+  }
+}

@@ -641,3 +641,22 @@ William Mitchell (AAAsmooth/AAAbudget), and Linus Balicki and Serkan Gugercin
 (low-rank p-AAA). The register links primary sources and maturity/validation gates.
 These are planning credits; this packet implements none of these methods, ports
 no dependency source and introduces no new runtime dependency.
+
+## N1 live output implementation (27 October 2026)
+
+The bounded snapshot/coalescing API, file sink, script facade, browser adapter
+and `WolfLiveWatch` bridge are original WolfSymb implementations. They reuse
+WolfSymb's existing VisualSpec/WolfViz renderer rather than introducing another
+plotting dependency. [Wolfbook and its contributors](https://github.com/vanbaalon/wolfbook)
+are credited for the existing `WBPrint` replacement-output transport, verified
+against the installed 2.10.1 extension (`resources/init.wl` and
+`out/extension/execution/checkout.js`). The adapter calls that public facility;
+no extension source is copied or modified.
+
+The previously credited Jupyter/ipywidgets, anywidget and HoloViz work informed
+separating snapshots, views and future controls. N1 does not implement their
+comm/widget protocols, port their code or add them as dependencies. Playwright
+and Chromium are used for browser validation through the existing development
+tooling. The finite velocity-Verlet oscillator is a demonstration of reporting,
+not a claim of a new integration algorithm. See the
+[N1 report](physics-n1-live-output.md) for measured behavior and limitations.

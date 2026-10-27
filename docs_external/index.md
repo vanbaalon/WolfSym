@@ -81,3 +81,8 @@ guides: [visual system plan](visual_system_plan_v1.md) (a design proposal),
 [graphics Stage 8 core tasks](upstream-graphics-stage8-tasks.md),
 [WFolio native driver request](upstream-wfolio-native-driver.md),
 [WFolio series compatibility note](upstream-wfolio-series-compatibility.md).
+
+## Live calculation output
+
+[Live canvases](live-calculations.md) provide bounded progress, metrics, curves
+and figure snapshots, with a read-only Wolfbook watcher. Controls are planned for N2.

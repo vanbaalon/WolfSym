@@ -1,0 +1,27 @@
+{
+  "frames": 100,
+  "points": 1000,
+  "median_ms": 0.20000004768371582,
+  "p95_ms": 0.3000001907348633,
+  "checks": [
+    "stable DOM",
+    "escaped text",
+    "duplicate rejection",
+    "cross-run rejection",
+    "kind stability",
+    "subnormal coordinates",
+    "real WolfViz figure replacement",
+    "unchanged figure retained",
+    "leaf camera preserved",
+    "offline HTML export",
+    "idempotent disposal",
+    "no browser errors"
+  ],
+  "browser": "141.0.7390.37",
+  "sha256": {
+    "python/wolfsymb/live/viewer.js": "db5f65b218f2c27fdc6825c6492fdf5bf22af25a5be049b09a9cbc45b878640a",
+    "python/wolfsymb/viz/_assets/wolfviz.js": "370bd3cc4763bea57ef8dfd511c8dc0700aa684107048ba45784fa4123bbfc68",
+    "tests/benchmarks/physics_n1_browser.cjs": "2621229757345e83022f054c3f1fe35d8cabb06f1d691efdb11ee64908a2d8bb",
+    "tests/benchmarks/fixtures/physics-n1-figures.json": "5871a8cfffed45f977c181657dc30097d42510f3fc275b7852fe4d08b6ca1300"
+  }
+}

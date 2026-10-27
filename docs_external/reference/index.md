@@ -1011,3 +1011,8 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`zeta_expr`](zeta_expr.md) — exp(2 pi i/n) in nested radicals of rational numbers.
 - [`zeta_reduce`](zeta_reduce.md) — rewrites every multiple zeta value in e (expression or series) in the Data Mine basis.
 - [`zoo`](zoo.md) — complex infinity: |f| → ∞ with no known direction (a limit value).
+
+## Live output
+
+- [Live calculation output guide](guide-live-output.md)
+- [`live.canvas`](live.canvas.md) — bounded live output and the script facade.

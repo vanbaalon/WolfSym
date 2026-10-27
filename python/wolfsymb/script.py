@@ -4128,6 +4128,9 @@ from .numerics.script import SCRIPT_FUNCTIONS as _NUMERIC_WORKFLOWS
 BUILTINS.update(_NUMERIC_WORKFLOWS)
 from .numerics.spectral_script import SCRIPT_FUNCTIONS as _NUMERIC_SPECTRA
 BUILTINS.update(_NUMERIC_SPECTRA)
+from .live.script_api import SCRIPT_FUNCTIONS as _LIVE_OUTPUT
+BUILTINS.update(_LIVE_OUTPUT)
+_NOT_LISTABLE.update(_LIVE_OUTPUT)
 from .numerics.ode_script import SCRIPT_FUNCTIONS as _NUMERIC_ODES
 BUILTINS.update(_NUMERIC_ODES)
 from .numerics.quadrature_script import SCRIPT_FUNCTIONS as _NUMERIC_QUADRATURE
