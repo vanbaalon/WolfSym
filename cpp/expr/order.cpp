@@ -56,17 +56,46 @@ int compare_factors(const Expr& f, const Expr& g) {
 
 namespace {
 
+// The factors of a term: a Mul's factor list, or the term itself as the single factor (no allocation).
+struct Factors {
+    const Expr* data;
+    size_t n;
+    const Expr& operator[](size_t i) const { return data[i]; }
+    size_t size() const { return n; }
+};
+Factors factors_of(const Expr& t) {
+    if (t.kind() == Kind::Mul) {
+        const auto& f = as<MulNode>(t).factors;
+        return {f.data(), f.size()};
+    }
+    return {&t, 1};
+}
+
+bool has_numeric_power(const Factors& fs) {
+    for (size_t i = 0; i < fs.n; ++i)
+        if (fs[i].kind() == Kind::Pow && is_number(as<PowNode>(fs[i]).exp) && num_of(as<PowNode>(fs[i]).exp).is_real())
+            return true;
+    return false;
+}
+
 // Total degree of a term: the sum of its real numeric exponents, with any
 // other exponent counting as 1.
-Num term_degree(const std::vector<Expr>& factors) {
+Num term_degree(const Factors& factors) {
     Num d(0);
-    for (auto& f : factors) {
+    for (size_t i = 0; i < factors.n; ++i) {
+        const Expr& f = factors[i];
         if (f.kind() == Kind::Pow && is_number(as<PowNode>(f).exp) && num_of(as<PowNode>(f).exp).is_real())
             d += num_of(as<PowNode>(f).exp);
         else
             d += Num(1);
     }
     return d;
+}
+
+// -compare(degree(a), degree(b)); without numeric exponents the degree is the number of factors (no Num arithmetic).
+int compare_degrees_desc(const Factors& fa, const Factors& fb) {
+    if (!has_numeric_power(fa) && !has_numeric_power(fb)) return cmp_int((long)fb.n, (long)fa.n);
+    return -term_degree(fa).compare(term_degree(fb));
 }
 
 // Lexicographic on factors by base; for equal bases the higher exponent first.
@@ -85,28 +114,19 @@ int compare_factors_desc(const Expr& f, const Expr& g) {
 // x^2 > x*y > x > y, and (x + y)^3 expands as x^3 + 3x^2y + 3xy^2 + y^3.
 int compare_terms(const Expr& a, const Expr& b) {
     if (a == b) return 0;
-    const std::vector<Expr>* fa;
-    const std::vector<Expr>* fb;
-    std::vector<Expr> la, lb;
-    if (a.kind() == Kind::Mul) fa = &as<MulNode>(a).factors; else { la = {a}; fa = &la; }
-    if (b.kind() == Kind::Mul) fb = &as<MulNode>(b).factors; else { lb = {b}; fb = &lb; }
-    int c = -term_degree(*fa).compare(term_degree(*fb));
+    int c = compare_degrees_desc(factors_of(a), factors_of(b));
     if (c) return c;
     return compare_terms_same_degree(a, b);
 }
 
 int compare_terms_same_degree(const Expr& a, const Expr& b) {
     if (a == b) return 0;
-    const std::vector<Expr>* fa;
-    const std::vector<Expr>* fb;
-    std::vector<Expr> la, lb;
-    if (a.kind() == Kind::Mul) fa = &as<MulNode>(a).factors; else { la = {a}; fa = &la; }
-    if (b.kind() == Kind::Mul) fb = &as<MulNode>(b).factors; else { lb = {b}; fb = &lb; }
+    Factors fa = factors_of(a), fb = factors_of(b);
     int c = 0;
-    size_t n = std::min(fa->size(), fb->size());
+    size_t n = std::min(fa.n, fb.n);
     for (size_t i = 0; i < n; ++i)
-        if ((c = compare_factors_desc((*fa)[i], (*fb)[i]))) return c;
-    c = cmp_int((long)fb->size(), (long)fa->size());
+        if ((c = compare_factors_desc(fa[i], fb[i]))) return c;
+    c = cmp_int((long)fb.n, (long)fa.n);
     if (c) return c;
     return compare(a, b);
 }

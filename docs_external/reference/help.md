@@ -43,10 +43,12 @@ algint.pseudoelliptic        Decides whether an integral of R(x, √P) (deg P = 
 elliptic.definite            Definite elliptic integrals by Carlson's reduction (the engine behind integrate's elliptic route).
 elliptic.GR                  Gradshteyn-Ryzhik's modulus conventions: F(φ, k) = ellipticF(φ, k²), Π(φ, n, k) = ellipticPi(n, φ, k²).
 elliptic.to_carlson          Legendre's elliptic integrals rewritten in Carlson's symmetric forms.
+elliptic_theta               Jacobi theta_j(z,q); the two-argument form sets z=0.
 ellipticE                    the complete elliptic integral of the first kind, parameter m.
 ellipticF                    The incomplete elliptic integrals F(φ|m) and E(φ|m), parameter m = k².
 ellipticK                    the complete elliptic integral of the first kind, parameter m.
 ellipticPi                   The elliptic integral of the third kind Π(n; φ|m).
+ellipticTheta                Jacobi theta_j(z,q); the two-argument form sets z=0.
 hyperelliptic.numeric_value  The value of an antiderivative with unevaluated `integral` nodes, by certified quadrature.
 hyperelliptic.reduce         Hermite reduction in the hyperelliptic function field y² = s(x) (genus ≥ 2) over Q(parameters).
 telescoping.ellipticMoment   Moments of the complete elliptic integrals over the modulus (G&R 6.14x), exactly.

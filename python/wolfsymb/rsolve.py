@@ -1025,7 +1025,11 @@ def rsolve(eqs, f, n=None, *, partial=False):
         E, y0, y1 = data
         return _nonlinear(E, y0, y1, inits, n, name, eq_syms)
     a, g, r = data
-    return _solve_linear_class(a, g, r, inits, n, name, eq_syms, partial)
+    out = _solve_linear_class(a, g, r, inits, n, name, eq_syms, partial)
+    if isinstance(out, Expr):               # (1/2)^n (1+sqrt(5))^n -> ((1+sqrt(5))/2)^n (wolfsymb.powsimp)
+        from .powsimp import powsimp
+        out = powsimp(out)
+    return out
 
 
 # ------------------------------------------------------------------ shift normalisation (for exact checks)

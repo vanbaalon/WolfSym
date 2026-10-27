@@ -287,13 +287,15 @@ def _exp_variables(expr, info=None):
         def scan(x):
             if x.kind == "pow" and x.args[0].is_number() and x.args[1].is_number():
                 b, q = str(x.args[0]), str(x.args[1])
-                if b in ("2", "3", "5") and q.endswith("/2"):
+                if b in ("2", "3", "5", "6", "10", "15", "30") and q.endswith("/2"):    # kernel merges sqrt(2) sqrt(3)
                     rads[x] = (int(b), Fraction(q))
             for a in x.args if x.kind in ("add", "mul", "pow", "call") else ():
                 scan(a)
         scan(e)
         for b, _ in rads.values():
-            note(pi, "z", Fraction(1, {2: 4, 3: 6, 5: 5}[b]))
+            for p_ in (2, 3, 5):
+                if b % p_ == 0:
+                    note(pi, "z", Fraction(1, {2: 4, 3: 6, 5: 5}[p_]))
     taken = {str(s) for s in free_symbols(e)}
     names, var = {}, {}
     k = 0
@@ -333,9 +335,12 @@ def _exp_variables(expr, info=None):
             return memo[x]
         if x in rads:
             b, q = rads[x]
-            c = {2: pi / 4, 3: pi / 6, 5: pi / 5}[b]
-            root = E(I * c) + E(-I * c)                 # 2 cos(c)
-            root = root if b != 5 else 2 * root - 1
+            root = number(1)
+            for p_ in (2, 3, 5):
+                if b % p_ == 0:
+                    c = {2: pi / 4, 3: pi / 6, 5: pi / 5}[p_]
+                    r_ = E(I * c) + E(-I * c)           # 2 cos(c)
+                    root = root * (r_ if p_ != 5 else 2 * r_ - 1)
             k = int(q * 2)                               # b^(k/2) = b^((k - 1)/2) sqrt(b)
             out = number(b) ** ((k - 1) // 2) * root
         elif x.kind == "call" and x.head.name in _TRIG and len(x.args) == 1:

@@ -4045,6 +4045,9 @@ BUILTINS = {
     **__import__("wolfsymb.algebraic", fromlist=["SCRIPT_FUNCTIONS"]).SCRIPT_FUNCTIONS,   # C1a root, roots, minimalPolynomial, rootReduce
     **__import__("wolfsymb.denest", fromlist=["SCRIPT_FUNCTIONS"]).SCRIPT_FUNCTIONS,   # denest, rationalizeDenominator
     **__import__("wolfsymb.gammasimp", fromlist=["SCRIPT_FUNCTIONS"]).SCRIPT_FUNCTIONS,   # gammaSimplify
+    **__import__("wolfsymb.modsimp", fromlist=["SCRIPT_FUNCTIONS"]).SCRIPT_FUNCTIONS,   # simplifyModulo
+    **__import__("wolfsymb.zerotest", fromlist=["SCRIPT_FUNCTIONS"]).SCRIPT_FUNCTIONS,   # isZero, equivalent
+    **__import__("wolfsymb.powsimp", fromlist=["SCRIPT_FUNCTIONS"]).SCRIPT_FUNCTIONS,   # powerSimplify
     "residue": _residue, "nsolve": lambda eqs, xs: [[Rule((r[0], _numeric_or_symbolic(r[1]))) for r in sol] for sol in _solve(eqs, xs)],
     "solve": _solve, "solveFor": _solve_for, "lhs": _lhs, "rhs": _rhs, "zeroForm": lambda eq: calculus._as_zero_form(eq),
     # calculus

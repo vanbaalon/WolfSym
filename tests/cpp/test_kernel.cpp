@@ -115,6 +115,33 @@ TEST_CASE("radicals are canonical", "[l0]") {
     REQUIRE(S("(-1)^(5/3)") == S("(-1)^(-1/3)"));
 }
 
+TEST_CASE("numeric radicals with equal exponents merge", "[l0]") {
+    // Mathematica: Sqrt[2] Sqrt[3] = Sqrt[6], 2^(1/3) 3^(1/3) = 6^(1/3); the prime form is kept per exponent class.
+    REQUIRE(S("2^(1/2)*3^(1/2)") == S("6^(1/2)"));
+    REQUIRE(S("2^(1/2)*3^(1/2)*5^(1/2)") == S("30^(1/2)"));
+    REQUIRE(S("2^(1/3)*3^(1/3)") == S("6^(1/3)"));
+    REQUIRE(S("2^(1/3)*5^(1/3)*7^(1/3)") == S("70^(1/3)"));
+    REQUIRE(S("6^(1/2)*10^(1/2)") == S("2*15^(1/2)"));
+    REQUIRE(S("2^(1/2)*8^(1/2)") == S("4"));
+    REQUIRE(S("2^(1/2)*3^(1/2)*6^(1/2)") == S("6"));
+    REQUIRE(S("12^(1/2)*3^(1/2)") == S("6"));
+    REQUIRE(S("(2^(1/2))^3*(3^(1/2))^3") == S("6*6^(1/2)"));
+    REQUIRE(S("2^(1/2)/3^(1/2)") == S("6^(1/2)/3"));
+    REQUIRE(S("2^(1/2)/6^(1/2)") == S("3^(1/2)/3"));
+    REQUIRE(S("6^(1/3)*2^(1/3)") == S("2^(2/3)*3^(1/3)"));
+    REQUIRE(S("2^(1/2)*2^(1/3)") == S("2^(5/6)"));
+    REQUIRE(S("2^(1/2)*3^(1/2)*x") == S("6^(1/2)*x"));
+    REQUIRE(S("2^(1/2)*3^(1/2)*x^(1/2)") == S("6^(1/2)*x^(1/2)"));
+    // different exponents stay apart
+    REQUIRE(S("2^(1/3)*3^(2/3)") != S("6^(1/3)"));
+    REQUIRE(S("2^(1/2)*3^(1/3)") != S("6^(1/2)"));
+    // negative bases: (-1)^q is a separate factor, never merged into the radicand
+    REQUIRE(S("(-2)^(1/2)*(-3)^(1/2)") == S("-6^(1/2)"));
+    REQUIRE(S("2^(1/2)*(-3)^(1/2)") == S("I*6^(1/2)"));
+    REQUIRE(S("(-2)^(1/3)*3^(1/3)") == S("(-1)^(1/3)*6^(1/3)"));
+    REQUIRE(S("(-2)^(1/3)*(-3)^(1/3)") == S("(-1)^(2/3)*6^(1/3)"));
+}
+
 TEST_CASE("Call L0", "[l0]") {
     REQUIRE(S("exp(0)") == S("1"));
     REQUIRE(S("log(1)") == S("0"));

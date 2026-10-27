@@ -17,7 +17,7 @@
 series_coefficient(1/(1 - x - x**2), x, n)
 ```
 ```text
-= -((-(sqrt(5) - 1) / 2)^n * (sqrt(5) - 5) - (1/2)^n * (sqrt(5) + 1)^n * (sqrt(5) + 5)) / 10
+= -((-(sqrt(5) - 1) / 2)^n * (sqrt(5) - 5) - (sqrt(5) / 2 + 1/2)^n * (sqrt(5) + 5)) / 10
 ```
 
 ```python

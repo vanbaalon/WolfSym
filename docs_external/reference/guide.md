@@ -39,6 +39,8 @@ integration: Integration, summation and elliptic integrals
 legendre: Legendre functions
 mathematica-compatibility: Mathematica compatibility
 number-theory: Integers and number theory
+numeric-workflows: Numerical functions, local roots and interpolation
+physics-special-functions: Physics special functions
 polynomials: Polynomials, rational functions, linear systems and code generation
 polytools: Polynomial toolkit: division, gcd, subresultants, square-free parts, decomposition, root isolation
 recurrences: Recurrences and generating functions
@@ -47,6 +49,7 @@ script-language: Scripts: the language
 script-lists: Scripts: lists and structure
 script-math: Scripts: mathematics, matrices and geometry
 scripts: Scripts (.ws): derivations in FacetIR syntax
+simplification-modulo-zero: Simplification modulo equations and zero recognition
 simplification-radicals-gamma: Radicals and Gamma ratios in simplify
 special-values: Special values
 tensors: Indexed tensors

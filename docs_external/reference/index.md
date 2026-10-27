@@ -21,6 +21,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [Legendre functions](guide-legendre.md) — The Legendre functions of the first and second kind P and Q, plain and associated, as heads with
 - [Mathematica compatibility](guide-mathematica-compatibility.md) — Convert reviewed InputForm tasks with explicit semantic diagnostics. Conversion, execution and mathematical validation are separate outcomes.
 - [Exact matrices and sparse coefficient systems](guide-exact-matrices.md) — Exact Q(i)(parameters) matrix adapters with direct FLINT rational matrix operations and the existing modular, Dixon, interpolation and elimination engines. Generic results retain sufficient domain conditions; no numerical rank or spectral approximations.
+- [Simplification modulo equations and zero recognition](guide-simplification-modulo-zero.md) — simplify_modulo reduces an expression by the Groebner basis of equation assumptions (trigonometric and exponential atoms become polynomial variables); is_zero and the script functions isZero and equivalent decide whether a constant or expression is zero by an exact ladder and never answer True from numerics alone.
 - [Integers and number theory](guide-number-theory.md) — Exact integer functions on FLINT: factorisation, primality, arithmetic functions, Jacobi and Kronecker symbols, modular arithmetic, digits and continued fractions. Integers of any size; symbolic input stays unevaluated, invalid input raises a coded error.
 - [Numerical functions, local roots and interpolation](guide-numeric-workflows.md) — Explicit approximate data, precision contracts, local nonlinear solves and one-dimensional interpolants.
 - [Physics special functions](guide-physics-special-functions.md) — Harmonic sums, shifted zeta, Barnes G, Jacobi theta and bounded special-function identities.
@@ -415,6 +416,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`is_expanded`](is_expanded.md) — True when `expand(e)` is e.
 - [`is_factored`](is_factored.md) — True when `factor(e)` is e.
 - [`is_together`](is_together.md) — True when e is in canonical rational form.
+- [`is_zero`](is_zero.md) — True, False or None for expr == 0 by an exact ladder.
 - [`jacobi_symbol`](jacobi_symbol.md) — the Jacobi symbol (n/m), m odd and positive.
 - [`jacobian`](jacobian.md) — the m × n matrix ∂fᵢ/∂xⱼ (rows for functions, columns for variables).
 - [`jacobiSN`](jacobiSN.md) — the Jacobi elliptic function sn(u|m).
@@ -553,6 +555,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`power_expand`](power_expand.md) — (x y)^p → x^p y^p, (x^a)^p → x^(a p), log(x y) → log x + log y: identities valid for positive quantities.
 - [`power_mod`](power_mod.md) — a^b mod m, m positive; negative b uses the inverse.
 - [`power_recurrence`](power_recurrence.md) — {j: c_j(m)} with L[x^m] = Σ_j c_j(m) x^(m+j) for the linear operator L of the equation.
+- [`power_simplify`](power_simplify.md) — merge a^n b^n into (a b)^n and sums of logarithms when the bases are positive.
 - [`prepend`](prepend.md) — list with x added as a first element.
 - [`prime`](prime.md) — the n-th prime, 1-based.
 - [`prime_pi`](prime_pi.md) — the number of primes at most x.
@@ -623,6 +626,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`roots`](roots.md) — all roots of the polynomial p in x with multiplicities, exact, in root order.
 - [`row_reduce`](row_reduce.md) — exact reduced row-echelon form with generic domain information.
 - [`rsolve`](rsolve.md) — the closed form of f(n) for a recurrence and optional initial values f(k) = v (Mathematica's RSolve).
+- [`rule_simplify`](rule_simplify.md) — apply the rule database: identities with side conditions that must be proved from the assumptions.
 - [`run`](run.md) — evaluates text containing operations (series, limits, expand, factor, N, ...) in FacetIR surface syntax.
 - [`run_script`](run_script.md) — runs a .ws file and returns the interpreter (`passed`, `failed`, `env`).
 - [`sample_plot`](sample_plot.md) — sample f with the core evaluator into an offline plot.
@@ -656,6 +660,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`sign`](sign.md) — −1, 0 or 1 for real x (not the phase of a complex number).
 - [`signature`](signature.md) — the sign (+1, -1 or 0) of a list of integers read as a permutation.
 - [`simplify`](simplify.md) — the simplest equal form found by a deterministic best-first search over exact moves at any subexpression.
+- [`simplify_modulo`](simplify_modulo.md) — simplify an expression modulo polynomial, trigonometric and exponential equations.
 - [`sin`](sin.md) — the sine function.
 - [`sinh`](sinh.md) — the hyperbolic sine.
 - [`sinIntegral`](sinIntegral.md) — the sine integral Si(z) = ∫₀ᶻ sin(t)/t dt (entire).

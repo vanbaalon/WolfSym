@@ -45,13 +45,20 @@ def scan(e):
     return rad, gam
 
 
-def pre_simplify(e, *, denest=True, rationalize=None, gamma=True, facts=None):
+def pre_simplify(e, *, denest=True, rationalize=None, gamma=True, facts=None, powsimp=True, post=False, rules=True):
     """(expression, conditions): the expression after the enabled passes.
 
     ``denest`` and ``gamma`` are booleans; ``rationalize`` is None or "numeric" (numeric algebraic denominators),
-    True or "always" (also symbolic conjugates, with conditions) or False."""
+    True or "always" (also symbolic conjugates, with conditions) or False. ``powsimp`` (True) merges powers and
+    logs (wolfsymb.powsimp); before the search only when the group shrinks, so that factors that may still cancel stay apart."""
     if rationalize is None:
         rationalize = "numeric"
+    if powsimp:
+        from .powsimp import powsimp as _powsimp
+        e = _powsimp(e, facts, strict=not post)     # before the search only merges that shrink
+    if rules:
+        from .simprules import apply_rules  # rule database with proved side conditions (wolfsymb.simprules)
+        e = apply_rules(e, facts)
     if not (denest or gamma or rationalize):
         return e, []
     rad, gam = scan(e)
@@ -64,3 +71,13 @@ def pre_simplify(e, *, denest=True, rationalize=None, gamma=True, facts=None):
         from .denest import simplify_pass
         e, conditions = simplify_pass(e, denest_on=bool(denest), rationalize=rationalize)
     return e, conditions
+
+
+def modulo_pass(e, equations):
+    """``e`` simplified modulo the equations (wolfsymb.modsimp); unchanged when they cannot be used."""
+    from .errors import UnsupportedDomainError
+    from .modsimp import simplify_modulo
+    try:
+        return simplify_modulo(e, equations)
+    except (UnsupportedDomainError, ValueError):
+        return e

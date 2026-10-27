@@ -49,7 +49,7 @@ special_values(gamma(Fraction(1, 3))*gamma(Fraction(2, 3)))
 special_values(sin(pi/15))
 ```
 ```text
-= -(sqrt(3) * sqrt(5) / 8 - sqrt(3) / 8 - sqrt(2 * sqrt(5) + 10) / 8)
+= -(sqrt(15) / 8 - sqrt(3) / 8 - sqrt(2 * sqrt(5) + 10) / 8)
 ```
 
 ```python

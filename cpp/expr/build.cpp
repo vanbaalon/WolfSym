@@ -87,6 +87,79 @@ void radical_part(Context* ctx, const fmpz_t N, const fmpq_t r, Num& coeff, std:
     fmpq_clear(t);
 }
 
+// Canonical grouping of numeric radicals (Mathematica: Sqrt[2] Sqrt[3] = Sqrt[6], 2^(1/3) 3^(1/3) = 6^(1/3)).
+// Every factor N^x with N an integer > 1 (at most 128 bits) and x a rational in (0, 1) is split into primes;
+// the exponent of each prime is summed over all such factors, its integer part goes into `coeff`, and the
+// primes that share the same fractional exponent x are multiplied back into a single factor (prod p)^x.
+// Runs only when two or more such factors are present (a single one is already canonical).
+void merge_radical_factors(Context* ctx, Num& coeff, std::vector<Expr>& factors) {
+    auto matches = [](const Expr& f) {
+        if (f.kind() != Kind::Pow) return false;
+        auto& p = as<PowNode>(f);
+        if (!is_number(p.base) || !is_number(p.exp)) return false;
+        const Num& b = num_of(p.base);
+        const Num& x = num_of(p.exp);
+        if (!b.is_integer() || !x.is_real() || x.is_integer()) return false;
+        if (fmpz_cmp_si(fmpq_numref(b.re()), 1) <= 0 || fmpz_bits(fmpq_numref(b.re())) > 128) return false;
+        return fmpq_sgn(x.re()) > 0 && fmpq_cmp_si(x.re(), 1) < 0;
+    };
+    size_t count = 0;
+    for (auto& f : factors) count += matches(f);
+    if (count < 2) return;
+    std::vector<Expr> rest;
+    std::vector<std::pair<Num, Num>> acc;  // prime, summed exponent
+    for (auto& f : factors) {
+        if (!matches(f)) {
+            rest.push_back(f);
+            continue;
+        }
+        auto& pw = as<PowNode>(f);
+        fmpz_factor_t fac;
+        fmpz_factor_init(fac);
+        fmpz_factor(fac, fmpq_numref(num_of(pw.base).re()));
+        for (slong i = 0; i < fac->num; ++i) {
+            Num prime(fac->p + i);
+            Num add = num_of(pw.exp) * Num((long)fac->exp[i]);
+            bool found = false;
+            for (auto& a : acc)
+                if (a.first == prime) {
+                    a.second = a.second + add;
+                    found = true;
+                    break;
+                }
+            if (!found) acc.emplace_back(prime, add);
+        }
+        fmpz_factor_clear(fac);
+    }
+    std::vector<Num> keys;      // distinct fractional exponents
+    std::vector<Num> products;  // product of the primes sharing each
+    fmpz_t fl;
+    fmpq_t frac;
+    fmpz_init(fl);
+    fmpq_init(frac);
+    for (auto& a : acc) {
+        split_rational(a.second.re(), fl, frac);
+        coeff = coeff * a.first.pow(fl);
+        if (fmpq_is_zero(frac)) continue;
+        Num key(frac, Num(0).im());
+        bool found = false;
+        for (size_t k = 0; k < keys.size(); ++k)
+            if (keys[k] == key) {
+                products[k] = products[k] * a.first;
+                found = true;
+                break;
+            }
+        if (!found) {
+            keys.push_back(key);
+            products.push_back(a.first);
+        }
+    }
+    fmpz_clear(fl);
+    fmpq_clear(frac);
+    factors = std::move(rest);
+    for (size_t k = 0; k < keys.size(); ++k) factors.push_back(raw_pow(number(ctx, products[k]), number(ctx, keys[k])));
+}
+
 // b^r for a nonzero rational b and a non-integer rational r. A negative base
 // splits as (-1)^r |b|^r (principal branch, arg b = pi), and (-1)^r is reduced
 // to r in (-1, 1]: (-1)^(1/2) = I, (-1)^(3/2) = -I.
@@ -122,6 +195,7 @@ Expr radical(Context* ctx, const Num& b, const Num& r) {
     fmpq_clear(mr);
     fmpq_clear(s);
     fmpq_clear(t);
+    merge_radical_factors(ctx, coeff, factors);
     std::sort(factors.begin(), factors.end(),
               [](const Expr& x, const Expr& y) { return compare_factors(x, y) < 0; });
     if (factors.empty()) return number(ctx, coeff);
@@ -351,6 +425,7 @@ static Expr mul_impl(Context* ctx, const std::vector<Expr>& args, int depth) {
         return mul_impl(ctx, next, depth + 1);
     }
     factors.insert(factors.end(), again.begin(), again.end());
+    merge_radical_factors(ctx, coeff, factors);
     if (coeff.is_zero()) return ctx->zero();
     if (factors.empty()) return number(ctx, coeff);
     std::sort(factors.begin(), factors.end(),

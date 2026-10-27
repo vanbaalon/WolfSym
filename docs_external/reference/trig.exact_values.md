@@ -25,7 +25,7 @@ exact_values(sin(pi/5))
 exact_values(cos(pi/12) + tan(pi/8))
 ```
 ```text
-= sqrt(2) * sqrt(3) / 4 + 5 * sqrt(2) / 4 - 1
+= 5 * sqrt(2) / 4 + sqrt(6) / 4 - 1
 ```
 
 ```python
@@ -65,7 +65,7 @@ sin(pi/6), sec(pi/3), atan(sqrt(3))
 simplify(sin(pi/12))
 ```
 ```text
-= sqrt(2) * (sqrt(3) - 1) / 4
+= (sqrt(6) - sqrt(2)) / 4
 ```
 
 ```python

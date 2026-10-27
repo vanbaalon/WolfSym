@@ -587,8 +587,12 @@ struct Engine {
     }
 
     Expr go(const Expr& v) {
-        auto it = memo.find(v);
-        if (it != memo.end()) return it->second;
+        // Atoms are cheaper to retry than to memoise (a hash node per atom); only a firing rule is remembered.
+        const bool atom = v.kind() == Kind::Number || v.kind() == Kind::Symbol || v.kind() == Kind::Constant;
+        if (!atom) {
+            auto it = memo.find(v);
+            if (it != memo.end()) return it->second;
+        }
         Expr out;
         for (const Rule& r : rules) {
             if (fire(r, v, out)) {
@@ -597,6 +601,7 @@ struct Engine {
                 return out;
             }
         }
+        if (atom) return v;
         out = descend(v);
         memo.emplace(v, out);
         return out;

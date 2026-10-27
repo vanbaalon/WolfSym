@@ -26,7 +26,7 @@ rationalize_denominator(parse('1/(1 + sqrt(2))'))
 rationalize_denominator(parse('1/(sqrt(2) + sqrt(3) + sqrt(5))'))
 ```
 ```text
-= (3 * sqrt(2) - sqrt(2) * sqrt(3) * sqrt(5) + 2 * sqrt(3)) / 12
+= (3 * sqrt(2) + 2 * sqrt(3) - sqrt(30)) / 12
 ```
 
 ```python

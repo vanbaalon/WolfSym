@@ -221,6 +221,16 @@ Expr gcd_poly(const Expr& a, const Expr& b) {
     collect_gens(b, Mode::Rational, gens);
     Space s(a.ctx(), gens);
     RationalConverter conv(s);
+    {   // gcd(c*x, c*y) = c*gcd(x, y) for a common syntactic factor c: no expansion of the product
+        Expr com, xa, xb;
+        MP C(s.ctx()), X(s.ctx()), Y(s.ctx()), h(s.ctx());
+        if (split_common_factors(a, b, com, xa, xb) && to_poly_q(s, conv, com, C) && to_poly_q(s, conv, xa, X) &&
+            to_poly_q(s, conv, xb, Y) && gcd_fast(h, X, Y, s)) {
+            MP g = C * h;
+            make_monic(g, s);
+            return s.to_expr(g);
+        }
+    }
     RF ra = conv.canonicalize(conv.convert(a));
     RF rb = conv.canonicalize(conv.convert(b));
     if (!ra.d.is_one() || !rb.d.is_one()) throw UnsupportedDomainError("gcd_poly: arguments must be polynomials");

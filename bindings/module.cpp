@@ -53,6 +53,7 @@ void bind_algebraic(nb::module_& m);  // bindings/algebraic.cpp
 void bind_numeric_roots(nb::module_& m);
 void bind_numeric_interpolation(nb::module_& m);
 void bind_lambertw(nb::module_& m);  // bindings/lambertw.cpp
+void bind_calcium(nb::module_& m);  // bindings/calcium.cpp
 int wolfsymb_display_mode();
 
 namespace {
@@ -978,6 +979,7 @@ NB_MODULE(_core, m) {
     bind_lambertw(m);
     bind_numeric_interpolation(m);
     bind_numeric_roots(m);
+    bind_calcium(m);
 
     m.def("set_display_syntax", [](const std::string& s) {
         if (s == "facet") g_display = 0;

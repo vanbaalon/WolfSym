@@ -43,6 +43,7 @@ public:
     static AlgNum from_root(const std::vector<std::string>& coeffs, long k);
     // All distinct roots of the polynomial in root order (the k-th entry is root(k, ...)).
     static std::vector<AlgNum> all_roots(const std::vector<std::string>& coeffs);
+    static std::vector<AlgNum> all_roots_uncached(const std::vector<std::string>& coeffs);
     // Rational coefficients (numerator/denominator pairs) are cleared to integers first.
     static AlgNum from_rational_poly_root(const std::vector<std::pair<std::string, std::string>>& coeffs, long k);
 
