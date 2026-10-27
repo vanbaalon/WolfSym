@@ -32,6 +32,9 @@ class _JoinedSolution(ODESolution):
         for name in ('steps','evaluations','jacobian_evaluations','linear_factorizations'):
             setattr(self,name,getattr(left,name)+getattr(right,name))
         self.events=sorted(left.events+right.events,key=lambda e:scalar(e.time,self._c))
+        self.event_detection=[{**{k:a[k]+b[k] for k in ('polynomial_steps','sign_steps','identically_zero_steps')},
+            'fallback_reasons':list(dict.fromkeys(a['fallback_reasons']+b['fallback_reasons']))}
+            for a,b in zip(left.event_detection,right.event_detection)]
         self.complete=left.complete and right.complete
         self.reason=left.reason if left.reason==right.reason else 'left:'+left.reason+';right:'+right.reason
         self.segments=list(reversed(left.segments))+right.segments
@@ -261,7 +264,7 @@ def ndsolve(equations, functions, interval, *, initial_conditions=(), parameters
             if isinstance(value,api.Expr) and set(highest)&api.free_symbols(value):
                 raise UnsupportedDomainError('events may use stored lower derivatives only')
             if isinstance(value,api.Expr) and parameters:value=_parameter_event(value,t,states,parameters)
-            events.append(ODEEvent(value,e.terminal,e.direction,e.name))
+            events.append(ODEEvent(value,e.terminal,e.direction,e.name,e.detection))
         options['events']=events
     # Validate selections before doing any integration work.
     for f in requested:

@@ -149,3 +149,17 @@ informs array/memory design; no upstream source is copied. Machine batching and
 cheaper scalar preparation are now implemented. Native MP thin factors and GPU
 work remain experiments, not implemented algorithms. Full attribution and exact
 runtime versions are retained in the method ledger and benchmark artifacts.
+
+
+## R3a disposition — polynomial events
+
+L6's polynomial event-isolation idea is now implemented in a bounded form; see
+[R3a](physics-r3-events.md). It composes symbolic polynomial events with Taylor
+dense pieces, rather than integrating arbitrary event equations as heyoka does.
+Mourrain, Rouillier & Roy's [Bernstein/de Casteljau isolation](https://library.slmath.org/books/Book52/files/24roy.pdf)
+supplies the interval algorithm; no source port or new dependency. Root isolation
+certifies only frozen polynomial roots, not the true ODE trajectory. State resets,
+ambiguous high-degree repeated clusters and all L4 MP stiff methods remain open.
+Kværnø's [ESDIRK pairs](https://cds.cern.ch/record/848108/files/cer-002531442.pdf)
+are an established primary-source comparison candidate for R3b; they are not yet
+implemented or measured here, and low classical order is a concern at 80 digits.

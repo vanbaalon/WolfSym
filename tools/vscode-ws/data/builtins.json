@@ -5462,7 +5462,7 @@
    "summary": "Continuous real scalar zero event for an ODE solution.",
    "usage": [
     [
-     "ODEEvent(function, terminal=False, direction=0, name=\"event\")",
+     "ODEEvent(function, terminal=False, direction=0, name=\"event\", detection=\"auto\")",
      "Continuous real scalar zero event for an ODE solution."
     ]
    ],

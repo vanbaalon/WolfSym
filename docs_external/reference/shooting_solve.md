@@ -1,6 +1,6 @@
 # shooting_solve
 
-> `shooting_solve(factory, initial_state, boundary, interval, parameter_guess, *, digits=15, nodes=None, state_guesses=None, max_iterations=30, residual_tolerance=None, max_amplification=1000000, ode_options=None)`  
+> `shooting_solve(factory, initial_state, boundary, interval, parameter_guess, *, digits=15, nodes=None, state_guesses=None, max_iterations=30, residual_tolerance=None, max_amplification=1000000, ode_options=None)`
 > Solve boundary and normalization equations with single or multiple shooting.
 
 *Module:* `wolfsymb`
@@ -44,7 +44,7 @@ r=shooting_solve(factory,initial,boundary,(0,1),[Fraction(1,3)],digits=30,nodes=
 
 ## Algorithms and credits
 
-See the [Stage 7 report](../development/physics-stage7-report.md) and [numerical-method credits](../development/numerical-methods-credits.md). Machine adaptive integration calls SciPy DOP853/Radau/BDF. Arbitrary precision uses formal power-series recurrence on the expression DAG, mpmath Taylor fallback, or a verified finite polynomial closure with a matrix exponential. No infinite Carleman series is truncated. The [R1 formulation report](../development/physics-round2-r1-ode-formulations.md) documents checked mass-matrix lowering, branch joins and source-fixture attribution.
+See the [Stage 7 report](../development/physics-stage7-report.md) and [numerical-method credits](../development/numerical-methods-credits.md). Machine adaptive integration calls SciPy DOP853/Radau/BDF. Arbitrary precision uses formal power-series recurrence on the expression DAG, mpmath Taylor fallback, or a verified finite polynomial closure with a matrix exponential. No infinite Carleman series is truncated. The [R1 formulation report](../development/physics-round2-r1-ode-formulations.md) documents checked mass-matrix lowering, branch joins and source-fixture attribution. The [R3a event report](../development/physics-r3-events.md) credits Biscani-Izzo event isolation and Mourrain-Rouillier-Roy Bernstein/de Casteljau isolation; no heyoka source is copied.
 
 ## Related functions
 

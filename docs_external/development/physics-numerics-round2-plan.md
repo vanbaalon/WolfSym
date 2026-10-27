@@ -1,6 +1,6 @@
 # Next numerical round: notebook workflows, missing capabilities and performance
 
-27 October 2026. Planning baseline: **`30dc40e`**. Status: **R1–R2 implemented and validated; R3–R10 remain planned**.
+27 October 2026. Planning baseline: **`30dc40e`**. Status: **R1–R2 implemented and validated; R3a polynomial events implemented; R3b and R4–R10 remain planned**.
 See the [R1 implementation and measurements](physics-round2-r1-ode-formulations.md). This follows the original ten stages and their
 performance follow-ups. It does not reopen already completed root, interpolation,
 ODE, quadrature or spectral engines as if they were absent.
@@ -128,6 +128,8 @@ symbolic curvature guarantees. References: SciPy fitting/interpolation in the
 [literature ledger](physics-numerics-round2-literature.md).
 
 ### R3 — General MP stiffness and stronger event detection
+
+**Partially implemented, 27 October 2026:** [R3a polynomial events](physics-r3-events.md) supplies bounded within-step root isolation with explicit fallback metadata. General MP stiffness, solver selection and the stiff acceptance matrix below remain R3b work.
 
 **Priority P1; high scope; R1 first.** Preserve existing machine Radau/BDF and exact
 finite-lift Exponential routes. Prototype an MP Rosenbrock/W or SDIRK route; choose
@@ -325,9 +327,10 @@ are recorded.
 
 ## Immediate next unit
 
-Implement **R3**: compare a general multiprecision implicit stiff method against
-existing machine Radau/BDF and the supported Taylor/exponential routes, then
-strengthen event detection within its declared mathematical scope. R2 now closes
+Implement **R3b**: compare a general multiprecision implicit stiff method against
+existing machine Radau/BDF and the supported Taylor/exponential routes, with explicit stiffness diagnostics and reduced RG/Higgs controls.
+[R3a](physics-r3-events.md) now supplies bounded polynomial event detection; it
+does not satisfy the general stiff-solver acceptance matrix. R2 now closes
 the short cosmology solve → observable → bounded maximum/linear fit composition,
 with source refinement and explicit uncertainty limits. Its new fitting and
 interpolation APIs still trail Mathematica on the measured scaling fixtures;

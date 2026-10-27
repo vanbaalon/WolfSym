@@ -1,6 +1,6 @@
 # ODESystem
 
-> `ODESystem(rhs, states=None, time=None, *, parameters=None, dimension=None, precision="machine", jacobian=None)`  
+> `ODESystem(rhs, states=None, time=None, *, parameters=None, dimension=None, precision="machine", jacobian=None)`
 > Prepare y'=f(t,y), from symbolic expressions or a numerical callback.
 
 *Module:* `wolfsymb`
@@ -54,7 +54,7 @@ s=ODESystem(lambda t,y,ctx:[y[0]**2],dimension=1,precision="arbitrary"); solve_i
 
 ## Algorithms and credits
 
-See the [Stage 7 report](../development/physics-stage7-report.md) and [numerical-method credits](../development/numerical-methods-credits.md). Machine adaptive integration calls SciPy DOP853/Radau/BDF. Arbitrary precision uses formal power-series recurrence on the expression DAG, mpmath Taylor fallback, or a verified finite polynomial closure with a matrix exponential. No infinite Carleman series is truncated. The [R1 formulation report](../development/physics-round2-r1-ode-formulations.md) documents checked mass-matrix lowering, branch joins and source-fixture attribution.
+See the [Stage 7 report](../development/physics-stage7-report.md) and [numerical-method credits](../development/numerical-methods-credits.md). Machine adaptive integration calls SciPy DOP853/Radau/BDF. Arbitrary precision uses formal power-series recurrence on the expression DAG, mpmath Taylor fallback, or a verified finite polynomial closure with a matrix exponential. No infinite Carleman series is truncated. The [R1 formulation report](../development/physics-round2-r1-ode-formulations.md) documents checked mass-matrix lowering, branch joins and source-fixture attribution. The [R3a event report](../development/physics-r3-events.md) credits Biscani-Izzo event isolation and Mourrain-Rouillier-Roy Bernstein/de Casteljau isolation; no heyoka source is copied.
 
 ## Related functions
 

@@ -19,9 +19,11 @@ class ODEEvent:
     terminal: bool = False
     direction: int = 0
     name: str = 'event'
+    detection: str = 'auto'
 
     def __post_init__(self):
         if self.direction not in (-1,0,1):raise ValueError('event direction must be -1, 0 or 1')
+        if self.detection not in ('auto','sign','polynomial'):raise ValueError('event detection must be auto, sign or polynomial')
 
 
 @dataclass(frozen=True)
@@ -31,6 +33,9 @@ class EventOccurrence:
     time: object
     state: NumericArray
     terminal: bool
+    detection: str = 'sign'
+    multiplicity: object = None
+    polynomial_interval: object = None
 
 
 class ODESystem:
@@ -196,7 +201,7 @@ class ODESolution:
         self.system=system;self.requested_interval=tuple(interval);self.initial=tuple(initial)
         self.working_digits=digits;self.rtol=rtol;self.atol=atol;self.backend=method
         self.steps=0;self.evaluations=0;self.jacobian_evaluations=0;self.linear_factorizations=0
-        self.events=[];self.segments=[];self.complete=False;self.reason='not_started';self.certified=False
+        self.event_detection=[];self.events=[];self.segments=[];self.complete=False;self.reason='not_started';self.certified=False
         self.accuracy_digits=None;self._c=context(digits if digits<=15 else digits+20)
         self._start=scalar(interval[0],self._c);self._end=self._start;self._direction=1 if scalar(interval[1],self._c)>self._start else -1
         self._ends=[]
@@ -293,8 +298,10 @@ def solve_ivp(system, interval, initial, *, digits=15, method='auto', rtol=None,
     """Integrate an ODESystem. Failed work budgets return a bounded partial solution.
 
     Events are continuous real scalars; direction follows integration order. Roots
-    are detected by sign changes at accepted step endpoints: tangencies and multiple
-    crossings within a step may be missed. Breakpoints force a solver restart.
+    use bounded polynomial isolation for supported symbolic events (state-dependent
+    events require Taylor dense output), otherwise endpoint signs. Callback/sign
+    detection can miss tangencies and multiple crossings. Breakpoints restart. No
+    polynomial root certificate certifies the underlying numerical trajectory.
     """
     if not isinstance(system,ODESystem):raise TypeError('prepare an ODESystem first')
     if not isinstance(digits,int) or isinstance(digits,bool) or not 2<=digits<=200:raise ValueError('digits must be 2..200')
@@ -341,19 +348,39 @@ def solve_ivp(system, interval, initial, *, digits=15, method='auto', rtol=None,
         v=scalar(v,c)
         if c.im(v) or not c.isfinite(v):raise UnsupportedDomainError('event functions must be finite real scalars')
         return c.re(v)
+    from .ode_events import PolynomialEvent,PolynomialEventUnavailable
+    event_polynomials=[None if e.detection=='sign' else PolynomialEvent(e.function,system,c,digits,(a,b)) for e in evs]
+    result.event_detection=[dict(polynomial_steps=0,sign_steps=0,identically_zero_steps=0,fallback_reasons=[]) for e in evs]
+    for e,p in zip(evs,event_polynomials):
+        if e.detection=='polynomial' and (p.reason or p.state_dependent and selected!='Taylor'):
+            raise UnsupportedDomainError(p.reason or 'state polynomial requires Taylor dense output')
     previous=[ev(i,a,y) for i in range(len(evs))];last_events={}
-    def record(i,t,state):
+    def record(i,t,state,detection='sign',multiplicity=None,polynomial_interval=None):
         if last_events.get(i)==t:return
         last_events[i]=t;e=evs[i]
-        result.events.append(EventOccurrence(i,e.name,from_point(t,digits,c),NumericArray((system.dimension,),tuple(from_point(v,digits,c) for v in state)),e.terminal))
+        result.events.append(EventOccurrence(i,e.name,from_point(t,digits,c),NumericArray((system.dimension,),tuple(from_point(v,digits,c) for v in state)),e.terminal,detection,multiplicity,polynomial_interval))
     for i,g in enumerate(previous):
         if g==0:
-            record(i,a,y)
+            record(i,a,y,'initial')
             if evs[i].terminal:result.complete=True;result.reason='terminal_event';return result
     def accept(left,right,dense):
         nonlocal previous,y
         next_y=dense(right);current=[ev(i,right,next_y) for i in range(len(evs))];roots=[]
         for i,(g0,g1) in enumerate(zip(previous,current)):
+            polynomial=event_polynomials[i];info=result.event_detection[i]
+            if polynomial is not None:
+                try:
+                    found,zero=polynomial.roots(left,right,dense)
+                    info['polynomial_steps']+=1;info['identically_zero_steps']+=int(zero)
+                    for root,crossing,multiplicity,bounds in found:
+                        if direction*(root-left)<=0 or direction*(right-root)<0:continue
+                        if evs[i].direction and evs[i].direction!=crossing:continue
+                        roots.append((root,i,'polynomial-dense' if polynomial.state_dependent else 'polynomial-time',multiplicity,bounds))
+                    continue
+                except PolynomialEventUnavailable as exc:
+                    if evs[i].detection=='polynomial':raise UnsupportedDomainError(str(exc)) from None
+                    if str(exc) not in info['fallback_reasons']:info['fallback_reasons'].append(str(exc))
+            info['sign_steps']+=1
             cross=(g0<0<=g1 or g0>0>=g1)
             if not cross or (evs[i].direction>0 and not g1>g0) or (evs[i].direction<0 and not g1<g0):continue
             lo,hi=left,right;gl=g0;gh=g1
@@ -364,10 +391,10 @@ def solve_ivp(system, interval, initial, *, digits=15, method='auto', rtol=None,
                 if gm==0 or abs(hi-lo)<=c.mpf(10)**(-digits+2)*max(1,abs(mid)):lo=hi=mid;break
                 if (gl<0 and gm>0) or (gl>0 and gm<0):hi=mid;gh=gm
                 else:lo=mid;gl=gm
-            roots.append(((lo+hi)/2,i))
+            roots.append(((lo+hi)/2,i,'sign',None,None))
         roots.sort(key=lambda x:direction*x[0]);terminal=None
-        for t,i in roots:
-            record(i,t,dense(t))
+        for t,i,det,mult,bounds in roots:
+            record(i,t,dense(t),det,mult,bounds)
             if evs[i].terminal:terminal=t;break
         end=right if terminal is None else terminal
         result.segments.append((left,end,dense));result._ends.append(direction*end);result._end=end;result.steps+=1

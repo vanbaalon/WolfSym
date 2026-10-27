@@ -1,0 +1,578 @@
+{
+  "python": "3.14.6",
+  "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+  "peak_rss_bytes": 103809024,
+  "source_sha256": {
+    "/Users/k0959535/Library/Caches/WolfSymb/physics-round2-r3-events/python/wolfsymb/numerics/ode.py": "ff9a84c632eb3e639c17737bc8a1ed51e27e81569841e42688e98602b2ca8b75",
+    "/Users/k0959535/Library/Caches/WolfSymb/physics-round2-r3-events/python/wolfsymb/numerics/ode_events.py": "fb552d6b4aaa1640fc707e5492a306e3a1779e78d49a9523f0c047628deceed0",
+    "/Users/k0959535/Library/Caches/WolfSymb/physics-round2-r3-events/python/wolfsymb/numerics/ode_equations.py": "c8ed917c7b5afe26f7a9d09d4d49cc963ffa205253491d6155f75c174cb93012",
+    "/Users/k0959535/Library/Caches/WolfSymb/physics-round2-r3-events/python/wolfsymb/numerics/ode_taylor.py": "1c2105e655ab7b16f92bb33a9ed593f25586886f1c37cedf3ef3f70727f7f5b2",
+    "/Users/k0959535/Library/Caches/WolfSymb/physics-round2-r3-events/python/wolfsymb/_core.cpython-314-darwin.so": "7f4c45944d3204c86ae001b192c46f8aea3b1a02f2d7cd83c6dbae4656bcd772"
+  },
+  "benchmark_sha256": "f365ccdb281035efc11058656636dd2a6b5f66917ac841087af9358e720b3e73",
+  "rows": [
+    {
+      "case": "two_crossings",
+      "digits": 30,
+      "n": 2,
+      "detection": "sign",
+      "seconds": [
+        0.0013881658669561148,
+        0.002994790906086564,
+        0.0007063329685479403,
+        0.0006471669767051935,
+        0.0007322081364691257
+      ],
+      "median_seconds": 0.0007322081364691257,
+      "events": [],
+      "steps": 1,
+      "diagnostics": [
+        {
+          "polynomial_steps": 0,
+          "sign_steps": 1,
+          "identically_zero_steps": 0,
+          "fallback_reasons": []
+        }
+      ]
+    },
+    {
+      "case": "two_crossings",
+      "digits": 30,
+      "n": 2,
+      "detection": "polynomial",
+      "seconds": [
+        0.0009810831397771835,
+        0.0008545408491045237,
+        0.0008844169788062572,
+        0.0008091249037533998,
+        0.0010598329827189445
+      ],
+      "median_seconds": 0.0008844169788062572,
+      "events": [
+        "0.25",
+        "0.75"
+      ],
+      "steps": 1,
+      "diagnostics": [
+        {
+          "polynomial_steps": 1,
+          "sign_steps": 0,
+          "identically_zero_steps": 0,
+          "fallback_reasons": []
+        }
+      ]
+    },
+    {
+      "case": "two_crossings",
+      "digits": 30,
+      "n": 20,
+      "detection": "sign",
+      "seconds": [
+        0.002392333932220936,
+        0.0023558749817311764,
+        0.0023706250358372927,
+        0.0030419998802244663,
+        0.002338583115488291
+      ],
+      "median_seconds": 0.0023706250358372927,
+      "events": [],
+      "steps": 1,
+      "diagnostics": [
+        {
+          "polynomial_steps": 0,
+          "sign_steps": 1,
+          "identically_zero_steps": 0,
+          "fallback_reasons": []
+        }
+      ]
+    },
+    {
+      "case": "two_crossings",
+      "digits": 30,
+      "n": 20,
+      "detection": "polynomial",
+      "seconds": [
+        0.0029529579915106297,
+        0.002854582853615284,
+        0.00296074990183115,
+        0.003083250019699335,
+        0.0029281671158969402
+      ],
+      "median_seconds": 0.0029529579915106297,
+      "events": [
+        "0.25",
+        "0.75"
+      ],
+      "steps": 1,
+      "diagnostics": [
+        {
+          "polynomial_steps": 1,
+          "sign_steps": 0,
+          "identically_zero_steps": 0,
+          "fallback_reasons": []
+        }
+      ]
+    },
+    {
+      "case": "two_crossings",
+      "digits": 30,
+      "n": 100,
+      "detection": "sign",
+      "seconds": [
+        0.010164208011701703,
+        0.009760709013789892,
+        0.01041837502270937,
+        0.009646000107750297,
+        0.009839666076004505
+      ],
+      "median_seconds": 0.009839666076004505,
+      "events": [],
+      "steps": 1,
+      "diagnostics": [
+        {
+          "polynomial_steps": 0,
+          "sign_steps": 1,
+          "identically_zero_steps": 0,
+          "fallback_reasons": []
+        }
+      ]
+    },
+    {
+      "case": "two_crossings",
+      "digits": 30,
+      "n": 100,
+      "detection": "polynomial",
+      "seconds": [
+        0.012699540937319398,
+        0.01306295907124877,
+        0.013382542179897428,
+        0.012711249990388751,
+        0.012944000074639916
+      ],
+      "median_seconds": 0.012944000074639916,
+      "events": [
+        "0.25",
+        "0.75"
+      ],
+      "steps": 1,
+      "diagnostics": [
+        {
+          "polynomial_steps": 1,
+          "sign_steps": 0,
+          "identically_zero_steps": 0,
+          "fallback_reasons": []
+        }
+      ]
+    },
+    {
+      "case": "two_crossings",
+      "digits": 50,
+      "n": 2,
+      "detection": "sign",
+      "seconds": [
+        0.0009612077847123146,
+        0.0007265829481184483,
+        0.0007018749602138996,
+        0.0008545001037418842,
+        0.0007050840649753809
+      ],
+      "median_seconds": 0.0007265829481184483,
+      "events": [],
+      "steps": 1,
+      "diagnostics": [
+        {
+          "polynomial_steps": 0,
+          "sign_steps": 1,
+          "identically_zero_steps": 0,
+          "fallback_reasons": []
+        }
+      ]
+    },
+    {
+      "case": "two_crossings",
+      "digits": 50,
+      "n": 2,
+      "detection": "polynomial",
+      "seconds": [
+        0.0009219169151037931,
+        0.0009983750060200691,
+        0.0008713749703019857,
+        0.0008569159545004368,
+        0.0009586249943822622
+      ],
+      "median_seconds": 0.0009219169151037931,
+      "events": [
+        "0.25",
+        "0.75"
+      ],
+      "steps": 1,
+      "diagnostics": [
+        {
+          "polynomial_steps": 1,
+          "sign_steps": 0,
+          "identically_zero_steps": 0,
+          "fallback_reasons": []
+        }
+      ]
+    },
+    {
+      "case": "two_crossings",
+      "digits": 50,
+      "n": 20,
+      "detection": "sign",
+      "seconds": [
+        0.0026051250752061605,
+        0.0025924998335540295,
+        0.0024536659475415945,
+        0.0033805840648710728,
+        0.002477167174220085
+      ],
+      "median_seconds": 0.0025924998335540295,
+      "events": [],
+      "steps": 1,
+      "diagnostics": [
+        {
+          "polynomial_steps": 0,
+          "sign_steps": 1,
+          "identically_zero_steps": 0,
+          "fallback_reasons": []
+        }
+      ]
+    },
+    {
+      "case": "two_crossings",
+      "digits": 50,
+      "n": 20,
+      "detection": "polynomial",
+      "seconds": [
+        0.003066041972488165,
+        0.003061208175495267,
+        0.0029503752011805773,
+        0.003098917193710804,
+        0.0032840839121490717
+      ],
+      "median_seconds": 0.003066041972488165,
+      "events": [
+        "0.25",
+        "0.75"
+      ],
+      "steps": 1,
+      "diagnostics": [
+        {
+          "polynomial_steps": 1,
+          "sign_steps": 0,
+          "identically_zero_steps": 0,
+          "fallback_reasons": []
+        }
+      ]
+    },
+    {
+      "case": "two_crossings",
+      "digits": 50,
+      "n": 100,
+      "detection": "sign",
+      "seconds": [
+        0.010175625095143914,
+        0.010080083040520549,
+        0.01069912500679493,
+        0.010988000081852078,
+        0.010559000074863434
+      ],
+      "median_seconds": 0.010559000074863434,
+      "events": [],
+      "steps": 1,
+      "diagnostics": [
+        {
+          "polynomial_steps": 0,
+          "sign_steps": 1,
+          "identically_zero_steps": 0,
+          "fallback_reasons": []
+        }
+      ]
+    },
+    {
+      "case": "two_crossings",
+      "digits": 50,
+      "n": 100,
+      "detection": "polynomial",
+      "seconds": [
+        0.013176500098779798,
+        0.012982291867956519,
+        0.012675875099375844,
+        0.013993583153933287,
+        0.015236082952469587
+      ],
+      "median_seconds": 0.013176500098779798,
+      "events": [
+        "0.25",
+        "0.75"
+      ],
+      "steps": 1,
+      "diagnostics": [
+        {
+          "polynomial_steps": 1,
+          "sign_steps": 0,
+          "identically_zero_steps": 0,
+          "fallback_reasons": []
+        }
+      ]
+    },
+    {
+      "case": "two_crossings",
+      "digits": 80,
+      "n": 2,
+      "detection": "sign",
+      "seconds": [
+        0.0009696658235043287,
+        0.0007011671550571918,
+        0.0006874159444123507,
+        0.0008082499261945486,
+        0.0006674160249531269
+      ],
+      "median_seconds": 0.0007011671550571918,
+      "events": [],
+      "steps": 1,
+      "diagnostics": [
+        {
+          "polynomial_steps": 0,
+          "sign_steps": 1,
+          "identically_zero_steps": 0,
+          "fallback_reasons": []
+        }
+      ]
+    },
+    {
+      "case": "two_crossings",
+      "digits": 80,
+      "n": 2,
+      "detection": "polynomial",
+      "seconds": [
+        0.0008692920673638582,
+        0.0009660408832132816,
+        0.000846249982714653,
+        0.000851707998663187,
+        0.0009350411128252745
+      ],
+      "median_seconds": 0.0008692920673638582,
+      "events": [
+        "0.25",
+        "0.75"
+      ],
+      "steps": 1,
+      "diagnostics": [
+        {
+          "polynomial_steps": 1,
+          "sign_steps": 0,
+          "identically_zero_steps": 0,
+          "fallback_reasons": []
+        }
+      ]
+    },
+    {
+      "case": "two_crossings",
+      "digits": 80,
+      "n": 20,
+      "detection": "sign",
+      "seconds": [
+        0.002411874942481518,
+        0.0026007089763879776,
+        0.00242004101164639,
+        0.0024539579171687365,
+        0.0023632091470062733
+      ],
+      "median_seconds": 0.00242004101164639,
+      "events": [],
+      "steps": 1,
+      "diagnostics": [
+        {
+          "polynomial_steps": 0,
+          "sign_steps": 1,
+          "identically_zero_steps": 0,
+          "fallback_reasons": []
+        }
+      ]
+    },
+    {
+      "case": "two_crossings",
+      "digits": 80,
+      "n": 20,
+      "detection": "polynomial",
+      "seconds": [
+        0.003050750121474266,
+        0.0030415409710258245,
+        0.0031659998930990696,
+        0.003008292056620121,
+        0.003359416965395212
+      ],
+      "median_seconds": 0.003050750121474266,
+      "events": [
+        "0.25",
+        "0.75"
+      ],
+      "steps": 1,
+      "diagnostics": [
+        {
+          "polynomial_steps": 1,
+          "sign_steps": 0,
+          "identically_zero_steps": 0,
+          "fallback_reasons": []
+        }
+      ]
+    },
+    {
+      "case": "two_crossings",
+      "digits": 80,
+      "n": 100,
+      "detection": "sign",
+      "seconds": [
+        0.010793083114549518,
+        0.011861915932968259,
+        0.010503165889531374,
+        0.010193041060119867,
+        0.0107616251334548
+      ],
+      "median_seconds": 0.0107616251334548,
+      "events": [],
+      "steps": 1,
+      "diagnostics": [
+        {
+          "polynomial_steps": 0,
+          "sign_steps": 1,
+          "identically_zero_steps": 0,
+          "fallback_reasons": []
+        }
+      ]
+    },
+    {
+      "case": "two_crossings",
+      "digits": 80,
+      "n": 100,
+      "detection": "polynomial",
+      "seconds": [
+        0.013121708994731307,
+        0.012657332932576537,
+        0.012545708799734712,
+        0.012432750081643462,
+        0.012581250164657831
+      ],
+      "median_seconds": 0.012581250164657831,
+      "events": [
+        "0.25",
+        "0.75"
+      ],
+      "steps": 1,
+      "diagnostics": [
+        {
+          "polynomial_steps": 1,
+          "sign_steps": 0,
+          "identically_zero_steps": 0,
+          "fallback_reasons": []
+        }
+      ]
+    },
+    {
+      "case": "nonlinear_grazing",
+      "digits": 30,
+      "n": 1,
+      "detection": "sign",
+      "seconds": [
+        0.011421125149354339,
+        0.011050125118345022,
+        0.011927207931876183,
+        0.011381208198145032,
+        0.010683999862521887
+      ],
+      "median_seconds": 0.011381208198145032,
+      "events": [],
+      "event_time_error": "None",
+      "steps": 8,
+      "diagnostics": [
+        {
+          "polynomial_steps": 0,
+          "sign_steps": 8,
+          "identically_zero_steps": 0,
+          "fallback_reasons": []
+        }
+      ]
+    },
+    {
+      "case": "nonlinear_grazing",
+      "digits": 30,
+      "n": 1,
+      "detection": "polynomial",
+      "seconds": [
+        0.05212687514722347,
+        0.05148091702722013,
+        0.05070595792494714,
+        0.0522770001552999,
+        0.054668750148266554
+      ],
+      "median_seconds": 0.05212687514722347,
+      "events": [
+        "0.333333333333333333333333333333"
+      ],
+      "event_time_error": "3.3333333333333333333298291857793401845262461565622e-31",
+      "steps": 8,
+      "diagnostics": [
+        {
+          "polynomial_steps": 8,
+          "sign_steps": 0,
+          "identically_zero_steps": 0,
+          "fallback_reasons": []
+        }
+      ]
+    },
+    {
+      "case": "nonlinear_grazing",
+      "digits": 50,
+      "n": 1,
+      "detection": "sign",
+      "seconds": [
+        0.024249125039204955,
+        0.023499791976064444,
+        0.024980167159810662,
+        0.023277124855667353,
+        0.023950292030349374
+      ],
+      "median_seconds": 0.023950292030349374,
+      "events": [],
+      "event_time_error": "None",
+      "steps": 8,
+      "diagnostics": [
+        {
+          "polynomial_steps": 0,
+          "sign_steps": 8,
+          "identically_zero_steps": 0,
+          "fallback_reasons": []
+        }
+      ]
+    },
+    {
+      "case": "nonlinear_grazing",
+      "digits": 50,
+      "n": 1,
+      "detection": "polynomial",
+      "seconds": [
+        0.2950100000016391,
+        0.2953999580349773,
+        0.2893347921781242,
+        0.28549258317798376,
+        0.2768387501128018
+      ],
+      "median_seconds": 0.2893347921781242,
+      "events": [
+        "0.33333333333333333333333333333333333333333333333333"
+      ],
+      "event_time_error": "3.333333333333333333334658668296925855080466135186936704657919969119796e-51",
+      "steps": 8,
+      "diagnostics": [
+        {
+          "polynomial_steps": 8,
+          "sign_steps": 0,
+          "identically_zero_steps": 0,
+          "fallback_reasons": []
+        }
+      ]
+    }
+  ]
+}

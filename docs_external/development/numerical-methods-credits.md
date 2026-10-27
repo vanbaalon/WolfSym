@@ -506,3 +506,18 @@ distributed package. No NumPy source was copied or ported. GELSD, mpmath SVD and
 Newton/Lagrange methods remain as credited above; this is not a new numerical
 algorithm. See [measurements and validation](physics-r2-performance.md), including
 remaining Mathematica gaps, bounded batching and complex/domain regressions.
+
+## R3a polynomial events (27 October 2026)
+
+`numerics/ode_events.py`, `ode.py` and `ode_equations.py` add bounded polynomial
+composition/isolation, multiplicity and explicit detection/fallback metadata.
+Credit Biscani & Izzo, *Reliable event detection for Taylor methods in
+astrodynamics* (2022), [doi:10.1093/mnras/stac1092](https://doi.org/10.1093/mnras/stac1092),
+for event-isolation inspiration; heyoka is a reference, not a dependency/source port.
+Credit Mourrain, Rouillier & Roy, *The Bernstein Basis and Real Root Isolation*,
+MSRI 52 (2005), 459–478 ([primary text](https://library.slmath.org/books/Book52/files/24roy.pdf)),
+for Bernstein/Descartes and de Casteljau methods. Integer-scaled subdivision and
+bounded adapters are original local code. Existing WolfSymb/FLINT root_intervals
+provides low-degree square-free isolation with its existing attribution/notices.
+No external source was copied, no dependency was added, and no modern stiff
+integrator is claimed implemented. See [scope, tests and raw comparisons](physics-r3-events.md).

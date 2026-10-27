@@ -792,3 +792,10 @@ polynomial preparation/integration preserve full result diagnostics and precisio
 NumPy interpolation acceleration is optional with scalar fallback. Parent/new
 benchmarks include 16384 samples; Mathematica remains faster on these controls.
 See development/physics-r2-performance.md and numerical-methods-credits.md.
+
+R3a events: ODEEvent detection=auto tries bounded symbolic polynomial isolation;
+time-only polynomials support all backends, state events require Taylor dense
+output. detection=sign retains endpoint signs; polynomial requires support or
+raises. Occurrences carry polynomial intervals/multiplicity; event_detection
+reports fallback reasons. These intervals do not certify the ODE trajectory.
+R3b general MP stiffness is unfinished. See development/physics-r3-events.md.
