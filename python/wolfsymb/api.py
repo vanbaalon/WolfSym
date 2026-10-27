@@ -2343,7 +2343,8 @@ def _simplify_search(expr, propose=None, estimate=None, measure: str = "leaf_cou
 
     ``report=True`` returns ``{"value", "cost_before", "cost_after", "trace",
     "states", "status", "trust", "conditions"}``: ``status`` is "complete",
-    "stalled", "budget" (states) or "time"; ``conditions`` lists the factors whose
+    "stalled", "budget" (states), "time" or "optimal" (the best form reached a proved lower
+    bound of the measure, so the rest of the search could not change it); ``conditions`` lists the factors whose
     nonvanishing the result assumes (denominators cancelled along the way, e.g.
     x - 1 for (x^2 - 1)/(x - 1) -> x + 1); ``trust`` is "certified" (every step is an
     exact kernel operation, valid where the conditions hold).

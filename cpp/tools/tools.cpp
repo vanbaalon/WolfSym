@@ -99,48 +99,71 @@ long number_leaves(const Num& v) {
 
 }  // namespace
 
+namespace {
+
+// Leaves of one node from the leaf counts of its children (`lc.at(child)`).
+long node_leaves(const Expr& n, const ExprMap<long>& lc) {
+    long v = 0;
+    switch (n.kind()) {
+        case Kind::Number: v = number_leaves(num_of(n)); break;
+        case Kind::Symbol: case Kind::Constant: v = 1; break;
+        case Kind::Pow: v = 1 + lc.at(as<PowNode>(n).base) + lc.at(as<PowNode>(n).exp); break;
+        case Kind::Call: {
+            auto& c = as<CallNode>(n);
+            if (c.head->builtin == Builtin::Exp) {
+                // E^x is Power[E, x]; E itself is one symbol.
+                v = is_one(c.args[0]) ? 1 : 2 + lc.at(c.args[0]);
+                break;
+            }
+            long head = c.head->is_derivative() ? 1 + (long)c.head->orders.size() + 1 : 1;  // Derivative[n..][f]
+            v = head;
+            for (auto& a : c.args) v += lc.at(a);
+            break;
+        }
+        case Kind::Mul: {
+            auto& m = as<MulNode>(n);
+            v = 1 + (m.coeff.is_one() ? 0 : number_leaves(m.coeff));
+            for (auto& f : m.factors) v += lc.at(f);
+            break;
+        }
+        case Kind::Add: {
+            auto& a = as<AddNode>(n);
+            v = 1 + (a.constant.is_zero() ? 0 : number_leaves(a.constant));
+            for (size_t i = 0; i < a.terms.size(); ++i) {
+                const Expr& t = a.terms[i];
+                const Num& c = a.coeffs[i];
+                if (c.is_one()) { v += lc.at(t); continue; }
+                // c * t is one Times[c, factors...]
+                if (t.kind() == Kind::Mul) v += lc.at(t) + number_leaves(c);
+                else v += 1 + number_leaves(c) + lc.at(t);
+            }
+            break;
+        }
+        default: v = 1;
+    }
+    return v;
+}
+
+}  // namespace
+
 long leaf_count(const Expr& root) {
     ExprMap<long> lc;
-    for (const Expr& n : postorder(root)) {
-        long v = 0;
-        switch (n.kind()) {
-            case Kind::Number: v = number_leaves(num_of(n)); break;
-            case Kind::Symbol: case Kind::Constant: v = 1; break;
-            case Kind::Pow: v = 1 + lc.at(as<PowNode>(n).base) + lc.at(as<PowNode>(n).exp); break;
-            case Kind::Call: {
-                auto& c = as<CallNode>(n);
-                if (c.head->builtin == Builtin::Exp) {
-                    // E^x is Power[E, x]; E itself is one symbol.
-                    v = is_one(c.args[0]) ? 1 : 2 + lc.at(c.args[0]);
-                    break;
-                }
-                long head = c.head->is_derivative() ? 1 + (long)c.head->orders.size() + 1 : 1;  // Derivative[n..][f]
-                v = head;
-                for (auto& a : c.args) v += lc.at(a);
-                break;
-            }
-            case Kind::Mul: {
-                auto& m = as<MulNode>(n);
-                v = 1 + (m.coeff.is_one() ? 0 : number_leaves(m.coeff));
-                for (auto& f : m.factors) v += lc.at(f);
-                break;
-            }
-            case Kind::Add: {
-                auto& a = as<AddNode>(n);
-                v = 1 + (a.constant.is_zero() ? 0 : number_leaves(a.constant));
-                for (size_t i = 0; i < a.terms.size(); ++i) {
-                    const Expr& t = a.terms[i];
-                    const Num& c = a.coeffs[i];
-                    if (c.is_one()) { v += lc.at(t); continue; }
-                    // c * t is one Times[c, factors...]
-                    if (t.kind() == Kind::Mul) v += lc.at(t) + number_leaves(c);
-                    else v += 1 + number_leaves(c) + lc.at(t);
-                }
-                break;
-            }
-            default: v = 1;
-        }
-        lc.emplace(n, v);
+    for (const Expr& n : postorder(root)) lc.emplace(n, node_leaves(n, lc));
+    return lc.at(root);
+}
+
+long leaf_count_cached(const Expr& root, ExprMap<long>& lc) {
+    if (auto it = lc.find(root); it != lc.end()) return it->second;
+    // Post-order over the nodes not yet in the cache (explicit stack: no recursion limit).
+    std::vector<std::pair<Expr, bool>> stack{{root, false}};
+    while (!stack.empty()) {
+        auto [n, expanded] = stack.back();
+        stack.pop_back();
+        if (lc.count(n)) continue;
+        if (expanded) { lc.emplace(n, node_leaves(n, lc)); continue; }
+        stack.push_back({n, true});
+        for (const Expr& k : children(n))
+            if (!lc.count(k)) stack.push_back({k, false});
     }
     return lc.at(root);
 }
@@ -338,11 +361,17 @@ namespace {
 
 Expr apply_named(const Expr& e, const std::string& op, const Expr& var);
 
+Expr collect_level(const Expr& ex, const std::vector<Expr>& vars, size_t k, const std::string& op);
+
 Expr collect_rec(const Expr& e, const std::vector<Expr>& vars, size_t k, const std::string& op) {
-    Context* ctx = e.ctx();
     if (k == vars.size()) return op.empty() ? e : apply_named(e, op, Expr());
+    return collect_level(expand(e), vars, k, op);
+}
+
+// collect_rec after the expansion of its argument (ex = expand(e)).
+Expr collect_level(const Expr& ex, const std::vector<Expr>& vars, size_t k, const std::string& op) {
+    Context* ctx = ex.ctx();
     const Expr& v = vars[k];
-    Expr ex = expand(e);
     if (ex.kind() == Kind::Add) {
         // Fast path: split the sum's terms by their power of v without
         // rebuilding them. Removing a common factor keeps the canonical term
@@ -446,6 +475,12 @@ Expr collect_rec(const Expr& e, const std::vector<Expr>& vars, size_t k, const s
 Expr collect(const Expr& e, const std::vector<Expr>& vars, const std::string& coeff_op) {
     for (auto& v : vars) check_same_context(e, v);
     return collect_rec(e, vars, 0, coeff_op);
+}
+
+Expr collect_expanded(const Expr& e, const Expr& expanded, const std::vector<Expr>& vars, const std::string& coeff_op) {
+    for (auto& v : vars) check_same_context(e, v);
+    if (vars.empty()) return coeff_op.empty() ? e : apply_named(e, coeff_op, Expr());
+    return collect_level(expanded, vars, 0, coeff_op);
 }
 
 // ---------------------------------------------------------------- apart
@@ -588,10 +623,14 @@ Expr apart_general(const Expr& e, const Expr& v) { return apart_impl(e, v, false
 
 Expr apart_impl(const Expr& e, const Expr& v, bool fast_path) {
     check_same_context(e, v);
-    Context* ctx = e.ctx();
     if (v.kind() != Kind::Symbol) throw UnsupportedDomainError("apart: the variable must be a symbol");
     auto [num, den] = fraction(e);
     if (!depends_on(den, v)) return expand(e);
+    return apart_fraction(num, den, v, fast_path);
+}
+
+Expr apart_fraction(const Expr& num, const Expr& den, const Expr& v, bool fast_path) {
+    Context* ctx = num.ctx();
     if (fast_path)
         if (auto fast = apart_rational_fast(num, den, v)) return *fast;
     UPoly N = to_upoly(num, v), D = to_upoly(den, v);

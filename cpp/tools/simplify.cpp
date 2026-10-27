@@ -1,11 +1,20 @@
 #include "tools/simplify.hpp"
 
 #include <algorithm>
+#include <cstdlib>
 #include <iterator>
+#include <map>
+#include <optional>
 #include <queue>
+#include <stdexcept>
+#include <unordered_map>
 
 #include "core/deadline.hpp"
 #include "expr/ops.hpp"
+#include "poly/factor_product.hpp"
+#include "poly/poly.hpp"
+#include "tools/apart_fast.hpp"
+#include "tools/rewrite.hpp"
 #include "tools/tools.hpp"
 
 namespace wolfsymb {
@@ -20,7 +29,9 @@ double measure(const Expr& e, const std::string& name) {
     throw UnsupportedDomainError("simplify: unknown measure '" + name + "'");
 }
 
-Expr apply_action(const Expr& e, const Action& a) {
+namespace {
+
+void check_move(const Action& a) {
     // Only value-preserving operations: numerator/denominator are not moves.
     static const char* kMoves[] = {"expand", "together", "cancel", "factor", "factor_terms",
                                    "apart", "collect", "merge_terms", "assumptions",
@@ -30,36 +41,287 @@ Expr apply_action(const Expr& e, const Action& a) {
     };
     if (!is_move(a.op) || (a.op == "merge_terms" && (a.inner_op == "merge_terms" || !(a.inner_op.empty() || is_move(a.inner_op)))))
         throw UnsupportedDomainError("simplify: '" + a.op + "' is not a simplification move");
-    Expr target = subexpr_at(e, a.path);
-    Expr value;
-    if (a.op == "merge_terms") value = merge_terms(target, a.indices, a.inner_op.empty() ? "together" : a.inner_op, a.var);
-    else value = apply_op(target, a.op, a.var);
-    return replace_at(e, a.path, value);
 }
 
-std::vector<Action> default_actions(const Expr& e, long max_candidates) {
-    static const char* kOps[] = {"expand", "together", "cancel", "factor", "factor_terms"};
+Expr move_value(const Expr& target, const Action& a) {
+    if (a.op == "merge_terms") return merge_terms(target, a.indices, a.inner_op.empty() ? "together" : a.inner_op, a.var);
+    return apply_op(target, a.op, a.var);
+}
+
+}  // namespace
+
+Expr apply_action(const Expr& e, const Action& a) {
+    check_move(a);
+    Expr target = subexpr_at(e, a.path);
+    return replace_at(e, a.path, move_value(target, a));
+}
+
+namespace {
+
+// Per-search caches. Every entry is a deterministic function of hash-consed nodes (and of the
+// move), so reusing it across the states of one search changes the time, never a result: the
+// states, their order and the answer are those of the uncached search. The states of a search
+// share most of their subtrees, so most proposals and moves repeat on the same nodes.
+struct NodeInfo {
+    uint8_t flags = 0;              // kAssume | kTrig | kHyper anywhere in the subtree
+    bool has_flags = false, has_args = false, has_local = false, has_gens = false;
+    long gens = -1;                 // interned generator set (collect_gens, rational mode)
+    std::vector<Action> local;      // this node's own proposals (empty path)
+    std::vector<Expr> args;         // args_view(node)
+};
+constexpr uint8_t kAssume = 1, kTrig = 2, kHyper = 4;
+
+struct MoveKey {
+    Expr target, var;
+    std::string op, inner;
+    std::vector<int> indices;
+    long gens = -1;
+    bool operator==(const MoveKey& o) const {
+        return target == o.target && var == o.var && op == o.op && inner == o.inner && indices == o.indices && gens == o.gens;
+    }
+};
+struct MoveKeyHash {
+    size_t operator()(const MoveKey& k) const {
+        size_t h = std::hash<const void*>()(k.target.get());
+        auto mix = [&](size_t v) { h ^= v + 0x9e3779b97f4a7c15ULL + (h << 6) + (h >> 2); };
+        mix(std::hash<const void*>()(k.var.get()));
+        mix(std::hash<std::string>()(k.op));
+        mix(std::hash<std::string>()(k.inner));
+        for (int i : k.indices) mix((size_t)i);
+        mix((size_t)k.gens);
+        return h;
+    }
+};
+struct MoveResult {
+    Expr value;       // empty: the move does not apply (it threw)
+    bool length = false;
+};
+
+struct SearchCache {
+    ExprMap<NodeInfo> nodes;
+    ExprMap<bool> fractional;                 // !is_one(denominator(t))
+    ExprMap<std::vector<Expr>> symbols;       // free_symbols(t)
+    std::unordered_map<MoveKey, MoveResult, MoveKeyHash> moves;
+    std::unordered_map<MoveKey, std::pair<std::pair<Expr, Expr>, bool>, MoveKeyHash> fractions;
+    std::unordered_map<MoveKey, Expr, MoveKeyHash> rebuilt;   // (node, {index}, new child) -> from_args
+    ExprMap<long> leaves;
+
+    // Generator sets, interned: gens(t) is the set collect_gens(t, Mode::Rational) builds in poly.cpp
+    // (symbols, constants, calls, and powers with a non-integer exponent or a numeric base).
+    std::map<std::vector<const Node*>, long> gen_ids;
+    std::vector<bool> gen_simple;   // only symbols, constants and calls other than exp
+    std::vector<std::vector<const Node*>> gen_sets;
+
+    long intern(std::vector<const Node*> g) {
+        auto it = gen_ids.find(g);
+        if (it != gen_ids.end()) return it->second;
+        bool simple = true;
+        for (const Node* n : g) {
+            Expr x(n);
+            if (x.kind() == Kind::Call ? as<CallNode>(x).head->builtin == Builtin::Exp
+                                       : !(x.kind() == Kind::Symbol || x.kind() == Kind::Constant))
+                simple = false;
+        }
+        long id = (long)gen_sets.size();
+        gen_sets.push_back(g);
+        gen_simple.push_back(simple);
+        gen_ids.emplace(std::move(g), id);
+        return id;
+    }
+
+    long gens(const Expr& root) {
+        auto done = [&](const Expr& n) { auto it = nodes.find(n); return it != nodes.end() && it->second.has_gens; };
+        if (done(root)) return nodes.at(root).gens;
+        auto kids_of = [](const Expr& n) -> std::vector<Expr> {
+            switch (n.kind()) {
+                case Kind::Add: return as<AddNode>(n).terms;
+                case Kind::Mul: return as<MulNode>(n).factors;
+                case Kind::Pow: {
+                    auto& p = as<PowNode>(n);
+                    if (!is_integer_number(p.exp) || is_number(p.base)) return {};
+                    return {p.base};
+                }
+                default: return {};
+            }
+        };
+        std::vector<std::pair<Expr, bool>> stack{{root, false}};
+        while (!stack.empty()) {
+            auto [n, expanded] = stack.back();
+            stack.pop_back();
+            if (done(n)) continue;
+            std::vector<Expr> kids = kids_of(n);
+            if (!expanded) {
+                stack.push_back({n, true});
+                for (const Expr& k : kids)
+                    if (!done(k)) stack.push_back({k, false});
+                continue;
+            }
+            std::vector<const Node*> g;
+            Kind k = n.kind();
+            bool atom = k == Kind::Pow ? kids.empty() : !(k == Kind::Number || k == Kind::Add || k == Kind::Mul);
+            if (atom) {
+                g.push_back(n.get());
+            } else {
+                for (const Expr& c : kids) {
+                    const auto& cg = gen_sets[nodes.at(c).gens];
+                    std::vector<const Node*> u;
+                    std::set_union(g.begin(), g.end(), cg.begin(), cg.end(), std::back_inserter(u));
+                    g.swap(u);
+                }
+            }
+            long id = intern(std::move(g));
+            NodeInfo& i = nodes[n];
+            i.gens = id;
+            i.has_gens = true;
+        }
+        return nodes.at(root).gens;
+    }
+
+    bool has_denominator(const Expr& t) {
+        auto it = fractional.find(t);
+        if (it == fractional.end()) it = fractional.emplace(t, !integral_polynomial(t) && !is_one(denominator(t))).first;
+        return it->second;
+    }
+
+    // A polynomial in its atoms with integer coefficients (no negative power, no fraction or non-real number
+    // outside the atoms): its fraction (poly.cpp: canonical form, content moved out) has denominator 1.
+    static bool integral_polynomial(const Expr& t) {
+        auto integral = [](const Num& v) { return v.is_integer(); };
+        std::vector<Expr> stack{t};
+        while (!stack.empty()) {
+            Expr n = stack.back();
+            stack.pop_back();
+            switch (n.kind()) {
+                case Kind::Number:
+                    if (!integral(num_of(n))) return false;
+                    break;
+                case Kind::Add: {
+                    auto& a = as<AddNode>(n);
+                    if (!integral(a.constant)) return false;
+                    for (auto& c : a.coeffs)
+                        if (!integral(c)) return false;
+                    for (auto& x : a.terms) stack.push_back(x);
+                    break;
+                }
+                case Kind::Mul: {
+                    auto& m = as<MulNode>(n);
+                    if (!integral(m.coeff)) return false;
+                    for (auto& x : m.factors) stack.push_back(x);
+                    break;
+                }
+                case Kind::Pow: {
+                    auto& p = as<PowNode>(n);
+                    if (!is_integer_number(p.exp) || is_number(p.base)) break;   // an atom (collect_gens)
+                    if (num_of(p.exp).is_negative_real()) return false;
+                    stack.push_back(p.base);
+                    break;
+                }
+                default: break;   // symbols, constants, calls: atoms
+            }
+        }
+        return true;
+    }
+    const std::vector<Expr>& free_syms(const Expr& t) {
+        auto it = symbols.find(t);
+        if (it == symbols.end()) it = symbols.emplace(t, free_symbols(t)).first;
+        return it->second;
+    }
+
+    // Subtree flags, as the original single postorder pass computed them for the whole expression.
+    uint8_t flags(const Expr& root) {
+        if (auto it = nodes.find(root); it != nodes.end() && it->second.has_flags) return it->second.flags;
+        std::vector<std::pair<Expr, bool>> stack{{root, false}};
+        auto done = [&](const Expr& n) { auto it = nodes.find(n); return it != nodes.end() && it->second.has_flags; };
+        while (!stack.empty()) {
+            auto [n, expanded] = stack.back();
+            stack.pop_back();
+            if (done(n)) continue;
+            std::vector<Expr> kids = children(n);
+            if (!expanded) {
+                stack.push_back({n, true});
+                for (const Expr& k : kids)
+                    if (!done(k)) stack.push_back({k, false});
+                continue;
+            }
+            uint8_t f = 0;
+            if (n.kind() == Kind::Symbol && as<SymbolNode>(n).assumptions) f |= kAssume;
+            if (n.kind() == Kind::Pow && as<PowNode>(n).base.kind() == Kind::Call && is_integer_number(as<PowNode>(n).exp)) {
+                Builtin b = as<CallNode>(as<PowNode>(n).base).head->builtin;
+                if (b == Builtin::Sin || b == Builtin::Cos) f |= kTrig;
+                if (b == Builtin::Sinh || b == Builtin::Cosh) f |= kHyper;
+            }
+            if (n.kind() == Kind::Call && (as<CallNode>(n).head->builtin == Builtin::Exp || as<CallNode>(n).head->builtin == Builtin::Log))
+                f |= kAssume;  // exp(log z), log(exp z) need no declarations
+            for (const Expr& k : kids) f |= nodes.at(k).flags;
+            NodeInfo& i = nodes[n];
+            i.flags = f;
+            i.has_flags = true;
+        }
+        return nodes.at(root).flags;
+    }
+
+    const std::vector<Expr>& args(const Expr& n) {
+        NodeInfo& i = nodes[n];
+        if (!i.has_args) {
+            i.args = args_view(n);
+            i.has_args = true;
+        }
+        return i.args;
+    }
+
+    // This node's own proposals: the five operations, apart/collect in up to three symbols and
+    // the pairwise merges of a sum.
+    const std::vector<Action>& local(const Expr& node) {
+        {
+            NodeInfo& i = nodes[node];
+            if (i.has_local) return i.local;
+        }
+        static const char* kOps[] = {"expand", "together", "cancel", "factor", "factor_terms"};
+        std::vector<Action> out;
+        Kind k = node.kind();
+        if (k == Kind::Add || k == Kind::Mul || k == Kind::Pow) {
+            for (const char* op : kOps) out.push_back(Action{{}, op, {}, "", Expr(), 0});
+            std::vector<Expr> syms = free_symbols(node);
+            if (k == Kind::Add) {
+                for (size_t s = 0; s < syms.size() && s < 3; ++s) {
+                    out.push_back(Action{{}, "apart", {}, "", syms[s], 0});
+                    out.push_back(Action{{}, "collect", {}, "", syms[s], 0});
+                }
+                // Pairwise merges of terms with denominators, or sharing a symbol.
+                std::vector<Expr> a = args(node);
+                int pairs = 0;
+                for (size_t i = 0; i < a.size() && pairs < 10; ++i)
+                    for (size_t j = i + 1; j < a.size() && pairs < 10; ++j) {
+                        bool fractions = has_denominator(a[i]) || has_denominator(a[j]);
+                        bool shared = false;
+                        for (auto& s : free_syms(a[i]))
+                            if (depends_on(a[j], s)) { shared = true; break; }
+                        if (!fractions && !shared) continue;
+                        out.push_back(Action{{}, "merge_terms", {(int)i, (int)j}, "together", Expr(), 0});
+                        if (!fractions) out.push_back(Action{{}, "merge_terms", {(int)i, (int)j}, "factor", Expr(), 0});
+                        ++pairs;
+                    }
+            }
+        }
+        NodeInfo& i = nodes[node];
+        i.local = std::move(out);
+        i.has_local = true;
+        return i.local;
+    }
+};
+
+std::vector<Action> default_actions_cached(const Expr& e, long max_candidates, SearchCache& cache) {
     std::vector<Action> out;
     // Whole-expression rewrites first: assumption-guarded rules when a symbol has
     // declarations, Pythagorean rewrites when squares of trig/hyperbolic functions occur.
     {
-        bool assumptions = false, trig = false, hyper = false;
-        for (const Expr& n : postorder(e)) {
-            if (n.kind() == Kind::Symbol && as<SymbolNode>(n).assumptions) assumptions = true;
-            if (n.kind() == Kind::Pow && as<PowNode>(n).base.kind() == Kind::Call && is_integer_number(as<PowNode>(n).exp)) {
-                Builtin b = as<CallNode>(as<PowNode>(n).base).head->builtin;
-                if (b == Builtin::Sin || b == Builtin::Cos) trig = true;
-                if (b == Builtin::Sinh || b == Builtin::Cosh) hyper = true;
-            }
-            if (n.kind() == Kind::Call && (as<CallNode>(n).head->builtin == Builtin::Exp || as<CallNode>(n).head->builtin == Builtin::Log))
-                assumptions = true;  // exp(log z), log(exp z) need no declarations
-        }
-        if (assumptions) out.push_back(Action{{}, "assumptions", {}, "", Expr(), 0});
-        if (trig) {
+        uint8_t f = cache.flags(e);
+        if (f & kAssume) out.push_back(Action{{}, "assumptions", {}, "", Expr(), 0});
+        if (f & kTrig) {
             out.push_back(Action{{}, "trig_sin", {}, "", Expr(), 0});
             out.push_back(Action{{}, "trig_cos", {}, "", Expr(), 0});
         }
-        if (hyper) {
+        if (f & kHyper) {
             out.push_back(Action{{}, "trig_sinh", {}, "", Expr(), 0});
             out.push_back(Action{{}, "trig_cosh", {}, "", Expr(), 0});
         }
@@ -67,42 +329,364 @@ std::vector<Action> default_actions(const Expr& e, long max_candidates) {
     // Breadth-first over occurrences, so the root's actions come first.
     std::vector<std::pair<Expr, std::vector<int>>> frontier{{e, {}}};
     for (size_t head = 0; head < frontier.size() && (long)out.size() < max_candidates; ++head) {
-        auto [node, path] = frontier[head];
-        Kind k = node.kind();
-        if (k == Kind::Add || k == Kind::Mul || k == Kind::Pow) {
-            for (const char* op : kOps) out.push_back(Action{path, op, {}, "", Expr(), 0});
-            std::vector<Expr> syms = free_symbols(node);
-            if (k == Kind::Add) {
-                for (size_t s = 0; s < syms.size() && s < 3; ++s) {
-                    out.push_back(Action{path, "apart", {}, "", syms[s], 0});
-                    out.push_back(Action{path, "collect", {}, "", syms[s], 0});
-                }
-                // Pairwise merges of terms with denominators, or sharing a symbol.
-                std::vector<Expr> a = args_view(node);
-                int pairs = 0;
-                for (size_t i = 0; i < a.size() && pairs < 10; ++i)
-                    for (size_t j = i + 1; j < a.size() && pairs < 10; ++j) {
-                        bool fractions = !is_one(denominator(a[i])) || !is_one(denominator(a[j]));
-                        bool shared = false;
-                        for (auto& s : free_symbols(a[i]))
-                            if (depends_on(a[j], s)) { shared = true; break; }
-                        if (!fractions && !shared) continue;
-                        out.push_back(Action{path, "merge_terms", {(int)i, (int)j}, "together", Expr(), 0});
-                        if (!fractions) out.push_back(Action{path, "merge_terms", {(int)i, (int)j}, "factor", Expr(), 0});
-                        ++pairs;
-                    }
-            }
+        Expr node = frontier[head].first;
+        std::vector<int> path = frontier[head].second;
+        for (const Action& a : cache.local(node)) {
+            out.push_back(a);
+            out.back().path = path;
         }
-        std::vector<Expr> a = args_view(node);
+        const std::vector<Expr>& a = cache.args(node);
         for (size_t i = 0; i < a.size(); ++i) {
             std::vector<int> p = path;
             p.push_back((int)i);
-            frontier.push_back({a[i], p});
+            frontier.push_back({a[i], std::move(p)});
         }
     }
     if ((long)out.size() > max_candidates) out.resize(max_candidates);
     return out;
 }
+
+}  // namespace
+
+std::vector<Action> default_actions(const Expr& e, long max_candidates) {
+    SearchCache cache;
+    return default_actions_cached(e, max_candidates, cache);
+}
+
+namespace {
+
+Expr op_cached(const Expr& target, const std::string& op_in, const Expr& var, SearchCache& cache);
+
+// Memo lookup: compute(), or the remembered value/failure of an earlier identical call.
+template <class F>
+Expr memo(SearchCache& cache, MoveKey key, F&& compute) {
+    auto it = cache.moves.find(key);
+    if (it == cache.moves.end()) {
+        MoveResult r;
+        try {
+            r.value = compute();
+        } catch (const TimeBudgetExceeded&) {
+            throw;
+        } catch (const OperationAborted&) {
+            throw;
+        } catch (const std::length_error&) {
+            r.length = true;
+        } catch (const Error&) {
+        }
+        it = cache.moves.emplace(std::move(key), std::move(r)).first;
+    }
+    if (!it->second.value) {
+        if (it->second.length) throw std::length_error("simplify: move result too large");
+        throw UnsupportedDomainError("simplify: the move does not apply");
+    }
+    return it->second.value;
+}
+
+// Canonical forms shared between states. together(t), factor(t) and fraction(t) work on the canonical
+// rational form (n, d) of t over the space of its generators G (poly.cpp: canonical_rf). When G holds
+// only symbols, constants and calls other than exp (Space::simple_generators: no L0 interaction, no
+// radical lift), together(t) = to_expr(n) / to_expr(d) is a faithful image of (n, d), so (together(t), G)
+// determines (n, d) and with it factor(t) and fraction(t): states with equal (together, G) -- most states
+// of a search, which are rewritings of one rational function -- share one factorisation and one
+// fraction. Returns the key, or gens = -1 when G is not simple (no sharing).
+MoveKey canonical_key(const Expr& t, SearchCache& cache) {
+    MoveKey key;
+    long g = cache.gens(t);
+    if (!cache.gen_simple[g]) return key;
+    Expr T;
+    try {
+        T = op_cached(t, "together", Expr(), cache);
+    } catch (const TimeBudgetExceeded&) {
+        throw;
+    } catch (const OperationAborted&) {
+        throw;
+    } catch (const std::exception&) {
+        return key;
+    }
+    key.target = T;
+    key.gens = g;
+    return key;
+}
+
+std::pair<Expr, Expr> fraction_cached(const Expr& t, SearchCache& cache) {
+    MoveKey key = canonical_key(t, cache);
+    if (key.gens < 0) key.target = t;
+    auto it = cache.fractions.find(key);
+    if (it == cache.fractions.end()) {
+        std::pair<Expr, Expr> r;
+        bool length = false;
+        try {
+            r = fraction(t);
+        } catch (const TimeBudgetExceeded&) {
+            throw;
+        } catch (const OperationAborted&) {
+            throw;
+        } catch (const std::length_error&) {
+            length = true;
+        } catch (const Error&) {
+        }
+        it = cache.fractions.emplace(std::move(key), std::make_pair(std::move(r), length)).first;
+    }
+    if (!it->second.first.first) {
+        if (it->second.second) throw std::length_error("simplify: move result too large");
+        throw UnsupportedDomainError("simplify: the move does not apply");
+    }
+    return it->second.first;
+}
+
+Expr factor_shared(const Expr& t, SearchCache& cache) {
+    if (t.kind() == Kind::Mul)  // factor() tries the product path first (factor_product.cpp)
+        if (auto r = factor_product_fast(t)) return *r;
+    MoveKey key = canonical_key(t, cache);
+    if (key.gens < 0) return factor(t);
+    key.op = "factor";
+    return memo(cache, key, [&] { return factor(t); });
+}
+
+Expr apart_shared(const Expr& t, const Expr& v, SearchCache& cache) {
+    // apart_impl(t, v, true) (tools.cpp) with its fraction and its tail shared.
+    if (!v) return apply_op(t, "apart", v);
+    check_same_context(t, v);
+    if (v.kind() != Kind::Symbol) throw UnsupportedDomainError("apart: the variable must be a symbol");
+    auto [num, den] = fraction_cached(t, cache);
+    if (!depends_on(den, v)) return op_cached(t, "expand", Expr(), cache);
+    MoveKey key = canonical_key(t, cache);
+    if (key.gens < 0) return apart_fraction(num, den, v, true);
+    key.op = "apart";
+    key.var = v;
+    return memo(cache, key, [&] { return apart_fraction(num, den, v, true); });
+}
+
+// apply_op memoised per (node, operation, variable); cancel is together (poly.cpp), so they share entries.
+Expr op_cached(const Expr& target, const std::string& op_in, const Expr& var, SearchCache& cache) {
+    const std::string& op = op_in == "cancel" ? std::string("together") : op_in;
+    bool uses_var = op == "apart" || op == "collect";
+    MoveKey key{target, uses_var ? var : Expr(), op, "", {}};
+    auto it = cache.moves.find(key);
+    if (it == cache.moves.end()) {
+        MoveResult r;
+        try {
+            if (op == "factor") r.value = factor_shared(target, cache);
+            else if (op == "apart") r.value = apart_shared(target, var, cache);
+            else if (op == "collect" && var) {   // collect expands first: share the expand move's value
+                check_same_context(target, var);
+                r.value = collect_expanded(target, op_cached(target, "expand", Expr(), cache), {var});
+            }
+            else r.value = apply_op(target, op, var);
+        } catch (const TimeBudgetExceeded&) {
+            throw;
+        } catch (const OperationAborted&) {
+            throw;
+        } catch (const std::length_error&) {
+            r.length = true;
+        } catch (const Error&) {
+        }
+        it = cache.moves.emplace(std::move(key), std::move(r)).first;
+    }
+    if (!it->second.value) {
+        if (it->second.length) throw std::length_error("simplify: move result too large");
+        throw UnsupportedDomainError("simplify: the move does not apply");
+    }
+    return it->second.value;
+}
+
+// replace_at (tools.cpp) with each rebuilt spine node memoised per (node, index, new child): the same
+// subexpression results are put back into the same parents in many states.
+Expr replace_at_rec_cached(const Expr& e, const std::vector<int>& path, size_t k, const Expr& value, SearchCache& cache) {
+    if (k == path.size()) return value;
+    const std::vector<Expr>& args = cache.args(e);
+    int i = path[k];
+    if (i < 0 || i >= (int)args.size()) throw UnsupportedDomainError("path index out of range");
+    Expr child = replace_at_rec_cached(args[i], path, k + 1, value, cache);
+    MoveKey key{e, child, "", "", {i}};
+    auto it = cache.rebuilt.find(key);
+    if (it != cache.rebuilt.end()) return it->second;
+    std::vector<Expr> a = args;
+    a[i] = child;
+    Expr r = from_args(e, a);
+    cache.rebuilt.emplace(std::move(key), r);
+    return r;
+}
+
+Expr replace_at_cached(const Expr& e, const std::vector<int>& path, const Expr& value, SearchCache& cache) {
+    check_same_context(e, value);
+    return replace_at_rec_cached(e, path, 0, value, cache);
+}
+
+// apply_action with the move's value memoised per (target node, move). A move that threw is
+// remembered as such and throws again (as UnsupportedDomainError or std::length_error, which the
+// search treats like the original exception: the action does not apply). Wall-clock and abort
+// exceptions are never memoised.
+Expr apply_action_cached(const Expr& e, const Action& a, SearchCache& cache) {
+    check_move(a);
+    Expr target = e;
+    for (int i : a.path) {
+        const std::vector<Expr>& args = cache.args(target);
+        if (i < 0 || i >= (int)args.size()) throw UnsupportedDomainError("path index out of range");
+        target = args[i];
+    }
+    Expr value;
+    if (a.op == "merge_terms") {
+        // merge_terms (tools.cpp) with its inner operation memoised on the merged sum, which
+        // recurs across states even when the enclosing sum is new.
+        if (target.kind() != Kind::Add) throw UnsupportedDomainError("merge_terms: the target must be a sum");
+        const std::vector<Expr>& args = cache.args(target);
+        std::vector<bool> chosen(args.size(), false);
+        for (int i : a.indices) {
+            if (i < 0 || i >= (int)args.size()) throw UnsupportedDomainError("merge_terms: index out of range");
+            if (chosen[i]) throw UnsupportedDomainError("merge_terms: repeated index");
+            chosen[i] = true;
+        }
+        if (a.indices.size() < 2) throw UnsupportedDomainError("merge_terms: choose at least two terms");
+        std::vector<Expr> picked, rest;
+        for (size_t i = 0; i < args.size(); ++i) (chosen[i] ? picked : rest).push_back(args[i]);
+        rest.push_back(op_cached(add(e.ctx(), picked), a.inner_op.empty() ? "together" : a.inner_op, a.var, cache));
+        value = add(e.ctx(), rest);
+    } else {
+        value = op_cached(target, a.op, a.var, cache);
+    }
+    return replace_at_cached(e, a.path, value, cache);
+}
+
+double measure_cached(const Expr& e, const std::string& name, SearchCache& cache) {
+    if (name == "leaf_count") return (double)leaf_count_cached(e, cache.leaves);
+    return measure(e, name);
+}
+
+// Value of a rational expression over the generators at a point (gens -> numbers); nullopt when a
+// denominator vanishes there.
+std::optional<Num> value_at(const Expr& e, const ExprMap<Num>& point) {
+    switch (e.kind()) {
+        case Kind::Number: return num_of(e);
+        case Kind::Add: {
+            auto& a = as<AddNode>(e);
+            Num v = a.constant;
+            for (size_t i = 0; i < a.terms.size(); ++i) {
+                auto t = value_at(a.terms[i], point);
+                if (!t) return std::nullopt;
+                v += a.coeffs[i] * *t;
+            }
+            return v;
+        }
+        case Kind::Mul: {
+            auto& m = as<MulNode>(e);
+            Num v = m.coeff;
+            for (auto& f : m.factors) {
+                auto t = value_at(f, point);
+                if (!t) return std::nullopt;
+                v *= *t;
+            }
+            return v;
+        }
+        case Kind::Pow: {
+            auto& p = as<PowNode>(e);
+            if (!is_integer_number(p.exp) || !num_of(p.exp).fits_si()) return std::nullopt;
+            auto b = value_at(p.base, point);
+            long k = num_of(p.exp).get_si();
+            if (!b || (k < 0 && b->is_zero())) return std::nullopt;
+            return b->pow_si(k);
+        }
+        default: {
+            auto it = point.find(e);
+            if (it == point.end()) return std::nullopt;
+            return it->second;
+        }
+    }
+}
+
+Builtin trig_partner(Builtin b) {
+    switch (b) {
+        case Builtin::Sin: return Builtin::Cos;
+        case Builtin::Cos: return Builtin::Sin;
+        case Builtin::Sinh: return Builtin::Cosh;
+        case Builtin::Cosh: return Builtin::Sinh;
+        default: return Builtin::None;
+    }
+}
+
+bool is_call_of(const Expr& e, Builtin b) {
+    return e.kind() == Kind::Call && as<CallNode>(e).head->builtin == b && !as<CallNode>(e).head->is_derivative();
+}
+
+// A lower bound for the leaf count of every state the default search can reach from e, or 1 (every
+// expression has a leaf). The search stops when its best state reaches the bound: a later state replaces
+// the best only when strictly cheaper, so the answer is unchanged.
+//
+// The bound beyond 1 is for rational expressions in inert atoms (symbols, constants and calls other than
+// exp whose arguments contain no sum, product or power; G below). Then every move is a formal identity of
+// rational functions over the atoms, except the Pythagorean rewrites, which may exchange sin(u) and cos(u)
+// (sinh(u) and cosh(u)) -- so G may hold at most one atom of each such pair -- and the assumption rules,
+// which leave such expressions alone when they leave every atom alone (checked). No move acts inside an atom
+// (moves are proposed at sums, products and powers). So every reachable state equals the canonical form
+// R = together(e) in the function field K of the atoms, the partners and the Pythagorean relations. In K,
+// R depends on each atom g of its canonical form (for a sin/cos pair: on the pair; R has only one of them
+// and sin(u) is transcendental over the rest), so each state holds an occurrence of g or its partner (same
+// leaf count) outside the atoms; these occurrences are disjoint. A state without number leaves outside the
+// atoms is a sum of products of atoms (a power needs a number exponent), which is >= 0 at any point where
+// the atoms are >= 0 and the relations hold, e.g. P: every atom 0 except cos and cosh 1, and which vanishes
+// at P when there is no sin/cos/sinh/cosh atom (P is then the origin); so if R(P) is negative or non-real
+// (or nonzero at the origin) a number leaf is needed. A state that is not a single atom has a head with at
+// least two operands, each holding a leaf: with one atom g that is lc(g) + 2.
+double measure_floor(const Expr& e, const std::string& name, SearchCache* cache) {
+    if (name != "leaf_count") return -1;  // no bound used
+    if (!cache) return 1;
+    long g = cache->gens(e);
+    if (!cache->gen_simple[g]) return 1;
+    const std::vector<const Node*>& G = cache->gen_sets[g];
+    ExprMap<Num> point;
+    bool trig = false;   // a sin/cos/sinh/cosh atom: P is not the origin
+    for (const Node* n : G) {
+        Expr x(n);
+        for (const Expr& d : postorder(x))
+            if (d.kind() == Kind::Add || d.kind() == Kind::Mul || d.kind() == Kind::Pow) return 1;   // not inert
+        try {
+            if (apply_assumptions(x) != x) return 1;
+        } catch (const TimeBudgetExceeded&) {
+            throw;
+        } catch (const std::exception&) {
+            return 1;
+        }
+        Num v(0);
+        if (x.kind() == Kind::Call) {
+            Builtin b = as<CallNode>(x).head->builtin;
+            Builtin partner = as<CallNode>(x).head->is_derivative() ? Builtin::None : trig_partner(b);
+            if (partner != Builtin::None) {
+                for (const Node* m : G) {
+                    Expr y(m);
+                    if (is_call_of(y, partner) && as<CallNode>(y).args == as<CallNode>(x).args) return 1;   // both of a pair
+                }
+                if (b == Builtin::Cos || b == Builtin::Cosh) v = Num(1);
+                trig = true;
+            }
+        }
+        point.emplace(x, v);
+    }
+    Expr T;
+    try {
+        T = op_cached(e, "together", Expr(), *cache);
+    } catch (const TimeBudgetExceeded&) {
+        throw;
+    } catch (const std::exception&) {
+        return 1;
+    }
+    if (T.kind() == Kind::Number) return std::min<double>((double)leaf_count_cached(T, cache->leaves), 3);
+    const std::vector<const Node*>& dep = cache->gen_sets[cache->gens(T)];
+    double bound = 0;
+    for (const Node* n : dep) bound += (double)leaf_count_cached(Expr(n), cache->leaves);
+    bool number = false;
+    if (auto r = value_at(T, point)) number = !r->is_real() || r->is_negative_real() || (!trig && !r->is_zero());
+    // A state that is not a single atom has a head over at least two operands, each with a leaf.
+    bool head = dep.size() >= 2 || T.get() != dep[0];
+    return bound + (head ? 1 : 0) + (number || (head && dep.size() == 1) ? 1 : 0);
+}
+
+// Reference mode for A/B verification of the caches (WOLFSYMB_SIMPLIFY_REFERENCE=1): the uncached search.
+bool reference_mode() {
+    const char* v = std::getenv("WOLFSYMB_SIMPLIFY_REFERENCE");
+    return v && *v && *v != '0';
+}
+
+}  // namespace
 
 namespace {
 
@@ -112,7 +696,34 @@ struct State {
     long parent;     // index into the state table, -1 for the root
     Action action;   // the action that produced this state
     long depth=0;
+    // Canonical form inherited from the parent (see formal_move): together(parent) and gens(parent).
+    Expr together;
+    long gens = -1;
 };
+
+// Moves that rewrite their target into a formally equal rational expression over the same atoms.
+bool formal_op(const std::string& op) {
+    return op == "expand" || op == "together" || op == "cancel" || op == "factor" || op == "factor_terms" ||
+           op == "apart" || op == "collect";
+}
+
+// True when the action is a formal rational identity of e as a whole: a formal operation at a sum,
+// product or integer power reached from the root through sums, products and integer powers only
+// (never inside a function argument or a radical, whose atoms it would change).
+bool formal_move(const Expr& e, const Action& a, SearchCache& cache) {
+    if (!(a.op == "merge_terms" ? (a.inner_op.empty() || formal_op(a.inner_op)) : formal_op(a.op))) return false;
+    auto rational_node = [](const Expr& n) {
+        return n.kind() == Kind::Add || n.kind() == Kind::Mul || (n.kind() == Kind::Pow && is_integer_number(as<PowNode>(n).exp));
+    };
+    Expr n = e;
+    for (int i : a.path) {
+        if (!rational_node(n)) return false;
+        const std::vector<Expr>& args = cache.args(n);
+        if (i < 0 || i >= (int)args.size()) return false;
+        n = args[i];
+    }
+    return rational_node(n);
+}
 
 struct QueueItem {
     double key;      // cost + estimate
@@ -132,6 +743,8 @@ struct QueueItem {
 
 SimplifyResult simplify(const Expr& e, const SimplifyStrategy& strategy, const SimplifyOptions& options) {
     ScopedDeadline scope(options.seconds);
+    const bool cached = !reference_mode();
+    SearchCache cache;
     std::vector<State> states;
     ExprMap<long> seen;
     bool pruned=false, exhausted=false;
@@ -140,7 +753,10 @@ SimplifyResult simplify(const Expr& e, const SimplifyStrategy& strategy, const S
     auto key_of = [&](const Expr& x, double cost) {
         return cost + (strategy.estimate ? strategy.estimate(x) : 0.0);
     };
-    double c0 = measure(e, options.measure);
+    double c0 = cached ? measure_cached(e, options.measure, cache) : measure(e, options.measure);
+    size_t e_nodes = options.growth_factor > 0 ? stats(e).unique_nodes : 0;
+    const double floor = measure_floor(e, options.measure,
+                                       cached && !strategy.propose && !strategy.apply && strategy.default_on_empty ? &cache : nullptr);
     states.push_back(State{e, c0, -1, Action{}});
     seen[e]=0;
     auto tie_of=[&](const Expr& value){return strategy.tie_key?strategy.tie_key(value):std::string();};
@@ -163,21 +779,43 @@ SimplifyResult simplify(const Expr& e, const SimplifyStrategy& strategy, const S
                 res.status = "stalled";
                 break;
             }
+            if (cached && !strategy.accept && res.states > 0 && states[best].cost <= floor) {
+                // Sound early exit: no expression measures less than `floor`, and a later state replaces
+                // the best only when strictly cheaper, so the rest of the search cannot change the answer.
+                res.status = "optimal";
+                break;
+            }
             check_deadline();
             QueueItem item = frontier.top();
             frontier.pop();
             ++res.states;res.max_depth_expanded=std::max(res.max_depth_expanded,states[item.state].depth);
             Expr cur = states[item.state].expr;
+            if (cached && states[item.state].together && cache.gens(cur) == states[item.state].gens) {
+                // A formal rewrite of its parent over the same simple atoms: same rational function,
+                // same generators, so together(cur) is the parent's canonical form (poly.cpp: the form
+                // is unique) -- seeded instead of recomputed.
+                cache.moves.emplace(MoveKey{cur, Expr(), "together", "", {}}, MoveResult{states[item.state].together, false});
+            }
+            Expr cur_together;   // together(cur) when known, for the children
+            long cur_gens = -1;
+            if (cached && !strategy.apply) {
+                cur_gens = cache.gens(cur);
+                if (cache.gen_simple[cur_gens]) {
+                    auto it = cache.moves.find(MoveKey{cur, Expr(), "together", "", {}});
+                    if (it != cache.moves.end()) cur_together = it->second.value;
+                }
+            }
             std::vector<Action> actions;
             if (strategy.propose) actions = strategy.propose(cur);
-            if (actions.empty() && strategy.default_on_empty) actions = default_actions(cur, options.max_candidates);
+            if (actions.empty() && strategy.default_on_empty)
+                actions = cached ? default_actions_cached(cur, options.max_candidates, cache) : default_actions(cur, options.max_candidates);
             for (const Action& a : actions) {
                 check_deadline();
                 if(options.max_actions>=0 && res.actions_attempted>=options.max_actions){res.status="budget";break;}
                 ++res.actions_attempted;
                 Expr next;
                 try {
-                    next = strategy.apply?strategy.apply(cur,a):apply_action(cur,a);
+                    next = strategy.apply ? strategy.apply(cur, a) : cached ? apply_action_cached(cur, a, cache) : apply_action(cur, a);
                 } catch (const TimeBudgetExceeded&) {
                     throw;
                 } catch (const std::length_error&) {
@@ -187,11 +825,21 @@ SimplifyResult simplify(const Expr& e, const SimplifyStrategy& strategy, const S
                 }
                 long depth=states[item.state].depth+1;
                 auto previous=seen.find(next);if(previous!=seen.end() && (options.max_depth<0 || previous->second<=depth))continue;
-                if(options.growth_factor>0 && stats(next).unique_nodes>stats(e).unique_nodes*options.growth_factor){pruned=true;continue;}
+                if(options.growth_factor>0 && stats(next).unique_nodes>e_nodes*options.growth_factor){pruned=true;continue;}
                 seen[next]=depth;
-                double cost = measure(next, options.measure);
+                double cost = cached ? measure_cached(next, options.measure, cache) : measure(next, options.measure);
                 long idx = (long)states.size();
                 states.push_back(State{next, cost, item.state, a,depth});
+                if (!cur_together) {   // the together move of this state may have been evaluated by now
+                    if (cur_gens >= 0 && cache.gen_simple[cur_gens]) {
+                        auto it = cache.moves.find(MoveKey{cur, Expr(), "together", "", {}});
+                        if (it != cache.moves.end()) cur_together = it->second.value;
+                    }
+                }
+                if (cur_together && formal_move(cur, a, cache)) {
+                    states.back().together = cur_together;
+                    states.back().gens = cur_gens;
+                }
                 res.max_depth_reached=std::max(res.max_depth_reached,depth);
                 frontier.push(QueueItem{key_of(next, cost), a.prior, order++, idx,tie_of(next)});
                 if((!strategy.accept || strategy.accept(next)) && (goal_best<0 || cost<states[goal_best].cost))goal_best=idx;

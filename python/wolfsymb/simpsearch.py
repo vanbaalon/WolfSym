@@ -283,13 +283,18 @@ def cancel_sums(e, facts, clock, lim, search):
 _RULE_INFO: dict = {}
 
 
+_SPECS: dict = {}
+
+
 def _rule_heads(rule_name):
     got = _RULE_INFO.get(rule_name)
     if got is None:
-        from .simprules import EXPANDING, RULES
+        from .simprules import EXPANDING, RULES, _parse_rule
         from .simprules_data import MOVES
-        spec = next(s for s in RULES + EXPANDING + MOVES if s["name"] == rule_name)
-        lhs = api.parse(spec["lhs"])
+        if not _SPECS:
+            _SPECS.update((s["name"], s) for s in MOVES + EXPANDING + RULES)    # first occurrence wins, as next() did
+        spec = _SPECS[rule_name]
+        lhs = _parse_rule(spec)[0]
         heads, kinds = set(), set()
         stack = [lhs]
         while stack:
@@ -337,30 +342,74 @@ def _rule_table():
     """(normal, expanding, extra rules, per-rule (rule, name, heads, kind) for all of them), built once against the
     shared active-facts proxy (simprules.shared_rule_sets); every use is inside simprules.bind(facts)."""
     if not _TABLE:
-        from .simprules import EXPANDING, RULES, _PROXY, _build, shared_rule_sets
+        from .simprules import EXPANDING, RULES, _calls_of, _parse_rule
         from .simprules_data import MOVES
-        normal, expanding = shared_rule_sets()
-        extra = [_build(sp, _PROXY, expanding=True) for sp in MOVES]
-        names = [s["name"] for s in RULES] + [s["name"] for s in EXPANDING] + [s["name"] for s in MOVES]
-        rules = list(normal) + list(expanding) + extra
-        info = [(r, n) + _rule_heads(n)[:2] for r, n in zip(rules, names)]
-        sat = list(expanding) + [r for r, sp in zip(extra, MOVES) if not sp.get("single")]
+        specs = [(0, i, sp) for i, sp in enumerate(RULES)] + [(1, i, sp) for i, sp in enumerate(EXPANDING)] \
+            + [(2, i, sp) for i, sp in enumerate(MOVES)]
+        # rules are compiled on first use (_rule_at): a cold call compiles only those its expression can reach
+        info = [_LazyRule(w, i, sp["name"], *_rule_heads(sp["name"])[:2]) for w, i, sp in specs]
+        sat = []                            # saturation rules with (lhs heads, rhs heads) for the closure in _sat_rules
+        for k, (w, i, sp) in enumerate(specs):
+            if w == 1 or (w == 2 and not sp.get("single")):
+                lhs, rhs, _alts, _syms = _parse_rule(sp)
+                sat.append((k, _calls_of(lhs), frozenset() if isinstance(rhs, str) else _calls_of(rhs)))
         by_head, by_kind = {}, {}           # which rules a node can match: by a function head it shares, or by its kind
-        for i, (_r, _n, heads, kind) in enumerate(info):
-            if heads:
-                for h in heads:
+        for i, r in enumerate(info):
+            if r.heads:
+                for h in r.heads:
                     by_head.setdefault(h, []).append(i)
             else:
-                by_kind.setdefault(kind, []).append(i)
+                by_kind.setdefault(r.kind, []).append(i)
         _TABLE.append((info, sat, by_head, by_kind))
     return _TABLE[0]
+
+
+class _LazyRule:
+    __slots__ = ("which", "index", "name", "heads", "kind", "_rule")
+
+    def __init__(self, which, index, name, heads, kind):
+        self.which, self.index, self.name, self.heads, self.kind, self._rule = which, index, name, heads, kind, None
+
+    @property
+    def rule(self):
+        if self._rule is None:
+            from .simprules import _PROXY, _build, shared_rule
+            if self.which < 2:
+                self._rule = shared_rule(self.which, self.index)
+            else:
+                from .simprules_data import MOVES
+                self._rule = _build(MOVES[self.index], _PROXY, expanding=True)
+        return self._rule
+
+
+_SAT_SUBSETS: dict = {}
+
+
+def _sat_rules(e, info, sat):
+    """The saturation rules that can apply to ``e`` and to what they produce (closure over left-side and produced
+    function heads, as simprules._indexed), in database order: the fixpoint is the same as with all of them."""
+    from .simprules import _heads_of
+    heads = _heads_of(e)
+    got = _SAT_SUBSETS.get(heads)
+    if got is None:
+        avail, chosen, changed = set(heads), [False] * len(sat), True
+        while changed:
+            changed = False
+            for j, (_k, lh, rh) in enumerate(sat):
+                if not chosen[j] and lh <= avail:
+                    chosen[j], changed = True, True
+                    avail |= rh
+        if len(_SAT_SUBSETS) > 512:
+            _SAT_SUBSETS.clear()
+        got = _SAT_SUBSETS[heads] = [sat[j][0] for j, c in enumerate(chosen) if c]
+    return [info[k].rule for k in got]
 
 
 def rule_moves(e, facts, lim):
     """Successor expressions of ``e`` by one rule at one subexpression, in a fixed order."""
     from .rewrite import rewrite
     from .simprules import bind, unbind
-    info, sat_rules, by_head, by_kind = _rule_table()
+    info, sat_info, by_head, by_kind = _rule_table()
     memo = {}
     out, seen = [], {e}
     bind(facts)
@@ -368,7 +417,7 @@ def rule_moves(e, facts, lim):
         # a saturation round: all expanding rules at all their sites at once (egg applies every match per iteration)
         try:
             from .rewrite import rewrite_fixpoint
-            sat = rewrite_fixpoint(e, sat_rules, 8)
+            sat = rewrite_fixpoint(e, _sat_rules(e, info, sat_info), 8)
         except Exception:  # noqa: BLE001
             sat = e
         if sat != e:
@@ -380,7 +429,7 @@ def rule_moves(e, facts, lim):
             for h in hs:
                 idx.update(by_head.get(h, ()))
             for i in sorted(idx):               # database order, as a scan of all rules would visit them
-                rule, name = info[i][0], info[i][1]
+                rule, name = info[i].rule, info[i].name
                 try:
                     new = rewrite(node, [rule])
                 except Exception:  # noqa: BLE001

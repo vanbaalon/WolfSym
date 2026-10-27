@@ -2,6 +2,7 @@
 // modular evaluation and time budgets.
 #include <catch2/catch_test_macros.hpp>
 
+#include <cstdlib>
 #include <thread>
 
 #include "core/deadline.hpp"
@@ -232,6 +233,61 @@ TEST_CASE("simplify strategies propose and are bounded", "[tools][simplify]") {
         } catch (const UnsupportedDomainError&) {
         }
     }
+}
+
+TEST_CASE("simplify search caches and early exits leave the answer unchanged", "[tools][simplify]") {
+    // WOLFSYMB_SIMPLIFY_REFERENCE=1 runs the search without the per-search caches and exits: value and trace of
+    // the cached search must be the same, move by move.
+    SimplifyOptions o;
+    o.seconds = 30;
+    o.max_states = 200;
+    o.patience = 50;
+    auto run = [&](const Expr& e, bool reference) {
+        if (reference) setenv("WOLFSYMB_SIMPLIFY_REFERENCE", "1", 1);
+        else unsetenv("WOLFSYMB_SIMPLIFY_REFERENCE");
+        SimplifyResult r = simplify(e, SimplifyStrategy{}, o);
+        unsetenv("WOLFSYMB_SIMPLIFY_REFERENCE");
+        return r;
+    };
+    const char* inputs[] = {
+        "(x^2 - 1)/(x + 1) + sin(y)", "(x^2 - 1)/(x + 1) + log(exp(y))", "1/(x*(x + 1)) + 1/((x + 1)*(x + 2))",
+        "(1/x + 1/y)/(1/x - 1/y)", "sin(x)^2 + cos(x)^2 + x", "x/(x + 3) + 3/(x + 3) + cos(y)",
+        "(sqrt(a) + sqrt(b))/(sqrt(a) - sqrt(b)) - (a + b + 2*sqrt(a*b))/(a - b)", "cosh(x)^2 - sinh(x)^2 + 1/(y + 1)",
+        "(a^4 + a^2*b^2 + b^4)/(a^2 + a*b + b^2)", "exp(x)^2/(exp(x) + 1) - exp(x) + 1/(exp(x) + 1)",
+        "(s - M^2)/((s - M^2)^2 + 9*M^2) + 3*M^2/((s - M^2)^2 + 9*M^2)", "u^2 - (4*m^2 - s - t)^2 + 1"};
+    for (const char* text : inputs) {
+        INFO(text);
+        Expr e = S(text);
+        SimplifyResult a = run(e, true), b = run(e, false);
+        REQUIRE(a.value == b.value);
+        REQUIRE(a.cost_after == b.cost_after);
+        REQUIRE(a.trace.size() == b.trace.size());
+        for (size_t i = 0; i < a.trace.size(); ++i) {
+            REQUIRE(a.trace[i].result == b.trace[i].result);
+            REQUIRE(a.trace[i].action.op == b.trace[i].action.op);
+            REQUIRE(a.trace[i].action.path == b.trace[i].action.path);
+        }
+        REQUIRE(b.states <= a.states);
+    }
+    // The leaf-count floor: x + sin(y) - 1 needs x, sin(y), a number and a head (5 leaves); found at once.
+    SimplifyResult r = run(S("(x^2 - 1)/(x + 1) + sin(y)"), false);
+    REQUIRE(r.value == S("x + sin(y) - 1"));
+    REQUIRE(r.status == "optimal");
+    REQUIRE(r.states == 1);
+    // Zero is minimal for every input; the patience tail is skipped.
+    r = run(S("1/(x - 1) - 1/(x + 1) - 2/(x^2 - 1)"), false);
+    REQUIRE(r.value == S("0"));
+    REQUIRE(r.status == "optimal");
+    // sin(y) and cos(y) together: no formal floor (the Pythagorean rewrite can remove both); the trig move wins.
+    r = run(S("sin(y)^2 + cos(y)^2 + x"), false);
+    REQUIRE(r.value == S("x + 1"));
+    // A cached leaf count equals the plain one, also for shared subtrees.
+    ExprMap<long> cache;
+    for (const char* text : {"x + exp(x) + exp(1)", "Derivative(1)(f)(x)^2 + (x + I)/3", "(x + y)^2*(x + y)^3 + sin(x + y)"})
+        REQUIRE(leaf_count_cached(S(text), cache) == leaf_count(S(text)));
+    // collect given the expansion equals collect.
+    Expr c = S("(x + y)^2*(x + 1) + x*y");
+    REQUIRE(collect_expanded(c, expand(c), {V("x")}) == collect(c, {V("x")}));
 }
 
 TEST_CASE("optional search contracts preserve explicit empty catalogues and bounds", "[tools][simplify]") {

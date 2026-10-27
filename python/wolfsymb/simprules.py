@@ -277,11 +277,25 @@ _PROXY = _ActiveFacts()
 _SHARED: list = []
 
 
+def shared_rule(which, i):
+    """Rule ``i`` of ``RULES`` (which 0) or ``EXPANDING`` (which 1) built against the active-facts proxy, compiled on
+    first use: a cold call compiles only the rules the head index selects (all of them took about 8 ms)."""
+    lst = _LAZY[which]
+    r = lst[i]
+    if r is None:
+        r = lst[i] = _build((RULES, EXPANDING)[which][i], _PROXY, expanding=which == 1)
+    return r
+
+
+_LAZY = ([None] * len(RULES), [None] * len(EXPANDING))
+
+
 def shared_rule_sets():
     """The rule lists built once against the active-facts proxy (the build, not the matching, was the cost of a cold
     call: about 30 pattern compilations per assumption set). Valid only inside ``bound(facts)``."""
     if not _SHARED:
-        _SHARED.append(([_build(spec, _PROXY) for spec in RULES], [_build(spec, _PROXY, expanding=True) for spec in EXPANDING]))
+        _SHARED.append(([shared_rule(0, i) for i in range(len(RULES))],
+                        [shared_rule(1, i) for i in range(len(EXPANDING))]))
     return _SHARED[0]
 
 
@@ -386,15 +400,17 @@ def _spec_heads(which):
     return got
 
 
-def _indexed(e, which, rules, heads=None):
+def _indexed(e, which, rules=None, heads=None):
+    """The rules of ``which`` that can apply to ``e`` (all of ``rules`` when not indexed); ``rules=None`` takes the
+    shared lazily compiled rules."""
     if not INDEXED:
-        return rules
+        return rules if rules is not None else [shared_rule(which, i) for i in range(len(_LAZY[which]))]
     heads = _heads_of(e) if heads is None else heads
     key = (which, heads)
     got = _SUBSETS.get(key)
     if got is None:
         info = _spec_heads(which)
-        avail, chosen, changed = set(heads), [False] * len(rules), True
+        avail, chosen, changed = set(heads), [False] * len(info), True
         while changed:
             changed = False
             for i, (lh, rh) in enumerate(info):
@@ -403,8 +419,8 @@ def _indexed(e, which, rules, heads=None):
                     avail |= rh
         if len(_SUBSETS) > 512:
             _SUBSETS.clear()
-        got = _SUBSETS[key] = [r for r, c in zip(rules, chosen) if c]
-    return got
+        got = _SUBSETS[key] = [i for i, c in enumerate(chosen) if c]
+    return [rules[i] for i in got] if rules is not None else [shared_rule(which, i) for i in got]
 
 
 def _run(e, rules):
@@ -428,20 +444,19 @@ def apply_rules(expr, facts=None, assumptions=None):
         facts = Assumptions(facts if facts is not None else current_assumptions(), assumptions)
     if not _relevant(e):
         return _contiguous(e)
-    normal, expanding = shared_rule_sets()
     bind(facts)
     try:
         if _has(e, _is_pi) and api._has_heads(e, _SHIFTED):
             from .trig import shift_reduce  # multiples of pi/2 in the arguments of sin, cos, tan, ...
             e = shift_reduce(e, facts)
-        e = _run(e, _indexed(e, 0, normal))
+        e = _run(e, _indexed(e, 0))
         heads = _heads_of(e)
         if "atan" in heads:
             e = _atan_linear(e)
             heads = _heads_of(e)
-        cand = _run(e, _indexed(e, 1, expanding, heads))
+        cand = _run(e, _indexed(e, 1, heads=heads))
         if cand != e:
-            cand = _run(cand, _indexed(cand, 0, normal))
+            cand = _run(cand, _indexed(cand, 0))
             lc = api.leaf_count(e)
             if api.leaf_count(cand) >= lc and api.leaf_count(cand) <= 4 * lc:
                 try:                   # the expansion may cancel only after the terms are put over a common denominator

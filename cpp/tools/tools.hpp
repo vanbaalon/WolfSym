@@ -49,6 +49,9 @@ Stats stats(const Expr& e);
 // heads count as leaves, Rational[p, q] and Complex[a, b] are decomposed,
 // exp(x) is Power[E, x], Derivative[n][f][x] has the compound head.
 long leaf_count(const Expr& e);
+// The same count with a caller-owned cache of per-node counts (hash-consed nodes, so one cache serves every
+// expression that shares subtrees, e.g. all states of one simplify search).
+long leaf_count_cached(const Expr& e, ExprMap<long>& cache);
 
 // Stable digest: SHA-256 (hex) of "wolfsymb-digest-v1" followed by the
 // schema-1 CBOR serialisation, which covers the structure, exact numbers,
@@ -83,6 +86,8 @@ Expr factor_terms(const Expr& e);
 // Collect[e, {v1, v2, ...}]. `coeff_op` is applied to each coefficient:
 // "" (none), "together", "cancel", "factor", "expand", "factor_terms".
 Expr collect(const Expr& e, const std::vector<Expr>& vars, const std::string& coeff_op = "");
+// collect(e, vars, coeff_op) given expanded = expand(e) (which collect computes first).
+Expr collect_expanded(const Expr& e, const Expr& expanded, const std::vector<Expr>& vars, const std::string& coeff_op = "");
 
 // Partial fractions in `var` over Q (other symbols are coefficients), like
 // Mathematica's Apart[e, var]: polynomial part plus a_j(var) / q(var)^k with
