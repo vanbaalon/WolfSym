@@ -99,8 +99,12 @@ def _derivatives(expr, variables):
     if bandwidth>max(1,n//4) or any(entries.get((k%n)*n+k//n,zero)!=e for k,e in entries.items()):
         bandwidth=None
     positions=range(n*n) if len(entries)==n*n else tuple(entries)
-    hessian=_HessianLayout(n,positions,tuple(entries.values()),bandwidth)
-    return gradient,hessian,all(not api.free_symbols(e) for e in set(hessian.expressions))
+    # Retain one Python Expr wrapper per distinct entry, as well as sharing the
+    # native DAG. A dense constant matrix otherwise retains n*n duplicate wrappers.
+    unique={}
+    expressions=tuple(unique.setdefault(e,e) for e in entries.values())
+    hessian=_HessianLayout(n,positions,expressions,bandwidth)
+    return gradient,hessian,all(not api.free_symbols(e) for e in unique)
 
 
 class _Prepared:
@@ -134,22 +138,29 @@ class _PreparedHessian:
         self.machine=ctx.dps<=15
         self.cached=None
         self.storage_bytes=0
+        self.full=isinstance(layout.positions,range) and layout.bandwidth is None
         if self.machine:
             import numpy as np
-            self.rows=np.asarray([k//layout.n for k in layout.positions],dtype=np.intp)
-            self.cols=np.asarray([k%layout.n for k in layout.positions],dtype=np.intp)
-            self.lower=self.rows>=self.cols
-            self.storage_bytes=self.rows.nbytes+self.cols.nbytes+self.lower.nbytes
+            if not self.full:
+                self.rows=np.asarray([k//layout.n for k in layout.positions],dtype=np.intp)
+                self.cols=np.asarray([k%layout.n for k in layout.positions],dtype=np.intp)
+                self.lower=self.rows>=self.cols
+                self.storage_bytes=self.rows.nbytes+self.cols.nbytes+self.lower.nbytes
             if self.prepared.cached is not None:
                 self.cached=self._array(self.prepared.cached,layout.bandwidth is not None)
                 self.cached.flags.writeable=False
                 self.storage_bytes+=self.cached.nbytes
+                # The dense array already stores every value in layout order;
+                # release the repeated-index tuple and expanded constant tuple.
+                if self.full:self.prepared=None
 
-    def values(self,x,ctx,digits):return self.prepared.values(x,ctx,digits)
+    def values(self,x,ctx,digits):
+        return self.cached.reshape(-1) if self.prepared is None else self.prepared.values(x,ctx,digits)
 
     def _array(self,values,banded):
         import numpy as np
         h=self.layout; v=np.asarray(values,dtype=float)
+        if self.full:return v.reshape((h.n,h.n))
         if banded:
             out=np.zeros((h.bandwidth+1,h.n))
             out[(self.rows-self.cols)[self.lower],self.cols[self.lower]]=v[self.lower]
@@ -184,6 +195,51 @@ class _PreparedHessian:
         return eig_banded(a,lower=True,eigvals_only=True)
 
 
+class _AffineGradient:
+    """Machine evaluation of an exactly affine gradient with a dense Hessian."""
+    def __init__(self,offsets,hessian,ctx):
+        import numpy as np
+        values=_Prepared(offsets,(),ctx).cached
+        self.offsets=np.asarray(values,dtype=float)
+        self.offsets.flags.writeable=False
+        self.matrix=hessian.cached
+        self.storage_bytes=self.offsets.nbytes
+
+    def values(self,x,ctx,digits):
+        import numpy as np
+        values=self.matrix@np.asarray(x,dtype=float)+self.offsets
+        if not np.all(np.isfinite(values)):
+            raise UnsupportedDomainError('numeric function returned a nonfinite value')
+        return values
+
+
+def _affine_offsets(expressions,variables):
+    """Prove affine syntax and evaluate its constant part exactly, without expansion.
+
+    Only sums and products with at most one variable-dependent factor qualify.
+    A dependent call/power, or an unbound symbol, takes the ordinary evaluator.
+    """
+    variables=set(variables);offsets={};dependent={}
+    zero=api.number(0,expressions[0].context)
+    for node in _walk_many(expressions):
+        api.check_abort()
+        if node.kind=='symbol':
+            if node not in variables:return None
+            offsets[node]=zero;dependent[node]=True;continue
+        args=node.args;deps=[dependent[a] for a in args]
+        dep=any(deps);dependent[node]=dep
+        if not dep:offsets[node]=node
+        elif node.kind=='add':offsets[node]=sum((offsets[a] for a in args),zero)
+        elif node.kind=='mul' and sum(deps)==1:
+            value=api.number(1,node.context)
+            for a in args:
+                value*=offsets[a]
+                if value==zero:break
+            offsets[node]=value
+        else:return None
+    return tuple(offsets[e] for e in expressions)
+
+
 def _prepared_derivatives(expression,variables,ctx):
     """Reuse immutable derivative layouts/constants, never iteration state or answers.
 
@@ -196,10 +252,22 @@ def _prepared_derivatives(expression,variables,ctx):
     cache=caches()[1];bundle=cache.get(key)
     if bundle is _MISSING:
         g,h,quadratic=_derivatives(expression,variables)
-        bundle=(g,h,quadratic,_Prepared(expression,variables,ctx),
-                _Prepared(g,variables,ctx),_PreparedHessian(h,variables,ctx))
+        hp=_PreparedHessian(h,variables,ctx)
+        offsets=(_affine_offsets(g,variables) if quadratic and ctx.dps<=15 and
+                 h.n>=20 and len(h.expressions)>=h.n*h.n//2 and h.bandwidth is None else None)
+        gp=None
+        if offsets is not None:
+            try:gp=_AffineGradient(offsets,hp,ctx)
+            except (UnsupportedDomainError,OverflowError):pass
+        # Exact expansion of the bias may overflow machine range even when the
+        # original factored gradient is finite at a particular point.
+        if gp is None:gp=_Prepared(g,variables,ctx)
+        bundle=(g,h,quadratic,_Prepared(expression,variables,ctx),gp,hp)
         nodes=set(_walk_many(set((expression,)+g+h.expressions)))
-        weight=1024+24*(1+len(g))+(24 if isinstance(h.positions,range) else 60)*len(h.expressions)+96*len(nodes)+16*len(variables)+bundle[5].storage_bytes
+        # Full constant dense layouts retain only their Expr tuple: NumPy owns
+        # numeric values, and distinct Expr wrappers are counted in nodes below.
+        per_entry=(8 if hp.prepared is None else 24) if isinstance(h.positions,range) else 60
+        weight=1024+24*(1+len(g))+per_entry*len(h.expressions)+96*len(nodes)+16*len(variables)+hp.storage_bytes+getattr(gp,'storage_bytes',0)
         api.check_abort()
         cache.put(key,bundle,weight)
     return bundle

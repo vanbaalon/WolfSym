@@ -345,3 +345,19 @@ existing numerical libraries retain their preceding attribution. Wolfram Researc
 provides fresh first/warm FindMinimum comparisons through the existing Wolfbook
 kernel; benchmark expressions are authored, including a general dense rational
 quadratic as a control for the earlier low-rank dense fixture.
+
+## Dense affine gradient and storage follow-up
+
+The [affine-gradient follow-up](physics-affine-gradient.md) applies the standard
+identity `gradient(f)(x) = H x + b` only after exact affine syntax is established.
+Its DAG proof and dense storage compaction are original integration code; no
+external implementation is copied. Numeric products use NumPy `matmul`/`@` and
+its available optimized BLAS backend ([official documentation](https://numpy.org/doc/stable/reference/generated/numpy.matmul.html)).
+Existing SciPy Cholesky/eigensystem and Wolfram Research benchmark attribution
+continues to apply. Full curvature checks remain in the public workflow.
+
+This is not implementation of ASD/coloring, Enzyme, HVP or molecular truncation
+algorithms from the literature review. No new GPU backend or WolfNum dependency
+is added. Machine accumulation order can differ; arbitrary precision retains the
+generic evaluator. The report records the conservative dispatch, cache budgets,
+independent validation, first-use deficits and general dense controls.

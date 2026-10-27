@@ -1,5 +1,7 @@
 # Numerical acceleration after Stage 5
 
+**Dense affine gradient follow-up:** [exact affine preparation and compact dense storage](physics-affine-gradient.md) remove the 600-variable cache cliff, with first/warm Mathematica comparisons and full curvature checks. Dense first-use costs remain a priority.
+
 **Native Hessian preparation follow-up:** [dependency-selected reverse rows and shared graph inspection](physics-hessian-preparation.md) implement the first literature-review experiment, with first-call and warm Mathematica comparisons.
 
 **Literature and next experiments (27 October 2026):** [derivative-preparation review](physics-derivative-literature-2026-10-27.md) checks 2024–2026 primary sources and existing native reverse-mode code. Native row reuse is now measured and implemented in the follow-up above; sparse coloring and compiler/GPU methods remain proposals.

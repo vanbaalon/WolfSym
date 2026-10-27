@@ -1,0 +1,76 @@
+{
+  "baseline": "7f8c8d0",
+  "native_sha256": "79222797d1d442fb04cecd740e443821d0d67afc86e882c6934a681893fe9cd4",
+  "rows": [
+    {
+      "name": "diagonal1000",
+      "first_speedup": 1.2991815666273452,
+      "warm_speedup": 1.1600417429607774,
+      "mathematica_over_wolf_first": 2.4499355288736897,
+      "mathematica_over_wolf_warm": 39.897109220596484
+    },
+    {
+      "name": "chain300",
+      "first_speedup": 1.3821949756915441,
+      "warm_speedup": 1.0247972678548085,
+      "mathematica_over_wolf_first": 0.6737561055986786,
+      "mathematica_over_wolf_warm": 10.845031042091595
+    },
+    {
+      "name": "band2300",
+      "first_speedup": 1.149697541823436,
+      "warm_speedup": 1.5405333388371854,
+      "mathematica_over_wolf_first": 0.7820983516657642,
+      "mathematica_over_wolf_warm": 12.649580059199382
+    },
+    {
+      "name": "dense20",
+      "first_speedup": 2.669700732973995,
+      "warm_speedup": 2.094913302655094,
+      "mathematica_over_wolf_first": 0.279308903618805,
+      "mathematica_over_wolf_warm": 1.7743801539775763
+    },
+    {
+      "name": "dense100",
+      "first_speedup": 2.001773478839206,
+      "warm_speedup": 1.737431549538975,
+      "mathematica_over_wolf_first": 0.08297290701466878,
+      "mathematica_over_wolf_warm": 2.541511706845289
+    },
+    {
+      "name": "dense300",
+      "first_speedup": 1.6973567797984683,
+      "warm_speedup": 1.639198036557011,
+      "mathematica_over_wolf_first": 0.08749459849450643,
+      "mathematica_over_wolf_warm": 4.757836128379846
+    },
+    {
+      "name": "dense400",
+      "first_speedup": 2.0237174047267845,
+      "warm_speedup": 2.4325923456187954,
+      "mathematica_over_wolf_first": 0.15993736901801853,
+      "mathematica_over_wolf_warm": 9.927529730950939
+    },
+    {
+      "name": "fullDense100",
+      "first_speedup": 1.2421250804907302,
+      "warm_speedup": 1.4194589892515115,
+      "mathematica_over_wolf_first": 0.6405710792510232,
+      "mathematica_over_wolf_warm": 49.89739153783377
+    },
+    {
+      "name": "dense600",
+      "first_speedup": 8.993573108888606,
+      "warm_speedup": 542.6336166405302,
+      "mathematica_over_wolf_first": 0.1513639839939416,
+      "mathematica_over_wolf_warm": 8.340549385891403
+    },
+    {
+      "name": "fullDense200",
+      "first_speedup": 1.1367618693737414,
+      "warm_speedup": 1.4811679332624983,
+      "mathematica_over_wolf_first": 0.6800650485614316,
+      "mathematica_over_wolf_warm": 77.07595837376127
+    }
+  ]
+}
