@@ -1,17 +1,25 @@
 # Next numerical round: notebook workflows, missing capabilities and performance
 
-27 October 2026. Planning baseline: **`30dc40e`**. Status: **R1–R2 implemented and validated; R3a polynomial events implemented; R3b and R4–R10 remain planned**.
+27 October 2026. Original audit baseline: **`30dc40e`**; execution-plan revision at **`489d582`**. Status: **R1–R2 implemented and validated; R3a polynomial events implemented; R3b and R4–R10 remain planned**.
 See the [R1 implementation and measurements](physics-round2-r1-ode-formulations.md). This follows the original ten stages and their
 performance follow-ups. It does not reopen already completed root, interpolation,
 ODE, quadrature or spectral engines as if they were absent.
 
-The next priority is **finishing numerical compositions used in the notebooks**.
-Interior-point IVPs, coupled highest derivatives, numerical-observable extrema,
-fitting and interpolation semantics block useful calculations before another
-matrix micro-optimization can help. Keep a separate measured performance track for
-large derivatives, ordinary expression matrices and batched numerical work.
+The next priority is **general MP stiffness, reliable parameter scans and expensive
+observables**. R1/R2 already delivered the bounded interior-IVP, mass-matrix,
+observable-extremum, fitting and interpolation contracts; R3a added bounded
+polynomial event isolation. Full source workflows still need validation. The
+[next ten delivery stages](#next-ten-delivery-stages-after-r3a) below turn the
+remaining R3–R10 contracts into smaller implementation and decision units.
+Performance remains a measured track throughout, including ordinary expressions
+and full numerical outputs, rather than an excuse to postpone capability gaps.
 
 ## Evidence, reproducibility and limits
+
+The counts below describe the original audit, not a fresh notebook/probe run in
+this planning revision. Current implementation status comes from the linked
+committed reports. The solver, BVP and QMC primary documentation was rechecked
+for the new execution plan; no new numerical result is claimed.
 
 - Rechecked all **100 notebook hashes and 100 held-extraction hashes**, covering
   **84 papers**. The earlier extraction has 7,768 input/code cells, but capped
@@ -25,10 +33,11 @@ large derivatives, ordinary expression matrices and batched numerical work.
   notebook and converted-source hashes, source lengths, search terms and parser
   warnings. Unknown boxes and parse recoveries matter: a source receipt is not a
   verified AST or a successful translation. No notebook code was executed.
-- [Current audit](physics-numerics-round2-audit.json) records **13 small authored
-  probes**, current source/native hashes and missing public exports. Twelve probes
-  reject the requested capability; the interpolation control returns the documented
-  linear value. These are gap observations, not failing regression tests.
+- [Original audit](physics-numerics-round2-audit.json) records **13 small authored
+  probes**, then-current source/native hashes and missing public exports. At that
+  baseline twelve rejected the request; the interpolation control returned a linear
+  value. This is historical evidence, not the current failure count. D1 must rerun
+  and classify these probes after R1/R2/R3a; do not overwrite the original artifact.
 - Reproduce the hash/probe part with
   `python tools/audit_numerics_round2.py --output /tmp/numerics-round2-audit.json`.
   The body part requires the recorded Wolfbook searches against the archived files.
@@ -40,20 +49,22 @@ large derivatives, ordinary expression matrices and batched numerical work.
 
 ## What the notebook bodies change in the ranking
 
-Cell numbers refer to the Wolfbook virtual reader and are accompanied by hashes
+The cells below are original source evidence; the status column is reconciled
+with R1/R2/R3a where a capability has since landed. This revision did not repeat
+the notebook-body scan. Cell numbers refer to the Wolfbook virtual reader and are accompanied by hashes
 in the body receipts. They are not raw Mathematica `In[n]` labels.
 
 | Evidence | Actual calculation | Remaining gap / classification |
 |---|---|---|
-| `2505.10410/Solutions.nb`, cells 3, 7, 8; `2410.17182/QuintFiguresPaper.nb`, cells 7, 12 | 30/50-working-digit cosmological evolution, derived density/equation-of-state functions, constrained extrema and a two-parameter fit | **Confirmed composition gaps:** interior initial point; coupled highest derivatives in some systems; derivative-output aliases; symbolic-only optimizer; missing FindMaximum/FindFit. The fit is linear in its parameters. |
-| `2503.21030/Nonminimal_chaotic_vs_Starobinsky_Potential.nb`, cells 9, 12 | Field reparameterization starting at zero over an interval extending to both sides; an algebraic output V alongside a differential unknown | **Confirmed lowering gap:** interior starts and algebraic observables need representation without pretending to support arbitrary DAEs. |
-| `2507.18304/RG-flow-Integration_v2.nb`, cells 57, 64 | Coupled RG system, precision controls, stiffness switching, event action and later Higgs flow | **Scoped capability gap:** machine stiff solvers exist; general MP implicit stiffness and robust event machinery do not. Earlier full-source event-predicate ambiguity remains unresolved; do not silently change it. |
+| `2505.10410/Solutions.nb`, cells 3, 7, 8; `2410.17182/QuintFiguresPaper.nb`, cells 7, 12 | 30/50-working-digit cosmological evolution, derived density/equation-of-state functions, constrained extrema and a two-parameter fit | **R1/R2 delivered a bounded composition:** interior starts, checked mass matrices, derivative outputs, numerical extrema and SVD fitting. Reduced cosmology is validated; the full published trajectory/grid and source-error propagation remain open. |
+| `2503.21030/Nonminimal_chaotic_vs_Starobinsky_Potential.nb`, cells 9, 12 | Field reparameterization starting at zero over an interval extending to both sides; an algebraic output V alongside a differential unknown | **R1 delivered:** interior starts and explicit acyclic algebraic observables. Validate this particular source composition separately; implicit algebraic constraints/general DAEs remain unsupported. |
+| `2507.18304/RG-flow-Integration_v2.nb`, cells 57, 64 | Coupled RG system, precision controls, stiffness switching, event action and later Higgs flow | **Partial R3:** machine stiff solvers and bounded polynomial events exist; general MP implicit stiffness, arbitrary event actions and resets remain open. Earlier full-source event-predicate ambiguity remains unresolved; do not silently change it. |
 | `2509.18273/Kruskal_coord.nb`, cell 1 | FindRoot inside a finite-difference derivative inside NIntegrate | **Optimization/error gap:** implicit inverse differentiation and prepared root continuation can remove many nested solves. Singular inverse derivatives and source/root errors need explicit handling. |
 | `2302.06625/2Dstringcosmo_code_arxiv.nb`, cells 32, 35, 37; `2304.13043/2Dcosmo_torus1pt_arxiv.nb`, cells 9, 12, 13 | Nested complex conformal-block integrals, curved domains, contour regulators and sampled-integrand interpolation | **Composition/accuracy gap:** low-dimensional nesting already exists, but full blocks, truncation/regulator convergence, interpolant integration and reusable expensive samples remain unvalidated. |
 | `2211.03203/Curvature.nb`, cell 2; `2607.14646/MCVreductions.nb`, cell 291 | Bessel-sum infinite integral; logarithmic endpoint integrals requesting 200 working digits/150-digit goals | **Performance/precision gap:** the validated Curvature reduction is not a full cutoff-500 reproduction. Callback MP quadrature and explicit high-precision Gauss–Kronrod remain limited. Requested digits are not measured accuracy. `%` inputs require predecessor reconstruction. |
 | `2409.03006/singresBH.nb`, cells 17, 25, 37, 38 | Oscillatory complex sums with nonlinear phase and hypergeometric weights | **Algorithm gap:** existing fixed sine/cosine weighted quadrature is too narrow to cover these weights automatically. |
 | `2403.07051/LorentzianContours.nb`, cell 20 | Simplex-to-cube transformation with its Jacobian, boundary cutoffs and higher-dimensional amplitude integration | **Confirmed API gap:** public nintegrate allows at most three iterators. Higher-dimensional sampling must include cutoff bias and statistical uncertainty. |
-| `2201.05621/N1crecursionsNS_Liouvilleb1.nb`, cell 16; qBTZ cells 216, 229 | Tabulated observables, interpolation, then integration or parameter scans | **Semantic gap:** Python defaults to piecewise linear without supplied slopes. Mathematica defaults to higher-order interpolation; automatic cubic reconstruction and exact integration of interpolant pieces are separate deliverables. |
+| `2201.05621/N1crecursionsNS_Liouvilleb1.nb`, cell 16; qBTZ cells 216, 229 | Tabulated observables, interpolation, then integration or parameter scans | **R2 delivered:** explicit local-cubic/cubic/PCHIP methods and analytic piece integration; Python retains its linear default and converted Interpolation uses the tested local-cubic subset. Full tabulated-source compositions and approximation-error estimates remain open. |
 | `2403.07065/MSSS_classicality_check_-_sol_14.nb`, cells 58–66; sol_29 cells 58–74 | Repeated constrained refinement, 30-digit accuracy goals and narrow windows around rounded flux values | **Confirmed scope gap:** nonlinear MP constraints are rejected. Near-integer windows are continuous constraints, not integer feasibility. Precision goals without accurate input do not establish 30 correct digits. |
 | `2510.24248/3CharactersHMB.nb`, cell 22 | Extremize a coefficient subject to coefficient positivity and Reduce output | **Candidate bounded optimization gap:** extract the actual linear/nonlinear constraints first. The reader renders an incomplete membership expression here; do not infer the domain or advertise a reproduced global optimum. |
 | `2412.02741/HigherMagnonChecks.nb`, cells 10, 20, 32; `2608.26825/Supplementary.nb`, cells 7, 41, 83, 117 | Gram-type mass/anomalous-dimension matrices and ensembles of random-matrix spectra | **Useful performance targets:** batch Hermitian spectra, clustered subspaces and operator products. Sparse generalized extension is an engineering proposal, not a demonstrated call in these cells. |
@@ -66,6 +77,157 @@ the earlier parsed/capped evidence named only Solutions. Conversely, context nam
 such as ``NDSolve`FiniteDifferenceDerivative`` are not themselves calls to NDSolve.
 The companion cells also contain actual NDSolve residual evolution, established
 by inspecting the body. Preserve that distinction in future automated counting.
+
+## Next ten delivery stages after R3a
+
+This is the execution order from `489d582`, not a renumbering of the original
+completed ten stages. D labels name delivery units; R labels below retain their
+capability contracts. This plan covers the physics/numerical workstream and its
+project-wide interfaces. Core symbolic, neural, graphics/layout and packaging
+work remain with their existing owners; uncommitted work is not a delivered dependency.
+
+### Current baseline and unresolved priorities
+
+| Delivered | Evidence | Remaining consequence |
+|---|---|---|
+| R1 ODE formulation/composition | `ff00e8b`, [report](physics-round2-r1-ode-formulations.md) | General DAEs and full source trajectories are outside the tested subset. |
+| R2 extrema, fits, interpolation | `48768f6`, [report](physics-round2-r2-observables.md) | Nonlinear MP fitting/constraints and general uncertainty propagation remain open. |
+| R2 performance follow-up | `4cb3577`, [measurements](physics-r2-performance.md) | Machine fits/interpolation improved, but every measured R2 row still trailed Mathematica; MP/native preparation remains a target. |
+| R3a polynomial events | `489d582`, [measurements](physics-r3-events.md) | General MP stiffness is absent. State-polynomial isolation requires Taylor; callbacks and unresolved clusters may use signs. Nonlinear grazing remains costly. |
+
+The latest numerical regression run contains 287 passing targeted tests. That is
+not a whole-project release result, proof of full notebook reproduction, or a
+performance guarantee for other numerical problems.
+
+| Stage / priority | Deliverable and bounded commits | Dependencies | Completion evidence |
+|---|---|---|---|
+| **D1 / P0 — MP stiff-method decision** (R3b.1) | Refresh the 13 gap probes; freeze a stiff fixture suite; compare two serious MP candidates; publish a method decision, rejected alternatives and costs. Research/benchmark commit first. | Current R1/R3a contracts; existing machine and Taylor baselines. | Independent error/residual controls, work/precision curves and documented native/MP backend availability. A prototype is not a production solver. |
+| **D2 / P0 — Production MP stiff IVPs** (R3b.2) | Explicit method, bounded Newton/stage solves, Jacobian/factor reuse, dense output, counters and failure domains; then reduced RG/Higgs workflow and carefully gated automatic selection. Separate implementation and validation commits. | D1 chooses a viable method. | Stiff/nonstiff controls, precision refinement, original-equation defects, event behavior and resource limits. No default dispatch change merely because a method exists. |
+| **D3 / P1 — Derivatives of solved quantities** (R4a + R5 inverse branch) | Forward parameter/initial-state sensitivities; sensitivity-based shooting Jacobians; prepared inverse-root branches with implicit derivatives. First smooth problems, then explicitly supported event-time sensitivities. | Existing ODE/root engines; D2 only for stiff MP cases. | Independent perturbation checks at refined precision, 1/4/20 parameters, branch/singularity detection. Reject grazing/reset derivatives unless justified. |
+| **D4 / P1 — BVPs and continuation** (R4b) | Machine collocation adapter, normalized modes and boundary layers; then pseudo-arclength correction through a Bratu fold. Select an MP collocation method in a separate study. | D3 for efficient shooting; machine collocation can proceed independently of D2. | Boundary residuals, interior defects and 20/100/500-point mesh refinement. Preserve branch identity and report correction failure. |
+| **D5 / P1 — Expensive precision integrals** (R5) | Bounded reusable quadrature preparation; inverse-root integral using D3; one-dimensional Levin prototype and selected high-precision/nested source observables. Separate established-rule improvements from a new oscillatory method. | D3 for inverse differentiation; R2 interpolants already available. | Endpoint/log/oscillatory controls at 50/80/150 digits; branch checks; cutoff/regulator/tail refinement. No speed ratio hides a smaller sum or changed contour. |
+| **D6 / P1 — Higher-dimensional sampling** (R6) | Statistical-result API, randomized QMC beyond three dimensions, native batch evaluation; optional GPU experiment after CPU correctness/scaling. | Declared error/result contracts; D5 preprocessing where singularities require it. | 4/6/10-dimensional transformed controls; Jacobians, seeds, independent scrambles and coverage checks; batches 32/256/4096. Statistical intervals remain distinct from certified bounds. |
+| **D7 / P1 — Operators and spectral calculations** (R7) | Generalized sparse Hermitian-definite adapter, fixed-shift factor reuse, operator products, matrix-exponential actions and batch spectra. Exact projector fixtures use existing exact engines. | Existing spectral/residual APIs; core interface agreement for any new exact engine. | Dense 128/512/1024 and sparse 1024/8192/32768 within memory caps; original-pencil residuals, subspace/projector checks and partial convergence. |
+| **D8 / P1 — Native performance consolidation** (R8 + R2 follow-ups) | Prepared fit/residual pipeline and MP factor comparison; JVP/VJP/HVP plans and conservative sparse coloring; ordinary Expr Dot allocation/materialization work with the core owner. Land independently measurable changes. | Profiles from preceding stages; stable interfaces to core expression storage. | Frozen parent/new and Mathematica work/error comparisons with full outputs. Dense derivative and large-matrix controls below; correctness, peak RSS and regressions reported. |
+| **D9 / P2 — Bounded constrained optimization** (R9) | LP/convex-QP adapters first; then MP local feasibility/KKT refinement for a reduced flux-vacuum problem. Heuristic global search remains separately labeled. | Existing R2 optimization; D8 derivative plans where beneficial. | Infeasible/unbounded/rank-deficient controls, feasibility/complementarity and multiplier checks at 15/50/80 digits. No continuous window becomes an integer-feasibility claim. |
+| **D10 / P2 — Discrete physics and release** (R10) | Bounded lattice/finite-difference operators, boundary conventions and sparse residuals; then complete source-derived compositions and compatibility/release audit. | D2/D6/D7/D8 as each fixture requires; packaging owner handles distribution changes. | Mesh/invariant convergence, workflow outputs, refreshed gap matrix, API/converter/help consistency and a reproducible release manifest. General PDE/FEM/DAE support is not implied. |
+
+### First implementation packet: D1
+
+1. **Freeze evidence.** Record committed source, native binary, dependency versions,
+   hardware and threads. Re-run the original probes into a new dated artifact,
+   categorizing delivered, still rejected, semantically different and unverified.
+   Preserve the notebook hashes/cell receipts; do not run downloaded notebooks.
+2. **Define correctness before timing.** Use a nonlinear stiff problem without a
+   finite polynomial lift, a manufactured slow-manifold problem with a known
+   trajectory, a boundary-layer/transient problem, a nonstiff control and a small
+   source-derived RG/Higgs reduction. Record the reduction's assumptions and
+   missing original definitions. Stiffness parameters alone are not a measured
+   Jacobian spectral ratio; distinguish them in results.
+3. **Choose challengers deliberately.** Prototype one Rosenbrock/W or ESDIRK
+   candidate and one high-order collocation or implicit-extrapolation candidate.
+   Do not commit to a low-order method solely because its coefficients are easy
+   to implement. Existing machine Radau/BDF and MP Taylor are controls, not MP
+   implicit implementations. Inspect coefficients, dense output and linear solves
+   for genuine arbitrary-precision arithmetic; never widen binary64 coefficients
+   and claim full MP order. [SciML's solver catalogue](https://docs.sciml.ai/DiffEqDocs/stable/solvers/ode_solve/)
+   lists these families and their different accuracy regimes; it does not establish
+   WolfSymb performance or make a wrapped Fortran solver arbitrary precision.
+4. **Expand only after smoke correctness.** Start at 2 states/30 digits and two
+   stiffness settings; then sweep 2/20/100 states, 30/50/80 digits and stiffness
+   parameters 10²/10⁵/10⁸. Proposed scaled solution-error targets are 1e-20/1e-35/
+   1e-60 respectively on well-conditioned analytic controls; record conditioning
+   and redefine a target explicitly before timing if a fixture cannot support it.
+   Measure off-mesh dense error, not just endpoints. Set tolerances empirically to
+   compare methods at matched achieved error, not identical option values.
+5. **Decision commit.** Include stage/Jacobian/factor counts, reuse validity,
+   rejected-step/Newton failure rates, memory, cold/warm costs and mathematical
+   limitations. Select the method only where evidence supports it. After two
+   bounded prototype rounds without a viable candidate, publish the negative
+   result, leave general MP stiffness explicitly unsupported and schedule an
+   independent D3/D4 machine unit. D1 completion never marks R3b complete.
+
+### D2 contract that D1 must design for
+
+A factorization is reusable only for the same represented iteration matrix and
+precision. A changed Jacobian, step coefficient or precision invalidates it unless
+an explicitly tested modified-Newton policy applies; every accepted solve must
+pass a scaled residual check. Failed refinement triggers rebuild/retry or a
+bounded failure, not a successful step. Keep tolerances, actual endpoint/domain,
+accepted/rejected steps, evaluations, Newton failures and backend selection visible.
+
+Dense output must have a validated accuracy contract. Preserve R3a's explicit
+fallback diagnostics when a new dense backend cannot support polynomial events;
+never infer all-roots detection from endpoint accuracy. Event resets, general
+DAE index reduction and adjoint sensitivities are separate later capabilities.
+Stiffness warnings are diagnostics with evidence, not a theorem. Automatic method
+switching needs independent tests of state transfer, dense continuity, counters,
+precision and repeated switching before it becomes a default.
+
+### Scheduling, performance and stop rules
+
+D1 → D2 is the immediate capability sequence. D3/D4 smooth or machine subsets,
+D5 ordinary quadrature preparation and D7 adapters can be scheduled without
+waiting for general MP stiffness. D8 is also a continuing performance queue:
+profile after each capability release and take one bounded experiment when a
+measured bottleneck warrants it; do not postpone all speed work until stage eight.
+No calendar promises are assigned before D1 establishes the cost of the MP route.
+
+For the next performance packet, rank by end-to-end time saved in a source-derived
+workflow, then by frequency and implementation risk: R2 design/residual packing
+and MP factorization; R3a high-degree event composition; derivative preparation;
+ordinary Dot construction. This is a provisional profile queue, not a new claim
+that one component always dominates. Keep dense derivative sizes 20–600,
+structured systems through 8192, fits through at least 16384 samples with both
+few and many parameters, and exact products 128–2048 where memory permits.
+
+Proposed default experiment caps: **60 seconds and 1 GiB per smoke case**;
+**10 minutes and 4 GiB per explicitly selected scale case**. Check the machine's
+available memory first and lower caps on a busy shared host. Record timeout/OOM
+or a cap-based omission as such, never as convergence or a passing large case.
+These are benchmark stop limits, not a change to library API limits. Tests and
+benchmarks run sequentially when competing for the same CPU/GPU resources.
+
+Beating Mathematica remains the performance objective. A new feature can still
+be useful while slower, but it must not be advertised as faster. An optimization
+changes default dispatch only after two balanced parent/new runs show a stable
+benefit on its intended workload and controls pass; investigate regressions above
+10% outside observed timing noise, or retain the old path. Ratios require matching
+achieved error, root/event counts and complete requested outputs. Missing events,
+partial spectra, hidden packing, reduced precision and unmaterialized residuals
+invalidate a comparison. GPU/WolfNum availability must be checked at experiment
+time; include transfer, compilation, synchronization and result conversion.
+
+Prefer existing dependencies for the first bounded adapters:
+[SciPy solve_bvp](https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.solve_bvp.html)
+for machine two-point collocation and
+[SciPy qmc_quad](https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.qmc_quad.html)
+for independent randomized estimates (explicitly choose Sobol when desired; the
+current default engine is Halton). New optional backends require recorded versions,
+license/NOTICE review, clean fallback and a demonstrated benefit. Packages in the
+[literature ledger](physics-numerics-round2-literature.md) remain candidates until
+integrated and measured; do not credit an unimplemented method as delivered.
+
+### Project interfaces and the end of every stage
+
+- **Core symbolic owner:** agree on exact coefficient/root views, native prepared
+  evaluation and expression-output construction before edits in shared C++/API
+  code. Keep mathematical assumptions, source precision and ordinary outputs intact.
+- **Neural owner:** optional simplification may consume stable APIs; numerical
+  correctness must not depend on a heuristic rewrite or uncommitted neural work.
+- **Graphics/layout owner:** reuse plotting/result adapters for residual, convergence
+  and work/precision reports. Numerical results must remain usable without a UI.
+- **Packaging/CI owner:** hand over optional dependency/version requirements and
+  clean-checkout test commands; do not change their files as part of this plan.
+
+Each implementation unit ends with its scoped regression tests, executed reference
+examples, fresh equivalent Mathematica/independent controls, raw benchmark samples,
+source/native identities, explicit unsupported regimes, public docs and author/
+software credits **in the same commit**. Commit only owned changes and preserve
+other work. A research-only unit ends with a reproducible decision artifact and
+clearly labeled proposals; it does not require invented implementation tests.
+The final release aggregates those gates and re-audits workflows, rather than
+using a passing targeted suite as a substitute for a full integration check.
 
 ## Ordered implementation units
 
@@ -137,8 +299,9 @@ only after a work/precision study. Reuse Jacobians and factors under explicit
 validity rules, with residual checks and fallback after failed refinement.
 
 Add stiffness diagnostics rather than mapping every MP stiff request to Taylor.
-For supported polynomial event expansions, investigate within-step root isolation;
-retain declared limitations for arbitrary event callbacks, tangencies and resets.
+R3a has delivered bounded polynomial root isolation; retain its declared fallback
+limits for arbitrary callbacks, unsupported dense output and unresolved clusters.
+General resets remain unimplemented.
 Benchmark native coefficient recurrence/heyoka as an optional alternative for
 nonstiff ensembles, not as a substitute for a general implicit solver.
 
@@ -327,8 +490,10 @@ are recorded.
 
 ## Immediate next unit
 
-Implement **R3b**: compare a general multiprecision implicit stiff method against
-existing machine Radau/BDF and the supported Taylor/exponential routes, with explicit stiffness diagnostics and reduced RG/Higgs controls.
+Start **D1 / R3b.1**, the method-selection and work/precision packet above.
+Its decision commit precedes **D2 / R3b.2**, production integration with explicit
+stiffness diagnostics and reduced RG/Higgs controls. Do not choose a production
+method before the MP accuracy/cost evidence exists.
 [R3a](physics-r3-events.md) now supplies bounded polynomial event detection; it
 does not satisfy the general stiff-solver acceptance matrix. R2 now closes
 the short cosmology solve → observable → bounded maximum/linear fit composition,

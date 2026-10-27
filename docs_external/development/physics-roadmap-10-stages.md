@@ -1,8 +1,8 @@
 # Ten-stage plan: practical theoretical-physics calculations
 
-27 October 2026: [round-two R1 ODE formulations](physics-round2-r1-ode-formulations.md) now implemented and measured; next is R2 numerical observables and fitting.
+27 October 2026: round-two R1/R2 and [R3a polynomial events](physics-r3-events.md) are implemented. The [next ten delivery stages](physics-numerics-round2-plan.md#next-ten-delivery-stages-after-r3a) start with the R3b MP stiff-method study and production solver, then sensitivities, BVPs, integration, spectra, performance, optimization and discrete physics.
 
-**Next numerical round (27 October 2026):** [body-based gap review and R1–R10 plan](physics-numerics-round2-plan.md), with 100 hash-verified notebooks, 137 reviewed code cells across 33 numerical-workflow notebooks, 13 authored API probes, and a [primary-source algorithm/package and credit ledger](physics-numerics-round2-literature.md). First priorities are ODE formulation/composition and fitting; these are planned work, not completed capabilities.
+**Next numerical round (27 October 2026):** [body-based gap review and R1–R10 plan](physics-numerics-round2-plan.md), with 100 hash-verified notebooks, 137 reviewed code cells across 33 numerical-workflow notebooks, 13 authored API probes, and a [primary-source algorithm/package and credit ledger](physics-numerics-round2-literature.md). The source evidence is historical; current statuses and remaining work are reconciled in the revised execution plan. R1/R2 are delivered within their documented scope; R3b and R4–R10 remain planned.
 
 **Native machine-arithmetic follow-up:** [bounded scalar instruction evaluation](physics-machine-program.md) reduces general dense 100/200-variable cold calls by 31–32% in an alternating audit. Fresh Mathematica comparisons and ordered-arithmetic fallback tests are recorded; shared dense first-use costs remain open.
 
