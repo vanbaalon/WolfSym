@@ -4,7 +4,7 @@ import time
 from ..errors import UnsupportedDomainError, TimeBudgetExceeded
 from .. import api
 from .options import NumericOptions
-from .values import context,scalar,from_point,NumericArray
+from .values import context,scalar,from_point,NumericArray,NumericValue
 from .functions import numeric_function,NumericFunction
 
 
@@ -30,7 +30,7 @@ class _EvaluationLimit(Exception):pass
 
 def find_root(function, variables=None, initial=None, *, bracket=None, options=None, digits=15,
               atol=None, rtol=None, residual_atol=None, residual_rtol=0,
-              max_iterations=100, max_evaluations=2000, complex_mode='auto'):
+              max_iterations=100, max_evaluations=2000, complex_mode='auto', method='auto'):
     """Solve locally. Scalar brackets are real; systems use damped Newton with NumPy/mpmath solves.
 
     Initial guesses locate a root, so machine guesses are allowed at higher working precision.
@@ -38,8 +38,34 @@ def find_root(function, variables=None, initial=None, *, bracket=None, options=N
     A small step without an acceptable residual is stagnation, never success.
     """
     opts=options or NumericOptions(digits,atol,rtol,residual_atol,residual_rtol,max_iterations,max_evaluations)
+    requested_method=method
+    if method not in ('auto','newton','itp','bisect','brent','toms748'):raise ValueError('unknown local root method')
+    if bracket is None and method not in ('auto','newton'):raise ValueError('this method requires a bracket')
+    if method in ('brent','toms748') and opts.digits>15:raise UnsupportedDomainError('SciPy bracket methods support machine precision only')
     if complex_mode not in ('auto','holomorphic','split'):raise ValueError('complex_mode must be auto, holomorphic or split')
     fn=numeric_function(function,variables)
+    if bracket is not None and complex_mode!='split' and fn.domain is None and (requested_method in ('itp','bisect') or requested_method=='auto'):
+        from .native import real_program
+        from .interpolation import _native_argument
+        program=real_program(fn,opts.digits)
+        if program is not None:
+            if len(bracket)!=2:raise ValueError('bracket requires two endpoints')
+            guess=initial
+            if isinstance(guess,(list,tuple)):
+                if len(guess)!=1:raise ValueError('provide one initial value per variable')
+                guess=guess[0]
+            native_ctx=context(opts.digits+20,shared=True)
+            default='1e-'+str(max(1,opts.digits-3))
+            args=[_native_argument(v,native_ctx) for v in bracket]
+            args.extend(default if v is None else _native_argument(v,native_ctx) for v in (opts.atol,opts.rtol,opts.residual_atol,opts.residual_rtol))
+            args.append('' if guess is None else _native_argument(guess,native_ctx))
+            api.check_abort()
+            algorithm='bisect' if requested_method=='bisect' else 'itp'
+            root,lo,hi,step,residual,threshold,reason,iteration,count=program.bracket(args,opts.max_iterations,opts.max_evaluations,algorithm)
+            api.check_abort()
+            return RootResult(NumericValue(root,digits=opts.digits,source='local root estimate; accuracy unproved'),
+                              reason in ('endpoint_root','residual_and_bracket'),reason,residual,step,iteration,count,None,
+                              'native nfloat '+algorithm,opts.digits,(lo,hi))
     ctx=context(opts.digits if opts.digits<=15 else opts.digits+20,shared=fn._expressions is not None)
     at,rt,ft,fr=opts.tolerances(ctx)
     remaining=api._core.deadline_remaining()
@@ -127,21 +153,29 @@ def find_root(function, variables=None, initial=None, *, bracket=None, options=N
         result=fn._jacobian(v,ctx,opts.digits,evaluate=evaluate)
         return result.values,result.method,result.error_estimate
     try:
-        if bracket is not None:
+        if bracket is not None and requested_method in ('itp','bisect'):
+            from .native import itp_bracket
+            algorithm='bisect' if requested_method=='bisect' else 'itp'
+            fn._check([lo],opts.digits,ctx);fn._check([hi],opts.digits,ctx)
+            root,lo,hi,step,residual,threshold,reason,iteration=itp_bracket(evaluate,ctx,lo,hi,at,rt,ft,fr,opts.max_iterations,algorithm)
+            xs=[root];method='portable '+algorithm
+            converged=reason in ('endpoint_root','residual_and_bracket')
+        elif bracket is not None:
             flo=evaluate([lo])[0];fhi=evaluate([hi])[0]
             threshold=ft+fr*max(abs(flo),abs(fhi))
             if flo*fhi>0:raise ValueError('bracket endpoints must have opposite signs')
             if flo==0 or fhi==0:
                 xs=[lo if flo==0 else hi];residual=ctx.mpf(0);step=ctx.mpf(0);converged=True;reason='endpoint_root'
-            elif opts.digits<=15:
-                try:from scipy.optimize import brentq
+            elif opts.digits<=15 and requested_method!='newton':
+                try:from scipy.optimize import brentq,toms748
                 except ImportError as exc:raise UnsupportedDomainError('machine bracket solving requires scipy') from exc
-                value,info=brentq(lambda v:float(evaluate([v])[0]),float(lo),float(hi),xtol=max(float(at),5e-324),
+                solver=toms748 if requested_method=='toms748' else brentq
+                value,info=solver(lambda v:float(evaluate([v])[0]),float(lo),float(hi),xtol=max(float(at),5e-324),
                                  rtol=max(float(rt),4*2.220446049250313e-16),maxiter=opts.max_iterations,full_output=True,disp=False)
                 xs=[value];iteration=info.iterations;residual=abs(evaluate(xs)[0]);step=at+rt*abs(value)
                 converged=bool(info.converged and residual<=threshold)
                 reason='residual_and_bracket' if converged else ('residual_not_met' if info.converged else 'iteration_limit')
-                method='SciPy Brent'
+                method='SciPy TOMS 748' if requested_method=='toms748' else 'SciPy Brent'
             else:
                 # Safeguarded Newton, with bisection when a derivative is unavailable or leaves the bracket.
                 for iteration in range(1,opts.max_iterations+1):

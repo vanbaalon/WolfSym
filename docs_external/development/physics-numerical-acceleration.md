@@ -73,3 +73,55 @@ remain slower. There is no all-cases-faster claim. Python conversion and individ
 `NumericValue` construction now dominate cheap linear interpolation; packed output
 storage is a separate potential follow-up, not silently substituted for the public
 result type.
+
+## Part 2: native bracketed roots
+
+`find_root(..., bracket=(a,b), method='auto')` now uses native ITP for supported
+real scalar expression DAGs at 2–1200 digits. Supported operations are arithmetic,
+integer and real powers, exp/log, sin/cos/tan and hyperbolic functions. Constants
+are prepared once, and iterations never call back into Python. The native loop
+releases the GIL and checks the existing abort/deadline controls. Unsupported
+expressions retain safeguarded Newton (multiprecision) or SciPy Brent (machine).
+
+Explicit Python methods are `itp`, `bisect`, `newton`, `brent`, and `toms748`.
+ITP and bisection also have portable callback paths; the two SciPy methods are
+machine precision only and reject precision promotion. ITP uses the published
+interpolate–truncate–project construction with k1=0.2/initial_width, k2=2 and n0=1;
+see the [primary implementation documentation](https://paulnorthrop.github.io/itp/reference/itp.html).
+The projection budget uses a conservative fixed absolute tolerance. The residual
+test remains mandatory, so a narrow bracket around a discontinuity cannot by
+itself report convergence. The native loop validates the actual serialized output
+point, counts that evaluation, and preserves explicit evaluation/iteration,
+stagnation, nonfinite and output-precision failure reasons. These are uncertified
+point estimates; continuity is still an input assumption.
+
+18 additional tests cover method agreement, powers and elementary heads, sign
+orientation, poles, deadlines, domains, insufficient budgets, callbacks and output
+rounding. The existing 27 numerical workflow tests pass, as do the 27 frozen
+Stage-5 reference checks. The broader selected regression set contains 257 cases.
+
+The new root benchmark has six functions at three precisions, with a 500-iteration
+budget: cosine, cubic, exponential, flat seventh-order zero, oscillatory sine,
+and logarithm. It compares ITP, safeguarded Newton and bisection at all precisions,
+and SciPy Brent/TOMS 748 at machine precision. Root error and residual are checked
+independently at digits+40; raw times and evaluation counts are committed. The
+flat-root Newton cases can reach the iteration budget and are reported as such.
+Mathematica Brent also reaches that budget at 80 digits on the flat case; its
+failure is recorded and excluded from speedup ratios.
+
+Native ITP has lower observed medians in 9/17 comparisons where both it and
+Mathematica converged. Representative microseconds per public solve:
+
+| Case | Digits | Native ITP | Previous safeguarded Newton | Mathematica Brent |
+|---|---:|---:|---:|---:|
+| Cosine | 15 | 16.6 | 29.0 | 25.3 |
+| Cosine | 50 | 45.5 | about 220 | 45.2 |
+| Cosine | 80 | 40.4 | about 270 | 39.5 |
+| Cubic | 80 | 32.9 | see raw results | 36.5 |
+| Exponential | 50 | 31.3 | see raw results | 37.7 |
+| Flat zero | 50 | 95.8 | iteration-limited | 1210.6 |
+
+ITP substantially improves the old multiprecision loop but does not beat
+Mathematica on every function. Remaining overhead includes conversion/reporting
+and extra iterations near a flat or nearly rounded zero. Higher-order iteration
+is the next experiment; no root-result cache or reduced accuracy target is used.
