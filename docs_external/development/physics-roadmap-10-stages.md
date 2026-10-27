@@ -1,6 +1,6 @@
 # Ten-stage plan: practical theoretical-physics calculations
 
-Date: 26 October 2026. Status: **Stages 1–8 verified within their documented scope; Stages 9–10 planned**.
+Date: 26 October 2026. Status: **Stages 1–10 verified within their documented scope; original-package workflow reproduction gaps remain**.
 
 Source: [notebook gap analysis](notebook-gap-analysis-2026-10-26.md),
 [reproducible census and probes](notebook-gap-audit-2026-10-26.json).
@@ -533,6 +533,14 @@ and scalar MP quadratics. It records validated exploratory 20/100/300-variable
 measurements, not production optimizations or new Mathematica wins.
 
 ## Stage 10 — linear differential systems and complete physics tasks
+
+**Delivered 27 October 2026:** [implementation, validation and performance report](physics-stage10-report.md).
+PW-10.1–PW-10.4 cover bounded homogeneous Q(x) systems, canonical logarithmic bases,
+certified paths and condition-selected solution objects. PW-10.5 has eight passing
+fixtures, including four labeled analogues; original FIRE/supercharge/RG/QNM
+reproductions remain blocked or unclaimed. The report separates those statuses.
+Period transport beats the tested NDSolve baseline; constant transport still trails
+Mathematica MatrixExp. Source provenance, credits and remaining gaps are retained.
 
 **Outcome:** the pieces combine into useful analytic/numerical differential-system workflows and a
 measured set of complete physics calculations.

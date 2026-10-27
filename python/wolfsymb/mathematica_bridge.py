@@ -57,6 +57,20 @@ def to_mathematica_text(v, figure_dir=None) -> str:
             parts=s.lower().split('e')
             return parts[0]+f'`{v.digits}'+('*^'+parts[1] if len(parts)>1 else '')
         return component(v.real) if Decimal(v.imag)==0 else f'({component(v.real)} + {component(v.imag)}*I)'
+    if kind in ('LinearSystemSolution','RationalLinearSystem'):
+        system=v.system if kind=='LinearSystemSolution' else v
+        return f'WolfSymb`LinearSystemData[{system.dimension}, {to_mathematica_text(system.variable)}, {json.dumps(kind)}]'
+    if kind == 'BallMatrix':
+        # Preserve exact rectangular enclosures; do not silently discard radii.
+        def interval(lo,hi):
+            return 'Interval[{' + str(lo.numerator)+'/'+str(lo.denominator)+', '+str(hi.numerator)+'/'+str(hi.denominator)+'}]'
+        rows=[]
+        for row in v.to_lists():
+            cells=[]
+            for e in row:
+                cells.append('('+interval(e.re-e.radius_exact,e.re+e.radius_exact)+' + I*'+interval(e.im-e.radius_exact,e.im+e.radius_exact)+')')
+            rows.append('{'+', '.join(cells)+'}')
+        return '{'+', '.join(rows)+'}'
     if kind == "ODEComponent":
         # Display metadata only; live interpolation remains in the bridge session.
         sol=v.solution

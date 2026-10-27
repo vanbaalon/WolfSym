@@ -135,7 +135,7 @@ translates the control structures (`Module`, `Table`, `Do`, `If`, ...) that have
 | `Csc` | `WCsc` | `csc` | `csc` | the cosecant 1/sin(z). |
 | `Csch` | `WCsch` | `csch` | `csch` | the hyperbolic cosecant 1/sinh(z). |
 | `D` | `WD` | `diff` | `diff` | the derivative, by `diff[x](f)`; `D[f, {x, n}]` is the n-th derivative. |
-| `DSolve` | `WDSolve` | `dsolve` | `dsolve` | the general solution of an ordinary differential equation (eq is an expression = 0 or a pair (lhs, rhs)). |
+| `DSolve` | `WDSolve` | `dsolve / dsolveLinear` | `dsolve` | scalar equations retain dsolve; selected homogeneous first-order rational function-list systems return a certified solution/basis object, not replacement rules. |
 | `Delete` | `WDelete` | `delete` |  | list without its k-th element (negative k counts from the end). |
 | `DeleteCases` | `WDeleteCases` | `deleteCases` |  | the elements of list that do not match pattern. |
 | `DeleteDuplicates` | `WDeleteDuplicates` | `deleteDuplicates` |  | list with repeated elements removed, keeping the first occurrence of each. |
@@ -170,6 +170,7 @@ translates the control structures (`Module`, `Table`, `Do`, `If`, ...) that have
 | `Exponent` | `WExponent` | `exponent` |  | the highest power of x in the expanded polynomial e (0 for e = 0 or free of x). |
 | `Factor` | `WFactor` | `factor` | `factor` | factorisation over Q (over Q(i) when a coefficient is non-real); rational functions factor numerator and denominator. |
 | `Factorial` | `WFactorial` | `factorial` |  | n! for a non-negative integer n; Gamma(n + 1) for a rational n. |
+| `FindMinimum` | `WFindMinimum` | `findMinimum` | `find_minimum` | Find a local stationary candidate and independently check feasibility and tangent curvature. |
 | `FindRoot` | `WFindRoot` | `findRoot` | `find_root` | Solve a local scalar equation or square nonlinear system. |
 | `First` | `WFirst` | `first` |  | the first element of list (or the first term or factor of a sum or product). |
 | `Flatten` | `WFlatten` | `flatten` |  | list with all nested lists spliced into one flat list. |
@@ -216,6 +217,8 @@ translates the control structures (`Module`, `Table`, `Do`, `If`, ...) that have
 | `Length` | `WLength` | `length` |  | the number of elements of a list, or of arguments of an expression (0 for an atom). |
 | `Limit` | `WLimit` | `lim` |  | the limit of f as x approaches a, by `lim[x -> a](f)`. |
 | `LinearSolve` | `WLinearSolve` | `linearSolve` | `linear_solve` | solves A X=B over the exact coefficient field. |
+| `LinearSystemSeries` | `WLinearSystemSeries` | `linearSystemSeries` |  | A complete canonical local Frobenius basis mapped to system coordinates. |
+| `LinearSystemValue` | `WLinearSystemValue` | `linearSystemValue` |  | A reusable solution selected by exact initial or linear boundary data. |
 | `ListLinePlot` | `WListLinePlot` | `listPlot` |  | the points, drawn by `listPlot`. |
 | `ListPlot` | `WListPlot` | `listPlot` |  | scatter plot of the points. |
 | `Log` | `WLog` | `log` | `log` | the natural logarithm (principal branch, cut along (−∞, 0]). |

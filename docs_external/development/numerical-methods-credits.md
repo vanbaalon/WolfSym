@@ -202,3 +202,38 @@ Bartolomeo Stellato, Goran Banjac, Paul Goulart, Alberto Bemporad and Stephen Bo
 [trust-region Hessian-vector interface](https://docs.scipy.org/doc/scipy/tutorial/optimize.html).
 These are proposed adaptations; no CasADi, trlib or OSQP backend, new global
 certificate, production cache change or GPU acceleration is delivered by this review.
+
+## Stage 10: rational differential systems and workflow integration
+
+- Alin Bostan, Frédéric Chyzak and Élie de Panafieu (2013),
+  [Complexity Estimates for Two Uncoupling Algorithms](https://arxiv.org/abs/1301.5414),
+  describe cyclic-vector uncoupling and a fast variant. WolfSymb implements the
+  elementary verified gauge construction and bounded cyclic-row search; it does
+  **not** implement or claim their quasi-optimal complexity bounds.
+- Marc Mezzarobba,
+  [Rigorous Multiple-Precision Evaluation of D-Finite Functions in SageMath](https://arxiv.org/abs/1607.01967)
+  and [NumGfun](https://arxiv.org/abs/1002.3077), provides the algorithmic lineage
+  for rigorous scalar continuation and regular-singular connections. Stage 10
+  reuses WolfSymb's existing `cpp/holonomic` engine and canonical logarithmic
+  recurrence. Its new rational `Fraction` recurrence cross-checks that convention;
+  it is not a second transport engine or a copy of Sage/ore_algebra code.
+- FLINT/Arb and Fredrik Johansson supply complex-ball arithmetic, linear solves,
+  and the matrix exponential already exposed in Stage 6. Constant systems use
+  that backend, preserving rounding bounds when converting decimal midpoints.
+  NumPy/LAPACK supplies fast midpoint condition diagnostics with an mpmath fallback;
+  those diagnostics are explicitly not certified bounds.
+- Damian van de Heisteeg,
+  [Charting the Complex Structure Landscape of F-theory](https://arxiv.org/abs/2404.03456),
+  supplies `CY3_periods.nb`. The selected first exponent family is reduced to
+  `theta^4-z*(theta+1/5)*(theta+2/5)*(theta+3/5)*(theta+4/5)` with `z=3125*x`.
+  Source hash and complete selected cells are in `physics_stage10_sources.json`.
+  The canonical local basis is not identified with an integral topological basis.
+- Earlier-stage source authors and numerical libraries remain credited above.
+  The eight-workflow campaign composes those implementations; authored IBP,
+  magnon, RG-event and Dirichlet-mode analogues are labeled and do not imply FIRE,
+  supercharge-package or original-black-hole compatibility.
+- Wolfram Research supplies independent high-precision `NDSolveValue` and
+  `MatrixExp` comparisons through the existing Wolfbook kernel. Failed default
+  solver/extrapolated results are excluded. Only authored benchmark code was
+  evaluated; downloaded notebook sources were read without execution. No GPU,
+  WolfNum, fast uncoupling implementation or universal Mathematica speedup is claimed.

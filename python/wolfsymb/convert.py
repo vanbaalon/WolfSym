@@ -139,6 +139,7 @@ _SAME.update({'FindRoot':'findRoot','Interpolation':'interpolation','Eigensystem
 _SAME.update({"LinearSolve": "linearSolve", "NullSpace": "nullSpace", "MatrixRank": "matrixRank",
               "RowReduce": "rowReduce", "CoefficientArrays": "coefficientArrays", "SparseArray": "sparseArray",
               "MatrixPower": "matrixPower", "LatticeReduce": "latticeReduce"})
+_SAME.update({'LinearSystemValue':'linearSystemValue','LinearSystemSeries':'linearSystemSeries'})
 # Options are recognized only at option positions of the named operation. Rule
 # data in ReplaceAll, lists and user functions must never be mistaken for options.
 _OPTION_START = {h: 1 for h in ("Simplify", "FullSimplify", "Refine", "FunctionExpand", "ComplexExpand", "N")}
@@ -1016,7 +1017,12 @@ def complex_(args):
 
 
 def dsolve(args):
-    eq, f = args[0], args[1]
+    if len(args)!=3:raise Untranslatable('DSolve requires equations, functions and variable; options are unsupported')
+    eq, f, variable = args
+    if f.get('head')=='List':
+        _note('partial','evaluation','DSolve','homogeneous first-order rational system; returns a solution object, not replacement rules',C('DSolve',*args))
+        if variable.get('atom')!='sym':raise Untranslatable('DSolve independent variable must be a symbol')
+        return C('dsolveLinear',conv(eq),conv(f),conv(variable))
     return C("dsolve", conv(eq), conv(f))
 
 

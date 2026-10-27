@@ -32,6 +32,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [Physics special functions](guide-physics-special-functions.md) — Harmonic sums, shifted zeta, Barnes G, Jacobi theta and bounded special-function identities.
 - [Polynomials, rational functions, linear systems and code generation](guide-polynomials.md) — Exact algebra on polynomials and rational functions with coefficients in Q(i): expansion, the canonical
 - [Polynomial toolkit: division, gcd, subresultants, square-free parts, decomposition, root isolation](guide-polytools.md) — The polynomial operations of a computer algebra system beyond expansion and factorisation: quotient and remainder,
+- [Rational differential systems](guide-rational-systems.md) — Exact scalarization, logarithmic local bases and certified transport for homogeneous rational matrix equations.
 - [Rules and rewriting](guide-rewriting.md) — Rewriting with pattern rules, run by a C++ engine on the hash-consed expression DAG. `rewrite(e, rules)`
 - [Recurrences and generating functions](guide-recurrences.md) — Closed forms of linear recurrences with constant and polynomial coefficients (characteristic roots, hypergeometric and d'Alembertian solutions, undetermined coefficients, variation of constants), first-order sums and products, simple nonlinear recurrences and rational generating functions. Every closed form is checked against the recurrence before it is returned.
 - [Scripts: the language](guide-script-language.md) — The forms of the .ws script language, one page each. A form is an ordinary call in the FacetIR Surface
@@ -194,6 +195,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`dot`](dot.md) — the matrix, matrix-vector or vector (inner) product of lists, applied left to right.
 - [`drop`](drop.md) — list without its first n elements.
 - [`dsolve`](dsolve.md) — the general solution of an ordinary differential equation (eq is an expression = 0 or a pair (lhs, rhs)).
+- [`dsolve_linear`](dsolve_linear.md) — Lower selected coupled linear equations to a system or a condition-selected solution.
 - [`dynamicBlock`](dynamicBlock.md) — evaluates the body with the globals x, y temporarily given the values, restoring them afterwards.
 - [`E`](E.md) — Euler's number e, represented as the call `exp(1)`.
 - [`eigensystem`](eigensystem.md) — Numerical right eigenpairs and diagnostics for A v = lambda B v.
@@ -465,6 +467,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`limit_multivariate`](limit_multivariate.md) — the limit of f as the variables tend to the point (finite values, `oo`, `-oo`).
 - [`linear_solve`](linear_solve.md) — solves A X=B over the exact coefficient field.
 - [`LinearSolveFunction`](LinearSolveFunction.md) — a bounded reusable exact inverse operator.
+- [`LinearSystemSolution`](LinearSystemSolution.md) — A reusable solution selected by exact initial or linear boundary data.
 - [`listPlot`](listPlot.md) — scatter plot of the points.
 - [`listQ`](listQ.md) — true when e is a list.
 - [`load`](load.md) — restores an object saved with save.
@@ -626,6 +629,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`rational`](rational.md) — the normalised exact fraction p/q of two integers.
 - [`rationalize`](rationalize.md) — a rational p/q with |x - p/q| < 10^-4/q^2 if one exists, else x unchanged.
 - [`rationalize_denominator`](rationalize_denominator.md) — write numeric algebraic denominators over a rational denominator.
+- [`RationalLinearSystem`](RationalLinearSystem.md) — Represent homogeneous Y'=A(x)Y over exact Q(x).
 - [`re`](re.md) — the real part of z.
 - [`realform.real_continuous`](realform.real_continuous.md) — the antiderivative F of a real integrand f, made real and continuous where f is.
 - [`RealInterval`](RealInterval.md) — A closed/open interval or isolated point.
@@ -743,6 +747,8 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`symbols`](symbols.md) — a tuple of symbols, in the order given (spaces or commas separate names).
 - [`symmetric`](symmetric.md) — generators of total symmetry in the given slots (all n by default).
 - [`syntax`](syntax.md) — switches the display and parse syntax inside the block and restores it afterwards.
+- [`SystemLocalBasis`](SystemLocalBasis.md) — A complete canonical local Frobenius basis mapped to system coordinates.
+- [`SystemTransport`](SystemTransport.md) — Certified fundamental transport with path and normalization metadata.
 - [`table`](table.md) — the list of e for k = a, a+1, ..., b.
 - [`take`](take.md) — the first n elements of list.
 - [`tan`](tan.md) — the tangent function.

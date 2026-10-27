@@ -355,6 +355,8 @@ import inspect as _inspect
 from . import messages   # coded warnings: messages.off("W_SPELL"), messages.quiet(...) (plan H3)
 from .reference import show_help as help, info, names, search, options, guide, explain   # plan H2
 
+from .hypergeom import RationalLinearSystem, SystemLocalBasis, SystemTransport, LinearSystemSolution, dsolve_linear
+
 __all__ = [name for name in dir() if not name.startswith("_") and name not in ("api", "reference")]
 
 # Core scripts and Python share exactly the same portable graphics constructors.

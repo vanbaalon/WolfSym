@@ -4530,3 +4530,6 @@ def check_main(argv) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+from .hypergeom.system_equations import SCRIPT_FUNCTIONS as _LINEAR_SYSTEM_FUNCTIONS
+BUILTINS.update(_LINEAR_SYSTEM_FUNCTIONS)

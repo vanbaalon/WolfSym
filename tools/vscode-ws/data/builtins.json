@@ -2378,6 +2378,18 @@
    "page": "dsolve.md"
   },
   {
+   "name": "dsolveLinear",
+   "summary": "Lower selected coupled linear equations to a system or a condition-selected solution.",
+   "usage": [
+    [
+     "dsolve_linear(equations, functions, variable, *, conditions=(), parameters=None, basepoint=None, paths=None)",
+     "Lower selected coupled linear equations to a system or a condition-selected solution."
+    ]
+   ],
+   "example": "",
+   "page": "dsolve_linear.md"
+  },
+  {
    "name": "dynamicBlock",
    "summary": "evaluates the body with the globals x, y temporarily given the values, restoring them afterwards.",
    "usage": [
@@ -4456,6 +4468,30 @@
    ],
    "example": "linearSolve({{2,1},{1,2}}, {1,0})\nf := linearSolve({{2,1},{1,2}})\nf({0,1})",
    "page": "linear_solve.md"
+  },
+  {
+   "name": "linearSystemSeries",
+   "summary": "A complete canonical local Frobenius basis mapped to system coordinates.",
+   "usage": [
+    [
+     "system.local_basis(point, *, candidates=None)",
+     "A complete canonical local Frobenius basis mapped to system coordinates."
+    ]
+   ],
+   "example": "",
+   "page": "SystemLocalBasis.md"
+  },
+  {
+   "name": "linearSystemValue",
+   "summary": "A reusable solution selected by exact initial or linear boundary data.",
+   "usage": [
+    [
+     "system.solve(initial, point=0)",
+     "A reusable solution selected by exact initial or linear boundary data."
+    ]
+   ],
+   "example": "",
+   "page": "LinearSystemSolution.md"
   },
   {
    "name": "listPlot",

@@ -40,6 +40,7 @@ TABLE = ROOT / "docs_external" / "mathematica.md"
 
 # Rows whose conversion is not a plain renaming: (script column, summary).
 SPECIAL_ROWS = {
+    "DSolve": ("dsolve / dsolveLinear", "scalar equations retain dsolve; selected homogeneous first-order rational function-list systems return a certified solution/basis object, not replacement rules."),
     "ArcCot": ("atan", "the inverse cotangent, converted to `atan(1/x)`."),
     "ArcTan": ("atan, atan2", "`ArcTan[z]` is `atan(z)`; `ArcTan[x, y]` is `atan2(y, x)`, the angle of the point (x, y)."),
     "ListLinePlot": ("listPlot", "the points, drawn by `listPlot`."),

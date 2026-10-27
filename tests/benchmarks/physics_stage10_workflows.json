@@ -1,0 +1,117 @@
+{
+  "schema": "wolfsymb-physics-workflows/1",
+  "read_only_sources": true,
+  "methodology": "All eight named fixtures are freshly runnable; source reductions, source reconstructions and analogues are distinct. None is a whole-notebook replay.",
+  "workflows": [
+    {
+      "name": "tail",
+      "classification": "selected_source_formula",
+      "original_notebook_replayed": false,
+      "pinned_evidence": [
+        {
+          "path": "physics_stage4_sources.json",
+          "sha256": "797143038975902c3bb248cf397ae8f54522697f679e496a65fc33aad170a528"
+        }
+      ],
+      "selected_cell": "Computing_PN_Tails.nb, cell 18",
+      "parameters": "n=5,t=2,log powers 1/2; independent n=3,t=3 sample",
+      "scope": "Authored specialization of the logarithmic Laplace coefficient. Native harmonic/polygamma reduction and independent quadrature. Full tail expansion not replayed.",
+      "entry_point": "physics_stage10_campaign.py"
+    },
+    {
+      "name": "ibp-analogue",
+      "classification": "authored_analogue",
+      "original_notebook_replayed": false,
+      "pinned_evidence": [],
+      "selected_cell": null,
+      "parameters": "A=[[1,p,0,1],[0,p,1,1],[1,2p,1,2],[2,3p,1,3]]; p!=0 and p=0 separately",
+      "scope": "Original 2406.15549 FIRE/integral-family reproduction blocked: no selected family/master-integral package reduction is supplied. Exact coefficient matching only.",
+      "entry_point": "physics_stage10_campaign.py"
+    },
+    {
+      "name": "magnon-analogue",
+      "classification": "authored_analogue",
+      "original_notebook_replayed": false,
+      "pinned_evidence": [
+        {
+          "path": "physics_stage6_sources.json",
+          "sha256": "2a15e9767191841c8554c2640401a3424692dc0e623a6088d1c0f62aba86f579"
+        }
+      ],
+      "selected_cell": "HigherMagnonChecks.nb cell 10, dependency cell 9",
+      "parameters": "Q=I-cyclicShift(6), S=Q/2, A=Q^T Q+S^T S",
+      "scope": "Original supercharge construction not supplied/executed; no original twist-w0=20 spectrum claim. Analogue checks repeated eigenspaces and residuals.",
+      "entry_point": "physics_stage10_campaign.py"
+    },
+    {
+      "name": "rg-event-analogue",
+      "classification": "authored_analogue",
+      "original_notebook_replayed": false,
+      "pinned_evidence": [
+        {
+          "path": "physics_stage7_sources.json",
+          "sha256": "7fe00dbc873e86e5291bb473de85b0b305cba12b0acac95e51140c33e9d53fd1"
+        }
+      ],
+      "selected_cell": "RG-flow-Integration_v2.nb cells 53,57,61 and source manifest",
+      "parameters": "u'=u^2,v'=uv,u(0)=1,v(0)=2; stop u=2; 30/50 digits",
+      "scope": "Original full trajectory blocked: the original stop predicate is already true initially. Prior short-window UV/full-gauge evidence remains in physics_stage7_refinement.json; current event localization is explicitly an authored analogue.",
+      "entry_point": "physics_stage10_campaign.py"
+    },
+    {
+      "name": "boundary-analogue",
+      "classification": "authored_analogue",
+      "original_notebook_replayed": false,
+      "pinned_evidence": [],
+      "selected_cell": null,
+      "parameters": "y''+lambda*y=0; y(0)=y(1)=0, integral_0^1 y^2=1; seed (lambda,slope)=(9,4)",
+      "scope": "Reduced Dirichlet analogue, allowed by roadmap. No selected rotating_qBTZ_QNMs_Public.nb equation/parameter replay or black-hole QNM claim.",
+      "entry_point": "physics_stage10_campaign.py"
+    },
+    {
+      "name": "curvature",
+      "classification": "selected_source_reconstruction",
+      "original_notebook_replayed": false,
+      "pinned_evidence": [
+        {
+          "path": "physics_stage8_source_evidence.json",
+          "sha256": "3c8d1ff2e4dd2d173863c69a5d17072afca1c48dc0294773ab3eb63d9264adbe"
+        }
+      ],
+      "selected_cell": "Curvature.nb cells 2 and 3; full definitions in physics_stage8_sources.json",
+      "parameters": "g=2; cutoffs16,32,64,100; digits30/50; finite integral[0,96]",
+      "scope": "Authored reconstruction of selected source observable; finite integral and series truncation handled separately. No certified infinite-series truncation bound.",
+      "entry_point": "physics_stage10_campaign.py"
+    },
+    {
+      "name": "vacuum-slice",
+      "classification": "selected_source_reduction",
+      "original_notebook_replayed": false,
+      "pinned_evidence": [
+        {
+          "path": "physics_stage9_source_evidence.json",
+          "sha256": "5492a23ea48c830741c257bed1f56c38969c3b395f0a5153e023ca9ef93c74b2"
+        }
+      ],
+      "selected_cell": "2403.07065 MSSS_classicality_check_-_sol_14.nb cell56 and dependency cells in manifest",
+      "parameters": "S=(3-6gL^2)^2+(1/2-gL)^2; g in[.1,1], L in[.1,3]; seed(.4,1.2)",
+      "scope": "Two residual-channel slice with parameters fixed per Stage9 source evidence. Strict local minimum of residual fit does not establish physical vacuum stability or a global extremum.",
+      "entry_point": "physics_stage10_campaign.py"
+    },
+    {
+      "name": "resonant-period",
+      "classification": "selected_source_operator",
+      "original_notebook_replayed": false,
+      "pinned_evidence": [
+        {
+          "path": "physics_stage10_sources.json",
+          "sha256": "182a143ce6ae70d4615c9f5ac97bc195c1e3f0ba55f14042ed90880ac01a7168"
+        }
+      ],
+      "selected_cell": "CY3_periods.nb cells8,10,26,28,30",
+      "parameters": "exponents1/5,2/5,3/5,4/5; z=3125*x; canonical basis at0; 16terms; 35digits",
+      "scope": "Exact operator and analytic/logarithmic local periods with ordinary connection and LCS monodromy. Integral topological period basis and whole-notebook replay not claimed.",
+      "entry_point": "physics_stage10_campaign.py"
+    }
+  ]
+}

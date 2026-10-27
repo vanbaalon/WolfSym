@@ -1,0 +1,230 @@
+{
+  "environment": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+  "methodology": "One fresh acceptance execution per workflow including preparation; cumulative macOS process peak RSS, not per-case memory; no timing speedup claim.",
+  "rows": [
+    {
+      "name": "tail",
+      "seconds": 0.07571687502786517,
+      "process_peak_rss_bytes": 89571328,
+      "status": "passed",
+      "evidence": {
+        "digits": 60,
+        "samples": [
+          {
+            "n": 5,
+            "t": 2,
+            "log_power": 1,
+            "exact": "15 * (137/60 - EulerGamma - log(2)) / 8",
+            "independent_quadrature_error": "1.4167907599710987011514247944100563986977146009135419579055301307481309155668625e-60"
+          },
+          {
+            "n": 5,
+            "t": 2,
+            "log_power": 2,
+            "exact": "15 * ((137/60 - EulerGamma - log(2))^2 + polygamma(1, 6)) / 8",
+            "independent_quadrature_error": "2.1460716085132007686845772657887298382167526927906970134634206208943292962603809e-60"
+          },
+          {
+            "n": 3,
+            "t": 3,
+            "log_power": 1,
+            "exact": "2 * (11/6 - EulerGamma - log(3)) / 27",
+            "independent_quadrature_error": "6.3102984212342918744046250080523574150025765934432661895511419809652309962576903e-63"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ibp-analogue",
+      "seconds": 0.0014412919990718365,
+      "process_peak_rss_bytes": 90652672,
+      "status": "passed",
+      "evidence": {
+        "digits": "exact",
+        "rank": 2,
+        "nullity": 2,
+        "residual": [
+          "0",
+          "0",
+          "0",
+          "0"
+        ],
+        "row_reduction": "[[1, 0, -1, 0, -2], [0, 1, 1 / p, 1 / p, -(-7 / p - 2)], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0]]",
+        "particular": [
+          "-2",
+          "-(-7 / p - 2)",
+          "0",
+          "0"
+        ],
+        "reconstruction": [
+          "1",
+          "2",
+          "3",
+          "4"
+        ],
+        "conditions": "[0 != p]",
+        "exceptional_parameter_zero_rank": 2
+      }
+    },
+    {
+      "name": "magnon-analogue",
+      "seconds": 0.0026917499490082264,
+      "process_peak_rss_bytes": 91095040,
+      "status": "passed",
+      "evidence": {
+        "digits": 50,
+        "exact_spectrum": [
+          "0",
+          "5/4",
+          "5/4",
+          "15/4",
+          "15/4",
+          "5"
+        ],
+        "spectrum_error": "3.8117942509988333781633624557349829594508516827212e-69",
+        "residuals": [
+          "5.0823923346651111708844832743133106126011355769615999999999999999999974169288156e-70",
+          "0.0",
+          "3.4992710611188258545675486781517480397562158423962620598830114695328431944361495e-52",
+          "0.0",
+          "5.4433105395181735515495201660113436242543481245741829865991895729611708943735502e-52",
+          "0.0"
+        ],
+        "clusters": "((1, 2), (4, 5))"
+      }
+    },
+    {
+      "name": "rg-event-analogue",
+      "seconds": 0.061015874962322414,
+      "process_peak_rss_bytes": 91521024,
+      "status": "passed",
+      "evidence": {
+        "model": "authored coupled beta flow u'=u^2, v'=uv; u(0)=1,v(0)=2; stop u=2",
+        "refinement": [
+          {
+            "digits": 30,
+            "event_error": "3.3000000000000000000000000000000000000000000000000000505845434809398357607432874e-29",
+            "offgrid_residual": "8.9131357552154540407494610106567617694729185557743e-47",
+            "steps": 5
+          },
+          {
+            "digits": 50,
+            "event_error": "0.0",
+            "offgrid_residual": "6.278990536960550514534003097438613513722530752040923081340035181923918e-66",
+            "steps": 6
+          }
+        ],
+        "precision_difference": "3.3333333333333333332999999999999999999999999999999993421672115174481868753523477e-30",
+        "original_source_status": "blocked: source stop predicate already true initially; original full trajectory not replayed"
+      }
+    },
+    {
+      "name": "boundary-analogue",
+      "seconds": 0.2666095420718193,
+      "process_peak_rss_bytes": 131760128,
+      "status": "passed",
+      "evidence": {
+        "digits": 15,
+        "model": "authored Dirichlet y''+lambda*y=0 on [0,1], integral y^2=1; independent eigenvalue pi^2",
+        "eigenvalue_error": 4.631477423799879e-10,
+        "boundary_residual": "1.33257849199708e-10",
+        "normalization_residual": 1.3326006964575754e-10,
+        "amplification": "1"
+      }
+    },
+    {
+      "name": "curvature",
+      "seconds": 28.20877433300484,
+      "process_peak_rss_bytes": 142491648,
+      "status": "passed",
+      "evidence": {
+        "refinement": [
+          {
+            "cutoff": 16,
+            "digits": 30,
+            "value": "-0.0047521923159364513933357389699999999999999999999999999999999999999999999999999998",
+            "quadrature_error": "1.44004320867671223715463018005e-29",
+            "finite_integral_tail_bound": "1.7837171394412570753699976685128230894070363237121464461611233116726439504276487e-40",
+            "series_truncation_error": null
+          },
+          {
+            "cutoff": 32,
+            "digits": 30,
+            "value": "0.16380958087254284869544841576",
+            "quadrature_error": "1.27148143548823293706584602532e-29",
+            "finite_integral_tail_bound": "2.0183893184550643686399247938761352087602530679855654778871463518299911054540109e-39",
+            "series_truncation_error": null
+          },
+          {
+            "cutoff": 64,
+            "digits": 30,
+            "value": "0.15985328036743466153190394412",
+            "quadrature_error": "1.27543773599334112422939049686e-29",
+            "finite_integral_tail_bound": "1.0400973367401566667668349393913288797434633572299680994998949844424403521584773e-38",
+            "series_truncation_error": null
+          },
+          {
+            "cutoff": 100,
+            "digits": 30,
+            "value": "0.15985327162487504247389014618",
+            "quadrature_error": "1.2754377447359007432874042948e-29",
+            "finite_integral_tail_bound": "2.6830821928909585336480054205520990107303337344093904067151521000090453958879666e-38",
+            "series_truncation_error": null
+          },
+          {
+            "cutoff": 100,
+            "digits": 50,
+            "value": "0.1598532716248750424738901461802844887539300531799",
+            "quadrature_error": "1.2754377447359007432874042959018550875776675188293e-49",
+            "finite_integral_tail_bound": "2.6830821928909585336480054205520990107303337344093904067151521000090454362435978e-38",
+            "series_truncation_error": null
+          }
+        ],
+        "cutoff_changes": [
+          "0.16856177318847930008878415473",
+          "0.0039563005051081871635444716400000000000000000000000000000000000000000000000000008",
+          "0.0000000087425596190580137979399999999999999999999999999999999999999999999999999996404471"
+        ],
+        "precision_difference": "2.8448875393005317990000000000000000000000000000000297568315844181775655788808604e-31",
+        "certified": false,
+        "scope": "g=2 selected source observable; quadrature and finite-tail bounds do not certify the infinite series truncation"
+      }
+    },
+    {
+      "name": "vacuum-slice",
+      "seconds": 0.001852167071774602,
+      "process_peak_rss_bytes": 142491648,
+      "status": "passed",
+      "evidence": {
+        "digits": 15,
+        "point": [
+          "0.5",
+          "1"
+        ],
+        "residual_objective": "1.97215226305253e-31",
+        "stationarity": "0",
+        "feasibility": "0",
+        "classification": "strict_local_minimum",
+        "scope": "selected two-channel residual fit, not physical-potential stability or a global minimum claim"
+      }
+    },
+    {
+      "name": "resonant-period",
+      "seconds": 1.0017735000001267,
+      "process_peak_rss_bytes": 146472960,
+      "status": "passed",
+      "evidence": {
+        "digits": 35,
+        "rank": 4,
+        "terms": 16,
+        "connection_inverse": true,
+        "known_monodromy_error": "6.7470066836675348635830873928128121649343752847158448320497683360692123462206461e-80",
+        "offgrid_scalar_residuals": [
+          "8.372593529952761832404667503952173743223154648547228910596570507052989400980204e-68",
+          "1.0557525145011716210570611206098548686465340539348119536403328484258126026482542e-67"
+        ],
+        "source": "CY3_periods.nb cells 8,10,26,28,30; first exponent family, z=3125*x"
+      }
+    }
+  ]
+}

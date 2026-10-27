@@ -1,0 +1,81 @@
+{
+  "source": {
+    "file": "/Users/k0959535/Dropbox/Programming/2026 WolfSymb/wolf_neural_module/local/arxiv-hep-th-notebooks/2404.03456/CY3_periods.nb",
+    "sha256": "87cb57de7ec38196b1e5baa97cfb7ca84b02ca5742e96902d1728b7b35d186bd",
+    "bytes": 303619,
+    "origin": "disk"
+  },
+  "reader": "Wolfbook readNotebookFile, immutable read-only; no notebook execution",
+  "cells": [
+    {
+      "kind": 2,
+      "value": "explist={{(1)/(5),(2)/(5),(3)/(5),(4)/(5)},{(1)/(10),(3)/(10),(7)/(10),(9)/(10)},{(1)/(2),(1)/(2),(1)/(2),(1)/(2)},{(1)/(3),(1)/(3),(2)/(3),(2)/(3)},{(1)/(3),(1)/(2),(1)/(2),(2)/(3)},{(1)/(4),(1)/(2),(1)/(2),(3)/(4)},{(1)/(8),(3)/(8),(5)/(8),(7)/(8)},{(1)/(6),(1)/(3),(2)/(3),(5)/(6)},{(1)/(12),(5)/(12),(7)/(12),(11)/(12)},{(1)/(4),(1)/(4),(3)/(4),(3)/(4)},{(1)/(4),(1)/(3),(2)/(3),(3)/(4)},{(1)/(6),(1)/(4),(3)/(4),(5)/(6)},{(1)/(6),(1)/(6),(5)/(6),(5)/(6)},{(1)/(6),(1)/(2),(1)/(2),(5)/(6)}};",
+      "languageId": "wolfram",
+      "outputs": [],
+      "metadata": {
+        "virtualCellId": "vcell_87cb57de7ec38196_8"
+      },
+      "cellNumber": 8,
+      "cellId": "vcell_87cb57de7ec38196_8"
+    },
+    {
+      "kind": 2,
+      "value": "μ[alist_]:=Exp[-4 EulerGamma-Sum[PolyGamma[a],{a,alist}]]//FullSimplify\nμlist=μ/@explist",
+      "languageId": "wolfram",
+      "outputs": [],
+      "metadata": {
+        "virtualCellId": "vcell_87cb57de7ec38196_10"
+      },
+      "cellNumber": 10,
+      "cellId": "vcell_87cb57de7ec38196_10"
+    },
+    {
+      "kind": 2,
+      "value": "PFgen[alist_]:=theta^4-μ[alist] x Product[theta+a,{a,alist}];\nPFgen[exps]",
+      "languageId": "wolfram",
+      "outputs": [],
+      "metadata": {
+        "virtualCellId": "vcell_87cb57de7ec38196_26"
+      },
+      "cellNumber": 26,
+      "cellId": "vcell_87cb57de7ec38196_26"
+    },
+    {
+      "kind": 2,
+      "value": "θ[f_]:=D[f,x]x\nPF[alist_]:=Module[{pf,θcoefs,θfs,diffeq},\npf=PFgen[alist];\nθcoefs=CoefficientList[pf,theta];\nθfs={f[x],θ[f[x]],θ[θ[f[x]]],θ[θ[θ[f[x]]]], θ[θ[θ[θ[f[x]]]]]};\ndiffeq=θfs.θcoefs]",
+      "languageId": "wolfram",
+      "outputs": [],
+      "metadata": {
+        "virtualCellId": "vcell_87cb57de7ec38196_28"
+      },
+      "cellNumber": 28,
+      "cellId": "vcell_87cb57de7ec38196_28"
+    },
+    {
+      "kind": 2,
+      "value": "pf=PF[exps]\n\na∞=exps;\naC={0,1,1,2};\naLCS={0,0,0,0};",
+      "languageId": "wolfram",
+      "outputs": [],
+      "metadata": {
+        "virtualCellId": "vcell_87cb57de7ec38196_30"
+      },
+      "cellNumber": 30,
+      "cellId": "vcell_87cb57de7ec38196_30"
+    }
+  ],
+  "selection": {
+    "exponents": [
+      "1/5",
+      "2/5",
+      "3/5",
+      "4/5"
+    ],
+    "coordinate": "z = mu*x = 3125*x",
+    "operator": "theta^4 - z*(theta+1/5)*(theta+2/5)*(theta+3/5)*(theta+4/5)",
+    "basis": "Canonical local Frobenius basis at z=0; no integral-period basis identification",
+    "dependencies": "Cell 10 mu formula; Gauss digamma multiplication gives mu=5^5. No external packages for this selected operator.",
+    "replay": "Selected exact operator and local period, not whole original notebook",
+    "excluded": "Topological integer basis, connection to the integral basis, remaining 13 exponent families and full notebook replay are not claimed"
+  },
+  "sextic_audit": "frobenius_sextic.nb SHA256 c55097f0f30d0295c5b6af690189c9a164bc5312be01e7bc30f9102536a5c57d cell 7 defines theta^3 - 4*x*Product[4*theta+n,{n,3}], inconsistent with subsequent rank-five prose. Not used as a sextic fixture."
+}

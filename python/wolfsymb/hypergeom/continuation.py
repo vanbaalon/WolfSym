@@ -850,6 +850,20 @@ class LocalBasis:
         raw = _core.holo_frobenius_coefficients(self.to_core(), nterms, digits)
         return [[[CBall.from_dump(c) for c in row] for row in el] for el in raw]
 
+    def coefficients_exact(self, nterms: int = 8):
+        """Exact rational log-coefficients, with every recurrence residual checked.
+
+        Same indexing and canonical normalization as coefficients(). Currently
+        requires rational theta coefficients and rational indicial exponents.
+        """
+        from .exact_frobenius import coefficients
+        return coefficients(self,nterms)
+
+    def series_exact(self, nterms: int = 8):
+        """Finite exact Frobenius expressions, not global solutions or enclosures."""
+        from .exact_frobenius import expressions
+        return expressions(self,nterms)
+
     def eval_point(self, toward, fraction: float = 0.5):
         """An exact point at distance about fraction * radius from the singular point, in the direction of
         ``toward`` (a point, or a direction for infinity), never beyond ``toward`` itself."""

@@ -141,3 +141,8 @@ from .fast import (hyper_fast, hyp2f1_fast, hyp1f1_fast, hypu_fast, hyp0f1_fast,
 __all__ += ["hyper_fast", "hyp2f1_fast", "hyp1f1_fast", "hypu_fast", "hyp0f1_fast", "hyppfq_fast", "fast_reference",
             "fast_head", "hyper_fast_eval", "hyper_fast_function", "fast_evaluate_batch", "FastResult", "FastPlanCache",
             "FAST_STATUS", "FAST_METHODS"]
+
+# Physics stage 10: rational matrix systems reuse the scalar certified engine.
+from .rational_system import RationalLinearSystem, SystemLocalBasis, SystemTransport, LinearSystemSolution
+from .system_equations import dsolve_linear
+__all__ += ['RationalLinearSystem','SystemLocalBasis','SystemTransport','LinearSystemSolution','dsolve_linear']

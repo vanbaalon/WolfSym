@@ -1,0 +1,35 @@
+{
+  "methodology": "Constant companion stress to explicit dimension bound32; median of3 full certified transports, inverse enclosure check. No Mathematica speedup claim.",
+  "rows": [
+    {
+      "dimension": 8,
+      "preparation_seconds": 0.0021474999375641346,
+      "seconds": 0.0010036660823971033,
+      "requested_digits": 30,
+      "working_digits": 40,
+      "condition_estimate": "7.38875317448",
+      "inverse_identity": true,
+      "process_peak_rss_bytes": 87064576
+    },
+    {
+      "dimension": 16,
+      "preparation_seconds": 0.007867040927521884,
+      "seconds": 0.0020742909982800484,
+      "requested_digits": 30,
+      "working_digits": 40,
+      "condition_estimate": "7.38905609893",
+      "inverse_identity": true,
+      "process_peak_rss_bytes": 88195072
+    },
+    {
+      "dimension": 32,
+      "preparation_seconds": 0.03464241698384285,
+      "seconds": 0.008385917055420578,
+      "requested_digits": 30,
+      "working_digits": 40,
+      "condition_estimate": "7.38905609893",
+      "inverse_identity": true,
+      "process_peak_rss_bytes": 92487680
+    }
+  ]
+}
