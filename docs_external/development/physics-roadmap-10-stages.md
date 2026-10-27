@@ -1,6 +1,6 @@
 # Ten-stage plan: practical theoretical-physics calculations
 
-Date: 26 October 2026. Status: **Stages 1–3 verified within their documented scope; Stages 4–10 planned**.
+Date: 26 October 2026. Status: **Stages 1–8 verified within their documented scope; Stages 9–10 planned**.
 
 Source: [notebook gap analysis](notebook-gap-analysis-2026-10-26.md),
 [reproducible census and probes](notebook-gap-audit-2026-10-26.json).
@@ -425,6 +425,16 @@ largest backend risk; stage completion requires the nominated stiff precision fi
 Mathematica parity. Missing original data cannot be replaced by an authored fixture without labeling it.
 
 ## Stage 8 — numerical integration of actual observables
+
+**Status (2026-10-27): implemented and validated within the documented subset.**
+Scalar Arb integration, numeric guards, vector/complex callbacks, bounded rational PV,
+variable-bound nesting, 2D/3D machine cubature, weighted oscillation and separate
+error evidence are available. Curvature g=2 is checked through cutoff 120 and
+50 working digits; the leading-block cosmology reduction agrees under two domain
+parameterizations. All 17 matched Mathematica comparisons pass accuracy checks;
+16 are faster in this run, while the 50-digit callback remains slower. See the
+[Stage 8 report](physics-stage8-report.md), [quadrature guide](../reference/guide-numeric-quadrature.md)
+and [credits](numerical-methods-credits.md) for precision, truncation, timing and regression limits.
 
 **Outcome:** the existing quadrature works through NIntegrate and can compose with special functions,
 callbacks, interpolants and ODE solutions without hiding error sources.

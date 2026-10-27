@@ -5050,6 +5050,18 @@
    "page": "next_prime.md"
   },
   {
+   "name": "nintegrate",
+   "summary": "Integrate an expression, NumericFunction, interpolant or ODE solution and return QuadratureResult.",
+   "usage": [
+    [
+     "nintegrate(function, *ranges, digits=15, method=\"auto\", atol=None, rtol=None, max_evaluations=100000, max_subdivisions=1000, max_degree=8, principal_value=False, poles=(), oscillation=None, inner_atol=None, source_error=None, interpolation_error=None, truncation_error=0)",
+     "Integrate an expression, NumericFunction, interpolant or ODE solution and return QuadratureResult."
+    ]
+   ],
+   "example": "nintegrate(x^2,{x,0,1},WorkingPrecision->30)",
+   "page": "nintegrate.md"
+  },
+  {
    "name": "normal",
    "summary": "materializes packed matrices and sparse arrays, or removes a series O term.",
    "usage": [
@@ -5218,6 +5230,18 @@
    "page": "numerical_matrix_exp.md"
   },
   {
+   "name": "numericQ",
+   "summary": "Script predicate for values that can be evaluated numerically.",
+   "usage": [
+    [
+     "numericQ(value)",
+     "Script predicate for values that can be evaluated numerically."
+    ]
+   ],
+   "example": "{numericQ(pi),numericQ(x),numericQ(true)}",
+   "page": "numericQ.md"
+  },
+  {
    "name": "oddQ",
    "summary": "true if n is an odd integer; false for any non-number.",
    "usage": [
@@ -5238,7 +5262,7 @@
      "Continuous real scalar zero event for an ODE solution."
     ]
    ],
-   "example": "",
+   "example": "s := ndsolveValue({diff[t](y(t)) = 1, y(0) = 0, odeEvent(y(t)-1/3,1)}, y, {t,0,1})\ns(1/4)",
    "page": "ODEEvent.md"
   },
   {

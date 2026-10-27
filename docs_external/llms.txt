@@ -776,3 +776,14 @@ Get more detail on demand:
 - Working digits are not certified output accuracy; no general MP implicit stiff,
   PDE/DAE solver or native Wolfram InterpolatingFunction serialization.
 - Details: reference/guide-numeric-odes.md; evidence: development/physics-stage7-report.md.
+
+## Numerical quadrature (physics Stage 8)
+
+`nintegrate(function, *ranges, digits=15, ...)` returns `QuadratureResult` with
+separate quadrature, inner, source, interpolation and truncation errors. One to
+three iterators are outermost first; variable inner bounds, complex `Contour`,
+vector callbacks, ODE/interpolant reuse and bounded rational PV are supported.
+Scalar expressions reuse Arb; sampled callbacks use QUADPACK/mpmath, rectangular
+machine 2D/3D integrals use Genz–Malik. Unknown errors stay unknown. Converted
+`NIntegrate` and `NumericQ` support a strict documented subset; see
+`reference/guide-numeric-quadrature.md` and `development/physics-stage8-report.md`.

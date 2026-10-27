@@ -1,0 +1,113 @@
+{
+  "curvature_saved_output": {
+    "virtual_notebook_id": "virtual_nb_0cc05166673077a546ddb9f668e1960d",
+    "read_only": true,
+    "source": {
+      "file": "/Users/k0959535/Dropbox/Programming/2026 WolfSymb/wolf_neural_module/local/arxiv-hep-th-notebooks/2211.03203/Curvature.nb",
+      "sha256": "c5301860b84d930e5c4804a222b0b7a7a2a5bcc4a710080b15cac5a68a3a8812",
+      "bytes": 29110,
+      "origin": "disk"
+    },
+    "conversion": {
+      "format": "nb",
+      "evaluated": false,
+      "failed": false,
+      "warnings": {
+        "latexUnavailable": 3,
+        "plainOutputs": 3
+      },
+      "unrendered_graphics": 0
+    },
+    "cell_count": 3,
+    "view": "cells",
+    "startCell": 3,
+    "next_startCell": null,
+    "returned_cells": 1,
+    "cells": [
+      {
+        "kind": 2,
+        "value": "(*sample of code use*)\n(*this choice of parameters yields the value of the curvature function with 18 digits of precision at g0 = 2*)\nDoCurvature[2,100,30]",
+        "languageId": "wolfram",
+        "outputs": [
+          {
+            "items": [
+              {
+                "data": "Out[1]= \\<\"g0=\"\\>2\\<\" cutoff=\"\\>100\\<\" Integral Precision=\"\\>30",
+                "mime": "text/plain"
+              }
+            ],
+            "id": "nbimport-1"
+          },
+          {
+            "items": [
+              {
+                "data": "Out[2]= \\<\"Starting numerical integration\"\\>",
+                "mime": "text/plain"
+              }
+            ],
+            "id": "nbimport-2"
+          },
+          {
+            "items": [
+              {
+                "data": "Out[3]= {52.247182`,{2,0.1598532716248750424738901992882569633891653574700255978835`29.09806226399512}}",
+                "mime": "text/plain"
+              }
+            ],
+            "id": "nbimport-3"
+          }
+        ],
+        "metadata": {
+          "virtualCellId": "vcell_c5301860b84d930e_3"
+        },
+        "cellNumber": 3,
+        "cellId": "vcell_c5301860b84d930e_3"
+      }
+    ]
+  },
+  "cosmology_region": {
+    "virtual_notebook_id": "virtual_nb_9ed3e0303a9d9c597096468381c01ac2",
+    "read_only": true,
+    "source": {
+      "file": "/Users/k0959535/Dropbox/Programming/2026 WolfSymb/wolf_neural_module/local/arxiv-hep-th-notebooks/2302.06625/2Dstringcosmo_code_arxiv.nb",
+      "sha256": "b7c74c171159b64bfe8d46887e7ca907e1ced3541c65b3a3fb150a530a3e09a9",
+      "bytes": 543152,
+      "origin": "disk"
+    },
+    "conversion": {
+      "format": "nb",
+      "evaluated": false,
+      "failed": false,
+      "warnings": {
+        "latexUnavailable": 21,
+        "plainOutputs": 20,
+        "skippedCells": 1,
+        "unknownBoxes": 2,
+        "graphicsOutputs": 6,
+        "parseRecoveries": 3,
+        "unknownHeadList": [
+          "GridBox"
+        ]
+      },
+      "unrendered_graphics": 6
+    },
+    "cell_count": 69,
+    "view": "cells",
+    "startCell": 32,
+    "next_startCell": 33,
+    "returned_cells": 1,
+    "cells": [
+      {
+        "kind": 2,
+        "value": "(*region 1. just integrate in the UHP (since integrand symmetric under y->-y). note the factor of 2.*)\nmyzregion1ch4321[P_?NumericQ,p_?NumericQ]:=2*NIntegrate[cb4321bosc25[(Q^2/4+P^2),x+I*y]*cb4321bosc25[(Q^2/4+P^2),Conjugate[x+I*y]]*cb4321bosc1[(Qh^2/4+p^2),x+I*y]*cb4321bosc1[(Qh^2/4+p^2),Conjugate[x+I*y]],{x,eps,1/2},{y,0,Sqrt[1-(1-x)^2]},AccuracyGoal -> Infinity,PrecisionGoal -> precgoal,MinRecursion -> minrec,WorkingPrecision -> wprec];\nmyzregion1ch4312[P_?NumericQ,p_?NumericQ]:=2*NIntegrate[cb4312bosc25[(Q^2/4+P^2),x+I*y]*cb4312bosc25[(Q^2/4+P^2),Conjugate[x+I*y]]*cb4312bosc1[(Qh^2/4+p^2),x+I*y]*cb4312bosc1[(Qh^2/4+p^2),Conjugate[x+I*y]],{x,eps,1/2},{y,0,Sqrt[1-(1-x)^2]},AccuracyGoal -> Infinity,PrecisionGoal -> precgoal,MinRecursion -> minrec,WorkingPrecision -> wprec];\nmyzregion1ch4123[P_?NumericQ,p_?NumericQ]:=2*NIntegrate[cb4123bosc25[(Q^2/4+P^2),x+I*y]*cb4123bosc25[(Q^2/4+P^2),Conjugate[x+I*y]]*cb4123bosc1[(Qh^2/4+p^2),x+I*y]*cb4123bosc1[(Qh^2/4+p^2),Conjugate[x+I*y]],{x,eps,1/2},{y,0,Sqrt[1-(1-x)^2]},AccuracyGoal -> Infinity,PrecisionGoal -> precgoal,MinRecursion -> minrec,WorkingPrecision -> wprec];\nmyzregion1ch4132[P_?NumericQ,p_?NumericQ]:=2*NIntegrate[cb4132bosc25[(Q^2/4+P^2),x+I*y]*cb4132bosc25[(Q^2/4+P^2),Conjugate[x+I*y]]*cb4132bosc1[(Qh^2/4+p^2),x+I*y]*cb4132bosc1[(Qh^2/4+p^2),Conjugate[x+I*y]],{x,eps,1/2},{y,0,Sqrt[1-(1-x)^2]},AccuracyGoal -> Infinity,PrecisionGoal -> precgoal,MinRecursion -> minrec,WorkingPrecision -> wprec];\nmyzregion1ch4231[P_?NumericQ,p_?NumericQ]:=2*NIntegrate[cb4231bosc25[(Q^2/4+P^2),x+I*y]*cb4231bosc25[(Q^2/4+P^2),Conjugate[x+I*y]]*cb4231bosc1[(Qh^2/4+p^2),x+I*y]*cb4231bosc1[(Qh^2/4+p^2),Conjugate[x+I*y]],{x,eps,1/2},{y,0,Sqrt[1-(1-x)^2]},AccuracyGoal -> Infinity,PrecisionGoal -> precgoal,MinRecursion -> minrec,WorkingPrecision -> wprec];\nmyzregion1ch4213[P_?NumericQ,p_?NumericQ]:=2*NIntegrate[cb4213bosc25[(Q^2/4+P^2),x+I*y]*cb4213bosc25[(Q^2/4+P^2),Conjugate[x+I*y]]*cb4213bosc1[(Qh^2/4+p^2),x+I*y]*cb4213bosc1[(Qh^2/4+p^2),Conjugate[x+I*y]],{x,eps,1/2},{y,0,Sqrt[1-(1-x)^2]},AccuracyGoal -> Infinity,PrecisionGoal -> precgoal,MinRecursion -> minrec,WorkingPrecision -> wprec];\n\n(*region 3 and 2, which are equal. note the factor of 2.*)\nmyzregion3and2ch4321[P_?NumericQ,p_?NumericQ]:=2*NIntegrate[cb4321bosc25[(Q^2/4+P^2),x+I*y]*cb4321bosc25[(Q^2/4+P^2),Conjugate[x+I*y]]*cb4321bosc1[(Qh^2/4+p^2),x+I*y]*cb4321bosc1[(Qh^2/4+p^2),Conjugate[x+I*y]],{x,1-Sqrt[1-eps^2],eps},{y,Sqrt[eps^2-x^2],Sqrt[1-(1-x)^2]},AccuracyGoal -> Infinity,PrecisionGoal -> precgoal,MinRecursion -> minrec,WorkingPrecision -> wprec];\nmyzregion3and2ch4312[P_?NumericQ,p_?NumericQ]:=2*NIntegrate[cb4312bosc25[(Q^2/4+P^2),x+I*y]*cb4312bosc25[(Q^2/4+P^2),Conjugate[x+I*y]]*cb4312bosc1[(Qh^2/4+p^2),x+I*y]*cb4312bosc1[(Qh^2/4+p^2),Conjugate[x+I*y]],{x,1-Sqrt[1-eps^2],eps},{y,Sqrt[eps^2-x^2],Sqrt[1-(1-x)^2]},AccuracyGoal -> Infinity,PrecisionGoal -> precgoal,MinRecursion -> minrec,WorkingPrecision -> wprec];\nmyzregion3and2ch4123[P_?NumericQ,p_?NumericQ]:=2*NIntegrate[cb4123bosc25[(Q^2/4+P^2),x+I*y]*cb4123bosc25[(Q^2/4+P^2),Conjugate[x+I*y]]*cb4123bosc1[(Qh^2/4+p^2),x+I*y]*cb4123bosc1[(Qh^2/4+p^2),Conjugate[x+I*y]],{x,1-Sqrt[1-eps^2],eps},{y,Sqrt[eps^2-x^2],Sqrt[1-(1-x)^2]},AccuracyGoal -> Infinity,PrecisionGoal -> precgoal,MinRecursion -> minrec,WorkingPrecision -> wprec];\nmyzregion3and2ch4132[P_?NumericQ,p_?NumericQ]:=2*NIntegrate[cb4132bosc25[(Q^2/4+P^2),x+I*y]*cb4132bosc25[(Q^2/4+P^2),Conjugate[x+I*y]]*cb4132bosc1[(Qh^2/4+p^2),x+I*y]*cb4132bosc1[(Qh^2/4+p^2),Conjugate[x+I*y]],{x,1-Sqrt[1-eps^2],eps},{y,Sqrt[eps^2-x^2],Sqrt[1-(1-x)^2]},AccuracyGoal -> Infinity,PrecisionGoal -> precgoal,MinRecursion -> minrec,WorkingPrecision -> wprec];\nmyzregion3and2ch4231[P_?NumericQ,p_?NumericQ]:=2*NIntegrate[cb4231bosc25[(Q^2/4+P^2),x+I*y]*cb4231bosc25[(Q^2/4+P^2),Conjugate[x+I*y]]*cb4231bosc1[(Qh^2/4+p^2),x+I*y]*cb4231bosc1[(Qh^2/4+p^2),Conjugate[x+I*y]],{x,1-Sqrt[1-eps^2],eps},{y,Sqrt[eps^2-x^2],Sqrt[1-(1-x)^2]},AccuracyGoal -> Infinity,PrecisionGoal -> precgoal,MinRecursion -> minrec,WorkingPrecision -> wprec];\nmyzregion3and2ch4213[P_?NumericQ,p_?NumericQ]:=2*NIntegrate[cb4213bosc25[(Q^2/4+P^2),x+I*y]*cb4213bosc25[(Q^2/4+P^2),Conjugate[x+I*y]]*cb4213bosc1[(Qh^2/4+p^2),x+I*y]*cb4213bosc1[(Qh^2/4+p^2),Conjugate[x+I*y]],{x,1-Sqrt[1-eps^2],eps},{y,Sqrt[eps^2-x^2],Sqrt[1-(1-x)^2]},AccuracyGoal -> Infinity,PrecisionGoal -> precgoal,MinRecursion -> minrec,WorkingPrecision -> wprec];\n\n(*NLO coeff of conformal blocks*)\nmyc1h[h4_,h3_,h2_,h1_,h_]:=((h-h1+h2) (h+h3-h4))/(2 h);\n\n(*region 4, LO and NLO z-integrations (which don't depend on w_i)*)\nmyzregion4LO[P_?NumericQ,p_?NumericQ]:=NIntegrate[2 x^(2 (-1+p^2+P^2)) Sqrt[eps^2-x^2] Hypergeometric2F1[(1)/(2),1-p^2-P^2,(3)/(2),1-(eps^2)/(x^2)],{x,1-Sqrt[1-eps^2],eps},AccuracyGoal -> Infinity,PrecisionGoal -> precgoal,MinRecursion -> minrec,WorkingPrecision -> wprec];\nmyzregion4NLO[P_?NumericQ,p_?NumericQ]:=NIntegrate[4 x^(-1+2 p^2+2 P^2) Sqrt[eps^2-x^2] Hypergeometric2F1[(1)/(2),1-p^2-P^2,(3)/(2),1-(eps^2)/(x^2)],{x,1-Sqrt[1-eps^2],eps},AccuracyGoal -> Infinity,PrecisionGoal -> precgoal,MinRecursion -> minrec,WorkingPrecision -> wprec];\n(*region 4*)\nmyzregion4ch4321[P_?NumericQ,p_?NumericQ]:=myzregion4LO[P,p]+(myc1h[h4,h3,h2,h1,1+P^2]+myc1h[hh4,hh3,hh2,hh1,p^2])*myzregion4NLO[P,p];\nmyzregion4ch4312[P_?NumericQ,p_?NumericQ]:=myzregion4LO[P,p]+(myc1h[h4,h3,h1,h2,1+P^2]+myc1h[hh4,hh3,hh1,hh2,p^2])*myzregion4NLO[P,p];\nmyzregion4ch4123[P_?NumericQ,p_?NumericQ]:=myzregion4LO[P,p]+(myc1h[h4,h1,h2,h3,1+P^2]+myc1h[hh4,hh1,hh2,hh3,p^2])*myzregion4NLO[P,p];\nmyzregion4ch4132[P_?NumericQ,p_?NumericQ]:=myzregion4LO[P,p]+(myc1h[h4,h1,h3,h2,1+P^2]+myc1h[hh4,hh1,hh3,hh2,p^2])*myzregion4NLO[P,p];\nmyzregion4ch4231[P_?NumericQ,p_?NumericQ]:=myzregion4LO[P,p]+(myc1h[h4,h2,h3,h1,1+P^2]+myc1h[hh4,hh2,hh3,hh1,p^2])*myzregion4NLO[P,p];\nmyzregion4ch4213[P_?NumericQ,p_?NumericQ]:=myzregion4LO[P,p]+(myc1h[h4,h2,h1,h3,1+P^2]+myc1h[hh4,hh2,hh1,hh3,p^2])*myzregion4NLO[P,p];",
+        "languageId": "wolfram",
+        "outputs": [],
+        "metadata": {
+          "virtualCellId": "vcell_b7c74c171159b64b_32"
+        },
+        "cellNumber": 32,
+        "cellId": "vcell_b7c74c171159b64b_32"
+      }
+    ]
+  }
+}

@@ -50,7 +50,8 @@ from .numerics import (NumericValue, NumericArray, approx, numeric_array, Numeri
                        NumericFunction, JacobianEstimate, numeric_function, RootResult, find_root,
                        InterpolatingFunction, interpolation, eigensystem, eigenvalues, eigenvectors,
                        numerical_matrix_exp, numerical_rank, SpectrumResult, HomogeneousEigenvalue, NumericalRankResult,
-                       ODESystem, ODESolution, ODEEvent, solve_ivp, ndsolve, ShootingResult, shooting_solve)
+                       ODESystem, ODESolution, ODEEvent, solve_ivp, ndsolve, ShootingResult, shooting_solve,
+                       nintegrate, QuadratureResult, Contour)
 from .physics_special import (harmonic_number, hurwitz_zeta, barnes_g, elliptic_theta, stieltjes_gamma,
                               whittaker_w, chebyshev_t, chebyshev_u, gegenbauer_c, function_expand)
 from .assumptions import Assumptions, assuming, refine, complex_expand

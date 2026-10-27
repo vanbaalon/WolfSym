@@ -19,3 +19,6 @@ __all__ += ['ODESystem','ODESolution','ODEEvent','solve_ivp','ndsolve']
 
 from .shooting import ShootingResult, shooting_solve
 __all__ += ['ShootingResult','shooting_solve']
+
+from .quadrature import nintegrate, QuadratureResult, Contour
+__all__ += ['nintegrate','QuadratureResult','Contour']

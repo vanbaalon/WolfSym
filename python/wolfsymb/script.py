@@ -4126,6 +4126,11 @@ from .numerics.spectral_script import SCRIPT_FUNCTIONS as _NUMERIC_SPECTRA
 BUILTINS.update(_NUMERIC_SPECTRA)
 from .numerics.ode_script import SCRIPT_FUNCTIONS as _NUMERIC_ODES
 BUILTINS.update(_NUMERIC_ODES)
+from .numerics.quadrature_script import SCRIPT_FUNCTIONS as _NUMERIC_QUADRATURE
+BUILTINS.update(_NUMERIC_QUADRATURE)
+from .numerics.quadrature_script import held_nintegrate
+SPECIAL["nintegrate"]=held_nintegrate
+_NOT_LISTABLE.update(_NUMERIC_QUADRATURE)
 _NOT_LISTABLE.update(_NUMERIC_ODES)
 _NOT_LISTABLE.update(_NUMERIC_SPECTRA)
 _NOT_LISTABLE.update(_NUMERIC_WORKFLOWS)

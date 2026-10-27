@@ -1,0 +1,12 @@
+{
+	"cutoff":16,
+	"digits":30,
+	"upper":96,
+	"value":"-0.0047521923159364513932856801817485886590064731806699564421`27.218205673968797",
+	"integral":"-1.4400432086767122371545801211617485886590064731806699564421`30.",
+	"seconds":0.619376,
+	"timed_trials":1,
+	"warmed":false,
+	"version":"15.0.1 for Mac OS X ARM (64-bit) (July 2, 2026)",
+	"methodology":"Authored coefficient input; two Bessel seeds and integer recurrence, matching the Python optimization; NIntegrate (see timed_trials\/warmed fields); 20-digit absolute\/relative goals."
+}

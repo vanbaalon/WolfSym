@@ -107,3 +107,40 @@ independent validation, failed benchmark attempts and matched Mathematica timing
   use its documented [Extrapolation method](https://reference.wolfram.com/language/tutorial/NDSolveExtrapolation.html)
   with full-order dense interpolation; the failed stiff NDSolve attempts are not
   treated as valid timed results. No downloaded notebook code was executed.
+
+## Stage 8: quadrature and numerical observables
+
+- SciPy and QUADPACK contributors provide adaptive Gauss–Kronrod and weighted
+  oscillatory integration through [scipy.integrate.quad](https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.quad.html).
+  QUADPACK: Robert Piessens, Elise de Doncker-Kapenga, Christoph Überhuber and
+  David Kahaner (1983), *QUADPACK: A Subroutine Package for Automatic Integration*.
+  WolfSymb adds contracts, local vector/complex caches and separate error evidence.
+- A. C. Genz and A. A. Malik (1980),
+  [Remarks on algorithm 006: An adaptive algorithm for numerical integration over an N-dimensional rectangular region](https://doi.org/10.1016/0771-050X(80)90039-X).
+  The degree-seven rule is called through [SciPy cubature](https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.cubature.html),
+  with WolfSymb's elementary-DAG NumPy batch evaluator. This avoids a Python call
+  at each symbolic sample; it is not a new cubature rule.
+- Fredrik Johansson and mpmath contributors supply [tanh–sinh, Gauss–Legendre and oscillatory extrapolation](https://mpmath.org/doc/current/calculus/integration.html).
+  Point quadrature estimates and extrapolated tails are not certified. Existing
+  native Arb integration supplies the enclosure-preserving scalar expression path.
+- B. C. Carlson (1995), [Numerical computation of real or complex elliptic integrals](https://doi.org/10.1007/BF02198293).
+  The machine cosmology fixture calls SciPy's [elliprf](https://docs.scipy.org/doc/scipy/reference/generated/scipy.special.elliprf.html)
+  to evaluate complex complete elliptic integrals; MP uses mpmath.
+- Andrea Cavaglià, Nikolay Gromov, Julius Julius and Michelangelo Preti,
+  [Integrated correlators from integrability: Maldacena-Wilson line in N=4 SYM](https://arxiv.org/abs/2211.03203),
+  provide the Curvature observable and cutoff prescription. The Laurent arithmetic
+  and two-seed Bessel recurrence are independently authored here; downloaded code
+  is never evaluated. A first transcription incorrectly grouped a factor of pi;
+  the corrected formula is checked against source boxes, independent Wolfram
+  coefficient arithmetic, the stored full source value, and precision refinement.
+- Victor A. Rodriguez, [A Two-Dimensional String Cosmology](https://arxiv.org/abs/2302.06625),
+  provides the elliptic conformal-block representation and region-one domain.
+  Our explicitly labelled H=1 leading-block reduction is not the complete string
+  cosmology wavefunction. Independent domain parameterizations agree.
+- Wolfram Research supplies measured independent NIntegrate comparisons through
+  the existing Wolfbook kernel. See the [Stage 8 report](physics-stage8-report.md)
+  for matched tolerances, retained slower cases and failed timed attempts.
+
+No new quadrature algorithm or GPU acceleration is claimed. Exact polynomial
+moments, rational PV subtraction and integer Bessel recurrences are classical
+methods integrated into the existing numerical workflow.

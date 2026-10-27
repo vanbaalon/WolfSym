@@ -1,0 +1,107 @@
+{
+  "curvature": {
+    "virtual_notebook_id": "virtual_nb_0cc05166673077a546ddb9f668e1960d",
+    "read_only": true,
+    "source": {
+      "file": "/Users/k0959535/Dropbox/Programming/2026 WolfSymb/wolf_neural_module/local/arxiv-hep-th-notebooks/2211.03203/Curvature.nb",
+      "sha256": "c5301860b84d930e5c4804a222b0b7a7a2a5bcc4a710080b15cac5a68a3a8812",
+      "bytes": 29110,
+      "origin": "disk"
+    },
+    "conversion": {
+      "format": "nb",
+      "evaluated": false,
+      "failed": false,
+      "warnings": {
+        "latexUnavailable": 3,
+        "plainOutputs": 3
+      },
+      "unrendered_graphics": 0
+    },
+    "cell_count": 3,
+    "view": "cells",
+    "startCell": 1,
+    "next_startCell": null,
+    "returned_cells": 3,
+    "cells": [
+      {
+        "kind": 2,
+        "value": "(*This notebook is attached to the arXiv submission of Andrea Cavaglia, Nikolay Gromov, Julius Julius and Michelangelo Preti*)\n(*In this notebook we provide a function that can compute the curvature function numerically for a given value of the 't Hooft coupling*)\n(*As can be seen in the example usage below, one needs to feed into the code, the value of the 't Hooft coupling \"\\<g0\\>\", the \"\\<cutoff\\>\" on the functions S0, S1 and c0, as well as the precision of the numerical integral \"\\<IntegralPrecision\\>\"*)\n\n(*cutoff = 500 and IntegralPrecision = 60 in the NINtegrate should give 50 digits for g0 in the range from 0 to 9*)\n(*it takes few hours to run*)",
+        "languageId": "wolfram",
+        "outputs": [],
+        "metadata": {
+          "virtualCellId": "vcell_c5301860b84d930e_1"
+        },
+        "cellNumber": 1,
+        "cellId": "vcell_c5301860b84d930e_1"
+      },
+      {
+        "kind": 2,
+        "value": "DoCurvature[g0_,cutoff_,IntegralPrecision_]:=Block[{},\nWP =120;\n$MaxPrecision=1000;\n$MaxExtraPrecision=1000;\nPrint[\"\\<g0=\\>\",g0,\"\\< cutoff=\\>\",cutoff,\"\\< Integral Precision=\\>\",IntegralPrecision];\n(*Integrand*)dxy=1/(x^5 y^5 BesselI[1,4 g π]^3) I g^2 ((x^4-1) (y^4-1) BesselI[1,4 g π] (2 g^2 Subscript[S, 0][x]^2 (x-y)^2 (x y+1)^2+2 g Subscript[S, 0][x] (g Subscript[S, 0][y] (x+y)^2 (x y-1)^2+2 x y (Subscript[S, 1][x] (x-y) (x y+1)+Subscript[S, 1][y] (x+y) (x y-1)))+x^2 y^2 Subscript[S, 1][y]^2)+2 g (x^2+1) (y^2+1) BesselI[1,4 g π]^2 (x-y) (x+y) (1-x y) (x y+1) (g Subscript[S, 0][x] (x-y) (x y+1)-x y Subscript[S, 1][y])-(2 x (x^2+1) y (y^2+1) BesselI[2,4 g π] Subscript[S, 0][x] (x+y) (x y-1) (g Subscript[S, 0][x] (x-y) (x y+1)+x y (Subscript[S, 1][x]-Subscript[S, 1][y])))/π);(*C-coefficients*)\nClear[ℂ,n];\nℂ[r_,s_,n_]=-2^(-n-1)/(-π)^n g^(1-n)Zeta[n](1-(-1)^(r+s+4)) (Gamma[1/2 (n-r+s-1)]Gamma[1/2 (n+r+s+1)])/(Gamma[n-1]Gamma[1/2 (-n-r+s+3)]Gamma[1/2 (-n+r+s+5)]);ℂ[r_,s_,0]:=If[KroneckerDelta[s,r-1]-KroneckerDelta[s,r+1]!=0,(KroneckerDelta[s,r-1]-KroneckerDelta[s,r+1])/((s+1)(r+1)) g,0];ℂ[r_,s_,1]=-(((-1)^(r+s)-1)/(2 π)) 2 /((s-r) (r+s+2));(*Into xy integrals*)\nDo[c0[0,n]=N[-(1/2) ((-1)^n-1) BesselI[n,4 g0 π],200+WP];\nc0[1,n]=N[(((-1)^n+1) n BesselI[n,4 g0 π])/(2 π),200+WP];,{n,cutoff}];\nX[u_]=(Sqrt[u-2 g] Sqrt[u+2g]+u)/(2g);\nfacx=X'[u]/.u->g(x+1/x)//Simplify//PowerExpand//Simplify;\nTnxy=D[Collect[Normal[Series[facx,{x,∞,cutoff}]]dxy/.Subscript[S, a_][y_]:> Sum[c0[a,n]/y^n,{n,1,cutoff}]/.x->α x/.y->α y/.g->N[g0,200+WP],α,Expand]/.α^(a_):>0/;a<-cutoff/.α->1//Chop[#,10^(-WP)]&,x];tryf=Expand[Collect[Tnxy//Expand,{x,y},FF]];tryfg0=Expand[tryf x^π y^π]/. FF[a_] x^n1_. y^n2_.:>FF[a]G[n1/.π->0,n2/.π->0]/.G[a_,b_]:>0/;Abs[a]+Abs[b]>cutoff//.{G[a_,b_]:>G[-a-2,b]/;a<-1,G[a_,b_]:>G[a,-2-b]/;b<-1}//.G[a_,b_]:>-G[b,a]/;a<b/.G[0,-1]->0;tryfg=tryfg0/.FF[a_]->a/.G[a__]->I CJ[a]//ExpandAll;in[r_,s_]=2Sin[π/2 (r-s)]BesselJ[r+1,2 g t]BesselJ[s+1,2g t]/.g->g0;int=tryfg/.CJ[a_,b_]:>in[a,b]/. a_ Int[b_,c_]:>Int[a b,c]//. Int[a_,b_]+Int[c_,b_]:>Int[a+c,b];\nPrint[\"\\<Starting numerical integration\\>\"];\n(res={g,(4 g^2 BesselI[2,4 g π]^2)/(π^2 BesselI[1,4 g π]^2)+NIntegrate[int/(t(Exp[t]-1)),{t,0,∞},WorkingPrecision->IntegralPrecision,MaxRecursion->25,Method->\"\\<GaussKronrodRule\\>\"]}/.g->g0)//Timing//Print;\n]",
+        "languageId": "wolfram",
+        "outputs": [],
+        "metadata": {
+          "virtualCellId": "vcell_c5301860b84d930e_2"
+        },
+        "cellNumber": 2,
+        "cellId": "vcell_c5301860b84d930e_2"
+      },
+      {
+        "kind": 2,
+        "value": "(*sample of code use*)\n(*this choice of parameters yields the value of the curvature function with 18 digits of precision at g0 = 2*)\nDoCurvature[2,100,30]",
+        "languageId": "wolfram",
+        "outputs": [],
+        "metadata": {
+          "virtualCellId": "vcell_c5301860b84d930e_3"
+        },
+        "cellNumber": 3,
+        "cellId": "vcell_c5301860b84d930e_3"
+      }
+    ]
+  },
+  "cosmology_block": {
+    "virtual_notebook_id": "virtual_nb_9ed3e0303a9d9c597096468381c01ac2",
+    "read_only": true,
+    "source": {
+      "file": "/Users/k0959535/Dropbox/Programming/2026 WolfSymb/wolf_neural_module/local/arxiv-hep-th-notebooks/2302.06625/2Dstringcosmo_code_arxiv.nb",
+      "sha256": "b7c74c171159b64bfe8d46887e7ca907e1ced3541c65b3a3fb150a530a3e09a9",
+      "bytes": 543152,
+      "origin": "disk"
+    },
+    "conversion": {
+      "format": "nb",
+      "evaluated": false,
+      "failed": false,
+      "warnings": {
+        "latexUnavailable": 21,
+        "plainOutputs": 20,
+        "skippedCells": 1,
+        "unknownBoxes": 2,
+        "graphicsOutputs": 6,
+        "parseRecoveries": 3,
+        "unknownHeadList": [
+          "GridBox"
+        ]
+      },
+      "unrendered_graphics": 6
+    },
+    "cell_count": 69,
+    "view": "cells",
+    "startCell": 3,
+    "next_startCell": 4,
+    "returned_cells": 1,
+    "cells": [
+      {
+        "kind": 2,
+        "value": "(* full conformal blocks *)\n(*\ncb4321bosc25[h_,z_]:=Module[{res=0,q,myH},\nq=EllipticNomeQ[z];\nmyH=bosS4CBqRecur[qorder,h1,h2,h3,h4,cc,prec];\nres=(16*q)^(h-Q^2/4)*z^(Q^2/4-h1-h2)*(1-z)^(Q^2/4-h2-h3)*EllipticTheta[3,0,q]^(3*Q^2-4*(h1+h2+h3+h4))*(myH[h,q]);\nReturn[res];];\n*)",
+        "languageId": "wolfram",
+        "outputs": [],
+        "metadata": {
+          "virtualCellId": "vcell_b7c74c171159b64b_3"
+        },
+        "cellNumber": 3,
+        "cellId": "vcell_b7c74c171159b64b_3"
+      }
+    ]
+  }
+}

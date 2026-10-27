@@ -72,6 +72,7 @@ class Untranslatable(Exception):
 
 # Mathematica head -> script head (same arguments)
 _SAME = {
+    "NumericQ": "numericQ",
     "Plus": "+", "Times": "*", "Power": "^", "Divide": "/", "List": "list", "Equal": "=", "Unequal": "!=",
     "Less": "<", "Greater": ">", "LessEqual": "<=", "GreaterEqual": ">=", "And": "&&", "Or": "||",
     "Rule": "mmaRule", "RuleDelayed": "mmaRuleDelayed", "ReplaceAll": "mmaReplaceAll", "ReplaceRepeated": "replaceRepeated", "SameQ": "=",
@@ -299,6 +300,8 @@ def conv(t, ctx=None):
         if head=='MatrixExp' and len(args)!=1:return _unsupported(head,t,'MatrixExp action on a vector is unsupported','evaluation')
         names={'Eigenvalues':'eigenvalues','Eigenvectors':'eigenvectors','Eigensystem':'eigensystem','MatrixExp':'matrixExp'}
         return C(names[head],matrix_numeric_data(args[0]),*[conv(x) for x in args[1:]])
+    if head == 'NIntegrate':
+        return nintegrate_(args)
     if head in ('NDSolve','NDSolveValue'):
         return ndsolve_(args,value=head=='NDSolveValue')
     if head in _HELD:
@@ -1448,3 +1451,26 @@ def main(argv=None) -> int:
         sys.stdout.write(json.dumps(result, ensure_ascii=False) + "\n" if report else result["script"])
         unsupported |= result["status"] == "unsupported"
     return 1 if unsupported else 0
+
+
+def nintegrate_(args):
+    if len(args)<2:raise Untranslatable('NIntegrate requires an integrand and iterators')
+    specs=[];options=[];seen=set();digits=15
+    allowed={'WorkingPrecision','AccuracyGoal','PrecisionGoal','MaxRecursion','Method','PrincipalValue'}
+    for arg in args[1:]:
+        if arg.get('head')=='List' and not options:
+            if len(arg['args'])<3 or arg['args'][0].get('atom')!='sym':raise Untranslatable('NIntegrate iterator is {symbol,start,...,end}')
+            specs.append(conv(arg));continue
+        if arg.get('head')!='Rule' or arg['args'][0].get('value') not in allowed:raise Untranslatable('unsupported NIntegrate iterator or option')
+        name=arg['args'][0]['value'];v=arg['args'][1]
+        if name in seen:raise Untranslatable('duplicate NIntegrate option')
+        seen.add(name)
+        if name=='WorkingPrecision':
+            if v.get('atom')!='int':raise Untranslatable('WorkingPrecision requires an explicit integer')
+            digits=int(v['value'])
+        if name=='Method' and (v.get('atom')!='str' or v['value'] not in ('auto','arb','gauss-kronrod','tanh-sinh','gauss-legendre','cubature','GaussKronrodRule','DoubleExponential','GaussLegendreRule','GlobalAdaptive','GenzMalik')):raise Untranslatable('NIntegrate Method is outside the documented subset')
+        options.append(C('->',S(name),conv(v)))
+    if not 1<=len(specs)<=3:raise Untranslatable('NIntegrate supports one to three iterators')
+    def has_real(n):return n.get('atom')=='real' or any(has_real(a) for a in n.get('args',[]))
+    if digits>15 and any(has_real(n) for n in args):raise Untranslatable('NIntegrate cannot promote approximate literals; use exact data')
+    return C('nintegrate',conv(args[0]),*specs,*options)

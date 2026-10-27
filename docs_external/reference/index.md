@@ -25,6 +25,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [Number fields and factoring over extensions](guide-number-fields.md) — Factor a polynomial over Q(a) or Q(a, b, ...) for algebraic numbers a, b (radicals, I, root objects), find a primitive element, work with elements of a number field and compute splitting fields of small degree.
 - [Integers and number theory](guide-number-theory.md) — Exact integer functions on FLINT: factorisation, primality, arithmetic functions, Jacobi and Kronecker symbols, modular arithmetic, digits and continued fractions. Integers of any size; symbolic input stays unevaluated, invalid input raises a coded error.
 - [Numerical ODEs, events and shooting](guide-numeric-odes.md) — Reusable dense IVP solutions, explicit precision contracts, events, breakpoints and boundary-value shooting.
+- [Numerical integration and observables](guide-numeric-quadrature.md) — Scalar, vector, contour, nested and low-dimensional numerical integrals with separate error evidence.
 - [Numerical spectra and matrix functions](guide-numeric-spectra.md) — Dense and sparse eigenpairs, homogeneous pencils, matrix exponentials and numerical rank.
 - [Numerical functions, local roots and interpolation](guide-numeric-workflows.md) — Explicit approximate data, precision contracts, local nonlinear solves and one-dimensional interpolants.
 - [Physics special functions](guide-physics-special-functions.md) — Harmonic sums, shifted zeta, Barnes G, Jacobi theta and bounded special-function identities.
@@ -142,6 +143,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`Context`](Context-class.md) — the class of contexts: immutable settings that every expression belongs to.
 - [`context`](context.md) — the immutable context with these conventions (characteristic 0).
 - [`continued_fraction`](continued_fraction.md) — the continued fraction terms of x.
+- [`Contour`](Contour.md) — Define an oriented symbolic complex path with an exact Jacobian.
 - [`contourPlot`](contourPlot.md) — contour lines of f(x, y) over the rectangle (nine levels).
 - [`convergents`](convergents.md) — the convergents of a continued fraction, rational or quadratic irrational.
 - [`convert_report`](convert_report.md) — converts without evaluation and returns a structured compatibility report.
@@ -501,6 +503,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`nest`](nest.md) — f applied n times to x.
 - [`nestList`](nestList.md) — the list {x, f(x), f(f(x)), ..., f^n(x)} of n + 1 iterates.
 - [`next_prime`](next_prime.md) — the k-th prime above n (below for negative k).
+- [`nintegrate`](nintegrate.md) — Integrate an expression, NumericFunction, interpolant or ODE solution and return QuadratureResult.
 - [`normal`](normal.md) — materializes packed matrices and sparse arrays, or removes a series O term.
 - [`not_`](not_.md) — negation of a predicate.
 - [`nsolve`](nsolve.md) — the solutions of solve(eqs, vars) with numerical values (20 digits).
@@ -514,6 +517,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`numerical_matrix_exp`](numerical_matrix_exp.md) — Numerical matrix exponential, including defective matrices.
 - [`numerical_rank`](numerical_rank.md) — Tolerance-dependent rank from singular values, separate from exact matrix_rank.
 - [`NumericOptions`](NumericOptions.md) — Separate arithmetic precision, stopping tests and work budgets.
+- [`numericQ`](numericQ.md) — Script predicate for values that can be evaluated numerically.
 - [`oddQ`](oddQ.md) — true if n is an odd integer; false for any non-number.
 - [`ODEEvent`](ODEEvent.md) — Continuous real scalar zero event for an ODE solution.
 - [`ODESystem`](ODESystem.md) — Prepare y'=f(t,y), from symbolic expressions or a numerical callback.
@@ -583,6 +587,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`publishPlot`](publishPlot.md) — write a publication bundle; returns the path of its manifest.
 - [`q_commuting_algebra`](q_commuting_algebra.md) — generators with x_i x_j = q x_j x_i for i < j (the quantum plane for two generators).
 - [`q_oscillator`](q_oscillator.md) — the q-deformed oscillator a·ad − q·ad·a = 1.
+- [`QuadratureResult`](QuadratureResult.md) — Result returned by nintegrate.
 - [`quotient`](quotient.md) — the floor of a/b for integers or rationals.
 - [`quotient_ring`](quotient_ring.md) — the commutative quotient ring K[generators]/(relations) over K = ℚ(i)(parameters).
 - [`QuotientRing`](QuotientRing.md) — a commutative quotient ring over ℚ(i)(parameters); usually built with `quotient_ring`.

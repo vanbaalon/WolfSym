@@ -111,10 +111,10 @@
     {
       "id": "audit-10",
       "source": "NIntegrate[Exp[-x^2],{x,0,1}]",
-      "classification": "unsupported",
-      "expectation": "rejected",
+      "classification": "supported_subset",
+      "expectation": "computed",
       "expect": {
-        "error": "E_MMA_COMPAT"
+        "output": "0.746824132812427`15"
       },
       "followup_stage": 8,
       "dependencies": []
