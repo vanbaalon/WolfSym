@@ -1,0 +1,32 @@
+{
+ "cells": [
+  {
+   "kind": 1,
+   "value": "# D3 smooth variational equations\nAuthored 1/4/20-parameter controls; 192 dense sensitivity queries. Existing shared kernel. Per-case 45-second / 512-MiB additional-memory bounds. See physics-d3-sensitivities.md for accuracy and credits.",
+   "languageId": "markdown",
+   "outputs": [],
+   "metadata": {}
+  },
+  {
+   "kind": 2,
+   "value": "Get[FileNameJoin[{NotebookDirectory[], \"physics_d3_mathematica.wl\"}]]",
+   "languageId": "wolfram",
+   "outputs": [],
+   "metadata": {}
+  },
+  {
+   "kind": 1,
+   "value": "## Recorded validation — 27 October 2026\nThe WL driver was evaluated through Wolfbook in the existing shared kernel; all six authored variational controls completed and met their analytic error targets. Results are in physics_d3_mathematica.json. Python cold and three-repeat warm suites each contain 20 passing controls, including normalized Dirichlet-mode shooting. The 20-parameter machine flow is about 7.8 times faster than finite differences, but Mathematica remains faster on most matched controls. Peak Python benchmark RSS was about 129 MiB. The targeted regression/help run passed 138 tests; the unrelated existing missing stieltjes_gamma help test was deselected. See docs_external/development/physics-d3-sensitivities.md for full contracts, limits and credits.",
+   "languageId": "markdown",
+   "outputs": [],
+   "metadata": {}
+  }
+ ],
+ "metadata": {
+  "wolframSettings": {
+   "context": "PhysicsD3`"
+  },
+  "createdBy": "wolfbook_newNotebook",
+  "createdAt": "2026-10-27T19:29:48.537Z"
+ }
+}

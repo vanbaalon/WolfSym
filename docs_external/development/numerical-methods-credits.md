@@ -585,3 +585,25 @@ Credit **Wolfram Research** for independent Mathematica 15.0.1 calculations and
 its [documented stiff extrapolation method](https://reference.wolfram.com/language/tutorial/NDSolveExtrapolation.html).
 No proprietary implementation is reproduced. No new runtime dependency,
 SciML/SUNDIALS source port, GPU algorithm or automatic stiff dispatch is added.
+
+## D3 smooth sensitivities and inverse branches (27 October 2026)
+
+`numerics/sensitivity.py` implements first forward variational equations
+S'=f_y S+f_p and identity/parameter-dependent initial seeds. Credit the
+**SUNDIALS/CVODES contributors** for the maintained
+[forward sensitivity formulation and error-control discussion](https://sundials.readthedocs.io/en/latest/cvodes/Usage/FSA.html),
+and **Francesco Biscani, Dario Izzo and heyoka contributors** for the
+[variational ODE interface and initial-condition/parameter examples](https://bluescarni.github.io/heyoka.py/notebooks/var_ode_sys.html).
+The equations are established mathematics; the WolfSymb augmented-state adapter
+is original code. No CVODES/heyoka source, LLVM compiler or adjoint implementation
+was ported. NumPy supplies machine tangent products; existing WolfSymb/SciPy/mpmath
+backends integrate the equations with their existing notices.
+
+`shooting.py` applies the ordinary multivariable chain rule to boundary and
+continuity residuals, with a bounded exact-point cache. `inverse.py` applies the
+implicit function theorem to a caller-declared monotone scalar branch, using the
+existing root solver. Numerical derivative sampling is explicitly not a proof
+of monotonicity or root uniqueness. These adapters are not claimed novel.
+**Wolfram Research** receives credit for independent Mathematica 15.0.1
+variational-equation controls. No proprietary implementation is reproduced.
+See [D3 scope, validation and timings](physics-d3-sensitivities.md).

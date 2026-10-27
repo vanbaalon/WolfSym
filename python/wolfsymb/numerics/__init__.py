@@ -25,3 +25,9 @@ __all__ += ['nintegrate','QuadratureResult','Contour']
 
 from .fitting import find_fit, least_squares, FitResult, LeastSquaresResult
 __all__ += ['find_fit','least_squares','FitResult','LeastSquaresResult']
+
+from .sensitivity import solve_sensitivities, SensitivitySolution
+__all__ += ['solve_sensitivities','SensitivitySolution']
+
+from .inverse import inverse_branch, InverseBranch
+__all__ += ['inverse_branch','InverseBranch']

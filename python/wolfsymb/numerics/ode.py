@@ -43,12 +43,13 @@ class ODESystem:
     def __init__(self, rhs, states=None, time=None, *, parameters=None, dimension=None,
                  precision='machine', jacobian=None):
         self.states=tuple(states or ());self.time=time;self.parameters=dict(parameters or {})
-        self.rhs=None;self._lift_cache=None;self._lift_tried=False;self._machine_callback=None
+        self.rhs=None;self._source_rhs=None;self._lift_cache=None;self._lift_tried=False;self._machine_callback=None
         if isinstance(rhs,(list,tuple)):
             if not self.states or time is None:raise ValueError('symbolic ODEs require states and time')
             if time in self.states or len(set(self.states))!=len(self.states):raise ValueError('state/time symbols must be distinct')
             if any(x.kind!='symbol' for x in (*self.states,time)):raise ValueError('state/time variables must be symbols')
             if len(rhs)!=len(self.states):raise ValueError('one RHS per state is required')
+            self._source_rhs=tuple(api._as_expr(e) for e in rhs)
             # Approximate parameters retain provenance instead of becoming exact decimals.
             if any(input_precision(v) is not None for v in self.parameters.values()):
                 extra=tuple(self.parameters);base=NumericFunction(rhs,(time,*self.states,*extra))

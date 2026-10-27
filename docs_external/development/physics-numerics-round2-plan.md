@@ -1,6 +1,6 @@
 # Next numerical round: notebook workflows, missing capabilities and performance
 
-27 October 2026. Original audit baseline: **`30dc40e`**; execution-plan revision at **`489d582`**. Status: **R1–R2 implemented and validated; R3a polynomial events implemented; D1/R3b.1 method study delivered; D2/R3b.2 opt-in real MP Radau is implemented with bounded validation; broader RG/Higgs acceptance, automatic stiff switching and R4–R10 remain open**.
+27 October 2026. Original audit baseline: **`30dc40e`**; execution-plan revision at **`489d582`**. Status: **R1–R2 implemented and validated; R3a polynomial events implemented; D1/R3b.1 method study delivered; D2/R3b.2 opt-in real MP Radau is implemented with bounded validation; D3 smooth sensitivities, shooting Jacobians and declared inverse branches are implemented; broader RG/Higgs acceptance, automatic stiff switching, event/reset derivatives and D4–D10 remain open**.
 See the [R1 implementation and measurements](physics-round2-r1-ode-formulations.md). This follows the original ten stages and their
 performance follow-ups. It does not reopen already completed root, interpolation,
 ODE, quadrature or spectral engines as if they were absent.
@@ -106,7 +106,7 @@ performance guarantee for other numerical problems.
 |---|---|---|---|
 | **D1 / P0 — MP stiff-method decision** (R3b.1), [delivered](physics-r3b-method-study.md) | Refresh the 13 gap probes; freeze a stiff fixture suite; compare two serious MP candidates; publish a method decision, rejected alternatives and costs. Research/benchmark commit first. | Current R1/R3a contracts; existing machine and Taylor baselines. | Independent error/residual controls, work/precision curves and documented native/MP backend availability. A prototype is not a production solver. |
 | **D2 / P0 — Production MP stiff IVPs** (R3b.2; bounded opt-in backend delivered) | Explicit method, bounded Newton/stage solves, Jacobian/factor reuse, dense output, counters and failure domains; then reduced RG/Higgs workflow and carefully gated automatic selection. Separate implementation and validation commits. | D1 chooses a viable method. | Stiff/nonstiff controls, precision refinement, original-equation defects, event behavior and resource limits. No default dispatch change merely because a method exists. |
-| **D3 / P1 — Derivatives of solved quantities** (R4a + R5 inverse branch) | Forward parameter/initial-state sensitivities; sensitivity-based shooting Jacobians; prepared inverse-root branches with implicit derivatives. First smooth problems, then explicitly supported event-time sensitivities. | Existing ODE/root engines; D2 only for stiff MP cases. | Independent perturbation checks at refined precision, 1/4/20 parameters, branch/singularity detection. Reject grazing/reset derivatives unless justified. |
+| **D3 / P1 — Derivatives of solved quantities** (R4a + R5 inverse branch; smooth subset delivered) | Forward parameter/initial-state sensitivities; sensitivity-based shooting Jacobians; prepared inverse-root branches with implicit derivatives. First smooth problems, then explicitly supported event-time sensitivities. | Existing ODE/root engines; D2 only for stiff MP cases. | Independent perturbation checks at refined precision, 1/4/20 parameters, branch/singularity detection. Reject grazing/reset derivatives unless justified. |
 | **D4 / P1 — BVPs and continuation** (R4b) | Machine collocation adapter, normalized modes and boundary layers; then pseudo-arclength correction through a Bratu fold. Select an MP collocation method in a separate study. | D3 for efficient shooting; machine collocation can proceed independently of D2. | Boundary residuals, interior defects and 20/100/500-point mesh refinement. Preserve branch identity and report correction failure. |
 | **D5 / P1 — Expensive precision integrals** (R5) | Bounded reusable quadrature preparation; inverse-root integral using D3; one-dimensional Levin prototype and selected high-precision/nested source observables. Separate established-rule improvements from a new oscillatory method. | D3 for inverse differentiation; R2 interpolants already available. | Endpoint/log/oscillatory controls at 50/80/150 digits; branch checks; cutoff/regulator/tail refinement. No speed ratio hides a smaller sum or changed contour. |
 | **D6 / P1 — Higher-dimensional sampling** (R6) | Statistical-result API, randomized QMC beyond three dimensions, native batch evaluation; optional GPU experiment after CPU correctness/scaling. | Declared error/result contracts; D5 preprocessing where singularities require it. | 4/6/10-dimensional transformed controls; Jacobians, seeds, independent scrambles and coverage checks; batches 32/256/4096. Statistical intervals remain distinct from certified bounds. |
@@ -535,3 +535,25 @@ refined finite-perturbation checks, then sensitivity-based shooting. Keep event
 time derivatives, grazing/reset cases and adjoints outside the first contract.
 Large coupled MP acceleration is a measured follow-up, not a default dispatch
 change or a reason to block the independent smooth D3 subset.
+
+
+## D3 delivery — 27 October 2026
+
+[Report and measurements](physics-d3-sensitivities.md): first forward parameter
+and initial-state sensitivities, dense sensitivity queries, single/multiple
+shooting chain-rule Jacobians, and caller-declared monotone scalar inverse
+branches with implicit derivatives are implemented. The augmented states
+participate in error control. Work/domain/precision limits remain explicit.
+
+Validation includes 1/4/20 parameters, independent 70-digit perturbations,
+nonlinear and coupled flows, reverse integration, normalized Dirichlet modes,
+unstable-shooting rejection and inverse-function quadrature. Cold and repeated
+warm Python controls and independent Mathematica controls record achieved
+errors and resource limits. This implements the smooth D3 contract; event-time,
+reset/grazing sensitivities, adjoints and global branch certificates remain open.
+
+Next is D4 machine boundary-value collocation, using the existing SciPy optional
+backend with boundary/interior residual checks, followed by mesh refinement and
+pseudo-arclength continuation. MP collocation needs its own method study.
+The measured D2/D3 MP and large coupled preparation costs remain optimization
+workstreams; no automatic method promotion follows from these deliveries.

@@ -200,3 +200,15 @@ a stronger independent comparison than relying solely on Automatic or
 StiffnessSwitching. It is not an implemented WolfSymb method. The earlier
 SUNDIALS/SciML leads remain candidates for subsequent sparse/large-system and
 variable-order work; benchmarking them is still outstanding.
+
+## D3 follow-through — 27 October 2026
+
+The [CVODES forward sensitivity documentation](https://sundials.readthedocs.io/en/latest/cvodes/Usage/FSA.html)
+and [heyoka variational ODE documentation](https://bluescarni.github.io/heyoka.py/notebooks/var_ode_sys.html)
+were consulted for first-order parameter/initial-state sensitivities and the
+importance of sensitivity error control. [D3](physics-d3-sensitivities.md) now
+implements the simultaneous augmented equations through existing backends and
+uses the resulting matrices in shooting. It does not implement CVODES staggered
+correctors or heyoka LLVM/JIT, SIMD ensembles or higher variational orders.
+These are reference/inspiration relationships, not source ports or new runtime
+dependencies. Adjoint methods and event/reset sensitivities remain later work.

@@ -9,6 +9,11 @@ Reusable dense IVP solutions, endpoint or interior initial data, nonsingular cou
 - [`solve_ivp`](solve_ivp.md) — Integrate an ODESystem and return reusable dense output with termination metadata.
 - [`ndsolve`](ndsolve.md) — Lower higher-order IVP equations and integrate the resulting state system.
 
+## Sensitivities and inverse branches
+
+- [`solve_sensitivities`](solve_sensitivities.md) — Integrate a smooth real IVP and first forward parameter/initial-state derivatives.
+- [`inverse_branch`](inverse_branch.md) — Prepare a scalar inverse on a declared smooth real monotone branch, with implicit derivatives.
+
 ## Boundary values
 
 - [`shooting_solve`](shooting_solve.md) — Solve boundary and normalization equations with single or multiple shooting.
