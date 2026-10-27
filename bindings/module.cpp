@@ -893,6 +893,7 @@ NB_MODULE(_core, m) {
         });
     m.def("set_deadline", &set_deadline);
     m.def("clear_deadline", &clear_deadline);
+    m.def("clear_poly_memo", &clear_poly_memo);  // W8-1: per-thread canonical-form memo (poly.cpp)
     m.def("deadline_remaining", &deadline_remaining);
     m.def("interrupt_all", &interrupt_all);
     nb::class_<AbortController>(m, "AbortController")

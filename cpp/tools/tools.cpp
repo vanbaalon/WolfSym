@@ -306,6 +306,22 @@ Expr factor_terms(const Expr& e) {
         return pow(factor_terms(p.base), p.exp);
     }
     if (e.kind() != Kind::Add) return e;
+    {   // A sum with a constant term has no common monomial; with content 1 (and a positive leading coefficient) it
+        // is returned as it is, which the general path below would also do -- without building the term lists.
+        const AddNode& a = as<AddNode>(e);
+        if (!a.constant.is_zero()) {
+            fmpz_t g, l;
+            fmpz_init(g);
+            fmpz_init_set_ui(l, 1);
+            fold_content(a.constant, g, l);
+            for (const Num& c : a.coeffs) fold_content(c, g, l);
+            bool unit = fmpz_is_one(g) && fmpz_is_one(l);
+            fmpz_clear(g);
+            fmpz_clear(l);
+            bool negative = !a.coeffs.empty() && a.coeffs[0].is_real() && a.coeffs[0].is_negative_real();
+            if (unit && !negative) return e;
+        }
+    }
     std::vector<Expr> terms = args_view(e);
     // Rational content over all real and imaginary parts.
     fmpz_t g, l;

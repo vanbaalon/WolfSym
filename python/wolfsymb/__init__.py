@@ -377,3 +377,7 @@ del _name, _obj
 # Exports without a docstring get their usage card from the reference index (plan H0).
 from .reference import fill_docstrings as _fill_docstrings
 _fill_docstrings(globals(), __all__)
+
+# The first simplify of a process would otherwise pay for loading these modules (about 0.35 ms); they are small.
+from . import simplifyext as _simplifyext, simprules_index as _simprules_index
+del _simplifyext, _simprules_index

@@ -2,6 +2,7 @@
 #include "poly/poly.hpp"
 
 #include <algorithm>
+#include <atomic>
 #include <map>
 #include <numeric>
 #include <unordered_map>
@@ -12,6 +13,7 @@
 #include "expr/ops.hpp"
 #include "io/lower.hpp"
 #include "poly/factor_product.hpp"
+#include "poly/factor_q.hpp"
 #include "poly/mpoly.hpp"
 #include "poly/gaussian.hpp"
 #include "poly/rational.hpp"
@@ -26,16 +28,79 @@ using namespace poly_detail;
 struct Canonical {
     std::unique_ptr<Space> space;
     RF rf;
+    // Back-conversions, made on first use: together(e) and fraction(e).
+    Expr together, num, den;
 };
+using CanonicalPtr = std::shared_ptr<Canonical>;
 
-Canonical canonical_rf(const Expr& e) {
-    check_exponents_fit(e);
-    ExprSet gens;
-    collect_gens(e, Mode::Rational, gens);
+CanonicalPtr canonical_from(const Expr& e, const ExprSet& gens) {
     auto space = std::make_unique<Space>(e.ctx(), gens);
     RationalConverter conv(*space);
     RF r = conv.canonicalize(conv.convert(e));
-    return Canonical{std::move(space), std::move(r)};
+    return std::make_shared<Canonical>(Canonical{std::move(space), std::move(r), Expr(), Expr(), Expr()});
+}
+
+// The canonical forms of the expressions converted last on this thread (W8-1). together, fraction, factor,
+// numerator and denominator of one expression all start from the same canonical form, and the simplify search
+// and the Python stages ask for several of them on the same nodes: one direct-mapped slot per node hash, holding
+// the node (so the slot cannot be confused with a later node at the same address). Only small forms are kept.
+// The table is per thread and deliberately never freed (thread-local destructors may run after the node
+// disposal queue they would need).
+// clear_poly_memo() empties every thread's table (lazily: a table from an older generation is cleared on its next
+// use), so benchmarks can time fresh inputs cold.
+std::atomic<uint64_t> g_memo_generation{0};
+struct CanonicalMemo {
+    static constexpr size_t kSlots = 64;
+    struct Slot {
+        Expr key;
+        CanonicalPtr value;
+    };
+    Slot slots[kSlots];
+    uint64_t generation = 0;
+    Slot& slot(const Expr& e) {
+        uint64_t h = e.hash();
+        return slots[(h ^ (h >> 29)) & (kSlots - 1)];
+    }
+};
+CanonicalMemo& canonical_memo() {
+    thread_local CanonicalMemo* m = new CanonicalMemo;
+    uint64_t g = g_memo_generation.load(std::memory_order_relaxed);
+    if (m->generation != g) {
+        for (auto& s : m->slots) s = CanonicalMemo::Slot{};
+        m->generation = g;
+    }
+    return *m;
+}
+bool memo_worthy(const Canonical& c) { return c.rf.n.length() + c.rf.d.length() <= 256 && c.space->nv() <= 17; }
+
+// The canonical form of e; gens, when given, is collect_gens(e, Mode::Rational) (check_exponents_fit done).
+CanonicalPtr canonical_rf(const Expr& e, const ExprSet* gens = nullptr) {
+    CanonicalMemo::Slot& slot = canonical_memo().slot(e);
+    if (slot.value && slot.key == e) return slot.value;
+    CanonicalPtr c;
+    if (gens) {
+        c = canonical_from(e, *gens);
+    } else {
+        check_exponents_fit(e);
+        ExprSet g;
+        collect_gens(e, Mode::Rational, g);
+        c = canonical_from(e, g);
+    }
+    if (memo_worthy(*c)) {
+        CanonicalMemo::Slot& again = canonical_memo().slot(e);   // the conversion may have used the slot
+        again.key = e;
+        again.value = c;
+    }
+    return c;
+}
+
+Expr together_of(Canonical& c) {
+    if (!c.together) {
+        const Space& s = *c.space;
+        Expr num = s.to_expr(c.rf.n);
+        c.together = c.rf.d.is_one() ? num : mul(num, pow(s.to_expr(c.rf.d), s.ectx()->minus_one()));
+    }
+    return c.together;
 }
 
 }  // namespace
@@ -44,21 +109,7 @@ Canonical canonical_rf(const Expr& e) {
 
 namespace {
 
-Expr together_from(const Expr& e, const ExprSet& gens) {
-    auto space = std::make_unique<Space>(e.ctx(), gens);
-    RationalConverter conv(*space);
-    RF r = conv.canonicalize(conv.convert(e));
-    Expr num = space->to_expr(r.n);
-    if (r.d.is_one()) return num;
-    return mul(num, pow(space->to_expr(r.d), e.ctx()->minus_one()));
-}
-
-Expr together_core(const Expr& e) {
-    check_exponents_fit(e);
-    ExprSet gens;
-    collect_gens(e, Mode::Rational, gens);
-    return together_from(e, gens);
-}
+Expr together_core(const Expr& e) { return together_of(*canonical_rf(e)); }
 
 // Symbols occurring with rational non-integer exponents, with the lcm of the denominators; every
 // such power is a generator of the rational-function space, so the generators are enough.
@@ -102,21 +153,71 @@ Expr lift_with(const Expr& e, const ExprMap<long>& rad, ExprMap<Expr>& down) {
 
 }  // namespace
 
+namespace {
+
+// An expanded polynomial over Q in plain atoms (symbols, pi and the other constants except e, calls other than exp):
+// a sum of rational multiples of products of positive integer powers of distinct atoms. Its canonical rational form
+// is itself with denominator 1, and Space::to_expr_fast writes that polynomial back in L0's canonical term order,
+// so together(e) is e itself (the L0 form of an expanded polynomial is unique) -- no conversion needed.
+bool plain_atom(const Expr& a) {
+    switch (a.kind()) {
+        case Kind::Symbol: return true;
+        case Kind::Constant: return as<ConstantNode>(a).id != ConstantId::E;
+        case Kind::Call: return as<CallNode>(a).head->builtin != Builtin::Exp;
+        default: return false;
+    }
+}
+bool plain_power(const Expr& f) {
+    if (plain_atom(f)) return true;
+    if (f.kind() != Kind::Pow) return false;
+    auto& p = as<PowNode>(f);
+    if (!plain_atom(p.base) || !is_integer_number(p.exp)) return false;
+    const Num& k = num_of(p.exp);
+    return k.is_positive_real() && k.fits_si();
+}
+bool expanded_plain_polynomial(const Expr& e) {
+    if (e.kind() != Kind::Add) return false;
+    auto& a = as<AddNode>(e);
+    if (!a.constant.is_real()) return false;
+    for (size_t i = 0; i < a.terms.size(); ++i) {
+        if (!a.coeffs[i].is_real()) return false;
+        const Expr& t = a.terms[i];
+        if (t.kind() == Kind::Mul) {
+            auto& m = as<MulNode>(t);
+            if (!m.coeff.is_one()) return false;
+            for (const Expr& f : m.factors)
+                if (!plain_power(f)) return false;
+        } else if (!plain_power(t)) {
+            return false;
+        }
+    }
+    return true;
+}
+
+}  // namespace
+
 // Radicals of symbols (x^(1/2), x^(7/2), ...) are computed with through the exact lift x = u^q,
 // x^(p/q) = u^p for u = x^(1/q) (u^k = exp(k/q log x) = x^(k/q) on the principal branch, the rule
 // L0 already uses): the rational-function kernel then knows (x^(1/2))^2 = x, which makes the result
 // canonical and keeps gcds in fewer generators of lower degree.
 Expr together(const Expr& e) {
     if (e.kind() == Kind::Number || e.kind() == Kind::Symbol || e.kind() == Kind::Constant) return e;
+    if (expanded_plain_polynomial(e)) return e;
+    {
+        CanonicalMemo::Slot& slot = canonical_memo().slot(e);
+        if (slot.value && slot.key == e && slot.value->together) return slot.value->together;
+    }
     check_exponents_fit(e);
     ExprSet gens;
     collect_gens(e, Mode::Rational, gens);
     ExprMap<long> rad = symbol_radicals(gens);
-    if (rad.empty()) return together_from(e, gens);     // one traversal, as before
+    if (rad.empty()) return together_of(*canonical_rf(e, &gens));     // one traversal, as before
     ExprMap<Expr> down;
     Expr lifted = lift_with(e, rad, down);
     return substitute(together_core(lifted), down);
 }
+
+void clear_poly_memo() { g_memo_generation.fetch_add(1, std::memory_order_relaxed); }
 
 Expr lift_symbol_radicals(const Expr& e, ExprMap<Expr>& down, const Expr& keep) {
     ExprSet powers;
@@ -130,7 +231,15 @@ Expr lift_symbol_radicals(const Expr& e, ExprMap<Expr>& down, const Expr& keep) 
 Expr cancel(const Expr& e) { return together(e); }
 
 std::pair<Expr, Expr> fraction(const Expr& e) {
-    Canonical c = canonical_rf(e);
+    if (expanded_plain_polynomial(e)) {   // integer coefficients: the numerator is e itself (see together)
+        auto& a = as<AddNode>(e);
+        bool integral = a.constant.is_integer();
+        for (size_t i = 0; integral && i < a.coeffs.size(); ++i) integral = a.coeffs[i].is_integer();
+        if (integral) return {e, e.ctx()->one()};
+    }
+    CanonicalPtr cp = canonical_rf(e);
+    Canonical& c = *cp;
+    if (c.num) return {c.num, c.den};
     const Space& s = *c.space;
     // Move the numerator's rational content p/q out: N/D = (p N')/(q D).
     auto [a, b] = s.split_I(c.rf.n);
@@ -154,7 +263,9 @@ std::pair<Expr, Expr> fraction(const Expr& e) {
     fmpq_mpoly_scalar_mul_fmpq(n.get(), n.get(), p, s.ctx());
     fmpq_mpoly_scalar_mul_fmpq(d.get(), d.get(), q, s.ctx());
     for (auto* x : {ca, cb, g, p, q}) fmpq_clear(x);
-    return {s.to_expr(n), s.to_expr(d)};
+    c.num = s.to_expr(n);
+    c.den = s.to_expr(d);
+    return {c.num, c.den};
 }
 
 Expr factor(const Expr& e) { return factor(e, false); }
@@ -163,7 +274,8 @@ Expr factor(const Expr& e, bool gaussian) {
     check_deadline();
     if (!gaussian)  // a product given as a product: one factor at a time (factor_product.cpp)
         if (auto r = factor_product_fast(e)) return *r;
-    Canonical c = canonical_rf(e);
+    CanonicalPtr cp = canonical_rf(e);
+    const Canonical& c = *cp;
     check_deadline();
     const Space& s = *c.space;
     Context* ctx = e.ctx();
@@ -184,33 +296,11 @@ Expr factor(const Expr& e, bool gaussian) {
     }
     std::vector<Expr> parts;
     auto factor_into = [&](const MP& p, long sign) {
-        fmpq_mpoly_factor_t f;
-        fmpq_mpoly_factor_init(f, s.ctx());
-        if (!fmpq_mpoly_factor(f, p.get(), s.ctx())) {
-            fmpq_mpoly_factor_clear(f, s.ctx());
-            throw UnsupportedDomainError("factor: FLINT factorisation failed");
-        }
-        fmpq_mpoly_factor_make_integral(f, s.ctx());
-        Num constant(f->constant, Num(0).im());
-        for (slong i = 0; i < f->num; ++i) {
-            MP base(s.ctx());
-            fmpq_mpoly_set(base.get(), f->poly + i, s.ctx());
-            // Normalise each factor: positive leading coefficient, content 1.
-            fmpq_t cnt, lc;
-            fmpq_init(cnt);
-            fmpq_init(lc);
-            fmpq_mpoly_content(cnt, base.get(), s.ctx());
-            fmpq_mpoly_get_term_coeff_fmpq(lc, base.get(), 0, s.ctx());
-            if (fmpq_sgn(lc) < 0) fmpq_neg(cnt, cnt);
-            fmpq_mpoly_scalar_div_fmpq(base.get(), base.get(), cnt, s.ctx());
-            long k = fmpz_get_si(f->exp + i);
-            constant = constant * Num(cnt, Num(0).im()).pow_si(k);
-            fmpq_clear(cnt);
-            fmpq_clear(lc);
-            parts.push_back(pow(s.to_expr(base), integer(ctx, sign * k)));
-        }
+        Num constant;
+        std::vector<std::pair<MP, long>> fs;
+        if (!factor_over_q(s, p, constant, fs)) throw UnsupportedDomainError("factor: FLINT factorisation failed");
+        for (auto& [base, k] : fs) parts.push_back(pow(s.to_expr(base), integer(ctx, sign * k)));
         parts.push_back(number(ctx, sign > 0 ? constant : Num(1) / constant));
-        fmpq_mpoly_factor_clear(f, s.ctx());
     };
     factor_into(c.rf.n, 1);
     if (!c.rf.d.is_one()) factor_into(c.rf.d, -1);
@@ -439,8 +529,7 @@ bool is_rational_in_symbols(const Expr& e) {
 
 std::optional<bool> is_rational_zero(const Expr& e) {
     if (!is_rational_in_symbols(e)) return std::nullopt;
-    Canonical c = canonical_rf(e);
-    return c.rf.n.is_zero();
+    return canonical_rf(e)->rf.n.is_zero();
 }
 
 }  // namespace wolfsymb

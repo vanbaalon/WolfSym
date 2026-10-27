@@ -11,6 +11,7 @@
 #include <unordered_map>
 
 #include "core/deadline.hpp"
+#include "poly/flint_ctx.hpp"
 #include "poly/mpoly.hpp"
 #include "expr/parallel.hpp"
 
@@ -66,14 +67,20 @@ public:
     Expander(Context* ectx, const ExprSet& gen_set, const Budget& budget) : ectx_(ectx), budget_(budget) {
         gens_.assign(gen_set.begin(), gen_set.end());
         std::sort(gens_.begin(), gens_.end(), [](const Expr& a, const Expr& b) { return compare(a, b) < 0; });
-        for (size_t i = 0; i < gens_.size(); ++i) index_.emplace(gens_[i], (slong)i);
+        if (gens_.size() > kLinear)
+            for (size_t i = 0; i < gens_.size(); ++i) index_.emplace(gens_[i], (slong)i);
         ng_ = (slong)gens_.size();
         nv_ = std::max<slong>(1, ng_);  // FLINT needs at least one variable
-        fmpq_mpoly_ctx_init(ctx_, nv_, ORD_DEGLEX);
+        ctx_ = shared_fmpq_ctx(nv_, ORD_DEGLEX);
+        if (!ctx_) {
+            fmpq_mpoly_ctx_init(own_, nv_, ORD_DEGLEX);
+            ctx_ = own_;
+        }
     }
     ~Expander() {
-        fmpq_mpoly_ctx_clear(ctx_);
-        if (have_ctxI_) fmpq_mpoly_ctx_clear(ctxI_);
+        memo_.clear();   // polynomials before their contexts
+        if (ctx_ == own_) fmpq_mpoly_ctx_clear(own_);
+        if (ctxI_ == ownI_) fmpq_mpoly_ctx_clear(ownI_);
     }
     Expander(const Expander&) = delete;
     Expander& operator=(const Expander&) = delete;
@@ -90,26 +97,44 @@ public:
 private:
     // ---------------------------------------------------------------- traversal
 
-    bool is_gen(const Expr& e) const { return index_.count(e) != 0; }
+    // Index of a generator or -1 (a linear scan for few generators).
+    slong gen_index(const Node* e) const {
+        if (gens_.size() > kLinear) {
+            auto it = index_.find(Expr(e));
+            return it == index_.end() ? -1 : it->second;
+        }
+        for (size_t i = 0; i < gens_.size(); ++i)
+            if (gens_[i].get() == e) return (slong)i;
+        return -1;
+    }
+    bool is_gen(const Expr& e) const { return gen_index(e.get()) >= 0; }
 
     std::vector<Expr> order(const Expr& root) {
         std::vector<Expr> out;
-        ExprSet seen;
-        std::vector<std::pair<Expr, bool>> stack{{root, false}};
+        out.reserve(16);
+        NodeVisits seen;
+        SmallVector<std::pair<const Node*, bool>, 32> stack;
+        stack.emplace_back(root.get(), false);
         while (!stack.empty()) {
             auto [n, done] = stack.back();
             stack.pop_back();
-            if (done) { out.push_back(n); continue; }
-            if (!seen.insert(n).second) continue;
-            stack.push_back({n, true});
-            if (is_gen(n) || n.kind() == Kind::Number) continue;
-            switch (n.kind()) {
-                case Kind::Add: for (auto& t : as<AddNode>(n).terms) stack.push_back({t, false}); break;
-                case Kind::Mul: for (auto& f : as<MulNode>(n).factors) stack.push_back({f, false}); break;
-                case Kind::Pow:
-                    // A negative power uses the atom 1/(base) or a shift, not the base.
-                    if (!num_of(as<PowNode>(n).exp).is_negative_real()) stack.push_back({as<PowNode>(n).base, false});
+            if (done) { out.emplace_back(n); continue; }
+            if (!seen.insert(n)) continue;
+            stack.emplace_back(n, true);
+            if (n->kind == Kind::Number || gen_index(n) >= 0) continue;
+            switch (n->kind) {
+                case Kind::Add:
+                    for (auto& t : static_cast<const AddNode*>(n)->terms) stack.emplace_back(t.get(), false);
                     break;
+                case Kind::Mul:
+                    for (auto& f : static_cast<const MulNode*>(n)->factors) stack.emplace_back(f.get(), false);
+                    break;
+                case Kind::Pow: {
+                    // A negative power uses the atom 1/(base) or a shift, not the base.
+                    auto* p = static_cast<const PowNode*>(n);
+                    if (!num_of(p->exp).is_negative_real()) stack.emplace_back(p->base.get(), false);
+                    break;
+                }
                 default: break;
             }
         }
@@ -232,9 +257,12 @@ private:
             r.re = b.re.pow(k);
             return r;
         }
-        if (!have_ctxI_) {
-            fmpq_mpoly_ctx_init(ctxI_, nv_ + 1, ORD_DEGLEX);
-            have_ctxI_ = true;
+        if (!ctxI_) {
+            ctxI_ = shared_fmpq_ctx(nv_ + 1, ORD_DEGLEX);
+            if (!ctxI_) {
+                fmpq_mpoly_ctx_init(ownI_, nv_ + 1, ORD_DEGLEX);
+                ctxI_ = ownI_;
+            }
         }
         std::vector<ulong> e(nv_ + 1);
         fmpq_t c;
@@ -309,8 +337,7 @@ private:
     }
 
     GP step(const Expr& n) {
-        auto g = index_.find(n);
-        if (g != index_.end()) return monomial(g->second, 1);
+        if (slong g = gen_index(n.get()); g >= 0) return monomial(g, 1);
         switch (n.kind()) {
             case Kind::Number:
                 return constant(num_of(n));
@@ -337,10 +364,11 @@ private:
                 auto& p = as<PowNode>(n);
                 long k = num_of(p.exp).get_si();
                 if (k >= 0) return power(memo_.at(p.base), (ulong)k);
-                auto bg = index_.find(p.base);
-                if (bg != index_.end()) return monomial(bg->second, k);
+                if (slong bg = gen_index(p.base.get()); bg >= 0) return monomial(bg, k);
                 // 1/(sum)^k: a power of the atom 1/(sum).
-                return monomial(index_.at(pow(p.base, ectx_->minus_one())), -k);
+                slong atom = gen_index(pow(p.base, ectx_->minus_one()).get());
+                if (atom < 0) throw std::out_of_range("expand: missing 1/(sum) generator");
+                return monomial(atom, -k);
             }
             default:
                 throw Error("InternalError", "E_INTERNAL", "unexpected node in expansion");
@@ -374,8 +402,15 @@ private:
 
     Expr to_expr(const GP& p) {
         struct Term {
-            std::vector<ulong> exps;
+            size_t off;   // exponents at exps_flat[off, off + nv_)
             Num coef;
+        };
+        std::vector<ulong> exps_flat;
+        exps_flat.reserve((size_t)p.length() * nv_);
+        auto keep = [&](const std::vector<ulong>& e) {
+            size_t off = exps_flat.size();
+            exps_flat.insert(exps_flat.end(), e.begin(), e.end());
+            return off;
         };
         // Merge re and im, both in descending deglex order, into Gaussian terms.
         std::vector<Term> terms;
@@ -393,9 +428,9 @@ private:
                 int c = i >= la ? 1 : j >= lb ? -1 : cmp_deglex(ea, eb, nv_);
                 if (c <= 0) fmpq_mpoly_get_term_coeff_fmpq(ca, p.re.get(), i, ctx_);
                 if (c >= 0) fmpq_mpoly_get_term_coeff_fmpq(cb, p.im.get(), j, ctx_);
-                if (c < 0) { terms.push_back({ea, Num(ca, zero)}); ++i; }
-                else if (c > 0) { terms.push_back({eb, Num(zero, cb)}); ++j; }
-                else { terms.push_back({ea, Num(ca, cb)}); ++i; ++j; }
+                if (c < 0) { terms.push_back({keep(ea), Num(ca, zero)}); ++i; }
+                else if (c > 0) { terms.push_back({keep(eb), Num(zero, cb)}); ++j; }
+                else { terms.push_back({keep(ea), Num(ca, cb)}); ++i; ++j; }
             }
             fmpq_clear(ca);
             fmpq_clear(cb);
@@ -412,7 +447,7 @@ private:
             for (auto& t : terms) {
                 std::vector<Expr> f{number(ectx_, t.coef)};
                 for (slong i = 0; i < ng_; ++i) {
-                    slong k = (slong)t.exps[i] - p.shift[i];
+                    slong k = (slong)exps_flat[t.off + i] - p.shift[i];
                     if (k) f.push_back(pow_si(gens_[i], k));
                 }
                 out.push_back(mul(ectx_, f));
@@ -420,11 +455,25 @@ private:
             return add(ectx_, out);
         }
 
-        std::vector<std::unordered_map<slong, Expr>> cache(ng_);
-        auto power_of = [&](slong i, slong k) -> const Expr& {
-            auto it = cache[i].find(k);
-            if (it != cache[i].end()) return it->second;
-            return cache[i].emplace(k, k == 1 ? gens_[i] : pow_si(gens_[i], k)).first->second;
+        // gens_[i]^k, built once per (i, k): a short list, a hash map only for many distinct powers
+        struct Power {
+            slong i, k;
+            Expr value;
+        };
+        SmallVector<Power, 16> powers;
+        std::unordered_map<uint64_t, Expr> many;
+        auto power_of = [&](slong i, slong k) -> Expr {
+            for (const Power& q : powers)
+                if (q.i == i && q.k == k) return q.value;
+            if (powers.size() < 32) {
+                Expr v = k == 1 ? gens_[i] : pow_si(gens_[i], k);
+                powers.push_back(Power{i, k, v});
+                return v;
+            }
+            uint64_t key = ((uint64_t)i << 40) ^ (uint64_t)(k + ((slong)1 << 39));
+            auto it = many.find(key);
+            if (it != many.end()) return it->second;
+            return many.emplace(key, k == 1 ? gens_[i] : pow_si(gens_[i], k)).first->second;
         };
         Num constant(0);
         std::vector<Expr> rests;
@@ -438,7 +487,7 @@ private:
             f.clear();
             slong degree = 0;
             for (slong i = 0; i < ng_; ++i) {
-                slong k = (slong)t.exps[i] - p.shift[i];
+                slong k = (slong)exps_flat[t.off + i] - p.shift[i];
                 if (k) {
                     f.push_back(power_of(i, k));
                     degree += k;
@@ -481,12 +530,14 @@ private:
     Context* ectx_;
     const Budget& budget_;
     std::vector<Expr> gens_;
-    ExprMap<slong> index_;
+    static constexpr size_t kLinear = 8;
+    ExprMap<slong> index_;   // only for more than kLinear generators
     slong ng_ = 0, nv_ = 1;
-    fmpq_mpoly_ctx_t ctx_;
-    fmpq_mpoly_ctx_t ctxI_;
-    bool have_ctxI_ = false;
-    ExprMap<GP> memo_;
+    // Shared contexts (flint_ctx.hpp), or own_/ownI_ beyond the cached number of variables.
+    const fmpq_mpoly_ctx_struct* ctx_ = nullptr;
+    const fmpq_mpoly_ctx_struct* ctxI_ = nullptr;
+    fmpq_mpoly_ctx_t own_, ownI_;
+    NodeMemo<GP> memo_;
 };
 
 }  // namespace

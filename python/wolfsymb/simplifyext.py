@@ -425,6 +425,7 @@ def memo_clear():
     _MEMO.clear()
     _SUBS.clear()
     _clear_call_caches()
+    api._core.clear_poly_memo()  # the kernel's canonical-form memo (cpp/poly, W8-1): cold timings stay cold
 
 
 # -- per-call caches (W6-11) ----------------------------------------------------------------------------------------------

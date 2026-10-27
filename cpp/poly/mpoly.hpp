@@ -2,13 +2,17 @@
 #pragma once
 
 #include <algorithm>
+#include <stdexcept>
 #include <string>
+#include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 #include <flint/fmpq_mpoly.h>
 
 #include "expr/expr.hpp"
 #include "expr/ops.hpp"
+#include "expr/small_vector.hpp"
 #include "poly/poly.hpp"
 
 namespace wolfsymb::poly_detail {
@@ -114,36 +118,102 @@ private:
 
 enum class Mode { Laurent, Rational };
 
+// A set of nodes for the walks over (mostly small) expressions: a linear scan of inline storage, a hash set only
+// beyond it. The walks hold the root, so raw node pointers stay valid.
+class NodeVisits {
+public:
+    NodeVisits() = default;
+    NodeVisits(const NodeVisits&) = delete;
+    NodeVisits& operator=(const NodeVisits&) = delete;
+    bool insert(const Node* n) {   // true when n was not in the set
+        for (size_t i = 0; i < n_; ++i)
+            if (small_[i] == n) return false;
+        if (n_ < kSmall) {
+            small_[n_++] = n;
+            return true;
+        }
+        return more_.insert(n).second;
+    }
+
+private:
+    static constexpr size_t kSmall = 32;
+    const Node* small_[kSmall];
+    size_t n_ = 0;
+    std::unordered_set<const Node*> more_;
+};
+
+// A map from nodes to values for the conversions of (mostly small) expressions: entries in insertion order with
+// a linear search, and a hash index only once there are many. The entries hold their nodes.
+template <class V>
+class NodeMemo {
+public:
+    const V* find(const Expr& e) const {
+        if (index_.empty()) {
+            for (auto& [k, v] : entries_)
+                if (k == e) return &v;
+            return nullptr;
+        }
+        auto it = index_.find(e.get());
+        return it == index_.end() ? nullptr : &entries_[it->second].second;
+    }
+    bool count(const Expr& e) const { return find(e) != nullptr; }
+    const V& at(const Expr& e) const {
+        const V* v = find(e);
+        if (!v) throw std::out_of_range("NodeMemo::at: no entry");
+        return *v;
+    }
+    void clear() {
+        entries_.clear();
+        index_.clear();
+    }
+    void emplace(const Expr& e, V v) {
+        if (find(e)) return;
+        if (entries_.empty()) entries_.reserve(16);
+        entries_.emplace_back(e, std::move(v));
+        if (!index_.empty()) {
+            index_.emplace(e.get(), entries_.size() - 1);
+        } else if (entries_.size() > kLinear) {
+            for (size_t i = 0; i < entries_.size(); ++i) index_.emplace(entries_[i].first.get(), i);
+        }
+    }
+
+private:
+    static constexpr size_t kLinear = 24;
+    std::vector<std::pair<Expr, V>> entries_;
+    std::unordered_map<const Node*, size_t> index_;
+};
+
 inline void collect_gens(const Expr& root, Mode mode, ExprSet& gens) {
-    ExprSet seen;
-    std::vector<Expr> stack{root};
+    NodeVisits seen;
+    SmallVector<const Node*, 32> stack;
+    stack.push_back(root.get());
     while (!stack.empty()) {
-        Expr n = stack.back();
+        const Node* n = stack.back();
         stack.pop_back();
-        if (!seen.insert(n).second) continue;
-        switch (n.kind()) {
+        if (!seen.insert(n)) continue;
+        switch (n->kind) {
             case Kind::Number:
                 break;
             case Kind::Add:
-                for (auto& t : as<AddNode>(n).terms) stack.push_back(t);
+                for (auto& t : static_cast<const AddNode*>(n)->terms) stack.push_back(t.get());
                 break;
             case Kind::Mul:
-                for (auto& f : as<MulNode>(n).factors) stack.push_back(f);
+                for (auto& f : static_cast<const MulNode*>(n)->factors) stack.push_back(f.get());
                 break;
             case Kind::Pow: {
-                auto& p = as<PowNode>(n);
+                auto& p = *static_cast<const PowNode*>(n);
                 if (!is_integer_number(p.exp) || is_number(p.base)) {
-                    gens.insert(n);  // radicals, symbolic and fractional powers are atoms
+                    gens.insert(Expr(n));  // radicals, symbolic and fractional powers are atoms
                 } else if (mode == Mode::Laurent && p.base.kind() == Kind::Add &&
                            num_of(p.exp).is_negative_real()) {
-                    gens.insert(pow(p.base, n.ctx()->minus_one()));  // 1/(sum) is an atom
+                    gens.insert(pow(p.base, n->ctx->minus_one()));  // 1/(sum) is an atom
                 } else {
-                    stack.push_back(p.base);
+                    stack.push_back(p.base.get());
                 }
                 break;
             }
             default:  // symbols, constants, calls
-                gens.insert(n);
+                gens.insert(Expr(n));
         }
     }
 }
@@ -164,10 +234,50 @@ inline void check_terms(double estimate, const Budget& b) {
                                       " terms, above the budget of " + std::to_string(b.max_terms));
 }
 
+// Every integer exponent anywhere in e (inside atoms too) fits a word. A depth-first walk over the inner nodes
+// with reused per-thread buffers: the kernels call it on every operation, and building a post-order list with a
+// hash set cost as much as converting a tiny polynomial.
 inline void check_exponents_fit(const Expr& e) {
-    for (const Expr& n : postorder(e))
-        if (n.kind() == Kind::Pow && is_integer_number(as<PowNode>(n).exp) && !num_of(as<PowNode>(n).exp).fits_si())
-            throw ExpansionBudgetExceeded("integer exponent too large to expand");
+    auto inner = [](const Node* n) {
+        Kind k = n->kind;
+        return k == Kind::Call || k == Kind::Pow || k == Kind::Mul || k == Kind::Add;
+    };
+    if (!inner(e.get())) return;
+    thread_local std::vector<const Node*> stack, seen;
+    stack.clear();
+    seen.clear();
+    std::unordered_set<const Node*> more;   // beyond the first nodes; no allocation while empty
+    auto first_visit = [&](const Node* n) {
+        if (std::find(seen.begin(), seen.end(), n) != seen.end()) return false;
+        if (seen.size() < 48) {
+            seen.push_back(n);
+            return true;
+        }
+        return more.insert(n).second;
+    };
+    auto push = [&](const Expr& k) {
+        if (inner(k.get())) stack.push_back(k.get());
+    };
+    stack.push_back(e.get());
+    while (!stack.empty()) {
+        const Node* n = stack.back();
+        stack.pop_back();
+        if (!first_visit(n)) continue;
+        switch (n->kind) {
+            case Kind::Pow: {
+                auto* p = static_cast<const PowNode*>(n);
+                if (is_integer_number(p->exp) && !num_of(p->exp).fits_si())
+                    throw ExpansionBudgetExceeded("integer exponent too large to expand");
+                push(p->base);
+                push(p->exp);
+                break;
+            }
+            case Kind::Mul: for (const Expr& f : static_cast<const MulNode*>(n)->factors) push(f); break;
+            case Kind::Add: for (const Expr& t : static_cast<const AddNode*>(n)->terms) push(t); break;
+            case Kind::Call: for (const Expr& a : static_cast<const CallNode*>(n)->args) push(a); break;
+            default: break;
+        }
+    }
 }
 
 

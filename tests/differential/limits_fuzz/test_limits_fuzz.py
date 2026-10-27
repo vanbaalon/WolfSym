@@ -13,6 +13,8 @@ import run  # noqa: E402
 def test_no_suspect_limits():
     slow = os.environ.get("WOLFSYMB_SLOW")
     cases = run.make_cases(5 if slow else 11, 1500 if slow else 200)
+    sys.path.insert(0, HERE)      # the spawned workers import `run` by name: this directory must come first
+    sys.modules["run"] = run
     res = run.run_all(cases, workers=3, timeout=2.0)
     bad = [r for r in res if r["status"] == "suspect"]
     assert not bad, [(r["f"], r["point"], r["side"], r.get("result")) for r in bad]

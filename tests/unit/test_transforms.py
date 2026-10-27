@@ -122,11 +122,14 @@ def test_script_bindings():
 def test_corpus_runs_and_round_trips():
     import importlib.util          # a unique module name: other harnesses (limits_fuzz) also have a run.py
     path = Path(__file__).parents[1] / "differential" / "transforms" / "run.py"
-    sys.path.insert(0, str(path.parent))
-    spec = importlib.util.spec_from_file_location("transforms_corpus_run", path)
-    corpus_run = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(corpus_run)
-    rows = corpus_run.run_all()
+    sys.path.insert(0, str(path.parent))         # run.py imports its corpus module from its own directory
+    try:
+        spec = importlib.util.spec_from_file_location("transforms_corpus_run", path)
+        corpus_run = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(corpus_run)
+        rows = corpus_run.run_all()
+    finally:                                     # spawned workers of other harnesses import their own run.py by name
+        sys.path.remove(str(path.parent))
     bad = [r for r in rows if r["result"].startswith("ERROR") or r.get("round_trip", "").startswith("differs")]
     assert not bad, bad
     assert sum(1 for r in rows if r.get("round_trip") == "ok") >= 115

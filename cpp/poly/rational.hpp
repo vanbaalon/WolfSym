@@ -4,11 +4,14 @@
 #pragma once
 
 #include <algorithm>
+#include <optional>
+#include <stdexcept>
 #include <unordered_map>
 #include <utility>
 #include <vector>
 
 #include "core/deadline.hpp"
+#include "poly/flint_ctx.hpp"
 #include "poly/mpoly.hpp"
 
 namespace wolfsymb::poly_detail {
@@ -24,7 +27,9 @@ public:
     }
     // Generators in a given order (the first is the most significant in LEX).
     Space(Context* ectx, std::vector<Expr> ordered) : ectx_(ectx), gens_(std::move(ordered)) { init(); }
-    ~Space() { fmpq_mpoly_ctx_clear(ctx_); }
+    ~Space() {
+        if (ctx_ == own_) fmpq_mpoly_ctx_clear(own_);
+    }
     Space(const Space&) = delete;
     Space& operator=(const Space&) = delete;
 
@@ -33,8 +38,24 @@ public:
     slong iv() const { return iv_; }
     const std::vector<Expr>& gens() const { return gens_; }
     Context* ectx() const { return ectx_; }
-    slong index(const Expr& g) const { return index_.at(g); }
-    bool has(const Expr& g) const { return index_.count(g) != 0; }
+    // Index of a generator, -1 when g is not one (a linear scan for few generators: no hashing).
+    slong find(const Expr& g) const {
+        if (gens_.size() <= kLinear) return find(g.get());
+        auto it = index_.find(g);
+        return it == index_.end() ? -1 : it->second;
+    }
+    slong find(const Node* g) const {
+        if (gens_.size() > kLinear) return find(Expr(g));
+        for (size_t i = 0; i < gens_.size(); ++i)
+            if (gens_[i].get() == g) return (slong)i;
+        return -1;
+    }
+    slong index(const Expr& g) const {
+        slong i = find(g);
+        if (i < 0) throw std::out_of_range("Space::index: not a generator");
+        return i;
+    }
+    bool has(const Expr& g) const { return find(g) >= 0; }
 
     MP zero() const { return MP(ctx_); }
     MP one() const { MP r(ctx_); fmpq_mpoly_one(r.get(), ctx_); return r; }
@@ -66,6 +87,10 @@ public:
     // term and the output stays sorted. The pass works on the integer
     // polynomial under the rational content (pushing rational terms would
     // rescale the content at every step).
+    MP reduce(MP&& p) const {   // a temporary that needs no reduction is moved, not copied
+        if (fmpq_mpoly_degree_si(p.get(), iv_, ctx_) < 2) return std::move(p);
+        return reduce(static_cast<const MP&>(p));
+    }
     MP reduce(const MP& p) const {
         if (fmpq_mpoly_degree_si(p.get(), iv_, ctx_) < 2) return p;
         MP r(ctx_);
@@ -148,15 +173,15 @@ public:
     bool monomial(const Expr& t, std::vector<ulong>& e) const {
         std::fill(e.begin(), e.end(), 0);
         auto factor = [&](const Expr& f) {
-            auto it = index_.find(f);
-            if (it != index_.end()) { e[it->second] += 1; return true; }
+            slong i = find(f);
+            if (i >= 0) { e[i] += 1; return true; }
             if (f.kind() != Kind::Pow) return false;
             auto& p = as<PowNode>(f);
-            auto jt = index_.find(p.base);
-            if (jt == index_.end() || !is_integer_number(p.exp)) return false;
+            slong j = find(p.base);
+            if (j < 0 || !is_integer_number(p.exp)) return false;
             const Num& k = num_of(p.exp);
             if (!k.is_positive_real() || !k.fits_si()) return false;
-            e[jt->second] += (ulong)k.get_si();
+            e[j] += (ulong)k.get_si();
             return true;
         };
         if (t.kind() == Kind::Mul) {
@@ -186,11 +211,27 @@ public:
     Expr to_expr_fast(const MP& p, const std::vector<slong>* shift) const {
         slong len = p.length();
         std::vector<slong> exps(nv_), prev(nv_);
-        std::vector<std::unordered_map<slong, Expr>> powcache(gens_.size());
-        auto power = [&](slong i, slong k) -> const Expr& {
-            auto it = powcache[i].find(k);
-            if (it != powcache[i].end()) return it->second;
-            return powcache[i].emplace(k, pow_si(gens_[i], k)).first->second;
+        // gens_[i]^k, built once per (i, k): a short list (a hash map only for many distinct powers)
+        struct Power {
+            slong i, k;
+            Expr value;
+        };
+        SmallVector<Power, 16> powers;
+        std::unordered_map<uint64_t, Expr> many;
+        auto power = [&](slong i, slong k) -> Expr {
+            if (powers.size() < 32) {
+                for (const Power& q : powers)
+                    if (q.i == i && q.k == k) return q.value;
+                Expr v = pow_si(gens_[i], k);
+                powers.push_back(Power{i, k, v});
+                return v;
+            }
+            for (const Power& q : powers)
+                if (q.i == i && q.k == k) return q.value;
+            uint64_t key = ((uint64_t)i << 40) ^ (uint64_t)(k + ((slong)1 << 39));
+            auto it = many.find(key);
+            if (it != many.end()) return it->second;
+            return many.emplace(key, pow_si(gens_[i], k)).first->second;
         };
         fmpq_t c, zero;
         fmpq_init(c);
@@ -207,7 +248,7 @@ public:
         Num coef;
         auto flush = [&]() {
             if (!have_prev || coef.is_zero()) return;
-            std::vector<Expr> f;
+            SmallVector<Expr, 8> f;
             slong degree = 0;
             for (slong i = 0; i < iv_; ++i) {
                 slong k = prev[i] - (shift ? (*shift)[i] : 0);
@@ -215,8 +256,8 @@ public:
                 degree += k;
             }
             if (f.empty()) constant += coef;
-            else if (f.size() == 1) terms.push_back({f[0], coef, degree});
-            else terms.push_back({make_mul_l0(ectx_, Num(1), std::move(f)), coef, degree});
+            else if (f.size() == 1) terms.push_back({std::move(f[0]), coef, degree});
+            else terms.push_back({make_mul_l0(ectx_, Num(1), std::vector<Expr>(f.begin(), f.end())), coef, degree});
         };
         for (slong t = 0; t < len; ++t) {
             fmpq_mpoly_get_term_coeff_fmpq(c, p.get(), t, ctx_);
@@ -287,17 +328,24 @@ public:
 
 private:
     void init() {
-        for (size_t i = 0; i < gens_.size(); ++i) index_.emplace(gens_[i], (slong)i);
+        if (gens_.size() > kLinear)
+            for (size_t i = 0; i < gens_.size(); ++i) index_.emplace(gens_[i], (slong)i);
         nv_ = (slong)gens_.size() + 1;
         iv_ = nv_ - 1;
-        fmpq_mpoly_ctx_init(ctx_, nv_, ORD_LEX);
+        ctx_ = shared_fmpq_ctx(nv_, ORD_LEX);
+        if (!ctx_) {
+            fmpq_mpoly_ctx_init(own_, nv_, ORD_LEX);
+            ctx_ = own_;
+        }
     }
 
     Context* ectx_;
     std::vector<Expr> gens_;
-    ExprMap<slong> index_;
+    static constexpr size_t kLinear = 8;
+    ExprMap<slong> index_;   // only for more than kLinear generators
     slong nv_ = 0, iv_ = 0;
-    fmpq_mpoly_ctx_t ctx_;
+    const fmpq_mpoly_ctx_struct* ctx_ = nullptr;   // shared (flint_ctx.hpp), or own_ for many generators
+    fmpq_mpoly_ctx_t own_;
 };
 
 // Post-order over the polynomial structure only: generators and numbers are
@@ -306,28 +354,33 @@ private:
 // converter reads them directly as exponent vectors).
 inline std::vector<Expr> poly_postorder(const Expr& root, const Space& s, Mode mode, bool skip_monomials = false) {
     std::vector<Expr> out;
+    out.reserve(16);
     std::vector<ulong> scratch(s.nv());
-    ExprSet seen;
-    std::vector<std::pair<Expr, bool>> stack{{root, false}};
+    NodeVisits seen;
+    SmallVector<std::pair<const Node*, bool>, 32> stack;
+    stack.emplace_back(root.get(), false);
     while (!stack.empty()) {
         auto [n, expanded] = stack.back();
         stack.pop_back();
-        if (expanded) { out.push_back(n); continue; }
-        if (!seen.insert(n).second) continue;
-        stack.push_back({n, true});
-        if (s.has(n) || n.kind() == Kind::Number) continue;
-        switch (n.kind()) {
+        if (expanded) { out.emplace_back(n); continue; }
+        if (!seen.insert(n)) continue;
+        stack.emplace_back(n, true);
+        if (n->kind == Kind::Number || s.find(n) >= 0) continue;
+        switch (n->kind) {
             case Kind::Add:
-                for (auto& t : as<AddNode>(n).terms)
-                    if (!skip_monomials || !s.monomial(t, scratch)) stack.push_back({t, false});
+                for (auto& t : static_cast<const AddNode*>(n)->terms)
+                    if (!skip_monomials || !s.monomial(t, scratch)) stack.emplace_back(t.get(), false);
                 break;
-            case Kind::Mul: for (auto& f : as<MulNode>(n).factors) stack.push_back({f, false}); break;
-            case Kind::Pow:
+            case Kind::Mul:
+                for (auto& f : static_cast<const MulNode*>(n)->factors) stack.emplace_back(f.get(), false);
+                break;
+            case Kind::Pow: {
                 // In Laurent mode a negative power uses the atom 1/(base) or a
                 // shift, so the base itself is not converted.
-                if (mode == Mode::Rational || !num_of(as<PowNode>(n).exp).is_negative_real())
-                    stack.push_back({as<PowNode>(n).base, false});
+                auto* p = static_cast<const PowNode*>(n);
+                if (mode == Mode::Rational || !num_of(p->exp).is_negative_real()) stack.emplace_back(p->base.get(), false);
                 break;
+            }
             default: break;
         }
     }
@@ -358,8 +411,8 @@ public:
     // positive leading coefficient.
     RF canonicalize(RF r) const {
         check_deadline();
-        r.n = s_.reduce(r.n);
-        r.d = s_.reduce(r.d);
+        r.n = s_.reduce(std::move(r.n));
+        r.d = s_.reduce(std::move(r.d));
         if (r.d.is_zero()) throw DivisionByZeroError("division by zero in a rational function");
         if (r.n.is_zero()) return RF{s_.zero(), s_.one()};
         if (s_.has_I(r.d)) {
@@ -388,6 +441,15 @@ public:
                 MP mono = s_.monomial(ms);
                 r.n = r.n.exact_div(mono);
                 r.d = r.d.exact_div(mono);
+            }
+        } else if (!s_.has_I(r.n)) {
+            // gcd(A, 0, D) = gcd(A, D) (FLINT's gcds are monic, so the result is the same polynomial)
+            MP g(s_.ctx());
+            if (!fmpq_mpoly_gcd(g.get(), r.n.get(), r.d.get(), s_.ctx()))
+                throw UnsupportedDomainError("polynomial gcd failed (exponents too large)");
+            if (!g.is_one() && !g.is_zero()) {
+                r.n = r.n.exact_div(g);
+                r.d = r.d.exact_div(g);
             }
         } else {
             auto [a, b] = s_.split_I(r.n);
@@ -430,16 +492,26 @@ public:
         check_deadline();
         if (x.n.is_zero() || y.n.is_zero()) return RF{s_.zero(), s_.one()};
         // (a/b)(c/d) = ((a/g1)(c/g2)) / ((b/g2)(d/g1)) with g1 = gcd(a, d), g2 = gcd(c, b)
-        MP a = x.n, b = x.d, c = y.n, d = y.d;
-        if (!d.is_one() && !a.is_constant()) {
-            MP g1 = gcd(a, d);
-            if (!g1.is_one()) { a = a.exact_div(g1); d = d.exact_div(g1); }
+        // (the operands are only copied when a gcd is not 1)
+        const MP *a = &x.n, *b = &x.d, *c = &y.n, *d = &y.d;
+        std::optional<MP> a1, b1, c1, d1;
+        if (!d->is_one() && !a->is_constant()) {
+            MP g1 = gcd(*a, *d);
+            if (!g1.is_one()) {
+                a = &a1.emplace(a->exact_div(g1));
+                d = &d1.emplace(d->exact_div(g1));
+            }
         }
-        if (!b.is_one() && !c.is_constant()) {
-            MP g2 = gcd(c, b);
-            if (!g2.is_one()) { c = c.exact_div(g2); b = b.exact_div(g2); }
+        if (!b->is_one() && !c->is_constant()) {
+            MP g2 = gcd(*c, *b);
+            if (!g2.is_one()) {
+                c = &c1.emplace(c->exact_div(g2));
+                b = &b1.emplace(b->exact_div(g2));
+            }
         }
-        return normalize(RF{a * c, b * d});
+        if (b->is_one()) return normalize(RF{*a * *c, *d});
+        if (d->is_one()) return normalize(RF{*a * *c, *b});
+        return normalize(RF{*a * *c, *b * *d});
     }
     RF power(const RF& x, long k) const {
         if (k < 0 && x.n.is_zero()) throw DivisionByZeroError("division by zero");
@@ -448,6 +520,8 @@ public:
             return canonicalize(RF{s_.pow_reduced(x.d, (ulong)(-k)), s_.pow_reduced(x.n, (ulong)(-k))});
         }
         // powers of a fraction in lowest terms stay in lowest terms
+        if (k == 1) return x;
+        if (k == -1) return normalize(RF{x.d, x.n});
         if (k >= 0) return normalize(RF{x.n.pow((ulong)k), x.d.pow((ulong)k)});
         return normalize(RF{x.d.pow((ulong)(-k)), x.n.pow((ulong)(-k))});
     }
@@ -474,8 +548,10 @@ private:
         fmpq_mpoly_content(c, r.d.get(), s_.ctx());
         fmpq_mpoly_get_term_coeff_fmpq(lc, r.d.get(), 0, s_.ctx());
         if (fmpq_sgn(lc) < 0) fmpq_neg(c, c);
-        fmpq_mpoly_scalar_div_fmpq(r.d.get(), r.d.get(), c, s_.ctx());
-        fmpq_mpoly_scalar_div_fmpq(r.n.get(), r.n.get(), c, s_.ctx());
+        if (!fmpq_is_one(c)) {   // already primitive with a positive leading coefficient: nothing to divide
+            fmpq_mpoly_scalar_div_fmpq(r.d.get(), r.d.get(), c, s_.ctx());
+            fmpq_mpoly_scalar_div_fmpq(r.n.get(), r.n.get(), c, s_.ctx());
+        }
         fmpq_clear(c);
         fmpq_clear(lc);
         return r;
@@ -500,7 +576,7 @@ private:
     }
 
     RF step(const Expr& n) {
-        if (s_.has(n)) return make(s_.gen(s_.index(n)));
+        if (slong i = s_.find(n); i >= 0) return make(s_.gen(i));
         switch (n.kind()) {
             case Kind::Number:
                 return make(s_.constant(num_of(n)));
@@ -513,6 +589,7 @@ private:
                 std::vector<RF> fractions;
                 std::vector<MP> polys;
                 TermSink sink(s_.ctx());
+                sink.reserve(a.terms.size() + 1);
                 std::vector<ulong> e(s_.nv());
                 auto push_num = [&](const Num& c, std::vector<ulong>& ex) {
                     ex[s_.iv()] = 0;
@@ -559,6 +636,11 @@ private:
             }
             case Kind::Mul: {
                 auto& m = as<MulNode>(n);
+                if (m.coeff.is_one() && !m.factors.empty()) {   // 1 * f1 * f2 ...: start from f1, not from 1
+                    RF r = memo_.at(m.factors[0]);
+                    for (size_t i = 1; i < m.factors.size(); ++i) r = times(r, memo_.at(m.factors[i]));
+                    return r;
+                }
                 RF r = make(s_.constant(m.coeff));
                 for (auto& f : m.factors) r = times(r, memo_.at(f));
                 return r;
@@ -573,7 +655,7 @@ private:
     }
 
     const Space& s_;
-    ExprMap<RF> memo_;
+    NodeMemo<RF> memo_;
 };
 
 }  // namespace wolfsymb::poly_detail

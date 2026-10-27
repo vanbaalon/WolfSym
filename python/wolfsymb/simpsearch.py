@@ -468,27 +468,13 @@ def cancel_sums(e, facts, clock, lim, search, signs=None):
 _RULE_INFO: dict = {}
 
 
-_SPECS: dict = {}
-
-
 def _rule_heads(rule_name):
+    """(function heads of the left side, its kind, whether the first rule of that name is an expanding one)."""
     got = _RULE_INFO.get(rule_name)
     if got is None:
-        from .simprules import EXPANDING, RULES, _parse_rule
-        from .simprules_data import MOVES
-        if not _SPECS:
-            _SPECS.update((s["name"], s) for s in MOVES + EXPANDING + RULES)    # first occurrence wins, as next() did
-        spec = _SPECS[rule_name]
-        lhs = _parse_rule(spec)[0]
-        heads, kinds = set(), set()
-        stack = [lhs]
-        while stack:
-            x = stack.pop()
-            if x.kind == "call":
-                heads.add(x.name)
-            kinds.add(x.kind)
-            stack.extend(x.args)
-        got = _RULE_INFO[rule_name] = (frozenset(heads), lhs.kind, spec in EXPANDING)
+        from .simprules import _index
+        lh, kind, exp = _index().NAMES[rule_name]
+        got = _RULE_INFO[rule_name] = (frozenset(lh), kind, exp)
     return got
 
 
@@ -527,8 +513,9 @@ def _rule_table():
     """(normal, expanding, extra rules, per-rule (rule, name, heads, kind) for all of them), built once against the
     shared active-facts proxy (simprules.shared_rule_sets); every use is inside simprules.bind(facts)."""
     if not _TABLE:
-        from .simprules import EXPANDING, RULES, _calls_of, _parse_rule
+        from .simprules import EXPANDING, RULES, _index
         from .simprules_data import MOVES
+        ix = _index()
         specs = [(0, i, sp) for i, sp in enumerate(RULES)] + [(1, i, sp) for i, sp in enumerate(EXPANDING)] \
             + [(2, i, sp) for i, sp in enumerate(MOVES)]
         # rules are compiled on first use (_rule_at): a cold call compiles only those its expression can reach
@@ -536,8 +523,8 @@ def _rule_table():
         sat = []                            # saturation rules with (lhs heads, rhs heads) for the closure in _sat_rules
         for k, (w, i, sp) in enumerate(specs):
             if w == 1 or (w == 2 and not sp.get("single")):
-                lhs, rhs, _alts, _syms = _parse_rule(sp)
-                sat.append((k, _calls_of(lhs), frozenset() if isinstance(rhs, str) else _calls_of(rhs)))
+                lh, rh, _kind = (ix.RULES, ix.EXPANDING, ix.MOVES)[w][i]
+                sat.append((k, frozenset(lh), frozenset(rh)))
         by_head, by_kind = {}, {}           # which rules a node can match: by a function head it shares, or by its kind
         for i, r in enumerate(info):
             if r.heads:

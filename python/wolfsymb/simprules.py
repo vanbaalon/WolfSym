@@ -238,35 +238,63 @@ _FUNCTIONS = {"minusOneShift": _minus_one_shift, "sqrtQuotient": _sqrt_quotient,
 _PARSED: dict = {}
 
 
+class _Parsed:
+    """A rule's parsed text. The left side is parsed on first use (it is what the pattern compiler needs); the right
+    side and the side conditions are parsed when a match first needs them: a cold call compiles the rules its head
+    index selects (about 70 for sin/cos) and few of them ever match."""
+    __slots__ = ("spec", "syms", "lhs", "_rhs", "_when")
+
+    def __init__(self, spec):
+        self.spec = spec
+        self.syms = {n: api.symbol(n) for n in spec["vars"]}
+        self.lhs = api.parse(spec["lhs"])
+        self._rhs = self._when = None
+        if self.lhs.kind == "symbol":   # the parser already evaluated the left side away
+            raise ValueError(f"rule {spec['name']}: the left side evaluates to {self.lhs}")
+
+    @property
+    def rhs(self):
+        if self._rhs is None:
+            r = self.spec["rhs"]
+            self._rhs = r if r.startswith("fn:") else api.parse(r)
+            if self.lhs == self._rhs and not self.spec.get("nocheck"):
+                raise ValueError(f"rule {self.spec['name']}: the left side evaluates to {self.lhs}")
+        return self._rhs
+
+    @property
+    def when(self):
+        if self._when is None:
+            self._when = [[api.parse(p) for p in alt] for alt in self.spec["when"]]
+        return self._when
+
+    def __iter__(self):
+        return iter((self.lhs, self.rhs, self.when, self.syms))
+
+
 def _parse_rule(spec):
     got = _PARSED.get(spec["name"])
     if got is None:
-        syms = {n: api.symbol(n) for n in spec["vars"]}
-        lhs = api.parse(spec["lhs"])
-        rhs = spec["rhs"] if spec["rhs"].startswith("fn:") else api.parse(spec["rhs"])
-        if lhs.kind == "symbol" or (lhs == rhs and not spec.get("nocheck")):  # the parser already evaluated the left side away
-            raise ValueError(f"rule {spec['name']}: the left side evaluates to {lhs}")
-        got = (lhs, rhs,
-               [[api.parse(p) for p in alt] for alt in spec["when"]], syms)
-        _PARSED[spec["name"]] = got
+        got = _PARSED[spec["name"]] = _Parsed(spec)
     return got
 
 
 def _build(spec, facts, expanding=False):
-    lhs, rhs, alternatives, syms = _parse_rule(spec)
+    parsed = _parse_rule(spec)
+    lhs, syms = parsed.lhs, parsed.syms
     types = spec.get("types", {})
     tests = {n: (lambda e, _f=_TYPES[t]: _f(facts, e)) for n, t in types.items()}
     blanks = {n: blank(n, test=tests.get(n)) for n in syms}
     budget = spec.get("cost", 0)
-
-    fn = _FUNCTIONS[rhs[3:]] if isinstance(rhs, str) else None
+    has_when = bool(spec["when"])
+    rhs_text = spec["rhs"]
+    fn = _FUNCTIONS[rhs_text[3:]] if rhs_text.startswith("fn:") else None
 
     def make(b):
-        return fn(b) if fn else api.substitute(rhs, {syms[n]: b[n] for n in syms})
+        return fn(b) if fn else api.substitute(parsed.rhs, {syms[n]: b[n] for n in syms})
 
     def cond(b):
         sub = {syms[n]: b[n] for n in syms}
-        if alternatives and not any(all(holds(facts, api.substitute(p, sub)) for p in alt) for alt in alternatives):
+        if has_when and not any(all(holds(facts, api.substitute(p, sub)) for p in alt) for alt in parsed.when):
             return False
         return expanding or api.leaf_count(make(b)) <= api.leaf_count(api.substitute(lhs, sub)) + budget
 
@@ -365,17 +393,7 @@ _TRIGGERS = None
 def _triggers():
     global _TRIGGERS
     if _TRIGGERS is None:
-        heads = set()
-        for spec in RULES + EXPANDING:
-            e = api.parse(spec["lhs"])
-            stack = [e]
-            while stack:
-                x = stack.pop()
-                if x.kind == "call":
-                    heads.add(x.name)
-                stack.extend(x.args)
-        heads.add("atan")
-        _TRIGGERS = frozenset(heads)
+        _TRIGGERS = frozenset(_index().TRIGGERS)
     return _TRIGGERS
 
 
@@ -427,11 +445,55 @@ def _calls_of(e):
 def _spec_heads(which):
     got = _HEADS.get(which)
     if got is None:
-        got = _HEADS[which] = []
-        for spec in (RULES if which == 0 else EXPANDING):
-            lhs, rhs, _alts, _syms = _parse_rule(spec)
-            got.append((_calls_of(lhs), frozenset() if isinstance(rhs, str) else _calls_of(rhs)))
+        ix = _index()
+        got = _HEADS[which] = [(frozenset(lh), frozenset(rh)) for lh, rh, _k in (ix.RULES, ix.EXPANDING)[which]]
     return got
+
+
+def compute_index():
+    """The head index of the rule tables computed from the rule text (what ``simprules_index.py`` stores; regenerate
+    with ``tools/gen_simprules_index.py``, ``tests/test_simprules_index.py`` checks that it is fresh)."""
+    from .simprules_data import MOVES
+
+    def spec_info(spec):
+        lhs, rhs, _alts, _syms = _parse_rule(spec)
+        return (tuple(sorted(_calls_of(lhs))), () if isinstance(rhs, str) else tuple(sorted(_calls_of(rhs))), lhs.kind)
+
+    trig = set()
+    for spec in RULES + EXPANDING:
+        e = api.parse(spec["lhs"])
+        stack = [e]
+        while stack:
+            x = stack.pop()
+            if x.kind == "call":
+                trig.add(x.name)
+            stack.extend(x.args)
+    trig.add("atan")
+    names = {}
+    for spec in MOVES + EXPANDING + RULES:      # first occurrence wins
+        if spec["name"] not in names:
+            names[spec["name"]] = spec_info(spec)[::2] + (spec in EXPANDING,)
+    return {"TRIGGERS": tuple(sorted(trig)),
+            "RULES": [spec_info(s) for s in RULES], "EXPANDING": [spec_info(s) for s in EXPANDING],
+            "MOVES": [spec_info(s) for s in MOVES], "NAMES": names}
+
+
+_IDX = None
+
+
+def _index():
+    """The stored head index (``simprules_index``), or the computed one when the module is missing or stale in size."""
+    global _IDX
+    if _IDX is None:
+        try:
+            from . import simprules_index as m
+            if not (len(m.RULES) == len(RULES) and len(m.EXPANDING) == len(EXPANDING)):
+                raise ImportError("stale")
+        except ImportError:
+            import types
+            m = types.SimpleNamespace(**compute_index())
+        _IDX = m
+    return _IDX
 
 
 def _indexed(e, which, rules=None, heads=None):

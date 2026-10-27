@@ -15,6 +15,7 @@
 
 #include "core/deadline.hpp"
 #include "expr/ops.hpp"
+#include "poly/factor_q.hpp"
 #include "poly/mpoly.hpp"
 #include "poly/rational.hpp"
 #include "poly/univariate.hpp"
@@ -67,32 +68,10 @@ std::optional<Expr> factor_product_fast(const Expr& e) {
     for (size_t j = 0; j < given.size(); ++j) {
         check_deadline();
         long kj = given[j].second;
-        fmpq_mpoly_factor_t f;
-        fmpq_mpoly_factor_init(f, s.ctx());
-        if (!fmpq_mpoly_factor(f, polys[j].get(), s.ctx())) {
-            fmpq_mpoly_factor_clear(f, s.ctx());
-            return std::nullopt;
-        }
-        fmpq_mpoly_factor_make_integral(f, s.ctx());
-        Num constant(f->constant, Num(0).im());
-        for (slong i = 0; i < f->num; ++i) {
-            MP base(s.ctx());
-            fmpq_mpoly_set(base.get(), f->poly + i, s.ctx());
-            // Normalise each factor as factor() does: positive leading coefficient, content 1.
-            fmpq_t cnt, lc;
-            fmpq_init(cnt);
-            fmpq_init(lc);
-            fmpq_mpoly_content(cnt, base.get(), s.ctx());
-            fmpq_mpoly_get_term_coeff_fmpq(lc, base.get(), 0, s.ctx());
-            if (fmpq_sgn(lc) < 0) fmpq_neg(cnt, cnt);
-            fmpq_mpoly_scalar_div_fmpq(base.get(), base.get(), cnt, s.ctx());
-            long k = fmpz_get_si(f->exp + i);
-            constant = constant * Num(cnt, Num(0).im()).pow_si(k);
-            fmpq_clear(cnt);
-            fmpq_clear(lc);
-            parts.push_back(pow(s.to_expr(base), integer(ctx, k * kj)));
-        }
-        fmpq_mpoly_factor_clear(f, s.ctx());
+        Num constant;
+        std::vector<std::pair<MP, long>> fs;
+        if (!factor_over_q(s, polys[j], constant, fs)) return std::nullopt;
+        for (auto& [base, k] : fs) parts.push_back(pow(s.to_expr(base), integer(ctx, k * kj)));
         parts.push_back(number(ctx, constant.pow_si(kj)));
     }
     return mul(ctx, parts);

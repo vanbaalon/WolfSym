@@ -39,6 +39,10 @@ Expr together(const Expr& e);
 // `down` receives u -> x^(1/q) to map results back; e is returned unchanged when there is nothing to lift.
 Expr lift_symbol_radicals(const Expr& e, ExprMap<Expr>& down, const Expr& keep = Expr());
 Expr cancel(const Expr& e);
+// together, fraction, factor, numerator and denominator keep the canonical forms of the last expressions they
+// converted on each thread (a small table; repeated questions about one node skip the conversion). Empties the
+// tables of all threads, e.g. so that a benchmark times fresh inputs cold.
+void clear_poly_memo();
 // (numerator, denominator), both with integer coefficients.
 std::pair<Expr, Expr> fraction(const Expr& e);
 
