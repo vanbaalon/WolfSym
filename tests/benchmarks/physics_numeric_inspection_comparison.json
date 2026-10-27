@@ -1,0 +1,1450 @@
+{
+  "baseline": "c626006",
+  "native_sha256": "b77e0be1553d2152c2e42d59859a2bbf80002a14f22d22a495966ae236fc976f",
+  "rows": [
+    {
+      "name": "diagonal1000",
+      "first_speedup": 0.954446918599051,
+      "warm_speedup": 0.8886480461558687,
+      "mathematica_over_wolf_first": 2.2705298078268914,
+      "mathematica_over_wolf_warm": 44.25469403579682
+    },
+    {
+      "name": "chain300",
+      "first_speedup": 0.9632797837101901,
+      "warm_speedup": 0.9361460128057776,
+      "mathematica_over_wolf_first": 0.8335060113005259,
+      "mathematica_over_wolf_warm": 13.708530993523635
+    },
+    {
+      "name": "band2300",
+      "first_speedup": 0.8601390879593889,
+      "warm_speedup": 0.8863692587136972,
+      "mathematica_over_wolf_first": 0.8868027793748766,
+      "mathematica_over_wolf_warm": 15.077570148084142
+    },
+    {
+      "name": "dense20",
+      "first_speedup": 1.0650501575229514,
+      "warm_speedup": 0.6653187621644515,
+      "mathematica_over_wolf_first": 0.30610283887019746,
+      "mathematica_over_wolf_warm": 1.660628305756611
+    },
+    {
+      "name": "dense100",
+      "first_speedup": 0.7929769238490049,
+      "warm_speedup": 0.9547709186025476,
+      "mathematica_over_wolf_first": 0.09466530030040708,
+      "mathematica_over_wolf_warm": 2.7739132140198652
+    },
+    {
+      "name": "dense300",
+      "first_speedup": 0.8661721663847983,
+      "warm_speedup": 0.9884967911761278,
+      "mathematica_over_wolf_first": 0.1151134323911041,
+      "mathematica_over_wolf_warm": 5.6227495438597055
+    },
+    {
+      "name": "dense400",
+      "first_speedup": 0.8681751110964513,
+      "warm_speedup": 0.9650635096044188,
+      "mathematica_over_wolf_first": 0.16668268701764474,
+      "mathematica_over_wolf_warm": 9.203289902558566
+    },
+    {
+      "name": "fullDense100",
+      "first_speedup": 1.0425647064646855,
+      "warm_speedup": 0.8781125866523394,
+      "mathematica_over_wolf_first": 0.6769274595537985,
+      "mathematica_over_wolf_warm": 42.580801507065225
+    },
+    {
+      "name": "dense600",
+      "first_speedup": 0.872277210994166,
+      "warm_speedup": 0.9727179507771644,
+      "mathematica_over_wolf_first": 0.18956683634800026,
+      "mathematica_over_wolf_warm": 10.488611670769666
+    },
+    {
+      "name": "fullDense200",
+      "first_speedup": 1.1394848850675134,
+      "warm_speedup": 0.9074876225676637,
+      "mathematica_over_wolf_first": 0.7021160401800824,
+      "mathematica_over_wolf_warm": 64.47938657224474
+    },
+    {
+      "name": "quartic40",
+      "first_speedup": 0.9491990176174477,
+      "warm_speedup": 0.9094143952200336,
+      "mathematica_over_wolf_first": 0.0958975547727461,
+      "mathematica_over_wolf_warm": 0.12831861013094698
+    }
+  ],
+  "audit": [
+    {
+      "name": "dense300",
+      "retained": [
+        {
+          "cold": 0.16142929205670953,
+          "warm": [
+            0.003745208028703928,
+            0.003438082989305258,
+            0.0033759998623281717,
+            0.003529750043526292,
+            0.0035832920111715794,
+            0.0035193341318517923,
+            0.003417499829083681
+          ],
+          "cache": [
+            {
+              "entries": 1,
+              "accounted_bytes": 254902,
+              "budget_bytes": 16777216,
+              "hits": 7,
+              "misses": 1,
+              "evictions": 0,
+              "bypasses": 0
+            },
+            {
+              "entries": 1,
+              "accounted_bytes": 1729432,
+              "budget_bytes": 8388608,
+              "hits": 7,
+              "misses": 1,
+              "evictions": 0,
+              "bypasses": 0
+            }
+          ]
+        },
+        {
+          "cold": 0.15727212489582598,
+          "warm": [
+            0.0036357080098241568,
+            0.0034538330510258675,
+            0.0033702498767524958,
+            0.0033479169942438602,
+            0.0032769159879535437,
+            0.0032428340055048466,
+            0.003369959071278572
+          ],
+          "cache": [
+            {
+              "entries": 1,
+              "accounted_bytes": 254902,
+              "budget_bytes": 16777216,
+              "hits": 7,
+              "misses": 1,
+              "evictions": 0,
+              "bypasses": 0
+            },
+            {
+              "entries": 1,
+              "accounted_bytes": 1729432,
+              "budget_bytes": 8388608,
+              "hits": 7,
+              "misses": 1,
+              "evictions": 0,
+              "bypasses": 0
+            }
+          ]
+        },
+        {
+          "cold": 0.1612088750116527,
+          "warm": [
+            0.0042063340079039335,
+            0.0037391670048236847,
+            0.0035552079789340496,
+            0.0037716671358793974,
+            0.0038697081618010998,
+            0.003838416887447238,
+            0.0038289171643555164
+          ],
+          "cache": [
+            {
+              "entries": 1,
+              "accounted_bytes": 254902,
+              "budget_bytes": 16777216,
+              "hits": 7,
+              "misses": 1,
+              "evictions": 0,
+              "bypasses": 0
+            },
+            {
+              "entries": 1,
+              "accounted_bytes": 1729432,
+              "budget_bytes": 8388608,
+              "hits": 7,
+              "misses": 1,
+              "evictions": 0,
+              "bypasses": 0
+            }
+          ]
+        },
+        {
+          "cold": 0.15400216588750482,
+          "warm": [
+            0.003681750036776066,
+            0.003439082996919751,
+            0.0035210000351071358,
+            0.0035804579965770245,
+            0.003602290991693735,
+            0.0035380420740693808,
+            0.0036806249991059303
+          ],
+          "cache": [
+            {
+              "entries": 1,
+              "accounted_bytes": 254902,
+              "budget_bytes": 16777216,
+              "hits": 7,
+              "misses": 1,
+              "evictions": 0,
+              "bypasses": 0
+            },
+            {
+              "entries": 1,
+              "accounted_bytes": 1729432,
+              "budget_bytes": 8388608,
+              "hits": 7,
+              "misses": 1,
+              "evictions": 0,
+              "bypasses": 0
+            }
+          ]
+        }
+      ],
+      "discarded": [
+        {
+          "cold": 0.1545192920602858,
+          "warm": [
+            0.0035949579905718565,
+            0.0034607078414410353,
+            0.0033632908016443253,
+            0.003932040883228183,
+            0.0037315411027520895,
+            0.003407042007893324,
+            0.0037748748436570168
+          ],
+          "cache": [
+            {
+              "entries": 1,
+              "accounted_bytes": 254902,
+              "budget_bytes": 16777216,
+              "hits": 7,
+              "misses": 1,
+              "evictions": 0,
+              "bypasses": 0
+            },
+            {
+              "entries": 1,
+              "accounted_bytes": 1729432,
+              "budget_bytes": 8388608,
+              "hits": 7,
+              "misses": 1,
+              "evictions": 0,
+              "bypasses": 0
+            }
+          ]
+        },
+        {
+          "cold": 0.15256249997764826,
+          "warm": [
+            0.0037965828087180853,
+            0.0034970829728990793,
+            0.0034304580185562372,
+            0.0036870830226689577,
+            0.003515582997351885,
+            0.003716333070769906,
+            0.0035035840701311827
+          ],
+          "cache": [
+            {
+              "entries": 1,
+              "accounted_bytes": 254902,
+              "budget_bytes": 16777216,
+              "hits": 7,
+              "misses": 1,
+              "evictions": 0,
+              "bypasses": 0
+            },
+            {
+              "entries": 1,
+              "accounted_bytes": 1729432,
+              "budget_bytes": 8388608,
+              "hits": 7,
+              "misses": 1,
+              "evictions": 0,
+              "bypasses": 0
+            }
+          ]
+        },
+        {
+          "cold": 0.15940545895136893,
+          "warm": [
+            0.0038528749719262123,
+            0.0035987920127809048,
+            0.003787500085309148,
+            0.003780124941840768,
+            0.0035903339739888906,
+            0.0035485420376062393,
+            0.0034611669834703207
+          ],
+          "cache": [
+            {
+              "entries": 1,
+              "accounted_bytes": 254902,
+              "budget_bytes": 16777216,
+              "hits": 7,
+              "misses": 1,
+              "evictions": 0,
+              "bypasses": 0
+            },
+            {
+              "entries": 1,
+              "accounted_bytes": 1729432,
+              "budget_bytes": 8388608,
+              "hits": 7,
+              "misses": 1,
+              "evictions": 0,
+              "bypasses": 0
+            }
+          ]
+        },
+        {
+          "cold": 0.15638575004413724,
+          "warm": [
+            0.003673375118523836,
+            0.003590791020542383,
+            0.0034054170828312635,
+            0.003632958047091961,
+            0.0037268330343067646,
+            0.0037356670945882797,
+            0.003402415895834565
+          ],
+          "cache": [
+            {
+              "entries": 1,
+              "accounted_bytes": 254902,
+              "budget_bytes": 16777216,
+              "hits": 7,
+              "misses": 1,
+              "evictions": 0,
+              "bypasses": 0
+            },
+            {
+              "entries": 1,
+              "accounted_bytes": 1729432,
+              "budget_bytes": 8388608,
+              "hits": 7,
+              "misses": 1,
+              "evictions": 0,
+              "bypasses": 0
+            }
+          ]
+        }
+      ],
+      "summary": {
+        "retained": {
+          "cold": 0.15924049995373935,
+          "warm": 0.003546625026501715
+        },
+        "discarded": {
+          "cold": 0.15545252105221152,
+          "warm": 0.0035968750016763806
+        }
+      }
+    },
+    {
+      "name": "fullDense100",
+      "retained": [
+        {
+          "cold": 0.066255500074476,
+          "warm": [
+            0.0012960410676896572,
+            0.000998874893411994,
+            0.000969666987657547,
+            0.0010761250741779804,
+            0.0009911658708006144,
+            0.0010504170786589384,
+            0.0009710839949548244
+          ],
+          "cache": [
+            {
+              "entries": 1,
+              "accounted_bytes": 1032008,
+              "budget_bytes": 16777216,
+              "hits": 7,
+              "misses": 1,
+              "evictions": 0,
+              "bypasses": 0
+            },
+            {
+              "entries": 1,
+              "accounted_bytes": 1147680,
+              "budget_bytes": 8388608,
+              "hits": 7,
+              "misses": 1,
+              "evictions": 0,
+              "bypasses": 0
+            }
+          ]
+        },
+        {
+          "cold": 0.06652312492951751,
+          "warm": [
+            0.0013415832072496414,
+            0.0010398328304290771,
+            0.0010144580155611038,
+            0.0011257501319050789,
+            0.0009986658114939928,
+            0.0010473330039530993,
+            0.0010972910095006227
+          ],
+          "cache": [
+            {
+              "entries": 1,
+              "accounted_bytes": 1032008,
+              "budget_bytes": 16777216,
+              "hits": 7,
+              "misses": 1,
+              "evictions": 0,
+              "bypasses": 0
+            },
+            {
+              "entries": 1,
+              "accounted_bytes": 1147680,
+              "budget_bytes": 8388608,
+              "hits": 7,
+              "misses": 1,
+              "evictions": 0,
+              "bypasses": 0
+            }
+          ]
+        },
+        {
+          "cold": 0.06636766693554819,
+          "warm": [
+            0.0015696249902248383,
+            0.001160208135843277,
+            0.0010905838571488857,
+            0.0011668328661471605,
+            0.0010232909116894007,
+            0.0010057499166578054,
+            0.001003915909677744
+          ],
+          "cache": [
+            {
+              "entries": 1,
+              "accounted_bytes": 1032008,
+              "budget_bytes": 16777216,
+              "hits": 7,
+              "misses": 1,
+              "evictions": 0,
+              "bypasses": 0
+            },
+            {
+              "entries": 1,
+              "accounted_bytes": 1147680,
+              "budget_bytes": 8388608,
+              "hits": 7,
+              "misses": 1,
+              "evictions": 0,
+              "bypasses": 0
+            }
+          ]
+        },
+        {
+          "cold": 0.0650688330642879,
+          "warm": [
+            0.0013749171048402786,
+            0.0010063338559120893,
+            0.0009486251510679722,
+            0.0010472082067281008,
+            0.0009306659922003746,
+            0.0009219169151037931,
+            0.000931750051677227
+          ],
+          "cache": [
+            {
+              "entries": 1,
+              "accounted_bytes": 1032008,
+              "budget_bytes": 16777216,
+              "hits": 7,
+              "misses": 1,
+              "evictions": 0,
+              "bypasses": 0
+            },
+            {
+              "entries": 1,
+              "accounted_bytes": 1147680,
+              "budget_bytes": 8388608,
+              "hits": 7,
+              "misses": 1,
+              "evictions": 0,
+              "bypasses": 0
+            }
+          ]
+        }
+      ],
+      "discarded": [
+        {
+          "cold": 0.07336670812219381,
+          "warm": [
+            0.0013844170607626438,
+            0.0010970421135425568,
+            0.0010668749455362558,
+            0.0013671659398823977,
+            0.001095999963581562,
+            0.0010523749515414238,
+            0.0010898341424763203
+          ],
+          "cache": [
+            {
+              "entries": 1,
+              "accounted_bytes": 1032008,
+              "budget_bytes": 16777216,
+              "hits": 7,
+              "misses": 1,
+              "evictions": 0,
+              "bypasses": 0
+            },
+            {
+              "entries": 1,
+              "accounted_bytes": 802712,
+              "budget_bytes": 8388608,
+              "hits": 7,
+              "misses": 1,
+              "evictions": 0,
+              "bypasses": 0
+            }
+          ]
+        },
+        {
+          "cold": 0.07465679082088172,
+          "warm": [
+            0.0013082500081509352,
+            0.0010319577995687723,
+            0.0009708341676741838,
+            0.0010858748573809862,
+            0.0009581251069903374,
+            0.0009547499939799309,
+            0.0009503751061856747
+          ],
+          "cache": [
+            {
+              "entries": 1,
+              "accounted_bytes": 1032008,
+              "budget_bytes": 16777216,
+              "hits": 7,
+              "misses": 1,
+              "evictions": 0,
+              "bypasses": 0
+            },
+            {
+              "entries": 1,
+              "accounted_bytes": 802712,
+              "budget_bytes": 8388608,
+              "hits": 7,
+              "misses": 1,
+              "evictions": 0,
+              "bypasses": 0
+            }
+          ]
+        },
+        {
+          "cold": 0.07441329210996628,
+          "warm": [
+            0.0013238750398159027,
+            0.0010299580171704292,
+            0.0009556249715387821,
+            0.0010463749058544636,
+            0.0009237078484147787,
+            0.0011430839076638222,
+            0.0009586669038981199
+          ],
+          "cache": [
+            {
+              "entries": 1,
+              "accounted_bytes": 1032008,
+              "budget_bytes": 16777216,
+              "hits": 7,
+              "misses": 1,
+              "evictions": 0,
+              "bypasses": 0
+            },
+            {
+              "entries": 1,
+              "accounted_bytes": 802712,
+              "budget_bytes": 8388608,
+              "hits": 7,
+              "misses": 1,
+              "evictions": 0,
+              "bypasses": 0
+            }
+          ]
+        },
+        {
+          "cold": 0.07391704199835658,
+          "warm": [
+            0.0012222910299897194,
+            0.000961249927058816,
+            0.0009375421795994043,
+            0.0010829998645931482,
+            0.000924374908208847,
+            0.0009174579754471779,
+            0.0009180419147014618
+          ],
+          "cache": [
+            {
+              "entries": 1,
+              "accounted_bytes": 1032008,
+              "budget_bytes": 16777216,
+              "hits": 7,
+              "misses": 1,
+              "evictions": 0,
+              "bypasses": 0
+            },
+            {
+              "entries": 1,
+              "accounted_bytes": 802712,
+              "budget_bytes": 8388608,
+              "hits": 7,
+              "misses": 1,
+              "evictions": 0,
+              "bypasses": 0
+            }
+          ]
+        }
+      ],
+      "summary": {
+        "retained": {
+          "cold": 0.0663115835050121,
+          "warm": 0.001031561871059239
+        },
+        "discarded": {
+          "cold": 0.07416516705416143,
+          "warm": 0.001039166352711618
+        }
+      }
+    },
+    {
+      "name": "dense600",
+      "retained": [
+        {
+          "cold": 0.6185533329844475,
+          "warm": [
+            0.012224667007103562,
+            0.011751791927963495,
+            0.011684499913826585,
+            0.012907166965305805,
+            0.012615334009751678,
+            0.01261333399452269,
+            0.012399165891110897
+          ],
+          "cache": [
+            {
+              "entries": 1,
+              "accounted_bytes": 512420,
+              "budget_bytes": 16777216,
+              "hits": 7,
+              "misses": 1,
+              "evictions": 0,
+              "bypasses": 0
+            },
+            {
+              "entries": 1,
+              "accounted_bytes": 6337432,
+              "budget_bytes": 8388608,
+              "hits": 7,
+              "misses": 1,
+              "evictions": 0,
+              "bypasses": 0
+            }
+          ]
+        },
+        {
+          "cold": 0.6204591249115765,
+          "warm": [
+            0.01341104181483388,
+            0.014021540991961956,
+            0.013955374946817756,
+            0.013626584084704518,
+            0.013602250022813678,
+            0.014273917069658637,
+            0.013097374932840466
+          ],
+          "cache": [
+            {
+              "entries": 1,
+              "accounted_bytes": 512420,
+              "budget_bytes": 16777216,
+              "hits": 7,
+              "misses": 1,
+              "evictions": 0,
+              "bypasses": 0
+            },
+            {
+              "entries": 1,
+              "accounted_bytes": 6337432,
+              "budget_bytes": 8388608,
+              "hits": 7,
+              "misses": 1,
+              "evictions": 0,
+              "bypasses": 0
+            }
+          ]
+        },
+        {
+          "cold": 0.6012089170981199,
+          "warm": [
+            0.012884250143542886,
+            0.012411833042278886,
+            0.012003500014543533,
+            0.012107915943488479,
+            0.01239025010727346,
+            0.012280500028282404,
+            0.012091916985809803
+          ],
+          "cache": [
+            {
+              "entries": 1,
+              "accounted_bytes": 512420,
+              "budget_bytes": 16777216,
+              "hits": 7,
+              "misses": 1,
+              "evictions": 0,
+              "bypasses": 0
+            },
+            {
+              "entries": 1,
+              "accounted_bytes": 6337432,
+              "budget_bytes": 8388608,
+              "hits": 7,
+              "misses": 1,
+              "evictions": 0,
+              "bypasses": 0
+            }
+          ]
+        },
+        {
+          "cold": 0.5959158749319613,
+          "warm": [
+            0.011928792111575603,
+            0.012149000074714422,
+            0.012205499922856688,
+            0.012364499969407916,
+            0.012162250000983477,
+            0.012093457859009504,
+            0.01189312501810491
+          ],
+          "cache": [
+            {
+              "entries": 1,
+              "accounted_bytes": 512420,
+              "budget_bytes": 16777216,
+              "hits": 7,
+              "misses": 1,
+              "evictions": 0,
+              "bypasses": 0
+            },
+            {
+              "entries": 1,
+              "accounted_bytes": 6337432,
+              "budget_bytes": 8388608,
+              "hits": 7,
+              "misses": 1,
+              "evictions": 0,
+              "bypasses": 0
+            }
+          ]
+        }
+      ],
+      "discarded": [
+        {
+          "cold": 0.5996830840595067,
+          "warm": [
+            0.01234599994495511,
+            0.012184832943603396,
+            0.01211250014603138,
+            0.011884958017617464,
+            0.01167733408510685,
+            0.012035749852657318,
+            0.011949250008910894
+          ],
+          "cache": [
+            {
+              "entries": 1,
+              "accounted_bytes": 512420,
+              "budget_bytes": 16777216,
+              "hits": 7,
+              "misses": 1,
+              "evictions": 0,
+              "bypasses": 0
+            },
+            {
+              "entries": 1,
+              "accounted_bytes": 6337432,
+              "budget_bytes": 8388608,
+              "hits": 7,
+              "misses": 1,
+              "evictions": 0,
+              "bypasses": 0
+            }
+          ]
+        },
+        {
+          "cold": 0.5961010411847383,
+          "warm": [
+            0.012363082962110639,
+            0.012306875083595514,
+            0.011969042010605335,
+            0.01252550003118813,
+            0.012446665903553367,
+            0.012182540958747268,
+            0.013871541013941169
+          ],
+          "cache": [
+            {
+              "entries": 1,
+              "accounted_bytes": 512420,
+              "budget_bytes": 16777216,
+              "hits": 7,
+              "misses": 1,
+              "evictions": 0,
+              "bypasses": 0
+            },
+            {
+              "entries": 1,
+              "accounted_bytes": 6337432,
+              "budget_bytes": 8388608,
+              "hits": 7,
+              "misses": 1,
+              "evictions": 0,
+              "bypasses": 0
+            }
+          ]
+        },
+        {
+          "cold": 0.5908059999346733,
+          "warm": [
+            0.011975083965808153,
+            0.013183708069846034,
+            0.012144917156547308,
+            0.01181358308531344,
+            0.012151208007708192,
+            0.012022999813780189,
+            0.01239795796573162
+          ],
+          "cache": [
+            {
+              "entries": 1,
+              "accounted_bytes": 512420,
+              "budget_bytes": 16777216,
+              "hits": 7,
+              "misses": 1,
+              "evictions": 0,
+              "bypasses": 0
+            },
+            {
+              "entries": 1,
+              "accounted_bytes": 6337432,
+              "budget_bytes": 8388608,
+              "hits": 7,
+              "misses": 1,
+              "evictions": 0,
+              "bypasses": 0
+            }
+          ]
+        },
+        {
+          "cold": 0.59307025000453,
+          "warm": [
+            0.011767958058044314,
+            0.012044667033478618,
+            0.01202662498690188,
+            0.012119667138904333,
+            0.012191375019028783,
+            0.011861792067065835,
+            0.012448083143681288
+          ],
+          "cache": [
+            {
+              "entries": 1,
+              "accounted_bytes": 512420,
+              "budget_bytes": 16777216,
+              "hits": 7,
+              "misses": 1,
+              "evictions": 0,
+              "bypasses": 0
+            },
+            {
+              "entries": 1,
+              "accounted_bytes": 6337432,
+              "budget_bytes": 8388608,
+              "hits": 7,
+              "misses": 1,
+              "evictions": 0,
+              "bypasses": 0
+            }
+          ]
+        }
+      ],
+      "summary": {
+        "retained": {
+          "cold": 0.6098811250412837,
+          "warm": 0.012377375038340688
+        },
+        "discarded": {
+          "cold": 0.5945856455946341,
+          "warm": 0.01213229214772582
+        }
+      }
+    },
+    {
+      "name": "fullDense200",
+      "retained": [
+        {
+          "cold": 0.276472584111616,
+          "warm": [
+            0.003431124845519662,
+            0.0028729161713272333,
+            0.0030342908576130867,
+            0.003292334033176303,
+            0.0028701669070869684,
+            0.0029227500781416893,
+            0.002839083084836602
+          ],
+          "cache": [
+            {
+              "entries": 1,
+              "accounted_bytes": 4073722,
+              "budget_bytes": 16777216,
+              "hits": 7,
+              "misses": 1,
+              "evictions": 0,
+              "bypasses": 0
+            },
+            {
+              "entries": 1,
+              "accounted_bytes": 4203424,
+              "budget_bytes": 8388608,
+              "hits": 7,
+              "misses": 1,
+              "evictions": 0,
+              "bypasses": 0
+            }
+          ]
+        },
+        {
+          "cold": 0.27688850020058453,
+          "warm": [
+            0.0035888340789824724,
+            0.003288750071078539,
+            0.0029466671403497458,
+            0.0034486250951886177,
+            0.002958207856863737,
+            0.0030406250152736902,
+            0.00346929207444191
+          ],
+          "cache": [
+            {
+              "entries": 1,
+              "accounted_bytes": 4073722,
+              "budget_bytes": 16777216,
+              "hits": 7,
+              "misses": 1,
+              "evictions": 0,
+              "bypasses": 0
+            },
+            {
+              "entries": 1,
+              "accounted_bytes": 4203424,
+              "budget_bytes": 8388608,
+              "hits": 7,
+              "misses": 1,
+              "evictions": 0,
+              "bypasses": 0
+            }
+          ]
+        },
+        {
+          "cold": 0.25472795800305903,
+          "warm": [
+            0.0035617919638752937,
+            0.002916625002399087,
+            0.0028014169074594975,
+            0.0033263331279158592,
+            0.003325875150039792,
+            0.0029120000544935465,
+            0.00282979104667902
+          ],
+          "cache": [
+            {
+              "entries": 1,
+              "accounted_bytes": 4073722,
+              "budget_bytes": 16777216,
+              "hits": 7,
+              "misses": 1,
+              "evictions": 0,
+              "bypasses": 0
+            },
+            {
+              "entries": 1,
+              "accounted_bytes": 4203424,
+              "budget_bytes": 8388608,
+              "hits": 7,
+              "misses": 1,
+              "evictions": 0,
+              "bypasses": 0
+            }
+          ]
+        },
+        {
+          "cold": 0.2711515419650823,
+          "warm": [
+            0.0033869161270558834,
+            0.0029027911368757486,
+            0.002785000018775463,
+            0.0032588751055300236,
+            0.0029954160563647747,
+            0.0028518331237137318,
+            0.0027975421398878098
+          ],
+          "cache": [
+            {
+              "entries": 1,
+              "accounted_bytes": 4073722,
+              "budget_bytes": 16777216,
+              "hits": 7,
+              "misses": 1,
+              "evictions": 0,
+              "bypasses": 0
+            },
+            {
+              "entries": 1,
+              "accounted_bytes": 4203424,
+              "budget_bytes": 8388608,
+              "hits": 7,
+              "misses": 1,
+              "evictions": 0,
+              "bypasses": 0
+            }
+          ]
+        }
+      ],
+      "discarded": [
+        {
+          "cold": 0.31025891611352563,
+          "warm": [
+            0.003799166064709425,
+            0.0029707499779760838,
+            0.002941875020042062,
+            0.0036970830988138914,
+            0.0029042079113423824,
+            0.0030004160944372416,
+            0.0029484580736607313
+          ],
+          "cache": [
+            {
+              "entries": 1,
+              "accounted_bytes": 4073722,
+              "budget_bytes": 16777216,
+              "hits": 7,
+              "misses": 1,
+              "evictions": 0,
+              "bypasses": 0
+            },
+            {
+              "entries": 1,
+              "accounted_bytes": 2876120,
+              "budget_bytes": 8388608,
+              "hits": 7,
+              "misses": 1,
+              "evictions": 0,
+              "bypasses": 0
+            }
+          ]
+        },
+        {
+          "cold": 0.3179348330013454,
+          "warm": [
+            0.003601000178605318,
+            0.00285950000397861,
+            0.002759041963145137,
+            0.003223415929824114,
+            0.003014500020071864,
+            0.002888916991651058,
+            0.0027999579906463623
+          ],
+          "cache": [
+            {
+              "entries": 1,
+              "accounted_bytes": 4073722,
+              "budget_bytes": 16777216,
+              "hits": 7,
+              "misses": 1,
+              "evictions": 0,
+              "bypasses": 0
+            },
+            {
+              "entries": 1,
+              "accounted_bytes": 2876120,
+              "budget_bytes": 8388608,
+              "hits": 7,
+              "misses": 1,
+              "evictions": 0,
+              "bypasses": 0
+            }
+          ]
+        },
+        {
+          "cold": 0.2959971660748124,
+          "warm": [
+            0.003705209121108055,
+            0.003172749886289239,
+            0.0029768329113721848,
+            0.0037195829208940268,
+            0.002945458982139826,
+            0.0028582080267369747,
+            0.0029202920850366354
+          ],
+          "cache": [
+            {
+              "entries": 1,
+              "accounted_bytes": 4073722,
+              "budget_bytes": 16777216,
+              "hits": 7,
+              "misses": 1,
+              "evictions": 0,
+              "bypasses": 0
+            },
+            {
+              "entries": 1,
+              "accounted_bytes": 2876120,
+              "budget_bytes": 8388608,
+              "hits": 7,
+              "misses": 1,
+              "evictions": 0,
+              "bypasses": 0
+            }
+          ]
+        },
+        {
+          "cold": 0.2986187911592424,
+          "warm": [
+            0.0036523339804261923,
+            0.0031224170234054327,
+            0.0028687920421361923,
+            0.0033406249713152647,
+            0.0028828750364482403,
+            0.003014707937836647,
+            0.002817499917000532
+          ],
+          "cache": [
+            {
+              "entries": 1,
+              "accounted_bytes": 4073722,
+              "budget_bytes": 16777216,
+              "hits": 7,
+              "misses": 1,
+              "evictions": 0,
+              "bypasses": 0
+            },
+            {
+              "entries": 1,
+              "accounted_bytes": 2876120,
+              "budget_bytes": 8388608,
+              "hits": 7,
+              "misses": 1,
+              "evictions": 0,
+              "bypasses": 0
+            }
+          ]
+        }
+      ],
+      "summary": {
+        "retained": {
+          "cold": 0.27381206303834915,
+          "warm": 0.002976811956614256
+        },
+        "discarded": {
+          "cold": 0.304438853636384,
+          "warm": 0.0029737914446741343
+        }
+      }
+    },
+    {
+      "name": "quartic40",
+      "retained": [
+        {
+          "cold": 0.012852667132392526,
+          "warm": [
+            0.0051663341000676155,
+            0.005536000011488795,
+            0.005327207967638969,
+            0.005570166977122426,
+            0.0052527920342981815,
+            0.005179791012778878,
+            0.00516408309340477
+          ],
+          "cache": [
+            {
+              "entries": 3,
+              "accounted_bytes": 95178,
+              "budget_bytes": 16777216,
+              "hits": 1413,
+              "misses": 3,
+              "evictions": 0,
+              "bypasses": 0
+            },
+            {
+              "entries": 1,
+              "accounted_bytes": 78488,
+              "budget_bytes": 8388608,
+              "hits": 7,
+              "misses": 1,
+              "evictions": 0,
+              "bypasses": 0
+            }
+          ]
+        },
+        {
+          "cold": 0.012904999777674675,
+          "warm": [
+            0.005214500008150935,
+            0.005228915950283408,
+            0.00506641692481935,
+            0.0059330828953534365,
+            0.005203499924391508,
+            0.005197874968871474,
+            0.005107042146846652
+          ],
+          "cache": [
+            {
+              "entries": 3,
+              "accounted_bytes": 95178,
+              "budget_bytes": 16777216,
+              "hits": 1413,
+              "misses": 3,
+              "evictions": 0,
+              "bypasses": 0
+            },
+            {
+              "entries": 1,
+              "accounted_bytes": 78488,
+              "budget_bytes": 8388608,
+              "hits": 7,
+              "misses": 1,
+              "evictions": 0,
+              "bypasses": 0
+            }
+          ]
+        },
+        {
+          "cold": 0.012233333894982934,
+          "warm": [
+            0.005693542072549462,
+            0.005257833981886506,
+            0.005146584007889032,
+            0.005389290861785412,
+            0.0060665421187877655,
+            0.006028250092640519,
+            0.0051212920807302
+          ],
+          "cache": [
+            {
+              "entries": 3,
+              "accounted_bytes": 95178,
+              "budget_bytes": 16777216,
+              "hits": 1413,
+              "misses": 3,
+              "evictions": 0,
+              "bypasses": 0
+            },
+            {
+              "entries": 1,
+              "accounted_bytes": 78488,
+              "budget_bytes": 8388608,
+              "hits": 7,
+              "misses": 1,
+              "evictions": 0,
+              "bypasses": 0
+            }
+          ]
+        },
+        {
+          "cold": 0.013851790921762586,
+          "warm": [
+            0.005193874938413501,
+            0.00543962512165308,
+            0.00533166597597301,
+            0.005463208071887493,
+            0.005412291968241334,
+            0.005382583010941744,
+            0.00550412479788065
+          ],
+          "cache": [
+            {
+              "entries": 3,
+              "accounted_bytes": 95178,
+              "budget_bytes": 16777216,
+              "hits": 1413,
+              "misses": 3,
+              "evictions": 0,
+              "bypasses": 0
+            },
+            {
+              "entries": 1,
+              "accounted_bytes": 78488,
+              "budget_bytes": 8388608,
+              "hits": 7,
+              "misses": 1,
+              "evictions": 0,
+              "bypasses": 0
+            }
+          ]
+        }
+      ],
+      "discarded": [
+        {
+          "cold": 0.012268665945157409,
+          "warm": [
+            0.005129125202074647,
+            0.005079042166471481,
+            0.005116624990478158,
+            0.005107000004500151,
+            0.005272499984130263,
+            0.0052285420242697,
+            0.005703457864001393
+          ],
+          "cache": [
+            {
+              "entries": 3,
+              "accounted_bytes": 95178,
+              "budget_bytes": 16777216,
+              "hits": 1413,
+              "misses": 3,
+              "evictions": 0,
+              "bypasses": 0
+            },
+            {
+              "entries": 1,
+              "accounted_bytes": 78488,
+              "budget_bytes": 8388608,
+              "hits": 7,
+              "misses": 1,
+              "evictions": 0,
+              "bypasses": 0
+            }
+          ]
+        },
+        {
+          "cold": 0.012750666122883558,
+          "warm": [
+            0.005482665961608291,
+            0.005371457897126675,
+            0.005926084006205201,
+            0.00651974999345839,
+            0.005712374811992049,
+            0.005319125019013882,
+            0.005646917037665844
+          ],
+          "cache": [
+            {
+              "entries": 3,
+              "accounted_bytes": 95178,
+              "budget_bytes": 16777216,
+              "hits": 1413,
+              "misses": 3,
+              "evictions": 0,
+              "bypasses": 0
+            },
+            {
+              "entries": 1,
+              "accounted_bytes": 78488,
+              "budget_bytes": 8388608,
+              "hits": 7,
+              "misses": 1,
+              "evictions": 0,
+              "bypasses": 0
+            }
+          ]
+        },
+        {
+          "cold": 0.012218666961416602,
+          "warm": [
+            0.0054800419602543116,
+            0.0058466249611228704,
+            0.005864541046321392,
+            0.005426916992291808,
+            0.005307124927639961,
+            0.00519979209639132,
+            0.005470834206789732
+          ],
+          "cache": [
+            {
+              "entries": 3,
+              "accounted_bytes": 95178,
+              "budget_bytes": 16777216,
+              "hits": 1413,
+              "misses": 3,
+              "evictions": 0,
+              "bypasses": 0
+            },
+            {
+              "entries": 1,
+              "accounted_bytes": 78488,
+              "budget_bytes": 8388608,
+              "hits": 7,
+              "misses": 1,
+              "evictions": 0,
+              "bypasses": 0
+            }
+          ]
+        },
+        {
+          "cold": 0.012446500128135085,
+          "warm": [
+            0.004971249960362911,
+            0.005128792021423578,
+            0.005566874984651804,
+            0.00519162486307323,
+            0.00534999999217689,
+            0.0053189999889582396,
+            0.005220791790634394
+          ],
+          "cache": [
+            {
+              "entries": 3,
+              "accounted_bytes": 95178,
+              "budget_bytes": 16777216,
+              "hits": 1413,
+              "misses": 3,
+              "evictions": 0,
+              "bypasses": 0
+            },
+            {
+              "entries": 1,
+              "accounted_bytes": 78488,
+              "budget_bytes": 8388608,
+              "hits": 7,
+              "misses": 1,
+              "evictions": 0,
+              "bypasses": 0
+            }
+          ]
+        }
+      ],
+      "summary": {
+        "retained": {
+          "cold": 0.0128788334550336,
+          "warm": 0.005292520974762738
+        },
+        "discarded": {
+          "cold": 0.012357583036646247,
+          "warm": 0.005334562505595386
+        }
+      }
+    }
+  ]
+}

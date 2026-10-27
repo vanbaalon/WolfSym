@@ -372,3 +372,15 @@ implementation, new AD algorithm, GPU code or library dependency is introduced.
 The report includes native-identical paired measurements, general dense/nonlinear
 controls, original profile records and fresh Wolfram Research comparisons.
 Sparse coloring, HVP and compiler/GPU methods in the dated review remain proposals.
+
+## Bounded numerical graph-inspection reuse
+
+The [inspection-reuse follow-up](physics-numeric-inspection.md) retains immutable
+DAG inspection within explicit size limits and reuses it for lowering/accounting.
+This is original integration of standard graph reuse, not a new differentiation
+algorithm. Existing Python/NumPy/SciPy, mpmath, FLINT/Arb and Wolfram Research
+attribution remains applicable. A Python `functools.reduce`/`operator.add` compiler
+experiment was measured and rejected; it is an archived benchmark artifact only.
+No new dependency, external source implementation, GPU backend or WolfNum path is
+added. The report preserves the memory trade-off, noisy standalone measurements,
+balanced audit, modern-method proposal status and remaining Mathematica deficits.

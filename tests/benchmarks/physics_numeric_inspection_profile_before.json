@@ -1,0 +1,279 @@
+{
+  "case": "fullDense200",
+  "label": "parent-c626006",
+  "native_sha256": "b77e0be1553d2152c2e42d59859a2bbf80002a14f22d22a495966ae236fc976f",
+  "total_calls": 1152445,
+  "total_seconds": 0.4184396220000001,
+  "rows": [
+    {
+      "file": "physics_affine_gradient.py",
+      "line": 27,
+      "function": "<lambda>",
+      "primitive_calls": 1,
+      "calls": 1,
+      "self_seconds": 4.0420000000000004e-06,
+      "cumulative_seconds": 0.418709209
+    },
+    {
+      "file": "diagnostics.py",
+      "line": 321,
+      "function": "call",
+      "primitive_calls": 1,
+      "calls": 1,
+      "self_seconds": 1.8958e-05,
+      "cumulative_seconds": 0.418705042
+    },
+    {
+      "file": "numerics/optimize.py",
+      "line": 464,
+      "function": "find_minimum",
+      "primitive_calls": 1,
+      "calls": 1,
+      "self_seconds": 7.3929e-05,
+      "cumulative_seconds": 0.418686084
+    },
+    {
+      "file": "numerics/optimize.py",
+      "line": 293,
+      "function": "__init__",
+      "primitive_calls": 1,
+      "calls": 1,
+      "self_seconds": 0.004083698,
+      "cumulative_seconds": 0.22156008300000002
+    },
+    {
+      "file": "numerics/optimize.py",
+      "line": 259,
+      "function": "_prepared_derivatives",
+      "primitive_calls": 1,
+      "calls": 1,
+      "self_seconds": 0.0037931700000000002,
+      "cumulative_seconds": 0.21603254200000002
+    },
+    {
+      "file": "numerics/optimize.py",
+      "line": 333,
+      "function": "eval",
+      "primitive_calls": 5,
+      "calls": 5,
+      "self_seconds": 1.2998000000000002e-05,
+      "cumulative_seconds": 0.194477916
+    },
+    {
+      "file": "numerics/optimize.py",
+      "line": 137,
+      "function": "values",
+      "primitive_calls": 1,
+      "calls": 1,
+      "self_seconds": 1.0793e-05,
+      "cumulative_seconds": 0.19438695900000003
+    },
+    {
+      "file": "numerics/functions.py",
+      "line": 92,
+      "function": "_values",
+      "primitive_calls": 1,
+      "calls": 1,
+      "self_seconds": 0.0027277910000000002,
+      "cumulative_seconds": 0.194373166
+    },
+    {
+      "file": "numerics/functions.py",
+      "line": 116,
+      "function": "_eval_expr",
+      "primitive_calls": 1,
+      "calls": 1,
+      "self_seconds": 0.00144179,
+      "cumulative_seconds": 0.191608667
+    },
+    {
+      "file": "numerics/functions.py",
+      "line": 272,
+      "function": "_walk_many",
+      "primitive_calls": 4,
+      "calls": 4,
+      "self_seconds": 0.08696226500000001,
+      "cumulative_seconds": 0.14737470900000002
+    },
+    {
+      "file": "numerics/functions.py",
+      "line": 328,
+      "function": "_compile_program",
+      "primitive_calls": 1,
+      "calls": 1,
+      "self_seconds": 0.0065857730000000005,
+      "cumulative_seconds": 0.098417584
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "function": "<built-in method builtins.compile>",
+      "primitive_calls": 1,
+      "calls": 1,
+      "self_seconds": 0.076914042,
+      "cumulative_seconds": 0.076914042
+    },
+    {
+      "file": "numerics/optimize.py",
+      "line": 80,
+      "function": "_derivatives",
+      "primitive_calls": 1,
+      "calls": 1,
+      "self_seconds": 0.006021423000000001,
+      "cumulative_seconds": 0.076404792
+    },
+    {
+      "file": "api.py",
+      "line": 1828,
+      "function": "gradient",
+      "primitive_calls": 201,
+      "calls": 201,
+      "self_seconds": 0.055362961,
+      "cumulative_seconds": 0.055391878000000005
+    },
+    {
+      "file": "numerics/optimize.py",
+      "line": 126,
+      "function": "__init__",
+      "primitive_calls": 3,
+      "calls": 3,
+      "self_seconds": 0.0034620040000000003,
+      "cumulative_seconds": 0.054584625000000005
+    },
+    {
+      "file": "numerics/functions.py",
+      "line": 293,
+      "function": "_lower_instructions",
+      "primitive_calls": 1,
+      "calls": 1,
+      "self_seconds": 0.024139630000000002,
+      "cumulative_seconds": 0.048847584000000006
+    },
+    {
+      "file": "numerics/functions.py",
+      "line": 44,
+      "function": "__init__",
+      "primitive_calls": 1,
+      "calls": 1,
+      "self_seconds": 0.00021924300000000001,
+      "cumulative_seconds": 0.044043209
+    },
+    {
+      "file": "numerics/functions.py",
+      "line": 290,
+      "function": "_walk",
+      "primitive_calls": 1,
+      "calls": 1,
+      "self_seconds": 0.000191625,
+      "cumulative_seconds": 0.041462458
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "function": "<method 'extend' of 'list' objects>",
+      "primitive_calls": 67508,
+      "calls": 67508,
+      "self_seconds": 0.012968752,
+      "cumulative_seconds": 0.035827727000000004
+    },
+    {
+      "file": "api.py",
+      "line": 746,
+      "function": "free_symbols",
+      "primitive_calls": 20828,
+      "calls": 20828,
+      "self_seconds": 0.029636976000000002,
+      "cumulative_seconds": 0.032006421
+    },
+    {
+      "file": "numerics/optimize.py",
+      "line": 230,
+      "function": "_affine_offsets",
+      "primitive_calls": 1,
+      "calls": 1,
+      "self_seconds": 0.010180352,
+      "cumulative_seconds": 0.025584958
+    },
+    {
+      "file": "numerics/functions.py",
+      "line": 285,
+      "function": "<genexpr>",
+      "primitive_calls": 134209,
+      "calls": 134209,
+      "self_seconds": 0.022858975,
+      "cumulative_seconds": 0.022858975
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "function": "<method 'join' of 'str' objects>",
+      "primitive_calls": 20302,
+      "calls": 20302,
+      "self_seconds": 0.0073117090000000004,
+      "cumulative_seconds": 0.013710637000000001
+    },
+    {
+      "file": "numerics/optimize.py",
+      "line": 149,
+      "function": "__init__",
+      "primitive_calls": 1,
+      "calls": 1,
+      "self_seconds": 6.325e-05,
+      "cumulative_seconds": 0.009039416
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "function": "<method 'append' of 'list' objects>",
+      "primitive_calls": 176127,
+      "calls": 176127,
+      "self_seconds": 0.008930928000000001,
+      "cumulative_seconds": 0.008930928000000001
+    },
+    {
+      "file": "numerics/optimize.py",
+      "line": 119,
+      "function": "<genexpr>",
+      "primitive_calls": 40001,
+      "calls": 40001,
+      "self_seconds": 0.0031126110000000004,
+      "cumulative_seconds": 0.006461128
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "function": "<method 'pop' of 'list' objects>",
+      "primitive_calls": 134646,
+      "calls": 134646,
+      "self_seconds": 0.0064569580000000005,
+      "cumulative_seconds": 0.0064569580000000005
+    },
+    {
+      "file": "numerics/functions.py",
+      "line": 336,
+      "function": "<genexpr>",
+      "primitive_calls": 99209,
+      "calls": 99209,
+      "self_seconds": 0.006398928000000001,
+      "cumulative_seconds": 0.006398928000000001
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "function": "<method 'add' of 'set' objects>",
+      "primitive_calls": 67308,
+      "calls": 67308,
+      "self_seconds": 0.005801150000000001,
+      "cumulative_seconds": 0.005801150000000001
+    },
+    {
+      "file": "~",
+      "line": 0,
+      "function": "<built-in method builtins.len>",
+      "primitive_calls": 135287,
+      "calls": 135287,
+      "self_seconds": 0.005480734,
+      "cumulative_seconds": 0.005480734
+    }
+  ]
+}

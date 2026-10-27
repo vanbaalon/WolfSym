@@ -11,6 +11,9 @@ from .values import NumericValue, NumericArray, context, scalar, input_precision
 _VECTOR_MAX_OUTPUTS=4096
 _VECTOR_MAX_NODES=20000
 _VECTOR_MAX_EDGES=250000
+_INSPECTION_MIN_NODES=4096
+_INSPECTION_MAX_BYTES=2*1024*1024
+_INSPECTION_MAX_EDGES=250000
 
 
 @dataclass(frozen=True)
@@ -48,6 +51,8 @@ class NumericFunction:
         self._jac_callback=jacobian
         self._expressions=None
         self._compiled=None
+        self._inspection=None
+        self._inspection_bytes=0
         if isinstance(function,api.Expr) or isinstance(function,(list,tuple)):
             self.shape,exprs=flatten(function)
             if len(self.shape)>1:raise ValueError('NumericFunction outputs must be scalar or a vector')
@@ -59,8 +64,16 @@ class NumericFunction:
             if any(api.free_symbols(e)-set(self.variables) for e in self._expressions):
                 raise ValueError('expression has unbound variables')
             self.dimension=len(self.variables);self.precision_limit=None
+            stats={};nodes=_walk_many(self._expressions,stats=stats)
             self.holomorphic=all(n.head.is_builtin and n.name not in ('abs','re','im','conjugate','arg','piecewise','floor','ceil','sign','min','max')
-                                 for n in _walk_many(self._expressions) if n.kind=='call')
+                                 for n in nodes if n.kind=='call')
+            # Reuse structural inspection only; numerical constants/programs are
+            # still prepared independently for each precision and assumption key.
+            weight=256+64*len(nodes)+8*len(self._expressions)
+            if (len(nodes)>=_INSPECTION_MIN_NODES and weight<=_INSPECTION_MAX_BYTES and stats['edges']<=_INSPECTION_MAX_EDGES
+                    and len(self._expressions)<=_VECTOR_MAX_OUTPUTS):
+                self._inspection=(self._expressions,tuple(nodes),stats['edges'])
+                self._inspection_bytes=weight
             self._derivatives=None
         else:
             from ..codegen import CompiledFunction
@@ -120,7 +133,8 @@ class NumericFunction:
         key=(e.context,e,self.variables,context_key(ctx),assumption_key())
         cache=caches()[0];program=cache.get(key)
         if program is _MISSING:
-            nodes=_walk(e)
+            inspected=self._inspection
+            nodes=inspected[1] if inspected is not None and inspected[0]==(e,) else _walk(e)
             instructions=_lower_instructions(nodes,self.variables,ctx)
             program=None if instructions is None else _compile_program(instructions,ctx)
             weight=_program_weight(program,nodes,self.variables)
@@ -140,8 +154,11 @@ class NumericFunction:
              self.variables,context_key(ctx),assumption_key())
         cache=caches()[0];program=cache.get(key)
         if program is _MISSING:
-            nodes=None if len(expressions)>_VECTOR_MAX_OUTPUTS else _walk_many(
-                expressions,max_nodes=_VECTOR_MAX_NODES,max_edges=_VECTOR_MAX_EDGES)
+            inspected=self._inspection
+            if len(expressions)>_VECTOR_MAX_OUTPUTS:nodes=None
+            elif inspected is not None and inspected[0]==expressions:
+                nodes=inspected[1] if len(inspected[1])<=_VECTOR_MAX_NODES and inspected[2]<=_VECTOR_MAX_EDGES else None
+            else:nodes=_walk_many(expressions,max_nodes=_VECTOR_MAX_NODES,max_edges=_VECTOR_MAX_EDGES)
             # Large/unsupported vectors use the existing per-output evaluator.
             # Retain only a small negative entry, never a huge rejected program.
             instructions=None if nodes is None else _lower_instructions(nodes,self.variables,ctx)
@@ -269,9 +286,16 @@ class NumericFunction:
 def _unflatten(values,shape):return values[0] if not shape else values
 
 
-def _walk_many(expressions,*,max_nodes=None,max_edges=None):
+def _walk_many(expressions,*,max_nodes=None,max_edges=None,stats=None,initial=None):
     # Iterative postorder preserves each scalar expression's arithmetic order.
-    seen=set();out=[];edges=0
+    # An optional complete postorder can seed an accounting traversal. Its
+    # argument-edge count is retained, so limits still include the whole graph.
+    out=list(initial[0]) if initial is not None else []
+    edges=initial[1] if initial is not None else 0
+    seen=set(out)
+    api.check_abort()
+    if (max_nodes is not None and len(seen)>max_nodes or
+            max_edges is not None and edges>max_edges):return None
     for e in expressions:
         stack=[(e,False)]
         while stack:
@@ -284,6 +308,7 @@ def _walk_many(expressions,*,max_nodes=None,max_edges=None):
                     max_edges is not None and edges>max_edges):return None
             stack.append((n,True));stack.extend((a,False) for a in reversed(args) if a not in seen)
         api.check_abort()
+    if stats is not None:stats['edges']=edges
     return out
 
 

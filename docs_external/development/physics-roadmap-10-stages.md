@@ -1,5 +1,7 @@
 # Ten-stage plan: practical theoretical-physics calculations
 
+**Bounded graph-inspection follow-up:** [reuse of large validated DAGs](physics-numeric-inspection.md) reduces general dense cold calls by about 10–11% in a balanced audit, with explicit metadata budgets. A slower summation compiler experiment was rejected; dense first-use parity with Mathematica remains open.
+
 **First-call preparation follow-up:** [implicit dense layout construction and reduced DAG traversal](physics-preparation-traversal.md) reduce the shared dense first-call cost by 22–26% at 300–600 variables. General dense gains are smaller; the nonlinear control and dense first calls remain behind Mathematica.
 
 **Dense affine gradient follow-up:** [exact affine preparation and compact dense storage](physics-affine-gradient.md) remove the 600-variable cache cliff, with first/warm Mathematica comparisons and full curvature checks. Dense first-use costs remain a priority.

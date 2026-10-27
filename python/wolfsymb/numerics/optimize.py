@@ -131,6 +131,7 @@ class _Prepared:
         if any(ctx.im(v) or not ctx.isfinite(v) for v in self.constants.values()):raise UnsupportedDomainError('optimization requires finite real values')
         self.dynamic=tuple(i for i in range(len(unique)) if i not in self.constants)
         self.fn=NumericFunction([unique[i] for i in self.dynamic],variables) if self.dynamic else None
+        self.storage_bytes=self.fn._inspection_bytes if self.fn is not None else 0
         self.size=len(unique)
         self.cached=tuple(self.constants[i] for i in self.layout) if not self.dynamic else None
 
@@ -151,7 +152,7 @@ class _PreparedHessian:
         self.prepared=_Prepared(layout.expressions,variables,ctx)
         self.machine=ctx.dps<=15
         self.cached=None
-        self.storage_bytes=0
+        self.storage_bytes=self.prepared.storage_bytes
         self.full=isinstance(layout.positions,range) and layout.bandwidth is None
         if self.machine:
             import numpy as np
@@ -159,7 +160,7 @@ class _PreparedHessian:
                 self.rows=np.asarray([k//layout.n for k in layout.positions],dtype=np.intp)
                 self.cols=np.asarray([k%layout.n for k in layout.positions],dtype=np.intp)
                 self.lower=self.rows>=self.cols
-                self.storage_bytes=self.rows.nbytes+self.cols.nbytes+self.lower.nbytes
+                self.storage_bytes+=self.rows.nbytes+self.cols.nbytes+self.lower.nbytes
             if self.prepared.cached is not None:
                 self.cached=self._array(self.prepared.cached,layout.bandwidth is not None)
                 self.cached.flags.writeable=False
@@ -278,12 +279,15 @@ def _prepared_derivatives(expression,variables,ctx):
         # Exact expansion of the bias may overflow machine range even when the
         # original factored gradient is finite at a particular point.
         if gp is None:gp=_Prepared(g,variables,ctx)
-        bundle=(g,h,quadratic,_Prepared(expression,variables,ctx),gp,hp)
-        nodes=set(_walk_many(set((expression,)+g+h.expressions)))
+        fp=_Prepared(expression,variables,ctx)
+        bundle=(g,h,quadratic,fp,gp,hp)
+        inspected=fp.fn._inspection if fp.fn is not None else None
+        nodes=_walk_many(set((expression,)+g+h.expressions),
+                         initial=inspected[1:] if inspected is not None else None)
         # Full constant dense layouts retain only their Expr tuple: NumPy owns
         # numeric values, and distinct Expr wrappers are counted in nodes below.
         per_entry=(8 if hp.prepared is None else 24) if isinstance(h.positions,range) else 60
-        weight=1024+24*(1+len(g))+per_entry*len(h.expressions)+96*len(nodes)+16*len(variables)+hp.storage_bytes+getattr(gp,'storage_bytes',0)
+        weight=1024+24*(1+len(g))+per_entry*len(h.expressions)+96*len(nodes)+16*len(variables)+hp.storage_bytes+gp.storage_bytes+fp.storage_bytes
         api.check_abort()
         cache.put(key,bundle,weight)
     return bundle
