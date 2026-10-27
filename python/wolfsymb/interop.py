@@ -31,6 +31,7 @@ _TO_SYMPY = {
     "ellipticF": "elliptic_f", "ellipticPi": "elliptic_pi",  # parameter m, as Mathematica
     "sinIntegral": "Si", "cosIntegral": "Ci", "sinhIntegral": "Shi", "coshIntegral": "Chi", "logIntegral": "li",
     "erfi": "erfi", "fresnelS": "fresnels", "fresnelC": "fresnelc", "polyLog": "polylog",
+    "legendreP": "legendre", "legendreQ": "legendre_q",
     "sec": "sec", "csc": "csc", "cot": "cot", "sech": "sech", "csch": "csch", "coth": "coth",
 }
 _FROM_SYMPY = {v: k for k, v in _TO_SYMPY.items()}

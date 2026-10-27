@@ -157,6 +157,13 @@ _SPECIAL_008 = {
                             _ARB, **_NO_C),
     "expIntegralE": _entry("ExpIntegralE", 2, "special", "order n, argument z: C x C -> C",
                            "principal: cut z in (-inf, 0]", _ARB + "; d/dn is a derivative head", **_NO_C),
+    "legendreP": _entry("LegendreP", 2, "special", "(n, x), (n, m, x), (n, m, type, x): C^k -> C",
+                        "type 1/2: Ferrers form, cuts (-inf, -1) and (1, inf) unless n, m are integers and m even; "
+                        "type 3: Hobson, cut (-inf, 1)", _ARB + "; integer n, m expand to closed forms; d/dn, d/dm are "
+                        "derivative heads", **_NO_C),
+    "legendreQ": _entry("LegendreQ", 2, "special", "(n, x), (n, m, x), (n, m, type, x): C^k -> C",
+                        "type 1 (default): Ferrers on -1 < x < 1, Hobson elsewhere (cut (-inf, 1)); type 2 Ferrers "
+                        "everywhere; type 3 Hobson", _ARB + "; d/dn, d/dm are derivative heads", **_NO_C),
     # special-function answers of integration (plan P7)
     "sinIntegral": _entry("SinIntegral", 1, "special", "C -> C (entire)", "", _ARB, **_NO_C),
     "cosIntegral": _entry("CosIntegral", 1, "special", "C minus {0} -> C", "principal: cut z in (-inf, 0], "
