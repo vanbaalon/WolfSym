@@ -763,3 +763,16 @@ Get more detail on demand:
 - toString(e) — the text of an expression or…
 
 ## Scripts (.ws): derivatio
+
+## Numerical ODEs and shooting (Stage 7)
+
+- ODESystem(rhs, states, time): prepared symbolic or precision-declared callback ODEs.
+- solve_ivp(system, interval, initial, digits=15): dense solutions, events, breakpoints,
+  restart and work budgets; machine DOP853/Radau/BDF, MP Taylor or exact finite lifts.
+- ndsolve(equations, functions, interval): bounded higher-order equation lowering.
+- ODEEvent(function, terminal=False, direction=0): continuous real zero events.
+- shooting_solve(factory, initial_state, boundary, interval, parameter_guess):
+  single/multiple shooting, normalization and measured flow amplification checks.
+- Working digits are not certified output accuracy; no general MP implicit stiff,
+  PDE/DAE solver or native Wolfram InterpolatingFunction serialization.
+- Details: reference/guide-numeric-odes.md; evidence: development/physics-stage7-report.md.

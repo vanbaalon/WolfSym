@@ -299,6 +299,8 @@ def conv(t, ctx=None):
         if head=='MatrixExp' and len(args)!=1:return _unsupported(head,t,'MatrixExp action on a vector is unsupported','evaluation')
         names={'Eigenvalues':'eigenvalues','Eigenvectors':'eigenvectors','Eigensystem':'eigensystem','MatrixExp':'matrixExp'}
         return C(names[head],matrix_numeric_data(args[0]),*[conv(x) for x in args[1:]])
+    if head in ('NDSolve','NDSolveValue'):
+        return ndsolve_(args,value=head=='NDSolveValue')
     if head in _HELD:
         return _unsupported(head, t, "held/evaluation-sensitive semantics are not implemented", "evaluation")
     if head in ("Get", "Needs", "ParallelNeeds"):
@@ -985,6 +987,51 @@ def complex_(args):
 def dsolve(args):
     eq, f = args[0], args[1]
     return C("dsolve", conv(eq), conv(f))
+
+
+def ndsolve_(args,value=False):
+    if len(args)<3 or args[2].get('head')!='List' or len(args[2]['args'])!=3:
+        raise Untranslatable('NDSolve requires equations, functions and {t,start,end}')
+    time=args[2]['args'][0]
+    if time.get('atom')!='sym':raise Untranslatable('NDSolve independent variable must be a symbol')
+    allowed={'WorkingPrecision','AccuracyGoal','PrecisionGoal','MaxSteps','MaxStepSize','Method'}
+    options=[];seen=set();digits=15
+    for opt in args[3:]:
+        if opt.get('head')!='Rule' or opt['args'][0].get('value') not in allowed:raise Untranslatable('unsupported NDSolve option or EventLocator action; use WhenEvent[g==0,"StopIntegration"]')
+        name=opt['args'][0]['value'];v=opt['args'][1]
+        if name in seen:raise Untranslatable('duplicate NDSolve option')
+        seen.add(name)
+        if name=='WorkingPrecision':
+            if v.get('atom')!='int':raise Untranslatable('WorkingPrecision requires an explicit integer')
+            digits=int(v['value'])
+        if name=='Method' and (v.get('atom')!='str' or v['value'] not in ('DOP853','Radau','BDF','Taylor','Exponential','auto','ExplicitRungeKutta','StiffnessSwitching')):
+            raise Untranslatable('NDSolve Method/EventLocator actions outside the documented subset')
+        options.append(C('->',S(name),conv(v)))
+    def has_real(n):return n.get('atom')=='real' or any(has_real(a) for a in n.get('args',[]))
+    if digits>15 and any(has_real(n) for n in args[:3]):raise Untranslatable('machine or precision-tagged literals cannot be promoted by NDSolve; use exact input')
+    def lower(n):
+        if n.get('head')=='Call':
+            h=n['args'][0]
+            if h.get('head')=='Call' and h['args'][0].get('head')=='Derivative':
+                orders=h['args'][0]['args']
+                if len(orders)==1 and orders[0].get('atom')=='int' and len(n['args'])==2 and n['args'][1]!=time:
+                    call=C('Call',h,time)
+                    return C('subst',conv(call),C('->',conv(time),conv(n['args'][1])))
+        if n.get('head')=='WhenEvent':
+            items=n['args']
+            if len(items) not in (2,3) or items[1].get('atom')!='str' or items[1]['value']!='StopIntegration':raise Untranslatable('WhenEvent supports only StopIntegration with continuous scalar zero events')
+            ev=items[0];direction=I_(0)
+            if ev.get('head')=='Equal' and len(ev['args'])==2:ev=C('Plus',ev['args'][0],C('Times',I_(-1),ev['args'][1]))
+            if ev.get('head') in ('Greater','Less','GreaterEqual','LessEqual','Or','And'):raise Untranslatable('Boolean event conditions are unsupported; use continuous zero functions')
+            if len(items)==3:
+                opt=items[2]
+                if opt.get('head')!='Rule' or opt['args'][0].get('value')!='Direction':raise Untranslatable('unsupported WhenEvent option')
+                direction=conv(opt['args'][1])
+            return C('odeEvent',conv(ev),direction)
+        if n.get('head') in ('List','Equal'):
+            return C('list' if n['head']=='List' else '=',*[lower(a) for a in n['args']])
+        return conv(n)
+    return C('ndsolveValue' if value else 'ndsolve',lower(args[0]),conv(args[1]),conv(args[2]),*options)
 
 
 def out_(args):

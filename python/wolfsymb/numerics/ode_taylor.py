@@ -1,0 +1,75 @@
+"""Truncated power-series recurrence for analytic symbolic ODE right-hand sides.
+
+Coefficients are computed sequentially along the expression DAG. This avoids
+mpmath's extremely high precision finite-difference construction. Unsupported
+heads fall back to mpmath; no unsupported series is silently approximated.
+"""
+from .. import api
+from ..errors import UnsupportedDomainError
+from .values import scalar
+
+
+class TaylorProgram:
+    def __init__(self,system,c):
+        self.c=c;self.n=system.dimension;self.nodes=[];memo={};symbols={system.time:0,**{x:i+1 for i,x in enumerate(system.states)}}
+        def add(op,args):self.nodes.append((op,args));return len(self.nodes)-1
+        def product(ids):
+            out=ids[0]
+            for j in ids[1:]:out=add('mul',(out,j))
+            return out
+        def power(i,p):
+            if p==0:return add('constant',c.one)
+            if p==1:return i
+            if p<0:return add('inverse',power(i,-p))
+            half=power(i,p//2);out=add('mul',(half,half))
+            return add('mul',(out,i)) if p%2 else out
+        def visit(e):
+            if e in memo:return memo[e]
+            if e in symbols:out=add('input',symbols[e])
+            elif not api.free_symbols(e):out=add('constant',scalar(e,c))
+            elif e.kind=='add':out=add('add',tuple(visit(x) for x in e.args))
+            elif e.kind=='mul':out=product([visit(x) for x in e.args])
+            elif e.kind=='pow':
+                base,p=e.args
+                if api.free_symbols(p):raise UnsupportedDomainError('variable Taylor exponent')
+                pp=scalar(p,c);i=visit(base)
+                out=power(i,int(pp)) if c.im(pp)==0 and int(pp)==pp and abs(pp)<=64 else add('power',(i,pp))
+            elif e.kind=='call' and e.head.is_builtin and e.name in ('exp','log','sin','cos','conjugate','re','im'):
+                out=add(e.name,visit(e.args[0]))
+            else:raise UnsupportedDomainError('unsupported symbolic Taylor head')
+            memo[e]=out;return out
+        self.outputs=[visit(e) for e in system.rhs]
+
+    def coefficients(self,t,y,degree):
+        c=self.c;data=[[c.zero]*(degree+1) for _ in self.nodes];aux={}
+        states=[[v]+[c.zero]*degree for v in y]
+        for k in range(degree):
+            api.check_abort()
+            for j,(op,args) in enumerate(self.nodes):
+                row=data[j]
+                if op=='input':row[k]=(t if k==0 else c.one if k==1 else c.zero) if args==0 else states[args-1][k]
+                elif op=='constant':row[k]=args if k==0 else c.zero
+                elif op=='add':row[k]=sum(data[i][k] for i in args)
+                elif op=='mul':
+                    a,b=[data[i] for i in args];row[k]=c.fsum(a[l]*b[k-l] for l in range(k+1))
+                elif op=='inverse':
+                    a=data[args];row[k]=1/a[0] if k==0 else -c.fsum(a[l]*row[k-l] for l in range(1,k+1))/a[0]
+                elif op=='power':
+                    i,p=args;a=data[i]
+                    row[k]=a[0]**p if k==0 else c.fsum(((p+1)*l/k-1)*a[l]*row[k-l] for l in range(1,k+1))/a[0]
+                elif op=='exp':
+                    a=data[args];row[k]=c.exp(a[0]) if k==0 else c.fsum(l*a[l]*row[k-l] for l in range(1,k+1))/k
+                elif op=='log':
+                    a=data[args];row[k]=c.log(a[0]) if k==0 else (a[k]-c.fsum(l*row[l]*a[k-l] for l in range(1,k))/k)/a[0]
+                elif op in ('sin','cos'):
+                    a=data[args]
+                    if j not in aux:aux[j]=[c.zero]*(degree+1)
+                    other=aux[j]
+                    if k==0:row[k]=getattr(c,op)(a[0]);other[k]=c.cos(a[0]) if op=='sin' else c.sin(a[0])
+                    else:
+                        row[k]=(1 if op=='sin' else -1)*c.fsum(l*a[l]*other[k-l] for l in range(1,k+1))/k
+                        other[k]=(-1 if op=='sin' else 1)*c.fsum(l*a[l]*row[k-l] for l in range(1,k+1))/k
+                elif op in ('conjugate','re','im'):row[k]=getattr(c,'conj' if op=='conjugate' else op)(data[args][k])
+                if not c.isfinite(row[k]):raise UnsupportedDomainError('nonfinite Taylor coefficient; branch/singular point')
+            for i,j in enumerate(self.outputs):states[i][k+1]=data[j][k]/(k+1)
+        return states

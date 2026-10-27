@@ -57,6 +57,11 @@ def to_mathematica_text(v, figure_dir=None) -> str:
             parts=s.lower().split('e')
             return parts[0]+f'`{v.digits}'+('*^'+parts[1] if len(parts)>1 else '')
         return component(v.real) if Decimal(v.imag)==0 else f'({component(v.real)} + {component(v.imag)}*I)'
+    if kind == "ODEComponent":
+        # Display metadata only; live interpolation remains in the bridge session.
+        sol=v.solution
+        domain=to_mathematica_text(list(sol.domain),figure_dir)
+        return f'WolfSymb`ODESolutionData[{domain}, {v.index+1}, {sol.working_digits}, {json.dumps(sol.backend)}]'
     if kind == "NumericArray":
         values=iter(v.values)
         def nested(shape):

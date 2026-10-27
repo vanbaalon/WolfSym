@@ -4990,6 +4990,30 @@
    "page": "names.md"
   },
   {
+   "name": "ndsolve",
+   "summary": "Lower higher-order IVP equations and integrate the resulting state system.",
+   "usage": [
+    [
+     "ndsolve(equations, functions, interval, *, initial_conditions=(), parameters=None, **options)",
+     "Lower higher-order IVP equations and integrate the resulting state system."
+    ]
+   ],
+   "example": "s := ndsolve({diff[t](y(t)) = -y(t), y(0) = 1}, y, {t,0,1})\ny(1) /. first(s)",
+   "page": "ndsolve.md"
+  },
+  {
+   "name": "ndsolveValue",
+   "summary": "Lower higher-order IVP equations and integrate the resulting state system.",
+   "usage": [
+    [
+     "ndsolve(equations, functions, interval, *, initial_conditions=(), parameters=None, **options)",
+     "Lower higher-order IVP equations and integrate the resulting state system."
+    ]
+   ],
+   "example": "s := ndsolve({diff[t](y(t)) = -y(t), y(0) = 1}, y, {t,0,1})\ny(1) /. first(s)",
+   "page": "ndsolve.md"
+  },
+  {
    "name": "nest",
    "summary": "f applied n times to x.",
    "usage": [
@@ -5204,6 +5228,18 @@
    ],
    "example": "oddQ(7)\noddQ(-3)\noddQ(x)",
    "page": "oddQ.md"
+  },
+  {
+   "name": "odeEvent",
+   "summary": "Continuous real scalar zero event for an ODE solution.",
+   "usage": [
+    [
+     "ODEEvent(function, terminal=False, direction=0, name=\"event\")",
+     "Continuous real scalar zero event for an ODE solution."
+    ]
+   ],
+   "example": "",
+   "page": "ODEEvent.md"
   },
   {
    "name": "op",

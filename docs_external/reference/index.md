@@ -24,6 +24,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [Simplification modulo equations and zero recognition](guide-simplification-modulo-zero.md) — simplify_modulo reduces an expression by the Groebner basis of equation assumptions (trigonometric and exponential atoms become polynomial variables); is_zero and the script functions isZero and equivalent decide whether a constant or expression is zero by an exact ladder and never answer True from numerics alone.
 - [Number fields and factoring over extensions](guide-number-fields.md) — Factor a polynomial over Q(a) or Q(a, b, ...) for algebraic numbers a, b (radicals, I, root objects), find a primitive element, work with elements of a number field and compute splitting fields of small degree.
 - [Integers and number theory](guide-number-theory.md) — Exact integer functions on FLINT: factorisation, primality, arithmetic functions, Jacobi and Kronecker symbols, modular arithmetic, digits and continued fractions. Integers of any size; symbolic input stays unevaluated, invalid input raises a coded error.
+- [Numerical ODEs, events and shooting](guide-numeric-odes.md) — Reusable dense IVP solutions, explicit precision contracts, events, breakpoints and boundary-value shooting.
 - [Numerical spectra and matrix functions](guide-numeric-spectra.md) — Dense and sparse eigenpairs, homogeneous pencils, matrix exponentials and numerical rank.
 - [Numerical functions, local roots and interpolation](guide-numeric-workflows.md) — Explicit approximate data, precision contracts, local nonlinear solves and one-dimensional interpolants.
 - [Physics special functions](guide-physics-special-functions.md) — Harmonic sums, shifted zeta, Barnes G, Jacobi theta and bounded special-function identities.
@@ -496,6 +497,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`NCElement.terms`](NCElement.terms.md) — the terms of e as a list of (word as a list of generators, coefficient), largest word first.
 - [`NCElement.to_expr`](NCElement.to_expr.md) — e as an expression: a sum of coefficient * ncmul(generators...).
 - [`ncmul`](ncmul.md) — the noncommutative product a·b·… (FacetIR head; Mathematica `a ** b`).
+- [`ndsolve`](ndsolve.md) — Lower higher-order IVP equations and integrate the resulting state system.
 - [`nest`](nest.md) — f applied n times to x.
 - [`nestList`](nestList.md) — the list {x, f(x), f(f(x)), ..., f^n(x)} of n + 1 iterates.
 - [`next_prime`](next_prime.md) — the k-th prime above n (below for negative k).
@@ -513,6 +515,8 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`numerical_rank`](numerical_rank.md) — Tolerance-dependent rank from singular values, separate from exact matrix_rank.
 - [`NumericOptions`](NumericOptions.md) — Separate arithmetic precision, stopping tests and work budgets.
 - [`oddQ`](oddQ.md) — true if n is an odd integer; false for any non-number.
+- [`ODEEvent`](ODEEvent.md) — Continuous real scalar zero event for an ODE solution.
+- [`ODESystem`](ODESystem.md) — Prepare y'=f(t,y), from symbolic expressions or a numerical callback.
 - [`oo`](oo.md) — positive infinity, as a limit value and as an expansion point.
 - [`op`](op.md) — the operator g -> f(g) from a function f (a pure function or a name), usable in sums, products and powers.
 - [`operators`](operators.md) — binds a value (immutable; a rebinding replaces the name).
@@ -667,6 +671,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`setCase`](setCase.md) — defines f at the evaluated arguments (a, b) to be value.
 - [`setPart`](setPart.md) — m with part i replaced by v, assigned back to m.
 - [`shift_algebra`](shift_algebra.md) — shift operators S·f(u) = f(u + I)·S with the inverse Si (S·Si = Si·S = 1).
+- [`shooting_solve`](shooting_solve.md) — Solve boundary and normalization equations with single or multiple shooting.
 - [`show`](show.md) — prints the values, one per line, indented.
 - [`sign`](sign.md) — −1, 0 or 1 for real x (not the phase of a complex number).
 - [`signature`](signature.md) — the sign (+1, -1 or 0) of a list of integers read as a permutation.
@@ -678,6 +683,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`slider`](slider.md) — a bounded numeric control, starting at lower.
 - [`Solutions`](Solutions.md) — the solutions as dicts unknown → value (rational, radical or AlgebraicNumber), grouped by the factors of m.
 - [`solve`](solve.md) — the solutions of a zero-dimensional polynomial system with rational coefficients, as a `Solutions` object.
+- [`solve_ivp`](solve_ivp.md) — Integrate an ODESystem and return reusable dense output with termination metadata.
 - [`solve_linear`](solve_linear.md) — the exact solution of a linear system with coefficients in Q(i)(parameters).
 - [`solve_transcendental`](solve_transcendental.md) — solutions of one equation in one unknown beyond polynomials.
 - [`solveFor`](solveFor.md) — the solution of the equation eq for u: a single value, or a list of values if there are several.

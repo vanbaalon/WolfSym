@@ -96,6 +96,8 @@ def _apply(value, rules):
     from .script import Rule, Scope, UserFunction, Operator, _substitute
     from .calculus import Equation
     from .numerics.values import NumericValue
+    from .numerics.ode_script import ODEExpression
+    if isinstance(value,ODEExpression):return _substitute(value,[rules] if isinstance(rules,Rule) else rules)
     if isinstance(value, NumericValue):return value
     if isinstance(rules, Rule) or isinstance(rules, PatternRule):
         rules = [rules]

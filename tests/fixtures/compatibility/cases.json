@@ -122,10 +122,16 @@
     {
       "id": "audit-11",
       "source": "NDSolve[{y'[x]==-y[x],y[0]==1},y,{x,0,1}]",
-      "classification": "unsupported",
-      "expectation": "rejected",
+      "classification": "supported_subset",
+      "expectation": "computed",
       "expect": {
-        "error": "E_MMA_COMPAT"
+        "contains": "ODESolutionData[",
+        "points": [
+          {
+            "input": "s=NDSolve[{y'[x]==-y[x],y[0]==1},y,{x,0,1}];y[0]/.First[s]",
+            "output": "1`15"
+          }
+        ]
       },
       "followup_stage": 7,
       "dependencies": []

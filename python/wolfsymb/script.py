@@ -1545,6 +1545,10 @@ def _substitute(e, rules):
         return [_substitute(x, rules) for x in e]
     if isinstance(e, Equation):
         return Equation(_substitute(e.lhs, rules), _substitute(e.rhs, rules))
+    from .numerics.ode import ODEComponent
+    from .numerics.ode_script import ODEExpression, substitute_ode
+    if isinstance(e,ODEExpression) or any(isinstance(r,Rule) and isinstance(r[1],ODEComponent) for r in flat):
+        return substitute_ode(e,flat)
     from .numerics.values import NumericValue
     if any(isinstance(r, Rule) and isinstance(r[1], NumericValue) for r in flat):
         from .numerics.script import numeric_substitute
@@ -4120,6 +4124,9 @@ from .numerics.script import SCRIPT_FUNCTIONS as _NUMERIC_WORKFLOWS
 BUILTINS.update(_NUMERIC_WORKFLOWS)
 from .numerics.spectral_script import SCRIPT_FUNCTIONS as _NUMERIC_SPECTRA
 BUILTINS.update(_NUMERIC_SPECTRA)
+from .numerics.ode_script import SCRIPT_FUNCTIONS as _NUMERIC_ODES
+BUILTINS.update(_NUMERIC_ODES)
+_NOT_LISTABLE.update(_NUMERIC_ODES)
 _NOT_LISTABLE.update(_NUMERIC_SPECTRA)
 _NOT_LISTABLE.update(_NUMERIC_WORKFLOWS)
 _VARIABLE_POSITIONS.update({'findRoot': (1,), 'findRootReport': (1,), 'bracketRoot': (1,), 'numericFunction': (1,)})

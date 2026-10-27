@@ -12,3 +12,10 @@ from .spectra import (eigensystem, eigenvalues, eigenvectors, numerical_matrix_e
                       SpectrumResult, HomogeneousEigenvalue, NumericalRankResult)
 __all__ += ["eigensystem", "eigenvalues", "eigenvectors", "numerical_matrix_exp", "numerical_rank",
             "SpectrumResult", "HomogeneousEigenvalue", "NumericalRankResult"]
+
+from .ode import ODESystem, ODESolution, ODEEvent, solve_ivp
+from .ode_equations import ndsolve
+__all__ += ['ODESystem','ODESolution','ODEEvent','solve_ivp','ndsolve']
+
+from .shooting import ShootingResult, shooting_solve
+__all__ += ['ShootingResult','shooting_solve']

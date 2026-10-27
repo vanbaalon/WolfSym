@@ -72,3 +72,38 @@ methods from research proposals.
 
 The [Stage 6 report](physics-stage6-report.md) records backend restrictions,
 independent validation, failed benchmark attempts and matched Mathematica timings.
+
+## Stage 7: ODE integration and shooting
+
+- The SciPy contributors supply DOP853 (Dormand–Prince/Hairer implementation),
+  implicit Radau IIA and BDF/NDF integration and their dense polynomials through
+  [SciPy solve_ivp's solver classes](https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.solve_ivp.html).
+  WolfSymb wraps their low-level step interface, events and precision contracts;
+  it does not claim these integrators as original algorithms.
+- Àngel Jorba and Maorong Zou (2005),
+  [A Software Package for the Numerical Integration of ODEs by Means of High-Order Taylor Methods](https://doi.org/10.1080/10586458.2005.10128904),
+  motivates expression-DAG automatic-differentiation Taylor coefficients. The
+  bounded recurrences and two-order trial here are independently implemented;
+  this is not the authors' complete adaptive-order package.
+- Fredrik Johansson and mpmath contributors supply the
+  [Taylor ODE fallback](https://mpmath.org/doc/current/calculus/odes.html).
+  WolfSymb calls `mpmath.calculus.odes.ode_taylor` (an internal API), adds dense
+  defect checks and documents its elevated callback-precision requirement.
+- Steven L. Brunton, Bingni W. Brunton, Joshua L. Proctor and J. Nathan Kutz (2016),
+  [Koopman Invariant Subspaces and Finite Linear Representations of Nonlinear Dynamical Systems for Control](https://doi.org/10.1371/journal.pone.0150171),
+  motivates exact finite polynomial lifting. Closure is tested explicitly;
+  no truncated Carleman approximation is returned as an exact lift. SciPy and
+  native FLINT/Arb matrix exponentials are reused (see Stage 6 credits).
+- Single/multiple shooting uses classical boundary-residual and continuity
+  constructions, composed with the existing root solver. The implementation's
+  finite-perturbation amplification diagnostic is not a certified stability bound.
+- Astrid Eichhorn, Zois Gyftopoulos and Aaron Held,
+  [Quark and lepton mixing in the asymptotically safe Standard Model](https://arxiv.org/abs/2507.18304),
+  supply the RG equations and parameter conventions motivating the authored
+  20-state transcription. The source hash, preserved printed term, initially true
+  stop predicate and deliberately reduced UV scope are recorded in the
+  [Stage 7 report](physics-stage7-report.md); this is not a full paper reproduction.
+- Wolfram Research supplies the independent comparisons. High-precision baselines
+  use its documented [Extrapolation method](https://reference.wolfram.com/language/tutorial/NDSolveExtrapolation.html)
+  with full-order dense interpolation; the failed stiff NDSolve attempts are not
+  treated as valid timed results. No downloaded notebook code was executed.

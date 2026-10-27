@@ -375,6 +375,17 @@ eigenvectors before a validating backend exists.
 
 ## Stage 7 — coupled ODEs, events and boundary-value shooting
 
+**Status (2026-10-27): implemented and validated within the documented bounds.**
+PW-07.1–5 provide machine stiff/nonstiff integration, multiprecision Taylor and
+exact finite polynomial lifts, reusable dense solutions, events, converted
+NDSolve and single/multiple shooting. The 18 matched IVP comparisons include
+50-digit and 256-component workloads. The reduced 20-component RG flow passes
+precision refinement and a short-window full-gauge comparison. **Full original
+trajectory reproduction remains blocked:** the source's literal stop predicate
+is already true at its initial point; it was not silently repaired. See the
+[Stage 7 report](physics-stage7-report.md), [ODE guide](../reference/guide-numeric-odes.md)
+and [credits](numerical-methods-credits.md).
+
 **Outcome:** an RG or cosmological flow produces a numerical solution object that can be differentiated,
 sampled, root-solved and integrated later.
 

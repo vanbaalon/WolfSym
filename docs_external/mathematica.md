@@ -224,6 +224,8 @@ translates the control structures (`Module`, `Table`, `Do`, `If`, ...) that have
 | `Mod` | `WMod` | `mod` |  | a modulo b for integers or rationals, with the sign of b (floor convention). |
 | `Most` | `WMost` | `most` |  | list without its last element. |
 | `N` | `WN` | `N` |  | e as a certified numerical enclosure with 20 digits (symbolic parts stay exact). |
+| `NDSolve` | `WNDSolve` | `ndsolve` | `ndsolve` | Lower higher-order IVP equations and integrate the resulting state system. |
+| `NDSolveValue` | `WNDSolveValue` | `ndsolveValue` |  | Lower higher-order IVP equations and integrate the resulting state system. |
 | `NSolve` | `WNSolve` | `nsolve` |  | the solutions of solve(eqs, vars) with numerical values (20 digits). |
 | `Nest` | `WNest` | `nest` |  | f applied n times to x. |
 | `NestList` | `WNestList` | `nestList` |  | the list {x, f(x), f(f(x)), ..., f^n(x)} of n + 1 iterates. |
