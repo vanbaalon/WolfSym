@@ -20,11 +20,15 @@ renderer code. It uses the versioned snapshot/command contract through a local
 capability retained only by the extension host. Packaging and publishing scripts
 are deliberately blocked; no VSIX was built or installed.
 
-Seven Node tests pass, plus a Chromium test against an actual N2 backend for
+Nine Node tests pass, plus a Chromium test against an actual N2 backend for
 attach, pause, an atomic edit, resume and stop. The VS Code message API is
-simulated in that browser harness. **Native Extension Development Host and
-Wolfbook compatibility are not yet validated.** They remain explicit
-[release gates](../../tools/live-run-adapter-lab/RELEASE-GATES.md), alongside soak,
+simulated in that original browser harness. A separate native suite now passes
+in VS Code 1.142.0 on macOS ARM64, using real webviews and N2 workers in a private
+profile ([receipt](../../tools/live-run-adapter-lab/test/native-receipt.json)).
+It checks shared panels, run isolation and disposal, and verifies worker/host/editor
+cleanup. **Released Wolfbook compatibility is still unvalidated**: no Wolfbook
+extension or Wolfram kernel was loaded by the native suite. The broader matrix
+remains in the [release gates](../../tools/live-run-adapter-lab/RELEASE-GATES.md), alongside soak,
 crash/reconnect, accessibility and numerical-runtime qualification. This panel
 is not an inline `.wb` cell adapter and does not change any notebook or kernel.
 A future inline integration should use a small generic host interface without

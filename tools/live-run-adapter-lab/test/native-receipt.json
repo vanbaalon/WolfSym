@@ -1,0 +1,34 @@
+{
+  "vscode": "1.142.0",
+  "platform": "darwin",
+  "arch": "arm64",
+  "checks": [
+    "isolated trusted host; no Wolfbook extension loaded",
+    "real webview resource/CSP/message path; pause/edit/resume; stable control DOM",
+    "closing one of two real panels preserves run",
+    "last-view cancellation isolates the other run",
+    "twelve real panel disposal cycles",
+    "idempotent closeAll detaches and disposes native panels"
+  ],
+  "backend": "actual separately started N2 workers",
+  "ui_driver": "test-owned nonce script clicking production controls; real VS Code message API",
+  "cleanup": {
+    "workers_reaped": true,
+    "host_closed": true,
+    "editor_exited": true
+  },
+  "failed_launch_cleanup": {
+    "workers_reaped": true,
+    "host_closed": true,
+    "expected_failure": "nonexistent Code executable"
+  },
+  "sha256": {
+    "extension.cjs": "a848279675b5ca0704317d5c4455036d267491e9a6ffa14e0dca07a2aabd69c7",
+    "transport.cjs": "6a3913a07bf911d7647d7dae0f15f256f896a03f99bcfe49ce9635691f0ccf57",
+    "media/panel.js": "483b17060708414f22222c4f5e9e0b76b8a381e1429df061beb23012b42d80f2",
+    "test/native-suite.cjs": "76fdaff4f0b3633409b13cba8096b14365ee65c6f4913139ee6eb8f52b8ca41f",
+    "test/native-backend.py": "f7cfd44cddf45c0d23658d49194e55df3ba6f2246330ff7f27651176a30628b7",
+    "test/run-native.cjs": "55ea05c55cfbbbd0f72e69983f5344afa3cb3737c6b0e15fbf90485a7d3fed22",
+    "test/adapter.test.cjs": "ecb9f150f786cc21e8475f104defb90ba84df2e680051cc2aee6dc097b529833"
+  }
+}

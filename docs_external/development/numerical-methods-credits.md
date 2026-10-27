@@ -696,3 +696,13 @@ informs the separate Extension Development Host qualification gate. Node's test
 runner and the existing Playwright/Chromium installation supply validation.
 See the [private adapter README](../../tools/live-run-adapter-lab/README.md).
 No Wolfbook release, Marketplace publication or extension installation occurred.
+
+## Native adapter validation follow-up (27 October 2026)
+
+The isolated lab now uses Microsoft's documented
+[custom Extension Development Host test runner](https://code.visualstudio.com/api/working-with-extensions/testing-extension)
+with the already installed Code executable. The original test harness uses real
+VS Code APIs and a test-owned DOM driver; it adds no production eval/test command
+and installs no extension. A separately selected Python environment supplies the
+N2 workers. No Microsoft/Wolfbook source was copied. Native smoke coverage is
+macOS ARM64 / VS Code 1.142.0; it does not qualify a Wolfbook or WolfSymb release.

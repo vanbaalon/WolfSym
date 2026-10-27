@@ -69,10 +69,12 @@ class Connection{
     this.busy=true;
     try{return await request(this.base,'command',payload,this.abort.signal)}finally{this.busy=false}
   }
-  async close(){
-    if(this.closed)return;this.closed=true;clearTimeout(this.timer);this.abort.abort();
+  close(){
+    if(this.closing)return this.closing;
+    this.closed=true;clearTimeout(this.timer);this.abort.abort();
     // Detach this view only; the runtime applies its last-view grace policy.
-    try{await request(this.base,'detach',{view:this.view})}catch{}
+    this.closing=request(this.base,'detach',{view:this.view}).catch(()=>{});
+    return this.closing;
   }
 }
 module.exports={endpoint,request,validate,Connection};

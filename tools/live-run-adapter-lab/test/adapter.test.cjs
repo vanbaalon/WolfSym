@@ -50,7 +50,26 @@ test('release is blocked and there is no runtime or Wolfbook extension dependenc
 test('extension lifecycle keeps capabilities out of the webview and detaches on close',async()=>{
  const {activate,deactivate}=require('../extension.cjs');let attach,receiver,dispose,html;
  const fixture=await server((req,res)=>res.end('{}'));
- const panel={webview:{asWebviewUri:x=>String(x),postMessage:async()=>true,onDidReceiveMessage:fn=>{receiver=fn;return{dispose(){}}},set html(value){html=value}},onDidDispose:fn=>dispose=fn};
+ const panel={dispose(){dispose?.()},webview:{asWebviewUri:x=>String(x),postMessage:async()=>true,onDidReceiveMessage:fn=>{receiver=fn;return{dispose(){}}},set html(value){html=value}},onDidDispose:fn=>dispose=fn};
  const api={workspace:{isTrusted:true},ViewColumn:{Beside:2},Uri:{joinPath:(...x)=>x.join('/')},commands:{registerCommand:(id,fn)=>{attach=fn;return{dispose(){}}}},window:{showInputBox:async()=>fixture.url,createWebviewPanel:()=>panel,showErrorMessage(){throw Error('unexpected')}}};
- try{const context={subscriptions:[],extensionUri:'/isolated-extension'};activate(context,api);await attach();assert(context.subscriptions.includes(panel));assert(!html.includes(token));assert(html.includes("connect-src 'none'"));assert.equal(typeof receiver,'function');dispose();await deactivate()}finally{await fixture.close()}
+ try{const context={subscriptions:[],extensionUri:'/isolated-extension'};activate(context,api);await attach();assert.equal(context.subscriptions.length,2);assert(!html.includes(token));assert(html.includes("connect-src 'none'"));assert.equal(typeof receiver,'function');dispose();await deactivate()}finally{await fixture.close()}
+});
+test('repeated close waits for the same outstanding detach',async()=>{
+ let detached=false;const fixture=await server((req,res)=>setTimeout(()=>{detached=true;res.end('{}')},80));
+ try{const c=new Connection(fixture.url,()=>{});const first=c.close(),second=c.close();assert.equal(first,second);await second;assert(detached)}finally{await fixture.close()}
+});
+test('private API enforces trust and panel limits without accumulating subscriptions',async()=>{
+ const {activate,deactivate}=require('../extension.cjs');const fixture=await server((req,res)=>res.end('{}'));
+ let made=0;
+ const api={workspace:{isTrusted:true},ViewColumn:{Beside:2},Uri:{joinPath:(...x)=>x.join('/')},commands:{registerCommand:()=>({dispose(){}})},window:{createWebviewPanel:()=>{
+  made++;let done;return{dispose(){done?.()},onDidDispose(fn){done=fn},webview:{asWebviewUri:x=>String(x),postMessage:async()=>true,onDidReceiveMessage:()=>({dispose(){}})}}
+ }}};
+ const context={subscriptions:[],extensionUri:'/fixture'},handles=activate(context,api);
+ try{
+  api.workspace.isTrusted=false;assert.throws(()=>handles.attachLocalRun(fixture.url));assert.equal(made,0);api.workspace.isTrusted=true;
+  for(let i=0;i<30;i++){const p=handles.attachLocalRun(fixture.url);p.dispose()}
+  assert.equal(context.subscriptions.length,2);assert.equal(handles.activeCount,0);
+  for(let i=0;i<4;i++)handles.attachLocalRun(fixture.url);assert.throws(()=>handles.attachLocalRun(fixture.url));
+  await deactivate();assert.equal(handles.activeCount,0);assert.throws(()=>handles.attachLocalRun(fixture.url));
+ }finally{await deactivate();await fixture.close()}
 });

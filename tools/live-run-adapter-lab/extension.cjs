@@ -1,20 +1,24 @@
 'use strict';
 const crypto=require('node:crypto');
 const {endpoint,Connection}=require('./transport.cjs');
-const connections=new Set();
+const connections=new Map();
+let shuttingDown=false;
+async function closeAll(){
+  const entries=[...connections.entries()];
+  for(const [,panel] of entries)panel.dispose();
+  await Promise.allSettled(entries.map(([connection])=>connection.close()));
+}
 function activate(context,vscode=require('vscode')){
-  context.subscriptions.push(vscode.commands.registerCommand('liveRunLab.attach',async()=>{
-    if(!vscode.workspace.isTrusted){vscode.window.showErrorMessage('Use a trusted local workspace for this development adapter.');return}
-    if(connections.size>=4){vscode.window.showErrorMessage('Close a live-run panel before attaching another (limit: four).');return}
-    const input=await vscode.window.showInputBox({title:'Attach to an existing local live run',password:true,ignoreFocusOut:true,
-      prompt:'Paste the URL returned by session.serve(run). It is kept in memory only.',
-      validateInput:value=>{try{endpoint(value);return null}catch{return 'Expected an exact http://127.0.0.1:PORT/TOKEN/RUN_ID/ URL'}}});
-    if(!input)return;
-    if(connections.size>=4){vscode.window.showErrorMessage('The four-panel limit was reached while attaching.');return}
+  shuttingDown=false;
+  context.subscriptions.push({dispose(){void closeAll()}});
+  function attachLocalRun(input){
+    if(shuttingDown)throw Error('Adapter is deactivating');
+    if(!vscode.workspace.isTrusted)throw Error('Use a trusted local workspace');
+    endpoint(input);
+    if(connections.size>=4)throw Error('Close a live-run panel before attaching another (limit: four)');
     const panel=vscode.window.createWebviewPanel('liveRunLab','Live Run Lab',vscode.ViewColumn.Beside,
       {enableScripts:true,retainContextWhenHidden:true,localResourceRoots:[vscode.Uri.joinPath(context.extensionUri,'media')]});
-    context.subscriptions.push(panel);
-    const connection=new Connection(input,message=>panel.webview.postMessage(message));connections.add(connection);
+    const connection=new Connection(input,message=>panel.webview.postMessage(message));connections.set(connection,panel);
     const script=panel.webview.asWebviewUri(vscode.Uri.joinPath(context.extensionUri,'media','panel.js'));
     const nonce=crypto.randomBytes(24).toString('hex');
     // No token, host URL, remote code, frame or network permission enters the webview.
@@ -29,7 +33,20 @@ function activate(context,vscode=require('vscode')){
       catch(error){if(!connection.closed)await panel.webview.postMessage({kind:'error',message:error.message})}
     });
     panel.onDidDispose(()=>{receiver.dispose();connections.delete(connection);void connection.close()});
+    return panel;
+  }
+  context.subscriptions.push(vscode.commands.registerCommand('liveRunLab.attach',async()=>{
+    if(!vscode.workspace.isTrusted){vscode.window.showErrorMessage('Use a trusted local workspace for this development adapter.');return}
+    if(connections.size>=4){vscode.window.showErrorMessage('Close a live-run panel before attaching another (limit: four).');return}
+    const input=await vscode.window.showInputBox({title:'Attach to an existing local live run',password:true,ignoreFocusOut:true,
+      prompt:'Paste the URL returned by session.serve(run). It is kept in memory only.',
+      validateInput:value=>{try{endpoint(value);return null}catch{return 'Expected an exact http://127.0.0.1:PORT/TOKEN/RUN_ID/ URL'}}});
+    if(!input)return;
+    if(connections.size>=4){vscode.window.showErrorMessage('The four-panel limit was reached while attaching.');return}
+    try{return attachLocalRun(input)}catch(error){vscode.window.showErrorMessage(error.message)}
   }));
+  // Private development API: explicit capabilities only, no command-argument shortcut.
+  return Object.freeze({attachLocalRun,closeAll,get activeCount(){return connections.size}});
 }
-async function deactivate(){await Promise.allSettled([...connections].map(c=>c.close()));connections.clear()}
+async function deactivate(){shuttingDown=true;await closeAll()}
 module.exports={activate,deactivate};

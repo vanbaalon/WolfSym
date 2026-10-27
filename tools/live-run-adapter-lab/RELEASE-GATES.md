@@ -9,11 +9,13 @@ Completing this list does not automatically authorize publication.
 - [x] Capability remains extension-side; no remote code loading or webview networking.
 - [x] Unit/transport tests and real-backend Chromium protocol/UI smoke.
 - [x] Packaging/publishing guards enabled; no VSIX produced or installed.
-- [ ] Actual Extension Development Host test using a separate profile.
+- [x] Actual Extension Development Host smoke in a separate profile: VS Code 1.142.0,
+      macOS ARM64, real N2 workers and webview controls. See test/native-receipt.json.
 - [ ] Released Wolfbook compatibility: open/busy/idle notebook, editor close/rerun,
       window reload, renderer crash and extension deactivation.
 - [ ] Decide/test explicit panel-to-cell ownership before adding inline cells.
-- [ ] Two simultaneous runs and multiple panels, closed/hidden/suspended views,
+- [ ] Full multi-view lifecycle matrix (native two-run/peer-close/basic disposal
+      cases pass); remaining hidden/suspended views,
       lost heartbeat, reconnect races, commands during shutdown and resource caps.
 - [ ] Malformed/oversized/truncated responses, repeated IDs, protocol/version
       incompatibility, rejected edits, backend crash and rollback to a frozen view.

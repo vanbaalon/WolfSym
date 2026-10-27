@@ -88,8 +88,10 @@ capability-safe errors, command bounds and forwarding, single polling ownership,
 stale frames, command concurrency, disposal and extension lifecycle wiring using
 a fake VS Code API. The Chromium harness exercises actual N2 HTTP commands and
 UI interactions with a simulated VS Code message channel. **Neither test is a
-native VS Code/Wolfbook integration test.** The initial receipt is in
-`test/browser-receipt.json`; the native host remains an open gate.
+native VS Code/Wolfbook integration test.** The initial Chromium receipt is historical at
+`test/browser-receipt.json`. A separate **actual native host** suite now passes
+on VS Code 1.142.0 / macOS ARM64 (`test/native-receipt.json`). Released Wolfbook
+compatibility, other platforms and the broader lifecycle/soak matrix remain open.
 
 `private: true` prevents npm publication. `vscode:prepublish`, `package` and
 `publish` scripts deliberately fail. No VSIX is built or installed by the tests.
@@ -104,3 +106,43 @@ message passing, CSP and disposal; its
 [extension-testing documentation](https://code.visualstudio.com/api/working-with-extensions/testing-extension)
 defines the distinction between unit tests and Extension Development Host tests.
 The N2 transport/worker supplies the backend; it is a separately tested component.
+
+## Actual Extension Development Host tests
+
+The native runner uses an already installed Code executable and a separately
+prepared Python environment containing the N2 runtime. It downloads and installs
+nothing. It creates private temporary user-data, extensions and workspace
+folders outside the repository; the normal VS Code profile is untouched.
+
+```sh
+node test/run-native.cjs \
+  "/Applications/Visual Studio Code.app/Contents/MacOS/Code" \
+  /absolute/path/to/test-python \
+  /absolute/path/to/receipt-directory
+```
+
+The Python executable must import the tested N2 runtime. A wrapper setting its
+`PYTHONPATH` is supported. The explicit fixture starts two bounded workers, and
+the runner owns their parent and the separate editor process. Deadlines and
+cleanup cover both normal completion and a failed editor launch. Private logs
+are retained in the printed temporary directory on failure; do not publish its
+capability files or reuse its profile.
+
+The suite loads the real extension through `--extensionTestsPath` and uses the
+real VS Code webview resource/CSP/message path. A test-owned nonce script clicks
+the production DOM controls; there is no test command or eval hook in the panel.
+It checks pause/edit/resume, stable control DOM, two views of one run, isolation
+between two runs, immediate open/dispose cycles and repeated `closeAll`.
+Wolfbook is deliberately absent from this first native test, so this is **not**
+yet evidence for busy Wolfram cells or inline notebook integration.
+
+Activation exposes a private development API, `attachLocalRun(url)`, `closeAll()`
+and `activeCount`, for explicit capability-based testing/future integration.
+It is not a stable or released API. The user command still prompts for the URL;
+it accepts no capability through notebook text or command arguments.
+
+Lifecycle fixes from this packet: the extension keeps one cleanup subscription
+rather than retaining every disposed panel; repeat close calls await the same
+in-flight detach attempt. Unit tests exercise 30 disposal cycles, trust/capacity
+checks and rejection after deactivation. These are regression tests, not a
+long-duration memory qualification. Packaging/publishing remain blocked.
