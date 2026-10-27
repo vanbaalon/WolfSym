@@ -1,0 +1,123 @@
+{
+  "baseline_commit": "89a0eac",
+  "native_sha256": "79222797d1d442fb04cecd740e443821d0d67afc86e882c6934a681893fe9cd4",
+  "rows": [
+    {
+      "name": "diagonal20",
+      "before_ms": 0.2316669560968876,
+      "after_ms": 0.1821671612560749,
+      "speedup": 1.271727321760425,
+      "mathematica_ms": 0.26699999999999996,
+      "mathematica_over_after": 1.4656867799826687,
+      "full_spectrum_matches_parent": true
+    },
+    {
+      "name": "diagonal100",
+      "before_ms": 1.8583331257104874,
+      "after_ms": 0.9451659861952066,
+      "speedup": 1.966144733150271,
+      "mathematica_ms": 1.883,
+      "mathematica_over_after": 1.9922426616091757,
+      "full_spectrum_matches_parent": true
+    },
+    {
+      "name": "diagonal300",
+      "before_ms": 12.26050010882318,
+      "after_ms": 1.92875019274652,
+      "speedup": 6.356707133423202,
+      "mathematica_ms": 13.978000000000002,
+      "mathematica_over_after": 7.247180092355804,
+      "full_spectrum_matches_parent": true
+    },
+    {
+      "name": "diagonal1000",
+      "before_ms": 360.59012496843934,
+      "after_ms": 6.374458083882928,
+      "speedup": 56.56796549971037,
+      "mathematica_ms": 187.263,
+      "mathematica_over_after": 29.377085477034136,
+      "full_spectrum_matches_parent": true
+    },
+    {
+      "name": "chain20",
+      "before_ms": 0.3021671436727047,
+      "after_ms": 0.19337492994964123,
+      "speedup": 1.5625973012706207,
+      "mathematica_ms": 0.49700000000000005,
+      "mathematica_over_after": 2.570136677641869,
+      "full_spectrum_matches_parent": true
+    },
+    {
+      "name": "chain100",
+      "before_ms": 2.0244589541107416,
+      "after_ms": 0.8038748055696487,
+      "speedup": 2.5183759213303767,
+      "mathematica_ms": 2.888,
+      "mathematica_over_after": 3.5925992206628248,
+      "full_spectrum_matches_parent": true
+    },
+    {
+      "name": "chain300",
+      "before_ms": 13.124832883477211,
+      "after_ms": 2.540667075663805,
+      "speedup": 5.165900329561307,
+      "mathematica_ms": 23.243,
+      "mathematica_over_after": 9.148384777618789,
+      "full_spectrum_matches_parent": true
+    },
+    {
+      "name": "chain1000",
+      "before_ms": 378.2432919833809,
+      "after_ms": 11.26758405007422,
+      "speedup": 33.56915646712122,
+      "mathematica_ms": null,
+      "mathematica_over_after": null,
+      "full_spectrum_matches_parent": true
+    },
+    {
+      "name": "band2100",
+      "before_ms": 2.088041976094246,
+      "after_ms": 0.8455000352114439,
+      "speedup": 2.4695941917637714,
+      "mathematica_ms": 4.239,
+      "mathematica_over_after": 5.013601210483574,
+      "full_spectrum_matches_parent": true
+    },
+    {
+      "name": "band2300",
+      "before_ms": 14.672459103167057,
+      "after_ms": 2.8926669619977474,
+      "speedup": 5.072294631883199,
+      "mathematica_ms": 29.612,
+      "mathematica_over_after": 10.236919904374066,
+      "full_spectrum_matches_parent": true
+    },
+    {
+      "name": "dense20",
+      "before_ms": 0.2708749379962683,
+      "after_ms": 0.2227500081062317,
+      "speedup": 1.2160490601063652,
+      "mathematica_ms": 0.296,
+      "mathematica_over_after": 1.328843947151888,
+      "full_spectrum_matches_parent": true
+    },
+    {
+      "name": "dense100",
+      "before_ms": 2.5747090112417936,
+      "after_ms": 1.6205830033868551,
+      "speedup": 1.5887547912454416,
+      "mathematica_ms": 1.681,
+      "mathematica_over_after": 1.037281025709192,
+      "full_spectrum_matches_parent": true
+    },
+    {
+      "name": "dense300",
+      "before_ms": 1369.3087499123067,
+      "after_ms": 1310.3242500219494,
+      "speedup": 1.0450151936739087,
+      "mathematica_ms": 15.58,
+      "mathematica_over_after": 0.011890186722667322,
+      "full_spectrum_matches_parent": true
+    }
+  ]
+}

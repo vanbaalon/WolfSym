@@ -1,5 +1,7 @@
 # Ten-stage plan: practical theoretical-physics calculations
 
+**Structured Hessian follow-up:** [compact derivative layouts and banded linear algebra](physics-structured-hessian.md) extend the cache work to 1,000-variable diagonal/chain systems, retaining all curvature eigenvalues and documenting the remaining dense evaluator-cache bottleneck.
+
 **Post-roadmap performance work:** [numerical preparation and cache reuse](physics-preparation-cache.md) implements the first Stage 9 optimization priority, with fresh Mathematica comparisons and explicit remaining slower cases.
 
 Date: 26 October 2026. Status: **Stages 1–10 verified within their documented scope; original-package workflow reproduction gaps remain**.

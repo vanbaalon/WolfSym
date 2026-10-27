@@ -249,3 +249,23 @@ Their existing attribution and the Stage 9 physics-source credits remain in forc
 Wolfram Research provides the fresh independent FindMinimum timings via Wolfbook;
 all benchmark expressions are authored fixtures. No external cache implementation,
 GPU acceleration, solved-answer caching or weakened accuracy criteria is claimed.
+
+## Structured Hessian follow-up
+
+The [structured Hessian work](physics-structured-hessian.md) combines WolfSymb's
+exact differentiation and dependency analysis with standard numerical methods.
+No new optimization algorithm, GPU kernel, sparse Krylov implementation or
+CasADi/trlib/OSQP implementation is claimed.
+
+- SciPy contributors and LAPACK authors provide
+  [banded Cholesky](https://docs.scipy.org/doc/scipy/reference/generated/scipy.linalg.cholesky_banded.html),
+  [banded triangular solves](https://docs.scipy.org/doc/scipy/reference/generated/scipy.linalg.cho_solve_banded.html),
+  [tridiagonal eigenvalues](https://docs.scipy.org/doc/scipy/reference/generated/scipy.linalg.eigvalsh_tridiagonal.html)
+  and [symmetric band eigenvalues](https://docs.scipy.org/doc/scipy/reference/generated/scipy.linalg.eig_banded.html).
+  These compute the full requested spectrum; partial Ritz values are not used
+  as a stability certificate.
+- NumPy supplies dense array operations and the existing dense eigensolver fallback.
+  mpmath retains multiprecision dense solving and curvature analysis.
+- Wolfram Research supplies fresh FindMinimum comparisons through the existing
+  Wolfbook kernel. The benchmark objectives are authored diagonal, coupled-chain,
+  wider-band and dense quadratics, not replayed downloaded notebook code.

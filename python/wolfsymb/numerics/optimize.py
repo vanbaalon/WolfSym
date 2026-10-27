@@ -69,11 +69,32 @@ def _relations(constraints):
     return out
 
 
+@dataclass(frozen=True)
+class _HessianLayout:
+    n: int
+    positions: tuple | range
+    expressions: tuple
+    bandwidth: int | None
+
+
 @lru_cache(maxsize=128)
 def _derivatives(expr, variables):
     gradient=tuple(api.gradient(expr,variables))
-    hessian=tuple(api.diff(g,v) for g in gradient for v in variables)
-    return gradient,hessian,all(not api.free_symbols(e) for e in hessian)
+    columns={v:j for j,v in enumerate(variables)}; entries={}
+    zero=api.number(0,expr.context); n=len(variables)
+    # An absent variable has an identically zero derivative. Never infer a
+    # structural zero from a numerical sample or drop a small coefficient.
+    for i,g in enumerate(gradient):
+        api.check_abort()
+        for j in sorted(columns[v] for v in api.free_symbols(g) if v in columns):
+            e=api.diff(g,variables[j])
+            if e!=zero:entries[i*n+j]=e
+    bandwidth=max((abs(k//n-k%n) for k in entries),default=0)
+    if bandwidth>max(1,n//4) or any(entries.get((k%n)*n+k//n,zero)!=e for k,e in entries.items()):
+        bandwidth=None
+    positions=range(n*n) if len(entries)==n*n else tuple(entries)
+    hessian=_HessianLayout(n,positions,tuple(entries.values()),bandwidth)
+    return gradient,hessian,all(not api.free_symbols(e) for e in hessian.expressions)
 
 
 class _Prepared:
@@ -99,6 +120,64 @@ class _Prepared:
         return tuple(values[i] for i in self.layout)
 
 
+class _PreparedHessian:
+    """Compact exact layout, with dense expansion only when the solver needs it."""
+    def __init__(self,layout,variables,ctx):
+        self.layout=layout
+        self.prepared=_Prepared(layout.expressions,variables,ctx)
+        self.machine=ctx.dps<=15
+        self.cached=None
+        self.storage_bytes=0
+        if self.machine:
+            import numpy as np
+            self.rows=np.asarray([k//layout.n for k in layout.positions],dtype=np.intp)
+            self.cols=np.asarray([k%layout.n for k in layout.positions],dtype=np.intp)
+            self.lower=self.rows>=self.cols
+            self.storage_bytes=self.rows.nbytes+self.cols.nbytes+self.lower.nbytes
+            if self.prepared.cached is not None:
+                self.cached=self._array(self.prepared.cached,layout.bandwidth is not None)
+                self.cached.flags.writeable=False
+                self.storage_bytes+=self.cached.nbytes
+
+    def values(self,x,ctx,digits):return self.prepared.values(x,ctx,digits)
+
+    def _array(self,values,banded):
+        import numpy as np
+        h=self.layout; v=np.asarray(values,dtype=float)
+        if banded:
+            out=np.zeros((h.bandwidth+1,h.n))
+            out[(self.rows-self.cols)[self.lower],self.cols[self.lower]]=v[self.lower]
+        else:
+            out=np.zeros((h.n,h.n));out[self.rows,self.cols]=v
+        return out
+
+    def matrix(self,values,scale,ctx,*,banded=False):
+        h=self.layout; n=h.n
+        if not self.machine:
+            out=[[ctx.mpf(0)]*n for _ in range(n)]
+            for k,v in zip(h.positions,values):
+                i,j=divmod(k,n);out[i][j]=v*scale[i]*scale[j]
+            return out
+        import numpy as np
+        banded=banded and h.bandwidth is not None
+        base=self.cached if self.cached is not None and banded==(h.bandwidth is not None) else self._array(values,banded)
+        scales=np.asarray(scale)
+        if not banded:return base*scales[:,None]*scales[None,:]
+        out=base.copy()
+        for d in range(h.bandwidth+1):out[d,:n-d]*=scales[d:]*scales[:n-d]
+        return out
+
+    def eigenvalues(self,values,scale,ctx):
+        import numpy as np
+        from scipy.linalg import eig_banded,eigvalsh_tridiagonal
+        b=self.layout.bandwidth
+        a=self.matrix(values,scale,ctx,banded=True)
+        if b is None:return np.linalg.eigvalsh(a)
+        if b==0:return np.sort(a[0])
+        if b==1:return eigvalsh_tridiagonal(a[0],a[1,:-1])
+        return eig_banded(a,lower=True,eigvals_only=True)
+
+
 def _prepared_derivatives(expression,variables,ctx):
     """Reuse immutable derivative layouts/constants, never iteration state or answers.
 
@@ -112,9 +191,9 @@ def _prepared_derivatives(expression,variables,ctx):
     if bundle is _MISSING:
         g,h,quadratic=_derivatives(expression,variables)
         bundle=(g,h,quadratic,_Prepared(expression,variables,ctx),
-                _Prepared(g,variables,ctx),_Prepared(h,variables,ctx))
-        nodes=set(n for e in set((expression,)+g+h) for n in _walk(e))
-        weight=1024+24*(1+len(g)+len(h))+96*len(nodes)+16*len(variables)
+                _Prepared(g,variables,ctx),_PreparedHessian(h,variables,ctx))
+        nodes=set(n for e in set((expression,)+g+h.expressions) for n in _walk(e))
+        weight=1024+24*(1+len(g))+(24 if isinstance(h.positions,range) else 60)*len(h.expressions)+96*len(nodes)+16*len(variables)+bundle[5].storage_bytes
         api.check_abort()
         cache.put(key,bundle,weight)
     return bundle
@@ -176,36 +255,41 @@ def _stability(p,x,tol,curvature_tol):
     would discard feasible critical-cone directions and can mislabel a saddle.
     """
     c=p.ctx; n=p.n; g=[v*s for v,s in zip(p.eval(p.g,x),p.scale)]
-    hv=p.eval(p.h,x); H=[[hv[i*n+j]*p.scale[i]*p.scale[j] for j in range(n)] for i in range(n)]
+    hv=p.eval(p.h,x)
     rows=[]; kinds=[]; ids=[]; hs=[]; violations=[]; scaled=[]
     for k,((kind,_),f,j,h,s) in enumerate(zip(p.relations,p.cf,p.cg,p.ch,p.cscale)):
         value=p.eval(f,x)[0]; violation=abs(value) if kind=='eq' else max(0,-value)
         violations.append(violation); scaled.append(violation/s)
         if kind=='eq' or abs(value/s)<=tol:
             rows.append([a*b/s for a,b in zip(p.eval(j,x),p.scale)]); kinds.append(kind); ids.append('constraint:'+str(k))
-            hh=p.eval(h,x); hs.append([[hh[i*n+j]*p.scale[i]*p.scale[j]/s for j in range(n)] for i in range(n)])
+            hh=h.matrix(p.eval(h,x),p.scale,c); hs.append(hh/s)
     for i,(xx,(lo,hi),s) in enumerate(zip(x,p.bounds,p.scale)):
         for side,lim,sgn in [('lower',lo,1),('upper',hi,-1)]:
             if lim is None: continue
             delta=(xx-lim)*sgn; violations.append(max(0,-delta)); scaled.append(max(0,-delta)/s)
             if abs(delta/s)<=tol:
-                rows.append([c.mpf(sgn if i==j else 0) for j in range(n)]); kinds.append('ineq'); ids.append(f'{side}:{i}'); hs.append([[c.mpf(0)]*n for _ in range(n)])
+                rows.append([c.mpf(sgn if i==j else 0) for j in range(n)]); kinds.append('ineq'); ids.append(f'{side}:{i}'); hs.append(None)
     violation=max(violations,default=0); scaled_violation=max(scaled,default=0)
     if p.digits<=15:
         import numpy as np
         from scipy.linalg import null_space
         from scipy.optimize import lsq_linear
-        G=np.asarray(g); HH=np.asarray(H); A=np.asarray(rows).reshape((-1,n))
+        G=np.asarray(g); A=np.asarray(rows).reshape((-1,n))
         if rows:
+            HH=p.h.matrix(hv,p.scale,c)
             multipliers=lsq_linear(A.T,G,bounds=([-np.inf if k=='eq' else 0 for k in kinds],[np.inf]*len(rows)),tol=1e-13).x
             rank=int(np.linalg.matrix_rank(A,tol=float(tol)))
             Z=null_space(A,rcond=float(tol)/max(1,float(np.linalg.norm(A,2))))
             residual=float(np.max(np.abs(G-A.T@multipliers)))
-            for m,h in zip(multipliers,hs): HH-=m*np.asarray(h)
-        else: multipliers=[]; rank=0; Z=np.eye(n); residual=float(np.max(np.abs(G)))
-        eigenvalues=list(np.linalg.eigvalsh(Z.T@HH@Z)) if Z.shape[1] else []
+            for m,h in zip(multipliers,hs):
+                if h is not None:HH-=m*h
+            eigenvalues=list(np.linalg.eigvalsh(Z.T@HH@Z)) if Z.shape[1] else []
+        else:
+            multipliers=[]; rank=0; residual=float(np.max(np.abs(G)))
+            eigenvalues=list(p.h.eigenvalues(hv,p.scale,c))
     else:
         # Only box constraints reach this path: active normals are signed unit vectors.
+        H=p.h.matrix(hv,p.scale,c)
         active={int(k.split(':')[1]) for k in ids}; free=[i for i in range(n) if i not in active]
         multipliers=[max(c.mpf(0),sum(a*b for a,b in zip(row,g))) for row in rows]
         residual=max(abs(g[i]-sum(row[i]*m for row,m in zip(rows,multipliers))) for i in range(n))
@@ -250,28 +334,36 @@ def _quadratic_candidate(p):
     all other constraints and nonconvex quadratics retain the iterative backend.
     """
     if not p.quadratic or any(k!='eq' for k,_ in p.relations):return None
-    if any(any(e!=api.number(0) for e in _derivatives(expr,p.variables)[1]) for _,expr in p.relations):return None
+    if any(_derivatives(expr,p.variables)[1].expressions for _,expr in p.relations):return None
     n=p.n;c=p.ctx
     hv=p.eval(p.h,p.x0);g=p.eval(p.g,p.x0)
-    H=[[hv[i*n+j]*p.scale[i]*p.scale[j] for j in range(n)] for i in range(n)]
     gy=[a*b for a,b in zip(g,p.scale)]
     if p.digits<=15:
         import numpy as np
-        from scipy.linalg import cho_factor,cho_solve
-        hh=np.asarray(H)
+        from scipy.linalg import cho_factor,cho_solve,cholesky_banded,cho_solve_banded
+        hh=p.h.matrix(hv,p.scale,c,banded=True)
         try:
-            factor=cho_factor(hh,lower=True,check_finite=False)
-            step=cho_solve(factor,-np.asarray(gy),check_finite=False)
+            b=p.h.layout.bandwidth
+            if b==0:
+                if np.any(hh[0]<=0) or not np.all(np.isfinite(hh[0])):return None
+                def solve(rhs):return rhs/hh[0] if rhs.ndim==1 else rhs/hh[0,:,None]
+            elif b is not None:
+                factor=cholesky_banded(hh,lower=True)
+                def solve(rhs):return cho_solve_banded((factor,True),rhs)
+            else:
+                factor=cho_factor(hh,lower=True)
+                def solve(rhs):return cho_solve(factor,rhs)
+            step=solve(-np.asarray(gy))
             if p.relations:
                 J=np.asarray([[a*b/s for a,b in zip(p.eval(j,p.x0),p.scale)] for j,s in zip(p.cg,p.cscale)])
                 cv=np.asarray([p.eval(f,p.x0)[0]/s for f,s in zip(p.cf,p.cscale)])
-                invj=cho_solve(factor,J.T,check_finite=False)
+                invj=solve(J.T)
                 multiplier=np.linalg.solve(J@invj,-cv-J@step)
                 step+=invj@multiplier
         except np.linalg.LinAlgError:return None
     else:
         try:
-            hh=c.matrix(H);factor=c.cholesky(hh)
+            hh=c.matrix(p.h.matrix(hv,p.scale,c));factor=c.cholesky(hh)
             step=list(c.cholesky_solve(hh,c.matrix([-v for v in gy])))
         except (ValueError,ZeroDivisionError):return None
     point=tuple(v+d*s for v,d,s in zip(p.x0,step,p.scale))
@@ -312,7 +404,7 @@ def find_minimum(objective, variables, initial, *, constraints=(), bounds=None, 
             for _ in range(min(3,max_iterations-iterations)):
                 gg=jac(yy)
                 if np.max(np.abs(gg))<=tol:break
-                hv=p.eval(p.h,p.physical(yy)); HH=np.asarray(hv).reshape((p.n,p.n))*np.outer(p.scale,p.scale)
+                hv=p.eval(p.h,p.physical(yy)); HH=p.h.matrix(hv,p.scale,c)
                 try:step=np.linalg.solve(HH,-gg)
                 except np.linalg.LinAlgError:break
                 if gg@step>=0:break
@@ -329,7 +421,7 @@ def find_minimum(objective, variables, initial, *, constraints=(), bounds=None, 
             x=p.physical(y); f=p.eval(p.f,x)[0]; g=[a*b for a,b in zip(p.eval(p.g,x),p.scale)]
             free=[i for i,(v,(lo,hi)) in enumerate(zip(y,bnds)) if not (lo is not None and v<=lo and g[i]>0 or hi is not None and v>=hi and g[i]<0)]
             if max((abs(g[i]) for i in free),default=0)<=tol: reason='projected_stationarity'; break
-            hv=p.eval(p.h,x); H=c.matrix([[hv[i*p.n+j]*p.scale[i]*p.scale[j] for j in free] for i in free])
+            hv=p.eval(p.h,x); hh=p.h.matrix(hv,p.scale,c); H=c.matrix([[hh[i][j] for j in free] for i in free])
             try: direction=list(c.lu_solve(H,c.matrix([-g[i] for i in free])))
             except ZeroDivisionError: direction=[-g[i] for i in free]
             if sum(g[i]*d for i,d in zip(free,direction))>=0: direction=[-g[i] for i in free]

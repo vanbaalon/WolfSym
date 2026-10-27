@@ -1,5 +1,7 @@
 # Numerical acceleration after Stage 5
 
+**Structured Hessian follow-up:** [compact derivative layouts and banded linear algebra](physics-structured-hessian.md) extend the cache work to 1,000-variable diagonal/chain systems, retaining all curvature eigenvalues and documenting the remaining dense evaluator-cache bottleneck.
+
 **27 October 2026 follow-up:** [numerical preparation and cache reuse](physics-preparation-cache.md) removes the 64-entry program-cache cliff and reuses local-optimization derivative bundles. These are new measurements; earlier tables below remain unchanged.
 
 The implementation order is native batched interpolation, native bracketed roots
