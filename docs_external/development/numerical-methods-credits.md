@@ -190,7 +190,7 @@ environment and numerical results are linked from the review.
   cases, parameter restrictions and source hashes. Downloaded notebooks are read
   without execution. No borrowed source implementation or GPU acceleration is claimed.
 
-## Post-Stage-9 optimization candidates (not implemented)
+## Historical Post-Stage-9 optimization review
 
 The [Stage 9 optimization review](physics-stage9-optimization-review.md) records
 an independently authored evaluator/cache prototype and its measured limits.
@@ -202,6 +202,8 @@ Bartolomeo Stellato, Goran Banjac, Paul Goulart, Alberto Bemporad and Stephen Bo
 [trust-region Hessian-vector interface](https://docs.scipy.org/doc/scipy/tutorial/optimize.html).
 These are proposed adaptations; no CasADi, trlib or OSQP backend, new global
 certificate, production cache change or GPU acceleration is delivered by this review.
+Subsequent cache, structured-Hessian and vector-program implementations are credited
+separately below; the historical review is not the current implementation status.
 
 ## Stage 10: rational differential systems and workflow integration
 
@@ -287,3 +289,43 @@ mpmath supplies the existing machine/multiprecision scalar functions; Arb suppli
 unsupported-head fallback. Existing SciPy/LAPACK optimization attribution remains
 unchanged. Wolfram Research supplies fresh independent FindMinimum and N timings
 through Wolfbook, using authored benchmark expressions only. No GPU was used.
+
+## Derivative literature review: 27 October 2026
+
+The [dated review](physics-derivative-literature-2026-10-27.md) distinguishes
+implemented mechanisms from proposals. These references are credited for ideas
+and evaluation criteria; no source code or backend from them was incorporated.
+ArXiv references below were reviewed as preprints, without inferring publication
+status or reproducing their reported performance.
+
+- Barak A. Pearlmutter, [Hessian-vector products](https://doi.org/10.1162/neco.1994.6.1.147),
+  Neural Computation 6(1), 147–160 (1994): foundational lineage for the proposed
+  numerical HVP work, distinct from recent sparse recovery algorithms.
+- Adrian Hill and Guillaume Dalle, [asdex](https://arxiv.org/abs/2610.12336v2),
+  submitted 8 October 2026, v2 9 October: sparse differentiation pipeline reference.
+- Alexis Montoison, Guillaume Dalle and Assefaw Gebremedhin,
+  [sparse matrix coloring and bicoloring](https://arxiv.org/abs/2505.07308),
+  first submitted 12 May 2025: coloring/recovery and neutral-color methods.
+- Adrian Hill, Guillaume Dalle and Alexis Montoison,
+  [illustrated sparse-differentiation guide](https://iclr-blogposts.github.io/2025/blog/sparse-autodiff/),
+  ICLR Blogposts, 28 April 2025: author tutorial, with earlier AD/coloring lineage.
+- Luca Thiede, Andreas Burger and Alán Aspuru-Guzik,
+  [local molecular Hessian recovery](https://arxiv.org/abs/2609.24720v1),
+  21 September 2026: exact sparse recovery under locality assumptions.
+- Marcel F. Langer, Adrian Hill and Michele Ceriotti,
+  [truncated sparse differentiation](https://arxiv.org/abs/2609.20510v1),
+  17 September 2026: distinguishes exact sparsity benefits from truncation tradeoffs.
+- Kevin Mu, Jesse Michel, William S. Moses, Shoaib Kamil, Zachary Tatlock,
+  Alec Jacobson and Jonathan Ragan-Kelley,
+  [sparse differentiation workshop contribution](https://popl24.sigplan.org/details/lafi-2024-papers/17/Sparse-Differentiation-in-Computer-Graphics),
+  LAFI, 14 January 2024: dead-index elimination; scope assessed from the author abstract.
+- William S. Moses and Valentin Churavy, Enzyme, NeurIPS 2020; William S. Moses,
+  Valentin Churavy, Ludger Paehler, Jan Hückelheim, Sri Hari Krishna Narayanan,
+  Michel Schanen and Johannes Doerfert, GPU differentiation via Enzyme, SC 2021:
+  [official citations](https://enzyme.mit.edu/). Compiler-level differentiation is
+  a future option, not a capability added to WolfSymb by this review.
+
+CasADi remains architectural inspiration for shared function generation as credited
+above. SparseMatrixColorings, asdex/JAX and Enzyme are not new dependencies. Exact
+nonzero preservation, arbitrary-precision contracts and full curvature diagnostics
+remain unchanged. No GPU, WolfNum, new solver or new speed measurement is claimed.

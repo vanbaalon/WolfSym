@@ -1,8 +1,10 @@
 # Numerical acceleration after Stage 5
 
+**Literature and next experiments (27 October 2026):** [derivative-preparation review](physics-derivative-literature-2026-10-27.md) checks 2024–2026 primary sources and existing native reverse-mode code. First compare native Hessian/row reuse; sparse coloring and compiler/GPU methods remain proposals.
+
 **Shared vector-program follow-up:** [joint numerical evaluation](physics-vector-programs.md) removes gradient-program cache churn in the 300/400-variable dense benchmarks, with fresh Mathematica comparisons and bounded scalar fallback.
 
-**Structured Hessian follow-up:** [compact derivative layouts and banded linear algebra](physics-structured-hessian.md) extend the cache work to 1,000-variable diagonal/chain systems, retaining all curvature eigenvalues and documenting the remaining dense evaluator-cache bottleneck.
+**Structured Hessian follow-up:** [compact derivative layouts and banded linear algebra](physics-structured-hessian.md) extend the cache work to 1,000-variable diagonal/chain systems, retaining all curvature eigenvalues. Its dense evaluator-cache diagnosis is addressed by the later vector-program follow-up.
 
 **27 October 2026 follow-up:** [numerical preparation and cache reuse](physics-preparation-cache.md) removes the 64-entry program-cache cliff and reuses local-optimization derivative bundles. These are new measurements; earlier tables below remain unchanged.
 

@@ -1,5 +1,7 @@
 # Shared numerical programs for vector outputs
 
+**Next-work review:** [recent derivative algorithms and existing native capabilities](physics-derivative-literature-2026-10-27.md). This follow-up changes documentation and priorities, not the measurements below.
+
 27 October 2026. Follow-up to [compact Hessians](physics-structured-hessian.md),
 using parent commit `708ef23` and the same frozen native extension in both trees.
 

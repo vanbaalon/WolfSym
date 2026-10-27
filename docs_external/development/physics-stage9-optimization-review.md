@@ -2,6 +2,8 @@
 
 **Implemented follow-up (27 October 2026):** priority 1 is now delivered with thread-local weighted caches and derivative-bundle reuse. See [fresh benchmarks and contracts](physics-preparation-cache.md). The prototype tables below remain historical, not current production measurements.
 
+**Later delivery:** priority 2 is partly implemented in [structured Hessians](physics-structured-hessian.md), followed by [shared vector programs](physics-vector-programs.md). General sparse factorization, cross-call factor reuse and Krylov methods from this review remain proposals. The [dated literature update](physics-derivative-literature-2026-10-27.md) now prioritizes reuse of existing native differentiation before new backends.
+
 Stage 9 is implemented in `f94b7c4`; its merged-tree validation is documented in
 `59c2f14`. This review identifies further work. **The prototypes below are not
 production optimizer changes.** Existing admissibility, KKT and stability

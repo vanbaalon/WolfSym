@@ -775,3 +775,5 @@ Numerical preparation follow-up: development/physics-preparation-cache.md docume
 - [Structured Hessian performance](development/physics-structured-hessian.md): exact compact derivative structure, machine diagonal/banded solving, full curvature spectra, 1000-variable comparisons and remaining dense cache limits.
 
 - [Shared numerical vector programs](development/physics-vector-programs.md): joint expression DAG evaluation, dense-gradient cache improvements, bounded scalar fallback and Mathematica comparisons.
+
+- [Derivative-preparation literature review, 27 October 2026](development/physics-derivative-literature-2026-10-27.md): recent sparse differentiation/coloring research, existing native reverse-mode reuse, implementation status, credits and acceptance experiments.
