@@ -1,0 +1,109 @@
+{
+  "environment": {
+    "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+    "python": "3.14.6",
+    "scipy": "1.18.1",
+    "mpmath": "1.3.0",
+    "quadrature_sha256": "20b9f4605e12cfe20f87e86f88c8fdec7c4e2546ed6860621279b6f31c82c6c5"
+  },
+  "methodology": "Exploratory same-process probes on a shared host; no fresh Mathematica run. Node reuse is primitive-only and serial; no production context mutation. Exponential trials include three distinct times; these are exploratory medians, not warmed public workloads.",
+  "rows": [
+    {
+      "name": "public_tanh-sinh",
+      "seconds": 0.004713083035312593,
+      "maximum_error": 4.6431118717280475e-51,
+      "samples": 15
+    },
+    {
+      "name": "primitive_fresh_tanh-sinh",
+      "seconds": 0.0039700830820947886,
+      "maximum_error": 4.4496894404174417e-66,
+      "samples": 15
+    },
+    {
+      "name": "primitive_reused_nodes_tanh-sinh",
+      "seconds": 0.0014040000969544053,
+      "maximum_error": 4.4496894404174417e-66,
+      "samples": 15
+    },
+    {
+      "name": "public_gauss-legendre",
+      "seconds": 0.02492770808748901,
+      "maximum_error": 4.6431118717280475e-51,
+      "samples": 15
+    },
+    {
+      "name": "primitive_fresh_gauss-legendre",
+      "seconds": 0.0246675000526011,
+      "maximum_error": 4.4496894404174417e-66,
+      "samples": 15
+    },
+    {
+      "name": "primitive_reused_nodes_gauss-legendre",
+      "seconds": 0.0006228750571608543,
+      "maximum_error": 4.4496894404174417e-66,
+      "samples": 15
+    },
+    {
+      "name": "cube_cubature",
+      "seconds": 0.14300558401737362,
+      "maximum_error": 6.38378239159465e-14,
+      "samples": 3
+    },
+    {
+      "name": "cube_factorized",
+      "seconds": 0.0005897079827263951,
+      "maximum_error": 1.1102230246251565e-16,
+      "samples": 3
+    },
+    {
+      "name": "exp_dense_8",
+      "seconds": 7.6249707490205765e-06,
+      "maximum_error": 3.885780586188048e-16,
+      "samples": 3
+    },
+    {
+      "name": "exp_action_8",
+      "seconds": 5.549995694309473e-05,
+      "maximum_error": 5.551115123125783e-16,
+      "samples": 3
+    },
+    {
+      "name": "exp_dense_32",
+      "seconds": 2.0792009308934212e-05,
+      "maximum_error": 3.2751579226442118e-15,
+      "samples": 3
+    },
+    {
+      "name": "exp_action_32",
+      "seconds": 6.162503268569708e-05,
+      "maximum_error": 3.164135620181696e-15,
+      "samples": 3
+    },
+    {
+      "name": "exp_dense_128",
+      "seconds": 0.00022191600874066353,
+      "maximum_error": 1.5765166949677223e-14,
+      "samples": 3
+    },
+    {
+      "name": "exp_action_128",
+      "seconds": 8.762499783188105e-05,
+      "maximum_error": 1.554312234475219e-14,
+      "samples": 3
+    },
+    {
+      "name": "exp_dense_512",
+      "seconds": 0.005810457980260253,
+      "maximum_error": 6.23945339839338e-14,
+      "samples": 3
+    },
+    {
+      "name": "exp_action_512",
+      "seconds": 0.0004659169353544712,
+      "maximum_error": 6.23945339839338e-14,
+      "samples": 3
+    }
+  ],
+  "profile": "         443641 function calls (443551 primitive calls) in 0.102 seconds\n\n   Ordered by: cumulative time\n   List reduced from 171 to 20 due to restriction <20>\n\n   ncalls  tottime  percall  cumtime  percall filename:lineno(function)\n       10    0.000    0.000    0.102    0.010 diagnostics.py:321(call)\n       10    0.000    0.000    0.102    0.010 quadrature.py:73(nintegrate)\n       10    0.000    0.000    0.098    0.010 quadrature.py:371(nested)\n       10    0.000    0.000    0.098    0.010 quadrature.py:265(integrate1)\n       10    0.000    0.000    0.097    0.010 quadrature.py:465(quad)\n       10    0.000    0.000    0.097    0.010 quadrature.py:203(summation)\n       50    0.000    0.000    0.053    0.001 quadrature.py:43(get_nodes)\n       50    0.004    0.000    0.042    0.001 quadrature.py:311(calc_nodes)\n       50    0.000    0.000    0.042    0.001 quadrature.py:295(sum_next)\n       50    0.002    0.000    0.042    0.001 ctx_mp_python.py:892(fdot)\n     3000    0.000    0.000    0.038    0.000 quadrature.py:308(<genexpr>)\n     2950    0.000    0.000    0.038    0.000 quadrature.py:304(<lambda>)\n     2960    0.001    0.000    0.038    0.000 quadrature.py:376(<lambda>)\n     2960    0.002    0.000    0.037    0.000 quadrature.py:255(evaluate)\n     2960    0.003    0.000    0.033    0.000 functions.py:86(_values)\n     4700    0.003    0.000    0.022    0.000 ctx_mp_python.py:989(f)\n     2960    0.002    0.000    0.019    0.000 physics_optimization_probe.py:64(<lambda>)\n     4580    0.002    0.000    0.017    0.000 libelefun.py:1151(mpf_exp)\n     4390    0.011    0.000    0.011    0.000 libelefun.py:1086(exp_basecase)\n    12030    0.003    0.000    0.011    0.000 <string>:2(__mul__)\n\n\n"
+}

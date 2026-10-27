@@ -472,6 +472,13 @@ integration. High requested digits do not compensate for inaccurate interpolated
 
 ## Stage 9 — admissibility constraints and local optimization
 
+**Performance follow-up before further numerical expansion:** the
+[post-Stage-8 literature review](physics-optimization-literature-2026-10-27.md)
+prioritizes reusable quadrature rules, exact separability/representation integrals,
+native Taylor execution, exponential actions, batched spectral validation and
+bounded Levin experiments. It includes new exploratory measurements and explicit
+acceptance gates. These are proposed optimizations, not completed roadmap stages.
+
 **Outcome:** users can select physical solutions and minimize constrained potentials within clearly
 defined domains, with evidence for what was and was not proved.
 

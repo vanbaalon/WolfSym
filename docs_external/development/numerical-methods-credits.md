@@ -144,3 +144,18 @@ independent validation, failed benchmark attempts and matched Mathematica timing
 No new quadrature algorithm or GPU acceleration is claimed. Exact polynomial
 moments, rational PV subtraction and integer Bessel recurrences are classical
 methods integrated into the existing numerical workflow.
+
+## Post-Stage-8 research candidates (not implemented)
+
+The [27 October optimization review](physics-optimization-literature-2026-10-27.md)
+records primary references and proposed adaptations for Johansson–Mezzarobba
+quadrature rules, Townsend–Trefethen low-rank integration, Biscani–Izzo Taylor
+compilation/events, Al-Mohy–Higham exponential actions, Massei–Robol block Krylov
+error formulas, and the distinct Iserles–Maierhofer and Chen–Serkh–Bremer Levin
+methods. It revisits Mangan's prime specialization and recent residue GEMM work
+without counting already implemented methods as new contributions.
+
+The accompanying probe calls existing mpmath/SciPy/WolfSymb routines and performs
+an authored exact separable reduction. It does not implement those research
+algorithms or establish new Mathematica speedups. Its source, accuracy checks,
+environment and numerical results are linked from the review.
