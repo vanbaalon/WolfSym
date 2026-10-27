@@ -23,6 +23,8 @@ class RootResult:
     bracket: tuple | None = None
     certified: bool = False
     accuracy_digits: int | None = None
+    linear_solver: str | None = None
+    linear_refinements: int = 0
 
 
 class _EvaluationLimit(Exception):pass
@@ -30,7 +32,7 @@ class _EvaluationLimit(Exception):pass
 
 def find_root(function, variables=None, initial=None, *, bracket=None, options=None, digits=15,
               atol=None, rtol=None, residual_atol=None, residual_rtol=0,
-              max_iterations=100, max_evaluations=2000, complex_mode='auto', method='auto'):
+              max_iterations=100, max_evaluations=2000, complex_mode='auto', method='auto', linear_solver='auto'):
     """Solve locally. Scalar brackets are real; systems use damped Newton with NumPy/mpmath solves.
 
     Initial guesses locate a root, so machine guesses are allowed at higher working precision.
@@ -39,6 +41,7 @@ def find_root(function, variables=None, initial=None, *, bracket=None, options=N
     """
     opts=options or NumericOptions(digits,atol,rtol,residual_atol,residual_rtol,max_iterations,max_evaluations)
     requested_method=method
+    if linear_solver not in ('auto','dense','mixed','sparse'):raise ValueError('linear_solver must be auto, dense, mixed or sparse')
     if method not in ('auto','newton','halley','itp','bisect','brent','toms748'):raise ValueError('unknown local root method')
     if bracket is None and method not in ('auto','newton','halley'):raise ValueError('this method requires a bracket')
     if bracket is not None and method=='halley':raise UnsupportedDomainError('Halley currently requires an unbracketed real scalar expression')
@@ -124,6 +127,7 @@ def find_root(function, variables=None, initial=None, *, bracket=None, options=N
     else:
         unpack=lambda v:v
     residual=ctx.inf;step=ctx.inf;condition=None;method=fn.derivative_method;iteration=0;reason='iteration_limit';converged=False
+    selected_solver=None;linear_refinements=0
     def check_limits():
         api.check_abort()
         if deadline is not None and time.monotonic()>=deadline:
@@ -140,6 +144,12 @@ def find_root(function, variables=None, initial=None, *, bracket=None, options=N
         return out
     norm=lambda v:max(map(abs,v),default=ctx.mpf(0))
     def matrix_solve(j,b):
+        nonlocal selected_solver,linear_refinements
+        if hasattr(j,'tocsc') or len(b)>=3:
+            from .linear import solve_step
+            result,condition,selected_solver,refinements=solve_step(j,b,ctx,opts.digits,linear_solver)
+            linear_refinements+=refinements
+            return result,condition
         if len(b)==1:
             if j[0][0]==0:raise ZeroDivisionError("singular scalar derivative")
             return [b[0]/j[0][0]],1
@@ -155,15 +165,6 @@ def find_root(function, variables=None, initial=None, *, bracket=None, options=N
             if u==0:raise ZeroDivisionError('singular Jacobian')
             y=(g-ratio*f)/u;x=(f-c*y)/a
             return [x,y],norm_a*inverse_numerator/abs(a*u)
-        if opts.digits<=15:
-            try:import numpy as np
-            except ImportError as exc:raise UnsupportedDomainError("machine systems of dimension >=3 require numpy") from exc
-            dtype=complex if any(ctx.im(v) for row in j for v in row) or any(ctx.im(v) for v in b) else float
-            a=np.asarray(j,dtype=dtype);cond=float(np.linalg.cond(a))
-            result=np.linalg.solve(a,np.asarray(b,dtype=dtype))
-            return result.tolist(),cond
-        a=ctx.matrix(j)
-        return list(ctx.lu_solve(a,ctx.matrix(b))),ctx.cond(a)
     def jacobian(v):
         # Count finite-difference calls in the same evaluation budget.
         if fn.derivative_method=='central difference (estimated error)' or split:
@@ -176,7 +177,7 @@ def find_root(function, variables=None, initial=None, *, bracket=None, options=N
                     a=evaluate(plus);b=evaluate(minus);est.append([(u-w)/(2*h1) for u,w in zip(a,b)])
                 for i in range(out_count):j[i][k]=est[1][i];err=max(err,abs(est[0][i]-est[1][i]))
             return j,'central difference',err
-        result=fn._jacobian(v,ctx,opts.digits,evaluate=evaluate)
+        result=fn._jacobian(v,ctx,opts.digits,evaluate=evaluate,sparse=linear_solver=='sparse' or linear_solver=='auto' and len(v)>=32)
         return result.values,result.method,result.error_estimate
     try:
         if bracket is not None and requested_method in ('itp','bisect'):
@@ -274,4 +275,5 @@ def find_root(function, variables=None, initial=None, *, bracket=None, options=N
     root=converted[0] if original_dimension==1 else NumericArray((original_dimension,),converted)
     return RootResult(root,converged,reason,ctx.nstr(residual,opts.digits),ctx.nstr(step,opts.digits),iteration,count,
                       None if condition is None else ctx.nstr(condition,8),method,opts.digits,
-                      tuple(ctx.nstr(x,opts.digits) for x in (lo,hi)) if bracket is not None else None)
+                      tuple(ctx.nstr(x,opts.digits) for x in (lo,hi)) if bracket is not None else None,
+                      linear_solver=selected_solver,linear_refinements=linear_refinements)

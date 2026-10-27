@@ -50,6 +50,7 @@ void bind_polytools(nb::module_& m);  // bindings/polytools.cpp
 void bind_rewrite(nb::module_& m);  // bindings/rewrite.cpp
 void bind_numbertheory(nb::module_& m);  // bindings/numbertheory.cpp
 void bind_algebraic(nb::module_& m);  // bindings/algebraic.cpp
+void bind_numeric_linear(nb::module_& m);
 void bind_numeric_roots(nb::module_& m);
 void bind_numeric_interpolation(nb::module_& m);
 void bind_lambertw(nb::module_& m);  // bindings/lambertw.cpp
@@ -979,6 +980,7 @@ NB_MODULE(_core, m) {
     bind_lambertw(m);
     bind_numeric_interpolation(m);
     bind_numeric_roots(m);
+    bind_numeric_linear(m);
     bind_calcium(m);
 
     m.def("set_display_syntax", [](const std::string& s) {

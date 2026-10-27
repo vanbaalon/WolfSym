@@ -143,10 +143,29 @@ class NumericFunction:
         converted=tuple(from_point(v,digits,ctx,source='function evaluation (not certified)') for v in values)
         return converted[0] if not self.shape else NumericArray(self.shape,converted)
 
-    def _jacobian(self,xs,ctx,digits,*,evaluate=None):
+    def _jacobian(self,xs,ctx,digits,*,evaluate=None,sparse=False):
         self._check(xs,digits,ctx)
+        if sparse:
+            try:import scipy.sparse
+            except ImportError:sparse=False
         if self._expressions is not None:
             try:
+                if sparse and digits<=15:
+                    if not hasattr(self,'_sparse_derivatives'):
+                        positions={v:k for k,v in enumerate(self.variables)}
+                        entries=[]
+                        for i,e in enumerate(self._expressions):
+                            for v in api.free_symbols(e):
+                                derivative=api.diff(e,v)
+                                if derivative!=api.number(0,e.context):entries.append((i,positions[v],derivative))
+                        self._sparse_derivatives=entries
+                    if len(self._sparse_derivatives)<=self.dimension*len(self._expressions)//5:
+                        import scipy.sparse as sp
+                        entries=self._sparse_derivatives
+                        values=[self._eval_expr(e,xs,ctx,digits) for _,_,e in entries]
+                        if any(not ctx.isfinite(v) for v in values):raise UnsupportedDomainError('nonfinite symbolic Jacobian')
+                        matrix=sp.csc_matrix((values,([i for i,_,_ in entries],[k for _,k,_ in entries])),shape=(len(self._expressions),self.dimension))
+                        return JacobianEstimate(matrix,'symbolic sparse')
                 if self._derivatives is None:
                     self._derivatives=[[api.diff(e,v) for v in self.variables] for e in self._expressions]
                 return JacobianEstimate(tuple(tuple(self._eval_expr(e,xs,ctx,digits) for e in row) for row in self._derivatives),'symbolic')
@@ -157,6 +176,26 @@ class NumericFunction:
             return JacobianEstimate(tuple(tuple(scalar(v,ctx) for v in row) for row in j),'compiled symbolic')
         if self._jac_callback is not None:
             j=self._jac_callback(*xs,ctx=ctx) if self.precision_limit is None else self._jac_callback(*xs)
+            if hasattr(j,'dtype') and getattr(j.dtype,'kind',None) in ('f','c','i','u'):
+                import numpy as np
+                if isinstance(j,np.ndarray):
+                    expected=(1,self.dimension) if not self.shape else (self.shape[0],self.dimension)
+                    if j.shape!=expected:raise ValueError(f'Jacobian shape {j.shape} differs from {expected}')
+                    if digits<=15:
+                        if j.dtype.kind in ('f','c') and np.finfo(j.dtype).precision<digits:
+                            raise UnsupportedDomainError('Jacobian returned insufficient-precision data')
+                        if not np.all(np.isfinite(j)):raise UnsupportedDomainError('nonfinite dense Jacobian')
+                        return JacobianEstimate(j.copy(),'supplied dense')
+            if hasattr(j,'tocsc'):
+                import scipy.sparse as sp
+                import numpy as np
+                if sp.issparse(j):
+                    expected=(1,self.dimension) if not self.shape else (self.shape[0],self.dimension)
+                    if j.shape!=expected:raise ValueError(f'Jacobian shape {j.shape} differs from {expected}')
+                    if digits>15:raise UnsupportedDomainError('sparse Jacobians currently support machine precision only')
+                    self._check_return(j.data,digits)
+                    if not np.all(np.isfinite(j.data)):raise UnsupportedDomainError('nonfinite sparse Jacobian')
+                    return JacobianEstimate(j.tocsc(copy=True),'supplied sparse')
             shape,vals=flatten(j)
             expected=(1,self.dimension) if not self.shape else (self.shape[0],self.dimension)
             if shape==() and expected==(1,1):j=[[j]]

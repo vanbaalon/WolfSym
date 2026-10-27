@@ -44,6 +44,9 @@ def context(digits, *, shared=False):
 
 def scalar(value, ctx):
     """Convert a point without decimalizing binary floats. This does not upgrade its accuracy."""
+    if hasattr(value,'item') and getattr(value,'ndim',None)==0:
+        item=value.item()
+        if isinstance(item,(int,float,complex)):value=item
     if isinstance(value, NumericValue):
         return value.to_mpmath(ctx)
     if isinstance(value, api.Ball):
@@ -65,6 +68,10 @@ def input_precision(value):
         return value.digits
     if isinstance(value, api.Ball):
         raise UnsupportedDomainError('adapt a Ball with approx(ball, digits=...) before using it as uncertain input')
+    dtype=getattr(value,'dtype',None)
+    if dtype is not None and getattr(dtype,'kind',None) in ('f','c'):
+        size=dtype.itemsize//(2 if dtype.kind=='c' else 1)
+        if size in (2,4,8):return {2:3,4:6,8:15}[size]
     if isinstance(value, (float, complex)) or type(value).__name__.startswith(('float','complex')):
         return 15
     if isinstance(value, (str, Decimal)):

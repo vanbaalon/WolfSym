@@ -9,6 +9,7 @@ from .functions import NumericFunction
 
 
 class InterpolatingFunction:
+    """Prepared one-dimensional linear/Hermite interpolant with explicit data precision."""
     def __init__(self,knots,values,*,derivatives=None,extrapolation='error',source_error=None,interpolation_error=None):
         if extrapolation not in ('error','polynomial'):raise ValueError('extrapolation must be error or polynomial')
         self.knots=tuple(knots);self.data=tuple(values)

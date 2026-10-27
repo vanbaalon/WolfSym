@@ -164,3 +164,86 @@ Halley uses fewer iterations in every benchmark case, but can still cost slightl
 more than Newton on a cheap polynomial. Consequently automatic local solving
 keeps native Newton; Halley is explicit. Exact timings and work counts are in
 `physics_acceleration_halley_results.json`.
+
+## Part 4: mixed-precision refinement and sparse systems
+
+Added `find_root(..., linear_solver='auto'|'dense'|'mixed'|'sparse')` for systems.
+Tiny dense 1x1/2x2 steps retain the existing direct routines. Larger machine dense
+steps use a reused SciPy LU factorization and LAPACK reciprocal-condition estimate,
+removing the previous separate SVD solely for condition estimation. Explicit
+`mixed` uses single factors and double residuals; it checks backward error and
+falls back to double LU if the factors are unsuitable or refinement stagnates.
+
+For multiprecision systems, `auto` and `mixed` factor a double approximation,
+then compute residuals against the original working-precision matrix and accumulate
+high-precision corrections. Real residuals use contiguous FLINT nfloat data where
+available. Python dyadic mantissas transfer directly to native arithmetic (a binary
+transfer on Python >=3.13, exact integer-string transfer on older versions), avoiding
+rounded decimal matrix conversion. Small corrections are normalized before the
+machine solve so even a 1e-350 right-hand side need not underflow. Poor conditioning,
+nonfinite factors or failed refinement trigger full-precision mpmath LU. Complex
+and very-high-precision cases retain the portable residual calculation.
+
+This follows the verified-refinement principle in
+[Kelley's mixed-precision Newton work](https://arxiv.org/abs/2307.16051), with a
+CPU double/multiprecision variant for our 50/80-digit contract. It does not claim
+that a low-precision factorization alone supplies higher-precision answers, nor
+implement the paper's half-precision/GMRES combination. Root residual checks still
+apply to the actual serialized returned values.
+
+Supplied SciPy sparse Jacobians retain sparse storage through factorization and
+condition estimation. Sparse symbolic Jacobians are also selected for machine
+systems of at least 32 variables with at most 20% structural nonzeros. Dense NumPy
+Jacobian arrays avoid scalar-by-scalar Python conversion. Sparse solving currently
+supports machine precision; higher-precision sparse inputs are rejected. There is
+no coloring, matrix-free Krylov solve or GPU backend in this part. Sparse structure
+and factor reuse are the implemented ingredients inspired by
+[NonlinearSolve.jl (2024)](https://arxiv.org/abs/2403.16341).
+
+`RootResult.linear_solver` reports the selected backend/fallback;
+`linear_refinements` counts corrections in successful refined steps. NumPy
+float16/float32 data now retain their 3/6-digit source limits, so a low-precision
+callback cannot silently advertise a 15-digit Jacobian. Missing optional SciPy
+preserves the existing dense NumPy/mpmath paths for `auto`/`dense`.
+
+19 new system tests cover machine/50/80-digit solves, independent residuals,
+ill-conditioned fallback, a 1e-350 right-hand side at 400 working digits, complex
+refinement, sparse nonlinear systems, symbolic sparsity, source precision, native
+transfer validation and an 80-digit nonlinear system. The numerical and selected
+integration regression set now contains 286 tests. The benchmark includes dense
+matrices through 128x128 and sparse matrices through 8192x8192. It also solves
+nonlinear sparse systems through 8192 variables, independently checking the
+known solution and residual.
+
+Representative recorded costs:
+
+| Workload | New path | Earlier Python path | Mathematica |
+|---|---:|---:|---:|
+| Dense 64x64, 80 digits | about 6.8 ms | about 744 ms full MP LU/condition | about 2.0 ms |
+| Dense 128x128, 80 digits | about 16 ms | about 64 ms with Python refinement residuals | about 5.7 ms |
+| Sparse linear 8192x8192 (tridiagonal specialization) | about 0.24 ms | about 2.3 ms general sparse LU | about 0.143 ms |
+| Nonlinear sparse 8192 variables | about 0.076 s | not benchmarked | not benchmarked |
+
+The machine single-factor experiment was slower on this host and remains opt-in;
+automatic machine systems use double/sparse LU. Multiprecision refinement produces
+a large improvement over the old Python path but still trails Mathematica on these
+dense linear-step tests. Large nonlinear sparse timings are scaling/correctness
+results, not Mathematica speed comparisons. The committed JSON separates those
+measurements. No GPU was needed or used for these CPU-oriented improvements.
+
+A final structural specialization detects strictly diagonally dominant tridiagonal
+Jacobians, uses banded LU, and obtains a condition bound from the row-dominance
+margin. Off-band nonzeros, insufficient dominance and large condition bounds
+retain general sparse LU. This reduced the 8192x8192 linear step to about 0.24 ms.
+Mathematica remains faster at about 0.143 ms on the same prepared banded matrix.
+
+After integrating the concurrent core commit, the exact combined tree passes
+504 selected tests (3 existing skips) and all 27 frozen Stage-5 reference checks.
+The seven numerical reference pages and their runnable examples were regenerated.
+
+The wider documentation audit still has pre-existing failures outside these
+numerical pages: the latex page_width example, missing Stieltjes help/script
+coverage, six older option-example gaps, and an undefined `s` in the definite
+integration guide. Numerical result classes now resolve to their documented
+factory/reference pages; result-only linear diagnostics are explicitly exempt
+from constructor-option examples, following the existing Ball metadata rule.

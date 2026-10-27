@@ -26,6 +26,8 @@ COMMON_OPTIONS = {
     "budget": "pass-through: a Budget limiting the work; shown on the `budget` page",
 }
 OPTION_ALLOWLIST = {
+    ("RootResult", "linear_solver"): "diagnostic field filled by find_root; select the strategy on find_root instead",
+    ("RootResult", "linear_refinements"): "diagnostic counter filled by find_root; read, not passed by callers",
     ("Ball", "certified"): "a field of a result object that only the evaluators construct; it is read, not passed",
     ("Ball", "rad"): "the exact radius field of a result object that only the evaluators construct; read through "
                      "radius_exact / radius_text",

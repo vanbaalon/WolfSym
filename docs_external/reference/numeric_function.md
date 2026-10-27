@@ -10,7 +10,7 @@
 - Returns NumericFunction with dimension, scalar/vector shape, domain intervals, precision_limit, holomorphic flag and derivative_method. Call f(*coordinates,digits=...) for NumericValue/Array output. All free variables must be bound.
 - Exact expression DAGs use a cached straight-line numerical program and analytic derivatives; unsupported heads go through existing Arb point evaluation. The approximate output discards the enclosure: use f.enclose(*exact_coordinates,digits=...) for an actual certified Arb Ball.
 - CompiledFunction adapters support machine precision only and reuse compiled symbolic Jacobians when supplied. Python callbacks default to precision="machine". Arbitrary precision callbacks must declare precision="arbitrary", accept ctx=, and compute with that provided context. Returning machine or lower-context data at high precision is rejected.
-- Callbacks use f(*coordinates); a supplied jacobian returns an output-by-input matrix (a scalar is allowed for 1x1). Without derivatives, centered finite differences at two step sizes report their discrepancy as an error estimate, not a bound. Call f.jacobian(...) to inspect the method/error.
+- Callbacks use f(*coordinates); a supplied jacobian returns an output-by-input matrix (a scalar is allowed for 1x1). Machine Jacobians may be NumPy arrays or SciPy sparse matrices; sparse storage is preserved. Arbitrary-precision sparse Jacobians are currently unsupported. Without derivatives, centered finite differences at two step sizes report their discrepancy as an error estimate, not a bound. Call f.jacobian(...) to inspect its JacobianEstimate: values, method, error_estimate and certified=False.
 - An arbitrary callback cannot become certified merely by running inside another algorithm. Callback enclose requests are rejected. f.compose(inner) preserves the weaker precision limit and evaluates in the active context; inner must have scalar output and outer one input.
 - Internal expression contexts are thread-local and bounded; callback contexts are private. Function preparation is cached, not computed answers. Complex callbacks are split into real/imaginary coordinates unless explicitly declared holomorphic.
 
@@ -52,7 +52,7 @@ numeric_function(cos(x),x).enclose(Fraction(1,3),digits=50)
 
 ## Algorithms and credits
 
-See the [Stage 5 contract, backend inventory and measured comparison](../development/physics-stage5-report.md). Optional runtime dependencies: mpmath>=1.3; SciPy for machine bracket roots, NumPy for machine systems of dimension >=3. No additional numerical imports happen until use.
+See the [Stage 5 contract, backend inventory and measured comparison](../development/physics-stage5-report.md). Optional runtime dependencies: mpmath>=1.3; SciPy for Brent/TOMS 748, sparse LU and mixed-precision acceleration; NumPy for machine systems of dimension >=3. No additional numerical imports happen until use.
 
 ## Related functions
 
