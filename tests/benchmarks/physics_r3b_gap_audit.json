@@ -1,0 +1,378 @@
+{
+  "schema": "wolfsymb-numerics-round2-audit/1",
+  "date": "2026-10-27",
+  "head": "94836e7e9c0f40de0d1f05a38571fd3364d684d3",
+  "method": "Hash-verify the archived census and probe current gaps using authored inputs only.\n\nOriginal notebook code is never executed. Body-review receipts are produced via\nWolfbook, not this script. Symbol presence from the old held extraction is not a\ncall count or a statement that a whole notebook can execute.\n",
+  "notebooks_verified": 100,
+  "papers": 84,
+  "prior_census_totals": {
+    "input_cells": 7768,
+    "statements": 7554,
+    "parsed_statements": 4775,
+    "approximate_statements": 2631,
+    "unaccounted_or_filtered_statements": 148
+  },
+  "prior_symbol_evidence": {
+    "NDSolve": {
+      "parsed_notebooks": 5,
+      "parsed_papers": 4,
+      "parsed_symbol_occurrences": 11,
+      "including_approximate_notebooks": 7,
+      "parsed_files": [
+        "2410.17182/QuintFiguresPaper.nb",
+        "2503.21030/Calculating_ns_and_r_nonmin_chaotic.nb",
+        "2503.21030/Nonminimal_chaotic_vs_Starobinsky_Potential.nb",
+        "2505.10410/Solutions.nb",
+        "2507.18304/RG-flow-Integration_v2.nb"
+      ],
+      "approximate_only_files": [
+        "2204.03669/Companion_notebook_results_v2.nb",
+        "2309.03938/Figures.nb"
+      ]
+    },
+    "FindRoot": {
+      "parsed_notebooks": 2,
+      "parsed_papers": 2,
+      "parsed_symbol_occurrences": 8,
+      "including_approximate_notebooks": 2,
+      "parsed_files": [
+        "2412.09487/FSE_IVP_supp.nb",
+        "2509.18273/Kruskal_coord.nb"
+      ],
+      "approximate_only_files": []
+    },
+    "NIntegrate": {
+      "parsed_notebooks": 6,
+      "parsed_papers": 6,
+      "parsed_symbol_occurrences": 48,
+      "including_approximate_notebooks": 7,
+      "parsed_files": [
+        "2211.03203/Curvature.nb",
+        "2302.06625/2Dstringcosmo_code_arxiv.nb",
+        "2403.07051/LorentzianContours.nb",
+        "2409.03006/singresBH.nb",
+        "2509.18273/Kruskal_coord.nb",
+        "2607.14646/MCVreductions.nb"
+      ],
+      "approximate_only_files": [
+        "2304.13043/2Dcosmo_torus1pt_arxiv.nb"
+      ]
+    },
+    "Interpolation": {
+      "parsed_notebooks": 2,
+      "parsed_papers": 2,
+      "parsed_symbol_occurrences": 14,
+      "including_approximate_notebooks": 4,
+      "parsed_files": [
+        "2302.06625/2Dstringcosmo_code_arxiv.nb",
+        "2501.17231/rotating_qBTZ_QNMs_Public.nb"
+      ],
+      "approximate_only_files": [
+        "2201.05621/N1crecursionsNS_Liouvilleb1.nb",
+        "2204.03669/Companion_notebook_results_v2.nb"
+      ]
+    },
+    "Eigensystem": {
+      "parsed_notebooks": 1,
+      "parsed_papers": 1,
+      "parsed_symbol_occurrences": 3,
+      "including_approximate_notebooks": 5,
+      "parsed_files": [
+        "2412.02741/HigherMagnonChecks.nb"
+      ],
+      "approximate_only_files": [
+        "2309.03938/Figures.nb",
+        "2404.12422/ExactVacuaCY3.nb",
+        "2404.12422/ExactVacuaCY4.nb",
+        "2503.16599/dS1_9vfinal.nb"
+      ]
+    },
+    "Eigenvalues": {
+      "parsed_notebooks": 2,
+      "parsed_papers": 1,
+      "parsed_symbol_occurrences": 2,
+      "including_approximate_notebooks": 6,
+      "parsed_files": [
+        "2503.16599/dS1_9vfinal.nb",
+        "2503.16599/dS2_6vfinal.nb"
+      ],
+      "approximate_only_files": [
+        "2404.03456/CY4_construction.nb",
+        "2501.17231/rotating_qBTZ_QNMs_Public.nb",
+        "2608.26825/Supplementary.nb",
+        "2609.13365/demonstrating_colour_tensor_tools.nb"
+      ]
+    },
+    "LinearSolve": {
+      "parsed_notebooks": 3,
+      "parsed_papers": 3,
+      "parsed_symbol_occurrences": 3,
+      "including_approximate_notebooks": 4,
+      "parsed_files": [
+        "2307.14429/state-sums.nb",
+        "2312.17745/walkthrough_and_demonstrations.nb",
+        "2402.13835/Solver.nb"
+      ],
+      "approximate_only_files": [
+        "2501.17231/rotating_qBTZ_QNMs_Public.nb"
+      ]
+    },
+    "FindMinimum": {
+      "parsed_notebooks": 3,
+      "parsed_papers": 2,
+      "parsed_symbol_occurrences": 34,
+      "including_approximate_notebooks": 4,
+      "parsed_files": [
+        "2403.07065/MSSS_classicality_check_-_sol_14.nb",
+        "2403.07065/MSSS_classicality_check_-_sol_29.nb",
+        "2505.10410/Solutions.nb"
+      ],
+      "approximate_only_files": [
+        "2410.17182/QuintFiguresPaper.nb"
+      ]
+    },
+    "FindMaximum": {
+      "parsed_notebooks": 1,
+      "parsed_papers": 1,
+      "parsed_symbol_occurrences": 27,
+      "including_approximate_notebooks": 2,
+      "parsed_files": [
+        "2505.10410/Solutions.nb"
+      ],
+      "approximate_only_files": [
+        "2410.17182/QuintFiguresPaper.nb"
+      ]
+    },
+    "NMinimize": {
+      "parsed_notebooks": 1,
+      "parsed_papers": 1,
+      "parsed_symbol_occurrences": 1,
+      "including_approximate_notebooks": 3,
+      "parsed_files": [
+        "2510.24248/3CharactersHMB.nb"
+      ],
+      "approximate_only_files": [
+        "2403.07065/MSSS_classicality_check_-_sol_14.nb",
+        "2403.07065/MSSS_classicality_check_-_sol_29.nb"
+      ]
+    },
+    "NMaximize": {
+      "parsed_notebooks": 1,
+      "parsed_papers": 1,
+      "parsed_symbol_occurrences": 1,
+      "including_approximate_notebooks": 1,
+      "parsed_files": [
+        "2510.24248/3CharactersHMB.nb"
+      ],
+      "approximate_only_files": []
+    },
+    "FindFit": {
+      "parsed_notebooks": 1,
+      "parsed_papers": 1,
+      "parsed_symbol_occurrences": 3,
+      "including_approximate_notebooks": 1,
+      "parsed_files": [
+        "2505.10410/Solutions.nb"
+      ],
+      "approximate_only_files": []
+    },
+    "MatrixExp": {
+      "parsed_notebooks": 2,
+      "parsed_papers": 2,
+      "parsed_symbol_occurrences": 19,
+      "including_approximate_notebooks": 4,
+      "parsed_files": [
+        "2510.12879/periods_and_potentials.nb",
+        "2608.26825/Supplementary.nb"
+      ],
+      "approximate_only_files": [
+        "2404.03456/CY3_periods.nb",
+        "2404.03456/CY4_construction.nb"
+      ]
+    },
+    "WorkingPrecision": {
+      "parsed_notebooks": 8,
+      "parsed_papers": 8,
+      "parsed_symbol_occurrences": 35,
+      "including_approximate_notebooks": 11,
+      "parsed_files": [
+        "2211.03203/Curvature.nb",
+        "2302.06625/2Dstringcosmo_code_arxiv.nb",
+        "2403.07051/LorentzianContours.nb",
+        "2410.17182/QuintFiguresPaper.nb",
+        "2412.09487/FSE_IVP_supp.nb",
+        "2505.10410/Solutions.nb",
+        "2507.18304/RG-flow-Integration_v2.nb",
+        "2607.14646/MCVreductions.nb"
+      ],
+      "approximate_only_files": [
+        "2304.13043/2Dcosmo_torus1pt_arxiv.nb",
+        "2312.17745/walkthrough_and_demonstrations.nb",
+        "2501.17231/rotating_qBTZ_QNMs_Public.nb"
+      ]
+    },
+    "AccuracyGoal": {
+      "parsed_notebooks": 4,
+      "parsed_papers": 3,
+      "parsed_symbol_occurrences": 30,
+      "including_approximate_notebooks": 5,
+      "parsed_files": [
+        "2302.06625/2Dstringcosmo_code_arxiv.nb",
+        "2403.07051/LorentzianContours.nb",
+        "2403.07065/MSSS_classicality_check_-_sol_14.nb",
+        "2403.07065/MSSS_classicality_check_-_sol_29.nb"
+      ],
+      "approximate_only_files": [
+        "2304.13043/2Dcosmo_torus1pt_arxiv.nb"
+      ]
+    },
+    "PrecisionGoal": {
+      "parsed_notebooks": 6,
+      "parsed_papers": 5,
+      "parsed_symbol_occurrences": 71,
+      "including_approximate_notebooks": 7,
+      "parsed_files": [
+        "2302.06625/2Dstringcosmo_code_arxiv.nb",
+        "2403.07051/LorentzianContours.nb",
+        "2403.07065/MSSS_classicality_check_-_sol_14.nb",
+        "2403.07065/MSSS_classicality_check_-_sol_29.nb",
+        "2508.14298/pentabox.nb",
+        "2607.14646/MCVreductions.nb"
+      ],
+      "approximate_only_files": [
+        "2304.13043/2Dcosmo_torus1pt_arxiv.nb"
+      ]
+    }
+  },
+  "python": "3.14.6",
+  "numpy": "2.5.4",
+  "scipy": "1.18.1",
+  "implementation_sha256": {
+    "python/wolfsymb/numerics/__init__.py": "097f261ae029307dbbddf58357edfdf6f7dbed7e1603b48ed411dc87190b3029",
+    "python/wolfsymb/numerics/cache.py": "5e6c1bc79b6157c56768b46ad0df985901302dab28d32b792a8ac2fb344faf98",
+    "python/wolfsymb/numerics/fitting.py": "e12af3e03373ddad249756dd018c36081f080df93f8e9c77fcd969cdcd18b7bb",
+    "python/wolfsymb/numerics/functions.py": "f2b9e6645c17623d003ebeb1c314feb3842da25e74f9ab584089ea5a45ec1567",
+    "python/wolfsymb/numerics/interpolation.py": "a835a3450c7895f22cabac098f48867ac3c96b4986847647800ed7d7a06c606a",
+    "python/wolfsymb/numerics/linear.py": "0038d50d9abbd9641edb7ece0b8c7e3bbd06dbe2b8c41252b4fa2291c0570763",
+    "python/wolfsymb/numerics/native.py": "9953563b20b904a88533190ad9a548134d9c50287295888ea201aaae0c5a71e7",
+    "python/wolfsymb/numerics/observable_optimize.py": "1f9e5f4f9f968972c9daefbbd6a847355ded5c98803d259627a2319d5ebdbb16",
+    "python/wolfsymb/numerics/ode.py": "ff9a84c632eb3e639c17737bc8a1ed51e27e81569841e42688e98602b2ca8b75",
+    "python/wolfsymb/numerics/ode_equations.py": "c8ed917c7b5afe26f7a9d09d4d49cc963ffa205253491d6155f75c174cb93012",
+    "python/wolfsymb/numerics/ode_events.py": "fb552d6b4aaa1640fc707e5492a306e3a1779e78d49a9523f0c047628deceed0",
+    "python/wolfsymb/numerics/ode_script.py": "446d95aaeb91098346518b63ed905339abace7697586bbdb4472f6bd9b1e2b8d",
+    "python/wolfsymb/numerics/ode_taylor.py": "1c2105e655ab7b16f92bb33a9ed593f25586886f1c37cedf3ef3f70727f7f5b2",
+    "python/wolfsymb/numerics/optimize.py": "1ea836d4b0fd115a0135a5dea243a68eb8a2bbea3d91803f95db00705adf69b8",
+    "python/wolfsymb/numerics/options.py": "ead6e110b444f666674872fd4e57ef37116d1e647b58bbebeb1a60d8db53d19f",
+    "python/wolfsymb/numerics/quadrature.py": "20b9f4605e12cfe20f87e86f88c8fdec7c4e2546ed6860621279b6f31c82c6c5",
+    "python/wolfsymb/numerics/quadrature_script.py": "c4cf42656bba82bdb25a7b0db306d50de5fc78beb551da2592c3c226c8ab8918",
+    "python/wolfsymb/numerics/roots.py": "59efb20f02042420af0ebc6192a11ef42c63c69b3aade1148f2518d8c365f26a",
+    "python/wolfsymb/numerics/script.py": "d06cebd28eb3ae36752c4891711df5abd7ab1b2f034ffc38a54c0b11fedace15",
+    "python/wolfsymb/numerics/shooting.py": "3757458cb06b9e525807f109e612d43ffd3ea57414fdbdd70c4565c71632fcc7",
+    "python/wolfsymb/numerics/spectra.py": "36196fbb11634b3a7e275df90fd1a0875b1981fedac2b40461d5a3e53c3d8860",
+    "python/wolfsymb/numerics/spectral_script.py": "d60143f439d05b8f86df9b8acaa95968ceacaf977e1302a22afaff2312a93038",
+    "python/wolfsymb/numerics/values.py": "180d858edb56645a4c031d85fc8fd1641b90d047dd5d4af2003974461bfa7bc1",
+    "python/wolfsymb/convert.py": "97866c70fd9ffbd30cbb76f4f735514b532edc9b9a237e8e8e3763627fd4db59",
+    "python/wolfsymb/script.py": "99f32305e60130e800a54682534eb3d12ecf3a5b385a93f3f531b47d33e7dbdb",
+    "python/wolfsymb/_core.cpython-314-darwin.so": "7f4c45944d3204c86ae001b192c46f8aea3b1a02f2d7cd83c6dbae4656bcd772",
+    "tools/audit_numerics_round2.py": "ff9ae3455b5d93a1274d5c2d5569d0244f1dca9088d638842420834a02bac641"
+  },
+  "public_exports": {
+    "least_squares": true,
+    "find_fit": true,
+    "find_maximum": true,
+    "solve_bvp": false,
+    "continue_root": false,
+    "expm_multiply": false
+  },
+  "authored_probes": [
+    {
+      "name": "interior_ivp_initial_point",
+      "status": "returned",
+      "classification": "delivered_for_authored_probe",
+      "result": "ODESolution(Exponential, end_of_interval, steps=2, digits=15)"
+    },
+    {
+      "name": "coupled_highest_derivatives",
+      "status": "returned",
+      "classification": "delivered_for_authored_probe",
+      "result": "ODESolution(DOP853, end_of_interval, steps=5, digits=15)"
+    },
+    {
+      "name": "numeric_callback_minimum",
+      "status": "returned",
+      "classification": "delivered_for_authored_probe",
+      "result": "MinimumResult(value=NumericValue(real='0', imag='0', digits=15, error=None, certified=False, source='computed'), point=(NumericValue(real='1', imag='0', digits=15, error=None, certified=False, source='computed'),), variables=(round2x,), converged=True, reason='Optimization terminated successfully', iterations=2, evaluations=9, stability=StabilityResult(classification='estimated_local_minimum', stationarity='0', constraint_violation='0', scaled_violation='0', tangent_eigenvalues=('1.99999999998625',), multipliers=(), active_constraints=(), constraint_rank=0, working_digits=15, certified=False, derivative_method='bounded finite difference (estimated)', curvature_method='difference of gradient (estimated)', derivative_error='1.11022501606248e-16', curvature_error='1.55326862483207e-11'), method='scipy-slsqp', working_digits=15, global_certified=False, source_error_info=None)"
+    },
+    {
+      "name": "numeric_function_minimum",
+      "status": "returned",
+      "classification": "delivered_for_authored_probe",
+      "result": "MinimumResult(value=NumericValue(real='0', imag='0', digits=15, error=None, certified=False, source='computed'), point=(NumericValue(real='1', imag='0', digits=15, error=None, certified=False, source='computed'),), variables=(round2x,), converged=True, reason='Optimization terminated successfully', iterations=2, evaluations=9, stability=StabilityResult(classification='estimated_local_minimum', stationarity='0', constraint_violation='0', scaled_violation='0', tangent_eigenvalues=('2.0000000000131',), multipliers=(), active_constraints=(), constraint_rank=0, working_digits=15, certified=False, derivative_method='symbolic', curvature_method='difference of gradient (estimated)', derivative_error='0', curvature_error='1.11022302462516e-11'), method='scipy-slsqp', working_digits=15, global_certified=False, source_error_info=None)"
+    },
+    {
+      "name": "multiprecision_nonlinear_constraint",
+      "status": "exception",
+      "classification": "still_rejected",
+      "exception": "UnsupportedDomainError",
+      "message": "multiprecision local optimization currently supports unconstrained or box-constrained objectives"
+    },
+    {
+      "name": "multiprecision_radau",
+      "status": "exception",
+      "classification": "still_rejected",
+      "exception": "UnsupportedDomainError",
+      "message": "SciPy ODE methods are machine precision only"
+    },
+    {
+      "name": "sparse_generalized_eigenproblem",
+      "status": "exception",
+      "classification": "still_rejected",
+      "exception": "UnsupportedDomainError",
+      "message": "sparse partial spectra support machine standard eigenproblems only"
+    },
+    {
+      "name": "four_dimensional_quadrature",
+      "status": "exception",
+      "classification": "still_rejected",
+      "exception": "UnsupportedDomainError",
+      "message": "one to three iterators required"
+    },
+    {
+      "name": "multiprecision_gauss_kronrod_option",
+      "status": "exception",
+      "classification": "still_rejected",
+      "exception": "UnsupportedDomainError",
+      "message": "selected backend is machine precision only"
+    },
+    {
+      "name": "default_interpolation_midpoint",
+      "status": "returned",
+      "classification": "semantically_different",
+      "result": "0.5"
+    },
+    {
+      "name": "converted_find_fit",
+      "status": "returned",
+      "classification": "delivered_for_authored_probe",
+      "result": "{'converted': '# Converted by wolfsymb.convert (Mathematica InputForm -> .ws).\\nfindFit({{0, 1}, {1, 3}, {2, 5}}, a + b * x, {a, b}, x)\\n', 'output': '  \u00bb findFit({{0, 1}, {1, 3}, {2, 5}}, a + b * x, {a, b}, x)\\n    {a -> 1, b -> 2}\\n'}"
+    },
+    {
+      "name": "converted_find_maximum",
+      "status": "returned",
+      "classification": "delivered_for_authored_probe",
+      "result": "{'converted': '# Converted by wolfsymb.convert (Mathematica InputForm -> .ws).\\nfindMaximum(-1 * (x - 1)^2, {x, 0})\\n', 'output': '  \u00bb findMaximum(-1 * (x - 1)^2, {x, 0})\\n    {-0, {x -> 1}}\\n'}"
+    },
+    {
+      "name": "converted_linear_nminimize",
+      "status": "exception",
+      "classification": "still_rejected",
+      "exception": "ScriptError",
+      "message": "<script>:2: CompatibilityError: Mathematica compatibility: conversion is unsupported"
+    }
+  ],
+  "limitations": [
+    "Source hashes identify the inspected implementation and native binary; the evidence root is read-only and may differ from the implementation checkout.",
+    "Body evidence is targeted Wolfbook source inspection; parse recoveries and capped earlier extraction prevent a whole-corpus completeness claim.",
+    "Exceptions confirm bounded API gaps; no Mathematica timing comparison is performed in this planning audit."
+  ]
+}

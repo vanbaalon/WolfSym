@@ -1,0 +1,110 @@
+{
+	"date":"2026-10-27",
+	"version":"15.0.1 for Mac OS X ARM (64-bit) (July 2, 2026)",
+	"system":"MacOSX-ARM64",
+	"method":"StiffnessSwitching; InterpolationOrder All; independent authored analytic controls",
+	"rows":[
+		{
+			"fixture":"slow",
+			"stiffness":100,
+			"repetition":1,
+			"status":"completed",
+			"secondsIncludingValidation":0.814703,
+			"scaledSampleError":"1.447111344031398763797685063095293`20.04189250896529*^-25",
+			"steps":75,
+			"domains":"{{{0, 1.`45.}}, {{0, 1.`45.}}}",
+			"workingPrecision":45,
+			"accuracyGoal":24,
+			"precisionGoal":24,
+			"sampleCount":192
+		},
+		{
+			"fixture":"slow",
+			"stiffness":100000,
+			"repetition":1,
+			"status":"timeout"
+		},
+		{
+			"fixture":"gamma",
+			"stiffness":100,
+			"repetition":1,
+			"status":"completed",
+			"secondsIncludingValidation":1.190194,
+			"scaledSampleError":"1.439868016904111718419716214262576`20.034046174128562*^-25",
+			"steps":76,
+			"domains":"{{{0, 1.`45.}}, {{0, 1.`45.}}}",
+			"workingPrecision":45,
+			"accuracyGoal":24,
+			"precisionGoal":24,
+			"sampleCount":192
+		},
+		{
+			"fixture":"gamma",
+			"stiffness":100000,
+			"repetition":1,
+			"status":"timeout"
+		},
+		{
+			"fixture":"transient",
+			"stiffness":100,
+			"repetition":1,
+			"status":"completed",
+			"secondsIncludingValidation":0.198175,
+			"scaledSampleError":"3.366268027901063529202245052360768`20.636863897484684*^-25",
+			"steps":24,
+			"domains":"{{{0, 0.1000000000000000000000000000000000000000000000000000000001`45.}}, {{0, 0.1000000000000000000000000000000000000000000000000000000001`45.}}}",
+			"workingPrecision":45,
+			"accuracyGoal":24,
+			"precisionGoal":24,
+			"sampleCount":192
+		},
+		{
+			"fixture":"transient",
+			"stiffness":100000,
+			"repetition":1,
+			"status":"completed",
+			"secondsIncludingValidation":0.218424,
+			"scaledSampleError":"4.316626619395678705840097233567237`20.738215835688543*^-25",
+			"steps":30,
+			"domains":"{{{0, 0.00009999999999999999999999999999999999999999999999999999999999999999999999999`45.}}, {{0, 0.00009999999999999999999999999999999999999999999999999999999999999999999999999`45.}}}",
+			"workingPrecision":45,
+			"accuracyGoal":24,
+			"precisionGoal":24,
+			"sampleCount":192
+		},
+		{
+			"fixture":"coupled",
+			"stiffness":100,
+			"repetition":1,
+			"status":"completed",
+			"secondsIncludingValidation":0.88812,
+			"scaledSampleError":"4.89201516549829915843274599207037`19.4174220119865*^-26",
+			"steps":77,
+			"domains":"{{{0, 1.`45.}}, {{0, 1.`45.}}}",
+			"workingPrecision":45,
+			"accuracyGoal":24,
+			"precisionGoal":24,
+			"sampleCount":192
+		},
+		{
+			"fixture":"coupled",
+			"stiffness":100000,
+			"repetition":1,
+			"status":"timeout"
+		},
+		{
+			"fixture":"slow",
+			"stiffness":1,
+			"repetition":1,
+			"status":"completed",
+			"secondsIncludingValidation":4.6637e-2,
+			"scaledSampleError":"6.4198277706262215135827993577452`18.687943544064638*^-27",
+			"steps":22,
+			"domains":"{{{0, 1.`45.}}, {{0, 1.`45.}}}",
+			"workingPrecision":45,
+			"accuracyGoal":24,
+			"precisionGoal":24,
+			"sampleCount":192
+		}
+	]
+}

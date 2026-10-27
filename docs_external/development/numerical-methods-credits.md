@@ -521,3 +521,45 @@ bounded adapters are original local code. Existing WolfSymb/FLINT root_intervals
 provides low-degree square-free isolation with its existing attribution/notices.
 No external source was copied, no dependency was added, and no modern stiff
 integrator is claimed implemented. See [scope, tests and raw comparisons](physics-r3-events.md).
+
+## D1 MP stiff-method study (27 October 2026)
+
+Research code and scope: [D1 report](physics-r3b-method-study.md). No production
+MP stiff solver or new runtime dependency is introduced.
+
+- **Roger Alexander**, *Diagonally Implicit Runge–Kutta Methods for Stiff O.D.E.'s*,
+  SIAM J. Numer. Anal. 14(6), 1006–1021 (1977),
+  [doi:10.1137/0714068](https://doi.org/10.1137/0714068): the SDIRK33 method.
+  The algebraic root/tableau is implemented locally at working precision.
+- **Christopher A. Kennedy and Mark H. Carpenter**, *Additive Runge–Kutta schemes
+  for convection–diffusion–reaction equations*, Appl. Numer. Math. 44, 139–181
+  (2003), [doi:10.1016/S0168-9274(02)00138-1](https://doi.org/10.1016/S0168-9274(02)00138-1):
+  the implicit ARK4(3)6L[2]SA component. Exact rational coefficients are
+  transcribed from the [official SUNDIALS ARKODE catalogue](https://sundials.readthedocs.io/en/latest/arkode/Butcher_link.html#c.ARKODE_ARK436L2SA_DIRK_6_3_4).
+  Credit SUNDIALS developers for that maintained mathematical reference.
+  This does not implement its embedded estimator, IMEX component or latest
+  default method, and no SUNDIALS implementation source was copied.
+- **John C. Butcher**, *Numerical Methods for Ordinary Differential Equations*,
+  second edition (2008), and [implicit Runge–Kutta tutorial](https://www.math.auckland.ac.nz/~butcher/ODE-book-2008/Tutorials/IRK.pdf):
+  collocation/order/stability foundations. The MP Gauss–Jacobi node construction,
+  integrated Lagrange bases, dense polynomials and adapters are original local
+  implementations of established mathematics, not a claim of a new method.
+- **Fredrik Johansson and the mpmath contributors**, mpmath 1.3.0:
+  MP arithmetic, Gauss–Jacobi nodes, numerical differentiation and pivoted LU.
+  The study uses version-recorded private LU decomposition/substitution APIs
+  for explicit factor reuse; residual/pivoting tests guard this research use.
+  Existing BSD notices remain with mpmath; no dependency source was ported.
+- **Astrid Eichhorn, Zois Gyftopoulos and Aaron Held**,
+  [arXiv:2507.18304](https://arxiv.org/abs/2507.18304), for the RG equations.
+  The earlier reviewed transcription is reused with two evolving couplings,
+  frozen spectators, a UV gauge reduction and an explicitly disabled event.
+  Neither a full notebook replay nor reproduction of a published result is claimed.
+- **Wolfram Research**, Mathematica 15.0.1 and the
+  [StiffnessSwitching](https://reference.wolfram.com/language/tutorial/NDSolveStiffnessSwitching.html)
+  and [implicit Runge–Kutta](https://reference.wolfram.com/language/tutorial/NDSolveImplicitRungeKutta.html)
+  documentation, for independent authored reference calculations and method
+  contracts. No proprietary source or inferred implementation is reproduced.
+
+SciML is a consulted reference, not a runtime dependency or measured competitor.
+The current SUNDIALS catalogue's later ESDIRK defaults and the 2026 update paper
+are literature leads, not algorithms claimed implemented by this packet.

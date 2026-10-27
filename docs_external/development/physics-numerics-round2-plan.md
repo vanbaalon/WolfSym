@@ -1,6 +1,6 @@
 # Next numerical round: notebook workflows, missing capabilities and performance
 
-27 October 2026. Original audit baseline: **`30dc40e`**; execution-plan revision at **`489d582`**. Status: **R1–R2 implemented and validated; R3a polynomial events implemented; R3b and R4–R10 remain planned**.
+27 October 2026. Original audit baseline: **`30dc40e`**; execution-plan revision at **`489d582`**. Status: **R1–R2 implemented and validated; R3a polynomial events implemented; D1/R3b.1 method study delivered; production D2/R3b.2 and R4–R10 remain planned**.
 See the [R1 implementation and measurements](physics-round2-r1-ode-formulations.md). This follows the original ten stages and their
 performance follow-ups. It does not reopen already completed root, interpolation,
 ODE, quadrature or spectral engines as if they were absent.
@@ -16,10 +16,13 @@ and full numerical outputs, rather than an excuse to postpone capability gaps.
 
 ## Evidence, reproducibility and limits
 
-The counts below describe the original audit, not a fresh notebook/probe run in
-this planning revision. Current implementation status comes from the linked
+The counts below describe the original audit. D1 now has a separate
+[fresh hash/probe artifact](../../tests/benchmarks/physics_r3b_gap_audit.json): six
+bounded result checks pass, six probes remain rejected, and default interpolation
+is semantically different. Current implementation status comes from the linked
 committed reports. The solver, BVP and QMC primary documentation was rechecked
-for the new execution plan; no new numerical result is claimed.
+for the execution plan; fresh D1 numerical results are confined to its linked
+report and raw artifacts.
 
 - Rechecked all **100 notebook hashes and 100 held-extraction hashes**, covering
   **84 papers**. The earlier extraction has 7,768 input/code cells, but capped
@@ -36,8 +39,8 @@ for the new execution plan; no new numerical result is claimed.
 - [Original audit](physics-numerics-round2-audit.json) records **13 small authored
   probes**, then-current source/native hashes and missing public exports. At that
   baseline twelve rejected the request; the interpolation control returned a linear
-  value. This is historical evidence, not the current failure count. D1 must rerun
-  and classify these probes after R1/R2/R3a; do not overwrite the original artifact.
+  value. This is historical evidence, not the current failure count. D1 has rerun
+  and classified these probes after R1/R2/R3a in a new artifact.
 - Reproduce the hash/probe part with
   `python tools/audit_numerics_round2.py --output /tmp/numerics-round2-audit.json`.
   The body part requires the recorded Wolfbook searches against the archived files.
@@ -101,7 +104,7 @@ performance guarantee for other numerical problems.
 
 | Stage / priority | Deliverable and bounded commits | Dependencies | Completion evidence |
 |---|---|---|---|
-| **D1 / P0 — MP stiff-method decision** (R3b.1) | Refresh the 13 gap probes; freeze a stiff fixture suite; compare two serious MP candidates; publish a method decision, rejected alternatives and costs. Research/benchmark commit first. | Current R1/R3a contracts; existing machine and Taylor baselines. | Independent error/residual controls, work/precision curves and documented native/MP backend availability. A prototype is not a production solver. |
+| **D1 / P0 — MP stiff-method decision** (R3b.1), [delivered](physics-r3b-method-study.md) | Refresh the 13 gap probes; freeze a stiff fixture suite; compare two serious MP candidates; publish a method decision, rejected alternatives and costs. Research/benchmark commit first. | Current R1/R3a contracts; existing machine and Taylor baselines. | Independent error/residual controls, work/precision curves and documented native/MP backend availability. A prototype is not a production solver. |
 | **D2 / P0 — Production MP stiff IVPs** (R3b.2) | Explicit method, bounded Newton/stage solves, Jacobian/factor reuse, dense output, counters and failure domains; then reduced RG/Higgs workflow and carefully gated automatic selection. Separate implementation and validation commits. | D1 chooses a viable method. | Stiff/nonstiff controls, precision refinement, original-equation defects, event behavior and resource limits. No default dispatch change merely because a method exists. |
 | **D3 / P1 — Derivatives of solved quantities** (R4a + R5 inverse branch) | Forward parameter/initial-state sensitivities; sensitivity-based shooting Jacobians; prepared inverse-root branches with implicit derivatives. First smooth problems, then explicitly supported event-time sensitivities. | Existing ODE/root engines; D2 only for stiff MP cases. | Independent perturbation checks at refined precision, 1/4/20 parameters, branch/singularity detection. Reject grazing/reset derivatives unless justified. |
 | **D4 / P1 — BVPs and continuation** (R4b) | Machine collocation adapter, normalized modes and boundary layers; then pseudo-arclength correction through a Bratu fold. Select an MP collocation method in a separate study. | D3 for efficient shooting; machine collocation can proceed independently of D2. | Boundary residuals, interior defects and 20/100/500-point mesh refinement. Preserve branch identity and report correction failure. |
@@ -113,6 +116,11 @@ performance guarantee for other numerical problems.
 | **D10 / P2 — Discrete physics and release** (R10) | Bounded lattice/finite-difference operators, boundary conventions and sparse residuals; then complete source-derived compositions and compatibility/release audit. | D2/D6/D7/D8 as each fixture requires; packaging owner handles distribution changes. | Mesh/invariant convergence, workflow outputs, refreshed gap matrix, API/converter/help consistency and a reproducible release manifest. General PDE/FEM/DAE support is not implied. |
 
 ### First implementation packet: D1
+
+**Delivered as a bounded research study:** [methods, measurements and decision](physics-r3b-method-study.md).
+Radau9 passes the two-state 30-digit smoke error gate; the 27-case dimension/precision
+sweep records higher-precision target misses. No production MP method is exposed.
+The requirements below remain the study contract, not a general stiff-solver claim.
 
 1. **Freeze evidence.** Record committed source, native binary, dependency versions,
    hardware and threads. Re-run the original probes into a new dated artifact,
@@ -490,9 +498,10 @@ are recorded.
 
 ## Immediate next unit
 
-Start **D1 / R3b.1**, the method-selection and work/precision packet above.
-Its decision commit precedes **D2 / R3b.2**, production integration with explicit
-stiffness diagnostics and reduced RG/Higgs controls. Do not choose a production
+D1 / R3b.1 is delivered as a [bounded method study](physics-r3b-method-study.md).
+Next is **D2 / R3b.2**: an adaptive Radau experiment followed by production
+integration only after the accuracy, dense-output and scaling gates pass. The
+fixed-work sweep did not meet the 50/80-digit error targets. Do not choose a production
 method before the MP accuracy/cost evidence exists.
 [R3a](physics-r3-events.md) now supplies bounded polynomial event detection; it
 does not satisfy the general stiff-solver acceptance matrix. R2 now closes

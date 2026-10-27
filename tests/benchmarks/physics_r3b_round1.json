@@ -1,0 +1,5076 @@
+{
+  "schema": "wolfsymb-r3b-method-study/1",
+  "round": 1,
+  "date": "2026-10-27",
+  "head": "94836e7e9c0f40de0d1f05a38571fd3364d684d3",
+  "python": "3.14.6",
+  "mpmath": "1.3.0",
+  "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+  "machine": "arm64",
+  "threads": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "VECLIB_MAXIMUM_THREADS": "1"
+  },
+  "source_sha256": {
+    "tests/benchmarks/physics_r3b_study.py": "91f22422b6b9754ebb78029d9a22370af8f8cb4e88bdce7f5f277a7e1ddd59a9",
+    "tests/benchmarks/physics_r3b_methods.py": "158438695b6df729fceb39f660d0f8ce3f7ef3659167a3df6f922baa942ce71d",
+    "tests/benchmarks/physics_stage7_rg.py": "0d237b8edda4e641455b03aadb7cb6e115fe721534f26ed0abc6c6c4ad39ec6b"
+  },
+  "memory_contract": "Peak RSS measured; no portable enforced RSS cap on macOS. Small smoke cases only; 1 GiB is a reporting gate.",
+  "timing_contract": "Fresh child each case; preparation separate; solve includes all requested dense samples, oracle error and defect checks. These validation-inclusive times are not pure solver speed comparisons.",
+  "rows": [
+    {
+      "fixture": "slow",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 100,
+      "method": "sdirk3",
+      "steps": 8,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 2.1041138097643852e-05,
+      "prepare_seconds": 0.00020820810459554195,
+      "solve_and_validation_seconds": 0.02026000013574958,
+      "step_seconds": 0.017790040699765086,
+      "dense_sample_seconds": 0.000818873755633831,
+      "peak_rss_bytes": 30670848,
+      "diagonal_structure": true,
+      "working_digits": 45,
+      "endpoint_scaled_error": "0.000171980162620504527168472254512553385937391662",
+      "offmesh_scaled_error": "0.000442519295490207591527862649625878733616155506",
+      "original_equation_defect": "0.0476172380288213940479421028166055352984570136",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 16,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 8,
+        "stages": 24,
+        "rhs": 257,
+        "jacobians": 8,
+        "factorizations": 16,
+        "linear_solves": 434,
+        "factor_reuses": 418,
+        "newton_iterations": 217,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "7.59735187400064568019034675628774156549886361e-39",
+        "max_linear_residual": "1.81724716768797285033195958775882600727897838e-47"
+      },
+      "points": [
+        [
+          "0.125",
+          "0.888896627346962681226950831588259603494574375",
+          "0.888564037470605713670903996852587399159896038"
+        ],
+        [
+          "0.625",
+          "0.615389433602788146364657193295206839236970273",
+          "0.615301579342587181247973341100648360846680334"
+        ],
+        [
+          "1.0",
+          "0.50000044745676355888194677126276974646737587",
+          "0.499957325264355795804949966053506902652962385"
+        ]
+      ],
+      "cold_process_seconds": 0.08029695879667997
+    },
+    {
+      "fixture": "slow",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 100,
+      "method": "sdirk3",
+      "steps": 16,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 2.1666986867785454e-05,
+      "prepare_seconds": 0.0002060839906334877,
+      "solve_and_validation_seconds": 0.035216832999140024,
+      "step_seconds": 0.03035720600746572,
+      "dense_sample_seconds": 0.0016146660782396793,
+      "peak_rss_bytes": 30457856,
+      "diagonal_structure": true,
+      "working_digits": 45,
+      "endpoint_scaled_error": "0.0000545155406003380571192605724211151570348710816",
+      "offmesh_scaled_error": "0.0000903135118978136876074499748594234545900862299",
+      "original_equation_defect": "0.0103583312581458373769575845280173435585145167",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 32,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 16,
+        "stages": 48,
+        "rhs": 445,
+        "jacobians": 16,
+        "factorizations": 32,
+        "linear_solves": 730,
+        "factor_reuses": 698,
+        "newton_iterations": 365,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "8.17739965025949133708471490313594359588154875e-39",
+        "max_linear_residual": "2.65652741797014615786145656466225507868398296e-48"
+      },
+      "points": [
+        [
+          "0.0625",
+          "0.941177116976005967878666061600858567188318111",
+          "0.941070646303540520242062611830006070577520544"
+        ],
+        [
+          "0.5625",
+          "0.640000715408787705953713483694925738400893419",
+          "0.639972742964486770048536875213339966603247178"
+        ],
+        [
+          "1.0",
+          "0.500000035080116701801143828658466487542296485",
+          "0.499987370875546447803235174237446184693813722"
+        ]
+      ],
+      "cold_process_seconds": 0.09571420797146857
+    },
+    {
+      "fixture": "slow",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 100,
+      "method": "sdirk3",
+      "steps": 32,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 1.979200169444084e-05,
+      "prepare_seconds": 0.0002013330813497305,
+      "solve_and_validation_seconds": 0.06275112484581769,
+      "step_seconds": 0.052923455368727446,
+      "dense_sample_seconds": 0.0032724998891353607,
+      "peak_rss_bytes": 30392320,
+      "diagonal_structure": true,
+      "working_digits": 45,
+      "endpoint_scaled_error": "0.0000131272829312551782129026741208442760580914394",
+      "offmesh_scaled_error": "0.0000157442891536240937396129304141489503744406076",
+      "original_equation_defect": "0.00215012116922346567366138823604826334456751259",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 64,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 32,
+        "stages": 96,
+        "rhs": 784,
+        "jacobians": 32,
+        "factorizations": 64,
+        "linear_solves": 1248,
+        "factor_reuses": 1184,
+        "newton_iterations": 624,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "8.55117835153618445150743474372171753403212461e-39",
+        "max_linear_residual": "2.68511560411155412839012202480915195481323839e-48"
+      },
+      "points": [
+        [
+          "0.03125",
+          "0.969697016253284827918267252670922421952448777",
+          "0.969671112927559648891398828066125609759279517"
+        ],
+        [
+          "0.53125",
+          "0.653061320030371938413763023274856498008087458",
+          "0.653053854304541796975459953585311815372536346"
+        ],
+        [
+          "1.0",
+          "0.500000001961408021054435919696999833337907833",
+          "0.499996755937806598095717792373925051168212714"
+        ]
+      ],
+      "cold_process_seconds": 0.12512379186227918
+    },
+    {
+      "fixture": "slow",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 100,
+      "method": "esdirk4",
+      "steps": 8,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 2.2666994482278824e-05,
+      "prepare_seconds": 0.0036415420472621918,
+      "solve_and_validation_seconds": 0.026110207894816995,
+      "step_seconds": 0.023573834216222167,
+      "dense_sample_seconds": 0.0008293751161545515,
+      "peak_rss_bytes": 32292864,
+      "diagonal_structure": true,
+      "working_digits": 45,
+      "endpoint_scaled_error": "0.00000675297978955393042389040290582833369960580405",
+      "offmesh_scaled_error": "0.0000126240047876421285877257672696485662532361975",
+      "original_equation_defect": "0.00150276678558132501738936688676950007920570898",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 16,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 8,
+        "stages": 48,
+        "rhs": 333,
+        "jacobians": 8,
+        "factorizations": 16,
+        "linear_solves": 538,
+        "factor_reuses": 522,
+        "newton_iterations": 269,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "9.48022094271507189170068319893240234347280939e-39",
+        "max_linear_residual": "1.35195024276642714641460247187506862145705254e-48"
+      },
+      "points": [
+        [
+          "0.125",
+          "0.888888485537179372636306393215312453266197444",
+          "0.888901644517380268535245126316599897963654811"
+        ],
+        [
+          "0.625",
+          "0.615384146843776301300184004039439276791237756",
+          "0.615387875981538842769908119650334103644598478"
+        ],
+        [
+          "1.0",
+          "0.499999676402061660033283032037868316279898083",
+          "0.500001308704048247815562013109631727262969756"
+        ]
+      ],
+      "cold_process_seconds": 0.09298391593620181
+    },
+    {
+      "fixture": "slow",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 100,
+      "method": "esdirk4",
+      "steps": 16,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 2.3624859750270844e-05,
+      "prepare_seconds": 0.0031132090371102095,
+      "solve_and_validation_seconds": 0.04669083398766816,
+      "step_seconds": 0.04175375122576952,
+      "dense_sample_seconds": 0.0016418274026364088,
+      "peak_rss_bytes": 32489472,
+      "diagonal_structure": true,
+      "working_digits": 45,
+      "endpoint_scaled_error": "0.000000890616475772034794267474184096998870295281457",
+      "offmesh_scaled_error": "0.00000114317708435093606653946436310493335300968999",
+      "original_equation_defect": "0.000152124262062256848497203038999530155956318702",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 32,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 16,
+        "stages": 96,
+        "rhs": 587,
+        "jacobians": 16,
+        "factorizations": 32,
+        "linear_solves": 918,
+        "factor_reuses": 886,
+        "newton_iterations": 459,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "7.30007799723245578473523104146087715132726827e-39",
+        "max_linear_residual": "2.68014210498008370374020479821799938612221783e-48"
+      },
+      "points": [
+        [
+          "0.0625",
+          "0.941176454239237360511469612424525907416878737",
+          "0.941178199431982381008718283920475011821336456"
+        ],
+        [
+          "0.5625",
+          "0.639999968238523458939231141364379939786776145",
+          "0.640000373834730068549673746330634067624944619"
+        ],
+        [
+          "1.0",
+          "0.499999979111553001971905486789132151460948762",
+          "0.500000132832779695285228106559042891473521614"
+        ]
+      ],
+      "cold_process_seconds": 0.11227458296343684
+    },
+    {
+      "fixture": "slow",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 100,
+      "method": "esdirk4",
+      "steps": 32,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 2.129189670085907e-05,
+      "prepare_seconds": 0.0031877500005066395,
+      "solve_and_validation_seconds": 0.08358600013889372,
+      "step_seconds": 0.07380929216742516,
+      "dense_sample_seconds": 0.003254001261666417,
+      "peak_rss_bytes": 32833536,
+      "diagonal_structure": true,
+      "working_digits": 45,
+      "endpoint_scaled_error": "0.0000000802289550275622758518213531634888202364984076",
+      "offmesh_scaled_error": "0.0000000752668746666733578113776548301478636240008851",
+      "original_equation_defect": "0.0000130808512918432436420177442857962260250784764",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 64,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 32,
+        "stages": 192,
+        "rhs": 1053,
+        "jacobians": 32,
+        "factorizations": 64,
+        "linear_solves": 1594,
+        "factor_reuses": 1530,
+        "newton_iterations": 797,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "9.97790847613999167899067416074183179906352879e-39",
+        "max_linear_residual": "6.79365386918030954493618567219783476496877958e-49"
+      },
+      "points": [
+        [
+          "0.03125",
+          "0.969696969113498136844463558599784413085251003",
+          "0.969697127723699296713573647526907746265858042"
+        ],
+        [
+          "0.53125",
+          "0.653061222433541470152379149427500167923290188",
+          "0.653061257322815009857205764037600185538575269"
+        ],
+        [
+          "1.0",
+          "0.499999998677293416968839863829840280199232845",
+          "0.500000010936250456872037061469137422519843823"
+        ]
+      ],
+      "cold_process_seconds": 0.15674641681835055
+    },
+    {
+      "fixture": "slow",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 100,
+      "method": "radau5",
+      "steps": 8,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 2.1916814148426056e-05,
+      "prepare_seconds": 0.0010975829791277647,
+      "solve_and_validation_seconds": 0.03680229210294783,
+      "step_seconds": 0.03324491693638265,
+      "dense_sample_seconds": 0.0013362085446715355,
+      "peak_rss_bytes": 30539776,
+      "diagonal_structure": true,
+      "working_digits": 45,
+      "endpoint_scaled_error": "0.000000000616734384659433533653224598561220036889806442",
+      "offmesh_scaled_error": "0.00000000147606977435685674503913744038901673248442164",
+      "original_equation_defect": "0.000000147462987363584238453179412819134729969064866",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 16,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 8,
+        "stages": 40,
+        "rhs": 240,
+        "jacobians": 8,
+        "factorizations": 16,
+        "linear_solves": 80,
+        "factor_reuses": 64,
+        "newton_iterations": 40,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "1.89427808346413989336307916425128330410018152e-40",
+        "max_linear_residual": "3.51394066697006325977223387689807222698220764e-47"
+      },
+      "points": [
+        [
+          "0.125",
+          "0.888888888888898962740992970923707183899424825",
+          "0.88888889005383161546781889690053535283786007"
+        ],
+        [
+          "0.625",
+          "0.615384615384624328648095359241360818181448073",
+          "0.615384615465543546506763304899514577043005919"
+        ],
+        [
+          "1.0",
+          "0.500000000000006215681004184942875272454719496",
+          "0.500000000018068440580415220175465039270107589"
+        ]
+      ],
+      "cold_process_seconds": 0.09810037491843104
+    },
+    {
+      "fixture": "slow",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 100,
+      "method": "radau5",
+      "steps": 16,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 2.2666994482278824e-05,
+      "prepare_seconds": 0.001102374866604805,
+      "solve_and_validation_seconds": 0.06847845786251128,
+      "step_seconds": 0.06126937293447554,
+      "dense_sample_seconds": 0.0027261609211564064,
+      "peak_rss_bytes": 30556160,
+      "diagonal_structure": true,
+      "working_digits": 45,
+      "endpoint_scaled_error": "0.00000000000525222461015985584722542729727871523938792641",
+      "offmesh_scaled_error": "0.0000000000282967497239039672286498391934538523067915757",
+      "original_equation_defect": "0.00000000389899630217870627222612545695301671665522151",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 32,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 16,
+        "stages": 80,
+        "rhs": 430,
+        "jacobians": 16,
+        "factorizations": 32,
+        "linear_solves": 140,
+        "factor_reuses": 108,
+        "newton_iterations": 70,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "7.02681501190535226261524277970030764600180509e-39",
+        "max_linear_residual": "1.91298604926230616775834968709119545732903125e-47"
+      },
+      "points": [
+        [
+          "0.0625",
+          "0.941176470588235308542442993296782661397392689",
+          "0.941176470598430788949133837821084652988835153"
+        ],
+        [
+          "0.5625",
+          "0.640000000000000019394573023055228755298356013",
+          "0.640000000000653756424988105733524352475780865"
+        ],
+        [
+          "1.0",
+          "0.500000000000000012719449912064929359077351782",
+          "0.500000000000113435394019794945550990923828262"
+        ]
+      ],
+      "cold_process_seconds": 0.12948587513528764
+    },
+    {
+      "fixture": "slow",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 100,
+      "method": "radau5",
+      "steps": 32,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 2.450007013976574e-05,
+      "prepare_seconds": 0.0011274160351604223,
+      "solve_and_validation_seconds": 0.1292367500718683,
+      "step_seconds": 0.11485658516176045,
+      "dense_sample_seconds": 0.005412750178948045,
+      "peak_rss_bytes": 30523392,
+      "diagonal_structure": true,
+      "working_digits": 45,
+      "endpoint_scaled_error": "0.0000000000000207761163096899132900819745062596335191230778",
+      "offmesh_scaled_error": "0.000000000000491411548503010594553072054386009791558595296",
+      "original_equation_defect": "0.000000000114013508145178043193586710908944762387710701",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 64,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 32,
+        "stages": 160,
+        "rhs": 800,
+        "jacobians": 32,
+        "factorizations": 64,
+        "linear_solves": 256,
+        "factor_reuses": 192,
+        "newton_iterations": 128,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "4.02650717621928023353087877171614169354033494e-42",
+        "max_linear_residual": "1.02379382753985716823211160314387448368045531e-47"
+      },
+      "points": [
+        [
+          "0.03125",
+          "0.969696969696969696986852771048975432262565785",
+          "0.969696969697010619623034237707995616010391117"
+        ],
+        [
+          "0.53125",
+          "0.653061224489795918406817121121348444761115983",
+          "0.65306122448979857461657446900727344101709452"
+        ],
+        [
+          "1.0",
+          "0.500000000000000000025167170070003634669562193",
+          "0.500000000000000405025229516946334542700806355"
+        ]
+      ],
+      "cold_process_seconds": 0.19564145803451538
+    },
+    {
+      "fixture": "slow",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 100000,
+      "method": "sdirk3",
+      "steps": 8,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 2.2583873942494392e-05,
+      "prepare_seconds": 0.00020679202862083912,
+      "solve_and_validation_seconds": 0.021022832952439785,
+      "step_seconds": 0.018336957087740302,
+      "dense_sample_seconds": 0.0008837508503347635,
+      "peak_rss_bytes": 30326784,
+      "diagonal_structure": true,
+      "working_digits": 45,
+      "endpoint_scaled_error": "0.00000514477049421181800540024215043134052002592535",
+      "offmesh_scaled_error": "0.000513768673878558770030655679300866761933669306",
+      "original_equation_defect": "53.3526224879572434086923233468353975999888054",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 16,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 8,
+        "stages": 24,
+        "rhs": 255,
+        "jacobians": 8,
+        "factorizations": 16,
+        "linear_solves": 430,
+        "factor_reuses": 414,
+        "newton_iterations": 215,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "7.59735187400064568019034675628774156549779295e-39",
+        "max_linear_residual": "1.0474521995657123384298327361556471487817543e-46"
+      },
+      "points": [
+        [
+          "0.125",
+          "0.888896627346962681226950831588259603494567294",
+          "0.888888360319647175179364392589097995466467014"
+        ],
+        [
+          "0.625",
+          "0.615389433602788146364657193295206839237268347",
+          "0.615384458608992957783278787580836108435770363"
+        ],
+        [
+          "1.0",
+          "0.500000447456763558881946771262769746467580719",
+          "0.499999919806457441600114152321375302908316993"
+        ]
+      ],
+      "cold_process_seconds": 0.08249395806342363
+    },
+    {
+      "fixture": "slow",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 100000,
+      "method": "sdirk3",
+      "steps": 16,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 2.3290980607271194e-05,
+      "prepare_seconds": 0.00021429220214486122,
+      "solve_and_validation_seconds": 0.03610587492585182,
+      "step_seconds": 0.031101833563297987,
+      "dense_sample_seconds": 0.0016596666537225246,
+      "peak_rss_bytes": 30474240,
+      "diagonal_structure": true,
+      "working_digits": 45,
+      "endpoint_scaled_error": "0.000000655030984479274789123026059038577080223154159",
+      "offmesh_scaled_error": "0.00012520892369814199247761361235452805149341863",
+      "original_equation_defect": "12.7712593403456659250214484615655755088357743",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 32,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 16,
+        "stages": 48,
+        "rhs": 437,
+        "jacobians": 16,
+        "factorizations": 32,
+        "linear_solves": 714,
+        "factor_reuses": 682,
+        "newton_iterations": 357,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "9.14292250947022452595508367032915838492595078e-39",
+        "max_linear_residual": "1.20656273399058454547504637376858544303009389e-46"
+      },
+      "points": [
+        [
+          "0.0625",
+          "0.941177116976005967878666061600858567188318329",
+          "0.941176206449338249320171274486940975075721277"
+        ],
+        [
+          "0.5625",
+          "0.640000715408787705953713483694925738400890475",
+          "0.639999922006890070456781340789495485722229023"
+        ],
+        [
+          "1.0",
+          "0.500000035080116701801143828658466487542989551",
+          "0.499999963876999159396875031151287019004482283"
+        ]
+      ],
+      "cold_process_seconds": 0.09978654189035296
+    },
+    {
+      "fixture": "slow",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 100000,
+      "method": "sdirk3",
+      "steps": 32,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 2.2333115339279175e-05,
+      "prepare_seconds": 0.00020733289420604706,
+      "solve_and_validation_seconds": 0.062210625037550926,
+      "step_seconds": 0.05247162212617695,
+      "dense_sample_seconds": 0.0032427888363599777,
+      "peak_rss_bytes": 30670848,
+      "diagonal_structure": true,
+      "working_digits": 45,
+      "endpoint_scaled_error": "0.0000000818598977612990462092213966643172030665520773",
+      "offmesh_scaled_error": "0.0000307681957023422505947094723515990394580641615",
+      "original_equation_defect": "3.10820751444713847624868587817331486456258272",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 64,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 32,
+        "stages": 96,
+        "rhs": 776,
+        "jacobians": 32,
+        "factorizations": 64,
+        "linear_solves": 1232,
+        "factor_reuses": 1168,
+        "newton_iterations": 616,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "8.55117835153618445150743474372171753403213413e-39",
+        "max_linear_residual": "1.14947824064331827371587675360205394159502982e-46"
+      },
+      "points": [
+        [
+          "0.03125",
+          "0.969697016253284827918267252670922421952447109",
+          "0.969696838438391680256466719393714316393773379"
+        ],
+        [
+          "0.53125",
+          "0.653061320030371938413763023274856498008085954",
+          "0.653061185737946078063990482530961360797391429"
+        ],
+        [
+          "1.0",
+          "0.500000001961408021054435919696999833337906891",
+          "0.49999998288484097973430401261901055399382042"
+        ]
+      ],
+      "cold_process_seconds": 0.12539216689765453
+    },
+    {
+      "fixture": "slow",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 100000,
+      "method": "esdirk4",
+      "steps": 8,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 2.133403904736042e-05,
+      "prepare_seconds": 0.0029874169267714024,
+      "solve_and_validation_seconds": 0.0260881669819355,
+      "step_seconds": 0.023561790818348527,
+      "dense_sample_seconds": 0.0008334568701684475,
+      "peak_rss_bytes": 32276480,
+      "diagonal_structure": true,
+      "working_digits": 45,
+      "endpoint_scaled_error": "0.000000315686707935233752765707691215061222677471022",
+      "offmesh_scaled_error": "0.0000204603521127174352190482672166624620123344397",
+      "original_equation_defect": "2.19006374548501365413037404599389844928494379",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 16,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 8,
+        "stages": 48,
+        "rhs": 328,
+        "jacobians": 8,
+        "factorizations": 16,
+        "linear_solves": 528,
+        "factor_reuses": 512,
+        "newton_iterations": 264,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "9.48019795638726334137351423565276077419421814e-39",
+        "max_linear_residual": "1.10152546162626754904109716209588582654522661e-46"
+      },
+      "points": [
+        [
+          "0.125",
+          "0.888888485537179372636306393215312453266197444",
+          "0.888888914733441697472116523504550288309919198"
+        ],
+        [
+          "0.625",
+          "0.615384146843776301300184004039439276790727743",
+          "0.615384620597798813314752096295204404244949497"
+        ],
+        [
+          "1.0",
+          "0.49999967640206166003328303203786831627922171",
+          "0.500000002149019971192941992683280919686395012"
+        ]
+      ],
+      "cold_process_seconds": 0.08848358411341906
+    },
+    {
+      "fixture": "slow",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 100000,
+      "method": "esdirk4",
+      "steps": 16,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 2.191704697906971e-05,
+      "prepare_seconds": 0.003055624896660447,
+      "solve_and_validation_seconds": 0.04626504215411842,
+      "step_seconds": 0.041190498508512974,
+      "dense_sample_seconds": 0.0016584156546741724,
+      "peak_rss_bytes": 32243712,
+      "diagonal_structure": true,
+      "working_digits": 45,
+      "endpoint_scaled_error": "0.0000000203333772055988861756489479490931752362216636",
+      "offmesh_scaled_error": "0.00000281160827549484640357289274691815267065950065",
+      "original_equation_defect": "0.286800392289699886359493513271831652355698124",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 32,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 16,
+        "stages": 96,
+        "rhs": 586,
+        "jacobians": 16,
+        "factorizations": 32,
+        "linear_solves": 916,
+        "factor_reuses": 884,
+        "newton_iterations": 458,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "7.3000598341418399357192169712094828466848659e-39",
+        "max_linear_residual": "1.05031391973141505597361041652032223930923874e-46"
+      },
+      "points": [
+        [
+          "0.0625",
+          "0.941176454239237360511469612424525907416879006",
+          "0.941176477226578539579677106826638708910009382"
+        ],
+        [
+          "0.5625",
+          "0.639999968238523458939231141364379939786776308",
+          "0.640000001321908709193868375675188882672038689"
+        ],
+        [
+          "1.0",
+          "0.499999979111553001971905486789132151460948867",
+          "0.500000000475937995287210672686459007906320225"
+        ]
+      ],
+      "cold_process_seconds": 0.11187604116275907
+    },
+    {
+      "fixture": "slow",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 100000,
+      "method": "esdirk4",
+      "steps": 32,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 2.1082814782857895e-05,
+      "prepare_seconds": 0.0030840421095490456,
+      "solve_and_validation_seconds": 0.082609917037189,
+      "step_seconds": 0.07283399882726371,
+      "dense_sample_seconds": 0.0032522098626941442,
+      "peak_rss_bytes": 32292864,
+      "diagonal_structure": true,
+      "working_digits": 45,
+      "endpoint_scaled_error": "0.00000000128704650975982698900915592032634123801763127",
+      "offmesh_scaled_error": "0.000000369642830532530689260914871966033861378734599",
+      "original_equation_defect": "0.0373436524085158534808735421420224264672921468",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 64,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 32,
+        "stages": 192,
+        "rhs": 1040,
+        "jacobians": 32,
+        "factorizations": 64,
+        "linear_solves": 1568,
+        "factor_reuses": 1504,
+        "newton_iterations": 784,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "9.97790541861778632436742178865834982583523724e-39",
+        "max_linear_residual": "8.56401690040866012686887105872361529405367434e-47"
+      },
+      "points": [
+        [
+          "0.03125",
+          "0.969696969113498136844463558599784413085251003",
+          "0.969696971368559114736093693020638860931060774"
+        ],
+        [
+          "0.53125",
+          "0.653061222433541470152379149427500167923397453",
+          "0.653061224821706777143289290982780804492700064"
+        ],
+        [
+          "1.0",
+          "0.49999999867729341696883986382984028019929997",
+          "0.500000000111923534063082408683326218431113449"
+        ]
+      ],
+      "cold_process_seconds": 0.14548874995671213
+    },
+    {
+      "fixture": "slow",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 100000,
+      "method": "radau5",
+      "steps": 8,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 2.174987457692623e-05,
+      "prepare_seconds": 0.0010995001066476107,
+      "solve_and_validation_seconds": 0.037591792177408934,
+      "step_seconds": 0.03403296018950641,
+      "dense_sample_seconds": 0.0013237097300589085,
+      "peak_rss_bytes": 30703616,
+      "diagonal_structure": true,
+      "working_digits": 45,
+      "endpoint_scaled_error": "0.00000000000408276896544072375749988407434407116341017106",
+      "offmesh_scaled_error": "0.00000000147606977435685674503913744038901673248442164",
+      "original_equation_defect": "0.000115908144742423237891272021897345695828430216",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 16,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 8,
+        "stages": 40,
+        "rhs": 240,
+        "jacobians": 8,
+        "factorizations": 16,
+        "linear_solves": 80,
+        "factor_reuses": 64,
+        "newton_iterations": 40,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "1.89427808346413989336307916425128330410018152e-40",
+        "max_linear_residual": "1.55659622420994918730854793190885320340399176e-46"
+      },
+      "points": [
+        [
+          "0.125",
+          "0.888888888888898962740992970923707183899424825",
+          "0.888888888896600785823610255986388669918205468"
+        ],
+        [
+          "0.625",
+          "0.615384615384624328648095359241360818181448073",
+          "0.615384615385137490154113802845927603705516893"
+        ],
+        [
+          "1.0",
+          "0.500000000000006215681004184942875272454719496",
+          "0.500000000000116170037145286479866714373561451"
+        ]
+      ],
+      "cold_process_seconds": 0.09537233412265778
+    },
+    {
+      "fixture": "slow",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 100000,
+      "method": "radau5",
+      "steps": 16,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 2.4999957531690598e-05,
+      "prepare_seconds": 0.001089500030502677,
+      "solve_and_validation_seconds": 0.06782195786945522,
+      "step_seconds": 0.06039941776543856,
+      "dense_sample_seconds": 0.002960996702313423,
+      "peak_rss_bytes": 30523392,
+      "diagonal_structure": true,
+      "working_digits": 45,
+      "endpoint_scaled_error": "0.000000000000154249197940267316756002629205630875686323572",
+      "offmesh_scaled_error": "0.0000000000282967497239039672286498391934538523067915757",
+      "original_equation_defect": "0.00000213469402626914543965409567381236000652623716",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 32,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 16,
+        "stages": 80,
+        "rhs": 430,
+        "jacobians": 16,
+        "factorizations": 32,
+        "linear_solves": 140,
+        "factor_reuses": 108,
+        "newton_iterations": 70,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "7.02681501191011238133757159377671134729801361e-39",
+        "max_linear_residual": "1.49591250908874762676789069842859161809285893e-46"
+      },
+      "points": [
+        [
+          "0.0625",
+          "0.941176470588235308542442993296782661397392689",
+          "0.941176470588534719031295813026644005103752107"
+        ],
+        [
+          "0.5625",
+          "0.640000000000000019394573023055228755298356013",
+          "0.640000000000018917995345227536281452985900346"
+        ],
+        [
+          "1.0",
+          "0.500000000000000012719449912064929359077351782",
+          "0.500000000000003264146568181225120491280290028"
+        ]
+      ],
+      "cold_process_seconds": 0.13083333289250731
+    },
+    {
+      "fixture": "slow",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 100000,
+      "method": "radau5",
+      "steps": 32,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 2.60830856859684e-05,
+      "prepare_seconds": 0.0010910420678555965,
+      "solve_and_validation_seconds": 0.13053374993614852,
+      "step_seconds": 0.1157069185283035,
+      "dense_sample_seconds": 0.005581000586971641,
+      "peak_rss_bytes": 30687232,
+      "diagonal_structure": true,
+      "working_digits": 45,
+      "endpoint_scaled_error": "5.30085834731315283514520360827255756502327316e-15",
+      "offmesh_scaled_error": "0.000000000000491411548503010594553072054386009791558595296",
+      "original_equation_defect": "0.0000000363002656671644216667413565593037191400369823",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 64,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 32,
+        "stages": 160,
+        "rhs": 800,
+        "jacobians": 32,
+        "factorizations": 64,
+        "linear_solves": 256,
+        "factor_reuses": 192,
+        "newton_iterations": 128,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "4.02650717621934254476811812596800602798853981e-42",
+        "max_linear_residual": "2.11853701532860748838641648475972967254047866e-46"
+      },
+      "points": [
+        [
+          "0.03125",
+          "0.969696969696969696986852771048975432262565785",
+          "0.969696969696980138054320465301038922370743567"
+        ],
+        [
+          "0.53125",
+          "0.653061224489795918406817121121348444761115983",
+          "0.653061224489796554622309937797897854553530344"
+        ],
+        [
+          "1.0",
+          "0.500000000000000000025167170070003634669562193",
+          "0.500000000000000096588854204878768336178427902"
+        ]
+      ],
+      "cold_process_seconds": 0.1908938749693334
+    },
+    {
+      "fixture": "gamma",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 100,
+      "method": "sdirk3",
+      "steps": 8,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 2.0208070054650307e-05,
+      "prepare_seconds": 0.00021374993957579136,
+      "solve_and_validation_seconds": 0.029064750066027045,
+      "step_seconds": 0.0258271642960608,
+      "dense_sample_seconds": 0.0009367503225803375,
+      "peak_rss_bytes": 30490624,
+      "diagonal_structure": true,
+      "working_digits": 45,
+      "endpoint_scaled_error": "0.000171578812043940744157952932228472291600235316",
+      "offmesh_scaled_error": "0.000442817412456778491691768950364534955083296384",
+      "original_equation_defect": "0.0478383065385634300156930574860002434801813422",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 16,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 8,
+        "stages": 24,
+        "rhs": 233,
+        "jacobians": 8,
+        "factorizations": 16,
+        "linear_solves": 386,
+        "factor_reuses": 370,
+        "newton_iterations": 193,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "9.65847070930778551013197057301190233916015656e-39",
+        "max_linear_residual": "1.81619475366123949204163165163585634910342875e-47"
+      },
+      "points": [
+        [
+          "0.125",
+          "0.888883367558497669380656134321579267997413093",
+          "0.888564795577250334149923866683568441226977333"
+        ],
+        [
+          "0.625",
+          "0.615365405464601433571633684229712486029418767",
+          "0.615301754925295201232252876200214810473193206"
+        ],
+        [
+          "1.0",
+          "0.499981097598289166761854167969435108289879515",
+          "0.499957415470390260146301197476474495796141064"
+        ]
+      ],
+      "cold_process_seconds": 0.08688083407469094
+    },
+    {
+      "fixture": "gamma",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 100,
+      "method": "sdirk3",
+      "steps": 16,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 2.1458137780427933e-05,
+      "prepare_seconds": 0.0002019170206040144,
+      "solve_and_validation_seconds": 0.051051999907940626,
+      "step_seconds": 0.04452070756815374,
+      "dense_sample_seconds": 0.0018476678524166346,
+      "peak_rss_bytes": 30523392,
+      "diagonal_structure": true,
+      "working_digits": 45,
+      "endpoint_scaled_error": "0.0000544655548675412203227984060484747839856791885",
+      "offmesh_scaled_error": "0.0000904422052915023660504032596377467546308044606",
+      "original_equation_defect": "0.0104093453510606650486352927147800464899360771",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 32,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 16,
+        "stages": 48,
+        "rhs": 412,
+        "jacobians": 16,
+        "factorizations": 32,
+        "linear_solves": 664,
+        "factor_reuses": 632,
+        "newton_iterations": 332,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "8.29223558473102411829183122173797272624294723e-39",
+        "max_linear_residual": "5.15438021858547916799346746919950180534915489e-48"
+      },
+      "points": [
+        [
+          "0.0625",
+          "0.941176127465809003507097200802985772850691844",
+          "0.941070743334668890572314567800023548948733682"
+        ],
+        [
+          "0.5625",
+          "0.639997543195240528714693731663236314892065924",
+          "0.639972773162620251999159922812859997301491315"
+        ],
+        [
+          "1.0",
+          "0.49999751014106688662040371825529126821512989",
+          "0.499987384638145331568523801218901234059261651"
+        ]
+      ],
+      "cold_process_seconds": 0.10712775005958974
+    },
+    {
+      "fixture": "gamma",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 100,
+      "method": "sdirk3",
+      "steps": 32,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 2.450007013976574e-05,
+      "prepare_seconds": 0.00021395902149379253,
+      "solve_and_validation_seconds": 0.08862995798699558,
+      "step_seconds": 0.07622654107399285,
+      "dense_sample_seconds": 0.0036598737351596355,
+      "peak_rss_bytes": 30441472,
+      "diagonal_structure": true,
+      "working_digits": 45,
+      "endpoint_scaled_error": "0.0000131408319155446215935707105834760113187169902",
+      "offmesh_scaled_error": "0.0000157861100990425635094627591997435595947493841",
+      "original_equation_defect": "0.0021616618130998467807072262026902490357627901",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 64,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 32,
+        "stages": 96,
+        "rhs": 737,
+        "jacobians": 32,
+        "factorizations": 64,
+        "linear_solves": 1154,
+        "factor_reuses": 1090,
+        "newton_iterations": 577,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "9.38407342851270546979199314181173624427288002e-39",
+        "max_linear_residual": "2.68028695695389177893333113479769578799630867e-48"
+      },
+      "points": [
+        [
+          "0.03125",
+          "0.969696948698356696420104399117659260683971007",
+          "0.96967108624016635150292175466097194118982677"
+        ],
+        [
+          "0.53125",
+          "0.653060914430680000925482737708152383239823069",
+          "0.653053853931179812741909179263081710700389797"
+        ],
+        [
+          "1.0",
+          "0.49999967964461698791546629285087660277838883",
+          "0.499996755675024695044229348357265037917479833"
+        ]
+      ],
+      "cold_process_seconds": 0.14824862498790026
+    },
+    {
+      "fixture": "gamma",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 100,
+      "method": "esdirk4",
+      "steps": 8,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 2.2165942937135696e-05,
+      "prepare_seconds": 0.0029770000837743282,
+      "solve_and_validation_seconds": 0.03804274997673929,
+      "step_seconds": 0.034964044811204076,
+      "dense_sample_seconds": 0.0009053752291947603,
+      "peak_rss_bytes": 32325632,
+      "diagonal_structure": true,
+      "working_digits": 45,
+      "endpoint_scaled_error": "0.00000674306997275688679805855381976068627125772488",
+      "offmesh_scaled_error": "0.0000126506235839215202275991907898147254827785361",
+      "original_equation_defect": "0.0015109792977012761970640883383856650839660745",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 16,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 8,
+        "stages": 48,
+        "rhs": 313,
+        "jacobians": 8,
+        "factorizations": 16,
+        "linear_solves": 498,
+        "factor_reuses": 482,
+        "newton_iterations": 249,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "4.27910137821045881125401114222973199396621538e-39",
+        "max_linear_residual": "5.29173739744266895957169246371769937551073369e-48"
+      },
+      "points": [
+        [
+          "0.125",
+          "0.888888727875792143437439346903931609146937523",
+          "0.888901625798837429675062999490548436851845709"
+        ],
+        [
+          "0.625",
+          "0.615384564568381512488620304728109302721637084",
+          "0.615387873172505867862973511791856631422819888"
+        ],
+        [
+          "1.0",
+          "0.500000015764527888240402787285828999534246166",
+          "0.500001307550191643850383249263299582461512413"
+        ]
+      ],
+      "cold_process_seconds": 0.09899404202587903
+    },
+    {
+      "fixture": "gamma",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 100,
+      "method": "esdirk4",
+      "steps": 16,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 2.674991264939308e-05,
+      "prepare_seconds": 0.0033274171873927116,
+      "solve_and_validation_seconds": 0.07333437516354024,
+      "step_seconds": 0.06627975194714963,
+      "dense_sample_seconds": 0.00225966633297503,
+      "peak_rss_bytes": 32358400,
+      "diagonal_structure": true,
+      "working_digits": 45,
+      "endpoint_scaled_error": "0.000000891090607977563985246637291573992185990181792",
+      "offmesh_scaled_error": "0.00000114741453012056505474615223330858861852109475",
+      "original_equation_defect": "0.000153061523884974601462914105680735633528987763",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 32,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 16,
+        "stages": 96,
+        "rhs": 560,
+        "jacobians": 16,
+        "factorizations": 32,
+        "linear_solves": 864,
+        "factor_reuses": 832,
+        "newton_iterations": 432,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "9.31131164316803406248111547563237664022464673e-39",
+        "max_linear_residual": "2.68000067067550538152594963018014694516048797e-48"
+      },
+      "points": [
+        [
+          "0.0625",
+          "0.941176463177308607126880523294122768839230833",
+          "0.941178200352356662330089008178271878926008099"
+        ],
+        [
+          "0.5625",
+          "0.639999995016686898571559615357958874801853736",
+          "0.640000374290899214265218706741562273256285075"
+        ],
+        [
+          "1.0",
+          "0.500000000573110278244589214545274363955246693",
+          "0.500000132996240217859254350675792541347029155"
+        ]
+      ],
+      "cold_process_seconds": 0.13987208297476172
+    },
+    {
+      "fixture": "gamma",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 100,
+      "method": "esdirk4",
+      "steps": 32,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 2.2083986550569534e-05,
+      "prepare_seconds": 0.003019375028088689,
+      "solve_and_validation_seconds": 0.12222345895133913,
+      "step_seconds": 0.10979979299008846,
+      "dense_sample_seconds": 0.0036851249169558287,
+      "peak_rss_bytes": 32325632,
+      "diagonal_structure": true,
+      "working_digits": 45,
+      "endpoint_scaled_error": "0.0000000804628308683349568903937153992053177397599685",
+      "offmesh_scaled_error": "0.0000000755774270206302519673182674400200887198739161",
+      "original_equation_defect": "0.0000131668755688967182841636180280429051705891904",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 64,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 32,
+        "stages": 192,
+        "rhs": 1019,
+        "jacobians": 32,
+        "factorizations": 64,
+        "linear_solves": 1526,
+        "factor_reuses": 1462,
+        "newton_iterations": 763,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "8.23200323667814242280307356377169818351525636e-39",
+        "max_linear_residual": "6.81047461879105446998851481240874542876503804e-49"
+      },
+      "points": [
+        [
+          "0.03125",
+          "0.96969696941736533553066237119895334344493962",
+          "0.969697128184363831568854481078530331768050093"
+        ],
+        [
+          "0.53125",
+          "0.653061224120282417943353404242300601717516976",
+          "0.653061257407284096624781766700850261873947043"
+        ],
+        [
+          "1.0",
+          "0.500000000024772706600194726442669512876089826",
+          "0.500000010964993848423560227761385658973735716"
+        ]
+      ],
+      "cold_process_seconds": 0.18596379202790558
+    },
+    {
+      "fixture": "gamma",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 100,
+      "method": "radau5",
+      "steps": 8,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 2.2582942619919777e-05,
+      "prepare_seconds": 0.0011051669716835022,
+      "solve_and_validation_seconds": 0.04669316695071757,
+      "step_seconds": 0.0425110412761569,
+      "dense_sample_seconds": 0.0013786682393401861,
+      "peak_rss_bytes": 30556160,
+      "diagonal_structure": true,
+      "working_digits": 45,
+      "endpoint_scaled_error": "0.000000000618578292201582108582542358813897021779618684",
+      "offmesh_scaled_error": "0.0000000014666874505969056685174592280810144074145585",
+      "original_equation_defect": "0.000000147875936372739734878007220385781899000710808",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 16,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 8,
+        "stages": 40,
+        "rhs": 240,
+        "jacobians": 8,
+        "factorizations": 16,
+        "linear_solves": 80,
+        "factor_reuses": 64,
+        "newton_iterations": 40,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "4.65863551685160831069922092881113595049317299e-43",
+        "max_linear_residual": "5.25542637241867751400345775478152496311619895e-47"
+      },
+      "points": [
+        [
+          "0.125",
+          "0.888888888888896369510349002950777711682628193",
+          "0.88888889005731455193632176065591334442624993"
+        ],
+        [
+          "0.625",
+          "0.615384615384621348790679236361841375664327334",
+          "0.615384615465795141282065550303133280762673592"
+        ],
+        [
+          "1.0",
+          "0.500000000000003643826392018355796165422282454",
+          "0.50000000001812389953200122308226147825185118"
+        ]
+      ],
+      "cold_process_seconds": 0.11024004104547203
+    },
+    {
+      "fixture": "gamma",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 100,
+      "method": "radau5",
+      "steps": 16,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 2.5165965780615807e-05,
+      "prepare_seconds": 0.001250874949619174,
+      "solve_and_validation_seconds": 0.08576762489974499,
+      "step_seconds": 0.07711375108920038,
+      "dense_sample_seconds": 0.0028876676224172115,
+      "peak_rss_bytes": 30605312,
+      "diagonal_structure": true,
+      "working_digits": 45,
+      "endpoint_scaled_error": "0.00000000000528963797945477065314643456815368594149951865",
+      "offmesh_scaled_error": "0.0000000000282056691352216463234352498443035274711027586",
+      "original_equation_defect": "0.00000000390488211339383770766026170305277239797555327",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 32,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 16,
+        "stages": 80,
+        "rhs": 405,
+        "jacobians": 16,
+        "factorizations": 32,
+        "linear_solves": 130,
+        "factor_reuses": 98,
+        "newton_iterations": 65,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "6.93424706040154237354462822102685237966128081e-39",
+        "max_linear_residual": "1.86103454937578877063395204401047671004948242e-47"
+      },
+      "points": [
+        [
+          "0.0625",
+          "0.941176470588235304846582085693025953860967238",
+          "0.941176470598503414901294554797284255338180684"
+        ],
+        [
+          "0.5625",
+          "0.640000000000000013115785695205637248264481016",
+          "0.640000000000658345158194977368118147840013685"
+        ],
+        [
+          "1.0",
+          "0.50000000000000000741464971996912964203201958",
+          "0.500000000000114229235431645645242310301088317"
+        ]
+      ],
+      "cold_process_seconds": 0.1512527079321444
+    },
+    {
+      "fixture": "gamma",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 100,
+      "method": "radau5",
+      "steps": 32,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 2.27498821914196e-05,
+      "prepare_seconds": 0.0011032090988010168,
+      "solve_and_validation_seconds": 0.17728237505070865,
+      "step_seconds": 0.15831475192680955,
+      "dense_sample_seconds": 0.006237959722056985,
+      "peak_rss_bytes": 30703616,
+      "diagonal_structure": true,
+      "working_digits": 45,
+      "endpoint_scaled_error": "0.0000000000000210054000628093804468654127682305043824095701",
+      "offmesh_scaled_error": "0.000000000000490615432191845541637911953015578168492207175",
+      "original_equation_defect": "0.000000000114082566035276714238251137231877864408322036",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 64,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 32,
+        "stages": 160,
+        "rhs": 800,
+        "jacobians": 32,
+        "factorizations": 64,
+        "linear_solves": 256,
+        "factor_reuses": 192,
+        "newton_iterations": 128,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "1.63183900975360606352619365980832600517703953e-44",
+        "max_linear_residual": "1.04225342018741315526608524405310525534357978e-47"
+      },
+      "points": [
+        [
+          "0.03125",
+          "0.969696969696969696982479960773744757874702152",
+          "0.969696969697011071242547957870577159146361666"
+        ],
+        [
+          "0.53125",
+          "0.653061224489795918394278318552001668021559448",
+          "0.653061224489798601903653659614899115817587454"
+        ],
+        [
+          "1.0",
+          "0.500000000000000000014666058842782386514499294",
+          "0.500000000000000409185706362316013209620188474"
+        ]
+      ],
+      "cold_process_seconds": 0.23833912494592369
+    },
+    {
+      "fixture": "gamma",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 100000,
+      "method": "sdirk3",
+      "steps": 8,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 2.9792077839374542e-05,
+      "prepare_seconds": 0.00024629198014736176,
+      "solve_and_validation_seconds": 0.03059654193930328,
+      "step_seconds": 0.027121000224724412,
+      "dense_sample_seconds": 0.001042582094669342,
+      "peak_rss_bytes": 30949376,
+      "diagonal_structure": true,
+      "working_digits": 45,
+      "endpoint_scaled_error": "0.0000127408923461396138567308469052751903539210841",
+      "offmesh_scaled_error": "0.000513768674162597232031571075567288938048314466",
+      "original_equation_defect": "53.3513141529244167784527188116002507634159607",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 16,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 8,
+        "stages": 24,
+        "rhs": 232,
+        "jacobians": 8,
+        "factorizations": 16,
+        "linear_solves": 384,
+        "factor_reuses": 368,
+        "newton_iterations": 192,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "9.65847065922348869624399548054743019664479687e-39",
+        "max_linear_residual": "1.245693942272109595209045465225872407250844e-46"
+      },
+      "points": [
+        [
+          "0.125",
+          "0.888883367558497669380656134321579267997413093",
+          "0.888888360321880687215642950419850261939465053"
+        ],
+        [
+          "0.625",
+          "0.615365405464601433571633684229712486029868794",
+          "0.615384458609655225200465429034924494165502027"
+        ],
+        [
+          "1.0",
+          "0.499981097598289166761854167969435108290143444",
+          "0.499999919806796207758807051899409681745785421"
+        ]
+      ],
+      "cold_process_seconds": 0.10822841618210077
+    },
+    {
+      "fixture": "gamma",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 100000,
+      "method": "sdirk3",
+      "steps": 16,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 2.412521280348301e-05,
+      "prepare_seconds": 0.00021391618065536022,
+      "solve_and_validation_seconds": 0.04984666616655886,
+      "step_seconds": 0.04354520724155009,
+      "dense_sample_seconds": 0.00186091847717762,
+      "peak_rss_bytes": 30687232,
+      "diagonal_structure": true,
+      "working_digits": 45,
+      "endpoint_scaled_error": "0.00000167874446204904821295762590931347418668614403",
+      "offmesh_scaled_error": "0.000125208923845193694123775720820741637435399558",
+      "original_equation_defect": "12.7713021726621490615046768192775709499328891",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 32,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 16,
+        "stages": 48,
+        "rhs": 403,
+        "jacobians": 16,
+        "factorizations": 32,
+        "linear_solves": 646,
+        "factor_reuses": 614,
+        "newton_iterations": 323,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "8.2922355847310241182918312217379727262401848e-39",
+        "max_linear_residual": "1.22302307694120404010882563541343833996564322e-46"
+      },
+      "points": [
+        [
+          "0.0625",
+          "0.941176127465809003507097200802985772850691844",
+          "0.941176206450453779253216536803374162235762727"
+        ],
+        [
+          "0.5625",
+          "0.639997543195240528714693731663236314892685007",
+          "0.63999992200721928262931264448925459158701217"
+        ],
+        [
+          "1.0",
+          "0.499997510141066886620403718255291268215462551",
+          "0.499999963877151637879930315224842464854723728"
+        ]
+      ],
+      "cold_process_seconds": 0.11251704092137516
+    },
+    {
+      "fixture": "gamma",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 100000,
+      "method": "sdirk3",
+      "steps": 32,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 2.4290988221764565e-05,
+      "prepare_seconds": 0.00021045817993581295,
+      "solve_and_validation_seconds": 0.09089495800435543,
+      "step_seconds": 0.07808924792334437,
+      "dense_sample_seconds": 0.003700664732605219,
+      "peak_rss_bytes": 30654464,
+      "diagonal_structure": true,
+      "working_digits": 45,
+      "endpoint_scaled_error": "0.000000216064256953819865672015344810758672429318594",
+      "offmesh_scaled_error": "0.000030768195777454030534767481579630374231972652",
+      "original_equation_defect": "3.10822066435453582445070294781895363642926543",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 64,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 32,
+        "stages": 96,
+        "rhs": 726,
+        "jacobians": 32,
+        "factorizations": 64,
+        "linear_solves": 1132,
+        "factor_reuses": 1068,
+        "newton_iterations": 566,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "9.38407342851270546979199314181173624427288002e-39",
+        "max_linear_residual": "1.20157150579272202673728720915383458925768844e-46"
+      },
+      "points": [
+        [
+          "0.03125",
+          "0.969696948698356696420104399117659260683971007",
+          "0.969696838438945411596452955274197479770858663"
+        ],
+        [
+          "0.53125",
+          "0.653060914430680000925482737708152383239823069",
+          "0.653061185738109397145523073914704872110874411"
+        ],
+        [
+          "1.0",
+          "0.499999679644616987915466292850876602779061938",
+          "0.499999982884913112082067627163445054572729586"
+        ]
+      ],
+      "cold_process_seconds": 0.15188299980945885
+    },
+    {
+      "fixture": "gamma",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 100000,
+      "method": "esdirk4",
+      "steps": 8,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 2.529192715883255e-05,
+      "prepare_seconds": 0.0036748750135302544,
+      "solve_and_validation_seconds": 0.042871166951954365,
+      "step_seconds": 0.03955629258416593,
+      "dense_sample_seconds": 0.0009702509269118309,
+      "peak_rss_bytes": 32620544,
+      "diagonal_structure": true,
+      "working_digits": 45,
+      "endpoint_scaled_error": "0.0000000935741570915203724270668480071616214627425745",
+      "offmesh_scaled_error": "0.0000204603522620294428473819826737137294000099415",
+      "original_equation_defect": "2.19007475367037319013644619357556377646157846",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 16,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 8,
+        "stages": 48,
+        "rhs": 309,
+        "jacobians": 8,
+        "factorizations": 16,
+        "linear_solves": 490,
+        "factor_reuses": 474,
+        "newton_iterations": 245,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "5.7808576944242074514854109344952762345487368e-39",
+        "max_linear_residual": "1.01667073009439915791119197226849103675274228e-46"
+      },
+      "points": [
+        [
+          "0.125",
+          "0.888888727875792143437439346903931609147402354",
+          "0.888888914733332512878106542568850291785317472"
+        ],
+        [
+          "0.625",
+          "0.615384564568381512488620304728109302721863916",
+          "0.615384620597776766542929083162021674483675917"
+        ],
+        [
+          "1.0",
+          "0.500000015764527888240402787285828999534379209",
+          "0.50000000214901088361613862690079726283079304"
+        ]
+      ],
+      "cold_process_seconds": 0.1131285410374403
+    },
+    {
+      "fixture": "gamma",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 100000,
+      "method": "esdirk4",
+      "steps": 16,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 2.4792039766907692e-05,
+      "prepare_seconds": 0.003376958193257451,
+      "solve_and_validation_seconds": 0.0723807499743998,
+      "step_seconds": 0.06578670698218048,
+      "dense_sample_seconds": 0.001916165929287672,
+      "peak_rss_bytes": 32768000,
+      "diagonal_structure": true,
+      "working_digits": 45,
+      "endpoint_scaled_error": "0.00000000632313119488163101642309295172083711669935073",
+      "offmesh_scaled_error": "0.0000028116082854072624582318921301935713775357862",
+      "original_equation_defect": "0.286801634227105108560155814596283507144398146",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 32,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 16,
+        "stages": 96,
+        "rhs": 553,
+        "jacobians": 16,
+        "factorizations": 32,
+        "linear_solves": 850,
+        "factor_reuses": 818,
+        "newton_iterations": 425,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "9.31130537693503385666788010222550219920697629e-39",
+        "max_linear_residual": "1.05030986661819843774402887442239118370741286e-46"
+      },
+      "points": [
+        [
+          "0.0625",
+          "0.941176463177308607126880523294122768839230833",
+          "0.941176477226550517223585109885292845342095504"
+        ],
+        [
+          "0.5625",
+          "0.639999995016686898571559615357958874802029585",
+          "0.640000001321903119308800809277225103731939469"
+        ],
+        [
+          "1.0",
+          "0.500000000573110278244589214545274363955728147",
+          "0.500000000475935982868325677165997071837832019"
+        ]
+      ],
+      "cold_process_seconds": 0.14398920792154968
+    },
+    {
+      "fixture": "gamma",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 100000,
+      "method": "esdirk4",
+      "steps": 32,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 2.587493509054184e-05,
+      "prepare_seconds": 0.0033472918439656496,
+      "solve_and_validation_seconds": 0.12752049998380244,
+      "step_seconds": 0.11447170656174421,
+      "dense_sample_seconds": 0.0037967092357575893,
+      "peak_rss_bytes": 32538624,
+      "diagonal_structure": true,
+      "working_digits": 45,
+      "endpoint_scaled_error": "0.000000000848649512380660176483712454286903334163059646",
+      "offmesh_scaled_error": "0.000000369642833110028396690086458873661667975640032",
+      "original_equation_defect": "0.037343810789512947974177024624557896621245637",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 64,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 32,
+        "stages": 192,
+        "rhs": 1015,
+        "jacobians": 32,
+        "factorizations": 64,
+        "linear_solves": 1518,
+        "factor_reuses": 1454,
+        "newton_iterations": 759,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "7.63695705960168627160400393054136759482522885e-39",
+        "max_linear_residual": "8.23555738571246694767625869190603547802872646e-47"
+      },
+      "points": [
+        [
+          "0.03125",
+          "0.969696969417365335530662371198953343444940593",
+          "0.969696971368552069840694287013373016019658082"
+        ],
+        [
+          "0.53125",
+          "0.653061224120282417943353404242300601717517547",
+          "0.653061224821705373828094757326914220029043524"
+        ],
+        [
+          "1.0",
+          "0.500000000024772706600194726442669512876157355",
+          "0.500000000111923060887478763264515139897838942"
+        ]
+      ],
+      "cold_process_seconds": 0.19298466597683728
+    },
+    {
+      "fixture": "gamma",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 100000,
+      "method": "radau5",
+      "steps": 8,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 2.2165942937135696e-05,
+      "prepare_seconds": 0.0011633748654276133,
+      "solve_and_validation_seconds": 0.05074670794419944,
+      "step_seconds": 0.04662975133396685,
+      "dense_sample_seconds": 0.0013837532605975866,
+      "peak_rss_bytes": 30556160,
+      "diagonal_structure": true,
+      "working_digits": 45,
+      "endpoint_scaled_error": "0.00000000000408275173938057688283895318831846384665014061",
+      "offmesh_scaled_error": "0.0000000014666874505969056685174592280810144074145585",
+      "original_equation_defect": "0.000115908634752325718764048603861402377059449845",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 16,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 8,
+        "stages": 40,
+        "rhs": 240,
+        "jacobians": 8,
+        "factorizations": 16,
+        "linear_solves": 80,
+        "factor_reuses": 64,
+        "newton_iterations": 40,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "4.65863551374258499542293196624245671810355217e-43",
+        "max_linear_residual": "1.24075491828478688931709968498774147919330337e-46"
+      },
+      "points": [
+        [
+          "0.125",
+          "0.888888888888896369510349002950777711682628193",
+          "0.888888888896600753285496645223140244911268209"
+        ],
+        [
+          "0.625",
+          "0.615384615384621348790679236361841375664327334",
+          "0.615384615385137487949644238274241809978056223"
+        ],
+        [
+          "1.0",
+          "0.500000000000003643826392018355796165422282454",
+          "0.500000000000116169546680214375453404610765534"
+        ]
+      ],
+      "cold_process_seconds": 0.1124325420241803
+    },
+    {
+      "fixture": "gamma",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 100000,
+      "method": "radau5",
+      "steps": 16,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 2.333289012312889e-05,
+      "prepare_seconds": 0.0011270001996308565,
+      "solve_and_validation_seconds": 0.0885139589663595,
+      "step_seconds": 0.08017424866557121,
+      "dense_sample_seconds": 0.002800332847982645,
+      "peak_rss_bytes": 30621696,
+      "diagonal_structure": true,
+      "working_digits": 45,
+      "endpoint_scaled_error": "0.000000000000154248548435092008675500470580053758491929956",
+      "offmesh_scaled_error": "0.0000000000282056691352216463234352498443035274711027586",
+      "original_equation_defect": "0.00000213470304976048526891210854040002231295770303",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 32,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 16,
+        "stages": 80,
+        "rhs": 405,
+        "jacobians": 16,
+        "factorizations": 32,
+        "linear_solves": 130,
+        "factor_reuses": 98,
+        "newton_iterations": 65,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "6.93424706042594699396290851362590538178312187e-39",
+        "max_linear_residual": "1.64953887478547950147578850334433196712636757e-46"
+      },
+      "points": [
+        [
+          "0.0625",
+          "0.941176470588235304846582085693025953860967238",
+          "0.941176470588534717770491649193311265619361281"
+        ],
+        [
+          "0.5625",
+          "0.640000000000000013115785695205637248264481016",
+          "0.640000000000018917915600833879781927881451719"
+        ],
+        [
+          "1.0",
+          "0.50000000000000000741464971996912964203201958",
+          "0.50000000000000326413280978012414286023191798"
+        ]
+      ],
+      "cold_process_seconds": 0.15009858296252787
+    },
+    {
+      "fixture": "gamma",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 100000,
+      "method": "radau5",
+      "steps": 32,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 2.8749927878379822e-05,
+      "prepare_seconds": 0.001256000017747283,
+      "solve_and_validation_seconds": 0.1658080001361668,
+      "step_seconds": 0.1489885386545211,
+      "dense_sample_seconds": 0.005655414657667279,
+      "peak_rss_bytes": 30670848,
+      "diagonal_structure": true,
+      "working_digits": 45,
+      "endpoint_scaled_error": "5.3008361163236890802166929740234181066300151e-15",
+      "offmesh_scaled_error": "0.000000000000490615432191845541637911953015578168492207175",
+      "original_equation_defect": "0.0000000363004190732144685691177799727871211862253525",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 64,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 32,
+        "stages": 160,
+        "rhs": 800,
+        "jacobians": 32,
+        "factorizations": 64,
+        "linear_solves": 256,
+        "factor_reuses": 192,
+        "newton_iterations": 128,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "5.15602765310943719158265330578129001486106133e-44",
+        "max_linear_residual": "1.68110006218658112693524403366905287941545444e-46"
+      },
+      "points": [
+        [
+          "0.03125",
+          "0.969696969696969696982479960773744757874702152",
+          "0.969696969696980138010532152720915578334645804"
+        ],
+        [
+          "0.53125",
+          "0.653061224489795918394278318552001668021559448",
+          "0.653061224489796554619636713052206725756021717"
+        ],
+        [
+          "1.0",
+          "0.500000000000000000014666058842782386514499294",
+          "0.500000000000000096588448409388871853445551181"
+        ]
+      ],
+      "cold_process_seconds": 0.23382408311590552
+    },
+    {
+      "fixture": "transient",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 100,
+      "method": "sdirk3",
+      "steps": 8,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 5.4541975259780884e-05,
+      "prepare_seconds": 0.00019583292305469513,
+      "solve_and_validation_seconds": 0.02803108305670321,
+      "step_seconds": 0.024423959897831082,
+      "dense_sample_seconds": 0.0010543754324316978,
+      "peak_rss_bytes": 30457856,
+      "diagonal_structure": true,
+      "working_digits": 45,
+      "endpoint_scaled_error": "0.00406818796572258500323912676434413249227122902",
+      "offmesh_scaled_error": "0.00471733084555692006713788278803532798901303097",
+      "original_equation_defect": "0.0442391339317746031748534572182001545059861122",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 16,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 8,
+        "stages": 24,
+        "rhs": 303,
+        "jacobians": 8,
+        "factorizations": 16,
+        "linear_solves": 526,
+        "factor_reuses": 510,
+        "newton_iterations": 263,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "1.85153687772969515571324377580064533862194278e-39",
+        "max_linear_residual": "1.76758533344117491902218890706144049367081679e-47"
+      },
+      "points": [
+        [
+          "0.0125",
+          "1.96311470174291286335852942941570980501992247",
+          "1.26007489399534727648030703264270113864330477"
+        ],
+        [
+          "0.0625",
+          "1.8269245367335385534828083439697902119476047",
+          "0.942722277733003444655338153981563496834790031"
+        ],
+        [
+          "0.1",
+          "1.73530347701862270055493713312942839661085913",
+          "0.909120491187454892151656773768901458835483546"
+        ]
+      ],
+      "cold_process_seconds": 0.09545970894396305
+    },
+    {
+      "fixture": "transient",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 100,
+      "method": "sdirk3",
+      "steps": 16,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 6.791693158447742e-05,
+      "prepare_seconds": 0.00023495894856750965,
+      "solve_and_validation_seconds": 0.044736624928191304,
+      "step_seconds": 0.038136751390993595,
+      "dense_sample_seconds": 0.001936418702825904,
+      "peak_rss_bytes": 30998528,
+      "diagonal_structure": true,
+      "working_digits": 45,
+      "endpoint_scaled_error": "0.000592494968884425452221615894620316441529976978",
+      "offmesh_scaled_error": "0.000655423394434553379751301669073663671387213992",
+      "original_equation_defect": "0.00725556251474302315541837179341512500376507429",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 32,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 16,
+        "stages": 48,
+        "rhs": 531,
+        "jacobians": 16,
+        "factorizations": 32,
+        "linear_solves": 902,
+        "factor_reuses": 870,
+        "newton_iterations": 451,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "9.00032426169223315012205185958471442503029443e-39",
+        "max_linear_residual": "1.8415043357221726365983193672556164251874335e-47"
+      },
+      "points": [
+        [
+          "0.00625",
+          "1.98140495525225705492898458870093349838890529",
+          "1.52490569139583703806230186218029125300626253"
+        ],
+        [
+          "0.05625",
+          "1.84302435758163124780632127649826348963939047",
+          "0.950220591108030176135093810024984323464805548"
+        ],
+        [
+          "0.1",
+          "1.7353037392712721239985493147962508270390724",
+          "0.909133316251078633494667892501595305825779368"
+        ]
+      ],
+      "cold_process_seconds": 0.11589500005356967
+    },
+    {
+      "fixture": "transient",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 100,
+      "method": "sdirk3",
+      "steps": 32,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 5.520787090063095e-05,
+      "prepare_seconds": 0.00019820802845060825,
+      "solve_and_validation_seconds": 0.08521420904435217,
+      "step_seconds": 0.07201645406894386,
+      "dense_sample_seconds": 0.0035892901942133904,
+      "peak_rss_bytes": 30703616,
+      "diagonal_structure": true,
+      "working_digits": 45,
+      "endpoint_scaled_error": "0.0000864496942354789201076673849527659482527888863",
+      "offmesh_scaled_error": "0.00008991502126928374818704461695817830989606976",
+      "original_equation_defect": "0.00107534916515869344349357361509802264890247426",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 64,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 32,
+        "stages": 96,
+        "rhs": 938,
+        "jacobians": 32,
+        "factorizations": 64,
+        "linear_solves": 1556,
+        "factor_reuses": 1492,
+        "newton_iterations": 778,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "9.95932081075457886795663701606765253909472996e-39",
+        "max_linear_residual": "1.0009170821158527114486648542582822342858972e-47"
+      },
+      "points": [
+        [
+          "0.003125",
+          "1.99066390019583815691660350590230585392484794",
+          "1.72637870645053692539863537932099061563699647"
+        ],
+        [
+          "0.053125",
+          "1.85116821942517914074172474335288476758674027",
+          "0.954418226427576325414214840067574476718795366"
+        ],
+        [
+          "0.1",
+          "1.73530377254186294727345420069908231241994982",
+          "0.909135489889850973759949354150425634674650242"
+        ]
+      ],
+      "cold_process_seconds": 0.15236516599543393
+    },
+    {
+      "fixture": "transient",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 100,
+      "method": "esdirk4",
+      "steps": 8,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 5.9416983276605606e-05,
+      "prepare_seconds": 0.0031240838579833508,
+      "solve_and_validation_seconds": 0.03917291690595448,
+      "step_seconds": 0.03582479106262326,
+      "dense_sample_seconds": 0.0008907923474907875,
+      "peak_rss_bytes": 32555008,
+      "diagonal_structure": true,
+      "working_digits": 45,
+      "endpoint_scaled_error": "0.000289355111358776627380432760430733142728669717",
+      "offmesh_scaled_error": "0.000946585434468288861686853654570114940125317091",
+      "original_equation_defect": "0.0141255074486226009224173375184907466414744625",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 16,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 8,
+        "stages": 48,
+        "rhs": 475,
+        "jacobians": 8,
+        "factorizations": 16,
+        "linear_solves": 822,
+        "factor_reuses": 806,
+        "newton_iterations": 411,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "9.91506331160141610344599317713720320227960483e-39",
+        "max_linear_residual": "1.79558650267044230338986335262118046385109345e-47"
+      },
+      "points": [
+        [
+          "0.0125",
+          "1.96311475739160941142836632854532414499728041",
+          "1.2729867941927523930903458389084155632392892"
+        ],
+        [
+          "0.0625",
+          "1.826924757809197157430277382280736783943068",
+          "0.943115703813703449096793113038352224580355956"
+        ],
+        [
+          "0.1",
+          "1.73530377764550019529562697220537493766609063",
+          "0.909136910139561050153151416678283883266370332"
+        ]
+      ],
+      "cold_process_seconds": 0.10362687497399747
+    },
+    {
+      "fixture": "transient",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 100,
+      "method": "esdirk4",
+      "steps": 16,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 5.2625080570578575e-05,
+      "prepare_seconds": 0.00308908405713737,
+      "solve_and_validation_seconds": 0.07013545790687203,
+      "step_seconds": 0.06345537258312106,
+      "dense_sample_seconds": 0.0017807495314627886,
+      "peak_rss_bytes": 32391168,
+      "diagonal_structure": true,
+      "working_digits": 45,
+      "endpoint_scaled_error": "0.0000169300802904827698225833513282171590871234442",
+      "offmesh_scaled_error": "0.0000829896974289885688342228693966620864352393421",
+      "original_equation_defect": "0.00168915544454946272158063205937762946458453236",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 32,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 16,
+        "stages": 96,
+        "rhs": 829,
+        "jacobians": 16,
+        "factorizations": 32,
+        "linear_solves": 1402,
+        "factor_reuses": 1370,
+        "newton_iterations": 701,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "9.99592671572204146516693196234212253680176223e-39",
+        "max_linear_residual": "2.67253418025847282339565565067973929388287153e-48"
+      },
+      "points": [
+        [
+          "0.00625",
+          "1.98140495888655669599439705443758804871094077",
+          "1.52662200823418908530030457308394742142862502"
+        ],
+        [
+          "0.05625",
+          "1.84302438350686305318619540999069884609496426",
+          "0.950319273319427600456802118480742281335993327"
+        ],
+        [
+          "0.1",
+          "1.73530377735261899056646282330757683330850676",
+          "0.909135920434392503741586728634420559633296324"
+        ]
+      ],
+      "cold_process_seconds": 0.13390216697007418
+    },
+    {
+      "fixture": "transient",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 100,
+      "method": "esdirk4",
+      "steps": 32,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 5.083298310637474e-05,
+      "prepare_seconds": 0.00295375008136034,
+      "solve_and_validation_seconds": 0.12789445812813938,
+      "step_seconds": 0.1139407071750611,
+      "dense_sample_seconds": 0.003909458871930838,
+      "peak_rss_bytes": 32423936,
+      "diagonal_structure": true,
+      "working_digits": 45,
+      "endpoint_scaled_error": "0.00000106933724192434645538690689771079277964122398",
+      "offmesh_scaled_error": "0.00000622791248524803610153091139067831701135102923",
+      "original_equation_defect": "0.000210089153264376807444217906390689622785337179",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 64,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 32,
+        "stages": 192,
+        "rhs": 1485,
+        "jacobians": 32,
+        "factorizations": 64,
+        "linear_solves": 2458,
+        "factor_reuses": 2394,
+        "newton_iterations": 1229,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "9.50014843093909789301845019683034748809936631e-39",
+        "max_linear_residual": "1.35648946175962042254235787285704512808869826e-48"
+      },
+      "points": [
+        [
+          "0.003125",
+          "1.99066390042808761293467923432890929649082832",
+          "1.72654410845309354053438891335931316556313333"
+        ],
+        [
+          "0.053125",
+          "1.85116822255070672034864951239512662449559389",
+          "0.954436129732695649064725663438317999230003121"
+        ],
+        [
+          "0.1",
+          "1.73530377733425858028388510798954901626944599",
+          "0.909135863262892557710513781665883009472940894"
+        ]
+      ],
+      "cold_process_seconds": 0.1924777498934418
+    },
+    {
+      "fixture": "transient",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 100,
+      "method": "radau5",
+      "steps": 8,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 5.470798350870609e-05,
+      "prepare_seconds": 0.0010974998585879803,
+      "solve_and_validation_seconds": 0.06468933308497071,
+      "step_seconds": 0.059654043056070805,
+      "dense_sample_seconds": 0.0017968355678021908,
+      "peak_rss_bytes": 30425088,
+      "diagonal_structure": true,
+      "working_digits": 45,
+      "endpoint_scaled_error": "0.00000000222949299481959871169224448212867495649051088",
+      "offmesh_scaled_error": "0.00000129607064465337023960069551936141751501697979",
+      "original_equation_defect": "0.0000485435917316319575675813014648254843487500814",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 16,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 8,
+        "stages": 40,
+        "rhs": 445,
+        "jacobians": 8,
+        "factorizations": 16,
+        "linear_solves": 162,
+        "factor_reuses": 146,
+        "newton_iterations": 81,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "3.76199265523268147140110044144831494192753132e-39",
+        "max_linear_residual": "7.67330471704975531399199672781764386483521103e-47"
+      },
+      "points": [
+        [
+          "0.0125",
+          "1.96311475733095380749795134181411577720694385",
+          "1.27212940839841965488440169897375122428784196"
+        ],
+        [
+          "0.0625",
+          "1.82692475757497411267590775379767809273461586",
+          "0.943087848040591826512000995342718582826343807"
+        ],
+        [
+          "0.1",
+          "1.73530377733303264736297278038227438063105751",
+          "0.909135859543623221736585578803868463701051234"
+        ]
+      ],
+      "cold_process_seconds": 0.1298163749743253
+    },
+    {
+      "fixture": "transient",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 100,
+      "method": "radau5",
+      "steps": 16,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 5.645793862640858e-05,
+      "prepare_seconds": 0.0011399590875953436,
+      "solve_and_validation_seconds": 0.12487095803953707,
+      "step_seconds": 0.11487062321975827,
+      "dense_sample_seconds": 0.003176793223246932,
+      "peak_rss_bytes": 30572544,
+      "diagonal_structure": true,
+      "working_digits": 45,
+      "endpoint_scaled_error": "0.00000000000454186309822670379260121553510872355938271302",
+      "offmesh_scaled_error": "0.0000000327379628096570717595649969489955023481682932",
+      "original_equation_defect": "0.00000155318688606376572421216089691742454558894378",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 32,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 16,
+        "stages": 80,
+        "rhs": 780,
+        "jacobians": 16,
+        "factorizations": 32,
+        "linear_solves": 280,
+        "factor_reuses": 248,
+        "newton_iterations": 140,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "3.22141593499483755884483217022404917988636702e-39",
+        "max_linear_residual": "5.3421215151601061566702662498961295315478263e-47"
+      },
+      "points": [
+        [
+          "0.00625",
+          "1.98140495888459002233613625518999445440612501",
+          "1.52657418929336961620939708165643780335197863"
+        ],
+        [
+          "0.05625",
+          "1.84302438349322858622042773859022244629209692",
+          "0.950316544235523384368226186862547273930006737"
+        ],
+        [
+          "0.1",
+          "1.73530377733303264736296342621725553757509623",
+          "0.90913585953663607405002555725075086735961852"
+        ]
+      ],
+      "cold_process_seconds": 0.18885433301329613
+    },
+    {
+      "fixture": "transient",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 100,
+      "method": "radau5",
+      "steps": 32,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 5.608308129012585e-05,
+      "prepare_seconds": 0.001133000012487173,
+      "solve_and_validation_seconds": 0.2247837921604514,
+      "step_seconds": 0.20613487460650504,
+      "dense_sample_seconds": 0.006130252964794636,
+      "peak_rss_bytes": 30818304,
+      "diagonal_structure": true,
+      "working_digits": 45,
+      "endpoint_scaled_error": "9.61458638402129395251969719236684190749305718e-15",
+      "offmesh_scaled_error": "0.000000000659012259978938598935434467390170836310162138",
+      "original_equation_defect": "0.0000000499013965379328720119969480473460981789162039",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 64,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 32,
+        "stages": 160,
+        "rhs": 1380,
+        "jacobians": 32,
+        "factorizations": 64,
+        "linear_solves": 488,
+        "factor_reuses": 424,
+        "newton_iterations": 244,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "6.02415484391637377226844623503553572677560967e-39",
+        "max_linear_residual": "3.5507728311147841195360677324002391979976596e-47"
+      },
+      "points": [
+        [
+          "0.003125",
+          "1.9906639004280250024369118462146717028453999",
+          "1.72654207787916591812854226032929920399030776"
+        ],
+        [
+          "0.053125",
+          "1.8511682225498879005751117789061044523880286",
+          "0.954435913910334522664654139134862321675265399"
+        ],
+        [
+          "0.1",
+          "1.73530377733303264736296340790529844074831746",
+          "0.909135859536621946612056774752717492188501388"
+        ]
+      ],
+      "cold_process_seconds": 0.29113354184664786
+    },
+    {
+      "fixture": "transient",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 100000,
+      "method": "sdirk3",
+      "steps": 8,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 5.108397454023361e-05,
+      "prepare_seconds": 0.00019633281044662,
+      "solve_and_validation_seconds": 0.016168291913345456,
+      "step_seconds": 0.012608791934326291,
+      "dense_sample_seconds": 0.0009243735112249851,
+      "peak_rss_bytes": 30703616,
+      "diagonal_structure": true,
+      "working_digits": 45,
+      "endpoint_scaled_error": "0.00389875802714363011572365070440603978232451964",
+      "offmesh_scaled_error": "0.00449313483891578722476496630643810633558728892",
+      "original_equation_defect": "0.0435333700257002895841309404592976577892169587",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 16,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 8,
+        "stages": 24,
+        "rhs": 169,
+        "jacobians": 8,
+        "factorizations": 16,
+        "linear_solves": 258,
+        "factor_reuses": 242,
+        "newton_iterations": 129,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "6.33566268349547452701420967791063952523919935e-39",
+        "max_linear_residual": "3.08276914527583315200628720726873812527447283e-47"
+      },
+      "points": [
+        [
+          "0.0000125",
+          "1.99996250062498958344953485811439423920364889",
+          "1.27479412495259937917710505451334388375909611"
+        ],
+        [
+          "0.0000625",
+          "1.99981251562369802697942270365437915130283807",
+          "1.00150479522059917984795819826370844314665346"
+        ],
+        [
+          "0.0001",
+          "1.99970003999466739108034219383722118258660946",
+          "0.999932536896887530070238305773074128542936679"
+        ]
+      ],
+      "cold_process_seconds": 0.07771800016053021
+    },
+    {
+      "fixture": "transient",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 100000,
+      "method": "sdirk3",
+      "steps": 16,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 5.470798350870609e-05,
+      "prepare_seconds": 0.00020116684027016163,
+      "solve_and_validation_seconds": 0.02983320807106793,
+      "step_seconds": 0.023360918508842587,
+      "dense_sample_seconds": 0.0017434563487768173,
+      "peak_rss_bytes": 30572544,
+      "diagonal_structure": true,
+      "working_digits": 45,
+      "endpoint_scaled_error": "0.000566923792213568821162185648444815861110689481",
+      "offmesh_scaled_error": "0.000625795825556494065804135050473365691195087224",
+      "original_equation_defect": "0.00701689073819072186121870363405565252046416162",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 32,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 16,
+        "stages": 48,
+        "rhs": 322,
+        "jacobians": 16,
+        "factorizations": 32,
+        "linear_solves": 484,
+        "factor_reuses": 452,
+        "newton_iterations": 242,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "8.37176953471779197350401467699500478484419002e-39",
+        "max_linear_residual": "1.84772111600883563760939240151949231328243759e-47"
+      },
+      "points": [
+        [
+          "0.00000625",
+          "1.99998125015624869792392918452002707233003813",
+          "1.5336615910157857640476790629662010646566695"
+        ],
+        [
+          "0.00005625",
+          "1.99983126265530085379203135659026585392235923",
+          "1.0034549373777827732616160644816259549456775"
+        ],
+        [
+          "0.0001",
+          "1.99970003999466739150574161295148147781493987",
+          "0.999943297790544962466448650384839920688270239"
+        ]
+      ],
+      "cold_process_seconds": 0.09212604188360274
+    },
+    {
+      "fixture": "transient",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 100000,
+      "method": "sdirk3",
+      "steps": 32,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 5.158316344022751e-05,
+      "prepare_seconds": 0.00019933399744331837,
+      "solve_and_validation_seconds": 0.056716041173785925,
+      "step_seconds": 0.04353020712733269,
+      "dense_sample_seconds": 0.0037884998600929976,
+      "peak_rss_bytes": 30621696,
+      "diagonal_structure": true,
+      "working_digits": 45,
+      "endpoint_scaled_error": "0.0000822023430449366651380096850958351614715629546",
+      "offmesh_scaled_error": "0.0000853529063171299240938573291380452437692458819",
+      "original_equation_defect": "0.00102737294852527220987689387270198746109743082",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 64,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 32,
+        "stages": 96,
+        "rhs": 612,
+        "jacobians": 32,
+        "factorizations": 64,
+        "linear_solves": 904,
+        "factor_reuses": 840,
+        "newton_iterations": 452,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "7.52351728241246125697016719180793909834161495e-39",
+        "max_linear_residual": "5.28377519812961427384446781965377571229146111e-48"
+      },
+      "points": [
+        [
+          "0.000003125",
+          "1.99999062503906233724003723827879006125220815",
+          "1.73145693220415514508439243247999575122082005"
+        ],
+        [
+          "0.000053125",
+          "1.99984063628826291581222042804140458910066253",
+          "1.00485885160235386404062705892036005478787721"
+        ],
+        [
+          "0.0001",
+          "1.99970003999466739155891739987721838514839993",
+          "0.999945105459343827559830367966355939876644639"
+        ]
+      ],
+      "cold_process_seconds": 0.11822866695001721
+    },
+    {
+      "fixture": "transient",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 100000,
+      "method": "esdirk4",
+      "steps": 8,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 6.795907393097878e-05,
+      "prepare_seconds": 0.0031261248514056206,
+      "solve_and_validation_seconds": 0.02501429198309779,
+      "step_seconds": 0.021245415089651942,
+      "dense_sample_seconds": 0.0011058750096708536,
+      "peak_rss_bytes": 32325632,
+      "diagonal_structure": true,
+      "working_digits": 45,
+      "endpoint_scaled_error": "0.000272738379110028834164915684291066374754975322",
+      "offmesh_scaled_error": "0.000863401143889086289317312274938325162112348981",
+      "original_equation_defect": "0.0137074955460114629229427065850923195625392484",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 16,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 8,
+        "stages": 48,
+        "rhs": 274,
+        "jacobians": 8,
+        "factorizations": 16,
+        "linear_solves": 420,
+        "factor_reuses": 404,
+        "newton_iterations": 210,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "9.09098651859996002766894756721690806383269537e-39",
+        "max_linear_residual": "9.7934726057557790550561202112609599258059009e-48"
+      },
+      "points": [
+        [
+          "0.0000125",
+          "1.99996250062498958351033229498367713436948796",
+          "1.28730845774285226331611945481956490328078999"
+        ],
+        [
+          "0.0000625",
+          "1.99981251562369802728333589343421377399868932",
+          "1.00189566057669099855706464065749368963048399"
+        ],
+        [
+          "0.0001",
+          "1.99970003999466739156651452863430183387523297",
+          "0.999946457081215023397009694293179630537384067"
+        ]
+      ],
+      "cold_process_seconds": 0.08953920798376203
+    },
+    {
+      "fixture": "transient",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 100000,
+      "method": "esdirk4",
+      "steps": 16,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 6.379210390150547e-05,
+      "prepare_seconds": 0.0033027909230440855,
+      "solve_and_validation_seconds": 0.048555416986346245,
+      "step_seconds": 0.0416109599173069,
+      "dense_sample_seconds": 0.0018635853193700314,
+      "peak_rss_bytes": 32686080,
+      "diagonal_structure": true,
+      "working_digits": 45,
+      "endpoint_scaled_error": "0.0000159533206465795459013988857154567987857067315",
+      "offmesh_scaled_error": "0.0000741538871897743310557438246025262027387803522",
+      "original_equation_defect": "0.00157731126873194383613329387757872843760132034",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 32,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 16,
+        "stages": 96,
+        "rhs": 521,
+        "jacobians": 16,
+        "factorizations": 32,
+        "linear_solves": 786,
+        "factor_reuses": 754,
+        "newton_iterations": 393,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "6.06343635118017893867831231978267143824291695e-39",
+        "max_linear_residual": "2.68265590946815337344255951022929659302858434e-48"
+      },
+      "points": [
+        [
+          "0.00000625",
+          "1.99998125015624869792772919525263759393915937",
+          "1.53529739659391184899478790707971595533007226"
+        ],
+        [
+          "0.00005625",
+          "1.9998312626553008538262231283270350952087673",
+          "1.00355299211685346069358661577634491455155178"
+        ],
+        [
+          "0.0001",
+          "1.99970003999466739156651403899934820727889609",
+          "0.999945470178184413650886279346156579330782482"
+        ]
+      ],
+      "cold_process_seconds": 0.11436879099346697
+    },
+    {
+      "fixture": "transient",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 100000,
+      "method": "esdirk4",
+      "steps": 32,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 5.708308890461922e-05,
+      "prepare_seconds": 0.0032599580008536577,
+      "solve_and_validation_seconds": 0.09573116712272167,
+      "step_seconds": 0.08157141483388841,
+      "dense_sample_seconds": 0.003758670063689351,
+      "peak_rss_bytes": 32718848,
+      "diagonal_structure": true,
+      "working_digits": 45,
+      "endpoint_scaled_error": "0.00000100106674108760571623501032854449844241991725",
+      "offmesh_scaled_error": "0.00000548743937383321245540083991413358279300346041",
+      "original_equation_defect": "0.00019199771773588118895917669215232129432572631",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 64,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 32,
+        "stages": 192,
+        "rhs": 989,
+        "jacobians": 32,
+        "factorizations": 64,
+        "linear_solves": 1466,
+        "factor_reuses": 1402,
+        "newton_iterations": 733,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "9.66852859455212007265730656849098481746070952e-39",
+        "max_linear_residual": "2.66451393466142342009136392392204358323991979e-48"
+      },
+      "points": [
+        [
+          "0.000003125",
+          "1.99999062503906233724027474429133033770369985",
+          "1.73161241068507265552695664842215599315021569"
+        ],
+        [
+          "0.000053125",
+          "1.99984063628826291581625704743137801295163929",
+          "1.00487663031905455467294995890026570284955918"
+        ],
+        [
+          "0.0001",
+          "1.9997000399946673915665140083970634581095222",
+          "0.999945413188481139168894362919727983655602311"
+        ]
+      ],
+      "cold_process_seconds": 0.16480404115282
+    },
+    {
+      "fixture": "transient",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 100000,
+      "method": "radau5",
+      "steps": 8,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 5.745794624090195e-05,
+      "prepare_seconds": 0.001122624846175313,
+      "solve_and_validation_seconds": 0.039302875055000186,
+      "step_seconds": 0.03504604194313288,
+      "dense_sample_seconds": 0.001361417816951871,
+      "peak_rss_bytes": 30392320,
+      "diagonal_structure": true,
+      "working_digits": 45,
+      "endpoint_scaled_error": "0.00000000178590200470823516902134172239387956916606923",
+      "offmesh_scaled_error": "0.000000948924911459931448309130403040829313082181459",
+      "original_equation_defect": "0.0000381455263454579478708790954705054946856309484",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 16,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 8,
+        "stages": 40,
+        "rhs": 250,
+        "jacobians": 8,
+        "factorizations": 16,
+        "linear_solves": 84,
+        "factor_reuses": 68,
+        "newton_iterations": 42,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "8.77191987261680954925606817718790648759248317e-39",
+        "max_linear_residual": "6.44856369756633150179615703650475196608452335e-47"
+      },
+      "points": [
+        [
+          "0.0000125",
+          "1.99996250062498958351033222966769442081232584",
+          "1.28649025819067997870943782729177413816988284"
+        ],
+        [
+          "0.0000625",
+          "1.99981251562369802728333556694376477741299362",
+          "1.00186793895561754465095268377486302695199544"
+        ],
+        [
+          "0.0001",
+          "1.99970003999466739156651400635690769555963112",
+          "0.99994540948157893887581678904332574859844038"
+        ]
+      ],
+      "cold_process_seconds": 0.09825908299535513
+    },
+    {
+      "fixture": "transient",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 100000,
+      "method": "radau5",
+      "steps": 16,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 6.325007416307926e-05,
+      "prepare_seconds": 0.0013436670415103436,
+      "solve_and_validation_seconds": 0.07674916693940759,
+      "step_seconds": 0.0681019586045295,
+      "dense_sample_seconds": 0.00276349694468081,
+      "peak_rss_bytes": 30588928,
+      "diagonal_structure": true,
+      "working_digits": 45,
+      "endpoint_scaled_error": "0.00000000000360402280063308335590797984478218837281083035",
+      "offmesh_scaled_error": "0.0000000219123227868905962570800418189747407831913436",
+      "original_equation_defect": "0.00000109213310697045631317761873690218216618050012",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 32,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 16,
+        "stages": 80,
+        "rhs": 480,
+        "jacobians": 16,
+        "factorizations": 32,
+        "linear_solves": 160,
+        "factor_reuses": 128,
+        "newton_iterations": 80,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "3.16915560339355613942012943080741990672858218e-39",
+        "max_linear_residual": "3.71398372912974878010221728860831494024655546e-47"
+      },
+      "points": [
+        [
+          "0.00000625",
+          "1.99998125015624869792772919321143676100911398",
+          "1.5352526910133969965488776797822624375028937"
+        ],
+        [
+          "0.00005625",
+          "1.99983126265530085382622310996126022222808318",
+          "1.0035502803653122891293838879730366744099049"
+        ],
+        [
+          "0.0001",
+          "1.99970003999466739156651400635690769555963112",
+          "0.999945409474802141679115222991231410624903897"
+        ]
+      ],
+      "cold_process_seconds": 0.1439314999151975
+    },
+    {
+      "fixture": "transient",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 100000,
+      "method": "radau5",
+      "steps": 32,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 5.529099144041538e-05,
+      "prepare_seconds": 0.001113374950364232,
+      "solve_and_validation_seconds": 0.1481174579821527,
+      "step_seconds": 0.13030683202669024,
+      "dense_sample_seconds": 0.005751375341787934,
+      "peak_rss_bytes": 30359552,
+      "diagonal_structure": true,
+      "working_digits": 45,
+      "endpoint_scaled_error": "7.39138982159099231289362603649630211783276367e-15",
+      "offmesh_scaled_error": "0.000000000416670213474081282925771958039860396683770288",
+      "original_equation_defect": "0.0000000328176871961185619744051024148161660869954664",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 64,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 32,
+        "stages": 160,
+        "rhs": 905,
+        "jacobians": 32,
+        "factorizations": 64,
+        "linear_solves": 298,
+        "factor_reuses": 234,
+        "newton_iterations": 149,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "5.90290476643771683670319842123265437512717272e-39",
+        "max_linear_residual": "3.33640778618241466921005526947456691311606978e-47"
+      },
+      "points": [
+        [
+          "0.000003125",
+          "1.99999062503906233724027474422754161830205613",
+          "1.73161054041968674498403867957850321704927976"
+        ],
+        [
+          "0.000053125",
+          "1.99984063628826291581625704634726685481960607",
+          "1.00487641610128543599228871307868823070795577"
+        ],
+        [
+          "0.0001",
+          "1.99970003999466739156651400635690769555963112",
+          "0.999945409474788465702283299409196380290067413"
+        ]
+      ],
+      "cold_process_seconds": 0.21056579193100333
+    },
+    {
+      "fixture": "coupled",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 100,
+      "method": "sdirk3",
+      "steps": 8,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 4.908395931124687e-05,
+      "prepare_seconds": 0.00019895797595381737,
+      "solve_and_validation_seconds": 0.025456666015088558,
+      "step_seconds": 0.022375418106094003,
+      "dense_sample_seconds": 0.0008955011144280434,
+      "peak_rss_bytes": 30474240,
+      "diagonal_structure": false,
+      "working_digits": 45,
+      "endpoint_scaled_error": "0.000119732355488508320176860504841993560484201362",
+      "offmesh_scaled_error": "0.00030002466941247909820011424313299789488173127",
+      "original_equation_defect": "0.0327451141304011280601490772116521146143888174",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 16,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 8,
+        "stages": 24,
+        "rhs": 256,
+        "jacobians": 8,
+        "factorizations": 8,
+        "linear_solves": 216,
+        "factor_reuses": 208,
+        "newton_iterations": 216,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "8.75657729629366081380569645050461949898074708e-39",
+        "max_linear_residual": "3.33829376022647998675043149660353119683890601e-47"
+      },
+      "points": [
+        [
+          "0.125",
+          "1.77746066481756839489785482844084700265447041",
+          "0.000332589876356967556046834735672204334678337118"
+        ],
+        [
+          "0.625",
+          "1.23069101294537532761263053439585520008139752",
+          "0.0000878542602009651166838521945584783880368483265"
+        ],
+        [
+          "1.0",
+          "0.999957772721119354686896737316276649118789825",
+          "0.0000431221924077630769968052092628438128650564891"
+        ]
+      ],
+      "cold_process_seconds": 0.08534554112702608
+    },
+    {
+      "fixture": "coupled",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 100,
+      "method": "sdirk3",
+      "steps": 16,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 4.824995994567871e-05,
+      "prepare_seconds": 0.00019616703502833843,
+      "solve_and_validation_seconds": 0.042598124826326966,
+      "step_seconds": 0.036661165999248624,
+      "dense_sample_seconds": 0.0017131662461906672,
+      "peak_rss_bytes": 30687232,
+      "diagonal_structure": false,
+      "working_digits": 45,
+      "endpoint_scaled_error": "0.0000369388047329104045358907368263763751746658887",
+      "offmesh_scaled_error": "0.0000606748190668948013325281483450778058360230393",
+      "original_equation_defect": "0.00701931832827358873962956754181474086631968827",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 32,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 16,
+        "stages": 48,
+        "rhs": 444,
+        "jacobians": 16,
+        "factorizations": 16,
+        "linear_solves": 364,
+        "factor_reuses": 348,
+        "newton_iterations": 364,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "8.66450734718822366991520894750753769980675323e-39",
+        "max_linear_residual": "1.02500241109746548810918135018980960047013365e-47"
+      },
+      "points": [
+        [
+          "0.0625",
+          "1.88224776327954648812072867343086463776583866",
+          "0.000106470672465447636603449770852496610797566385"
+        ],
+        [
+          "0.5625",
+          "1.27997345837327447600225035890826570500292758",
+          "0.000027972444300935905176608481585771796433222482"
+        ],
+        [
+          "1.0",
+          "0.999987405955663149604379002895912672235327031",
+          "0.000012664204570253997908654421020302847699587968"
+        ]
+      ],
+      "cold_process_seconds": 0.10577908414416015
+    },
+    {
+      "fixture": "coupled",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 100,
+      "method": "sdirk3",
+      "steps": 32,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 5.470798350870609e-05,
+      "prepare_seconds": 0.00023133307695388794,
+      "solve_and_validation_seconds": 0.08213783404789865,
+      "step_seconds": 0.06958846072666347,
+      "dense_sample_seconds": 0.003677922300994396,
+      "peak_rss_bytes": 30457856,
+      "diagonal_structure": false,
+      "working_digits": 45,
+      "endpoint_scaled_error": "0.00000881247163846296790369084493087425165380909158",
+      "offmesh_scaled_error": "0.0000105353192975520733760379228955660239232217684",
+      "original_equation_defect": "0.00144571976806943051564452781628096567499756399",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 64,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 32,
+        "stages": 96,
+        "rhs": 781,
+        "jacobians": 32,
+        "factorizations": 32,
+        "linear_solves": 621,
+        "factor_reuses": 589,
+        "newton_iterations": 621,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "9.89485356927947482903521795526819991169820003e-39",
+        "max_linear_residual": "5.28785179363403897384380008210220984890593721e-48"
+      },
+      "points": [
+        [
+          "0.03125",
+          "1.93936812918084447680966608073704803171281603",
+          "0.0000259033257251790268684246047968121942551358146"
+        ],
+        [
+          "0.53125",
+          "1.30611517433491373538922297686016831338128298",
+          "0.00000746572583014143830306968954468263621029079773"
+        ],
+        [
+          "1.0",
+          "0.999996757899214619150153712070924884505891524",
+          "0.00000324602360142295871812732307478216948039506581"
+        ]
+      ],
+      "cold_process_seconds": 0.14622012502513826
+    },
+    {
+      "fixture": "coupled",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 100,
+      "method": "esdirk4",
+      "steps": 8,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 5.312496796250343e-05,
+      "prepare_seconds": 0.003305999794974923,
+      "solve_and_validation_seconds": 0.03192566614598036,
+      "step_seconds": 0.028855999931693077,
+      "dense_sample_seconds": 0.0008982073049992323,
+      "peak_rss_bytes": 32309248,
+      "diagonal_structure": false,
+      "working_digits": 45,
+      "endpoint_scaled_error": "0.00000473723287232252361794391646348009037961156006",
+      "offmesh_scaled_error": "0.0000117268430573307667195530205620201418150251719",
+      "original_equation_defect": "0.00110544873323088600446002232328558290619053643",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 16,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 8,
+        "stages": 48,
+        "rhs": 331,
+        "jacobians": 8,
+        "factorizations": 8,
+        "linear_solves": 267,
+        "factor_reuses": 259,
+        "newton_iterations": 267,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "9.7521836999138621728671410173019653882309993e-39",
+        "max_linear_residual": "1.90640162833606118752150491312041823325511968e-47"
+      },
+      "points": [
+        [
+          "0.125",
+          "1.77779013005455964117155151953191235123181074",
+          "-0.0000131589802008958989387331012874446954989210002"
+        ],
+        [
+          "0.625",
+          "1.2307720228253151440700921236897733804370241",
+          "-0.00000372913776254146972411561089482685217285097637"
+        ],
+        [
+          "1.0",
+          "1.0000009851061099078488450451475000435449973",
+          "-0.00000163230198658778227898107176341098094407250489"
+        ]
+      ],
+      "cold_process_seconds": 0.09346537501551211
+    },
+    {
+      "fixture": "coupled",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 100,
+      "method": "esdirk4",
+      "steps": 16,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 5.0083035603165627e-05,
+      "prepare_seconds": 0.0029776659794151783,
+      "solve_and_validation_seconds": 0.057685500010848045,
+      "step_seconds": 0.05141741526313126,
+      "dense_sample_seconds": 0.0018475421238690615,
+      "peak_rss_bytes": 32342016,
+      "diagonal_structure": false,
+      "working_digits": 45,
+      "endpoint_scaled_error": "0.000000605475033986703127090110839485201546555468698",
+      "offmesh_scaled_error": "0.00000099098219906423105435592621053579277332343309",
+      "original_equation_defect": "0.000113498614360539001756709174782580128691588225",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 32,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 16,
+        "stages": 96,
+        "rhs": 586,
+        "jacobians": 16,
+        "factorizations": 16,
+        "linear_solves": 458,
+        "factor_reuses": 442,
+        "newton_iterations": 458,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "9.50486127074413857413533420047866944338302883e-39",
+        "max_linear_residual": "5.28204332351750068227705820934911274812610073e-48"
+      },
+      "points": [
+        [
+          "0.0625",
+          "1.88235465367121974152018789634500091923821519",
+          "-0.0000017451927450204972486714959491044044577187039"
+        ],
+        [
+          "0.5625",
+          "1.28000034207325352748890488769501400741172076",
+          "-0.000000405596206609610442604966254127838168474279329"
+        ],
+        [
+          "1.0",
+          "1.00000011194433269725713359334817504293555384",
+          "-0.000000153721226693313322619769910740012098517500228"
+        ]
+      ],
+      "cold_process_seconds": 0.11608837498351932
+    },
+    {
+      "fixture": "coupled",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 100,
+      "method": "esdirk4",
+      "steps": 32,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 5.049980245530605e-05,
+      "prepare_seconds": 0.0030233750585466623,
+      "solve_and_validation_seconds": 0.10679287486709654,
+      "step_seconds": 0.09428571024909616,
+      "dense_sample_seconds": 0.003687620861455798,
+      "peak_rss_bytes": 32604160,
+      "diagonal_structure": false,
+      "working_digits": 45,
+      "endpoint_scaled_error": "0.0000000539601715286152642570576811339688059792726729",
+      "offmesh_scaled_error": "0.0000000644273162024967493573826513134537898411870725",
+      "original_equation_defect": "0.0000101985564256072925515261435371747805194362679",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 64,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 32,
+        "stages": 192,
+        "rhs": 1050,
+        "jacobians": 32,
+        "factorizations": 32,
+        "linear_solves": 794,
+        "factor_reuses": 762,
+        "newton_iterations": 794,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "9.16633883037573161971416030920885369657307817e-39",
+        "max_linear_residual": "2.69378300786239341886090696280613533500746776e-48"
+      },
+      "points": [
+        [
+          "0.03125",
+          "1.93939409683719743355803720612669215935240018",
+          "-0.000000158610201159869110088927123333181035757256039"
+        ],
+        [
+          "0.53125",
+          "1.30612247975635648000958491346510035346252719",
+          "-0.0000000348892735397048266146101000176157097666392807"
+        ],
+        [
+          "1.0",
+          "1.00000000961354387384087692529897770271915084",
+          "-0.0000000122589570399031971976392971423205368075873776"
+        ]
+      ],
+      "cold_process_seconds": 0.16526579088531435
+    },
+    {
+      "fixture": "coupled",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 100,
+      "method": "radau5",
+      "steps": 8,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 0.00011650007218122482,
+      "prepare_seconds": 0.0011035420466214418,
+      "solve_and_validation_seconds": 0.04819012503139675,
+      "step_seconds": 0.04417529120109975,
+      "dense_sample_seconds": 0.0013559178914874792,
+      "peak_rss_bytes": 30539776,
+      "diagonal_structure": false,
+      "working_digits": 45,
+      "endpoint_scaled_error": "0.000000000419383008155172272416727313225422562076824391",
+      "offmesh_scaled_error": "0.00000000103865612306974485897181604975425170175193713",
+      "original_equation_defect": "0.000000154546381009764220595550025238453034984071406",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 16,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 8,
+        "stages": 40,
+        "rhs": 240,
+        "jacobians": 8,
+        "factorizations": 8,
+        "linear_solves": 40,
+        "factor_reuses": 32,
+        "newton_iterations": 40,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "1.28128661067116699387027969460835707380899475e-40",
+        "max_linear_residual": "1.08152362745220009625750042668905663789157366e-46"
+      },
+      "points": [
+        [
+          "0.125",
+          "1.77777777894273057820881186782424253673728489",
+          "-0.00000000116493265272682592597682816893843524471854516"
+        ],
+        [
+          "0.625",
+          "1.23076923085016787515485866414087539522445399",
+          "-0.000000000080919217858667945658153758861557845711905896"
+        ],
+        [
+          "1.0",
+          "1.00000000001807465626141940511834031172482709",
+          "-0.0000000000180622248994110352325897668153880926028278502"
+        ]
+      ],
+      "cold_process_seconds": 0.10561683285050094
+    },
+    {
+      "fixture": "coupled",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 100,
+      "method": "radau5",
+      "steps": 16,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 4.75000124424696e-05,
+      "prepare_seconds": 0.0011637909337878227,
+      "solve_and_validation_seconds": 0.08820799994282424,
+      "step_seconds": 0.08033833303488791,
+      "dense_sample_seconds": 0.0026860814541578293,
+      "peak_rss_bytes": 30670848,
+      "diagonal_structure": false,
+      "working_digits": 45,
+      "endpoint_scaled_error": "0.00000000000353721749707767610211723152175251659235340235",
+      "offmesh_scaled_error": "0.0000000000253978200359916843736353391368430393562068605",
+      "original_equation_defect": "0.00000000464369243015163139459781331967258037351445535",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 32,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 16,
+        "stages": 80,
+        "rhs": 430,
+        "jacobians": 16,
+        "factorizations": 16,
+        "linear_solves": 70,
+        "factor_reuses": 54,
+        "newton_iterations": 70,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "5.91947568194618398060419927826465680522221622e-39",
+        "max_linear_residual": "3.591001504825925156345214411666389225388643e-47"
+      },
+      "points": [
+        [
+          "0.0625",
+          "1.88235294118666609749157683111786731438622784",
+          "-0.0000000000101954804066908445243019915914424640523382446"
+        ],
+        [
+          "0.5625",
+          "1.28000000000065377581956112878875310777413688",
+          "-0.000000000000653737030415082678295597177424851808808504786"
+        ],
+        [
+          "1.0",
+          "1.00000000000011344811346970701048035000118004",
+          "-0.000000000000113422674569882880621631846476480352811489325"
+        ]
+      ],
+      "cold_process_seconds": 0.14624091610312462
+    },
+    {
+      "fixture": "coupled",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 100,
+      "method": "radau5",
+      "steps": 32,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 5.129212513566017e-05,
+      "prepare_seconds": 0.001079874811694026,
+      "solve_and_validation_seconds": 0.17023612512275577,
+      "step_seconds": 0.1541035445407033,
+      "dense_sample_seconds": 0.005561501253396273,
+      "peak_rss_bytes": 30507008,
+      "diagonal_structure": false,
+      "working_digits": 45,
+      "endpoint_scaled_error": "0.0000000000000139221456316627729901504433770905962221647801",
+      "offmesh_scaled_error": "0.000000000000530866283510094964399452881810210458110130422",
+      "original_equation_defect": "0.000000000145496094725301505152760042456120863698187734",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 64,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 32,
+        "stages": 160,
+        "rhs": 800,
+        "jacobians": 32,
+        "factorizations": 32,
+        "linear_solves": 128,
+        "factor_reuses": 96,
+        "newton_iterations": 128,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "3.74108226498831621449988041499654212834659653e-42",
+        "max_linear_residual": "2.05255124416519656455654570242617973429835567e-47"
+      },
+      "points": [
+        [
+          "0.03125",
+          "1.9393939393939803166098870087569710482729569",
+          "-0.0000000000000409226361814666590201837478253320969487133875"
+        ],
+        [
+          "0.53125",
+          "1.3061224489795944930233915901286218857782105",
+          "-2.65620975734788592499625597853710617867458141e-15"
+        ],
+        [
+          "1.0",
+          "1.00000000000000040505039668701633817737036855",
+          "-4.05000062346876330908031244161371600245592771e-16"
+        ]
+      ],
+      "cold_process_seconds": 0.23259612498804927
+    },
+    {
+      "fixture": "coupled",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 100000,
+      "method": "sdirk3",
+      "steps": 8,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 5.2582938224077225e-05,
+      "prepare_seconds": 0.00019712490029633045,
+      "solve_and_validation_seconds": 0.023233708925545216,
+      "step_seconds": 0.02026629028841853,
+      "dense_sample_seconds": 0.0008623353205621243,
+      "peak_rss_bytes": 30507008,
+      "diagonal_structure": false,
+      "working_digits": 45,
+      "endpoint_scaled_error": "0.00000370463964981325498229613984424780524497397091",
+      "offmesh_scaled_error": "0.000348166141296500164756055479399881697638786621",
+      "original_equation_defect": "36.5441533595719897544632804887057092480912261",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 16,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 8,
+        "stages": 24,
+        "rhs": 253,
+        "jacobians": 8,
+        "factorizations": 8,
+        "linear_solves": 213,
+        "factor_reuses": 205,
+        "newton_iterations": 213,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "8.75755240230436091805532149815804049202603912e-39",
+        "max_linear_residual": "1.58671112489705145487275998851309032428043586e-46"
+      },
+      "points": [
+        [
+          "0.125",
+          "1.77778498766660985640631522417735759896103456",
+          "0.00000826702731550604758643899916160802810003033604"
+        ],
+        [
+          "0.625",
+          "1.2307738922117811041479359808760429476707861",
+          "0.00000497499379518858137840571437073079924441503734"
+        ],
+        [
+          "1.0",
+          "1.00000036726322100048206092358414504937502822",
+          "0.000000527650306117281832618941394443558394707738086"
+        ]
+      ],
+      "cold_process_seconds": 0.07936945790424943
+    },
+    {
+      "fixture": "coupled",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 100000,
+      "method": "sdirk3",
+      "steps": 16,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 4.937499761581421e-05,
+      "prepare_seconds": 0.00019179191440343857,
+      "solve_and_validation_seconds": 0.041287458036094904,
+      "step_seconds": 0.035405123606324196,
+      "dense_sample_seconds": 0.0017185821197926998,
+      "peak_rss_bytes": 30588928,
+      "diagonal_structure": false,
+      "working_digits": 45,
+      "endpoint_scaled_error": "0.000000514046488382369763146498246520335696514425558",
+      "offmesh_scaled_error": "0.0000840977667136905128207201789924767818205627314",
+      "original_equation_defect": "8.63167566008599376547890872086163278024463782",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 32,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 16,
+        "stages": 48,
+        "rhs": 436,
+        "jacobians": 16,
+        "factorizations": 16,
+        "linear_solves": 356,
+        "factor_reuses": 340,
+        "newton_iterations": 356,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "8.66488560641474156504478264682423719524132894e-39",
+        "max_linear_residual": "1.81748643530636041012107964735232306641467866e-46"
+      },
+      "points": [
+        [
+          "0.0625",
+          "1.88235332342534421719883733608779954226403967",
+          "0.000000910526667718558494787113917592112596992199086"
+        ],
+        [
+          "0.5625",
+          "1.2800006374156777764104948244844212241219066",
+          "0.000000793401897635496932142905430252677448313571391"
+        ],
+        [
+          "1.0",
+          "0.999999998957115861198018859809753506546688643",
+          "0.0000000712031175424042687975071794685377241076409697"
+        ]
+      ],
+      "cold_process_seconds": 0.0998477500397712
+    },
+    {
+      "fixture": "coupled",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 100000,
+      "method": "sdirk3",
+      "steps": 32,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 0.00010533304885029793,
+      "prepare_seconds": 0.00041966582648456097,
+      "solve_and_validation_seconds": 0.07828312506899238,
+      "step_seconds": 0.06604445958510041,
+      "dense_sample_seconds": 0.003592790337279439,
+      "peak_rss_bytes": 30490624,
+      "diagonal_structure": false,
+      "working_digits": 45,
+      "endpoint_scaled_error": "0.0000000851882814113519779074133843334510011435251635",
+      "offmesh_scaled_error": "0.0000205857947129014610653094026744119455915522105",
+      "original_equation_defect": "2.08648389926057391433680316859694596562426169",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 64,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 32,
+        "stages": 96,
+        "rhs": 774,
+        "jacobians": 32,
+        "factorizations": 32,
+        "linear_solves": 614,
+        "factor_reuses": 582,
+        "newton_iterations": 614,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "9.89474534063037569478859510978677012407813949e-39",
+        "max_linear_residual": "1.71637435863953214641697560726152490247439014e-46"
+      },
+      "points": [
+        [
+          "0.03125",
+          "1.93939385469167650817473397206463673834730726",
+          "0.000000177814893147661800533277208105559760566254124"
+        ],
+        [
+          "0.53125",
+          "1.30612250576831801647775350580581785880613666",
+          "0.000000134292425860349772540743895137211353600926249"
+        ],
+        [
+          "1.0",
+          "0.999999984846249000788739932316010387331505474",
+          "0.0000000190765670413201319070779892793438645633931402"
+        ]
+      ],
+      "cold_process_seconds": 0.13640741584822536
+    },
+    {
+      "fixture": "coupled",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 100000,
+      "method": "esdirk4",
+      "steps": 8,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 4.99160960316658e-05,
+      "prepare_seconds": 0.002969583962112665,
+      "solve_and_validation_seconds": 0.031398666091263294,
+      "step_seconds": 0.028040957171469927,
+      "dense_sample_seconds": 0.0009982490446418524,
+      "peak_rss_bytes": 32276480,
+      "diagonal_structure": false,
+      "working_digits": 45,
+      "endpoint_scaled_error": "0.000000226522025159127952229478401037297465193959019",
+      "offmesh_scaled_error": "0.0000169301022410833339545861126824267086097763653",
+      "original_equation_defect": "1.53882124907217889324758103958098286724683111",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 16,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 8,
+        "stages": 48,
+        "rhs": 326,
+        "jacobians": 8,
+        "factorizations": 8,
+        "linear_solves": 262,
+        "factor_reuses": 254,
+        "newton_iterations": 262,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "8.75337391780932955400578222834775113378877046e-39",
+        "max_linear_residual": "2.1688692125211819912614932837373320579479239e-46"
+      },
+      "points": [
+        [
+          "0.125",
+          "1.77777740027062107010842291671986274157807511",
+          "-0.000000429196262324835810130289237835041763290647048"
+        ],
+        [
+          "0.625",
+          "1.23076876744157511461493610033464368103686511",
+          "-0.000000473754022512014568092255765127453033877554058"
+        ],
+        [
+          "1.0",
+          "0.999999678551081631226225024721149235967745347",
+          "-0.000000325746958311159658960645412603405044868010551"
+        ]
+      ],
+      "cold_process_seconds": 0.0911597500089556
+    },
+    {
+      "fixture": "coupled",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 100000,
+      "method": "esdirk4",
+      "steps": 16,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 4.812492989003658e-05,
+      "prepare_seconds": 0.0029051669407635927,
+      "solve_and_validation_seconds": 0.06392450002022088,
+      "step_seconds": 0.05691816681064665,
+      "dense_sample_seconds": 0.002029998926445842,
+      "peak_rss_bytes": 32325632,
+      "diagonal_structure": false,
+      "working_digits": 45,
+      "endpoint_scaled_error": "0.0000000152259737848472609537989060658929306564296505",
+      "offmesh_scaled_error": "0.00000211088806709233525318658361884877558648333283",
+      "original_equation_defect": "0.193848209690299144663197110247012596264304135",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 32,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 16,
+        "stages": 96,
+        "rhs": 584,
+        "jacobians": 16,
+        "factorizations": 16,
+        "linear_solves": 456,
+        "factor_reuses": 440,
+        "newton_iterations": 456,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "9.32223865611144355176972191384976958827862362e-39",
+        "max_linear_residual": "1.97017666465442558000485461984341813988134501e-46"
+      },
+      "points": [
+        [
+          "0.0625",
+          "1.88235293146581590009114671925116461632688834",
+          "-0.0000000229873411790682074944021128014931303244902657"
+        ],
+        [
+          "0.5625",
+          "1.27999996956043216813309951703956882245902009",
+          "-0.0000000330833852502546372343108089428850571912193669"
+        ],
+        [
+          "1.0",
+          "0.999999979587490997259116159475591159368180542",
+          "-0.0000000213643849933153051858973268564444601068739137"
+        ]
+      ],
+      "cold_process_seconds": 0.12366262497380376
+    },
+    {
+      "fixture": "coupled",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 100000,
+      "method": "esdirk4",
+      "steps": 32,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 4.9999915063381195e-05,
+      "prepare_seconds": 0.003048792015761137,
+      "solve_and_validation_seconds": 0.10181958298198879,
+      "step_seconds": 0.08939504250884056,
+      "dense_sample_seconds": 0.003618789603933692,
+      "peak_rss_bytes": 32243712,
+      "diagonal_structure": false,
+      "working_digits": 45,
+      "endpoint_scaled_error": "0.00000000112906638288496001148321681302152481670752359",
+      "offmesh_scaled_error": "0.000000262084815301040252101240987614932081131223845",
+      "original_equation_defect": "0.0250694756586674817774677622131907118876451425",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 64,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 32,
+        "stages": 192,
+        "rhs": 1037,
+        "jacobians": 32,
+        "factorizations": 32,
+        "linear_solves": 781,
+        "factor_reuses": 749,
+        "newton_iterations": 781,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "8.73128166970466311682470472334556139738118369e-39",
+        "max_linear_residual": "1.62539359311226973549298349402182527704106208e-46"
+      },
+      "points": [
+        [
+          "0.03125",
+          "1.93939394048205725158055725162042327401674298",
+          "-0.00000000225506097789163013442085444784537856485165471"
+        ],
+        [
+          "0.53125",
+          "1.30612244725524824729566844041028097241633925",
+          "-0.000000002388165306990910141555280636569060796147239"
+        ],
+        [
+          "1.0",
+          "0.999999998789216951031922272513166498630564685",
+          "-0.00000000143463011709424254485348593823166214630495773"
+        ]
+      ],
+      "cold_process_seconds": 0.1636078751180321
+    },
+    {
+      "fixture": "coupled",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 100000,
+      "method": "radau5",
+      "steps": 8,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 5.024997517466545e-05,
+      "prepare_seconds": 0.0010804168414324522,
+      "solve_and_validation_seconds": 0.04823754099197686,
+      "step_seconds": 0.04426853987388313,
+      "dense_sample_seconds": 0.0013510871212929487,
+      "peak_rss_bytes": 30474240,
+      "diagonal_structure": false,
+      "working_digits": 45,
+      "endpoint_scaled_error": "0.00000000000277990948325716168763450737434690538287492642",
+      "offmesh_scaled_error": "0.00000000140531957520100804114014266628637631043522856",
+      "original_equation_defect": "0.0000794392125228537201234386868222085290347075892",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 16,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 8,
+        "stages": 40,
+        "rhs": 240,
+        "jacobians": 8,
+        "factorizations": 8,
+        "linear_solves": 40,
+        "factor_reuses": 32,
+        "newton_iterations": 40,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "1.27784768770525038570356819886821738256110286e-40",
+        "max_linear_residual": "2.48111098987642301762688147881985471383256839e-46"
+      },
+      "points": [
+        [
+          "0.125",
+          "1.77777777778549974856460322691009585381763029",
+          "-0.0000000000077018230826172850626814860187806427065912999"
+        ],
+        [
+          "0.625",
+          "1.23076923076976181880220916208728842188696526",
+          "-0.00000000000051316150601844360456678552406911189950145652"
+        ],
+        [
+          "1.0",
+          "1.00000000000012238571814947142274198682828112",
+          "-0.000000000000109954356141101536991441918842122893478949214"
+        ]
+      ],
+      "cold_process_seconds": 0.10542999999597669
+    },
+    {
+      "fixture": "coupled",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 100000,
+      "method": "radau5",
+      "steps": 16,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 5.308305844664574e-05,
+      "prepare_seconds": 0.0012432921212166548,
+      "solve_and_validation_seconds": 0.09460575017146766,
+      "step_seconds": 0.08600695757195354,
+      "dense_sample_seconds": 0.0028380013536661863,
+      "peak_rss_bytes": 30785536,
+      "diagonal_structure": false,
+      "working_digits": 45,
+      "endpoint_scaled_error": "0.000000000000103887117419585867311292459580851055779582642",
+      "offmesh_scaled_error": "0.0000000000265599575913727593208275172074079134928911251",
+      "original_equation_defect": "0.00000144475895890132335232711744739467384064055631",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 32,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 16,
+        "stages": 80,
+        "rhs": 430,
+        "jacobians": 16,
+        "factorizations": 16,
+        "linear_solves": 70,
+        "factor_reuses": 54,
+        "newton_iterations": 70,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "4.98274977521655010470265778907424925832867678e-39",
+        "max_linear_residual": "1.53215660490807720517178978176979552409055879e-46"
+      },
+      "points": [
+        [
+          "0.0625",
+          "1.88235294117677002757373880632342666650114481",
+          "-0.000000000000299410488852819729861343706359427994699990913"
+        ],
+        [
+          "0.5625",
+          "1.28000000000001893738991825059151020828425654",
+          "-0.0000000000000188986007722044810526976875445115379364394695"
+        ],
+        [
+          "1.0",
+          "1.00000000000000327686601809329004985035764187",
+          "-3.25142711826916019113220293831022318893509282e-15"
+        ]
+      ],
+      "cold_process_seconds": 0.15891483309678733
+    },
+    {
+      "fixture": "coupled",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 100000,
+      "method": "radau5",
+      "steps": 32,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 5.591707304120064e-05,
+      "prepare_seconds": 0.001147042028605938,
+      "solve_and_validation_seconds": 0.16712841601110995,
+      "step_seconds": 0.15135550359264016,
+      "dense_sample_seconds": 0.00537624885328114,
+      "peak_rss_bytes": 30670848,
+      "diagonal_structure": false,
+      "working_digits": 45,
+      "endpoint_scaled_error": "3.55212740945154175746085463104300261078604031e-15",
+      "offmesh_scaled_error": "0.000000000000457675710729424384851362089518576469436792154",
+      "original_equation_defect": "0.0000000244365955957435954417503431832096837504020155",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 64,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 32,
+        "stages": 160,
+        "rhs": 800,
+        "jacobians": 32,
+        "factorizations": 32,
+        "linear_solves": 128,
+        "factor_reuses": 96,
+        "newton_iterations": 128,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "2.70437240716961925238160971380449636343908699e-42",
+        "max_linear_residual": "2.57846369554835293003953347951201251715299322e-46"
+      },
+      "points": [
+        [
+          "0.03125",
+          "1.93939393939394983504117323635001435463330943",
+          "-0.0000000000000104410674676942520634901081778588240927076341"
+        ],
+        [
+          "0.53125",
+          "1.30612244897959247302912705891924629931464618",
+          "-6.36215492816676549409792414217353088718786485e-16"
+        ],
+        [
+          "1.0",
+          "1.00000000000000009661402137494877197084799015",
+          "-9.65636870348087647015088657585413205602880394e-17"
+        ]
+      ],
+      "cold_process_seconds": 0.23231045785360038
+    },
+    {
+      "fixture": "slow",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 1,
+      "method": "sdirk3",
+      "steps": 8,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 2.8250040486454964e-05,
+      "prepare_seconds": 0.00025283312425017357,
+      "solve_and_validation_seconds": 0.019466792000457644,
+      "step_seconds": 0.017041625687852502,
+      "dense_sample_seconds": 0.0008081637788563967,
+      "peak_rss_bytes": 30621696,
+      "diagonal_structure": true,
+      "working_digits": 45,
+      "endpoint_scaled_error": "0.00000514477049421181800540024215043134052002592535",
+      "offmesh_scaled_error": "0.00000360562630840865059216502723751804201848958525",
+      "original_equation_defect": "0.000161348340559054191928053728995814885052808684",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 16,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 8,
+        "stages": 24,
+        "rhs": 255,
+        "jacobians": 8,
+        "factorizations": 16,
+        "linear_solves": 430,
+        "factor_reuses": 414,
+        "newton_iterations": 215,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "7.59735187400064568019034675628774156549779295e-39",
+        "max_linear_residual": "5.29434774144948713791105140355370469716238812e-48"
+      },
+      "points": [
+        [
+          "0.125",
+          "0.888896627346962681226950831588259603494567294",
+          "0.888896627346962681226950831588259603494567294"
+        ],
+        [
+          "0.625",
+          "0.615389433602788146364657193295206839237268347",
+          "0.615389433602788146364657193295206839237268347"
+        ],
+        [
+          "1.0",
+          "0.500000447456763558881946771262769746467580719",
+          "0.500000447456763558881946771262769746467580719"
+        ]
+      ],
+      "cold_process_seconds": 0.08219416695646942
+    },
+    {
+      "fixture": "slow",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 1,
+      "method": "sdirk3",
+      "steps": 16,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 2.0416919142007828e-05,
+      "prepare_seconds": 0.00020970799960196018,
+      "solve_and_validation_seconds": 0.034074584022164345,
+      "step_seconds": 0.0291807500179857,
+      "dense_sample_seconds": 0.0016435824800282717,
+      "peak_rss_bytes": 30425088,
+      "diagonal_structure": true,
+      "working_digits": 45,
+      "endpoint_scaled_error": "0.000000655030984479274789123026059038577080223154159",
+      "offmesh_scaled_error": "0.000000537317194185850094261737677327832754475531639",
+      "original_equation_defect": "0.0000234217445041354221992135906295478655608037585",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 32,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 16,
+        "stages": 48,
+        "rhs": 437,
+        "jacobians": 16,
+        "factorizations": 32,
+        "linear_solves": 714,
+        "factor_reuses": 682,
+        "newton_iterations": 357,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "9.14292250947022452595508367032915838492595078e-39",
+        "max_linear_residual": "1.34923598262453303388497381268887479257302851e-48"
+      },
+      "points": [
+        [
+          "0.0625",
+          "0.941177116976005967878666061600858567188318329",
+          "0.941177116976005967878666061600858567188318329"
+        ],
+        [
+          "0.5625",
+          "0.640000715408787705953713483694925738400890475",
+          "0.640000715408787705953713483694925738400890475"
+        ],
+        [
+          "1.0",
+          "0.500000035080116701801143828658466487542989551",
+          "0.500000035080116701801143828658466487542989551"
+        ]
+      ],
+      "cold_process_seconds": 0.09622395783662796
+    },
+    {
+      "fixture": "slow",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 1,
+      "method": "sdirk3",
+      "steps": 32,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 2.0832987502217293e-05,
+      "prepare_seconds": 0.00020125019364058971,
+      "solve_and_validation_seconds": 0.06225141603499651,
+      "step_seconds": 0.0522310440428555,
+      "dense_sample_seconds": 0.003359583206474781,
+      "peak_rss_bytes": 30408704,
+      "diagonal_structure": true,
+      "working_digits": 45,
+      "endpoint_scaled_error": "0.0000000818598977612990462092213966643172030665520773",
+      "offmesh_scaled_error": "0.0000000741355342259297608375224806826072526527464694",
+      "original_equation_defect": "0.00000315612600301524213976510838122676724462362771",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 64,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 32,
+        "stages": 96,
+        "rhs": 776,
+        "jacobians": 32,
+        "factorizations": 64,
+        "linear_solves": 1232,
+        "factor_reuses": 1168,
+        "newton_iterations": 616,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "8.55117835153618445150743474372171753403213413e-39",
+        "max_linear_residual": "6.81011217090756198144789395883218541386063402e-49"
+      },
+      "points": [
+        [
+          "0.03125",
+          "0.969697016253284827918267252670922421952447109",
+          "0.969697016253284827918267252670922421952447109"
+        ],
+        [
+          "0.53125",
+          "0.653061320030371938413763023274856498008085954",
+          "0.653061320030371938413763023274856498008085954"
+        ],
+        [
+          "1.0",
+          "0.500000001961408021054435919696999833337906891",
+          "0.500000001961408021054435919696999833337906891"
+        ]
+      ],
+      "cold_process_seconds": 0.123207249911502
+    },
+    {
+      "fixture": "slow",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 1,
+      "method": "esdirk4",
+      "steps": 8,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 2.1124957129359245e-05,
+      "prepare_seconds": 0.003090375103056431,
+      "solve_and_validation_seconds": 0.02628199988976121,
+      "step_seconds": 0.02366337343119085,
+      "dense_sample_seconds": 0.0008690822869539261,
+      "peak_rss_bytes": 32571392,
+      "diagonal_structure": true,
+      "working_digits": 45,
+      "endpoint_scaled_error": "0.000000315686707935233752765707691215061222677471022",
+      "offmesh_scaled_error": "0.00000473172293720740615721270316214124440620765157",
+      "original_equation_defect": "0.000116759214852094404043975217957751967043383686",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 16,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 8,
+        "stages": 48,
+        "rhs": 328,
+        "jacobians": 8,
+        "factorizations": 16,
+        "linear_solves": 528,
+        "factor_reuses": 512,
+        "newton_iterations": 264,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "9.48022094271507189170068319893240234347280939e-39",
+        "max_linear_residual": "1.35751593862877391856854246239173309802592157e-48"
+      },
+      "points": [
+        [
+          "0.125",
+          "0.888888485537179372636306393215312453266197444",
+          "0.888888485537179372636306393215312453266197444"
+        ],
+        [
+          "0.625",
+          "0.615384146843776301300184004039439276790727743",
+          "0.615384146843776301300184004039439276790727743"
+        ],
+        [
+          "1.0",
+          "0.49999967640206166003328303203786831627922171",
+          "0.49999967640206166003328303203786831627922171"
+        ]
+      ],
+      "cold_process_seconds": 0.08652858389541507
+    },
+    {
+      "fixture": "slow",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 1,
+      "method": "esdirk4",
+      "steps": 16,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 2.133287489414215e-05,
+      "prepare_seconds": 0.0031241250690072775,
+      "solve_and_validation_seconds": 0.05018787505105138,
+      "step_seconds": 0.04458075109869242,
+      "dense_sample_seconds": 0.0018450384959578514,
+      "peak_rss_bytes": 32292864,
+      "diagonal_structure": true,
+      "working_digits": 45,
+      "endpoint_scaled_error": "0.0000000203333772055988861756489479490931752362216636",
+      "offmesh_scaled_error": "0.000000333184150989653055256099175040227309185367823",
+      "original_equation_defect": "0.0000162055942880004069089664981308134929685765281",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 32,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 16,
+        "stages": 96,
+        "rhs": 586,
+        "jacobians": 16,
+        "factorizations": 32,
+        "linear_solves": 916,
+        "factor_reuses": 884,
+        "newton_iterations": 458,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "7.30010226605409904373389614591755744483610815e-39",
+        "max_linear_residual": "6.80904102122661572171754911386018576710630089e-49"
+      },
+      "points": [
+        [
+          "0.0625",
+          "0.941176454239237360511469612424525907416879006",
+          "0.941176454239237360511469612424525907416879006"
+        ],
+        [
+          "0.5625",
+          "0.639999968238523458939231141364379939786776308",
+          "0.639999968238523458939231141364379939786776308"
+        ],
+        [
+          "1.0",
+          "0.499999979111553001971905486789132151460948867",
+          "0.499999979111553001971905486789132151460948867"
+        ]
+      ],
+      "cold_process_seconds": 0.11209545796737075
+    },
+    {
+      "fixture": "slow",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 1,
+      "method": "esdirk4",
+      "steps": 32,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 2.329191192984581e-05,
+      "prepare_seconds": 0.003157957922667265,
+      "solve_and_validation_seconds": 0.08917033416219056,
+      "step_seconds": 0.07861270499415696,
+      "dense_sample_seconds": 0.0035322026815265417,
+      "peak_rss_bytes": 32309248,
+      "diagonal_structure": true,
+      "working_digits": 45,
+      "endpoint_scaled_error": "0.00000000128704650975982698900915592032634123801763127",
+      "offmesh_scaled_error": "0.0000000221334397628387597564041301387616799720102455",
+      "original_equation_defect": "0.0000021384947726858209887259446680463154073488166",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 64,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 32,
+        "stages": 192,
+        "rhs": 1040,
+        "jacobians": 32,
+        "factorizations": 64,
+        "linear_solves": 1568,
+        "factor_reuses": 1504,
+        "newton_iterations": 784,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "9.97791096531395570427114916193903760184431431e-39",
+        "max_linear_residual": "2.08809716640115534152061160055485922488576036e-53"
+      },
+      "points": [
+        [
+          "0.03125",
+          "0.969696969113498136844463558599784413085251003",
+          "0.969696969113498136844463558599784413085251003"
+        ],
+        [
+          "0.53125",
+          "0.653061222433541470152379149427500167923397453",
+          "0.653061222433541470152379149427500167923397453"
+        ],
+        [
+          "1.0",
+          "0.49999999867729341696883986382984028019929997",
+          "0.49999999867729341696883986382984028019929997"
+        ]
+      ],
+      "cold_process_seconds": 0.15126325003802776
+    },
+    {
+      "fixture": "slow",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 1,
+      "method": "radau5",
+      "steps": 8,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 2.3166881874203682e-05,
+      "prepare_seconds": 0.001142333960160613,
+      "solve_and_validation_seconds": 0.03745866706594825,
+      "step_seconds": 0.033740290673449636,
+      "dense_sample_seconds": 0.001402746420353651,
+      "peak_rss_bytes": 30490624,
+      "diagonal_structure": true,
+      "working_digits": 45,
+      "endpoint_scaled_error": "6.42554395023888980768123841303395152945411669e-15",
+      "offmesh_scaled_error": "0.00000000147606977435685674503913744038901673248442164",
+      "original_equation_defect": "0.0000000843665038464551373800595000067527394760571362",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 16,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 8,
+        "stages": 40,
+        "rhs": 240,
+        "jacobians": 8,
+        "factorizations": 16,
+        "linear_solves": 80,
+        "factor_reuses": 64,
+        "newton_iterations": 40,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "1.89427808346413989336307916425128330410018152e-40",
+        "max_linear_residual": "1.03799967583819367869477285370233137538557943e-47"
+      },
+      "points": [
+        [
+          "0.125",
+          "0.888888888888898962740992970923707183899424825",
+          "0.888888888888898962740992970923707183899424825"
+        ],
+        [
+          "0.625",
+          "0.615384615384624328648095359241360818181448073",
+          "0.615384615384624328648095359241360818181448073"
+        ],
+        [
+          "1.0",
+          "0.500000000000006215681004184942875272454719496",
+          "0.500000000000006215681004184942875272454719496"
+        ]
+      ],
+      "cold_process_seconds": 0.10080179199576378
+    },
+    {
+      "fixture": "slow",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 1,
+      "method": "radau5",
+      "steps": 16,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 2.1166866645216942e-05,
+      "prepare_seconds": 0.0011600831057876348,
+      "solve_and_validation_seconds": 0.06873845891095698,
+      "step_seconds": 0.06139183626510203,
+      "dense_sample_seconds": 0.0027542077004909515,
+      "peak_rss_bytes": 30539776,
+      "diagonal_structure": true,
+      "working_digits": 45,
+      "endpoint_scaled_error": "1.32681288472635351126789783458812670368250592e-17",
+      "offmesh_scaled_error": "0.0000000000282967497239039672286498391934538523067915757",
+      "original_equation_defect": "0.00000000320209407578236545801521709386269457538889817",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 32,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 16,
+        "stages": 80,
+        "rhs": 430,
+        "jacobians": 16,
+        "factorizations": 32,
+        "linear_solves": 140,
+        "factor_reuses": 108,
+        "newton_iterations": 70,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "7.02681501191025446957289009356569554131287883e-39",
+        "max_linear_residual": "5.38420788461335601415011581944635296496837018e-48"
+      },
+      "points": [
+        [
+          "0.0625",
+          "0.941176470588235308542442993296782661397392689",
+          "0.941176470588235308542442993296782661397392689"
+        ],
+        [
+          "0.5625",
+          "0.640000000000000019394573023055228755298356013",
+          "0.640000000000000019394573023055228755298356013"
+        ],
+        [
+          "1.0",
+          "0.500000000000000012719449912064929359077351782",
+          "0.500000000000000012719449912064929359077351782"
+        ]
+      ],
+      "cold_process_seconds": 0.13236220902763307
+    },
+    {
+      "fixture": "slow",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 1,
+      "method": "radau5",
+      "steps": 32,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 2.237502485513687e-05,
+      "prepare_seconds": 0.0011652500834316015,
+      "solve_and_validation_seconds": 0.12933674990199506,
+      "step_seconds": 0.11435845936648548,
+      "dense_sample_seconds": 0.005675873719155788,
+      "peak_rss_bytes": 30539776,
+      "diagonal_structure": true,
+      "working_digits": 45,
+      "endpoint_scaled_error": "2.62692526858910493359060532787870550143735525e-20",
+      "offmesh_scaled_error": "0.000000000000491411548503010594553072054386009791558595296",
+      "original_equation_defect": "0.000000000110648128248706994333541260080031221620937954",
+      "proposed_target": "1.0e-20",
+      "meets_target": false,
+      "validation_rhs": 64,
+      "jacobian_internal_rhs": 0,
+      "work": {
+        "steps": 32,
+        "stages": 160,
+        "rhs": 800,
+        "jacobians": 32,
+        "factorizations": 64,
+        "linear_solves": 256,
+        "factor_reuses": 192,
+        "newton_iterations": 128,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "4.02650717621936388867722335705117091636410013e-42",
+        "max_linear_residual": "5.31966273560419057898583763621636525422739165e-48"
+      },
+      "points": [
+        [
+          "0.03125",
+          "0.969696969696969696986852771048975432262565785",
+          "0.969696969696969696986852771048975432262565785"
+        ],
+        [
+          "0.53125",
+          "0.653061224489795918406817121121348444761115983",
+          "0.653061224489795918406817121121348444761115983"
+        ],
+        [
+          "1.0",
+          "0.500000000000000000025167170070003634669562193",
+          "0.500000000000000000025167170070003634669562193"
+        ]
+      ],
+      "cold_process_seconds": 0.18953762482851744
+    },
+    {
+      "fixture": "rg",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 0,
+      "method": "sdirk3",
+      "steps": 4,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 0.21005904208868742,
+      "prepare_seconds": 0.00033441605046391487,
+      "solve_and_validation_seconds": 0.05707537499256432,
+      "step_seconds": 0.05144908302463591,
+      "dense_sample_seconds": 0.0005291672423481941,
+      "peak_rss_bytes": 94076928,
+      "diagonal_structure": false,
+      "working_digits": 45,
+      "endpoint_scaled_error": null,
+      "offmesh_scaled_error": null,
+      "original_equation_defect": "3.35315185234826483055999640791427228716021188e-18",
+      "proposed_target": "1.0e-20",
+      "meets_target": null,
+      "validation_rhs": 8,
+      "jacobian_internal_rhs": 32,
+      "work": {
+        "steps": 4,
+        "stages": 12,
+        "rhs": 52,
+        "jacobians": 4,
+        "factorizations": 4,
+        "linear_solves": 32,
+        "factor_reuses": 28,
+        "newton_iterations": 32,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "4.11009067122256416897750315988852725058111681e-39",
+        "max_linear_residual": "2.67272056120542268221029961879958432961906676e-51"
+      },
+      "points": [
+        [
+          "-0.025",
+          "1.00003789656255964691718073590261110131645949",
+          "0.999999999992693745892403540069469822065290075"
+        ],
+        [
+          "-0.075",
+          "1.0001136939961819228168584051211081380878617",
+          "0.999999999978081530784090091501017986965816816"
+        ],
+        [
+          "-0.1",
+          "1.00015159486735340413019494695691607837054512",
+          "0.999999999970775569780760060702692835376411594"
+        ]
+      ],
+      "cold_process_seconds": 0.3496432499960065
+    },
+    {
+      "fixture": "rg",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 0,
+      "method": "sdirk3",
+      "steps": 8,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 0.14722820813767612,
+      "prepare_seconds": 0.00020970799960196018,
+      "solve_and_validation_seconds": 0.10271162516437471,
+      "step_seconds": 0.09125762595795095,
+      "dense_sample_seconds": 0.0010112063027918339,
+      "peak_rss_bytes": 93601792,
+      "diagonal_structure": false,
+      "working_digits": 45,
+      "endpoint_scaled_error": null,
+      "offmesh_scaled_error": null,
+      "original_equation_defect": "4.1914392415592924643854567572060900908934089e-19",
+      "proposed_target": "1.0e-20",
+      "meets_target": null,
+      "validation_rhs": 16,
+      "jacobian_internal_rhs": 64,
+      "work": {
+        "steps": 8,
+        "stages": 24,
+        "rhs": 88,
+        "jacobians": 8,
+        "factorizations": 8,
+        "linear_solves": 48,
+        "factor_reuses": 40,
+        "newton_iterations": 48,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "1.05746524157049694405987420836344708598902307e-39",
+        "max_linear_residual": "1.33637131815150571183991285119614893987555175e-51"
+      },
+      "points": [
+        [
+          "-0.0125",
+          "1.00001894810176453510014586634788308440160702",
+          "0.99999999999634686073327902805717033963895026"
+        ],
+        [
+          "-0.0625",
+          "1.00009474409919647326563075757634679477681991",
+          "0.999999999981734547923216810606316683012519925"
+        ],
+        [
+          "-0.1",
+          "1.00015159486735340431716051443593718066747628",
+          "0.999999999970775569780760062286253161708487972"
+        ]
+      ],
+      "cold_process_seconds": 0.3296544589102268
+    },
+    {
+      "fixture": "rg",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 0,
+      "method": "esdirk4",
+      "steps": 4,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 0.14319737488403916,
+      "prepare_seconds": 0.00012479117140173912,
+      "solve_and_validation_seconds": 0.06722166715189815,
+      "step_seconds": 0.061786584090441465,
+      "dense_sample_seconds": 0.0004941679071635008,
+      "peak_rss_bytes": 94355456,
+      "diagonal_structure": false,
+      "working_digits": 45,
+      "endpoint_scaled_error": null,
+      "offmesh_scaled_error": null,
+      "original_equation_defect": "5.08525866861162316867940095601344123127172431e-19",
+      "proposed_target": "1.0e-20",
+      "meets_target": null,
+      "validation_rhs": 8,
+      "jacobian_internal_rhs": 32,
+      "work": {
+        "steps": 4,
+        "stages": 24,
+        "rhs": 72,
+        "jacobians": 4,
+        "factorizations": 4,
+        "linear_solves": 40,
+        "factor_reuses": 36,
+        "newton_iterations": 40,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "7.14391647140963943207891351892821231611777152e-39",
+        "max_linear_residual": "1.33636969415404334964040141172790363673733871e-51"
+      },
+      "points": [
+        [
+          "-0.025",
+          "1.00003789656255964697059324462560050098921966",
+          "0.999999999992693745892403540521934235890458583"
+        ],
+        [
+          "-0.075",
+          "1.00011369399618192297710807642400001217530777",
+          "0.999999999978081530784090092858374925150091503"
+        ],
+        [
+          "-0.1",
+          "1.00015159486735340434386927257698280962149598",
+          "0.999999999970775569780760062512477884580091094"
+        ]
+      ],
+      "cold_process_seconds": 0.29534724983386695
+    },
+    {
+      "fixture": "rg",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 0,
+      "method": "esdirk4",
+      "steps": 8,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 0.15295487502589822,
+      "prepare_seconds": 0.00015366682782769203,
+      "solve_and_validation_seconds": 0.12981079192832112,
+      "step_seconds": 0.11936216778121889,
+      "dense_sample_seconds": 0.0009458337444812059,
+      "peak_rss_bytes": 94076928,
+      "diagonal_structure": false,
+      "working_digits": 45,
+      "endpoint_scaled_error": null,
+      "offmesh_scaled_error": null,
+      "original_equation_defect": "6.35661938234365625390313302124002804390892149e-20",
+      "proposed_target": "1.0e-20",
+      "meets_target": null,
+      "validation_rhs": 16,
+      "jacobian_internal_rhs": 64,
+      "work": {
+        "steps": 8,
+        "stages": 48,
+        "rhs": 144,
+        "jacobians": 8,
+        "factorizations": 8,
+        "linear_solves": 80,
+        "factor_reuses": 72,
+        "newton_iterations": 80,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "2.23249077854637988944370787888182943506368669e-40",
+        "max_linear_residual": "6.68188012293437852725561154091013368298448911e-52"
+      },
+      "points": [
+        [
+          "-0.0125",
+          "1.0000189481017645351034840493357622159362468",
+          "0.999999999996346860733279028085449660867021729"
+        ],
+        [
+          "-0.0625",
+          "1.00009474409919647328232293759641421541234933",
+          "0.999999999981734547923216810747709507520543263"
+        ],
+        [
+          "-0.1",
+          "1.00015159486735340434386952066553109002348353",
+          "0.999999999970775569780760062512477143068721315"
+        ]
+      ],
+      "cold_process_seconds": 0.36535062501206994
+    },
+    {
+      "fixture": "rg",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 0,
+      "method": "radau5",
+      "steps": 4,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 0.14349541696719825,
+      "prepare_seconds": 0.0011045001447200775,
+      "solve_and_validation_seconds": 0.07719883299432695,
+      "step_seconds": 0.07146633579395711,
+      "dense_sample_seconds": 0.0007321247830986977,
+      "peak_rss_bytes": 93831168,
+      "diagonal_structure": false,
+      "working_digits": 45,
+      "endpoint_scaled_error": null,
+      "offmesh_scaled_error": null,
+      "original_equation_defect": "1.3523887763546214233910927083902974491129278e-30",
+      "proposed_target": "1.0e-20",
+      "meets_target": null,
+      "validation_rhs": 8,
+      "jacobian_internal_rhs": 32,
+      "work": {
+        "steps": 4,
+        "stages": 20,
+        "rhs": 80,
+        "jacobians": 4,
+        "factorizations": 4,
+        "linear_solves": 12,
+        "factor_reuses": 8,
+        "newton_iterations": 12,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "8.75790351237117824356509479776703624588810985e-47",
+        "max_linear_residual": "5.3453268545090949522219648129522628436453678e-51"
+      },
+      "points": [
+        [
+          "-0.025",
+          "1.0000378965625596469705933107750285940078672",
+          "0.999999999992693745892403540521934038146163215"
+        ],
+        [
+          "-0.075",
+          "1.00011369399618192297710827488732559310572878",
+          "0.999999999978081530784090092858374331933071343"
+        ],
+        [
+          "-0.1",
+          "1.00015159486735340434386953720477835546234211",
+          "0.999999999970775569780760062512477093634641297"
+        ]
+      ],
+      "cold_process_seconds": 0.3074602910783142
+    },
+    {
+      "fixture": "rg",
+      "n": 2,
+      "digits": 30,
+      "stiffness": 0,
+      "method": "radau5",
+      "steps": 8,
+      "seconds": 60,
+      "status": "completed",
+      "failure": null,
+      "fixture_seconds": 0.14684141683392227,
+      "prepare_seconds": 0.0011032079346477985,
+      "solve_and_validation_seconds": 0.1342095839791,
+      "step_seconds": 0.12284695822745562,
+      "dense_sample_seconds": 0.0013783311005681753,
+      "peak_rss_bytes": 93667328,
+      "diagonal_structure": false,
+      "working_digits": 45,
+      "endpoint_scaled_error": null,
+      "offmesh_scaled_error": null,
+      "original_equation_defect": "4.22625043559789913278472220727173478486653278e-32",
+      "proposed_target": "1.0e-20",
+      "meets_target": null,
+      "validation_rhs": 16,
+      "jacobian_internal_rhs": 64,
+      "work": {
+        "steps": 8,
+        "stages": 40,
+        "rhs": 120,
+        "jacobians": 8,
+        "factorizations": 8,
+        "linear_solves": 16,
+        "factor_reuses": 8,
+        "newton_iterations": 16,
+        "newton_failures": 0,
+        "rejected_steps": 0,
+        "max_stage_residual": "5.44303220107828478141640562322770192366720145e-40",
+        "max_linear_residual": "5.34542812967021826259319442378138259712232314e-51"
+      },
+      "points": [
+        [
+          "-0.0125",
+          "1.00001894810176453510348405140289393095302361",
+          "0.999999999996346860733279028085449654687472505"
+        ],
+        [
+          "-0.0625",
+          "1.00009474409919647328232294793285617726757326",
+          "0.999999999981734547923216810747709476623623499"
+        ],
+        [
+          "-0.1",
+          "1.00015159486735340434386953720477835546234209",
+          "0.999999999970775569780760062512477093634641297"
+        ]
+      ],
+      "cold_process_seconds": 0.36550433305092156
+    }
+  ],
+  "scale_gate": {
+    "target": "1e-20 offmesh and mesh errors at 30 requested digits",
+    "passed_fixture_stiffness": [],
+    "required": 8,
+    "full_sweep": "deferred until all eight 2-state smoke combinations have a successful target-reaching curve point within budget"
+  }
+}

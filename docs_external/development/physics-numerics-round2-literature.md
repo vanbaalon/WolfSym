@@ -163,3 +163,24 @@ ambiguous high-degree repeated clusters and all L4 MP stiff methods remain open.
 Kværnø's [ESDIRK pairs](https://cds.cern.ch/record/848108/files/cer-002531442.pdf)
 are an established primary-source comparison candidate for R3b; they are not yet
 implemented or measured here, and low classical order is a concern at 80 digits.
+
+## D1 study update (27 October 2026)
+
+[D1 method study](physics-r3b-method-study.md) now implements research-only
+Alexander SDIRK33, Kennedy–Carpenter ARK4(3)6L[2]SA's implicit component and MP
+Radau IIA collocation. Exact rational/algebraic coefficients avoid silently
+widening short decimal tables. Kværnø's pairs remain unimplemented. Independent
+Wolfbook Automatic/StiffnessSwitching controls and a frozen-spectator two-state
+RG reduction are measured; Julia/SciML is unavailable in the study environment.
+
+The [current SUNDIALS catalogue](https://sundials.readthedocs.io/en/latest/arkode/Butcher_link.html)
+records newer implicit/default methods than the exact-rational baseline chosen
+here. Follow **Roberts, Aggul, Reynolds, Balos, Gardner & Woodward**, *New Time
+Integrators and Capabilities in SUNDIALS Versions 6.2.0–7.4.0*, ACM TOMS 52(1)
+(2026), [doi:10.1145/3797888](https://doi.org/10.1145/3797888), for later integration
+and performance options. This primary project bibliography identifies the paper;
+no claim is made to have implemented or benchmarked all its methods. The study's
+measured dense-output bottleneck motivates adaptive order/step control, block
+linear algebra and comparison with variable-order implicit extrapolation before
+promising 50/80-digit production stiff solves. Mathematical/software credits and
+source-port distinctions are in the [credit ledger](numerical-methods-credits.md).

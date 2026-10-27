@@ -799,3 +799,5 @@ output. detection=sign retains endpoint signs; polynomial requires support or
 raises. Occurrences carry polynomial intervals/multiplicity; event_detection
 reports fallback reasons. These intervals do not certify the ODE trajectory.
 R3b general MP stiffness is unfinished. See development/physics-r3-events.md.
+
+- [D1 MP stiff-method study](development/physics-r3b-method-study.md): research-only SDIRK/ESDIRK/Radau prototypes, fresh 13-probe audit, gated 2/20/100-state work/precision sweep, independent Mathematica controls, credits and production limitations. General MP stiff solve_ivp remains unsupported.
