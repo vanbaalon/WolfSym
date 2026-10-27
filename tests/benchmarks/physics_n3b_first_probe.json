@@ -1,0 +1,130 @@
+{
+  "python": "3.14.6",
+  "scipy": "1.18.1",
+  "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+  "scope": "warm full solver call, 5 batches of 10; live includes actual mailbox/checkpoint and snapshot writes; excludes worker startup/UI",
+  "cases": [
+    {
+      "case": "root",
+      "evaluations": 8,
+      "converged": true,
+      "value": "1.4142135623731",
+      "modes": {
+        "ordinary": {
+          "seconds": [
+            3.932919353246689e-05,
+            3.420831635594368e-05,
+            3.402091097086668e-05,
+            3.733329940587282e-05,
+            3.624579403549433e-05
+          ],
+          "median_seconds": 3.624579403549433e-05
+        },
+        "discard_observer": {
+          "seconds": [
+            4.8383302055299285e-05,
+            5.587500054389238e-05,
+            4.775000270456076e-05,
+            4.69583086669445e-05,
+            4.916249308735132e-05
+          ],
+          "median_seconds": 4.8383302055299285e-05
+        },
+        "live_observer": {
+          "seconds": [
+            0.0007731999969109893,
+            0.0007007000036537647,
+            0.0007484833011403679,
+            0.000870587513782084,
+            0.0008294000057503581
+          ],
+          "median_seconds": 0.0007731999969109893
+        }
+      }
+    },
+    {
+      "case": "minimum",
+      "evaluations": 104,
+      "converged": true,
+      "value": "5.6006495441029e-23",
+      "modes": {
+        "ordinary": {
+          "seconds": [
+            0.0008842207957059145,
+            0.0008711916161701083,
+            0.0008684916188940406,
+            0.000860408297739923,
+            0.0008901540888473392
+          ],
+          "median_seconds": 0.0008711916161701083
+        },
+        "discard_observer": {
+          "seconds": [
+            0.0010314958868548273,
+            0.0010147165972739457,
+            0.0010110208997502923,
+            0.0010193999856710433,
+            0.0010078666964545846
+          ],
+          "median_seconds": 0.0010147165972739457
+        },
+        "live_observer": {
+          "seconds": [
+            0.00219496248755604,
+            0.0022709999931976197,
+            0.0022586415987461807,
+            0.00224262080155313,
+            0.0021847542142495514
+          ],
+          "median_seconds": 0.00224262080155313
+        }
+      }
+    },
+    {
+      "case": "quadrature",
+      "evaluations": 336,
+      "converged": true,
+      "value": "0.886226911789569",
+      "modes": {
+        "ordinary": {
+          "seconds": [
+            0.0007882749894633889,
+            0.000761245796456933,
+            0.0007823917083442211,
+            0.0008041375083848834,
+            0.0007835833821445704
+          ],
+          "median_seconds": 0.0007835833821445704
+        },
+        "discard_observer": {
+          "seconds": [
+            0.0008406667038798332,
+            0.0008116249926388263,
+            0.0008438666118308902,
+            0.0008693500189110636,
+            0.0008246583165600896
+          ],
+          "median_seconds": 0.0008406667038798332
+        },
+        "live_observer": {
+          "seconds": [
+            0.0016353457933291793,
+            0.0017074791016057135,
+            0.0017027332913130521,
+            0.0016801332822069526,
+            0.0016879541100934148
+          ],
+          "median_seconds": 0.0016879541100934148
+        }
+      }
+    }
+  ],
+  "sha256": {
+    "python/wolfsymb/numerics/observers.py": "598576899c9b0b3f0682361f643552c58a6289a296b8987c41e92d0e66b491c0",
+    "python/wolfsymb/numerics/roots.py": "f9ead309e92e2caa8f2ef35a57f112403e0223b750140e5b26a3f44c2968e363",
+    "python/wolfsymb/numerics/optimize.py": "dee4fa26dcb59339483710aa3c4ae5c54859940c418a4d92ee47d420d71d6b4d",
+    "python/wolfsymb/numerics/quadrature.py": "91e06ae8de8ae9fdf48c1575bbbd24573e995f9ac0e8367dfbbc418fc3998ee3",
+    "python/wolfsymb/live/jobs.py": "5446b4e8e82d4180f3896a32af05be4ec68bd6c02f59a7e6b612af66a78858bd",
+    "tests/benchmarks/physics_n3b_observers.py": "8e6d4bfe62084ca11a022635753b4c191f9eaea0993b3e9986953baa2c85cf30"
+  }
+}

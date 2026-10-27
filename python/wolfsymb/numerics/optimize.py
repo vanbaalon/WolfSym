@@ -498,18 +498,25 @@ def _quadratic_candidate(p):
 
 def find_minimum(objective, variables, initial, *, constraints=(), bounds=None, digits=15,
                  variable_scale=None, constraint_scale=None, tol=None, curvature_tol=None,
-                 max_iterations=200):
+                 max_iterations=200, observer=None):
     """Find a local stationary candidate with independent feasibility and stability diagnostics.
 
     SLSQP at machine precision; box-projected damped Newton at 16..200 digits.
     Budgets count iterations (line searches have a separate fixed bound of 60).
     No global minimum or validated enclosure is claimed.
+    observer(event) receives immutable initial/major-iteration/refinement/final
+    diagnostics. Notifications do not reevaluate the objective or imply descent.
     """
+    from .observers import validate_observer, emit
+    validate_observer(observer)
     if isinstance(max_iterations,bool) or not isinstance(max_iterations,int) or max_iterations<1: raise ValueError('max_iterations must be a positive integer')
     p=_Problem(objective,variables,initial,bounds,constraints,digits,variable_scale,constraint_scale)
     c=p.ctx; tol,curvature_tol=_tolerances(p,tol,curvature_tol)
     y=[a/b for a,b in zip(p.x0,p.scale)]
     bnds=[(lo/s if lo is not None else None,hi/s if hi is not None else None) for (lo,hi),s in zip(p.bounds,p.scale)]
+    def notify(phase,index,point,estimate=(),reason=''):
+        emit(observer,c,digits,'minimum',phase,index,p.evaluations,point=point,estimate=estimate,reason=reason)
+    if observer is not None:notify('initial',0,p.x0)
     direct=_quadratic_candidate(p)
     if direct is not None:
         x=direct;iterations=1;reason='positive-definite quadratic solve';method='quadratic-cholesky'
@@ -519,7 +526,12 @@ def find_minimum(objective, variables, initial, *, constraints=(), bounds=None, 
         def fun(y): return float(p.eval(p.f,p.physical(y))[0])
         def jac(y): return np.array([a*b for a,b in zip(p.eval(p.g,p.physical(y)),p.scale)])
         cons=[dict(type='eq' if kind=='eq' else 'ineq',fun=lambda y,f=f,s=s: float(p.eval(f,p.physical(y))[0]/s),jac=lambda y,j=j,s=s: np.array([a*b/s for a,b in zip(p.eval(j,p.physical(y)),p.scale)])) for (kind,_),f,j,s in zip(p.relations,p.cf,p.cg,p.cscale)]
-        result=minimize(fun,y,jac=jac,bounds=bnds,constraints=cons,method='SLSQP',options={'maxiter':max_iterations,'ftol':float(tol)**2,'disp':False})
+        major_iterations=0
+        def callback(ys):
+            nonlocal major_iterations
+            major_iterations+=1
+            notify('major_iteration',major_iterations,p.physical(ys))
+        result=minimize(fun,y,jac=jac,bounds=bnds,constraints=cons,method='SLSQP',callback=callback if observer is not None else None,options={'maxiter':max_iterations,'ftol':float(tol)**2,'disp':False})
         x=p.physical(result.x); iterations=int(result.nit); reason=str(result.message); method='scipy-slsqp'
         # SLSQP can stop on a small objective change before the gradient meets
         # our independent criterion. Polish only interior, unconstrained points,
@@ -537,6 +549,7 @@ def find_minimum(objective, variables, initial, *, constraints=(), bounds=None, 
                 if any(lo is not None and v<=lo or hi is not None and v>=hi for v,(lo,hi) in zip(trial,bnds)):break
                 if fun(trial)>fun(yy):break
                 yy=trial;iterations+=1;reason+='; interior Newton refinement'
+                if observer is not None:notify('accepted_refinement',iterations,p.physical(yy))
             x=p.physical(yy)
     else:
         reason='iteration_limit'; method='projected-damped-newton'; iterations=0
@@ -556,18 +569,24 @@ def find_minimum(objective, variables, initial, *, constraints=(), bounds=None, 
                 trial=project([v+d*c.mpf(2)**(-k) for v,d in zip(y,step)])
                 slope=sum(gg*(b-a) for gg,a,b in zip(g,y,trial))
                 if trial!=y and slope<0 and p.eval(p.f,p.physical(trial))[0] <= f+c.mpf('0.0001')*slope:
-                    y=trial; break
+                    y=trial
+                    if observer is not None:notify('accepted',iterations,p.physical(y))
+                    break
             else: reason='line_search_stagnation'; break
         x=p.physical(y)
     stability=_stability(p,x,tol,curvature_tol)
     good=stability.classification in ('estimated_local_minimum','strict_local_minimum','unresolved_zero_modes','unresolved_critical_cone','unresolved_constraint_rank')
     if not good: reason+='; independent validation: '+stability.classification
-    value=from_point(p.eval(p.f,x)[0],digits,c)
+    raw_value=p.eval(p.f,x)[0]
+    value=from_point(raw_value,digits,c)
+    if observer is not None:notify('finished',iterations,x,(raw_value,),reason)
     return MinimumResult(value,tuple(from_point(v,digits,c) for v in x),p.variables,good,reason,iterations,p.evaluations,stability,method,digits,source_error_info=p.source_error_info)
 
 
 def multistart_minimum(objective, variables, *, bounds, starts, seed, **options):
     """Reproducible bounded local candidate search. Requires finite bounds, seed and budget."""
+    if options.get('observer') is not None:
+        raise UnsupportedDomainError('observe each local minimum separately; multistart observers are not supported')
     if isinstance(starts,bool) or not isinstance(starts,int) or not 1<=starts<=10000: raise ValueError('starts must be 1..10000')
     if isinstance(seed,bool) or not isinstance(seed,int): raise ValueError('seed must be an integer')
     if not bounds or any(len(b)!=2 or None in b for b in bounds): raise ValueError('finite bounds required')
@@ -589,6 +608,8 @@ class MaximumResult(MinimumResult):
 
 def find_maximum(objective,variables,initial,**options):
     """Maximize by a sign transform, returning original-objective curvature."""
+    if options.get('observer') is not None:
+        raise UnsupportedDomainError('maximum observers require original-objective events and are not yet supported')
     if isinstance(objective,api.Expr):negative=-objective
     elif callable(objective) or isinstance(objective,NumericFunction) or hasattr(objective,'as_numeric_function'):
         from .observable_optimize import adapt

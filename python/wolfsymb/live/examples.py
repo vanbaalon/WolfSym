@@ -49,3 +49,30 @@ def oscillator_scan(points=None, *, canvas):
         if solver.status != 'completed':raise RuntimeError(solver.message)
         return solver.state.y[0]
     return parameter_scan(observable, points, canvas=canvas)
+
+
+def observed_calculation(kind='root', digits=15, *, canvas):
+    """Small static problems using the N3b iteration observer contract."""
+    from .. import api
+    from ..numerics.roots import find_root
+    from ..numerics.optimize import find_minimum
+    from ..numerics.quadrature import nintegrate
+    from .jobs import IterationObserver
+    if kind not in ('root','minimum','quadrature'):
+        raise ValueError('kind must be root, minimum or quadrature')
+    x,y=api.symbol('liveObserverX'),api.symbol('liveObserverY')
+    observer=IterationObserver(canvas)
+    if kind=='root':
+        result=find_root(api.cos(x)-x,x,initial=1,method='newton',digits=digits,observer=observer)
+        return dict(status='converged' if result.converged else 'not-converged',
+                    point=[result.root.real],reason=result.reason,diagnostics=observer.snapshot())
+    if kind=='minimum':
+        result=find_minimum((1-x)**2+100*(y-x*x)**2,[x,y],[-1,1],digits=digits,observer=observer)
+        return dict(status='converged' if result.converged else 'not-converged',
+                    point=[v.real for v in result.point],value=result.value.real,
+                    reason=result.reason,diagnostics=observer.snapshot())
+    result=nintegrate(api.exp(-x*x),(x,*[i/8 for i in range(33)]),digits=digits,
+                      method='gauss-kronrod',observer=observer)
+    return dict(status='converged' if result.converged else 'not-converged',
+                value=result.value.real if result.value is not None else None,
+                reason=result.reason,diagnostics=observer.snapshot())

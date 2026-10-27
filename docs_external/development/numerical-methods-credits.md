@@ -725,3 +725,21 @@ macOS ARM64 / VS Code 1.142.0; it does not qualify a Wolfbook or WolfSymb releas
   checkpointed job control, revision-labelled scans and explicit partial results.
   The [delivery report](physics-n3-steppable-jobs.md) states unsupported features,
   measured overhead and the remaining Mathematica performance gap.
+
+
+## N3b iteration observers (27 October 2026)
+
+- The [SciPy minimize callback contract](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.minimize.html)
+  and [SLSQP interface](https://docs.scipy.org/doc/scipy/reference/optimize.minimize-slsqp.html)
+  define the machine minimizer's iteration boundary. SLSQP is Dieter Kraft's
+  sequential least-squares programming method, already used by this project.
+  We add a callback to the installed implementation, without copying solver code.
+- [SciPy quad](https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.quad.html)
+  documents its QUADPACK implementation and error estimates; its cited source is
+  Piessens, de Doncker-Kapenga, Überhuber and Kahaner, *QUADPACK* (1983).
+  Our observer runs between completed explicit segments. It does not claim
+  internal adaptive-panel access or a new quadrature algorithm.
+- The root observer surrounds the existing portable damped Newton loop. Its
+  diagnostic records and bounded live bridge are authored integration code.
+  No new dependency, upstream code vendoring, or recently published numerical
+  method is introduced. See [N3b evidence](physics-n3b-iteration-observers.md).

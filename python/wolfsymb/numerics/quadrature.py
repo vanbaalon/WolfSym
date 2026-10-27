@@ -73,14 +73,22 @@ def _rational_poles(f,x,a,b,c):
 def nintegrate(function, *ranges, digits=15, method='auto', atol=None, rtol=None,
                max_evaluations=100000, max_subdivisions=1000, max_degree=8,
                principal_value=False, poles=(), oscillation=None, inner_atol=None,
-               source_error=None, interpolation_error=None, truncation_error=0):
+               source_error=None, interpolation_error=None, truncation_error=0, observer=None):
     """Integrate over 1..3 iterators, outermost first; return error evidence.
 
     A range is (symbol,start,breakpoint,...,end); inner endpoints may depend on
     preceding symbols. Contour supplies an explicit symbolic path and Jacobian.
     oscillation=('sin'|'cos', frequency) integrates an amplitude times that weight.
     Error overrides are absolute contributions to the final integral, not densities.
+    observer(event) requires explicit machine gauss-kronrod over one finite real
+    iterator. It reports completed user segments, not internal adaptive panels;
+    prefix error estimates exclude source error and are not certificates.
     """
+    from .observers import validate_observer, emit
+    validate_observer(observer)
+    if observer is not None and (method != 'gauss-kronrod' or digits > 15 or len(ranges) != 1
+                                 or principal_value or oscillation is not None or isinstance(ranges[0],Contour)):
+        raise UnsupportedDomainError('quadrature observers require explicit machine gauss-kronrod on one finite real iterator')
     api.check_abort()
     if not isinstance(digits,int) or isinstance(digits,bool) or not 2<=digits<=200:raise ValueError('digits must be 2..200')
     for n in (max_evaluations,max_subdivisions,max_degree):
@@ -161,6 +169,10 @@ def nintegrate(function, *ranges, digits=15, method='auto', atol=None, rtol=None
         result.certified=certified and result.converged and total is not None and all(c.mpf(v)==0 for v in evidence[1:])
         converted=tuple(from_point(v,digits,c,error=result.total_error,certified=result.certified,source='quadrature; separate error evidence') for v in vals)
         result.value=NumericArray(f.shape,converted) if f.shape else converted[0]
+        if observer is not None:
+            emit(observer,c,digits,'quadrature','finished',len(outer)-1,result.evaluations,
+                 estimate=[scalar(v,c) for v in converted],error=scalar(result.quadrature_error,c),
+                 interval=(outer[0],outer[-1]),reason=result.reason)
         return result
     def bounds(level,xs):
         points=[]
@@ -177,6 +189,10 @@ def nintegrate(function, *ranges, digits=15, method='auto', atol=None, rtol=None
             points=sorted(set(points+[scalar(p,c) for p in automatic_points if min(a,b)<scalar(p,c)<max(a,b)]),reverse=b<a)
         return points
     outer=bounds(0,[])
+    if observer is not None:
+        if any(c.im(v) or not c.isfinite(v) for v in outer):
+            raise UnsupportedDomainError('observed quadrature requires finite real endpoints')
+        emit(observer,c,digits,'quadrature','initial',0,0,interval=(outer[0],outer[0]))
     expr=f._expressions[0] if f._expressions is not None and not f.shape and len(specs)==1 else None
     rational=None
     if expr is not None and not any(c.im(v) for v in outer):rational,_,_=_rational_poles(expr,variables[0],outer[0],outer[-1],c)
@@ -270,7 +286,7 @@ def nintegrate(function, *ranges, digits=15, method='auto', atol=None, rtol=None
             import numpy as np
             from scipy.integrate import quad
             value=None;error=0
-            for a,b in zip(points,points[1:]):
+            for segment,(a,b) in enumerate(zip(points,points[1:]),1):
                 if a==b:continue
                 complex_path=bool(c.im(a) or c.im(b));local={}
                 if complex_path:
@@ -294,6 +310,9 @@ def nintegrate(function, *ranges, digits=15, method='auto', atol=None, rtol=None
                 result.subintervals+=max(0,panels-1)
                 if result.subintervals>max_subdivisions:raise _Limit('subinterval_limit')
                 value=vals if value is None else [a+b for a,b in zip(value,vals)];error+=piece_error
+                if observer is not None:
+                    emit(observer,c,digits,'quadrature','segment',segment,result.evaluations,
+                         estimate=value,error=error,interval=(points[0],b))
             if value is None:value=[0*v for v in fun(points[0])]
             return [complex(v) if v.imag else float(v.real) for v in value],c.mpf(error)
         # mpmath's scalar rules share a local vector-value cache through evaluate.

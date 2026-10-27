@@ -187,6 +187,21 @@ See the [N3a contracts and measurements](development/physics-n3-steppable-jobs.m
 The new endpoint record is not an interpolating ODESolution. Existing ordinary
 solver return types and the independent Wolfbook distribution boundary are unchanged.
 
+### Root, minimization and quadrature notifications
+
+`IterationObserver(canvas)` from `wolfsymb.live.jobs` connects a supported
+solver's `observer=` callback to this same runtime. Run
+`python examples/live_numerical_job.py root`, `minimum` or `quadrature` to try it.
+Root observation requires explicit unbracketed `method="newton"` and uses the
+portable loop. Minimization reports its actual iteration boundaries. Quadrature
+requires explicit machine `method="gauss-kronrod"` and reports completed finite
+1D segments, not internal adaptive panels. Numerical return types are unchanged.
+
+On stop, the partial is a bounded `iteration-diagnostics` record. It does not
+claim a converged root/minimum or a full integral. Values retain decimal/complex
+text at their declared precision. See the [N3b report](development/physics-n3b-iteration-observers.md)
+for the exact supported routes, examples, benchmarks and limitations.
+
 ## Scripts
 
 Worker argument types remain the function's responsibility. For the bundled

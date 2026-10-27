@@ -32,13 +32,20 @@ class _EvaluationLimit(Exception):pass
 
 def find_root(function, variables=None, initial=None, *, bracket=None, options=None, digits=15,
               atol=None, rtol=None, residual_atol=None, residual_rtol=0,
-              max_iterations=100, max_evaluations=2000, complex_mode='auto', method='auto', linear_solver='auto'):
+              max_iterations=100, max_evaluations=2000, complex_mode='auto', method='auto', linear_solver='auto', observer=None):
     """Solve locally. Scalar brackets are real; systems use damped Newton with NumPy/mpmath solves.
 
     Initial guesses locate a root, so machine guesses are allowed at higher working precision.
     Function parameters and interpolation data retain their own precision contracts.
     A small step without an acceptable residual is stagnation, never success.
+    observer(event) requires explicit unbracketed method='newton'; it selects the
+    portable iteration loop rather than the opaque native scalar implementation.
+    Events are immutable diagnostics; ordinary return types remain unchanged.
     """
+    from .observers import validate_observer, emit
+    validate_observer(observer)
+    if observer is not None and (method != 'newton' or bracket is not None):
+        raise UnsupportedDomainError('root observers require explicit unbracketed method="newton" (portable loop)')
     opts=options or NumericOptions(digits,atol,rtol,residual_atol,residual_rtol,max_iterations,max_evaluations)
     requested_method=method
     if linear_solver not in ('auto','dense','mixed','sparse'):raise ValueError('linear_solver must be auto, dense, mixed or sparse')
@@ -48,7 +55,7 @@ def find_root(function, variables=None, initial=None, *, bracket=None, options=N
     if method in ('brent','toms748') and opts.digits>15:raise UnsupportedDomainError('SciPy bracket methods support machine precision only')
     if complex_mode not in ('auto','holomorphic','split'):raise ValueError('complex_mode must be auto, holomorphic or split')
     fn=numeric_function(function,variables)
-    if bracket is None and requested_method in ('auto','newton','halley') and complex_mode!='split' and fn.domain is None:
+    if observer is None and bracket is None and requested_method in ('auto','newton','halley') and complex_mode!='split' and fn.domain is None:
         from .native import real_program
         from .interpolation import _native_argument
         program=real_program(fn,opts.digits)
@@ -221,6 +228,8 @@ def find_root(function, variables=None, initial=None, *, bracket=None, options=N
                 residual=abs(evaluate(xs)[0])
         else:
             f=evaluate(xs);initial_residual=norm(f);threshold=ft+fr*initial_residual
+            if observer is not None:
+                emit(observer,ctx,opts.digits,'root','initial',0,count,point=unpack(xs),estimate=(initial_residual,))
             for iteration in range(1,opts.max_iterations+1):
                 residual=norm(f)
                 j,method,jerror=jacobian(xs)
@@ -249,6 +258,8 @@ def find_root(function, variables=None, initial=None, *, bracket=None, options=N
                     lam/=2
                 if not accepted:
                     reason='stagnation';break
+                if observer is not None:
+                    emit(observer,ctx,opts.digits,'root','accepted',iteration,count,point=unpack(xs),estimate=(norm(f),))
             residual=norm(evaluate(xs))
     except (ZeroDivisionError, OverflowError):
         if bracket is None:raise
@@ -273,6 +284,9 @@ def find_root(function, variables=None, initial=None, *, bracket=None, options=N
         except (UnsupportedDomainError,ZeroDivisionError,OverflowError):
             reason='output_precision_limit';converged=False;residual=ctx.inf
     root=converted[0] if original_dimension==1 else NumericArray((original_dimension,),converted)
+    if observer is not None:
+        emit(observer,ctx,opts.digits,'root','finished',iteration,count,
+             point=[scalar(v,ctx) for v in converted],estimate=(residual,),reason=reason)
     return RootResult(root,converged,reason,ctx.nstr(residual,opts.digits),ctx.nstr(step,opts.digits),iteration,count,
                       None if condition is None else ctx.nstr(condition,8),method,opts.digits,
                       tuple(ctx.nstr(x,opts.digits) for x in (lo,hi)) if bracket is not None else None,

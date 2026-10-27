@@ -1,0 +1,48 @@
+{
+  "version": "15.0.1 for Mac OS X ARM (64-bit) (July 2, 2026)",
+  "scope": "warm ordinary FindRoot/FindMinimum/NIntegrate; 5 batches of 10, no observers; algorithms and diagnostics differ",
+  "cases": [
+    {
+      "case": "root",
+      "seconds": [
+        6.269999999999999e-05,
+        0.0001393,
+        5.6e-05,
+        5.43e-05,
+        5.58e-05
+      ],
+      "median_seconds": 5.6e-05,
+      "value": 1.4142135623730951,
+      "absolute_error": 0.0
+    },
+    {
+      "case": "minimum",
+      "seconds": [
+        0.0003169,
+        0.0002604,
+        0.0002469,
+        0.00032510000000000004,
+        0.0002744
+      ],
+      "median_seconds": 0.0002744,
+      "value": 0.0,
+      "absolute_error": 0.0
+    },
+    {
+      "case": "quadrature",
+      "seconds": [
+        0.031085400000000003,
+        0.04723,
+        0.047765400000000006,
+        0.0473282,
+        0.0560132
+      ],
+      "median_seconds": 0.0473282,
+      "value": 0.88622691178957,
+      "absolute_error": 1.2212453270876722e-15
+    }
+  ],
+  "source_sha256": "e447318022b5105954bdcfb863bf4c54a553ea762e23207347a454e28ea9f149",
+  "context": "PhysicsN3BReference` with System-only context path",
+  "wolfbook_operation": "0bee340e-1272-4329-9da9-6aafa3152744"
+}

@@ -84,3 +84,81 @@ def parameter_scan(function, points, *, canvas, max_points=1000):
         raise
     canvas.flush(force=True)
     return result('completed')
+
+
+class IterationObserver:
+    """Bridge immutable numerical events to coalesced live output/checkpoints.
+
+    Stop retains a diagnostic event and bounded trace, not a converged numerical
+    result. Only observation controls are allowed for the active static problem.
+    Use a new instance for each solver invocation. No history goes into solvers.
+    """
+    def __init__(self, canvas, *, trace_points=64, max_bytes=128*1024):
+        from collections import deque
+        _limit(trace_points, 1000, 'trace_points')
+        if type(max_bytes) is not int or not 4096 <= max_bytes <= 1024*1024:
+            raise ValueError('observer max_bytes must be 4096..1048576')
+        if any(spec['policy'] != 'observation' for spec in canvas.controls.values()):
+            raise ValueError('static numerical jobs permit observation controls only')
+        self.canvas = canvas
+        self._trace = deque()
+        self._sizes = deque()
+        self._bytes = 0
+        self._points = trace_points
+        self._budget = max_bytes
+        self._solver = None
+        self._last = None
+        self._total = 0
+
+    def __call__(self, event):
+        from ..numerics.observers import IterationEvent
+        from . import _json
+        if not isinstance(event, IterationEvent):
+            raise TypeError('expected IterationEvent')
+        if self._last is not None and (event.solver != self._solver or event.phase == 'initial' or self._last['phase'] == 'finished'):
+            raise ValueError('use a fresh IterationObserver for each solver invocation')
+        # The numerical payload is immutable scalar text. Copy its containers
+        # directly instead of recursively deepcopying every scalar on every event.
+        fields=(event.point,event.estimate,event.computed_interval)
+        if any(not isinstance(values,tuple) or not all(isinstance(v,str) for v in values) for values in fields):
+            raise TypeError('event numerical fields must be tuples of text')
+        row = dict(solver=event.solver,phase=event.phase,iteration=event.iteration,
+                   evaluations=event.evaluations,working_digits=event.working_digits,
+                   point=event.point,estimate=event.estimate,error_estimate=event.error_estimate,
+                   computed_interval=event.computed_interval,reason=event.reason)
+        size = len(_json(row))
+        if size > min(self._budget, 64*1024):
+            raise ValueError('iteration event exceeds display budget')
+        while self._trace and (len(self._trace) >= self._points or self._bytes+size > self._budget):
+            self._trace.popleft();self._bytes -= self._sizes.popleft()
+        self._trace.append(row);self._sizes.append(size);self._bytes += size
+        self._last = row;self._solver = event.solver;self._total += 1
+        if self.canvas.ready or event.phase in ('initial','finished'):
+            self._report()
+        try:
+            self.canvas.checkpoint(at=f'{event.solver}:{event.phase}:{event.iteration}')
+        except Stopped as error:
+            self._report(force=True)
+            error.partial = self.snapshot(status='cancelled')
+            raise
+
+    def _report(self, force=False):
+        row = self._last
+        self.canvas.text('solver', row['solver']+' / '+row['phase'].replace('_',' '))
+        self.canvas.metric('iteration', row['iteration'])
+        self.canvas.metric('evaluations', row['evaluations'])
+        # Text preserves MP/complex values, including legitimate unknown/inf diagnostics.
+        self.canvas.text('point', ', '.join(row['point']) or 'Not applicable')
+        label = 'Residual norm' if row['solver']=='root' else 'Cumulative integral' if row['solver']=='quadrature' else 'Objective'
+        self.canvas.text('estimate', label+': '+(', '.join(row['estimate']) or 'Not evaluated for this notification'))
+        if row['error_estimate'] is not None:
+            self.canvas.text('quadrature_error', 'Estimated quadrature error: '+row['error_estimate'])
+        if row['computed_interval']:
+            self.canvas.text('computed_interval', 'Computed interval: '+', '.join(row['computed_interval']))
+        self.canvas.flush(force=force or row['phase'] == 'finished')
+
+    def snapshot(self, *, status='observed'):
+        import copy
+        return copy.deepcopy(dict(kind='iteration-diagnostics',status=status,
+                                  last=self._last,trace=list(self._trace),
+                                  events=self._total,trace_truncated=self._total>len(self._trace)))
