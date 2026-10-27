@@ -138,3 +138,14 @@ See [R2 implementation and performance](physics-round2-r2-observables.md) and
 [authors, software versions and affected files](numerical-methods-credits.md).
 These are established baseline algorithms; the newer methods reviewed for
 R3–R10 are not claimed implemented by R2.
+
+
+## R2 performance follow-up disposition
+
+The [performance follow-up](physics-r2-performance.md) uses NumPy 2.5.4 batching
+around the established DAG, SVD and Newton/Lagrange algorithms. The
+[primary broadcasting guide](https://numpy.org/doc/stable/user/basics.broadcasting.html)
+informs array/memory design; no upstream source is copied. Machine batching and
+cheaper scalar preparation are now implemented. Native MP thin factors and GPU
+work remain experiments, not implemented algorithms. Full attribution and exact
+runtime versions are retained in the method ledger and benchmark artifacts.

@@ -492,3 +492,17 @@ No new package or third-party source port is included. Existing SciPy BSD-3-Clau
 mpmath BSD and bundled LAPACK notices continue to apply to their distributed
 packages; dependency use is distinct from copying code into WolfSymb. Modern
 R3–R10 candidates in the literature ledger remain proposals, including GPU work.
+
+## R2 performance follow-up (27 October 2026)
+
+`numerics/fitting.py`, `interpolation.py` and `values.py` now batch trusted design
+arithmetic and local Newton polynomial preparation/integration, reduce scalar
+conversion overhead and retain full public results. Credit **NumPy 2.5.4** and
+its contributors; [broadcasting documentation](https://numpy.org/doc/stable/user/basics.broadcasting.html)
+is the implementation reference for compiled array operations and temporary-memory
+tradeoffs. NumPy remains optional for interpolation and is already used through
+the machine SciPy fitting dependency. Its BSD-3-Clause notices remain with the
+distributed package. No NumPy source was copied or ported. GELSD, mpmath SVD and
+Newton/Lagrange methods remain as credited above; this is not a new numerical
+algorithm. See [measurements and validation](physics-r2-performance.md), including
+remaining Mathematica gaps, bounded batching and complex/domain regressions.

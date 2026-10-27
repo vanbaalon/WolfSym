@@ -331,5 +331,6 @@ strengthen event detection within its declared mathematical scope. R2 now closes
 the short cosmology solve → observable → bounded maximum/linear fit composition,
 with source refinement and explicit uncertainty limits. Its new fitting and
 interpolation APIs still trail Mathematica on the measured scaling fixtures;
-batched design evaluation, cheaper result packing and a native MP thin-factor
-backend are measured follow-up candidates, not completed speed claims.
+[batched design evaluation and cheaper polynomial/result preparation](physics-r2-performance.md)
+are now measured and implemented through 16384 samples. Native MP thin-factor
+backends and further native residual/output preparation remain candidates.

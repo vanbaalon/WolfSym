@@ -30,14 +30,18 @@ class InterpolatingFunction:
             self.slopes=dr
         data=list(self.knots)+[v for row in rows for v in row]+([] if self.slopes is None else [v for row in self.slopes for v in row])
         self.precision_limit=min((p for v in data if (p:=input_precision(v)) is not None),default=None)
-        check=context(max(30,self.precision_limit or 50));xs=[scalar(v,check) for v in self.knots]
+        # Builtin binary floats need no MP conversion to check
+        # finiteness or ordering. Mixed/exact inputs keep the guarded check.
+        machine_data=all(type(v) is float for v in data)
+        check=context(15 if machine_data else max(30,self.precision_limit or 50));xs=[scalar(v,check) for v in self.knots]
         if any(check.im(v) or not check.isfinite(v) for v in xs) or any(a>=b for a,b in zip(xs,xs[1:])):
             raise ValueError('knots must be finite, real and strictly increasing')
         if any(not check.isfinite(scalar(v,check)) for v in data):raise ValueError('interpolation data must be finite')
         self.domain=(self.knots[0],self.knots[-1]);self.extrapolation=extrapolation
         self.error_info={'source_error':source_error,'interpolation_error':interpolation_error,'certified':False}
+        error_check=context(max(30,self.precision_limit or 50)) if source_error is not None or interpolation_error is not None else check
         for error in (source_error,interpolation_error):
-            if error is not None and (not check.isfinite(scalar(error,check)) or check.im(scalar(error,check)) or scalar(error,check)<0):raise ValueError('error estimates must be nonnegative and finite')
+            if error is not None and (not error_check.isfinite(scalar(error,error_check)) or error_check.im(scalar(error,error_check)) or scalar(error,error_check)<0):raise ValueError('error estimates must be nonnegative and finite')
         self._prepared={};self._native={}
 
     def _prepare(self,ctx,digits,order):
@@ -48,15 +52,22 @@ class InterpolatingFunction:
             if len(self._prepared)>=8:self._prepared.clear()
             xs=[scalar(v,ctx) for v in self.knots];ys=[[scalar(v,ctx) for v in row] for row in self._rows]
             if any(a>=b for a,b in zip(xs,xs[1:])):raise UnsupportedDomainError('knots collapse at working precision')
+            if ctx.dps<=15 and self.method=='local-cubic' and len(xs)>=32 and len(xs)*max(1,len(ys[0]))<=250000:
+                coeffs=_machine_local_pieces(xs,ys)
+                if coeffs is not None:
+                    self._prepared[key]=(xs,coeffs);return xs,coeffs
             ds=None if self.slopes is None else [[scalar(v,ctx) for v in row] for row in self.slopes]
             if self.method in ('cubic','pchip'):ds=_estimated_slopes(xs,ys,ctx,self.method)
             coeffs=[]
             for i,h in enumerate(b-a for a,b in zip(xs,xs[1:])):
-                api.check_abort();row=[]
+                api.check_abort()
+                if self.method=='local-cubic':
+                    coeffs.append(_local_piece(xs,ys,i,ctx));continue
+                row=[]
                 for k,y in enumerate(ys[i]):
                     delta=(ys[i+1][k]-y)/h
                     row.append((y,delta,0,0) if ds is None else (y,ds[i][k],(3*delta-2*ds[i][k]-ds[i+1][k])/h,(ds[i][k]+ds[i+1][k]-2*delta)/(h*h)))
-                coeffs.append(_local_piece(xs,ys,i,ctx) if self.method=='local-cubic' else row)
+                coeffs.append(row)
             self._prepared[key]=(xs,coeffs)
         return self._prepared[key]
 
@@ -65,7 +76,8 @@ class InterpolatingFunction:
         if ctx.im(x) or not ctx.isfinite(x):raise UnsupportedDomainError('interpolation argument must be finite and real')
         if self.extrapolation=='error' and (x<xs[0] or x>xs[-1]):raise UnsupportedDomainError('interpolation point outside domain')
         i=min(max((bisect_left if self.method=='local-cubic' else bisect_right)(xs,x)-1,0),len(xs)-2);t=x-xs[i];values=[]
-        for a,b,c,d in coeffs[i]:
+        row=coeffs[i].tolist() if hasattr(coeffs,'shape') else coeffs[i]
+        for a,b,c,d in row:
             values.append(((d*t+c)*t+b)*t+a if order==0 else (3*d*t+2*c)*t+b if order==1 else 6*d*t+2*c if order==2 else 6*d)
         return values
 
@@ -105,10 +117,15 @@ class InterpolatingFunction:
             if key not in self._native:
                 xs,coeffs=self._prepare(ctx,digits,order)
                 if len(self._native)>=8:self._native.clear()
-                complex_=any(ctx.im(v) for row in coeffs for c in row for v in c)
+                array=hasattr(coeffs,'shape')
+                complex_=bool((coeffs.imag!=0).any()) if array else any(ctx.im(v) for row in coeffs for c in row for v in c)
                 degree=max(0,(1 if self.method=='linear' else 3)-order)
                 packed=[]
-                for row in coeffs:
+                if array:
+                    import numpy as np
+                    poly=coeffs if order==0 else coeffs[:,:,1:]*[1,2,3] if order==1 else coeffs[:,:,2:]*[2,6] if order==2 else coeffs[:,:,3:]*6
+                    packed=(np.concatenate((poly.real,poly.imag),axis=2) if complex_ else poly.real).ravel().tolist()
+                for row in (() if array else coeffs):
                     for a,b,c,d in row:
                         poly=(a,b,c,d) if order==0 else (b,2*c,3*d) if order==1 else (2*c,6*d) if order==2 else (6*d,)
                         packed.extend(ctx.re(v) for v in poly[:degree+1])
@@ -160,7 +177,15 @@ class InterpolatingFunction:
         sign=1 if b>=a else -1;lo,hi=sorted((a,b))
         if self.extrapolation=='error' and (lo<xs[0] or hi>xs[-1]):raise UnsupportedDomainError('integration outside interpolation domain')
         cuts=[lo,*[x for x in xs if lo<x<hi],hi];terms=[[] for _ in self._rows[0]]
-        for left,right in zip(cuts,cuts[1:]):
+        if hasattr(polys,'shape'):
+            import numpy as np
+            api.check_abort();left=np.asarray(cuts[:-1]);h=np.diff(cuts)[:,None]
+            ids=np.clip(np.searchsorted(xs,left,side='right')-1,0,len(xs)-2)
+            u=(left-np.asarray(xs)[ids])[:,None];aa,bb,cc,dd=np.moveaxis(polys[ids],-1,0)
+            with np.errstate(all='ignore'):
+                pieces=h*(aa+bb*(u+h/2)+cc*(u*u+u*h+h*h/3)+dd*(u**3+3*u*u*h/2+u*h*h+h**3/4))
+            terms=pieces.T.tolist()
+        for left,right in (() if hasattr(polys,'shape') else zip(cuts,cuts[1:])):
             api.check_abort();i=min(max(bisect_right(xs,left)-1,0),len(xs)-2);u=left-xs[i];h=right-left
             for out,(aa,bb,cc,dd) in zip(terms,polys[i]):
                 out.append(h*(aa+bb*(u+h/2)+cc*(u*u+u*h+h*h/3)+dd*(u**3+3*u*u*h/2+u*h*h+h**3/4)))
@@ -179,6 +204,34 @@ class InterpolationIntegral:
     quadrature_error: int = 0
     roundoff_error: object = None
     certified: bool = False
+
+
+def _machine_local_pieces(xs,ys):
+    """Vectorize the same local Newton recurrence; exceptional inputs fall back."""
+    try:import numpy as np
+    except ImportError:return None
+    x=np.asarray(xs);y=np.asarray(ys)
+    if not y.shape[1]:return None
+    if x.dtype.kind not in 'fi' or y.dtype.kind not in 'fci':return None
+    n=len(x);interval=np.arange(n-1);start=interval.copy();end=start+1
+    with np.errstate(all='ignore'):
+        mid=x[:-1]+x[1:]
+        for _ in range(2):
+            left=mid-2*x[np.maximum(start-1,0)];right=2*x[np.minimum(end+1,n-1)]-mid
+            take_left=(start>0)&((end+1==n)|(left<right)|((left==right)&(start==interval)))
+            start-=take_left;end+=~take_left
+        ids=start[:,None]+np.arange(4);divided=y[ids];coeff=[divided[:,0,:]]
+        for order in range(1,4):
+            divided=(divided[:,1:,:]-divided[:,:-1,:])/(x[ids[:,order:]]-x[ids[:,:-order]])[:,:,None]
+            coeff.append(divided[:,0,:])
+        poly=[coeff[-1]]
+        for j in range(2,-1,-1):
+            offset=(x[ids[:,j]]-x[:-1])[:,None];out=[np.zeros_like(poly[0]) for _ in range(len(poly)+1)]
+            for power,value in enumerate(poly):out[power]-=offset*value;out[power+1]+=value
+            out[0]+=coeff[j];poly=out
+        poly[0]=y[:-1];result=np.stack(poly,axis=-1)
+    api.check_abort()
+    return result if np.all(np.isfinite(result)) else None
 
 
 def _local_piece(xs,ys,i,c):

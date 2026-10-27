@@ -176,3 +176,10 @@ the benchmark JSON. Peak RSS in the four Python benchmark processes was about
 123 MiB. The final recorded 4096-sample fit improvement from residual reuse was
 about **12% at machine precision** and **4% at 50 digits**, with visible run-to-run
 variation; it does not close the Mathematica gap.
+
+## Subsequent performance follow-up
+
+[Prepared designs and local polynomials](physics-r2-performance.md) measures the
+next implementation on frozen parent/new code, including 16384 samples. It replaces
+the batching proposals above with delivered code; the original measurements stay
+here as historical evidence. Mathematica still leads the refreshed API timings.

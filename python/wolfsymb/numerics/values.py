@@ -11,6 +11,9 @@ from .. import api
 from ..errors import UnsupportedDomainError
 
 class _MachineContext:
+    dps=15
+    prec=53
+    zero=0.0
     def __init__(self,fp):self._fp=fp
     def __getattr__(self,name):return getattr(self._fp,name)
     @staticmethod
@@ -44,6 +47,7 @@ def context(digits, *, shared=False):
 
 def scalar(value, ctx):
     """Convert a point without decimalizing binary floats. This does not upgrade its accuracy."""
+    if type(value) is float and isinstance(ctx,_MachineContext):return value
     if hasattr(value,'item') and getattr(value,'ndim',None)==0:
         item=value.item()
         if isinstance(item,(int,float,complex)):value=item
@@ -117,6 +121,8 @@ class NumericValue:
 
 
 def from_point(value, digits, ctx, *, error=None, certified=False, source='computed'):
+    if digits<=15 and type(value) is float:
+        return NumericValue(format(value,f'.{digits}g'),'0',digits,error,certified,source)
     re, im = ctx.re(value), ctx.im(value)
     return NumericValue(ctx.nstr(re, digits), ctx.nstr(im, digits), digits, error, certified, source)
 

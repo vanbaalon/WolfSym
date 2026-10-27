@@ -786,3 +786,9 @@ Hermite and real PCHIP; integrate analytically integrates pieces. Converted
 Interpolation defaults to local-cubic in the tested one-dimensional subset.
 See docs_external/development/physics-round2-r2-observables.md and
 reference/find_fit.md, least_squares.md, find_maximum.md, interpolation.md.
+
+R2 performance follow-up: bounded machine linear-design batching and local-cubic
+polynomial preparation/integration preserve full result diagnostics and precision.
+NumPy interpolation acceleration is optional with scalar fallback. Parent/new
+benchmarks include 16384 samples; Mathematica remains faster on these controls.
+See development/physics-r2-performance.md and numerical-methods-credits.md.

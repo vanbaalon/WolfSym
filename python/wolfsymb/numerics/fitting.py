@@ -4,6 +4,7 @@ Uses existing SciPy LAPACK GELSD / trust-region reflective solvers; MP linear
 fits use mpmath SVD. No normal equations or inferred statistical confidence bands.
 """
 from dataclasses import dataclass, field
+import math
 from .. import api
 from ..errors import UnsupportedDomainError
 from .functions import NumericFunction
@@ -17,6 +18,9 @@ def _variables(variables):
 
 
 def _real(value,c,digits,*,locating=False):
+    if digits==15 and type(value) is float:
+        if not math.isfinite(value):raise ValueError('fitting requires finite real data')
+        return value
     p=input_precision(value)
     if not locating and p is not None and p<digits:raise UnsupportedDomainError('fit cannot promote source-data precision')
     z=scalar(value,c)
@@ -135,7 +139,51 @@ class FitResult:
     __call__=predict
 
 
+def _design_values(design,xs,c,digits):
+    """Prepare once; batch bounded real arithmetic without changing the DAG order."""
+    from .functions import _walk_many,_lower_instructions,_compile_program
+    if len(xs)<32:return [design._values([x],c,digits) for x in xs]
+    expressions=design._expressions
+    nodes=_walk_many(expressions,max_nodes=2048,max_edges=8192)
+    instructions=None if nodes is None else _lower_instructions(nodes,design.variables,c)
+    if instructions is None:return [design._values([x],c,digits) for x in xs]
+    positions={e:i for i,e in enumerate(nodes)}
+    program=_compile_program(instructions,c,tuple(positions[e] for e in expressions))
+    vector=digits==15
+    for kind,args in instructions:
+        if kind=='constant':vector=vector and type(args) in (int,float) and math.isfinite(args)
+        elif kind=='pow':
+            op,value=instructions[args[1]]
+            vector=vector and op=='constant' and type(value) in (int,float) and abs(value)<=32 and value==int(value)
+        elif kind not in ('input','add','mul'):vector=False
+    if vector:
+        import numpy as np
+        # Bound live intermediate arrays to roughly 8 MiB plus the design/output.
+        batch=max(1,min(len(xs),1048576//max(1,len(nodes))))
+        values=np.empty((len(xs),len(expressions)))
+        for start in range(0,len(xs),batch):
+            api.check_abort();stop=min(start+batch,len(xs))
+            try:
+                with np.errstate(divide='raise',invalid='raise',over='raise',under='ignore'):
+                    columns=program([np.asarray(xs[start:stop],dtype=float)])
+                    for k,column in enumerate(columns):values[start:stop,k]=column
+            except (FloatingPointError,OverflowError,ZeroDivisionError):
+                return [design._values([x],c,digits) for x in xs]
+        if np.all(np.isfinite(values)):return values
+        # Exceptional arithmetic must retain the original scalar diagnostics.
+        return [design._values([x],c,digits) for x in xs]
+    values=[]
+    for x in xs:
+        api.check_abort();row=[scalar(v,c) for v in program([x])]
+        if any(not c.isfinite(v) for v in row):raise UnsupportedDomainError('numeric function returned a nonfinite value')
+        values.append(row)
+    return values
+
+
 def _linear_residuals(fn,xs,ys,evaluated,solution,c,digits):
+    if digits==15 and hasattr(evaluated,'shape'):
+        # fsum remains per row: preserve cancellation handling in public residuals.
+        return [math.fsum(v*p for v,p in zip(row[:-1],solution))+row[-1]-y for row,y in zip(evaluated.tolist(),ys)]
     return [c.fsum(v*p for v,p in zip(row[:-1],solution))+row[-1]-y for row,y in zip(evaluated,ys)]
 
 
@@ -150,19 +198,27 @@ def find_fit(data,model,parameters,variable,*,initial=None,bounds=None,digits=15
     if not rows or any(len(row)!=2 for row in rows):raise ValueError('fit data must be nonempty (x,y) rows')
     if len(rows)*len(params)>250000:raise UnsupportedDomainError('fit design exceeds the 250000-entry preparation budget')
     c=context(digits if digits<=15 else digits+20);xs=[_real(row[0],c,digits) for row in rows];ys=[_real(row[1],c,digits) for row in rows]
-    weights=[1]*len(rows) if weights is None else list(weights)
+    unweighted=weights is None
+    weights=[1]*len(rows) if unweighted else list(weights)
     if len(weights)!=len(rows):raise ValueError('one positive weight per sample required')
-    ws=[_real(v,c,digits) for v in weights]
+    ws=weights if unweighted else [_real(v,c,digits) for v in weights]
     if any(v<=0 for v in ws):raise ValueError('weights must be positive')
     coeff=[api.diff(model,p) for p in params];offset=api.substitute(model,{p:0 for p in params})
     linear=not any(set(params)&api.free_symbols(e) for e in coeff)
     if linear and api.expand(model-offset-sum(a*p for a,p in zip(coeff,params)))!=0:linear=False
     if linear and bounds is None:
         design=NumericFunction([*coeff,offset],(variable,))
-        evaluated=[design._values([x],c,digits) for x in xs]
-        a=[[v*c.sqrt(weight) for v in row[:-1]] for row,weight in zip(evaluated,ws)]
-        b=[(y-row[-1])*c.sqrt(weight) for row,y,weight in zip(evaluated,ys,ws)]
-        if any(c.im(v) for row in a for v in row) or any(c.im(v) for v in b):raise UnsupportedDomainError('real linear fitting required')
+        evaluated=_design_values(design,xs,c,digits)
+        if digits==15 and hasattr(evaluated,'shape'):
+            import numpy as np
+            a=evaluated[:,:-1];b=np.asarray(ys)-evaluated[:,-1]
+            if not unweighted:
+                roots=np.sqrt(ws);a=a*roots[:,None];b=b*roots
+        else:
+            roots=[1]*len(rows) if unweighted else [c.sqrt(weight) for weight in ws]
+            a=[[v*weight for v in row[:-1]] for row,weight in zip(evaluated,roots)]
+            b=[(y-row[-1])*weight for row,y,weight in zip(evaluated,ys,roots)]
+            if any(c.im(v) for row in a for v in row) or any(c.im(v) for v in b):raise UnsupportedDomainError('real linear fitting required')
         if digits==15:
             import numpy as np
             from scipy.linalg import lstsq
@@ -197,7 +253,8 @@ def find_fit(data,model,parameters,variable,*,initial=None,bounds=None,digits=15
     residual=(_linear_residuals(fn,xs,ys,evaluated,solution,c,digits)
               if linear and bounds is None else [fn._values([x,*solution],c,digits)[0]-y for x,y in zip(xs,ys)])
     norm=lambda values:c.sqrt(c.fsum(abs(v)**2 for v in values))
+    residual_norm=from_point(norm(residual),digits,c)
     return FitResult(values,params,NumericArray((len(rows),),tuple(from_point(v,digits,c) for v in residual)),
-        from_point(norm(residual),digits,c),from_point(norm([v*c.sqrt(weight) for v,weight in zip(residual,ws)]),digits,c),
+        residual_norm,residual_norm if unweighted else from_point(norm([v*c.sqrt(weight) for v,weight in zip(residual,ws)]),digits,c),
         rank,condition,tuple(from_point(v,digits,c) for v in singular),converged,reason,method,derivative,digits,
         {'source_error':source_error,'model_error':None,'statistical_model':None,'certified':False},fn)
