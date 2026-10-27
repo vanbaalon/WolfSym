@@ -15,7 +15,12 @@ class TaylorProgram:
         def add(op,args):self.nodes.append((op,args));return len(self.nodes)-1
         def product(ids):
             out=ids[0]
-            for j in ids[1:]:out=add('mul',(out,j))
+            for j in ids[1:]:
+                # A constant series has only its zeroth coefficient. Avoid a
+                # full convolution with known zero higher coefficients.
+                if self.nodes[out][0]=='constant':out=add('scale',(self.nodes[out][1],j))
+                elif self.nodes[j][0]=='constant':out=add('scale',(self.nodes[j][1],out))
+                else:out=add('mul',(out,j))
             return out
         def power(i,p):
             if p==0:return add('constant',c.one)
@@ -62,6 +67,7 @@ class TaylorProgram:
                 if op=='input':row[k]=(t if k==0 else c.one if k==1 else c.zero) if args==0 else states[args-1][k]
                 elif op=='constant':row[k]=args if k==0 else c.zero
                 elif op=='add':row[k]=sum(data[i][k] for i in args)
+                elif op=='scale':row[k]=args[0]*data[args[1]][k]
                 elif op=='mul':
                     a,b=[data[i] for i in args];row[k]=c.fsum(a[l]*b[k-l] for l in range(k+1))
                 elif op=='inverse':

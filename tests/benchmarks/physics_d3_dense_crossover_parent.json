@@ -1,0 +1,273 @@
+{
+  "date": "2026-10-27",
+  "python": "3.14.6",
+  "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+  "source_sha256": {
+    "python/wolfsymb/numerics/sensitivity.py": "f211b237f25710c53eeafdfa3dbe51e3487676b6d66023a0f68aa0d1cf2e2e29",
+    "python/wolfsymb/numerics/shooting.py": "a5aebf95656f8ac26abe6290bd46f3c6efda48b69e8f28ea63bbbb02b7712a25",
+    "python/wolfsymb/numerics/inverse.py": "cc7f244f36796260dd99acd652ed88d2442d5dc3b9be3090576f04562a00de34",
+    "python/wolfsymb/numerics/ode.py": "9d2f3a8d0505712d0fd19096a3f09f599fcd564f10e96a0990e2f81d6ca36d56",
+    "python/wolfsymb/numerics/ode_taylor.py": "1c2105e655ab7b16f92bb33a9ed593f25586886f1c37cedf3ef3f70727f7f5b2",
+    "bindings/numeric_interpolation.cpp": "62398763194812db97d8772aac94e50cd2a0c4037f65da0269985947a5c95480",
+    "python/wolfsymb/_core.cpython-314-darwin.so": "ffa03e02912a6fde3c9602a5c3ca0e629ef48e3f9e13755cc993f84e91898e40",
+    "tests/benchmarks/physics_d3.py": "5ae6c2e8d97b74c08bec1f6e7b4b447ee41ba5ee3b3716a6ec86bb1d57bc5c83"
+  },
+  "limits": {
+    "seconds": 45,
+    "rss_bytes": 536870912
+  },
+  "rows": [
+    {
+      "kind": "dense",
+      "parameters": 1,
+      "digits": 30,
+      "mode": "polynomial",
+      "degree": 40,
+      "queries": 1,
+      "repeats": 3,
+      "status": "completed",
+      "seconds": 0.00016837497241795063,
+      "max_error": "0.0",
+      "meets_target": true,
+      "native_prepared": false,
+      "timing_samples": [
+        0.00016837497241795063,
+        0.00023245788179337978,
+        0.00013066711835563183
+      ],
+      "peak_rss_bytes": 96534528,
+      "observed_peak_rss_bytes": 75644928
+    },
+    {
+      "kind": "dense",
+      "parameters": 1,
+      "digits": 30,
+      "mode": "polynomial",
+      "degree": 40,
+      "queries": 4,
+      "repeats": 3,
+      "status": "completed",
+      "seconds": 0.00029566697776317596,
+      "max_error": "0.0",
+      "meets_target": true,
+      "native_prepared": false,
+      "timing_samples": [
+        0.00023725000210106373,
+        0.0005129578057676554,
+        0.00029566697776317596
+      ],
+      "peak_rss_bytes": 96976896,
+      "observed_peak_rss_bytes": 76660736
+    },
+    {
+      "kind": "dense",
+      "parameters": 1,
+      "digits": 30,
+      "mode": "polynomial",
+      "degree": 40,
+      "queries": 8,
+      "repeats": 3,
+      "status": "completed",
+      "seconds": 0.0003928749356418848,
+      "max_error": "0.0",
+      "meets_target": true,
+      "native_prepared": false,
+      "timing_samples": [
+        0.000366375083103776,
+        0.0004937080666422844,
+        0.0003928749356418848
+      ],
+      "peak_rss_bytes": 96174080,
+      "observed_peak_rss_bytes": 73187328
+    },
+    {
+      "kind": "dense",
+      "parameters": 1,
+      "digits": 30,
+      "mode": "polynomial",
+      "degree": 40,
+      "queries": 16,
+      "repeats": 3,
+      "status": "completed",
+      "seconds": 0.0005021670367568731,
+      "max_error": "0.0",
+      "meets_target": true,
+      "native_prepared": false,
+      "timing_samples": [
+        0.0005297081079334021,
+        0.0005021670367568731,
+        0.0004938328638672829
+      ],
+      "peak_rss_bytes": 95780864,
+      "observed_peak_rss_bytes": 75366400
+    },
+    {
+      "kind": "dense",
+      "parameters": 1,
+      "digits": 30,
+      "mode": "polynomial",
+      "degree": 40,
+      "queries": 32,
+      "repeats": 3,
+      "status": "completed",
+      "seconds": 0.0009597500320523977,
+      "max_error": "0.0",
+      "meets_target": true,
+      "native_prepared": false,
+      "timing_samples": [
+        0.0009547090157866478,
+        0.0010333750396966934,
+        0.0009597500320523977
+      ],
+      "peak_rss_bytes": 95993856,
+      "observed_peak_rss_bytes": 75628544
+    },
+    {
+      "kind": "dense",
+      "parameters": 1,
+      "digits": 30,
+      "mode": "polynomial",
+      "degree": 40,
+      "queries": 192,
+      "repeats": 3,
+      "status": "completed",
+      "seconds": 0.004970459034666419,
+      "max_error": "0.0",
+      "meets_target": true,
+      "native_prepared": false,
+      "timing_samples": [
+        0.005911375163123012,
+        0.004970459034666419,
+        0.004859666107222438
+      ],
+      "peak_rss_bytes": 96108544,
+      "observed_peak_rss_bytes": 76759040
+    },
+    {
+      "kind": "dense",
+      "parameters": 21,
+      "digits": 30,
+      "mode": "polynomial",
+      "degree": 40,
+      "queries": 1,
+      "repeats": 3,
+      "status": "completed",
+      "seconds": 0.0009004168678075075,
+      "max_error": "2.22730392507682970511711372262623489901256179397368021233175841488460332008004664856890481e-52",
+      "meets_target": true,
+      "native_prepared": false,
+      "timing_samples": [
+        0.0009004168678075075,
+        0.0009094160050153732,
+        0.000891875009983778
+      ],
+      "peak_rss_bytes": 96468992,
+      "observed_peak_rss_bytes": 89079808
+    },
+    {
+      "kind": "dense",
+      "parameters": 21,
+      "digits": 30,
+      "mode": "polynomial",
+      "degree": 40,
+      "queries": 4,
+      "repeats": 3,
+      "status": "completed",
+      "seconds": 0.0030354580376297235,
+      "max_error": "2.22730392507682970511711372262623489901286861231526132024132690063178996230773259953843602e-52",
+      "meets_target": true,
+      "native_prepared": false,
+      "timing_samples": [
+        0.0030354580376297235,
+        0.0033024169970303774,
+        0.0025904588401317596
+      ],
+      "peak_rss_bytes": 96075776,
+      "observed_peak_rss_bytes": 71499776
+    },
+    {
+      "kind": "dense",
+      "parameters": 21,
+      "digits": 30,
+      "mode": "polynomial",
+      "degree": 40,
+      "queries": 8,
+      "repeats": 3,
+      "status": "completed",
+      "seconds": 0.006321166874840856,
+      "max_error": "8.90921570030731882046845489050493959605147444926104528096530760252715984923093039815374409e-52",
+      "meets_target": true,
+      "native_prepared": false,
+      "timing_samples": [
+        0.006321166874840856,
+        0.006986082997173071,
+        0.006087250076234341
+      ],
+      "peak_rss_bytes": 96665600,
+      "observed_peak_rss_bytes": 76333056
+    },
+    {
+      "kind": "dense",
+      "parameters": 21,
+      "digits": 30,
+      "mode": "polynomial",
+      "degree": 40,
+      "queries": 16,
+      "repeats": 3,
+      "status": "completed",
+      "seconds": 0.013275625184178352,
+      "max_error": "8.90921570030731882046845489050493959605147444926104528096530760252715984923093039815374409e-52",
+      "meets_target": true,
+      "native_prepared": false,
+      "timing_samples": [
+        0.013275625184178352,
+        0.013063166989013553,
+        0.013352334033697844
+      ],
+      "peak_rss_bytes": 97009664,
+      "observed_peak_rss_bytes": 97026048
+    },
+    {
+      "kind": "dense",
+      "parameters": 21,
+      "digits": 30,
+      "mode": "polynomial",
+      "degree": 40,
+      "queries": 32,
+      "repeats": 3,
+      "status": "completed",
+      "seconds": 0.024557875003665686,
+      "max_error": "8.90921570030731882046845489050493959605147444926104528096530760252715984923093039815374409e-52",
+      "meets_target": true,
+      "native_prepared": false,
+      "timing_samples": [
+        0.02516358415596187,
+        0.024557875003665686,
+        0.024518874939531088
+      ],
+      "peak_rss_bytes": 96518144,
+      "observed_peak_rss_bytes": 96501760
+    },
+    {
+      "kind": "dense",
+      "parameters": 21,
+      "digits": 30,
+      "mode": "polynomial",
+      "degree": 40,
+      "queries": 192,
+      "repeats": 3,
+      "status": "completed",
+      "seconds": 0.14472679188475013,
+      "max_error": "8.90921570030731882046845489050493959605147444926104528096530760252715984923093039815374409e-52",
+      "meets_target": true,
+      "native_prepared": false,
+      "timing_samples": [
+        0.1445416659116745,
+        0.14802641700953245,
+        0.14472679188475013
+      ],
+      "peak_rss_bytes": 98123776,
+      "observed_peak_rss_bytes": 98123776
+    }
+  ]
+}

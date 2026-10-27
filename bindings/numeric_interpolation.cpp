@@ -62,7 +62,7 @@ public:
     NFloatInterpolant(const std::vector<std::string>& x, const std::vector<std::string>& c,
                       size_t w, size_t d, int dg, bool ext)
         : count(x.size()), width(w), degree(d), digits(dg), extrapolate(ext) {
-        if (count<2 || degree>3 || !width || width>c.size() || c.size()!=(count-1)*width*(degree+1) || digits<2 || digits>1200)
+        if (count<2 || degree>256 || !width || width>c.size() || c.size()!=(count-1)*width*(degree+1) || digits<2 || digits>1200)
             throw std::invalid_argument("invalid nfloat interpolation layout or precision");
         check(nfloat_ctx_init(ctx,slong(std::ceil((digits+20)*std::log2(10.0))),0));
         stride=NFLOAT_CTX_DATA_NLIMBS(ctx);
@@ -112,6 +112,7 @@ public:
 }
 
 void bind_numeric_interpolation(nb::module_& m) {
+    m.attr("DENSE_POLYNOMIAL_MAX_DEGREE") = 256;
     nb::class_<DoubleInterpolant>(m,"DoubleInterpolant")
         .def(nb::init<std::vector<double>,std::vector<double>,size_t,size_t,bool>())
         .def("evaluate",&DoubleInterpolant::evaluate);

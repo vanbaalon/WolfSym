@@ -557,3 +557,11 @@ backend with boundary/interior residual checks, followed by mesh refinement and
 pseudo-arclength continuation. MP collocation needs its own method study.
 The measured D2/D3 MP and large coupled preparation costs remain optimization
 workstreams; no automatic method promotion follows from these deliveries.
+
+
+D3 optimization follow-up: [dense Taylor evaluation](physics-d3-sensitivities.md#dense-taylor-optimization-follow-up--27-october-2026)
+now uses prepared native polynomial tables for repeated MP queries and specializes
+constant Taylor factors. The 20-parameter MP workload improves 2.72x; all measured
+accuracy targets pass. Mathematica remains faster. Remaining optimization work
+includes coefficient convolutions/output conversion and D2 coupled factorization;
+D4's capability scope above is unchanged.

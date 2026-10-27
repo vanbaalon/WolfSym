@@ -154,7 +154,8 @@ D3's smooth subset is delivered; event-time/reset/grazing sensitivities and adjo
 remain separate work. D4 starts with machine BVP collocation and normalized
 boundary-layer/mode controls, then continuation through a fold. The D2 coupled
 MP factorization gap remains open, and MP variational preparation/evaluation
-requires further profiling before any automatic stiff or derivative dispatch.
+remains an optimization target. The dense-output follow-up below identifies and
+reduces one measured bottleneck; it does not enable automatic stiff dispatch.
 
 ## Measurements
 
@@ -217,3 +218,94 @@ step tolerances two orders tighter than its target-scaled residual control.
 A separate callback test exposed lost float32 provenance through generic
 Jacobian flattening; the sensitivity adapter validates the raw callback entries
 before conversion. Both are covered by regressions and the final receipts.
+
+
+## Dense Taylor optimization follow-up — 27 October 2026
+
+Profiling the 20-parameter, 30-digit control identified repeated dense polynomial
+queries as the main cost: about 71% of profiled end-to-end time was in
+`sensitivities`, mostly mpmath polynomial evaluation. Symbolic augmentation was
+not the dominant cost. The comparison below supersedes the earlier performance
+table for this follow-up; the earlier receipts remain historical evidence.
+
+Repeated MP Taylor queries now prepare the existing FLINT nfloat interpolant
+with polynomial degrees up to 256. Preparation starts on the eighth query of each
+derivative order, and at most two tables are retained per solution segment.
+Real and imaginary coefficient channels are packed separately. Original
+coefficients remain available to defect checks and polynomial event isolation.
+The existing public domain, precision and partial-solution checks still apply.
+Decimal transfer uses five guard digits beyond the integration context; native
+arithmetic has its existing additional guard precision. This is approximate point
+arithmetic, not an enclosure or a new accuracy certificate.
+
+Older extensions, absent nfloat support, degrees above 256 and contexts above
+1195 digits retain mpmath evaluation. Unsupported native arithmetic also falls
+back, with the failed route disabled for that segment/order. No trajectory or
+cross-solve cache is introduced. Taylor DAG preparation additionally specializes
+multiplication by a known constant series, avoiding convolutions with its known
+zero higher coefficients. This benefits ordinary ODEs as well as sensitivities.
+
+Both Python variants used the **same freshly built native binary**, with SHA-256
+`ffa03e02912a6fde3c9602a5c3ca0e629ef48e3f9e13755cc993f84e91898e40`.
+The baseline uses Python sources from `361c68b`; the additive native degree
+extension is unused by its old Python path. Source hashes in receipts describe
+the respective checkout files, not an assertion that the old binding source
+produced that common binary. Builds and comparisons ran outside Dropbox, with
+two compiler workers and sequential benchmark subprocesses. Each Python case
+has a 45-second/512-MiB watchdog, one warm-up and three measured repetitions.
+The complete 20-case suites passed every analytic target; peak Python RSS was
+131.2 MiB. Mathematica was rerun through Wolfbook in the existing idle kernel,
+with one warm-up and three measured repetitions and the same per-case bounds.
+No new kernel or GPU dependency was introduced.
+
+| Parameters | Derivative target | Parent Python (s) | Optimized Python (s) | Speedup | Warm Mathematica (s) |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 1e-20 | 0.02044 | 0.00976 | 2.09x | 0.00665 |
+| 4 | 1e-20 | 0.04836 | 0.01906 | 2.54x | 0.01059 |
+| 20 | 1e-20 | 0.20201 | 0.07428 | 2.72x | 0.02331 |
+
+These timings still include preparation, integration and all 192 full dense
+sensitivity outputs. Tolerances and achieved-accuracy targets did not change.
+The 20-parameter Python derivative error remains approximately 4.3e-30. Ordinary
+20-parameter refined finite differences also improve from 0.731 to 0.320 seconds
+(2.29x), because their primal Taylor solutions use the same dense evaluator.
+Machine paths were not optimized by this patch and their small timing variation
+is not a claimed gain. Mathematica remains about 3.2x faster on the largest MP
+case; the new warm Mathematica timings should not be compared with its earlier
+single-run measurements as evidence of a Python regression.
+
+A separate degree-40 crossover sweep includes fresh preparation and 1/4/8/16/32/
+192 queries for widths 1 and 21. At 192 queries the widths improve about 3.0x and
+6.5x respectively. Native preparation makes the eight-query cases slower;
+break-even in this sweep is 32 queries for width one and 16 for width 21.
+The eight-query trigger avoids preparing tables for one-shot defect evaluations;
+it is an amortization heuristic, not a universal optimal query count.
+
+Validation: 178 distinct targeted tests passed across ODEs, sensitivities, events,
+Radau, dense polynomials and existing interpolation/observable workflows. The ten
+new dense-output tests cover 30/80/200 digits, complex coefficients, mixed/zero
+rows, both derivative orders, backward integration, domain/precision rejection,
+native degree bounds, old-extension fallback and native failure fallback.
+No global release or speed superiority claim follows from these focused checks.
+
+Receipts and reproducible drivers:
+
+- [Parent warm suite](../../tests/benchmarks/physics_d3_dense_parent.json),
+  [optimized warm suite](../../tests/benchmarks/physics_d3_dense_optimized.json).
+- [Parent crossover](../../tests/benchmarks/physics_d3_dense_crossover_parent.json),
+  [optimized crossover](../../tests/benchmarks/physics_d3_dense_crossover_optimized.json).
+- [Warm Mathematica receipt](../../tests/benchmarks/physics_d3_dense_mathematica.json),
+  [WL driver](../../tests/benchmarks/physics_d3_dense_mathematica.wl).
+- [Python driver](../../tests/benchmarks/physics_d3.py): `--warm --output FILE`
+  runs the full suite; `--dense --output FILE` runs the crossover sweep.
+
+Credit Fredrik Johansson and the FLINT contributors for nfloat arithmetic, and
+Johansson and the mpmath contributors for the retained fallback. Horner evaluation
+and constant-series specialization are established techniques, implemented here
+through the existing library adapter; no third-party source was copied.
+[FLINT's primary nfloat documentation](https://github.com/flintlib/flint/blob/main/doc/source/nfloat.rst)
+describes its packed representation and rounding limitations. Existing dependency
+licenses/notices continue to apply. The native extension must be rebuilt to use
+the fast dense path; older installed binaries continue to work via the fallback.
+Remaining costs include Taylor convolutions and numeric output conversion, as
+well as the separately documented D2 coupled implicit-factorization gap.

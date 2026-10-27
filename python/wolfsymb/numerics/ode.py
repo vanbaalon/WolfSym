@@ -127,13 +127,49 @@ def _precision(data,digits):
 
 
 class _Polynomial:
-    def __init__(self,t0,coefficients,c):self.t0=t0;self.coefficients=coefficients;self.c=c
+    def __init__(self,t0,coefficients,c):
+        self.t0=t0;self.coefficients=coefficients;self.c=c
+        self._native={};self._queries=[0,0];self._native_failed=set()
     def __call__(self,t,order=0):
-        x=t-self.t0;out=[]
+        x=t-self.t0;c=self.c
+        # Retain the original coefficient table for defects and event isolation.
+        # Amortize native preparation only for repeatedly queried MP polynomials.
+        eligible=(order in (0,1) and order not in self._native_failed and 15<c.dps<=1195
+                  and hasattr(api._core,'NFloatInterpolant')
+                  and max((len(row)-1 for row in self.coefficients),default=0)
+                      <=getattr(api._core,'DENSE_POLYNOMIAL_MAX_DEGREE',0))
+        if eligible:
+            self._queries[order]+=1
+            if self._queries[order]>=8:
+                try:
+                    if order not in self._native:
+                        rows=[list(row) if order==0 else [i*row[i] for i in range(1,len(row))] for row in self.coefficients]
+                        degree=max((len(row)-1 for row in rows),default=0)
+                        degree=max(0,degree)
+                        complex_=any(c.im(v) for row in rows for v in row)
+                        packed=[]
+                        for row in rows:
+                            row=row+[c.zero]*(degree+1-len(row))
+                            packed.extend(c.nstr(c.re(v),c.dps+5) for v in row)
+                            if complex_:packed.extend(c.nstr(c.im(v),c.dps+5) for v in row)
+                        if packed:
+                            # Evaluate displacement from t0; the public solution checks
+                            # its actual domain, including backward integration.
+                            native=api._core.NFloatInterpolant(['0','1'],packed,len(rows)*(2 if complex_ else 1),degree,c.dps+5,True)
+                            self._native[order]=(native,complex_)
+                    if order in self._native:
+                        native,complex_=self._native[order]
+                        raw=native.evaluate([c.nstr(x,c.dps+5)])
+                        return [c.mpc(raw[i],raw[i+1]) for i in range(0,len(raw),2)] if complex_ else [c.mpf(v) for v in raw]
+                except (ValueError,OverflowError):
+                    # nfloat has bounded precision/exponents; retain mpmath
+                    # semantics if a represented point exceeds those limits.
+                    self._native.pop(order,None);self._native_failed.add(order)
+        out=[]
         for row in self.coefficients:
             coeff=list(row)
             for _ in range(order):coeff=[i*coeff[i] for i in range(1,len(coeff))]
-            out.append(self.c.polyval(list(reversed(coeff)),x) if coeff else self.c.mpf(0))
+            out.append(c.polyval(list(reversed(coeff)),x) if coeff else c.mpf(0))
         return out
 
 

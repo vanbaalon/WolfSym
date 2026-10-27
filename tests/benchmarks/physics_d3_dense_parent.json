@@ -1,0 +1,445 @@
+{
+  "date": "2026-10-27",
+  "python": "3.14.6",
+  "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+  "source_sha256": {
+    "python/wolfsymb/numerics/sensitivity.py": "f211b237f25710c53eeafdfa3dbe51e3487676b6d66023a0f68aa0d1cf2e2e29",
+    "python/wolfsymb/numerics/shooting.py": "a5aebf95656f8ac26abe6290bd46f3c6efda48b69e8f28ea63bbbb02b7712a25",
+    "python/wolfsymb/numerics/inverse.py": "cc7f244f36796260dd99acd652ed88d2442d5dc3b9be3090576f04562a00de34",
+    "python/wolfsymb/numerics/ode.py": "9d2f3a8d0505712d0fd19096a3f09f599fcd564f10e96a0990e2f81d6ca36d56",
+    "python/wolfsymb/numerics/ode_taylor.py": "1c2105e655ab7b16f92bb33a9ed593f25586886f1c37cedf3ef3f70727f7f5b2",
+    "bindings/numeric_interpolation.cpp": "62398763194812db97d8772aac94e50cd2a0c4037f65da0269985947a5c95480",
+    "python/wolfsymb/_core.cpython-314-darwin.so": "ffa03e02912a6fde3c9602a5c3ca0e629ef48e3f9e13755cc993f84e91898e40",
+    "tests/benchmarks/physics_d3.py": "5ae6c2e8d97b74c08bec1f6e7b4b447ee41ba5ee3b3716a6ec86bb1d57bc5c83"
+  },
+  "limits": {
+    "seconds": 45,
+    "rss_bytes": 536870912
+  },
+  "rows": [
+    {
+      "kind": "flow",
+      "parameters": 1,
+      "digits": 15,
+      "mode": "sensitivity",
+      "repeats": 3,
+      "status": "completed",
+      "seconds": 0.003032041946426034,
+      "flows": 1,
+      "evaluations": 79,
+      "max_error": "0.00000000000809691041424780498459946250888992613722795525848069699621259892683802067013465866758818324",
+      "meets_target": true,
+      "samples": 192,
+      "fd_digits": 15,
+      "timing_samples": [
+        0.003032041946426034,
+        0.002873125020414591,
+        0.0030537499114871025
+      ],
+      "peak_rss_bytes": 135086080,
+      "observed_peak_rss_bytes": 128794624
+    },
+    {
+      "kind": "flow",
+      "parameters": 1,
+      "digits": 15,
+      "mode": "difference",
+      "repeats": 3,
+      "status": "completed",
+      "seconds": 0.006482833065092564,
+      "flows": 2,
+      "evaluations": 98,
+      "max_error": "0.0000000152654320987654320987654320987654320987654320987654320987654320987654320987654323121851138",
+      "meets_target": true,
+      "samples": 192,
+      "fd_digits": 15,
+      "timing_samples": [
+        0.006330457981675863,
+        0.006817582994699478,
+        0.006482833065092564
+      ],
+      "peak_rss_bytes": 135020544,
+      "observed_peak_rss_bytes": 129646592
+    },
+    {
+      "kind": "flow",
+      "parameters": 1,
+      "digits": 30,
+      "mode": "sensitivity",
+      "repeats": 3,
+      "status": "completed",
+      "seconds": 0.020438625011593103,
+      "flows": 1,
+      "evaluations": 7,
+      "max_error": "4.78926270498776508021705536829788941390588784495930961023065037283787161489994012707068122e-30",
+      "meets_target": true,
+      "samples": 192,
+      "fd_digits": 30,
+      "timing_samples": [
+        0.020224875072017312,
+        0.020655582891777158,
+        0.020438625011593103
+      ],
+      "peak_rss_bytes": 96485376,
+      "observed_peak_rss_bytes": 96108544
+    },
+    {
+      "kind": "flow",
+      "parameters": 1,
+      "digits": 30,
+      "mode": "difference",
+      "repeats": 3,
+      "status": "completed",
+      "seconds": 0.036017749924212694,
+      "flows": 2,
+      "evaluations": 8,
+      "max_error": "0.00000000000000000000000152415790275871543209876543209876543209876543209876543213789369449862274041690791376948462",
+      "meets_target": true,
+      "samples": 192,
+      "fd_digits": 50,
+      "timing_samples": [
+        0.036017749924212694,
+        0.03599195810966194,
+        0.03638937510550022
+      ],
+      "peak_rss_bytes": 96600064,
+      "observed_peak_rss_bytes": 96600064
+    },
+    {
+      "kind": "flow",
+      "parameters": 4,
+      "digits": 15,
+      "mode": "sensitivity",
+      "repeats": 3,
+      "status": "completed",
+      "seconds": 0.004924833076074719,
+      "flows": 1,
+      "evaluations": 64,
+      "max_error": "0.000000000000927996971280183765026800702647717408914783522286298016775096415478333990855039691383475378",
+      "meets_target": true,
+      "samples": 192,
+      "fd_digits": 15,
+      "timing_samples": [
+        0.004924833076074719,
+        0.004813582869246602,
+        0.00511991698294878
+      ],
+      "peak_rss_bytes": 135725056,
+      "observed_peak_rss_bytes": 135757824
+    },
+    {
+      "kind": "flow",
+      "parameters": 4,
+      "digits": 15,
+      "mode": "difference",
+      "repeats": 3,
+      "status": "completed",
+      "seconds": 0.02408637502230704,
+      "flows": 8,
+      "evaluations": 392,
+      "max_error": "0.0000000123969750030189590629151068711508271947832387392826953266513706074145634585195026531734774",
+      "meets_target": true,
+      "samples": 192,
+      "fd_digits": 15,
+      "timing_samples": [
+        0.023852083133533597,
+        0.02408637502230704,
+        0.024359083967283368
+      ],
+      "peak_rss_bytes": 135299072,
+      "observed_peak_rss_bytes": 135249920
+    },
+    {
+      "kind": "flow",
+      "parameters": 4,
+      "digits": 30,
+      "mode": "sensitivity",
+      "repeats": 3,
+      "status": "completed",
+      "seconds": 0.048362416913732886,
+      "flows": 1,
+      "evaluations": 4,
+      "max_error": "4.92909003748903058906985389044327643714708230416450373250843909245225429773362530106207529e-30",
+      "meets_target": true,
+      "samples": 192,
+      "fd_digits": 30,
+      "timing_samples": [
+        0.04813237488269806,
+        0.048362416913732886,
+        0.04839495802298188
+      ],
+      "peak_rss_bytes": 96681984,
+      "observed_peak_rss_bytes": 96452608
+    },
+    {
+      "kind": "flow",
+      "parameters": 4,
+      "digits": 30,
+      "mode": "difference",
+      "repeats": 3,
+      "status": "completed",
+      "seconds": 0.1413804169278592,
+      "flows": 8,
+      "evaluations": 32,
+      "max_error": "0.00000000000000000000000123856659575790082719478323873928269532665137060741456356435872742395083940923684063612803",
+      "meets_target": true,
+      "samples": 192,
+      "fd_digits": 50,
+      "timing_samples": [
+        0.14129825006239116,
+        0.1413804169278592,
+        0.14276583399623632
+      ],
+      "peak_rss_bytes": 97779712,
+      "observed_peak_rss_bytes": 97779712
+    },
+    {
+      "kind": "flow",
+      "parameters": 20,
+      "digits": 15,
+      "mode": "sensitivity",
+      "repeats": 3,
+      "status": "completed",
+      "seconds": 0.01563025009818375,
+      "flows": 1,
+      "evaluations": 64,
+      "max_error": "0.0000000000000043744385114439384131791783598168765305434720478954879305771063698495075899813196625347639",
+      "meets_target": true,
+      "samples": 192,
+      "fd_digits": 15,
+      "timing_samples": [
+        0.01563025009818375,
+        0.015456875087693334,
+        0.016580292023718357
+      ],
+      "peak_rss_bytes": 136019968,
+      "observed_peak_rss_bytes": 135954432
+    },
+    {
+      "kind": "flow",
+      "parameters": 20,
+      "digits": 15,
+      "mode": "difference",
+      "repeats": 3,
+      "status": "completed",
+      "seconds": 0.11921279178932309,
+      "flows": 40,
+      "evaluations": 1960,
+      "max_error": "0.0000000107369643744385114439384131791783598168765305434720478954879305771063698495075893957517569",
+      "meets_target": true,
+      "samples": 192,
+      "fd_digits": 15,
+      "timing_samples": [
+        0.11836225003935397,
+        0.11921279178932309,
+        0.12140066688880324
+      ],
+      "peak_rss_bytes": 136298496,
+      "observed_peak_rss_bytes": 136298496
+    },
+    {
+      "kind": "flow",
+      "parameters": 20,
+      "digits": 30,
+      "mode": "sensitivity",
+      "repeats": 3,
+      "status": "completed",
+      "seconds": 0.20200641709379852,
+      "flows": 1,
+      "evaluations": 4,
+      "max_error": "4.26788421834018273461227635155675434948046271550341586253395331719640090200269012611540209e-30",
+      "meets_target": true,
+      "samples": 192,
+      "fd_digits": 30,
+      "timing_samples": [
+        0.20200641709379852,
+        0.200956542044878,
+        0.2032430418767035
+      ],
+      "peak_rss_bytes": 97927168,
+      "observed_peak_rss_bytes": 97796096
+    },
+    {
+      "kind": "flow",
+      "parameters": 20,
+      "digits": 30,
+      "mode": "difference",
+      "repeats": 3,
+      "status": "completed",
+      "seconds": 0.7312867918517441,
+      "flows": 40,
+      "evaluations": 160,
+      "max_error": "0.00000000000000000000000107531091958197835981687653054347204789548793057710636987530043700429671211783375117608266",
+      "meets_target": true,
+      "samples": 192,
+      "fd_digits": 50,
+      "timing_samples": [
+        0.7265787918586284,
+        0.7312867918517441,
+        0.7318809998687357
+      ],
+      "peak_rss_bytes": 106037248,
+      "observed_peak_rss_bytes": 105988096
+    },
+    {
+      "kind": "shooting",
+      "parameters": 1,
+      "digits": 15,
+      "mode": "sensitivity",
+      "repeats": 3,
+      "status": "completed",
+      "seconds": 0.004317915998399258,
+      "flows": 4,
+      "iterations": 3,
+      "max_error": "0.000000000274429690582767878541823431924499865639744745879319990506606378030305284394136673010486247",
+      "meets_target": true,
+      "timing_samples": [
+        0.004245541989803314,
+        0.0043741250410676,
+        0.004317915998399258
+      ],
+      "peak_rss_bytes": 135495680,
+      "observed_peak_rss_bytes": 124747776
+    },
+    {
+      "kind": "shooting",
+      "parameters": 1,
+      "digits": 15,
+      "mode": "difference",
+      "repeats": 3,
+      "status": "completed",
+      "seconds": 0.007979125017300248,
+      "flows": 19,
+      "iterations": 3,
+      "max_error": "0.000000000274806690582767878541823431924499865639744745879319990506606378030305284394136673040809157",
+      "meets_target": true,
+      "timing_samples": [
+        0.007979125017300248,
+        0.008011874975636601,
+        0.007923915982246399
+      ],
+      "peak_rss_bytes": 134873088,
+      "observed_peak_rss_bytes": 128188416
+    },
+    {
+      "kind": "shooting",
+      "parameters": 4,
+      "digits": 15,
+      "mode": "sensitivity",
+      "repeats": 3,
+      "status": "completed",
+      "seconds": 0.007972582941874862,
+      "flows": 4,
+      "iterations": 3,
+      "max_error": "0.000000000274449690582767878541823431924499865639744745879319990506606378030305284394136673018280086",
+      "meets_target": true,
+      "timing_samples": [
+        0.00897933286614716,
+        0.007962833158671856,
+        0.007972582941874862
+      ],
+      "peak_rss_bytes": 135430144,
+      "observed_peak_rss_bytes": 128516096
+    },
+    {
+      "kind": "shooting",
+      "parameters": 4,
+      "digits": 15,
+      "mode": "difference",
+      "repeats": 3,
+      "status": "completed",
+      "seconds": 0.03021829202771187,
+      "flows": 58,
+      "iterations": 3,
+      "max_error": "0.000000000274813690582767878541823431924499865639744745879319990506606378030305284394136672988309699",
+      "meets_target": true,
+      "timing_samples": [
+        0.031233124900609255,
+        0.03021829202771187,
+        0.029605790972709656
+      ],
+      "peak_rss_bytes": 135479296,
+      "observed_peak_rss_bytes": 135380992
+    },
+    {
+      "kind": "shooting",
+      "parameters": 20,
+      "digits": 15,
+      "mode": "sensitivity",
+      "repeats": 3,
+      "status": "completed",
+      "seconds": 0.06065070885233581,
+      "flows": 4,
+      "iterations": 3,
+      "max_error": "0.000000000274497690582767878541823431924499865639744745879319990506606378030305284394136672938803433",
+      "meets_target": true,
+      "timing_samples": [
+        0.06050170795060694,
+        0.0687942081131041,
+        0.06065070885233581
+      ],
+      "peak_rss_bytes": 136577024,
+      "observed_peak_rss_bytes": 136593408
+    },
+    {
+      "kind": "shooting",
+      "parameters": 20,
+      "digits": 15,
+      "mode": "difference",
+      "repeats": 3,
+      "status": "completed",
+      "seconds": 0.2834793331567198,
+      "flows": 266,
+      "iterations": 3,
+      "max_error": "0.00000000027477769058276787854182343192449986563974474587931999050660637803030528439413667304791719",
+      "meets_target": true,
+      "timing_samples": [
+        0.2853175417985767,
+        0.28184270788915455,
+        0.2834793331567198
+      ],
+      "peak_rss_bytes": 135790592,
+      "observed_peak_rss_bytes": 135823360
+    },
+    {
+      "kind": "mode",
+      "parameters": 2,
+      "digits": 15,
+      "mode": "sensitivity",
+      "repeats": 3,
+      "status": "completed",
+      "seconds": 0.0247749169357121,
+      "flows": 5,
+      "max_error": "0.000000000461658618834490999876151135313699407240790626413349376220044822419205243001773403974673538",
+      "meets_target": true,
+      "boundary_residual": "1.33254518530634e-10",
+      "timing_samples": [
+        0.0242662918753922,
+        0.0247749169357121,
+        0.024865292012691498
+      ],
+      "peak_rss_bytes": 135299072,
+      "observed_peak_rss_bytes": 135135232
+    },
+    {
+      "kind": "mode",
+      "parameters": 2,
+      "digits": 15,
+      "mode": "difference",
+      "repeats": 3,
+      "status": "completed",
+      "seconds": 0.06640858296304941,
+      "flows": 42,
+      "max_error": "0.000000000459328618834490999876151135313699407240790626413349376220044822419205243001773403250782207",
+      "meets_target": true,
+      "boundary_residual": "1.33257849199708e-10",
+      "timing_samples": [
+        0.0661431250628084,
+        0.06649762508459389,
+        0.06640858296304941
+      ],
+      "peak_rss_bytes": 136200192,
+      "observed_peak_rss_bytes": 136232960
+    }
+  ]
+}

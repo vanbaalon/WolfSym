@@ -289,3 +289,11 @@ with substantial desktop timing variation and a remaining Mathematica gap.
 [R3a events](physics-r3-events.md) adds bounded Bernstein/native root isolation,
 integer-scaled polynomial preparation and explicit fallback diagnostics. It finds
 multiple/grazing roots in supported steps; general MP stiffness remains open.
+
+
+The [D3 dense Taylor follow-up](physics-d3-sensitivities.md#dense-taylor-optimization-follow-up--27-october-2026)
+profiles repeated dense queries and reuses FLINT nfloat for prepared polynomial
+evaluation. The 20-parameter MP control improves 2.72x with unchanged targets;
+Mathematica still leads that warm comparison by about 3.2x. Ordinary MP Taylor
+solutions also benefit. Degree/precision bounds, old-native fallback, resource
+receipts and library credits are recorded in the report.

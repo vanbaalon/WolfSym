@@ -607,3 +607,19 @@ of monotonicity or root uniqueness. These adapters are not claimed novel.
 **Wolfram Research** receives credit for independent Mathematica 15.0.1
 variational-equation controls. No proprietary implementation is reproduced.
 See [D3 scope, validation and timings](physics-d3-sensitivities.md).
+
+
+## D3 dense Taylor follow-up (27 October 2026)
+
+Credit **Fredrik Johansson and the FLINT contributors** for the packed nfloat
+arithmetic used by the existing native interpolant, now also used for repeated
+Taylor dense queries through degree 256. See the
+[primary nfloat documentation](https://github.com/flintlib/flint/blob/main/doc/source/nfloat.rst)
+for representation and rounding behavior. Credit **Johansson and the mpmath
+contributors** for the retained arbitrary-precision fallback. Horner evaluation
+and constant-series specialization are established techniques, not novel methods.
+The integration adapter and guards are original local code; no dependency source
+was copied and no new runtime dependency or license was introduced.
+**Wolfram Research** supplies the independent repeated Mathematica controls.
+The [D3 follow-up](physics-d3-sensitivities.md#dense-taylor-optimization-follow-up--27-october-2026)
+records full-output before/after timings, crossover costs and the remaining gap.

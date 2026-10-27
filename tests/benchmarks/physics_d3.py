@@ -10,6 +10,15 @@ HERE=Path(__file__).resolve().parent;ROOT=HERE.parent.parent
 def one(case):
     kind=case['kind'];n=case['parameters'];d=case.get('digits',15);mode=case['mode']
     c=context(90);start=time.perf_counter()
+    if kind=='dense':
+        from wolfsymb.numerics.ode import _Polynomial
+        cc=context(d+20);degree=case['degree'];queries=case['queries']
+        rows=[[cc.one/(j+1)]*(degree+1) for j in range(n)]
+        poly=_Polynomial(cc.zero,rows,cc)
+        xs=[cc.mpf(k%7-3)/4 for k in range(queries)]
+        vals=[poly(x) for x in xs];elapsed=time.perf_counter()-start
+        error=max(abs(c.convert(v)-(1-c.convert(x)**(degree+1))/(1-c.convert(x))/(j+1)) for x,row in zip(xs,vals) for j,v in enumerate(row))
+        return dict(**case,status='completed',seconds=elapsed,max_error=str(error),meets_target=bool(error<c.mpf('1e-20')),native_prepared=bool(getattr(poly,'_native',{})))
     if kind=='mode':
         from physics_d3_mode import solve
         r=solve(mode);elapsed=time.perf_counter()-start
@@ -77,7 +86,7 @@ def bounded(case):
 
 
 if __name__=='__main__':
-    ap=argparse.ArgumentParser();ap.add_argument('--case');ap.add_argument('--output');ap.add_argument('--warm',action='store_true');args=ap.parse_args()
+    ap=argparse.ArgumentParser();ap.add_argument('--case');ap.add_argument('--output');ap.add_argument('--warm',action='store_true');ap.add_argument('--dense',action='store_true');args=ap.parse_args()
     if args.case:
         case=json.loads(args.case)
         if case.get('repeats'):
@@ -88,8 +97,14 @@ if __name__=='__main__':
         else:r=one(case)
         r['peak_rss_bytes']=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss;print(json.dumps(r))
     else:
-        files=[ROOT/'python/wolfsymb/numerics'/x for x in ['sensitivity.py','shooting.py','inverse.py','ode.py']]+[Path(w._core.__file__),Path(__file__).resolve()]
+        files=[ROOT/'python/wolfsymb/numerics'/x for x in ['sensitivity.py','shooting.py','inverse.py','ode.py','ode_taylor.py']]+[ROOT/'bindings/numeric_interpolation.cpp',Path(w._core.__file__),Path(__file__).resolve()]
         data=dict(date='2026-10-27',python=platform.python_version(),platform=platform.platform(),source_sha256={str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest() for p in files},limits={'seconds':45,'rss_bytes':512*2**20},rows=[])
+        if args.dense:
+            for n in [1,21]:
+                for queries in [1,4,8,16,32,192]:
+                    row=bounded(dict(kind='dense',parameters=n,digits=30,mode='polynomial',degree=40,queries=queries,repeats=3))
+                    data['rows'].append(row);Path(args.output).write_text(json.dumps(data,indent=2)+'\n');print(row,flush=True)
+            sys.exit(0)
         for kind in ['flow','shooting','mode']:
             for n in ([2] if kind=='mode' else [1,4,20]):
                 for d in ([15,30] if kind=='flow' else [15]):
