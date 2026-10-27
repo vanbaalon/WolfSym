@@ -60,7 +60,7 @@ class NumericFunction:
                 raise ValueError('expression has unbound variables')
             self.dimension=len(self.variables);self.precision_limit=None
             self.holomorphic=all(n.head.is_builtin and n.name not in ('abs','re','im','conjugate','arg','piecewise','floor','ceil','sign','min','max')
-                                 for e in self._expressions for n in _walk(e) if n.kind=='call')
+                                 for n in _walk_many(self._expressions) if n.kind=='call')
             self._derivatives=None
         else:
             from ..codegen import CompiledFunction

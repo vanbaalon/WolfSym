@@ -777,3 +777,5 @@ Numerical preparation follow-up: development/physics-preparation-cache.md docume
 - [Shared numerical vector programs](development/physics-vector-programs.md): joint expression DAG evaluation, dense-gradient cache improvements, bounded scalar fallback and Mathematica comparisons.
 
 - [Derivative-preparation literature review, 27 October 2026](development/physics-derivative-literature-2026-10-27.md): recent sparse differentiation/coloring research, existing native reverse-mode reuse, implementation status, credits and acceptance experiments.
+
+- [Native Hessian preparation](development/physics-hessian-preparation.md): dependency-selected reverse rows, shared preparation traversal, exact-entry tests, derivative probes and first/warm Mathematica timings.

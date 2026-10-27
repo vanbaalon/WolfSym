@@ -1,0 +1,95 @@
+{
+  "baseline_commit": "c4465ca",
+  "native_sha256": "79222797d1d442fb04cecd740e443821d0d67afc86e882c6934a681893fe9cd4",
+  "all_spectra_match": true,
+  "rows": [
+    {
+      "name": "diagonal1000",
+      "before_first_ms": 104.36875000596046,
+      "after_first_ms": 103.41312503442168,
+      "rows_only_first_ms": 101.03374999016523,
+      "cold_speedup": 1.0092408480182828,
+      "before_warm_ms": 4.872207995504141,
+      "after_warm_ms": 4.856250016018748,
+      "mathematica_first_ms": 176.059,
+      "mathematica_warm_ms": 216.281
+    },
+    {
+      "name": "chain300",
+      "before_first_ms": 36.65124997496605,
+      "after_first_ms": 34.510500030592084,
+      "rows_only_first_ms": 34.08883302472532,
+      "cold_speedup": 1.0620318437135445,
+      "before_warm_ms": 2.1029161289334297,
+      "after_warm_ms": 2.1720000077039003,
+      "mathematica_first_ms": 22.335,
+      "mathematica_warm_ms": 29.384
+    },
+    {
+      "name": "band2300",
+      "before_first_ms": 44.73241697996855,
+      "after_first_ms": 50.57075014337897,
+      "rows_only_first_ms": 44.905458111315966,
+      "cold_speedup": 0.8845511852828465,
+      "before_warm_ms": 2.3300419561564922,
+      "after_warm_ms": 2.4520838633179665,
+      "mathematica_first_ms": 37.394999999999996,
+      "mathematica_warm_ms": 30.432000000000002
+    },
+    {
+      "name": "dense20",
+      "before_first_ms": 8.611541939899325,
+      "after_first_ms": 3.131250152364373,
+      "rows_only_first_ms": 3.7982920184731483,
+      "cold_speedup": 2.7501929008759785,
+      "before_warm_ms": 0.22495794110000134,
+      "after_warm_ms": 0.18608407117426395,
+      "mathematica_first_ms": 0.578,
+      "mathematica_warm_ms": 0.30200000000000005
+    },
+    {
+      "name": "dense100",
+      "before_first_ms": 187.435207888484,
+      "after_first_ms": 37.52316697500646,
+      "rows_only_first_ms": 54.54408307559788,
+      "cold_speedup": 4.995186254223461,
+      "before_warm_ms": 1.0425420477986336,
+      "after_warm_ms": 1.055374974384904,
+      "mathematica_first_ms": 1.8,
+      "mathematica_warm_ms": 1.778
+    },
+    {
+      "name": "dense300",
+      "before_first_ms": 3861.9520000647753,
+      "after_first_ms": 309.5855840947479,
+      "rows_only_first_ms": 456.67779189534485,
+      "cold_speedup": 12.474586022335053,
+      "before_warm_ms": 5.748750176280737,
+      "after_warm_ms": 5.831416929140687,
+      "mathematica_first_ms": 15.703000000000001,
+      "mathematica_warm_ms": 19.985
+    },
+    {
+      "name": "dense400",
+      "before_first_ms": 8837.643875041977,
+      "after_first_ms": 549.3647910188884,
+      "rows_only_first_ms": 809.4546671491116,
+      "cold_speedup": 16.087022720642683,
+      "before_warm_ms": 9.351166896522045,
+      "after_warm_ms": 9.829625021666288,
+      "mathematica_first_ms": 47.985,
+      "mathematica_warm_ms": 43.115
+    },
+    {
+      "name": "fullDense100",
+      "before_first_ms": 237.25487501360476,
+      "after_first_ms": 90.88066685944796,
+      "rows_only_first_ms": 103.5597079899162,
+      "cold_speedup": 2.6106198734273454,
+      "before_warm_ms": 1.626084093004465,
+      "after_warm_ms": 1.4179579447954893,
+      "mathematica_first_ms": 40.577000000000005,
+      "mathematica_warm_ms": 39.745000000000005
+    }
+  ]
+}

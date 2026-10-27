@@ -8,7 +8,7 @@ import random
 from functools import lru_cache
 from .. import api
 from ..errors import UnsupportedDomainError
-from .functions import NumericFunction, _walk
+from .functions import NumericFunction, _walk_many
 from .cache import caches, context_key, assumption_key, _MISSING
 from .values import context, scalar, from_point, input_precision
 
@@ -86,15 +86,21 @@ def _derivatives(expr, variables):
     # structural zero from a numerical sample or drop a small coefficient.
     for i,g in enumerate(gradient):
         api.check_abort()
-        for j in sorted(columns[v] for v in api.free_symbols(g) if v in columns):
-            e=api.diff(g,variables[j])
+        js=sorted(columns[v] for v in api.free_symbols(g) if v in columns)
+        # One native reverse pass shares work across a coupled row. Keep scalar
+        # differentiation for tiny rows and heads unsupported by reverse mode.
+        if len(js)>=3:
+            try:row=api.gradient(g,[variables[j] for j in js])
+            except UnsupportedDomainError:row=[api.diff(g,variables[j]) for j in js]
+        else:row=[api.diff(g,variables[j]) for j in js]
+        for j,e in zip(js,row):
             if e!=zero:entries[i*n+j]=e
     bandwidth=max((abs(k//n-k%n) for k in entries),default=0)
     if bandwidth>max(1,n//4) or any(entries.get((k%n)*n+k//n,zero)!=e for k,e in entries.items()):
         bandwidth=None
     positions=range(n*n) if len(entries)==n*n else tuple(entries)
     hessian=_HessianLayout(n,positions,tuple(entries.values()),bandwidth)
-    return gradient,hessian,all(not api.free_symbols(e) for e in hessian.expressions)
+    return gradient,hessian,all(not api.free_symbols(e) for e in set(hessian.expressions))
 
 
 class _Prepared:
@@ -192,7 +198,7 @@ def _prepared_derivatives(expression,variables,ctx):
         g,h,quadratic=_derivatives(expression,variables)
         bundle=(g,h,quadratic,_Prepared(expression,variables,ctx),
                 _Prepared(g,variables,ctx),_PreparedHessian(h,variables,ctx))
-        nodes=set(n for e in set((expression,)+g+h.expressions) for n in _walk(e))
+        nodes=set(_walk_many(set((expression,)+g+h.expressions)))
         weight=1024+24*(1+len(g))+(24 if isinstance(h.positions,range) else 60)*len(h.expressions)+96*len(nodes)+16*len(variables)+bundle[5].storage_bytes
         api.check_abort()
         cache.put(key,bundle,weight)

@@ -1,5 +1,7 @@
 # Derivative preparation: literature review and next experiments
 
+**Implemented follow-up:** [native Hessian preparation](physics-hessian-preparation.md) reuses dependency-selected reverse-gradient rows and shared graph inspection. The measurements and review status below describe their original commits.
+
 Reviewed 27 October 2026 against commit `5085cf4`. This is a source/code review,
 not a new algorithm implementation or benchmark campaign. Recent references below
 include September–October 2026 preprints; their results have not been reproduced

@@ -329,3 +329,19 @@ CasADi remains architectural inspiration for shared function generation as credi
 above. SparseMatrixColorings, asdex/JAX and Enzyme are not new dependencies. Exact
 nonzero preservation, arbitrary-precision contracts and full curvature diagnostics
 remain unchanged. No GPU, WolfNum, new solver or new speed measurement is claimed.
+
+## Native Hessian preparation follow-up
+
+The [Hessian preparation change](physics-hessian-preparation.md) reuses WolfSymb's
+existing C++ reverse-mode symbolic gradient in `cpp/expr/ops.cpp`. It batches
+dependent entries in each row and preserves scalar fallback. Shared preparation
+inspection reuses the vector-program traversal already credited above. This is
+an integration of existing derivative and DAG mechanisms, not a new AD algorithm.
+
+The recent ASD/coloring, Enzyme and molecular-Hessian papers in the dated review
+remain research references: no sparse coloring, HVP backend, GPU code, external
+source implementation or truncated derivative scheme is added here. Python and
+existing numerical libraries retain their preceding attribution. Wolfram Research
+provides fresh first/warm FindMinimum comparisons through the existing Wolfbook
+kernel; benchmark expressions are authored, including a general dense rational
+quadratic as a control for the earlier low-rank dense fixture.

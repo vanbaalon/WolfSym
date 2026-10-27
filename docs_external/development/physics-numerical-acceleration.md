@@ -1,6 +1,8 @@
 # Numerical acceleration after Stage 5
 
-**Literature and next experiments (27 October 2026):** [derivative-preparation review](physics-derivative-literature-2026-10-27.md) checks 2024–2026 primary sources and existing native reverse-mode code. First compare native Hessian/row reuse; sparse coloring and compiler/GPU methods remain proposals.
+**Native Hessian preparation follow-up:** [dependency-selected reverse rows and shared graph inspection](physics-hessian-preparation.md) implement the first literature-review experiment, with first-call and warm Mathematica comparisons.
+
+**Literature and next experiments (27 October 2026):** [derivative-preparation review](physics-derivative-literature-2026-10-27.md) checks 2024–2026 primary sources and existing native reverse-mode code. Native row reuse is now measured and implemented in the follow-up above; sparse coloring and compiler/GPU methods remain proposals.
 
 **Shared vector-program follow-up:** [joint numerical evaluation](physics-vector-programs.md) removes gradient-program cache churn in the 300/400-variable dense benchmarks, with fresh Mathematica comparisons and bounded scalar fallback.
 
