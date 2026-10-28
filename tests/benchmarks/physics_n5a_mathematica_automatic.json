@@ -1,0 +1,228 @@
+{
+  "version": "15.0.1 for Mac OS X ARM (64-bit) (July 2, 2026)",
+  "date": "2026-10-28",
+  "scope": "symbolic preparation + NDSolveValue automatic integration + 64 full-state outputs; analytic oracle outside timing; 1 warm-up, 3 measured runs; 30 seconds / 512 MiB each",
+  "cases": [
+    {
+      "states": 2,
+      "digits": 30,
+      "status": "passed",
+      "median_seconds": 0.00438,
+      "runs": [
+        {
+          "states": 2,
+          "digits": 30,
+          "seconds": 0.00438,
+          "max_error": "3.29204088064422115053494654869345023`7.311981586169356*^-23",
+          "passed": true,
+          "output_values": 128
+        },
+        {
+          "states": 2,
+          "digits": 30,
+          "seconds": 0.004723,
+          "max_error": "3.29204088064422115053494654869345023`7.311981586169356*^-23",
+          "passed": true,
+          "output_values": 128
+        },
+        {
+          "states": 2,
+          "digits": 30,
+          "seconds": 0.004097,
+          "max_error": "3.29204088064422115053494654869345023`7.311981586169356*^-23",
+          "passed": true,
+          "output_values": 128
+        }
+      ]
+    },
+    {
+      "states": 20,
+      "digits": 30,
+      "status": "passed",
+      "median_seconds": 0.10452,
+      "runs": [
+        {
+          "states": 20,
+          "digits": 30,
+          "seconds": 0.046817,
+          "max_error": "3.47440783067452725284535008041500166`7.327126479863192*^-23",
+          "passed": true,
+          "output_values": 1280
+        },
+        {
+          "states": 20,
+          "digits": 30,
+          "seconds": 0.141411,
+          "max_error": "3.47440783067452725284535008041500166`7.327126479863192*^-23",
+          "passed": true,
+          "output_values": 1280
+        },
+        {
+          "states": 20,
+          "digits": 30,
+          "seconds": 0.10452,
+          "max_error": "3.47440783067452725284535008041500166`7.327126479863192*^-23",
+          "passed": true,
+          "output_values": 1280
+        }
+      ]
+    },
+    {
+      "states": 64,
+      "digits": 30,
+      "status": "passed",
+      "median_seconds": 0.220984,
+      "runs": [
+        {
+          "states": 64,
+          "digits": 30,
+          "seconds": 0.234937,
+          "max_error": "3.18511039082937451869756431850052511`7.289370173572246*^-23",
+          "passed": true,
+          "output_values": 4096
+        },
+        {
+          "states": 64,
+          "digits": 30,
+          "seconds": 0.220984,
+          "max_error": "3.18511039082937451869756431850052511`7.289370173572246*^-23",
+          "passed": true,
+          "output_values": 4096
+        },
+        {
+          "states": 64,
+          "digits": 30,
+          "seconds": 0.15265,
+          "max_error": "3.18511039082937451869756431850052511`7.289370173572246*^-23",
+          "passed": true,
+          "output_values": 4096
+        }
+      ]
+    },
+    {
+      "states": 128,
+      "digits": 30,
+      "status": "passed",
+      "median_seconds": 0.38143,
+      "runs": [
+        {
+          "states": 128,
+          "digits": 30,
+          "seconds": 0.342318,
+          "max_error": "3.13900466089300702771451743524322293`7.28303764524289*^-23",
+          "passed": true,
+          "output_values": 8192
+        },
+        {
+          "states": 128,
+          "digits": 30,
+          "seconds": 0.38143,
+          "max_error": "3.13900466089300702771451743524322293`7.28303764524289*^-23",
+          "passed": true,
+          "output_values": 8192
+        },
+        {
+          "states": 128,
+          "digits": 30,
+          "seconds": 0.384572,
+          "max_error": "3.13900466089300702771451743524322293`7.28303764524289*^-23",
+          "passed": true,
+          "output_values": 8192
+        }
+      ]
+    },
+    {
+      "states": 2,
+      "digits": 50,
+      "status": "passed",
+      "median_seconds": 0.560532,
+      "runs": [
+        {
+          "states": 2,
+          "digits": 50,
+          "seconds": 0.441375,
+          "max_error": "1.880371421945964966741938652026843025`9.068760008635895*^-41",
+          "passed": true,
+          "output_values": 128
+        },
+        {
+          "states": 2,
+          "digits": 50,
+          "seconds": 0.578713,
+          "max_error": "1.880371421945964966741938652026843025`9.068760008635895*^-41",
+          "passed": true,
+          "output_values": 128
+        },
+        {
+          "states": 2,
+          "digits": 50,
+          "seconds": 0.560532,
+          "max_error": "1.880371421945964966741938652026843025`9.068760008635895*^-41",
+          "passed": true,
+          "output_values": 128
+        }
+      ]
+    },
+    {
+      "states": 20,
+      "digits": 50,
+      "status": "failed_or_limited"
+    },
+    {
+      "states": 64,
+      "digits": 50,
+      "status": "failed_or_limited"
+    },
+    {
+      "states": 128,
+      "digits": 50,
+      "status": "failed_or_limited"
+    },
+    {
+      "states": 2,
+      "digits": 100,
+      "status": "failed_or_limited"
+    },
+    {
+      "states": 20,
+      "digits": 100,
+      "status": "failed_or_limited"
+    },
+    {
+      "states": 64,
+      "digits": 100,
+      "status": "failed_or_limited"
+    },
+    {
+      "states": 128,
+      "digits": 100,
+      "status": "failed_or_limited"
+    },
+    {
+      "states": 2,
+      "digits": 200,
+      "status": "failed_or_limited"
+    },
+    {
+      "states": 20,
+      "digits": 200,
+      "status": "failed_or_limited"
+    },
+    {
+      "states": 64,
+      "digits": 200,
+      "status": "failed_or_limited"
+    },
+    {
+      "states": 128,
+      "digits": 200,
+      "status": "failed_or_limited"
+    }
+  ],
+  "source": "(* Bounded full-output coupled linear flow; evaluated through the existing Wolfbook kernel.\n   Set PhysicsN5ACases to a small list of {dimension, digits} before Get to run a batch. *)\nModule[{run,rows={},case,n,d,path=FileNameJoin[{DirectoryName[$InputFileName],\"physics_n5a_mathematica.json\"}],old,one,results,times},\n run[n_,d_] := Module[{u,t,eq,sol,values,xs,elapsed,error,truth},\n   elapsed=First@AbsoluteTiming[\n     u=Table[Unique[\"n5y\"],{n}];xs=Table[k/256,{k,64}];\n     eq=Join[{u[[1]]'[t]==u[[1]][t]},Table[u[[i]]'[t]==u[[i]][t]+u[[i-1]][t],{i,2,n}],Table[u[[i]][0]==1,{i,n}]];\n     sol=NDSolveValue[eq,u,{t,0,1/4},WorkingPrecision->d+20,AccuracyGoal->d-6,PrecisionGoal->d-6,InterpolationOrder->All,MaxSteps->10000];\n     If[!MatchQ[sol,{__InterpolatingFunction}]||!And@@(#[\"Domain\"][[1,2]]>=1/4&/@sol),Return[$Failed]];\n     values=Table[N[(#[x]&/@sol),d],{x,xs}]];\n   truth=Table[With[{xx=N[x,d+50]},Exp[xx]Accumulate[FoldList[#1*xx/#2&,N[1,d+50],Range[n-1]]]],{x,xs}];\n   error=Max[Abs[Flatten[values-truth]]];\n   <|\"states\"->n,\"digits\"->d,\"seconds\"->elapsed,\"max_error\"->ToString[error,InputForm],\n     \"passed\"->TrueQ[error<10^(-d+10)],\"output_values\"->64*n|>\n ];\n old=If[FileExistsQ[path],Import[path,\"RawJSON\"],<||>];rows=Lookup[old,\"cases\",{}];\n Do[n=case[[1]];d=case[[2]];\n   one=TimeConstrained[MemoryConstrained[Quiet[Check[run[n,d],$Failed]],512*1024^2,$Failed],30,$Failed];\n   If[AssociationQ[one]&&TrueQ[one[\"passed\"]],\n      results=Table[TimeConstrained[MemoryConstrained[Quiet[Check[run[n,d],$Failed]],512*1024^2,$Failed],30,$Failed],{3}];\n      one=If[And@@(AssociationQ[#]&&TrueQ[#[\"passed\"]]&/@results),\n         <|\"states\"->n,\"digits\"->d,\"status\"->\"passed\",\"median_seconds\"->Median[Lookup[results,\"seconds\"]],\"runs\"->results|>,\n         <|\"states\"->n,\"digits\"->d,\"status\"->\"failed_or_limited\"|>],\n      one=<|\"states\"->n,\"digits\"->d,\"status\"->\"failed_or_limited\"|>];\n   rows=Select[rows,!(#[\"states\"]==n&&#[\"digits\"]==d)&];AppendTo[rows,one];\n   Export[path,<|\"version\"->$Version,\"date\"->\"2026-10-28\",\"scope\"->\"symbolic preparation + NDSolveValue automatic integration + 64 full-state outputs; analytic oracle outside timing; 1 warm-up, 3 measured runs; 30 seconds / 512 MiB each\",\"cases\"->rows|>,\"RawJSON\"],\n   {case,PhysicsN5ACases}];\n Grid[Prepend[({#[\"states\"],#[\"digits\"],#[\"status\"],Lookup[#,\"median_seconds\",\"unavailable\"]}&/@rows),{\"states\",\"digits\",\"status\",\"seconds\"}],Frame->All]\n]\n",
+  "source_sha256": "3ed4fbe464bdb5e4c6a77b28e026468be90af8e3f3f7c83325f5f566d5b2a6a5",
+  "operations": [
+    "8935410a-b208-4605-b3e3-446612b9c5f9",
+    "2ae998ca-5673-4100-a83f-b5de1008aa8d"
+  ]
+}

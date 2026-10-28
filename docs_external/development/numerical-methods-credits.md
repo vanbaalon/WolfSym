@@ -789,3 +789,27 @@ macOS ARM64 / VS Code 1.142.0; it does not qualify a Wolfbook or WolfSymb releas
   uses documented `NDSolveValue` shooting and `NIntegrate`; it is not a proprietary
   continuation implementation. See the [delivery report](physics-n4b-continuation.md)
   for scope, matched-output checks and timing limitations.
+
+
+## N5a dyadic multiprecision dense output (28 October 2026)
+
+- Fredrik Johansson and the FLINT contributors provide the existing arithmetic
+  backend: [nfloat](https://flintlib.org/doc/nfloat.html) and
+  [arf](https://flintlib.org/doc/arf.html). Fixed-precision packed storage and
+  Horner evaluation were already used by WolfSymb. This packet adds exact
+  mantissa/exponent transport and a bounded degree extension; it does not claim
+  a new polynomial evaluation algorithm or correctly rounded nfloat arithmetic.
+- mpmath contributors provide the represented binary points and context rounding.
+  The Python Software Foundation/CPython contributors provide the public
+  [integer native-byte API](https://docs.python.org/3/c-api/long.html), introduced
+  in Python 3.13. The existing nanobind dependency provides the binding layer.
+  Internal mpf tuple validation, resource guards, old-extension fallback and
+  fixtures are authored integration work, informed by WolfSymb's existing
+  native MP linear adapter. No upstream source is copied or newly vendored.
+- Wolfram Research's [extrapolation method documentation](https://reference.wolfram.com/language/tutorial/NDSolveExtrapolation.html)
+  informs the high-precision NDSolveValue reference configuration. Its
+  Bulirsch–Stoer/Aitken–Neville lineage is a comparison method, not code ported
+  into WolfSymb. No extra package or proprietary implementation is included.
+- Tested dependency versions and the before/after/native source receipts are in
+  the [N5a report](physics-n5a-dyadic-dense.md). Existing dependency licenses and
+  notices remain in force; this packet introduces no new dependency.

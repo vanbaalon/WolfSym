@@ -774,3 +774,5 @@ Get more detail on demand:
 - oddQ(n) — true if n is an odd integer
 
 Continuation N4b/D4b: continue_bvp follows two (scalar parameter, BVPSolution) seeds using secant pseudo-arclength correction. BVPBranch stores accepted physical solutions, bounded attempt diagnostics, trace identity and sampled turning intervals. Real machine one-parameter only; no certified folds, branch switching, stability analysis, MP or live BVP controls. See reference/guide-numeric-continuation.md and development/physics-n4b-continuation.md. Next numerical priority: N5 MP throughput.
+
+N5a MP dense output: repeated Taylor/Radau polynomial queries use exact internal dyadic transfer on supported rebuilt CPython 3.13+ little-endian 64-bit FLINT extensions; native degree cap 512. Public NumericArray values remain approximate with unchanged precision and domain contracts. Older binaries retain decimal/mpmath fallback. See development/physics-n5a-dyadic-dense.md. Next: N5b Taylor coefficient preparation.

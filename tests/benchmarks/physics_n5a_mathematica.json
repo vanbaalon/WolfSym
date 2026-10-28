@@ -1,0 +1,417 @@
+{
+  "version": "15.0.1 for Mac OS X ARM (64-bit) (July 2, 2026)",
+  "date": "2026-10-28",
+  "scope": "symbolic preparation + NDSolveValue Extrapolation/ExplicitModifiedMidpoint integration + 64 full-state outputs; analytic oracle outside timing; 1 warm-up, 3 measured runs; 30 seconds / 512 MiB each",
+  "cases": [
+    {
+      "states": 2,
+      "digits": 30,
+      "status": "passed",
+      "median_seconds": 0.01998,
+      "runs": [
+        {
+          "states": 2,
+          "digits": 30,
+          "seconds": 0.020191,
+          "max_error": "4.57394351870540899572442637437`1.4548071639390205*^-29",
+          "passed": true,
+          "output_values": 128
+        },
+        {
+          "states": 2,
+          "digits": 30,
+          "seconds": 0.01998,
+          "max_error": "4.57394351870540899572442637437`1.4548071639390205*^-29",
+          "passed": true,
+          "output_values": 128
+        },
+        {
+          "states": 2,
+          "digits": 30,
+          "seconds": 0.018415,
+          "max_error": "4.57394351870540899572442637437`1.4548071639390205*^-29",
+          "passed": true,
+          "output_values": 128
+        }
+      ]
+    },
+    {
+      "states": 20,
+      "digits": 30,
+      "status": "passed",
+      "median_seconds": 0.213031,
+      "runs": [
+        {
+          "states": 20,
+          "digits": 30,
+          "seconds": 0.286321,
+          "max_error": "1.00424912977295711390925997395299`3.78469422311654*^-26",
+          "passed": true,
+          "output_values": 1280
+        },
+        {
+          "states": 20,
+          "digits": 30,
+          "seconds": 0.213031,
+          "max_error": "1.00424912977295711390925997395299`3.78469422311654*^-26",
+          "passed": true,
+          "output_values": 1280
+        },
+        {
+          "states": 20,
+          "digits": 30,
+          "seconds": 0.180011,
+          "max_error": "1.00424912977295711390925997395299`3.78469422311654*^-26",
+          "passed": true,
+          "output_values": 1280
+        }
+      ]
+    },
+    {
+      "states": 64,
+      "digits": 30,
+      "status": "passed",
+      "median_seconds": 0.613007,
+      "runs": [
+        {
+          "states": 64,
+          "digits": 30,
+          "seconds": 0.577824,
+          "max_error": "1.0039474377681558558356115060059`3.78456373472111*^-26",
+          "passed": true,
+          "output_values": 4096
+        },
+        {
+          "states": 64,
+          "digits": 30,
+          "seconds": 0.894077,
+          "max_error": "1.0039474377681558558356115060059`3.78456373472111*^-26",
+          "passed": true,
+          "output_values": 4096
+        },
+        {
+          "states": 64,
+          "digits": 30,
+          "seconds": 0.613007,
+          "max_error": "1.0039474377681558558356115060059`3.78456373472111*^-26",
+          "passed": true,
+          "output_values": 4096
+        }
+      ]
+    },
+    {
+      "states": 128,
+      "digits": 30,
+      "status": "passed",
+      "median_seconds": 1.100766,
+      "runs": [
+        {
+          "states": 128,
+          "digits": 30,
+          "seconds": 0.886176,
+          "max_error": "1.00391030158967954306481944093581`3.7845476698006943*^-26",
+          "passed": true,
+          "output_values": 8192
+        },
+        {
+          "states": 128,
+          "digits": 30,
+          "seconds": 1.100766,
+          "max_error": "1.00391030158967954306481944093581`3.7845476698006943*^-26",
+          "passed": true,
+          "output_values": 8192
+        },
+        {
+          "states": 128,
+          "digits": 30,
+          "seconds": 1.250693,
+          "max_error": "1.00391030158967954306481944093581`3.7845476698006943*^-26",
+          "passed": true,
+          "output_values": 8192
+        }
+      ]
+    },
+    {
+      "states": 2,
+      "digits": 50,
+      "status": "passed",
+      "median_seconds": 0.069804,
+      "runs": [
+        {
+          "states": 2,
+          "digits": 50,
+          "seconds": 0.069804,
+          "max_error": "3.0405194090611163511271873141`1.2774641465789867*^-49",
+          "passed": true,
+          "output_values": 128
+        },
+        {
+          "states": 2,
+          "digits": 50,
+          "seconds": 0.063027,
+          "max_error": "3.0405194090611163511271873141`1.2774641465789867*^-49",
+          "passed": true,
+          "output_values": 128
+        },
+        {
+          "states": 2,
+          "digits": 50,
+          "seconds": 0.090608,
+          "max_error": "3.0405194090611163511271873141`1.2774641465789867*^-49",
+          "passed": true,
+          "output_values": 128
+        }
+      ]
+    },
+    {
+      "states": 20,
+      "digits": 50,
+      "status": "passed",
+      "median_seconds": 0.841928,
+      "runs": [
+        {
+          "states": 20,
+          "digits": 50,
+          "seconds": 0.985446,
+          "max_error": "4.260536371123377700434676794651`3.4123170361688313*^-47",
+          "passed": true,
+          "output_values": 1280
+        },
+        {
+          "states": 20,
+          "digits": 50,
+          "seconds": 0.841928,
+          "max_error": "4.260536371123377700434676794651`3.4123170361688313*^-47",
+          "passed": true,
+          "output_values": 1280
+        },
+        {
+          "states": 20,
+          "digits": 50,
+          "seconds": 0.798744,
+          "max_error": "4.260536371123377700434676794651`3.4123170361688313*^-47",
+          "passed": true,
+          "output_values": 1280
+        }
+      ]
+    },
+    {
+      "states": 64,
+      "digits": 50,
+      "status": "passed",
+      "median_seconds": 2.28516,
+      "runs": [
+        {
+          "states": 64,
+          "digits": 50,
+          "seconds": 2.28516,
+          "max_error": "4.246657058480624795654725618559`3.410899949725158*^-47",
+          "passed": true,
+          "output_values": 4096
+        },
+        {
+          "states": 64,
+          "digits": 50,
+          "seconds": 2.176755,
+          "max_error": "4.246657058480624795654725618559`3.410899949725158*^-47",
+          "passed": true,
+          "output_values": 4096
+        },
+        {
+          "states": 64,
+          "digits": 50,
+          "seconds": 2.373248,
+          "max_error": "4.246657058480624795654725618559`3.410899949725158*^-47",
+          "passed": true,
+          "output_values": 4096
+        }
+      ]
+    },
+    {
+      "states": 128,
+      "digits": 50,
+      "status": "passed",
+      "median_seconds": 4.795278,
+      "runs": [
+        {
+          "states": 128,
+          "digits": 50,
+          "seconds": 4.311751,
+          "max_error": "4.244514175633211612950369091727`3.4106807474054546*^-47",
+          "passed": true,
+          "output_values": 8192
+        },
+        {
+          "states": 128,
+          "digits": 50,
+          "seconds": 5.292379,
+          "max_error": "4.244514175633211612950369091727`3.4106807474054546*^-47",
+          "passed": true,
+          "output_values": 8192
+        },
+        {
+          "states": 128,
+          "digits": 50,
+          "seconds": 4.795278,
+          "max_error": "4.244514175633211612950369091727`3.4106807474054546*^-47",
+          "passed": true,
+          "output_values": 8192
+        }
+      ]
+    },
+    {
+      "states": 2,
+      "digits": 100,
+      "status": "passed",
+      "median_seconds": 0.860359,
+      "runs": [
+        {
+          "states": 2,
+          "digits": 100,
+          "seconds": 0.860359,
+          "max_error": "2.007928466655297266`3.0972646033306046*^-97",
+          "passed": true,
+          "output_values": 128
+        },
+        {
+          "states": 2,
+          "digits": 100,
+          "seconds": 0.6678,
+          "max_error": "2.007928466655297266`3.0972646033306046*^-97",
+          "passed": true,
+          "output_values": 128
+        },
+        {
+          "states": 2,
+          "digits": 100,
+          "seconds": 0.877471,
+          "max_error": "2.007928466655297266`3.0972646033306046*^-97",
+          "passed": true,
+          "output_values": 128
+        }
+      ]
+    },
+    {
+      "states": 20,
+      "digits": 100,
+      "status": "passed",
+      "median_seconds": 7.633709,
+      "runs": [
+        {
+          "states": 20,
+          "digits": 100,
+          "seconds": 7.764725,
+          "max_error": "8.974826451970993519`3.735878818339933*^-97",
+          "passed": true,
+          "output_values": 1280
+        },
+        {
+          "states": 20,
+          "digits": 100,
+          "seconds": 7.633709,
+          "max_error": "8.974826451970993519`3.735878818339933*^-97",
+          "passed": true,
+          "output_values": 1280
+        },
+        {
+          "states": 20,
+          "digits": 100,
+          "seconds": 7.583238,
+          "max_error": "8.974826451970993519`3.735878818339933*^-97",
+          "passed": true,
+          "output_values": 1280
+        }
+      ]
+    },
+    {
+      "states": 64,
+      "digits": 100,
+      "status": "passed",
+      "median_seconds": 28.099977,
+      "runs": [
+        {
+          "states": 64,
+          "digits": 100,
+          "seconds": 15.738984,
+          "max_error": "4.659401734839113647`3.451182916095021*^-97",
+          "passed": true,
+          "output_values": 4096
+        },
+        {
+          "states": 64,
+          "digits": 100,
+          "seconds": 28.099977,
+          "max_error": "4.659401734839113647`3.451182916095021*^-97",
+          "passed": true,
+          "output_values": 4096
+        },
+        {
+          "states": 64,
+          "digits": 100,
+          "seconds": 28.721256,
+          "max_error": "4.659401734839113647`3.451182916095021*^-97",
+          "passed": true,
+          "output_values": 4096
+        }
+      ]
+    },
+    {
+      "states": 128,
+      "digits": 100,
+      "status": "failed_or_limited",
+      "warmup": {
+        "passed": false,
+        "reason": "\"time_limit\"",
+        "messages": []
+      }
+    },
+    {
+      "states": 2,
+      "digits": 200,
+      "status": "failed_or_limited",
+      "warmup": {
+        "passed": false,
+        "reason": "\"time_limit\"",
+        "messages": []
+      }
+    },
+    {
+      "states": 20,
+      "digits": 200,
+      "status": "failed_or_limited",
+      "warmup": {
+        "passed": false,
+        "reason": "\"time_limit\"",
+        "messages": []
+      }
+    },
+    {
+      "states": 64,
+      "digits": 200,
+      "status": "failed_or_limited",
+      "warmup": {
+        "passed": false,
+        "reason": "\"time_limit\"",
+        "messages": []
+      }
+    },
+    {
+      "states": 128,
+      "digits": 200,
+      "status": "failed_or_limited",
+      "warmup": {
+        "passed": false,
+        "reason": "\"time_limit\"",
+        "messages": []
+      }
+    }
+  ],
+  "source_sha256": "08bb4288e23b80b89ecaaee77c8effe2843129f0a7f9acc2cccbd5d5473ce680",
+  "operations": [
+    "ae83a64b-3a58-4d0e-9e95-499c5dc45e6c",
+    "d31d0da9-7387-4fcc-87f2-818220100bef",
+    "1a5e69d0-7930-404d-9b3e-f924e3068067",
+    "75b2f429-7521-401b-8478-992c9ca09146"
+  ],
+  "batch_note": "First batch hit 125-second outer deadline after 10 completed cases; retained cases preserved, missing cases rerun in smaller batches. Per-run limit remained 30 seconds / 512 MiB additional memory throughout."
+}

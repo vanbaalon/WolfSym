@@ -99,3 +99,15 @@ source/runtime dependencies. Bounded caching reuses only reference spline values
 within one corrector. Broader branch discovery, stability and MP method studies
 remain proposals. Other entries in this research register retain their stated
 proposal/experiment status.
+
+
+## N5a implementation decision (28 October 2026)
+
+Profiling chose representation transfer before a new arithmetic algorithm.
+The existing FLINT nfloat/Horner path formatted coefficients, arguments and
+results as decimal text; CPython's public integer byte APIs and FLINT arf permit
+exact dyadic transfer without that intermediate. The bounded implementation,
+compatibility fallback, honest timing limitations and attribution are recorded
+in [N5a](physics-n5a-dyadic-dense.md). This delivers the first N5 experiment only.
+Taylor coefficient kernels and structured Radau factors still need separate
+profiles and acceptance evidence; no SciML/LinearSolve code has been adopted.

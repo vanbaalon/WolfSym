@@ -147,19 +147,23 @@ class _Polynomial:
                         degree=max((len(row)-1 for row in rows),default=0)
                         degree=max(0,degree)
                         complex_=any(c.im(v) for row in rows for v in row)
+                        binary=hasattr(api._core.NFloatInterpolant,'from_mpf')
+                        pack=(lambda v:v) if binary else (lambda v:c.nstr(v,c.dps+5))
                         packed=[]
                         for row in rows:
                             row=row+[c.zero]*(degree+1-len(row))
-                            packed.extend(c.nstr(c.re(v),c.dps+5) for v in row)
-                            if complex_:packed.extend(c.nstr(c.im(v),c.dps+5) for v in row)
+                            packed.extend(pack(c.re(v)) for v in row)
+                            if complex_:packed.extend(pack(c.im(v)) for v in row)
                         if packed:
                             # Evaluate displacement from t0; the public solution checks
                             # its actual domain, including backward integration.
-                            native=api._core.NFloatInterpolant(['0','1'],packed,len(rows)*(2 if complex_ else 1),degree,c.dps+5,True)
+                            constructor=api._core.NFloatInterpolant.from_mpf if binary else api._core.NFloatInterpolant
+                            knots=[c.zero,c.one] if binary else ['0','1']
+                            native=constructor(knots,packed,len(rows)*(2 if complex_ else 1),degree,c.dps+5,True)
                             self._native[order]=(native,complex_)
                     if order in self._native:
                         native,complex_=self._native[order]
-                        raw=native.evaluate([c.nstr(x,c.dps+5)])
+                        raw=native.evaluate_mpf([x]) if hasattr(native,'evaluate_mpf') else native.evaluate([c.nstr(x,c.dps+5)])
                         return [c.mpc(raw[i],raw[i+1]) for i in range(0,len(raw),2)] if complex_ else [c.mpf(v) for v in raw]
                 except (ValueError,OverflowError):
                     # nfloat has bounded precision/exponents; retain mpmath

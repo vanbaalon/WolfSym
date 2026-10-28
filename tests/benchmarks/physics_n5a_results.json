@@ -1,0 +1,1683 @@
+{
+  "parent": "c10af991fb30ea4c47453886e8ce2e3ab60544d5",
+  "python": "3.14.6",
+  "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+  "native_sha256": "c60b18ade3d3a31e109d1fb400a0a5f68744a3193cfe90d69bb917ca942bcb03",
+  "source_sha256": {
+    "python/wolfsymb/numerics/ode.py": "97afa3f866783921a715fca06cac06e4ed992065fea486db635c5c7629f92c52",
+    "bindings/numeric_interpolation.cpp": "cfabc19716a0d4ff67a6b14d8c12f22c5159998615bd0b98f9d0ea45ebad9d99",
+    "bindings/numeric_dyadic.hpp": "78e44f11cfc134b44a52ab0b3530138860011b9b5ab5553367b103abb19f5709",
+    "tests/benchmarks/physics_n5a_dense.py": "f1f5321f234f5c92a1e131f61107afed362bfcc236f99b185a24cefb785510ad"
+  },
+  "scope": "whole symbolic preparation, coupled Taylor solve and all 64 full-state public NumericArray outputs; oracle outside timing",
+  "limits": {
+    "seconds_per_process": 60,
+    "rss_bytes": 536870912
+  },
+  "cases": [
+    {
+      "states": 2,
+      "digits": 30,
+      "variant": "parent",
+      "repeats": 3,
+      "status": "passed",
+      "median_seconds": 0.004341291998571251,
+      "median_cpu_seconds": 0.0040000000000000036,
+      "runs": [
+        {
+          "seconds": 0.004341291998571251,
+          "cpu_seconds": 0.004302000000000028,
+          "error": "4.9565537714045938180256129119447489271559248778461743703253717721887336402884458e-30",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 128,
+          "degrees": [
+            39
+          ],
+          "native_segments": 1
+        },
+        {
+          "seconds": 0.004602458997396752,
+          "cpu_seconds": 0.003886999999999974,
+          "error": "4.9565537714045938180256129119447489271559248778461743703253717721887336402884458e-30",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 128,
+          "degrees": [
+            39
+          ],
+          "native_segments": 1
+        },
+        {
+          "seconds": 0.0040233330000774,
+          "cpu_seconds": 0.0040000000000000036,
+          "error": "4.9565537714045938180256129119447489271559248778461743703253717721887336402884458e-30",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 128,
+          "degrees": [
+            39
+          ],
+          "native_segments": 1
+        }
+      ],
+      "peak_rss_bytes": 100990976,
+      "observed_peak_rss_bytes": 76857344
+    },
+    {
+      "states": 2,
+      "digits": 30,
+      "variant": "dyadic",
+      "repeats": 3,
+      "status": "passed",
+      "median_seconds": 0.003828082997642923,
+      "median_cpu_seconds": 0.003827999999999998,
+      "runs": [
+        {
+          "seconds": 0.003828082997642923,
+          "cpu_seconds": 0.003827999999999998,
+          "error": "4.9565537714045938180256129119447489271559248778461743703253717721887336402884458e-30",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 128,
+          "degrees": [
+            39
+          ],
+          "native_segments": 1
+        },
+        {
+          "seconds": 0.004155624999839347,
+          "cpu_seconds": 0.004146999999999956,
+          "error": "4.9565537714045938180256129119447489271559248778461743703253717721887336402884458e-30",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 128,
+          "degrees": [
+            39
+          ],
+          "native_segments": 1
+        },
+        {
+          "seconds": 0.0038144170030136593,
+          "cpu_seconds": 0.003813999999999984,
+          "error": "4.9565537714045938180256129119447489271559248778461743703253717721887336402884458e-30",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 128,
+          "degrees": [
+            39
+          ],
+          "native_segments": 1
+        }
+      ],
+      "peak_rss_bytes": 98582528,
+      "observed_peak_rss_bytes": 98598912
+    },
+    {
+      "states": 20,
+      "digits": 30,
+      "variant": "parent",
+      "repeats": 3,
+      "status": "passed",
+      "median_seconds": 0.04372062499896856,
+      "median_cpu_seconds": 0.03694000000000003,
+      "runs": [
+        {
+          "seconds": 0.03956629199819872,
+          "cpu_seconds": 0.03514400000000001,
+          "error": "4.9924870887782705181791925990980819241117990965571161221392790753630830563338621e-30",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 1280,
+          "degrees": [
+            39
+          ],
+          "native_segments": 1
+        },
+        {
+          "seconds": 0.04372062499896856,
+          "cpu_seconds": 0.03694000000000003,
+          "error": "4.9924870887782705181791925990980819241117990965571161221392790753630830563338621e-30",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 1280,
+          "degrees": [
+            39
+          ],
+          "native_segments": 1
+        },
+        {
+          "seconds": 0.06578862500464311,
+          "cpu_seconds": 0.04158899999999999,
+          "error": "4.9924870887782705181791925990980819241117990965571161221392790753630830563338621e-30",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 1280,
+          "degrees": [
+            39
+          ],
+          "native_segments": 1
+        }
+      ],
+      "peak_rss_bytes": 100843520,
+      "observed_peak_rss_bytes": 100843520
+    },
+    {
+      "states": 20,
+      "digits": 30,
+      "variant": "dyadic",
+      "repeats": 3,
+      "status": "passed",
+      "median_seconds": 0.02451137499883771,
+      "median_cpu_seconds": 0.02423499999999995,
+      "runs": [
+        {
+          "seconds": 0.02485766600148054,
+          "cpu_seconds": 0.02423499999999995,
+          "error": "4.9924870887782705181791925990980819241117990965571161221392790753630830563338621e-30",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 1280,
+          "degrees": [
+            39
+          ],
+          "native_segments": 1
+        },
+        {
+          "seconds": 0.02451137499883771,
+          "cpu_seconds": 0.024263000000000035,
+          "error": "4.9924870887782705181791925990980819241117990965571161221392790753630830563338621e-30",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 1280,
+          "degrees": [
+            39
+          ],
+          "native_segments": 1
+        },
+        {
+          "seconds": 0.023572915997647215,
+          "cpu_seconds": 0.02346100000000001,
+          "error": "4.9924870887782705181791925990980819241117990965571161221392790753630830563338621e-30",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 1280,
+          "degrees": [
+            39
+          ],
+          "native_segments": 1
+        }
+      ],
+      "peak_rss_bytes": 98451456,
+      "observed_peak_rss_bytes": 98451456
+    },
+    {
+      "states": 64,
+      "digits": 30,
+      "variant": "parent",
+      "repeats": 3,
+      "status": "passed",
+      "median_seconds": 0.10093891699943924,
+      "median_cpu_seconds": 0.09911800000000004,
+      "runs": [
+        {
+          "seconds": 0.09970624999550637,
+          "cpu_seconds": 0.09911800000000004,
+          "error": "4.9924870887782705181791925990980819241117990965571161221392790753630830563338621e-30",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 4096,
+          "degrees": [
+            39
+          ],
+          "native_segments": 1
+        },
+        {
+          "seconds": 0.10093891699943924,
+          "cpu_seconds": 0.09817900000000002,
+          "error": "4.9924870887782705181791925990980819241117990965571161221392790753630830563338621e-30",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 4096,
+          "degrees": [
+            39
+          ],
+          "native_segments": 1
+        },
+        {
+          "seconds": 0.10516408299736213,
+          "cpu_seconds": 0.099715,
+          "error": "4.9924870887782705181791925990980819241117990965571161221392790753630830563338621e-30",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 4096,
+          "degrees": [
+            39
+          ],
+          "native_segments": 1
+        }
+      ],
+      "peak_rss_bytes": 100958208,
+      "observed_peak_rss_bytes": 100974592
+    },
+    {
+      "states": 64,
+      "digits": 30,
+      "variant": "dyadic",
+      "repeats": 3,
+      "status": "passed",
+      "median_seconds": 0.07759066700236872,
+      "median_cpu_seconds": 0.075959,
+      "runs": [
+        {
+          "seconds": 0.07771737499570008,
+          "cpu_seconds": 0.07649600000000001,
+          "error": "4.9924870887782705181791925990980819241117990965571161221392790753630830563338621e-30",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 4096,
+          "degrees": [
+            39
+          ],
+          "native_segments": 1
+        },
+        {
+          "seconds": 0.07759066700236872,
+          "cpu_seconds": 0.07518199999999997,
+          "error": "4.9924870887782705181791925990980819241117990965571161221392790753630830563338621e-30",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 4096,
+          "degrees": [
+            39
+          ],
+          "native_segments": 1
+        },
+        {
+          "seconds": 0.07680558300489793,
+          "cpu_seconds": 0.075959,
+          "error": "4.9924870887782705181791925990980819241117990965571161221392790753630830563338621e-30",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 4096,
+          "degrees": [
+            39
+          ],
+          "native_segments": 1
+        }
+      ],
+      "peak_rss_bytes": 100089856,
+      "observed_peak_rss_bytes": 100024320
+    },
+    {
+      "states": 128,
+      "digits": 30,
+      "variant": "parent",
+      "repeats": 3,
+      "status": "passed",
+      "median_seconds": 0.2939156670036027,
+      "median_cpu_seconds": 0.22103699999999993,
+      "runs": [
+        {
+          "seconds": 0.3871278330043424,
+          "cpu_seconds": 0.21396099999999996,
+          "error": "4.9924870887782705181791925990980819241117990965571161221392790753630830563338621e-30",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 8192,
+          "degrees": [
+            39
+          ],
+          "native_segments": 1
+        },
+        {
+          "seconds": 0.2939156670036027,
+          "cpu_seconds": 0.24080099999999993,
+          "error": "4.9924870887782705181791925990980819241117990965571161221392790753630830563338621e-30",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 8192,
+          "degrees": [
+            39
+          ],
+          "native_segments": 1
+        },
+        {
+          "seconds": 0.23311125000327593,
+          "cpu_seconds": 0.22103699999999993,
+          "error": "4.9924870887782705181791925990980819241117990965571161221392790753630830563338621e-30",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 8192,
+          "degrees": [
+            39
+          ],
+          "native_segments": 1
+        }
+      ],
+      "peak_rss_bytes": 102907904,
+      "observed_peak_rss_bytes": 102907904
+    },
+    {
+      "states": 128,
+      "digits": 30,
+      "variant": "dyadic",
+      "repeats": 3,
+      "status": "passed",
+      "median_seconds": 0.1659950419998495,
+      "median_cpu_seconds": 0.16012700000000002,
+      "runs": [
+        {
+          "seconds": 0.1659950419998495,
+          "cpu_seconds": 0.16012700000000002,
+          "error": "4.9924870887782705181791925990980819241117990965571161221392790753630830563338621e-30",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 8192,
+          "degrees": [
+            39
+          ],
+          "native_segments": 1
+        },
+        {
+          "seconds": 0.16945383299753303,
+          "cpu_seconds": 0.16149000000000002,
+          "error": "4.9924870887782705181791925990980819241117990965571161221392790753630830563338621e-30",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 8192,
+          "degrees": [
+            39
+          ],
+          "native_segments": 1
+        },
+        {
+          "seconds": 0.161567750001268,
+          "cpu_seconds": 0.158072,
+          "error": "4.9924870887782705181791925990980819241117990965571161221392790753630830563338621e-30",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 8192,
+          "degrees": [
+            39
+          ],
+          "native_segments": 1
+        }
+      ],
+      "peak_rss_bytes": 102531072,
+      "observed_peak_rss_bytes": 102547456
+    },
+    {
+      "states": 2,
+      "digits": 50,
+      "variant": "parent",
+      "repeats": 3,
+      "status": "passed",
+      "median_seconds": 0.006250250000448432,
+      "median_cpu_seconds": 0.006077999999999972,
+      "runs": [
+        {
+          "seconds": 0.005694999999832362,
+          "cpu_seconds": 0.005609000000000031,
+          "error": "4.965530526939624783818214276353792985687851302595225903597345020133051599761748055470968809870332905e-50",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 128,
+          "degrees": [
+            65
+          ],
+          "native_segments": 1
+        },
+        {
+          "seconds": 0.006250250000448432,
+          "cpu_seconds": 0.006077999999999972,
+          "error": "4.965530526939624783818214276353792985687851302595225903597345020133051599761748055470968809870332905e-50",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 128,
+          "degrees": [
+            65
+          ],
+          "native_segments": 1
+        },
+        {
+          "seconds": 0.00658395799837308,
+          "cpu_seconds": 0.006305000000000005,
+          "error": "4.965530526939624783818214276353792985687851302595225903597345020133051599761748055470968809870332905e-50",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 128,
+          "degrees": [
+            65
+          ],
+          "native_segments": 1
+        }
+      ],
+      "peak_rss_bytes": 100925440,
+      "observed_peak_rss_bytes": 100941824
+    },
+    {
+      "states": 2,
+      "digits": 50,
+      "variant": "dyadic",
+      "repeats": 3,
+      "status": "passed",
+      "median_seconds": 0.004729667001811322,
+      "median_cpu_seconds": 0.0047299999999999565,
+      "runs": [
+        {
+          "seconds": 0.00900937500409782,
+          "cpu_seconds": 0.005037000000000014,
+          "error": "4.965530526939624783818214276353792985687851302595225903597345020133051599761748055470968809870332905e-50",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 128,
+          "degrees": [
+            65
+          ],
+          "native_segments": 1
+        },
+        {
+          "seconds": 0.0044823749994975515,
+          "cpu_seconds": 0.004478999999999955,
+          "error": "4.965530526939624783818214276353792985687851302595225903597345020133051599761748055470968809870332905e-50",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 128,
+          "degrees": [
+            65
+          ],
+          "native_segments": 1
+        },
+        {
+          "seconds": 0.004729667001811322,
+          "cpu_seconds": 0.0047299999999999565,
+          "error": "4.965530526939624783818214276353792985687851302595225903597345020133051599761748055470968809870332905e-50",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 128,
+          "degrees": [
+            65
+          ],
+          "native_segments": 1
+        }
+      ],
+      "peak_rss_bytes": 98451456,
+      "observed_peak_rss_bytes": 98205696
+    },
+    {
+      "states": 20,
+      "digits": 50,
+      "variant": "parent",
+      "repeats": 3,
+      "status": "passed",
+      "median_seconds": 0.05066954200447071,
+      "median_cpu_seconds": 0.04728899999999997,
+      "runs": [
+        {
+          "seconds": 0.05006854200473754,
+          "cpu_seconds": 0.04630000000000001,
+          "error": "4.998988628311062620080888814777897415487664454129865770461410077569865399404342500602522715438784321e-50",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 1280,
+          "degrees": [
+            65
+          ],
+          "native_segments": 1
+        },
+        {
+          "seconds": 0.06030133400054183,
+          "cpu_seconds": 0.04728899999999997,
+          "error": "4.998988628311062620080888814777897415487664454129865770461410077569865399404342500602522715438784321e-50",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 1280,
+          "degrees": [
+            65
+          ],
+          "native_segments": 1
+        },
+        {
+          "seconds": 0.05066954200447071,
+          "cpu_seconds": 0.048234,
+          "error": "4.998988628311062620080888814777897415487664454129865770461410077569865399404342500602522715438784321e-50",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 1280,
+          "degrees": [
+            65
+          ],
+          "native_segments": 1
+        }
+      ],
+      "peak_rss_bytes": 100368384,
+      "observed_peak_rss_bytes": 100368384
+    },
+    {
+      "states": 20,
+      "digits": 50,
+      "variant": "dyadic",
+      "repeats": 3,
+      "status": "passed",
+      "median_seconds": 0.03825125000003027,
+      "median_cpu_seconds": 0.03676400000000002,
+      "runs": [
+        {
+          "seconds": 0.0388792919984553,
+          "cpu_seconds": 0.03676400000000002,
+          "error": "4.998988628311062620080888814777897415487664454129865770461410077569865399404342500602522715438784321e-50",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 1280,
+          "degrees": [
+            65
+          ],
+          "native_segments": 1
+        },
+        {
+          "seconds": 0.03825125000003027,
+          "cpu_seconds": 0.03706299999999996,
+          "error": "4.998988628311062620080888814777897415487664454129865770461410077569865399404342500602522715438784321e-50",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 1280,
+          "degrees": [
+            65
+          ],
+          "native_segments": 1
+        },
+        {
+          "seconds": 0.03565345799870556,
+          "cpu_seconds": 0.03457899999999997,
+          "error": "4.998988628311062620080888814777897415487664454129865770461410077569865399404342500602522715438784321e-50",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 1280,
+          "degrees": [
+            65
+          ],
+          "native_segments": 1
+        }
+      ],
+      "peak_rss_bytes": 98631680,
+      "observed_peak_rss_bytes": 98418688
+    },
+    {
+      "states": 64,
+      "digits": 50,
+      "variant": "parent",
+      "repeats": 3,
+      "status": "passed",
+      "median_seconds": 0.14009666600031778,
+      "median_cpu_seconds": 0.13673900000000005,
+      "runs": [
+        {
+          "seconds": 0.14009666600031778,
+          "cpu_seconds": 0.13675200000000004,
+          "error": "4.998988628311062620080888814777897415487664454129865770461410077569865399404342500602522715438784321e-50",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 4096,
+          "degrees": [
+            65
+          ],
+          "native_segments": 1
+        },
+        {
+          "seconds": 0.14137275000393856,
+          "cpu_seconds": 0.13673900000000005,
+          "error": "4.998988628311062620080888814777897415487664454129865770461410077569865399404342500602522715438784321e-50",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 4096,
+          "degrees": [
+            65
+          ],
+          "native_segments": 1
+        },
+        {
+          "seconds": 0.13737366699933773,
+          "cpu_seconds": 0.13612599999999997,
+          "error": "4.998988628311062620080888814777897415487664454129865770461410077569865399404342500602522715438784321e-50",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 4096,
+          "degrees": [
+            65
+          ],
+          "native_segments": 1
+        }
+      ],
+      "peak_rss_bytes": 102383616,
+      "observed_peak_rss_bytes": 102367232
+    },
+    {
+      "states": 64,
+      "digits": 50,
+      "variant": "dyadic",
+      "repeats": 3,
+      "status": "passed",
+      "median_seconds": 0.12410370799625525,
+      "median_cpu_seconds": 0.10951199999999994,
+      "runs": [
+        {
+          "seconds": 0.12410370799625525,
+          "cpu_seconds": 0.11883699999999997,
+          "error": "4.998988628311062620080888814777897415487664454129865770461410077569865399404342500602522715438784321e-50",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 4096,
+          "degrees": [
+            65
+          ],
+          "native_segments": 1
+        },
+        {
+          "seconds": 0.12243308399774833,
+          "cpu_seconds": 0.10616099999999995,
+          "error": "4.998988628311062620080888814777897415487664454129865770461410077569865399404342500602522715438784321e-50",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 4096,
+          "degrees": [
+            65
+          ],
+          "native_segments": 1
+        },
+        {
+          "seconds": 0.179030708000937,
+          "cpu_seconds": 0.10951199999999994,
+          "error": "4.998988628311062620080888814777897415487664454129865770461410077569865399404342500602522715438784321e-50",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 4096,
+          "degrees": [
+            65
+          ],
+          "native_segments": 1
+        }
+      ],
+      "peak_rss_bytes": 101105664,
+      "observed_peak_rss_bytes": 101089280
+    },
+    {
+      "states": 128,
+      "digits": 50,
+      "variant": "parent",
+      "repeats": 3,
+      "status": "passed",
+      "median_seconds": 0.27908724999724654,
+      "median_cpu_seconds": 0.270683,
+      "runs": [
+        {
+          "seconds": 0.3090507499946398,
+          "cpu_seconds": 0.30023500000000003,
+          "error": "4.998988628311062620080888814777897415487664454129865770461410077569865399404342500602522715438784321e-50",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 8192,
+          "degrees": [
+            65
+          ],
+          "native_segments": 1
+        },
+        {
+          "seconds": 0.27908724999724654,
+          "cpu_seconds": 0.270683,
+          "error": "4.998988628311062620080888814777897415487664454129865770461410077569865399404342500602522715438784321e-50",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 8192,
+          "degrees": [
+            65
+          ],
+          "native_segments": 1
+        },
+        {
+          "seconds": 0.2703124999970896,
+          "cpu_seconds": 0.2690459999999999,
+          "error": "4.998988628311062620080888814777897415487664454129865770461410077569865399404342500602522715438784321e-50",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 8192,
+          "degrees": [
+            65
+          ],
+          "native_segments": 1
+        }
+      ],
+      "peak_rss_bytes": 106987520,
+      "observed_peak_rss_bytes": 106987520
+    },
+    {
+      "states": 128,
+      "digits": 50,
+      "variant": "dyadic",
+      "repeats": 3,
+      "status": "passed",
+      "median_seconds": 0.2149027909981669,
+      "median_cpu_seconds": 0.2114830000000001,
+      "runs": [
+        {
+          "seconds": 0.2149027909981669,
+          "cpu_seconds": 0.21411899999999995,
+          "error": "4.998988628311062620080888814777897415487664454129865770461410077569865399404342500602522715438784321e-50",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 8192,
+          "degrees": [
+            65
+          ],
+          "native_segments": 1
+        },
+        {
+          "seconds": 0.21199187499587424,
+          "cpu_seconds": 0.2114830000000001,
+          "error": "4.998988628311062620080888814777897415487664454129865770461410077569865399404342500602522715438784321e-50",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 8192,
+          "degrees": [
+            65
+          ],
+          "native_segments": 1
+        },
+        {
+          "seconds": 0.23684062500251457,
+          "cpu_seconds": 0.20787900000000015,
+          "error": "4.998988628311062620080888814777897415487664454129865770461410077569865399404342500602522715438784321e-50",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 8192,
+          "degrees": [
+            65
+          ],
+          "native_segments": 1
+        }
+      ],
+      "peak_rss_bytes": 105955328,
+      "observed_peak_rss_bytes": 105955328
+    },
+    {
+      "states": 2,
+      "digits": 100,
+      "variant": "parent",
+      "repeats": 3,
+      "status": "passed",
+      "median_seconds": 0.011715209002431948,
+      "median_cpu_seconds": 0.011664999999999981,
+      "runs": [
+        {
+          "seconds": 0.010729457993875258,
+          "cpu_seconds": 0.010692000000000035,
+          "error": "4.89637685001695717851509731209560519644492482358407318246889501626767472398376117063039303906717884449766729612813092415686877795815940322202195177118e-100",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 128,
+          "degrees": [
+            130
+          ],
+          "native_segments": 1
+        },
+        {
+          "seconds": 0.011715209002431948,
+          "cpu_seconds": 0.011664999999999981,
+          "error": "4.89637685001695717851509731209560519644492482358407318246889501626767472398376117063039303906717884449766729612813092415686877795815940322202195177118e-100",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 128,
+          "degrees": [
+            130
+          ],
+          "native_segments": 1
+        },
+        {
+          "seconds": 0.01176425000448944,
+          "cpu_seconds": 0.011765000000000025,
+          "error": "4.89637685001695717851509731209560519644492482358407318246889501626767472398376117063039303906717884449766729612813092415686877795815940322202195177118e-100",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 128,
+          "degrees": [
+            130
+          ],
+          "native_segments": 1
+        }
+      ],
+      "peak_rss_bytes": 100925440,
+      "observed_peak_rss_bytes": 97812480
+    },
+    {
+      "states": 2,
+      "digits": 100,
+      "variant": "dyadic",
+      "repeats": 3,
+      "status": "passed",
+      "median_seconds": 0.008748166997975204,
+      "median_cpu_seconds": 0.008552000000000004,
+      "runs": [
+        {
+          "seconds": 0.008748166997975204,
+          "cpu_seconds": 0.008552000000000004,
+          "error": "4.89637685001695717851509731209560519644492482358407318246889501626767472398376117063039303906717884449766729612813092415686877795815940322202195177118e-100",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 128,
+          "degrees": [
+            130
+          ],
+          "native_segments": 1
+        },
+        {
+          "seconds": 0.008662375003041234,
+          "cpu_seconds": 0.008473000000000008,
+          "error": "4.89637685001695717851509731209560519644492482358407318246889501626767472398376117063039303906717884449766729612813092415686877795815940322202195177118e-100",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 128,
+          "degrees": [
+            130
+          ],
+          "native_segments": 1
+        },
+        {
+          "seconds": 0.009643459001381416,
+          "cpu_seconds": 0.008743999999999974,
+          "error": "4.89637685001695717851509731209560519644492482358407318246889501626767472398376117063039303906717884449766729612813092415686877795815940322202195177118e-100",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 128,
+          "degrees": [
+            130
+          ],
+          "native_segments": 1
+        }
+      ],
+      "peak_rss_bytes": 97370112,
+      "observed_peak_rss_bytes": 97386496
+    },
+    {
+      "states": 20,
+      "digits": 100,
+      "variant": "parent",
+      "repeats": 3,
+      "status": "passed",
+      "median_seconds": 0.08357862499542534,
+      "median_cpu_seconds": 0.08309299999999997,
+      "runs": [
+        {
+          "seconds": 0.08416779200342717,
+          "cpu_seconds": 0.083866,
+          "error": "4.99876068634081515867500615738203573671119859558021181430764670240957753349968527942530435957635542144837757670443157591597827226215048162741207822792e-100",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 1280,
+          "degrees": [
+            130
+          ],
+          "native_segments": 1
+        },
+        {
+          "seconds": 0.08357862499542534,
+          "cpu_seconds": 0.08309299999999997,
+          "error": "4.99876068634081515867500615738203573671119859558021181430764670240957753349968527942530435957635542144837757670443157591597827226215048162741207822792e-100",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 1280,
+          "degrees": [
+            130
+          ],
+          "native_segments": 1
+        },
+        {
+          "seconds": 0.0823333750013262,
+          "cpu_seconds": 0.08204299999999998,
+          "error": "4.99876068634081515867500615738203573671119859558021181430764670240957753349968527942530435957635542144837757670443157591597827226215048162741207822792e-100",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 1280,
+          "degrees": [
+            130
+          ],
+          "native_segments": 1
+        }
+      ],
+      "peak_rss_bytes": 101367808,
+      "observed_peak_rss_bytes": 101367808
+    },
+    {
+      "states": 20,
+      "digits": 100,
+      "variant": "dyadic",
+      "repeats": 3,
+      "status": "passed",
+      "median_seconds": 0.06479712500004098,
+      "median_cpu_seconds": 0.06470799999999999,
+      "runs": [
+        {
+          "seconds": 0.06479712500004098,
+          "cpu_seconds": 0.06470799999999999,
+          "error": "4.99876068634081515867500615738203573671119859558021181430764670240957753349968527942530435957635542144837757670443157591597827226215048162741207822792e-100",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 1280,
+          "degrees": [
+            130
+          ],
+          "native_segments": 1
+        },
+        {
+          "seconds": 0.06872670799930347,
+          "cpu_seconds": 0.06813799999999998,
+          "error": "4.99876068634081515867500615738203573671119859558021181430764670240957753349968527942530435957635542144837757670443157591597827226215048162741207822792e-100",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 1280,
+          "degrees": [
+            130
+          ],
+          "native_segments": 1
+        },
+        {
+          "seconds": 0.06454337500326801,
+          "cpu_seconds": 0.06430499999999995,
+          "error": "4.99876068634081515867500615738203573671119859558021181430764670240957753349968527942530435957635542144837757670443157591597827226215048162741207822792e-100",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 1280,
+          "degrees": [
+            130
+          ],
+          "native_segments": 1
+        }
+      ],
+      "peak_rss_bytes": 99745792,
+      "observed_peak_rss_bytes": 99713024
+    },
+    {
+      "states": 64,
+      "digits": 100,
+      "variant": "parent",
+      "repeats": 3,
+      "status": "passed",
+      "median_seconds": 0.3459945840004366,
+      "median_cpu_seconds": 0.2906000000000001,
+      "runs": [
+        {
+          "seconds": 0.3136166670010425,
+          "cpu_seconds": 0.271182,
+          "error": "4.99999691692633940898992549107520305479321657065435584576792182549998064361209966035562169128695930981176673974626479118408072900804960496177342895457e-100",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 4096,
+          "degrees": [
+            130
+          ],
+          "native_segments": 1
+        },
+        {
+          "seconds": 0.3459945840004366,
+          "cpu_seconds": 0.2906000000000001,
+          "error": "4.99999691692633940898992549107520305479321657065435584576792182549998064361209966035562169128695930981176673974626479118408072900804960496177342895457e-100",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 4096,
+          "degrees": [
+            130
+          ],
+          "native_segments": 1
+        },
+        {
+          "seconds": 0.421753250004258,
+          "cpu_seconds": 0.3089660000000001,
+          "error": "4.99999691692633940898992549107520305479321657065435584576792182549998064361209966035562169128695930981176673974626479118408072900804960496177342895457e-100",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 4096,
+          "degrees": [
+            130
+          ],
+          "native_segments": 1
+        }
+      ],
+      "peak_rss_bytes": 107839488,
+      "observed_peak_rss_bytes": 107839488
+    },
+    {
+      "states": 64,
+      "digits": 100,
+      "variant": "dyadic",
+      "repeats": 3,
+      "status": "passed",
+      "median_seconds": 0.2070820829976583,
+      "median_cpu_seconds": 0.20643099999999992,
+      "runs": [
+        {
+          "seconds": 0.2070820829976583,
+          "cpu_seconds": 0.20643099999999992,
+          "error": "4.99999691692633940898992549107520305479321657065435584576792182549998064361209966035562169128695930981176673974626479118408072900804960496177342895457e-100",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 4096,
+          "degrees": [
+            130
+          ],
+          "native_segments": 1
+        },
+        {
+          "seconds": 0.20282616699842038,
+          "cpu_seconds": 0.202075,
+          "error": "4.99999691692633940898992549107520305479321657065435584576792182549998064361209966035562169128695930981176673974626479118408072900804960496177342895457e-100",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 4096,
+          "degrees": [
+            130
+          ],
+          "native_segments": 1
+        },
+        {
+          "seconds": 0.21040387500397628,
+          "cpu_seconds": 0.20953599999999994,
+          "error": "4.99999691692633940898992549107520305479321657065435584576792182549998064361209966035562169128695930981176673974626479118408072900804960496177342895457e-100",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 4096,
+          "degrees": [
+            130
+          ],
+          "native_segments": 1
+        }
+      ],
+      "peak_rss_bytes": 105283584,
+      "observed_peak_rss_bytes": 105250816
+    },
+    {
+      "states": 128,
+      "digits": 100,
+      "variant": "parent",
+      "repeats": 3,
+      "status": "passed",
+      "median_seconds": 0.6337806660012575,
+      "median_cpu_seconds": 0.5624739999999999,
+      "runs": [
+        {
+          "seconds": 0.6337806660012575,
+          "cpu_seconds": 0.5624739999999999,
+          "error": "4.99999691692633940898992549107520305479321657065435584576792182549998064361209966035562169128695930981176673974626479118408072900804960496177342895457e-100",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 8192,
+          "degrees": [
+            130
+          ],
+          "native_segments": 1
+        },
+        {
+          "seconds": 0.8327693329993053,
+          "cpu_seconds": 0.6462490000000001,
+          "error": "4.99999691692633940898992549107520305479321657065435584576792182549998064361209966035562169128695930981176673974626479118408072900804960496177342895457e-100",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 8192,
+          "degrees": [
+            130
+          ],
+          "native_segments": 1
+        },
+        {
+          "seconds": 0.6050391250028042,
+          "cpu_seconds": 0.5547139999999997,
+          "error": "4.99999691692633940898992549107520305479321657065435584576792182549998064361209966035562169128695930981176673974626479118408072900804960496177342895457e-100",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 8192,
+          "degrees": [
+            130
+          ],
+          "native_segments": 1
+        }
+      ],
+      "peak_rss_bytes": 117522432,
+      "observed_peak_rss_bytes": 117522432
+    },
+    {
+      "states": 128,
+      "digits": 100,
+      "variant": "dyadic",
+      "repeats": 3,
+      "status": "passed",
+      "median_seconds": 0.6706523749962798,
+      "median_cpu_seconds": 0.49434500000000003,
+      "runs": [
+        {
+          "seconds": 0.5183177920043818,
+          "cpu_seconds": 0.46830300000000014,
+          "error": "4.99999691692633940898992549107520305479321657065435584576792182549998064361209966035562169128695930981176673974626479118408072900804960496177342895457e-100",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 8192,
+          "degrees": [
+            130
+          ],
+          "native_segments": 1
+        },
+        {
+          "seconds": 0.7412388750017271,
+          "cpu_seconds": 0.49434500000000003,
+          "error": "4.99999691692633940898992549107520305479321657065435584576792182549998064361209966035562169128695930981176673974626479118408072900804960496177342895457e-100",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 8192,
+          "degrees": [
+            130
+          ],
+          "native_segments": 1
+        },
+        {
+          "seconds": 0.6706523749962798,
+          "cpu_seconds": 0.5113530000000002,
+          "error": "4.99999691692633940898992549107520305479321657065435584576792182549998064361209966035562169128695930981176673974626479118408072900804960496177342895457e-100",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 8192,
+          "degrees": [
+            130
+          ],
+          "native_segments": 1
+        }
+      ],
+      "peak_rss_bytes": 112869376,
+      "observed_peak_rss_bytes": 112885760
+    },
+    {
+      "states": 2,
+      "digits": 200,
+      "variant": "parent",
+      "repeats": 3,
+      "status": "passed",
+      "median_seconds": 0.06125458300084574,
+      "median_cpu_seconds": 0.061085999999999974,
+      "runs": [
+        {
+          "seconds": 0.06125458300084574,
+          "cpu_seconds": 0.061085999999999974,
+          "error": "4.98858457564537864036075894412121694302162330971621547348934361120808536970912148492721061287378135500141721382779585030139255144958937938024734868947674921463206158537400132927956518410769221461964995006541648404221582521607766776467574087785889676e-200",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 128,
+          "degrees": [
+            260
+          ],
+          "native_segments": 0
+        },
+        {
+          "seconds": 0.06432850000419421,
+          "cpu_seconds": 0.06170199999999998,
+          "error": "4.98858457564537864036075894412121694302162330971621547348934361120808536970912148492721061287378135500141721382779585030139255144958937938024734868947674921463206158537400132927956518410769221461964995006541648404221582521607766776467574087785889676e-200",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 128,
+          "degrees": [
+            260
+          ],
+          "native_segments": 0
+        },
+        {
+          "seconds": 0.06039700000110315,
+          "cpu_seconds": 0.06015899999999996,
+          "error": "4.98858457564537864036075894412121694302162330971621547348934361120808536970912148492721061287378135500141721382779585030139255144958937938024734868947674921463206158537400132927956518410769221461964995006541648404221582521607766776467574087785889676e-200",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 128,
+          "degrees": [
+            260
+          ],
+          "native_segments": 0
+        }
+      ],
+      "peak_rss_bytes": 101105664,
+      "observed_peak_rss_bytes": 101105664
+    },
+    {
+      "states": 2,
+      "digits": 200,
+      "variant": "dyadic",
+      "repeats": 3,
+      "status": "passed",
+      "median_seconds": 0.016136999998707324,
+      "median_cpu_seconds": 0.01605899999999999,
+      "runs": [
+        {
+          "seconds": 0.016645458999846596,
+          "cpu_seconds": 0.016458000000000028,
+          "error": "4.98858457564537864036075894412121694302162330971621547348934361120808536970912148492721061287378135500141721382779585030139255144958937938024734868947674921463206158537400132927956518410769221461964995006541648404221582521607766776467574087785889676e-200",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 128,
+          "degrees": [
+            260
+          ],
+          "native_segments": 1
+        },
+        {
+          "seconds": 0.016136999998707324,
+          "cpu_seconds": 0.01605899999999999,
+          "error": "4.98858457564537864036075894412121694302162330971621547348934361120808536970912148492721061287378135500141721382779585030139255144958937938024734868947674921463206158537400132927956518410769221461964995006541648404221582521607766776467574087785889676e-200",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 128,
+          "degrees": [
+            260
+          ],
+          "native_segments": 1
+        },
+        {
+          "seconds": 0.01598179199936567,
+          "cpu_seconds": 0.015147999999999995,
+          "error": "4.98858457564537864036075894412121694302162330971621547348934361120808536970912148492721061287378135500141721382779585030139255144958937938024734868947674921463206158537400132927956518410769221461964995006541648404221582521607766776467574087785889676e-200",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 128,
+          "degrees": [
+            260
+          ],
+          "native_segments": 1
+        }
+      ],
+      "peak_rss_bytes": 98451456,
+      "observed_peak_rss_bytes": 98402304
+    },
+    {
+      "states": 20,
+      "digits": 200,
+      "variant": "parent",
+      "repeats": 3,
+      "status": "passed",
+      "median_seconds": 0.7443900829966879,
+      "median_cpu_seconds": 0.64241,
+      "runs": [
+        {
+          "seconds": 1.056298292001884,
+          "cpu_seconds": 0.64241,
+          "error": "4.993845211723552264241776967835341804910060370389573939849427520454798356803409701815399945701406138275610663112068635403775805616178254805007167805715589811583090863451934068740609311205748732485279307396672830085619526358123371291247634522191434206e-200",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 1280,
+          "degrees": [
+            260
+          ],
+          "native_segments": 0
+        },
+        {
+          "seconds": 0.7443900829966879,
+          "cpu_seconds": 0.669746,
+          "error": "4.993845211723552264241776967835341804910060370389573939849427520454798356803409701815399945701406138275610663112068635403775805616178254805007167805715589811583090863451934068740609311205748732485279307396672830085619526358123371291247634522191434206e-200",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 1280,
+          "degrees": [
+            260
+          ],
+          "native_segments": 0
+        },
+        {
+          "seconds": 0.6953799160037306,
+          "cpu_seconds": 0.6423830000000001,
+          "error": "4.993845211723552264241776967835341804910060370389573939849427520454798356803409701815399945701406138275610663112068635403775805616178254805007167805715589811583090863451934068740609311205748732485279307396672830085619526358123371291247634522191434206e-200",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 1280,
+          "degrees": [
+            260
+          ],
+          "native_segments": 0
+        }
+      ],
+      "peak_rss_bytes": 102694912,
+      "observed_peak_rss_bytes": 102678528
+    },
+    {
+      "states": 20,
+      "digits": 200,
+      "variant": "dyadic",
+      "repeats": 3,
+      "status": "passed",
+      "median_seconds": 0.16170683399832342,
+      "median_cpu_seconds": 0.15896300000000008,
+      "runs": [
+        {
+          "seconds": 0.17495437499746913,
+          "cpu_seconds": 0.16084700000000002,
+          "error": "4.993845211723552264241776967835341804910060370389573939849427520454798356803409701815399945701406138275610663112068635403775805616178254805007167805715589811583090863451934068740609311205748732485279307396672830085619526358123371291247634522191434206e-200",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 1280,
+          "degrees": [
+            260
+          ],
+          "native_segments": 1
+        },
+        {
+          "seconds": 0.16170683399832342,
+          "cpu_seconds": 0.15896300000000008,
+          "error": "4.993845211723552264241776967835341804910060370389573939849427520454798356803409701815399945701406138275610663112068635403775805616178254805007167805715589811583090863451934068740609311205748732485279307396672830085619526358123371291247634522191434206e-200",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 1280,
+          "degrees": [
+            260
+          ],
+          "native_segments": 1
+        },
+        {
+          "seconds": 0.15650733400252648,
+          "cpu_seconds": 0.15487399999999996,
+          "error": "4.993845211723552264241776967835341804910060370389573939849427520454798356803409701815399945701406138275610663112068635403775805616178254805007167805715589811583090863451934068740609311205748732485279307396672830085619526358123371291247634522191434206e-200",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 1280,
+          "degrees": [
+            260
+          ],
+          "native_segments": 1
+        }
+      ],
+      "peak_rss_bytes": 102416384,
+      "observed_peak_rss_bytes": 102367232
+    },
+    {
+      "states": 64,
+      "digits": 200,
+      "variant": "parent",
+      "repeats": 3,
+      "status": "passed",
+      "median_seconds": 2.2811814160013455,
+      "median_cpu_seconds": 2.0167960000000003,
+      "runs": [
+        {
+          "seconds": 2.2811814160013455,
+          "cpu_seconds": 1.9572809999999996,
+          "error": "4.997704484349849326808487755275844020412819887801726745931638787193598331720517797661396021923329007151804168980410543970345279650557944796366767261000874595466577362866309539100454809031188169541826293303042494113263417472388378973800990291867804486e-200",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 4096,
+          "degrees": [
+            260
+          ],
+          "native_segments": 0
+        },
+        {
+          "seconds": 2.245276500005275,
+          "cpu_seconds": 2.0167960000000003,
+          "error": "4.997704484349849326808487755275844020412819887801726745931638787193598331720517797661396021923329007151804168980410543970345279650557944796366767261000874595466577362866309539100454809031188169541826293303042494113263417472388378973800990291867804486e-200",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 4096,
+          "degrees": [
+            260
+          ],
+          "native_segments": 0
+        },
+        {
+          "seconds": 2.9543626669983496,
+          "cpu_seconds": 2.1008690000000003,
+          "error": "4.997704484349849326808487755275844020412819887801726745931638787193598331720517797661396021923329007151804168980410543970345279650557944796366767261000874595466577362866309539100454809031188169541826293303042494113263417472388378973800990291867804486e-200",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 4096,
+          "degrees": [
+            260
+          ],
+          "native_segments": 0
+        }
+      ],
+      "peak_rss_bytes": 111853568,
+      "observed_peak_rss_bytes": 111853568
+    },
+    {
+      "states": 64,
+      "digits": 200,
+      "variant": "dyadic",
+      "repeats": 3,
+      "status": "passed",
+      "median_seconds": 0.5350178750013583,
+      "median_cpu_seconds": 0.5090669999999999,
+      "runs": [
+        {
+          "seconds": 0.5350178750013583,
+          "cpu_seconds": 0.4983860000000001,
+          "error": "4.997704484349849326808487755275844020412819887801726745931638787193598331720517797661396021923329007151804168980410543970345279650557944796366767261000874595466577362866309539100454809031188169541826293303042494113263417472388378973800990291867804486e-200",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 4096,
+          "degrees": [
+            260
+          ],
+          "native_segments": 1
+        },
+        {
+          "seconds": 0.5909812090030755,
+          "cpu_seconds": 0.536327,
+          "error": "4.997704484349849326808487755275844020412819887801726745931638787193598331720517797661396021923329007151804168980410543970345279650557944796366767261000874595466577362866309539100454809031188169541826293303042494113263417472388378973800990291867804486e-200",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 4096,
+          "degrees": [
+            260
+          ],
+          "native_segments": 1
+        },
+        {
+          "seconds": 0.5232757920020958,
+          "cpu_seconds": 0.5090669999999999,
+          "error": "4.997704484349849326808487755275844020412819887801726745931638787193598331720517797661396021923329007151804168980410543970345279650557944796366767261000874595466577362866309539100454809031188169541826293303042494113263417472388378973800990291867804486e-200",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 4096,
+          "degrees": [
+            260
+          ],
+          "native_segments": 1
+        }
+      ],
+      "peak_rss_bytes": 114655232,
+      "observed_peak_rss_bytes": 114622464
+    },
+    {
+      "states": 128,
+      "digits": 200,
+      "variant": "parent",
+      "repeats": 3,
+      "status": "passed",
+      "median_seconds": 4.594356041998253,
+      "median_cpu_seconds": 4.0212340000000015,
+      "runs": [
+        {
+          "seconds": 5.3865840829967055,
+          "cpu_seconds": 4.1255999999999995,
+          "error": "4.997704484349849326808487755275844020412819887801726745931638787193598331720517797661396021923329007151804168980410543970345279650557944796366767261000874595466577362866309539100454809031188169541826293303042494113263417472388378973800990291867804486e-200",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 8192,
+          "degrees": [
+            260
+          ],
+          "native_segments": 0
+        },
+        {
+          "seconds": 4.594356041998253,
+          "cpu_seconds": 4.0212340000000015,
+          "error": "4.997704484349849326808487755275844020412819887801726745931638787193598331720517797661396021923329007151804168980410543970345279650557944796366767261000874595466577362866309539100454809031188169541826293303042494113263417472388378973800990291867804486e-200",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 8192,
+          "degrees": [
+            260
+          ],
+          "native_segments": 0
+        },
+        {
+          "seconds": 4.362342957996589,
+          "cpu_seconds": 3.9901039999999988,
+          "error": "4.997704484349849326808487755275844020412819887801726745931638787193598331720517797661396021923329007151804168980410543970345279650557944796366767261000874595466577362866309539100454809031188169541826293303042494113263417472388378973800990291867804486e-200",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 8192,
+          "degrees": [
+            260
+          ],
+          "native_segments": 0
+        }
+      ],
+      "peak_rss_bytes": 124633088,
+      "observed_peak_rss_bytes": 124633088
+    },
+    {
+      "states": 128,
+      "digits": 200,
+      "variant": "dyadic",
+      "repeats": 3,
+      "status": "passed",
+      "median_seconds": 1.2462553329969523,
+      "median_cpu_seconds": 1.0133990000000002,
+      "runs": [
+        {
+          "seconds": 1.3514937500003725,
+          "cpu_seconds": 1.028351,
+          "error": "4.997704484349849326808487755275844020412819887801726745931638787193598331720517797661396021923329007151804168980410543970345279650557944796366767261000874595466577362866309539100454809031188169541826293303042494113263417472388378973800990291867804486e-200",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 8192,
+          "degrees": [
+            260
+          ],
+          "native_segments": 1
+        },
+        {
+          "seconds": 1.0855405000038445,
+          "cpu_seconds": 1.0104129999999998,
+          "error": "4.997704484349849326808487755275844020412819887801726745931638787193598331720517797661396021923329007151804168980410543970345279650557944796366767261000874595466577362866309539100454809031188169541826293303042494113263417472388378973800990291867804486e-200",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 8192,
+          "degrees": [
+            260
+          ],
+          "native_segments": 1
+        },
+        {
+          "seconds": 1.2462553329969523,
+          "cpu_seconds": 1.0133990000000002,
+          "error": "4.997704484349849326808487755275844020412819887801726745931638787193598331720517797661396021923329007151804168980410543970345279650557944796366767261000874595466577362866309539100454809031188169541826293303042494113263417472388378973800990291867804486e-200",
+          "steps": 1,
+          "evaluations": 4,
+          "samples": 64,
+          "output_values": 8192,
+          "degrees": [
+            260
+          ],
+          "native_segments": 1
+        }
+      ],
+      "peak_rss_bytes": 127516672,
+      "observed_peak_rss_bytes": 127516672
+    }
+  ]
+}

@@ -309,3 +309,14 @@ licenses/notices continue to apply. The native extension must be rebuilt to use
 the fast dense path; older installed binaries continue to work via the fallback.
 Remaining costs include Taylor convolutions and numeric output conversion, as
 well as the separately documented D2 coupled implicit-factorization gap.
+
+
+## N5a dense-output follow-up (28 October 2026)
+
+[N5a](physics-n5a-dyadic-dense.md) replaces internal decimal transport with exact
+dyadic transfer on supported rebuilt native extensions and raises the bounded
+native degree limit from 256 to 512. This also serves repeated sensitivity and
+Radau dense queries. Original coefficients remain available to defects and event
+isolation; returned values remain approximate. The D3 tables above are historical
+measurements, not rerun results. The new benchmark uses physical coupled states
+and full output; it does not claim a new sensitivity-specific speed factor.

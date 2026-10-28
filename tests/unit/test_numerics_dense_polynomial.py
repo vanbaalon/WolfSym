@@ -28,7 +28,8 @@ def test_prepared_dense_polynomial_and_derivative(digits,complex_):
 
 
 def test_old_extension_and_oversize_polynomial_fall_back(monkeypatch):
-    c=context(50);poly=_Polynomial(c.zero,[[c.one]*258],c)
+    c=context(50);limit=getattr(w._core,'DENSE_POLYNOMIAL_MAX_DEGREE',256)
+    poly=_Polynomial(c.zero,[[c.one]*(limit+2)],c)
     for _ in range(10):assert abs(poly(c.mpf('.1'))[0]-c.mpf(10)/9)<c.mpf('1e-48')
     assert not poly._native
     monkeypatch.delattr(w._core,'DENSE_POLYNOMIAL_MAX_DEGREE',raising=False)
@@ -65,4 +66,5 @@ def test_native_degree_bound():
     native=w._core.NFloatInterpolant(['0','1'],['1']+['0']*255+['1'],1,256,80,False)
     c=context(100)
     assert c.mpf(native.evaluate(['1'])[0])==2
-    with pytest.raises(ValueError):w._core.NFloatInterpolant(['0','1'],['0']*258,1,257,80,False)
+    limit=w._core.DENSE_POLYNOMIAL_MAX_DEGREE
+    with pytest.raises(ValueError):w._core.NFloatInterpolant(['0','1'],['0']*(limit+2),1,limit+1,80,False)
