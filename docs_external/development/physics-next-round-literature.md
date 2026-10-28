@@ -111,3 +111,14 @@ compatibility fallback, honest timing limitations and attribution are recorded
 in [N5a](physics-n5a-dyadic-dense.md). This delivers the first N5 experiment only.
 Taylor coefficient kernels and structured Radau factors still need separate
 profiles and acceptance evidence; no SciML/LinearSolve code has been adopted.
+
+
+## N5b implementation decision (28 October 2026)
+
+The [N5b delivery](physics-n5b-taylor-kernel.md) retains the established Taylor
+recurrences while moving real polynomial/rational coefficient convolutions to
+FLINT nfloat reverse dot products. Biscani–Izzo/heyoka informs the prepared-graph
+design; no LLVM backend or heyoka source is adopted. An ungated experiment found
+inconsistent affine gains, so automatic dispatch requires a multiplication
+convolution or reciprocal. Complex/transcendental kernels and structured Radau
+factors remain separate work. The credit ledger records this narrower scope.

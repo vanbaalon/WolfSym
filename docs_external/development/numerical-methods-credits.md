@@ -813,3 +813,28 @@ macOS ARM64 / VS Code 1.142.0; it does not qualify a Wolfbook or WolfSymb releas
 - Tested dependency versions and the before/after/native source receipts are in
   the [N5a report](physics-n5a-dyadic-dense.md). Existing dependency licenses and
   notices remain in force; this packet introduces no new dependency.
+
+
+## N5b prepared polynomial/rational Taylor kernels (28 October 2026)
+
+- Francesco Biscani and Dario Izzo, [Revisiting high-order Taylor methods for
+  astrodynamics and celestial mechanics](https://arxiv.org/abs/2105.00800) (2021),
+  and [heyoka contributors](https://github.com/bluescarni/heyoka) provide the
+  method/compiler reference for arithmetic graphs of Taylor coefficients.
+  WolfSymb already used these recurrences in Python. This packet implements
+  the supported real polynomial/rational subset in a prepared native evaluator;
+  it does not port heyoka source, invoke LLVM/JIT, install heyoka or claim its
+  arbitrary-head, event or performance capabilities.
+- Fredrik Johansson and FLINT contributors provide the existing nfloat backend
+  and [reverse dot product](https://flintlib.org/doc/nfloat.html) used for
+  coefficient convolutions. Tested with FLINT 3.6.0; current online documentation
+  may describe a later development release. The adapter uses approximate point
+  arithmetic, extra working bits and a conservative cancellation fallback, not
+  directed rounding or certified enclosures.
+- Program validation, bounded incremental jets, context-sensitive preparation,
+  graph-based dispatch, cancellation recovery and analytic controls are authored
+  integration work. The N5a CPython/mpmath/nanobind transport credits above still
+  apply. No third-party source is copied, newly vendored or installed.
+- Wolfram Research's NDSolveValue and documented extrapolation method provide
+  independent comparison workflows, with accuracy gates and bounded failures.
+  See the [N5b report](physics-n5b-taylor-kernel.md) for provenance and limitations.

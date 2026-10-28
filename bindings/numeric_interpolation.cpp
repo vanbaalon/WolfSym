@@ -15,6 +15,8 @@
 #include <flint/nfloat.h>
 #endif
 
+#include "numeric_taylor.hpp"
+
 namespace nb = nanobind;
 namespace {
 struct DoubleInterpolant {
@@ -172,6 +174,9 @@ public:
 
 void bind_numeric_interpolation(nb::module_& m) {
     m.attr("DENSE_POLYNOMIAL_MAX_DEGREE") = 512;
+#if defined(NFLOAT_H) && PY_VERSION_HEX >= 0x030D0000
+    wolfsymb::taylor::bind(m);
+#endif
     nb::class_<DoubleInterpolant>(m,"DoubleInterpolant")
         .def(nb::init<std::vector<double>,std::vector<double>,size_t,size_t,bool>())
         .def("evaluate",&DoubleInterpolant::evaluate);

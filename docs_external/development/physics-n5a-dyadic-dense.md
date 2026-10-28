@@ -180,3 +180,11 @@ Public value formatting is another measured cost, but changing that representati
 requires its own contract and measurements. Native/structured Radau factors come
 after a separate factorization/residual profile. No GPU or new numerical package
 is introduced without a measured end-to-end benefit.
+
+
+## N5b follow-up
+
+[N5b](physics-n5b-taylor-kernel.md) now prepares real polynomial/rational Taylor
+coefficient kernels. Its full-output experiment keeps affine graphs portable
+because native point transfer did not reliably pay for their cheap recurrence.
+This report remains the historical N5a measurement; N5b has separate receipts.

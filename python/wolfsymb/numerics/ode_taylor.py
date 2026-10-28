@@ -44,6 +44,29 @@ class TaylorProgram:
             else:raise UnsupportedDomainError('unsupported symbolic Taylor head')
             memo[e]=out;return out
         self.outputs=[visit(e) for e in system.rhs]
+        self._native=None;self._native_prec=None
+
+    def _prepare_native(self):
+        c=self.c
+        if self._native_prec==c.prec:return
+        self._native_prec=c.prec;self._native=None
+        cls=getattr(api._core,'NFloatTaylorProgram',None)
+        codes={'input':0,'constant':1,'add':2,'scale':3,'mul':4,'inverse':5}
+        if cls is None or not 15<c.dps<=1195 or self.n>512 or len(self.nodes)>4096:return
+        if any(op not in codes for op,args in self.nodes):return
+        # Affine graphs do not amortize point transfer reliably; retain the
+        # portable recurrence unless coefficient convolutions are needed.
+        if not any(op in ('mul','inverse') for op,args in self.nodes):return
+        instructions=[];constants=[]
+        for op,args in self.nodes:
+            value=args if op=='constant' else args[0] if op=='scale' else c.zero
+            if c.im(value):return
+            constants.append(c.re(value))
+            refs=[] if op=='constant' else [args[1]] if op=='scale' else [args] if op in ('input','inverse') else list(args)
+            instructions.append((codes[op],refs))
+        try:self._native=cls(instructions,self.outputs,constants,self.n,c.prec)
+        except (ValueError,OverflowError):pass
+
 
     def coefficients(self,t,y,degree):
         return next(self.coefficient_orders(t,y,[degree]))
@@ -57,6 +80,29 @@ class TaylorProgram:
         degrees=list(degrees)
         if not degrees or any(not isinstance(d,int) or d<1 for d in degrees) or degrees!=sorted(set(degrees)):
             raise ValueError('Taylor trial orders must be positive and strictly increasing')
+        if degrees[-1]<=512:
+            self._prepare_native()
+            if self._native is not None and all(self.c.im(v)==0 for v in (t,*y)):
+                yielded=0;jet=None;precision=self.c.prec
+                try:
+                    jet=self._native.start(self.c.re(t),[self.c.re(v) for v in y],degrees[-1])
+                    for degree in degrees:
+                        if self.c.prec!=precision:raise ValueError('Taylor context changed')
+                        raw=jet.extend(degree)
+                        values=[[self.c.mpf(v) for v in row] for row in raw]
+                        yielded+=1
+                        yield values
+                    return
+                except (ValueError,OverflowError):
+                    # Recompute from the original state on representation/cancellation
+                    # failure. Previously yielded snapshots remain owned by the caller.
+                    jet=None
+                    for i,values in enumerate(self._portable_orders(t,y,degrees)):
+                        if i>=yielded:yield values
+                    return
+        yield from self._portable_orders(t,y,degrees)
+
+    def _portable_orders(self,t,y,degrees):
         degree=degrees[-1];wanted=iter(degrees);next_order=next(wanted)
         c=self.c;data=[[c.zero]*(degree+1) for _ in self.nodes];aux={}
         states=[[v]+[c.zero]*degree for v in y]

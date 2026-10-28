@@ -1,6 +1,6 @@
 # Next development round: live calculations and numerical physics
 
-27 October 2026. Planning baseline: `d7faec0`. **N1 output and the bounded N2 browser runtime are implemented; N3a ODE stepping/parameter scans and N3b bounded iteration observers are implemented; N4a machine collocation and N4b one-parameter continuation are implemented; N5a dyadic MP dense output is implemented; broader N3 coverage, a live BVP explorer, MP collocation, the rest of N5 and N6–N10 remain proposals.**
+27 October 2026. Planning baseline: `d7faec0`. **N1 output and the bounded N2 browser runtime are implemented; N3a ODE stepping/parameter scans and N3b bounded iteration observers are implemented; N4a machine collocation and N4b one-parameter continuation are implemented; N5a dyadic MP dense output and N5b real polynomial/rational Taylor kernels are implemented; broader N3 coverage, a live BVP explorer, MP collocation, the rest of N5 and N6–N10 remain proposals.**
 See the [N1 delivery report](physics-n1-live-output.md) and
 [live-output guide](../live-calculations.md) for the tested scope.
 This updates delivery priorities after D3; it does not renumber the original
@@ -87,8 +87,11 @@ Bratu fold crossing, ordered trace identity, rejected-step control and bounded
 retention. This meets the bounded machine numerical acceptance; a live branch
 explorer and MP collocation remain open. [N5a dyadic dense output](physics-n5a-dyadic-dense.md)
 is delivered with bounded 2/20/64/128-state, 30/50/100/200-digit comparisons.
-N5b prepared Taylor coefficient kernels are next; structured Radau factors remain
-a separate packet. Native acceleration requires a rebuilt extension; older
+[N5b prepared polynomial/rational Taylor kernels](physics-n5b-taylor-kernel.md)
+are delivered with conservative automatic dispatch; affine, complex and
+transcendental graphs retain the portable recurrence. N5c structured Radau
+factors/native solves are the next profiling and implementation packet.
+Native acceleration requires a rebuilt extension; older
 extensions retain the decimal/mpmath fallback.
 
 ## First implementation packet: N1 — delivered bounded output
