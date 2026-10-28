@@ -126,3 +126,28 @@ def test_sign_changing_base_is_indeterminate(text, cpp):
     finally:
         gruntz_native.set_enabled(old)
     assert r is ws.Indeterminate, (text, r)
+
+
+# W10-8: coefficients such as x exp(2 x^3 log(x + 1/x) - ...) - x are screened one sample point at a time after the
+# zero test (the reference's order); the exact substitution at x = 101 has millions of digits (C++ took 2 s).
+HUGE_POWERS = [("x*(((x + 1/x)^(((x + 1/x)^3)*2)) - (x^((x^3)*2)))", "oo"),
+               ("x*((((1/(x + 1/x))*(((x + 1/x))^(3)))/((x + 1/x)^(((x + 1/x)^3)*(2)))) - "
+                "(((1/x)*((x)^(3)))/(x^((x^3)*(2)))))", 0),
+               ("x*(((x + 1/x)^((x + 1/x)^3)) - (x^(x^3)))", "oo")]
+
+
+@native
+@pytest.mark.parametrize("text,value", HUGE_POWERS)
+def test_huge_exact_powers_are_not_sampled(text, value):
+    import time
+    f = ws.parse(text)
+    a, b = _both(f, ws.oo)
+    assert repr(a) == repr(b)
+    assert a is ws.oo if value == "oo" else a == value
+    old = gruntz_native.set_enabled(True)
+    try:
+        t = time.perf_counter()
+        ws.limit(f, x, ws.oo)
+        assert time.perf_counter() - t < 0.5
+    finally:
+        gruntz_native.set_enabled(old)

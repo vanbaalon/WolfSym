@@ -640,7 +640,7 @@ int sample_nonzero(const Expr& co, const Expr& x, const std::vector<Expr>& syms,
         for (const Expr& s : syms)
             if (s != x) sub[s] = numq(c, Num(1, (unsigned long)sv));
         sub[x] = num(c, xv);
-        Expr v = substitute(co, sub);
+        Expr v = substitute(co, sub); 
         if (quick_ball(v).nonzero) return 1;
         BallResult b = evaluate_arb(v, 40);
         double mag = std::max(std::fabs(b.real_d), std::fabs(b.imag_d));
@@ -655,11 +655,41 @@ int sample_nonzero(const Expr& co, const Expr& x, const std::vector<Expr>& syms,
 // nonzero without the zero test (a nonzero number directly): the zero test could only disagree for a function that
 // vanishes for large x but not at these points, i.e. with a branch point or a kink beyond x = 101 (constants of that
 // size do not occur in the limits handled here) -- see the W10-4 report.
+// True when a power in e has an exponent that depends on a symbol: the exact substitution of sample points then
+// builds rationals with millions of digits ((x + 1/x)^(2 (x + 1/x)^3) at x = 101), where the zero test decides at once.
+bool has_log_of_sum(const Expr& e) {
+    if (is_atom(e)) return false;
+    if (is_call(e, "log") && call_args(e)[0].kind() == Kind::Add) return true;
+    for (const Expr& a : args(e))
+        if (has_log_of_sum(a)) return true;
+    return false;
+}
+bool has_var_exponent(const Expr& e, ExprSet& seen) {
+    if (is_atom(e) || !seen.insert(e).second) return false;
+    if (e.kind() == Kind::Pow && !free_symbols(exp_of(e)).empty()) return true;
+    if (is_call(e, "exp") && has_log_of_sum(call_args(e)[0])) return true;   // exp(k log(a)) collapses to a^k exactly
+    for (const Expr& a : args(e))
+        if (has_var_exponent(a, seen)) return true;
+    return false;
+}
+
 bool is_zero_coef(const Expr& co, Ctx& ctx) {
     if (is_zero(co)) return true;
     if (is_number(co)) return false;
     std::vector<Expr> syms = free_symbols(co);
     static const long pts[3][2] = {{7, 3}, {31, 5}, {101, 7}};
+    {
+        ExprSet seen;
+        if (has_var_exponent(co, seen)) {
+            // The reference's order: zero test first, then the sample points one by one until one proves the
+            // coefficient nonzero (the exact substitution at x = 101 of such a coefficient has millions of digits).
+            std::optional<bool> decided = hook_zero_test(co);
+            if (decided) return *decided;
+            for (int i = 0; i < 3; ++i)
+                if (sample_nonzero(co, ctx.x, syms, pts[i][0], pts[i][1])) return false;
+            fail("zero test of a coefficient undecided");
+        }
+    }
     int nz[3];
     bool all = true;
     for (int i = 0; i < 3; ++i) {
