@@ -151,3 +151,32 @@ def test_huge_exact_powers_are_not_sampled(text, value):
         assert time.perf_counter() - t < 0.5
     finally:
         gruntz_native.set_enabled(old)
+
+
+# W10-13: Gruntz's _leading asks the series engine for the lowest term alone before the order loop (the order-2
+# expansion also builds the next coefficient, 1 MB of text for log(tanh(x^(x + I)))/(x - 1/2)). The zoo refinement
+# (two one-sided complex-Gruntz passes) took ~10 s, ~4.4 s now (idle machine).
+@native
+def test_zoo_refinement_of_a_huge_second_coefficient():
+    import time
+    f = ws.log(ws.tanh(x**(x + ws.I))) / (x - ws.rational(1, 2))
+    old = gruntz_native.set_enabled(True)
+    try:
+        t = time.perf_counter()
+        a = ws.limit(f, x, ws.rational(1, 2))
+        dt = time.perf_counter() - t
+        gruntz_native.set_enabled(False)
+        b = ws.limit(f, x, ws.rational(1, 2))
+    finally:
+        gruntz_native.set_enabled(old)
+    assert a is api.zoo and b is api.zoo
+    assert dt < 8.0
+
+
+@native
+@pytest.mark.parametrize("text", ["exp(x)*log(x)/exp(x + log(x))", "log(x + log(x))/log(x)", "exp(x + exp(-x)) - exp(x)",
+                                  "log(exp(x) + x)/x", "(1 + 1/x)^x"])
+def test_leading_first_parity(text):
+    f = ws.parse(text)
+    a, b = _both(f, ws.oo)
+    assert repr(a) == repr(b)

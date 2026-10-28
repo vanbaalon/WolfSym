@@ -450,6 +450,12 @@ def _leading(E, w, A, Lw, ctx):
     """(exponent constant, coefficient expression in x) of the lowest term of the w-expansion of E."""
     x = ctx.x
     logw = -A
+    # The lowest term alone first: the order-2 expansion also computes the next coefficient, which can be huge
+    # (log(tanh(x^(x + I)))/(x - 1/2) at 1/2: a 1 MB second coefficient for a 500 character leading one). The
+    # lowest term of a single-prefactor expansion is the lowest term of the order-2 one when it lies within order 2.
+    quick = _leading_first(E, w, A, Lw, ctx)
+    if quick is not None:
+        return quick
     for order in (2, 4, 7, 12):
         s = _api.series(E, w, 0, order)
         parts = list(s.parts) if hasattr(s, "parts") else [s]
@@ -489,6 +495,38 @@ def _leading(E, w, A, Lw, ctx):
             return ex, co
         # everything cancelled at this order: try a higher one
     raise _Fail("leading term not found")
+
+
+def _leading_first(E, w, A, Lw, ctx):
+    """(exponent, coefficient) of the first nonzero term of a one-prefactor expansion when it lies at or below
+    order 2 and is certainly nonzero; None when the order loop of _leading has to decide."""
+    if "Gamma" in _api._core.function_names(E):
+        return None
+    try:
+        s = _api.series(E, w, 0, terms=1)
+    except (UnsupportedDomainError, ArithmeticError, ValueError, TypeError):
+        return None
+    if hasattr(s, "parts"):
+        return None
+    alpha, rest = _w_exponent(s.prefactor, w, A, ctx)
+    ts = list(s.terms())
+    if not ts or ts[0][0] > 2:
+        return None
+    pw, co = ts[0]
+    co = co * rest
+    co = _api.replace(co, _log(w), -A) if _depends(co, w) else co
+    co = _api.replace(co, Lw, -A)
+    if _depends(co, w) or not _is_zero_coef_false(co, ctx):
+        return None
+    return alpha + _api.rational(pw.numerator, pw.denominator), co
+
+
+def _is_zero_coef_false(co, ctx):
+    """True when co is decided nonzero (an undecided or zero test sends _leading to its order loop)."""
+    try:
+        return not _is_zero_coef(co, ctx)
+    except _Fail:
+        return False
 
 
 def _same_exponent(e1, e2, f1, f2):

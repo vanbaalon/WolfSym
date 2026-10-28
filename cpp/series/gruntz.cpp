@@ -589,8 +589,36 @@ bool same_exponent(const Expr& e1, const Expr& e2, double f1, double f2) {
 }
 
 // _leading: (exponent constant, coefficient expression in x) of the lowest term of the w-expansion of E.
+// leading_first: the lowest term of a one-prefactor expansion alone, when it lies at or below order 2 and is decided
+// nonzero. The order-2 expansion also computes the next coefficient, which can be huge (log(tanh(x^(x + I)))/(x - 1/2)
+// at 1/2: a 1 MB second coefficient for a 500 character leading one); its lowest nonzero term is this one.
+std::optional<std::pair<Expr, Expr>> leading_first(const Expr& E, const Expr& w, const Expr& A, const Expr& Lw,
+                                                   Ctx& ctx) {
+    Context* c = ctx.c;
+    SeriesResult p;
+    try {
+        p = series_terms(E, w, c->zero(), false, 1);
+    } catch (const MixedPrefactorError&) {
+        return std::nullopt;
+    }
+    if (p.coeffs.empty() || p.start > 2L * p.den || is_zero(p.coeffs[0])) return std::nullopt;
+    auto [alpha, rest] = w_exponent(p.prefactor, w, A, ctx);
+    Expr co = mul(p.coeffs[0], rest);
+    Expr logw = neg(A);
+    if (dep(co, w)) co = replace(co, flog(w), logw);
+    co = replace(co, Lw, logw);
+    if (dep(co, w)) return std::nullopt;
+    try {
+        if (is_zero_coef(co, ctx)) return std::nullopt;
+    } catch (const GruntzFail&) {
+        return std::nullopt;
+    }
+    return std::make_pair(add(alpha, numq(c, Num(p.start, (unsigned long)p.den))), co);
+}
+
 std::pair<Expr, Expr> leading(const Expr& E, const Expr& w, const Expr& A, const Expr& Lw, Ctx& ctx) {
     Context* c = ctx.c;
+    if (auto q = leading_first(E, w, A, Lw, ctx)) return *q;
     Expr logw = neg(A);
     for (long order : {2L, 4L, 7L, 12L}) {
         std::vector<SeriesResult> parts = series_parts(E, w, c->zero(), false, Num(order));
