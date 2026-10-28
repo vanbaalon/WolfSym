@@ -282,6 +282,18 @@ TEST_CASE("simplify search caches and early exits leave the answer unchanged", "
     // sin(y) and cos(y) together: no formal floor (the Pythagorean rewrite can remove both); the trig move wins.
     r = run(S("sin(y)^2 + cos(y)^2 + x"), false);
     REQUIRE(r.value == S("x + 1"));
+    // A monomial in symbols is minimal (W11-4): the search stops at the first state that reaches one, also when the
+    // input's own floor cannot see it (the Pythagorean rewrite or a partial fraction sum), and the answers are the
+    // ones of the full search.
+    r = run(S("3*m*w^2*(cos(t*w)^2 + sin(t*w)^2)"), false);
+    REQUIRE(r.value == S("3*m*w^2"));
+    REQUIRE(r.status == "optimal");
+    r = run(S("1/(6*(x + 6)) + 1/(x*(x + 6))"), false);
+    REQUIRE(r.value == S("1/(6*x)"));
+    REQUIRE(r.status == "optimal");
+    // Not a minimal monomial (a function atom, a sum): the search goes on to its own end.
+    r = run(S("sin(x)^2*(y + 1)/(y + 1)"), false);
+    REQUIRE(r.value == S("sin(x)^2"));
     // A cached leaf count equals the plain one, also for shared subtrees.
     ExprMap<long> cache;
     for (const char* text : {"x + exp(x) + exp(1)", "Derivative(1)(f)(x)^2 + (x + I)/3", "(x + y)^2*(x + y)^3 + sin(x + y)"})

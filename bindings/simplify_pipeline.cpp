@@ -6,6 +6,7 @@
 // the Assumptions object has one, else (and for a case the C++ oracle leaves to Python: ZtFallback) simprules.holds
 // / simprules.ask on the Python object. The stages of other modules (trig.shift_reduce, contiguous_simplify,
 // simpsearch.cancel_sums / radical_pairs, polylogsimp) are Python callables. Everything runs with the GIL held.
+#include <cmath>
 #include <memory>
 #include <optional>
 #include <string>
@@ -19,7 +20,12 @@
 #include <nanobind/stl/string.h>
 #include <nanobind/stl/vector.h>
 
+#include "core/deadline.hpp"
+#include "expr/ops.hpp"
+#include "poly/poly.hpp"
 #include "simplify/pipeline.hpp"
+#include "tools/simplify.hpp"
+#include "tools/tools.hpp"
 #include "simplify/powsimp.hpp"
 #include "simplify/rules_db.hpp"
 #include "simplify/valueprobe.hpp"
@@ -144,7 +150,7 @@ std::vector<std::string> str_list(nb::handle h) {
     return out;
 }
 
-class PyClock final : public Clock {
+class PyClock final : public simp::Clock {
 public:
     explicit PyClock(nb::object c) : left_(c.attr("left")) {}
     double left() override { return nb::cast<double>(left_()); }
@@ -155,7 +161,209 @@ private:
 
 }  // namespace
 
+namespace {
+
+// simpsearch._extend through extend_core (simppipe.extend_core), shared by simp_extend and the rational pipeline.
+Expr extend_impl(const Expr& e, nb::handle facts, std::function<Expr(const Expr&)> search_fn, nb::tuple lim_t,
+                 nb::object clock, bool rules_on, bool equivalence, nb::object trace, nb::handle cancel_sums,
+                 nb::handle radical_pairs, nb::handle polylog) {
+    StageScope stage;
+    std::shared_ptr<PyOracle> op = oracle_for(facts);
+    PyOracle& o = *op;
+    ExtendLimits lim;
+    lim.max_states = nb::cast<long>(lim_t[0]);
+    lim.max_moves = nb::cast<long>(lim_t[1]);
+    lim.subset = nb::cast<long>(lim_t[2]);
+    lim.max_tests = nb::cast<long>(lim_t[3]);
+    lim.seconds = nb::cast<double>(lim_t[4]);
+    PyClock ck(clock);
+    nb::object lim_obj = lim_t[5];   // the SearchLimits object itself, for the Python tidy hooks
+    nb::object facts_obj = nb::borrow(facts);
+    nb::object cs = nb::borrow(cancel_sums), rp = nb::borrow(radical_pairs), pl = nb::borrow(polylog);
+    nb::dict signs;
+    TidyHooks th;
+    th.cancel_sums = [&](const Expr& x, const std::function<Expr(const Expr&)>& s) {
+        nb::object py_s = nb::cpp_function([&s](const Expr& y) { return s(y); });
+        return nb::cast<Expr>(cs(x, facts_obj, clock, lim_obj, py_s, signs));
+    };
+    th.radical_pairs = [&](const Expr& x, const std::function<Expr(const Expr&)>& s) {
+        nb::object py_s = nb::cpp_function([&s](const Expr& y) { return s(y); });
+        return nb::cast<Expr>(rp(x, facts_obj, py_s, signs));
+    };
+    th.polylog_normal_form = [&](const Expr& x) {
+        nb::object r = pl(x, facts_obj);
+        return r.is_none() ? Expr() : nb::cast<Expr>(r);
+    };
+    std::vector<std::pair<std::string, Expr>> tr;
+    Expr out = extend_core(e, o, search_fn, lim, ck, rules_on, equivalence, th, trace.is_none() ? nullptr : &tr);
+    if (!trace.is_none())
+        for (auto& [name, val] : tr) {
+            nb::dict d;
+            d["action"] = name;
+            d["result"] = val;
+            trace.attr("append")(d);
+        }
+    return out;
+}
+
+// The Python pieces of the rational pipeline (set by simp_rational_configure; immortal).
+struct RationalFns {
+    nb::object inner, cancel_sums, radical_pairs, polylog, clock_cls, simpsearch, simplifyext, hook;
+    const HeadSet* gamma_heads = nullptr;
+    bool ready = false;
+};
+RationalFns& rfns() {
+    static RationalFns* f = new RationalFns();
+    return *f;
+}
+
+// api._simplify_search for a rational input: no special values and no trigonometric stage can apply, so it is the
+// kernel search alone. nullopt when the value is not rational (the caller then falls back to Python).
+std::optional<Expr> rational_search(const Expr& x, long max_states, long max_candidates, long patience) {
+    SimplifyStrategy st;
+    SimplifyOptions o;
+    o.measure = "leaf_count";
+    o.seconds = 60.0;
+    o.max_states = max_states;
+    o.max_candidates = max_candidates;
+    o.patience = patience;
+    SimplifyResult r;
+    {
+        nb::gil_scoped_release release;
+        InterruptScope interruptible;
+        r = simplify(x, st, o);
+    }
+    if (!is_rational_in_symbols(r.value)) return std::nullopt;
+    return r.value;
+}
+
+// pre_simplify for a rational expression: powsimp, the rule database, and the scan that decides whether the radical
+// and Gamma passes could act (then nullopt: the Python pipeline runs).
+std::optional<Expr> rational_pre(const Expr& e, Oracle& o, bool strict) {
+    Expr x = powsimp(e, o, true, true, strict);
+    x = apply_rules(x, o);
+    auto [rad, gam] = scan(x, rfns().gamma_heads);
+    if (rad || gam) return std::nullopt;
+    return x;
+}
+
+// is_rational_in_symbols(e) with plain symbols (no assumption flags), by an early-exit traversal of at most `budget`
+// nodes (shared subexpressions are visited again: the budget bounds that too); sets has_symbol.
+bool plain_rational(const Expr& e, int& budget, bool& has_symbol) {
+    if (--budget < 0) return false;
+    switch (e.kind()) {
+        case Kind::Number: return true;
+        case Kind::Symbol:
+            has_symbol = true;
+            return as<SymbolNode>(e).assumptions == 0;
+        case Kind::Add:
+            for (const Expr& t : as<AddNode>(e).terms)
+                if (!plain_rational(t, budget, has_symbol)) return false;
+            return true;
+        case Kind::Mul:
+            for (const Expr& t : as<MulNode>(e).factors)
+                if (!plain_rational(t, budget, has_symbol)) return false;
+            return true;
+        case Kind::Pow: {
+            auto& p = as<PowNode>(e);
+            if (!is_integer_number(p.exp) || is_number(p.base)) return false;
+            return plain_rational(p.base, budget, has_symbol);
+        }
+        default: return false;
+    }
+}
+
+// api._simplify_impl_body (defaults: simplify's budget and patience, no report) for a rational input without
+// assumptions, the stages in the reference order. nullopt: some stage needs the Python pipeline.
+std::optional<Expr> rational_pipeline(const Expr& original, nb::handle facts) {
+    RationalFns& R = rfns();
+    if (!R.ready && !R.hook.is_valid()) return std::nullopt;
+    Kind k = original.kind();
+    if (k != Kind::Add && k != Kind::Mul && k != Kind::Pow) return std::nullopt;
+    if (original.ctx() != Context::default_context()) return std::nullopt;
+    {
+        int budget = 400;   // larger inputs take the Python pipeline
+        bool has_symbol = false;
+        if (!plain_rational(original, budget, has_symbol) || !has_symbol) return std::nullopt;
+    }
+    if (!R.ready) R.hook();   // the Python modules are bound at the first eligible call (simppipe._rational_configure)
+    nb::handle limits = R.simpsearch.attr("SIMPLE");
+    long patience;
+    {
+        nb::tuple ar = nb::cast<nb::tuple>(R.simplifyext.attr("AUTO_RATIONAL"));   // simplifyext.kernel_patience("auto", rational)
+        long m = nb::cast<long>(ar[0]);
+        patience = -(10000 * (m != 8 ? m : 0) + 100 * (long)std::lround(10 * nb::cast<double>(ar[1])) +
+                     (long)std::lround(10 * nb::cast<double>(R.simplifyext.attr("AUTO_K"))));
+    }
+    StageScope stage;
+    std::shared_ptr<PyOracle> op = oracle_for(facts);
+    Oracle& o = *op;
+    if (refine_needed(original)) return std::nullopt;
+    auto pre = rational_pre(original, o, true);
+    if (!pre) return std::nullopt;
+    Expr e = *pre;
+    if (shape(e) != 1) return std::nullopt;
+    if (auto fp = fast_path_rational(e)) return *fp;
+    if (!is_rational_in_symbols(e)) return std::nullopt;
+    auto found = rational_search(e, 200, 64, patience);
+    if (!found) return std::nullopt;
+    Expr value = *found;
+    auto post = rational_pre(value, o, false);
+    if (!post) return std::nullopt;
+    value = *post;
+    RationalFns& F = rfns();
+    std::function<Expr(const Expr&)> search_fn = [&F](const Expr& x) -> Expr {
+        if (is_rational_in_symbols(x))
+            if (auto r = rational_search(x, 40, 32, 15)) return *r;
+        return nb::cast<Expr>(F.inner(x));
+    };
+    nb::tuple lim_t = nb::make_tuple(limits.attr("max_states"), limits.attr("max_moves"), limits.attr("subset"),
+                                     limits.attr("max_tests"), limits.attr("seconds"), limits);
+    nb::object clock = F.clock_cls(lim_t[4]);
+    try {
+        value = extend_impl(value, facts, search_fn, lim_t, clock, true, true, nb::none(), F.cancel_sums,
+                            F.radical_pairs, F.polylog);
+    } catch (const nb::python_error& ex) {   // simpsearch.extend: an unsupported shape leaves the first stage's value
+        if (!(ex.matches(PyExc_ValueError) || ex.matches(PyExc_TypeError) || ex.matches(PyExc_ArithmeticError) ||
+              ex.matches(PyExc_KeyError) || ex.matches(PyExc_IndexError)))
+            throw;
+    } catch (const TimeBudgetExceeded&) {
+        throw;
+    } catch (const ExpansionBudgetExceeded&) {
+        throw;
+    } catch (const OperationAborted&) {
+        throw;
+    } catch (const std::exception&) {
+        return std::nullopt;   // another error: the Python pipeline maps it as the reference does
+    }
+    if (value != original && leaf_count(value) > leaf_count(original)) return original;   // never larger than the input
+    return value;
+}
+
+}  // namespace
+
 void bind_simplify_pipeline(nb::module_& m) {
+    // simp_rational_configure(inner, cancel_sums, radical_pairs, polylog, clock_cls, gamma_heads, simpsearch, simplifyext)
+    m.def("simp_rational_configure", [](nb::object inner, nb::object cs, nb::object rp, nb::object pl, nb::object clock_cls,
+                                        nb::handle gamma_heads, nb::object ss, nb::object sx) {
+        RationalFns& F = rfns();
+        F.inner = inner;
+        F.cancel_sums = cs;
+        F.radical_pairs = rp;
+        F.polylog = pl;
+        F.clock_cls = clock_cls;
+        F.simpsearch = ss;
+        F.simplifyext = sx;
+        std::vector<std::string> names;
+        for (nb::handle h : gamma_heads) names.push_back(nb::cast<std::string>(h));
+        F.gamma_heads = heads_of_names(names);
+        F.ready = true;
+    });
+    m.def("simp_rational_hook", [](nb::object hook) { rfns().hook = hook; });
+    // simp_rational(e, facts) -> the value of simplify(e) or None (see rational_pipeline)
+    m.def("simp_rational", [](const Expr& e, nb::handle facts) -> std::optional<Expr> {
+        return rational_pipeline(e, facts);
+    });
     // simp_configure(index, loader, functions): index = (triggers, rules_heads, expanding_heads, n_moves, table_names,
     // by_head, by_kind, sat); loader(which, i, full) as RuleLoader (see rules_db.hpp); functions = dict of the Python
     // callables (holds, ask, bind, unbind, shift_reduce, contiguous).
@@ -264,43 +472,9 @@ void bind_simplify_pipeline(nb::module_& m) {
     m.def("simp_extend", [](const Expr& e, nb::handle facts, nb::callable search, nb::tuple lim_t, nb::object clock,
                             bool rules_on, bool equivalence, nb::object trace, nb::callable cancel_sums,
                             nb::callable radical_pairs, nb::callable polylog) {
-        StageScope stage;
-        std::shared_ptr<PyOracle> op = oracle_for(facts);
-        PyOracle& o = *op;
-        ExtendLimits lim;
-        lim.max_states = nb::cast<long>(lim_t[0]);
-        lim.max_moves = nb::cast<long>(lim_t[1]);
-        lim.subset = nb::cast<long>(lim_t[2]);
-        lim.max_tests = nb::cast<long>(lim_t[3]);
-        lim.seconds = nb::cast<double>(lim_t[4]);
-        PyClock ck(clock);
-        nb::object lim_obj = lim_t[5];   // the SearchLimits object itself, for the Python tidy hooks
-        nb::object facts_obj = nb::borrow(facts);
-        nb::dict signs;
         std::function<Expr(const Expr&)> search_fn = [search](const Expr& x) { return nb::cast<Expr>(search(x)); };
-        TidyHooks th;
-        th.cancel_sums = [&](const Expr& x, const std::function<Expr(const Expr&)>& s) {
-            nb::object py_s = nb::cpp_function([&s](const Expr& y) { return s(y); });
-            return nb::cast<Expr>(cancel_sums(x, facts_obj, clock, lim_obj, py_s, signs));
-        };
-        th.radical_pairs = [&](const Expr& x, const std::function<Expr(const Expr&)>& s) {
-            nb::object py_s = nb::cpp_function([&s](const Expr& y) { return s(y); });
-            return nb::cast<Expr>(radical_pairs(x, facts_obj, py_s, signs));
-        };
-        th.polylog_normal_form = [&](const Expr& x) {
-            nb::object r = polylog(x, facts_obj);
-            return r.is_none() ? Expr() : nb::cast<Expr>(r);
-        };
-        std::vector<std::pair<std::string, Expr>> tr;
-        Expr out = extend_core(e, o, search_fn, lim, ck, rules_on, equivalence, th, trace.is_none() ? nullptr : &tr);
-        if (!trace.is_none())
-            for (auto& [name, val] : tr) {
-                nb::dict d;
-                d["action"] = name;
-                d["result"] = val;
-                trace.attr("append")(d);
-            }
-        return out;
+        return extend_impl(e, facts, search_fn, lim_t, clock, rules_on, equivalence, trace, cancel_sums,
+                           radical_pairs, polylog);
     });
     m.def("simp_two_roots", [](const Expr& e) {
         StageScope stage;
@@ -343,6 +517,10 @@ void bind_simplify_pipeline(nb::module_& m) {
     m.def("simp_refine_needed", [](const Expr& e) {
         StageScope stage;
         return refine_needed(e);
+    });
+    m.def("simp_refine_needed_plain", [](const Expr& e) {
+        StageScope stage;
+        return refine_needed_plain(e);
     });
     m.def("simp_shape", [](const Expr& e) -> nb::object {
         StageScope stage;

@@ -144,6 +144,17 @@ def refine_needed(e):
 _SUBS: dict = {}
 
 
+_PLAIN_REFINE = hasattr(api._core, "simp_refine_needed_plain")
+
+
+def refine_needed_plain(e):
+    """``refine_needed`` for an empty assumption set (no predicates): False also for log, abs and sqrt(u^2) over rational
+    functions of plain symbols, which no facts prove real or positive (cpp/simplify/pipeline.cpp, refine_needed_plain)."""
+    if _PLAIN_REFINE and _pipe.active():
+        return api._core.simp_refine_needed_plain(e)
+    return refine_needed(e)
+
+
 def symbol_subs(e, facts):
     """``assumptions.symbol_substitutions(e, facts)``, skipped (empty) when no symbol of ``e`` can get a flag: it has no
     declared flag, no entry among the facts, and there are no residual predicates that could imply one. The result

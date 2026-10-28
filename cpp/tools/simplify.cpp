@@ -555,6 +555,17 @@ struct SearchCache {
     }
 };
 
+// Every generator of e (cache.gens) is a plain symbol: the lower bound of measure_floor then holds for the best
+// state as it does for the input (a symbol an equal expression depends on must occur in it; a trigonometric atom
+// could be traded for its partner).
+bool symbol_gens(const Expr& e, SearchCache& cache) {
+    long g = cache.gens(e);
+    if (!cache.gen_simple[g]) return false;
+    for (const Node* n : cache.gen_sets[g])
+        if (Expr(n).kind() != Kind::Symbol) return false;
+    return true;
+}
+
 // A proposal of the search with its occurrence: the path (in ActGen::arena) and the node it leads to.
 struct GAct {
     DAct d;
@@ -806,6 +817,25 @@ bool plain_monomial(const Expr& t) {
     if (!rational_num(m.coeff)) return false;
     for (const Expr& f : m.factors)
         if (!plain_power(f)) return false;
+    return true;
+}
+// A monomial no equal expression undercuts in leaf count: c * x1^k1 * ... with c a real number (a Rational costs
+// 3 leaves: no form with a smaller count exists, since each factor is a symbol or a symbol to an integer power and
+// every equal expression needs its symbols, the numbers and a head per power and per product). The search cannot
+// improve such a state.
+bool minimal_monomial(const Expr& t) {
+    auto sym_power = [](const Expr& f) {
+        if (f.kind() == Kind::Symbol) return true;
+        if (f.kind() != Kind::Pow) return false;
+        auto& p = as<PowNode>(f);
+        return p.base.kind() == Kind::Symbol && is_integer_number(p.exp);
+    };
+    if (t.kind() == Kind::Pow) return sym_power(t);
+    if (t.kind() != Kind::Mul) return false;
+    auto& m = as<MulNode>(t);
+    if (!rational_num(m.coeff)) return false;
+    for (const Expr& f : m.factors)
+        if (!sym_power(f)) return false;
     return true;
 }
 bool plain_linear(const Expr& t) {
@@ -1546,13 +1576,14 @@ SimplifyResult simplify(const Expr& e, const SimplifyStrategy& strategy, const S
     };
     double c0 = cached ? measure_cached(e, options.measure, cache) : measure(e, options.measure);
     size_t e_nodes = options.growth_factor > 0 ? stats(e).unique_nodes : 0;
-    const double floor = measure_floor(e, options.measure,
-                                       cached && !strategy.propose && !strategy.apply && strategy.default_on_empty ? &cache : nullptr);
+    const bool floor_ok = cached && !strategy.propose && !strategy.apply && strategy.default_on_empty;
+    const double floor = measure_floor(e, options.measure, floor_ok ? &cache : nullptr);
     std::vector<int> path_pool;   // the paths of the states' default proposals
     states.push_back(State{e, c0, -1});
     seen[e]=0;
     auto tie_of=[&](const Expr& value){return strategy.tie_key?strategy.tie_key(value):std::string();};
     frontier.push(QueueItem{key_of(e, c0), 0, order++, 0,tie_of(e)});
+    bool best_minimal = false;   // the best state is a monomial no equal expression undercuts (minimal_monomial)
     long best = 0, goal_best=(!strategy.accept || strategy.accept(e))?0:-1, best_at = 0;  // best state and the expansion count when it was found
     SimplifyResult res;
     if(strategy.apply)res.trust="executor_asserted";
@@ -1608,7 +1639,7 @@ SimplifyResult simplify(const Expr& e, const SimplifyStrategy& strategy, const S
                     break;
                 }
             }
-            if (cached && !strategy.accept && res.states > 0 && states[best].cost <= floor) {
+            if (cached && !strategy.accept && res.states > 0 && (states[best].cost <= floor || best_minimal)) {
                 // Sound early exit: no expression measures less than `floor`, and a later state replaces
                 // the best only when strictly cheaper, so the rest of the search cannot change the answer.
                 res.status = "optimal";
@@ -1681,7 +1712,9 @@ SimplifyResult simplify(const Expr& e, const SimplifyStrategy& strategy, const S
                 if (cost < states[best].cost) {  // first found wins ties: deterministic
                     best = idx;
                     best_at = res.states;
-                    if (cached && !strategy.accept && cost <= floor) {
+                    best_minimal = cached && !strategy.accept && options.measure == "leaf_count" &&
+                                       (minimal_monomial(next) || (floor_ok && symbol_gens(next, cache) && cost <= measure_floor(next, options.measure, &cache)));
+                    if (cached && !strategy.accept && (cost <= floor || best_minimal)) {
                         // The "optimal" exit below, taken without computing the rest of this state's moves: no
                         // later state can be strictly cheaper than the bound, so the answer is the same.
                         res.status = "optimal";

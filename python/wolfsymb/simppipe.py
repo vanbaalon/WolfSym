@@ -167,3 +167,27 @@ def values_possible(e):
     if not (ok and _HAVE and ON[0] and hasattr(_core, "simp_values_possible")):
         return True, True
     return _core.simp_values_possible(e, heads)
+
+
+# -- the rational pipeline (W11-4) ---------------------------------------------------------------------------------------
+RATIONAL = hasattr(_core, "simp_rational") and os.environ.get("WOLFSYMB_SIMP_RATIONAL", "").strip() != "0"
+
+
+rational = _core.simp_rational if RATIONAL else None
+
+
+def _rational_configure():
+    from . import api
+    from .gammasimp import _HEADS
+    from .polylogsimp import polylog_normal_form
+    from . import simplifyext, simpsearch
+    from .simpsearch import _Clock, cancel_sums, radical_pairs
+
+    def inner(x):       # api._simplify_impl_body's `_inner` without assumption symbols
+        return api._simplify_search(x, None, None, "leaf_count", None, 40, 32, 15)
+
+    _core.simp_rational_configure(inner, cancel_sums, radical_pairs, polylog_normal_form, _Clock, _HEADS, simpsearch, simplifyext)
+
+
+if RATIONAL:
+    _core.simp_rational_hook(_rational_configure)   # bound lazily: the first call that C++ finds eligible

@@ -2360,11 +2360,19 @@ def _simplify_impl_body(expr, propose, estimate, measure, budget, max_states, ma
     _refine, _report = _L.A._refine, _L.A._report
     original = _as_expr(expr)
     facts = _L.X.facts_for(assumptions)       # cached Assumptions(current_assumptions(), assumptions)
+    if _L.P.RATIONAL and not (assumptions is not None or report or propose or estimate or modulo is not None or full
+                              or budget is not None or value_only or facts.predicates) \
+            and (measure, max_states, max_candidates, patience, denest, rationalize, gamma, powsimp, moves) == _SIMPLE_DEFAULTS \
+            and _L.P.active():
+        # rational functions of plain symbols: every stage in one C++ call (cpp/simplify, bindings/simplify_pipeline.cpp)
+        _rv0 = _L.P.rational(original, facts)
+        if _rv0 is not None:
+            return _rv0
     if not (report or propose or estimate or modulo is not None) and measure == "leaf_count":
         _ev = _L.X.early_value(original, facts)    # a constant polynomial in sin, cos (one kernel call)
         if _ev is not None:
             return _ev
-    _refine_needed, _symbol_subs = _L.X.refine_needed, _L.X.symbol_subs
+    _refine_needed, _symbol_subs = (_L.X.refine_needed if facts.predicates else _L.X.refine_needed_plain), _L.X.symbol_subs
     e = _refine(original, facts) if _refine_needed(original) else original
     _ext = dict(denest=denest, rationalize=rationalize, gamma=gamma, powsimp=powsimp, facts=facts)
     _pre_simplify = _L.X.pre_simplify
@@ -2418,6 +2426,8 @@ def _simplify_impl_body(expr, propose, estimate, measure, budget, max_states, ma
     result["profile"] = f"search:{max_states}/{max_candidates}/{patience}"
     return result
 
+
+_SIMPLE_DEFAULTS = ("leaf_count", 200, 64, "auto", True, None, True, True, True)     # simplify's own defaults
 
 _TRIG_STAGE_LEAVES = 1500     # largest input of the trigonometric stage (corpora and fuzz: 259)
 _TRIG_STAGE_TERMS = 50000     # term budget of its expansions (corpora and fuzz: the largest candidate has ~2 000)

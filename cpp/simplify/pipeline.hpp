@@ -56,6 +56,11 @@ bool has_complex_number(const Expr& e);
 // simplifyext.refine_needed: assumptions._refine can change e (a head it rewrites, or sqrt of a power).
 bool refine_needed(const Expr& e);
 
+// refine_needed for an empty assumption set (no predicates; symbols without flags): a sharper superset test. False
+// when assumptions._refine provably returns e: the heads it asks the facts about occur only over rational functions
+// of plain symbols, which no facts prove real, positive or nonnegative (log(exp(z)), log(a), abs(a), sqrt(u^2)).
+bool refine_needed_plain(const Expr& e);
+
 // simplifyext._shape: 0 None, 1 "rational" (numbers, symbols, +, *, integer powers), 2 "trig" (also circular and
 // hyperbolic calls), 3: the reference raises TypeError ("not a real number": a complex numeric exponent met by the
 // traversal it uses when the profile has the complex-exponent flag).

@@ -247,6 +247,81 @@ bool refine_needed(const Expr& e) {
     return false;
 }
 
+namespace {
+// add/mul/integer-power structure over plain symbols and numbers, at least one symbol (no assumption flag): the facts
+// of an empty assumption set prove nothing about such an expression (it is not real, not positive, not nonnegative).
+bool plain_symbolic(const Expr& e, bool& has_symbol, int& budget) {
+    if (--budget < 0) return false;
+    switch (e.kind()) {
+        case Kind::Number: return true;
+        case Kind::Symbol:
+            has_symbol = true;
+            return as<SymbolNode>(e).assumptions == 0;
+        case Kind::Add:
+            for (const Expr& t : as<AddNode>(e).terms)
+                if (!plain_symbolic(t, has_symbol, budget)) return false;
+            return true;
+        case Kind::Mul:
+            for (const Expr& t : as<MulNode>(e).factors)
+                if (!plain_symbolic(t, has_symbol, budget)) return false;
+            return true;
+        case Kind::Pow: {
+            auto& p = as<PowNode>(e);
+            return is_integer_number(p.exp) && plain_symbolic(p.base, has_symbol, budget);
+        }
+        default: return false;
+    }
+}
+bool plain_symbolic_arg(const Expr& e) {
+    bool has = false;
+    int budget = 200;
+    return plain_symbolic(e, has, budget) && has;
+}
+}  // namespace
+
+// assumptions._refine cannot change e when there are no facts (see refine_needed_plain in pipeline.hpp). The rules of
+// _refine and why none fires: abs(a) needs a >= 0 or a <= 0 proved; log(exp(z)) needs real(z); log of a product needs every
+// factor positive; log(b^p) needs b positive; sqrt(u^2) needs real(u) (non-integer powers are left to _refine); conjugate, re, im and the relations ask the facts
+// about their argument. For a rational function a of plain symbols the facts prove none of these.
+bool refine_needed_plain(const Expr& e) {
+    static const HeadSet* always = heads_of_names({"conjugate", "re", "im", "lt", "le", "eq", "ne", "and", "or", "not", "element"});
+    std::vector<Expr> stack{e};
+    ExprSet seen;
+    while (!stack.empty()) {
+        Expr x = std::move(stack.back());
+        stack.pop_back();
+        if (!seen.insert(x).second) continue;
+        const Kind k = x.kind();
+        if (k == Kind::Symbol) {
+            if (as<SymbolNode>(x).assumptions) return true;
+        } else if (k == Kind::Call) {
+            if (always->contains(call_name_id(x))) return true;
+            const std::string& nm = call_name(x);
+            if (nm == "abs") {
+                if (args(x).size() != 1 || !plain_symbolic_arg(args(x)[0])) return true;
+            } else if (nm == "log") {
+                if (args(x).size() != 1) return true;
+                const Expr& a = args(x)[0];
+                if (a.kind() == Kind::Call && call_name(a) == "exp") {
+                    if (args(a).size() != 1 || !plain_symbolic_arg(args(a)[0])) return true;
+                } else if (!plain_symbolic_arg(a)) {
+                    return true;
+                }
+            }
+            for (const Expr& a : args(x)) stack.push_back(a);
+        } else if (k == Kind::Pow) {
+            // _refine rebuilds every node: a power with a symbolic or fractional exponent may be re-normalised by it
+            // ((sqrt(pi))^y -> pi^(y/2)), so only integer powers are left alone
+            const auto& a = args(x);
+            if (!is_integer_number(a[1])) return true;
+            for (const Expr& y : a) stack.push_back(y);
+        } else if (k == Kind::Add || k == Kind::Mul) {
+            for (const Expr& a : args(x)) stack.push_back(a);
+        }
+    }
+    return false;
+}
+
 int shape(const Expr& e) {
     static const HeadSet* trig = heads_of_names(
         {"sin", "cos", "tan", "cot", "sec", "csc", "sinh", "cosh", "tanh", "coth", "sech", "csch"});
