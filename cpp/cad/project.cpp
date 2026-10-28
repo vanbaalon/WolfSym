@@ -145,8 +145,7 @@ Projection project(int n, const std::vector<Terms>& atoms, const std::vector<int
             std::vector<int> dfac;
             if (d >= 2) {
                 MP D(ctx);
-                if (!fmpz_mpoly_discriminant(D.v, F.v, var, ctx))
-                    throw UnsupportedDomainError("cad: discriminant failed");
+                detail::discriminant(D.v, F.v, var, ctx);
                 dfac = P.add_factors(D.v);
             }
             grow();
@@ -156,8 +155,7 @@ Projection project(int n, const std::vector<Terms>& atoms, const std::vector<int
         auto resultant = [&](int a, int b) {
             MP R(ctx);
             MP A = P.polys_[a], B = P.polys_[b];
-            if (!fmpz_mpoly_resultant(R.v, A.v, B.v, var, ctx))
-                throw UnsupportedDomainError("cad: resultant failed");
+            detail::resultant(R.v, A.v, B.v, var, ctx);
             std::vector<int> fs = P.add_factors(R.v);
             grow();
             out.res.push_back({a, b, fs});

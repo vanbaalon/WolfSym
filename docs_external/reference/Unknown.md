@@ -35,7 +35,7 @@ equivalent(gamma(x + 1), x*gamma(x)) is Unknown
 limit(x*sin(x), x, oo)
 ```
 ```text
-= Unknown
+= Indeterminate
 ```
 
 ### Possible issues

@@ -6,7 +6,7 @@ Dense and sparse eigenpairs, homogeneous pencils, matrix exponentials and numeri
 
 - [`eigensystem`](eigensystem.md) — Numerical right eigenpairs and diagnostics for A v = lambda B v.
 - [`eigenvalues`](eigenvalues.md) — Exact ordinary values, or explicit numerical values; generalized results preserve alpha/beta.
-- [`eigenvectors`](eigenvectors.md) — Numerical normalized right eigenvectors as columns.
+- [`eigenvectors`](eigenvectors.md) — Exact eigenvectors of exact input, numerical normalized right eigenvectors otherwise; columns.
 
 ## Matrix functions
 

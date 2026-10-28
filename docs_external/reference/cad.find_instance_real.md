@@ -88,6 +88,22 @@ list of dicts {var: exact value} (rationals, radicals or root objects)
   quantifier elimination*, J. Symbolic Comput. 12 (1991).
 - Linear equations with a constant coefficient in an existential block are substituted first (V. Weispfenning,
   *The complexity of linear problems in fields*, J. Symbolic Comput. 5 (1988)).
+- Virtual substitution for existential blocks in which every atom has degree <= 2 in the eliminated variable
+  (V. Weispfenning, *Quantifier elimination for real algebra - the quadratic case and beyond*, AAECC 8 (1997);
+  R. Loos, V. Weispfenning, *Applying linear quantifier elimination*, Comput. J. 36 (1993); test points, Gauss
+  elimination and the substitution of square-root and infinitesimal terms as in M. Kosta, *New concepts for real
+  quantifier elimination by virtual substitution*, PhD thesis, Saarland University, 2016), with the answer simplified
+  as in A. Dolzmann, T. Sturm, *Simplification of quantifier-free formulae over ordered fields*, J. Symbolic Comput.
+  24 (1997): atoms on irreducible factors, sign sets of one polynomial merged, context simplification, equations
+  substituted, absorption. It is used for two existential variables under a parametric equation (the decomposition
+  over the free variables is then large) and for one existential variable when the answer is short.
+- Time limits inside the projection: FLINT's resultants cannot be interrupted, so larger resultants and
+  discriminants use the modular method (G. E. Collins, *The calculation of multivariate polynomial resultants*,
+  J. ACM 18 (1971); dense evaluation and interpolation modulo word primes, combined up to the Goldstein-Graham bound,
+  A. J. Goldstein, R. L. Graham, SIAM Rev. 16 (1974)) or the subresultant chain (H. Cohen, *A Course in
+  Computational Algebraic Number Theory*, Algorithm 3.3.7), both checking the deadline between steps; a
+  factorisation whose estimated time exceeds the time left fails at once with E_BUDGET_TIME, and projection
+  polynomials above 400000 terms with E_BUDGET_EXPANSION.
 - Reimplemented from the papers; no QEPCAD, Redlog, SyNRAC, Tarski, cvc5 or libpoly code is used.
 
 ## Related functions

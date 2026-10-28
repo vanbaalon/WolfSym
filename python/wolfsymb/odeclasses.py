@@ -370,7 +370,8 @@ def clairaut(ej, y, p, x, C):
     out = [_simp(substitute(Ys[0], {p: C}))]
     try:
         for pv in c._solve_for(x + diff(f, p), p):
-            out.append(_simp(substitute(Ys[0], {p: pv})))
+            sing = c.together(substitute(Ys[0], {p: pv}))
+            out.append(sing if sing.kind != "add" else _simp(sing))   # a single term is already in final form
     except UnsupportedDomainError:
         pass
     return out
@@ -387,6 +388,7 @@ def first_order_fallback(ej, y0, y1, x, C, func, err):
     except (UnsupportedDomainError, TypeError):
         cl = None
     if cl:
+        c._FINAL_FORM.set(True)
         return cl
     try:
         Gs = c._solve_for(ej, y1)

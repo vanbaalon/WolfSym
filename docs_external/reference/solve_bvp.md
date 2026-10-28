@@ -1,6 +1,6 @@
 # solve_bvp
 
-> `solve_bvp(rhs, boundary, mesh, guess, *, parameters=None, rhs_jacobian=None, boundary_jacobian=None, tolerance=1e-6, boundary_tolerance=None, max_nodes=1000, max_calls=10000, digits=15, branch_label=None)`
+> `solve_bvp(rhs, boundary, mesh, guess, *, parameters=None, rhs_jacobian=None, boundary_jacobian=None, tolerance=1e-6, boundary_tolerance=None, max_nodes=1000, max_calls=10000, digits=15, branch_label=None)`  
 > Solve a real machine two-point BVP by residual-controlled collocation.
 
 *Module:* `wolfsymb`

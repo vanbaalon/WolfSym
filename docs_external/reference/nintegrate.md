@@ -76,11 +76,12 @@ nintegrate(x^2,{x,0,1},WorkingPrecision->30)
 | `max_degree` |  | `8` |  |
 | `principal_value` |  | `False` |  |
 | `poles` |  | `'()'` |  |
-| `oscillation` |  | `None` | Contour supplies an explicit symbolic path and Jacobian. oscillation=('sin'\|'cos', frequency) integrates an amplitude times that weight. Error overrides are absolute contributions to the final integral, not densities. |
+| `oscillation` |  | `None` | Contour supplies an explicit symbolic path and Jacobian. oscillation=('sin'\|'cos', frequency) integrates an amplitude times that weight. Error overrides are absolute contributions to the final integral, not densities. observer(event) requires explicit machine gauss-kronrod over one finite real iterator. |
 | `inner_atol` |  | `None` |  |
 | `source_error` |  | `None` |  |
 | `interpolation_error` |  | `None` |  |
 | `truncation_error` |  | `0` |  |
+| `observer` |  | `None` |  |
 
 ## Errors
 

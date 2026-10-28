@@ -85,7 +85,7 @@ CORPUS = [
     ('x^2 (Log[x+1] - Log[x]) - x', 'Infinity', '-1/2'),
     ('(1 + 1/x)^(x^2)/Exp[x]', 'Infinity', '1/Sqrt[E]'),
     ('(2 + Sin[x]) Exp[-x]', 'Infinity', '0'),
-    ('(2 + Sin[x]) x', 'Infinity', 'Unknown'),
+    ('(2 + Sin[x]) x', 'Infinity', 'Infinity'),      # 2 + sin x >= 1 by interval bounds on the oscillation (W9-5)
     ('Exp[Sin[x]]', 'Infinity', 'Unknown'),
     ('x Exp[-x] Cos[x]', 'Infinity', '0'),
     ('Log[x + Sqrt[x^2 + 1]] - Log[x]', 'Infinity', 'Log[2]'),
@@ -125,8 +125,9 @@ CORPUS = [
     ('(Sin[x]/x)^(1/x^2)', '0', 'Exp[-1/6]'),
     ('Log[1 + x]^x', '0', '1'),
     # Mathematica: Infinity from both sides; for x < 0, x^log x = exp((log|x| + i pi)^2) has a rotating phase, so
-    # +oo from below is not justified (W7-6): two-sided Unknown, from above oo (test_one_sided_x_pow_log_x)
-    ('x^(Log[x])', '0', 'Unknown'),
+    # +oo from below is not justified (W7-6). |f| -> oo on both sides: ComplexInfinity (W9-5); from above oo
+    # (test_one_sided_x_pow_log_x)
+    ('x^(Log[x])', '0', 'zoo'),
     ('Exp[-1/x] Log[x]', '0', 'Unknown'),
     ('x^Sin[x]', '0', '1'),
     ('(Exp[x] - 1 - x)/x^2', '0', '1/2'),
@@ -155,7 +156,9 @@ def test_corpus(text, point, expected):
     if expected is None:
         assert r is ws.Unknown or r is ws.Indeterminate or not isinstance(r, str)   # never a wrong value: checked below
         return
-    if expected == "Unknown":
+    if expected == "zoo":
+        assert r is api.zoo
+    elif expected == "Unknown":
         assert r is ws.Unknown or r is ws.Indeterminate
     elif expected == "Indeterminate":
         assert r is ws.Indeterminate

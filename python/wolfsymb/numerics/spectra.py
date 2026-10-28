@@ -350,8 +350,16 @@ def eigenvalues(matrix, b=None, *, digits=None, **options):
     return result.values if b is None else result.homogeneous
 
 
-def eigenvectors(matrix, b=None, *, digits=15, **options):
-    """Numerical right eigenvectors as columns; use eigensystem for diagnostics."""
+def eigenvectors(matrix, b=None, *, digits=None, **options):
+    """Right eigenvectors as columns: exact (matrices.exact_eigensystem, Mathematica's normalization and order) for
+    exact ordinary input without digits/options, numerical otherwise (digits default 15); see eigensystem."""
+    if digits is None and b is None and not options:
+        _,exact=_rows(matrix,2)
+        if exact:
+            from ..matrices import exact_eigenvectors
+            vecs=exact_eigenvectors(matrix)
+            return [list(col) for col in zip(*vecs)]
+    if digits is None:digits=15
     result=eigensystem(matrix,b,digits=digits,**options)
     if not result.complete:raise NumericalPrecisionError(result.reason)
     return result.vectors

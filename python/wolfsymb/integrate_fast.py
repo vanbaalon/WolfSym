@@ -24,7 +24,10 @@ Wave 6 (W6-9) adds three more classes, each with closed forms in Mathematica's p
   I_k = eps (u^(k-1) sqrt(1 + eps u^2) - (k - 1) I_(k-2)) / k, the same reduction that Mathematica prints).
 
 Every result is checked by differentiation by the caller (``verified``); anything outside the classes
-returns None.
+returns None. Wave 9 (W9-3): ``exact_check``/``exact_zero`` decide d/dx F - f = 0 exactly in
+Q(x)(sqrt g_1, ..., sqrt p_1, ..., i)[T_1^q, ...] (see the comment above ``_AlgField``): A + B sqrt(q) = 0 iff A = B = 0,
+by integer polynomial arithmetic; it replaced the certified numeric check for the radical closed forms (no fallback on
+the 219 random fast-path cases of the tests).
 """
 
 from __future__ import annotations
@@ -709,3 +712,576 @@ def numeric_check(F: Expr, f: Expr, x: Expr, digits: int = 30, need: int = 6, po
         if ok >= need:
             return True
     return False
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# exact verification of antiderivatives with square roots (wave 9, W9-3)
+#
+# d/dx F - f is evaluated in the field K = Q(x)(sqrt g_1, ..., sqrt g_k, sqrt p_1, ..., sqrt p_l, i) and its Laurent
+# polynomial ring K[T_1^+-1, ...]: g_j are pairwise coprime squarefree primitive integer polynomials, p_j primes, and the
+# T_j every other subexpression (transcendental heads, parameters, unreduced powers) taken as an independent
+# indeterminate. The products of distinct generators are a basis of K over Q(x) (distinct primes have independent square
+# roots; a product of coprime squarefree non-constant polynomials is not a constant times a square in Qbar(x)), so an
+# element is zero exactly when every coordinate, a polynomial in Z[x], is zero: A + B sqrt(q) = 0 iff A = B = 0. A zero
+# with the T_j as indeterminates is zero for any values of them, so the test is sound; a nonzero answer only means
+# "not proved" (relations between the T_j are not used) and the caller falls back to the certified numeric check.
+# Branches: every square root sqrt(R) met (R in Q(x)) is written as sigma s W prod sqrt(g_j) prod sqrt(p_j) [i] / D with
+# R = c W^2 prod g_j / D^2; the sign sigma is fixed at a rational point x0 where every radicand is positive, so the
+# identity is proved on the real interval around x0 where all radicals are real and analytic, hence (analytic
+# continuation) on its whole component of the real domain. The check is repeated at the sample points whose sign
+# pattern differs (other components). Exactly the scope of the numeric check (points where both sides are real), but a
+# proof.
+
+class _NoProof(Exception):
+    pass
+
+
+class _Retry(Exception):
+    """x0 is unusable: poly must be positive there (a radicand) or nonzero (a sign that was needed)."""
+    def __init__(self, poly, positive=True):
+        super().__init__()
+        self.poly, self.positive = poly, positive
+
+
+def _ptrim(p):
+    while p and p[-1] == 0:
+        p.pop()
+    return p
+
+
+def _padd_i(p, q):
+    if len(p) < len(q):
+        p, q = q, p
+    out = list(p)
+    for i, c in enumerate(q):
+        out[i] += c
+    return _ptrim(out)
+
+
+def _pmul_i(p, q):
+    if not p or not q:
+        return []
+    if len(p) == 1:
+        a = p[0]
+        return [a * c for c in q]
+    if len(q) == 1:
+        b = q[0]
+        return [b * c for c in p]
+    out = [0] * (len(p) + len(q) - 1)
+    for i, a in enumerate(p):
+        if a:
+            for j, b in enumerate(q):
+                out[i + j] += a * b
+    return out
+
+
+def _peval(p, r: Fraction):
+    """d^deg p(n/d) for r = n/d (d > 0): an integer with the sign of p(r)."""
+    n, d = r.numerator, r.denominator
+    if d == 1:
+        v = 0
+        for c in reversed(p):
+            v = v * n + c
+        return v
+    v, dk = 0, 1
+    for c in reversed(p):
+        v = v * n + c * dk
+        dk *= d
+    return v
+
+
+def _psign(p, r):
+    v = _peval(p, r)
+    if v == 0:
+        raise _Retry(p, False)
+    return 1 if v > 0 else -1
+
+
+def _pcontent(p):
+    g = 0
+    for c in p:
+        g = gcd(g, c)
+    return g or 1
+
+
+def _qdivmod(a, b):
+    """Division of Fraction coefficient lists (b nonzero)."""
+    a = list(a)
+    q = [Fraction(0)] * max(1, len(a) - len(b) + 1)
+    lb = b[-1]
+    while len(a) >= len(b) and any(a):
+        c = a[-1] / lb
+        k = len(a) - len(b)
+        q[k] = c
+        for i, bc in enumerate(b):
+            a[i + k] -= c * bc
+        a.pop()
+        while a and a[-1] == 0:
+            a.pop()
+    return q, a
+
+
+def _qgcd(a, b):
+    a, b = [Fraction(c) for c in a], [Fraction(c) for c in b]
+    while b and any(b):
+        _, r = _qdivmod(a, b)
+        a, b = b, r
+    return [c / a[-1] for c in a] if a else [Fraction(1)]
+
+
+def _prim(p):
+    """Primitive integer polynomial with a positive leading coefficient from a Fraction/int list."""
+    den = 1
+    for c in p:
+        den = den * Fraction(c).denominator // gcd(den, Fraction(c).denominator)
+    q = [int(Fraction(c) * den) for c in p]
+    g = _pcontent(q)
+    q = [c // g for c in q]
+    return q if q[-1] > 0 else [-c for c in q]
+
+
+def _pdiv_exact(a, b):
+    """a / b in Z[x] for b primitive, or None."""
+    q, r = _qdivmod([Fraction(c) for c in a], [Fraction(c) for c in b])
+    if r and any(r):
+        return None
+    if any(c.denominator != 1 for c in q):
+        return None
+    return _ptrim([int(c) for c in q])
+
+
+def _squarefree(p):
+    """Yun: [(a_1, 1), (a_2, 2), ...] with p = unit * prod a_i^i, a_i primitive with positive leading coefficient."""
+    f = [Fraction(c) for c in p]
+    df = [i * c for i, c in enumerate(f)][1:]
+    out = []
+    a0 = _qgcd(f, df)
+    b, _ = _qdivmod(f, a0)
+    c, _ = _qdivmod(df, a0)
+    i = 1
+    while len(b) > 1:
+        db = [k * v for k, v in enumerate(b)][1:]
+        d = _padd_q(c, [-v for v in db])
+        a = _qgcd(b, d)
+        if len(a) > 1:
+            out.append((_prim(a), i))
+        b, _ = _qdivmod(b, a)
+        c, _ = _qdivmod(d, a)
+        i += 1
+    return out
+
+
+def _padd_q(p, q):
+    n = max(len(p), len(q))
+    out = [(p[i] if i < len(p) else 0) + (q[i] if i < len(q) else 0) for i in range(n)]
+    while out and out[-1] == 0:
+        out.pop()
+    return out
+
+
+def _int_sqfree(n):
+    """(s, primes) with n = s^2 prod primes (n > 0), or None when n has a large cofactor."""
+    s, primes = 1, []
+    p = 2
+    while p * p <= n and p < 10000:
+        if n % p == 0:
+            e = 0
+            while n % p == 0:
+                n //= p
+                e += 1
+            s *= p ** (e // 2)
+            if e % 2:
+                primes.append(p)
+        p += 1 if p == 2 else 2
+    if n > 1:
+        from math import isqrt
+        r = isqrt(n)
+        if r * r == n:
+            s *= r
+        elif n < 10 ** 8 or p * p > n:
+            primes.append(n)
+        else:
+            return None
+    return s, primes
+
+
+_ONE = ()
+
+
+class _AlgField:
+    """Elements: (terms, den) with terms {(gen mask, T monomial): integer polynomial} and den an integer polynomial."""
+
+    def __init__(self, x, x0):
+        self.x, self.x0 = x, x0
+        self.vals = []            # square of each generator: int (prime or -1) or integer polynomial (list)
+        self.const = {}           # prime or -1 -> bit
+        self.polys = []           # (poly, bit) of the polynomial generators
+        self.tids = {}
+        self.positive = set()     # indeterminates that stand for positive reals (pi, e, exp of a real function)
+        self.signs = []           # polynomials whose sign at x0 was used
+        self.memo = {}
+
+    # generators -------------------------------------------------------------------------------------------------
+    def _gen(self, val):
+        self.vals.append(val)
+        return 1 << (len(self.vals) - 1)
+
+    def _cbit(self, n):
+        b = self.const.get(n)
+        if b is None:
+            b = self.const[n] = self._gen(n)
+        return b
+
+    def _sign(self, p):
+        self.signs.append(p)
+        return _psign(p, self.x0)
+
+    # arithmetic ---------------------------------------------------------------------------------------------------
+    @staticmethod
+    def num(c: Fraction):
+        return ({(0, _ONE): [c.numerator]}, [c.denominator]) if c else ({}, [1])
+
+    def add(self, a, b):
+        ta, da = a
+        tb, db = b
+        if not ta:
+            return b
+        if not tb:
+            return a
+        if da == db:
+            out = dict(ta)
+            for k, v in tb.items():
+                w_ = _padd_i(out[k], v) if k in out else v
+                if w_:
+                    out[k] = w_
+                else:
+                    del out[k]
+            return self._norm(out, da)
+        out = {k: _pmul_i(v, db) for k, v in ta.items()}
+        for k, v in tb.items():
+            w_ = _pmul_i(v, da)
+            w_ = _padd_i(out[k], w_) if k in out else w_
+            if w_:
+                out[k] = w_
+            else:
+                out.pop(k, None)
+        return self._norm(out, _pmul_i(da, db))
+
+    def neg(self, a):
+        return {k: [-c for c in v] for k, v in a[0].items()}, a[1]
+
+    @staticmethod
+    def _tmul(s, t):
+        if not s:
+            return t
+        if not t:
+            return s
+        d = dict(s)
+        for k, e in t:
+            e2 = d.get(k, 0) + e
+            if e2:
+                d[k] = e2
+            else:
+                del d[k]
+        return tuple(sorted(d.items()))
+
+    def mul(self, a, b):
+        ta, da = a
+        tb, db = b
+        if not ta or not tb:
+            return {}, [1]
+        out = {}
+        vals = self.vals
+        for (ma, sa), pa in ta.items():
+            for (mb, sb), pb in tb.items():
+                p = _pmul_i(pa, pb)
+                common = ma & mb
+                while common:
+                    low = common & -common
+                    v = vals[low.bit_length() - 1]
+                    p = [v * c for c in p] if isinstance(v, int) else _pmul_i(p, v)
+                    common ^= low
+                key = (ma ^ mb, self._tmul(sa, sb))
+                if key in out:
+                    p = _padd_i(out[key], p)
+                    if p:
+                        out[key] = p
+                    else:
+                        del out[key]
+                else:
+                    out[key] = p
+        return self._norm(out, _pmul_i(da, db))
+
+    @staticmethod
+    def _norm(terms, den):
+        g = _pcontent(den)
+        if g != 1:
+            for v in terms.values():
+                g = gcd(g, _pcontent(v))
+                if g == 1:
+                    break
+        if den[-1] < 0:
+            g = -g
+        if g != 1:
+            terms = {k: [c // g for c in v] for k, v in terms.items()}
+            den = [c // g for c in den]
+        return terms, den
+
+    def inv(self, a):
+        terms, den = a
+        if not terms:
+            raise ZeroDivisionError
+        mask = 0
+        for m, _ in terms:
+            mask |= m
+        mult = ({(0, _ONE): [1]}, [1])
+        cur = a
+        while mask:
+            low = mask & -mask
+            conj = ({k: ([-c for c in v] if k[0] & low else v) for k, v in cur[0].items()}, cur[1])
+            cur = self.mul(cur, conj)
+            mult = self.mul(mult, conj)
+            mask ^= low
+        if len(cur[0]) != 1:
+            raise _NoProof("denominator with transcendental terms")
+        (m, s), p = next(iter(cur[0].items()))
+        if m:
+            raise _NoProof("norm")
+        sinv = tuple((k, -e) for k, e in s)
+        return self.mul(mult, ({(0, sinv): cur[1]}, p))
+
+    def power(self, a, n):
+        if n < 0:
+            a, n = self.inv(a), -n
+        out = None
+        while n:
+            if n & 1:
+                out = a if out is None else self.mul(out, a)
+            n >>= 1
+            if n:
+                a = self.mul(a, a)
+        return out if out is not None else ({(0, _ONE): [1]}, [1])
+
+    def trans(self, key, e=1):
+        t = self.tids.get(key)
+        if t is None:
+            t = self.tids[key] = len(self.tids)
+            if isinstance(key, Expr) and key.kind == "constant" and str(key) in ("pi", "E", "e"):
+                self.positive.add(t)
+        return {(0, ((t, e),)): [1]}, [1]
+
+    # square roots ---------------------------------------------------------------------------------------------------
+    def sqrt(self, r):
+        """sqrt(r) for r in Q(x) (principal branch, near x0), or None when r is not in Q(x)."""
+        terms, den = r
+        if not terms:
+            return r
+        if len(terms) == 1:                         # c T^k with T standing for positive values (pi, exp of a real):
+            (m, tm), num = next(iter(terms.items()))     # sqrt(c T^k) = sqrt(c) T^(k/2), T^q -> v^q a homomorphism
+            if not m and tm and all(t in self.positive for t, _ in tm):
+                root = self.sqrt(({(0, _ONE): num}, den))
+                if root is None:
+                    return None
+                half = tuple((t, Fraction(e) / 2) for t, e in tm)
+                return {(k[0], self._tmul(k[1], half)): v for k, v in root[0].items()}, root[1]
+        if len(terms) != 1 or (0, _ONE) not in terms:
+            return None
+        num = terms[(0, _ONE)]
+        P = _pmul_i(num, den)
+        if _peval(P, self.x0) <= 0:
+            raise _Retry(P)
+        self.signs.append(P)
+        cont = _pcontent(P) * (1 if P[-1] > 0 else -1)
+        prim = [c // cont for c in P]
+        Wp = [1]
+        bits = 0
+        m = 1 if cont < 0 else 0
+        for g, bit in self.polys:
+            e = 0
+            while len(prim) > 1:
+                q = _pdiv_exact(prim, g)
+                if q is None:
+                    break
+                prim, e = q, e + 1
+            if e:
+                Wp = _pmul_i(Wp, [1] if e < 2 else _ppow(g, e // 2))
+                if e % 2:
+                    bits |= bit
+                    if self._sign(g) < 0:
+                        m += 1
+        if len(prim) > 1:
+            parts = _squarefree(prim)
+            odd = [1]
+            unit = list(prim)
+            for a_, i in parts:
+                if i // 2:
+                    Wp = _pmul_i(Wp, _ppow(a_, i // 2))
+                if i % 2:
+                    odd = _pmul_i(odd, a_)
+                unit = _pdiv_exact(unit, _ppow(a_, i))
+                if unit is None:
+                    raise _NoProof("squarefree")
+            if unit != [1]:                 # primitive factors with positive leading coefficients
+                raise _NoProof("squarefree unit")
+            if len(odd) > 1:
+                for g, _ in self.polys:
+                    if len(_qgcd(odd, g)) > 1:
+                        raise _NoProof("generators not coprime")
+                bit = self._gen(odd)
+                self.polys.append((odd, bit))
+                bits |= bit
+                if self._sign(odd) < 0:
+                    m += 1
+        sq = _int_sqfree(abs(cont))
+        if sq is None:
+            raise _NoProof("large constant")
+        s, primes = sq
+        for p in primes:
+            bits |= self._cbit(p)
+        if cont < 0:
+            bits |= self._cbit(-1)
+        # P > 0 at x0, so m (the number of factors i at x0) is even: sqrt(P) = sign(W) (-1)^(m/2) s W prod(generators),
+        # and sqrt(R) = sqrt(P) sign(D) / D
+        sigma = (self._sign(Wp) if len(Wp) > 1 else 1) * (-1 if (m // 2) % 2 else 1) * \
+            (self._sign(den) if len(den) > 1 else (1 if den[0] > 0 else -1))
+        return {(bits, _ONE): [sigma * s * c for c in Wp]}, den
+
+    # expressions ----------------------------------------------------------------------------------------------------
+    def ev(self, e):
+        hit = self.memo.get(e)
+        if hit is not None:
+            return hit
+        k = e.kind
+        if e == self.x:
+            out = {(0, _ONE): [0, 1]}, [1]
+        elif k == "number":
+            c = _rat(e)
+            if c is not None:
+                out = self.num(c)
+            else:
+                from .api import im, re
+                a, b = _rat(re(e)), _rat(im(e))
+                if a is None or b is None:
+                    raise _NoProof("number")
+                out = self.add(self.num(a), ({(self._cbit(-1), _ONE): [b.numerator]}, [b.denominator]) if b else ({}, [1]))
+        elif k == "add":
+            out = None
+            for a in e.args:
+                v = self.ev(a)
+                out = v if out is None else self.add(out, v)
+        elif k == "mul":
+            out = None
+            for a in e.args:
+                v = self.ev(a)
+                out = v if out is None else self.mul(out, v)
+        elif k == "pow":
+            r = _rat(e.args[1])
+            if r is not None and r.denominator == 1:
+                out = self.power(self.ev(e.args[0]), int(r))
+            elif r is not None and r.denominator == 2:
+                base = self.ev(e.args[0])
+                s = self.sqrt(base)
+                out = self.power(s, r.numerator) if s is not None else self.trans(("sqrt", e.args[0]), r.numerator)
+            else:
+                out = self.trans(e)
+        elif k == "call" and e.name in _EXP_HEADS and len(e.args) == 1:
+            out = self._expform(e)
+        else:
+            out = self.trans(e)
+        self.memo[e] = out
+        return out
+
+    def _expform(self, e):
+        """exp, sin, cos, sinh, cosh of an argument a in Q(x): a = q m with m a normalised rational function and
+        q rational, through Z = exp(m) or exp(i m) taken as an indeterminate with rational exponents (the monomial
+        Z^q stands for exp(q m) or exp(i q m): a homomorphism of the group Q, so the zero test stays sound)."""
+        terms, den = self.ev(e.args[0])
+        if not terms or len(terms) != 1 or (0, _ONE) not in terms:
+            return self.trans(e)
+        num = terms[(0, _ONE)]
+        cn, cd = _pcontent(num) * (1 if num[-1] > 0 else -1), _pcontent(den) * (1 if den[-1] > 0 else -1)
+        m = (tuple(c // cn for c in num), tuple(c // cd for c in den))
+        q = Fraction(cn, cd)
+        name = e.name
+        if name in ("exp", "sinh", "cosh"):
+            Z = ("exp", m)
+            if name == "exp":
+                return self._mono(Z, q)
+            a, b = self._mono(Z, q), self._mono(Z, -q)
+            return self.mul(self.add(a, b if name == "cosh" else self.neg(b)), self.num(Fraction(1, 2)))
+        Z = ("expi", m)
+        a, b = self._mono(Z, q), self._mono(Z, -q)
+        if name == "cos":
+            return self.mul(self.add(a, b), self.num(Fraction(1, 2)))
+        # sin = (Z^q - Z^-q) / (2 i) = -i (Z^q - Z^-q) / 2
+        mi = ({(self._cbit(-1), _ONE): [-1]}, [2])
+        return self.mul(self.add(a, self.neg(b)), mi)
+
+    def _mono(self, key, q):
+        t = self.tids.get(key)
+        if t is None:
+            t = self.tids[key] = len(self.tids)
+            if key[0] == "exp":
+                self.positive.add(t)
+        return {(0, ((t, q),)): [1]}, [1]
+
+
+def _ppow(p, n):
+    out = [1]
+    for _ in range(n):
+        out = _pmul_i(out, p)
+    return out
+
+
+EXACT_STATS = {"exact": 0, "numeric": 0}
+_EXP_HEADS = ("exp", "sin", "cos", "sinh", "cosh")
+
+
+def exact_check(F: Expr, f: Expr, x: Expr, points=None):
+    """True when d/dx F = f is proved exactly in Q(x)(square roots)[T] (module comment above) on every component of
+    the real domain met by the sample points, None when this test does not apply (the caller checks numerically)."""
+    from .api import diff
+    return exact_zero(diff(F, x), x, points, f)
+
+
+def exact_zero(e: Expr, x: Expr, points=None, minus=None):
+    """True when e (minus ``minus``) is proved to vanish identically in x near the sample points where all its square
+    roots are real (the field Q(x)(square roots)[T] of the comment above), None when the proof does not apply."""
+    pts = list(points or _POINTS)
+    avoid = []                    # (poly, positive?) constraints learnt from aborted runs
+    done = []                     # sign patterns already proved
+    tries = 0
+    while pts and tries < 8:
+        x0 = pts.pop(0)
+        if any(_peval(p, x0) <= 0 if pos else _peval(p, x0) == 0 for p, pos in avoid):
+            continue
+        if done:
+            pat = _pattern(done[0][0], x0)
+            if pat is None or any(pat == pd for _, pd in done):
+                continue
+        tries += 1
+        K = _AlgField(x, x0)
+        try:
+            z = K.ev(e)
+            if minus is not None:
+                z = K.add(z, K.neg(K.ev(minus)))
+        except _Retry as r:
+            avoid.append((r.poly, r.positive))
+            continue
+        except (_NoProof, ZeroDivisionError, ArithmeticError, TypeError, ValueError):
+            return None
+        if z[0]:
+            return None
+        signs = K.signs
+        done.append((signs, tuple(_peval(p, x0) > 0 for p in signs)))
+    return True if done else None
+
+
+def _pattern(signs, x0):
+    out = []
+    for p in signs:
+        v = _peval(p, x0)
+        if v == 0:
+            return None
+        out.append(v > 0)
+    return tuple(out)

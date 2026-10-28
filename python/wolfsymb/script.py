@@ -2094,7 +2094,12 @@ def _sp_assuming(it, args, env, attrs):
             it.compatibility_assumptions.append(facts.to_json())
         if facts.residual:
             it.warn("assumptions retained outside interval inference: " + " && ".join(map(str, facts.residual)), "W_REGION")
-        return refine_value(it.eval(args[1], env))
+        value = it.eval(args[1], env)
+        refined = refine_value(value)
+        if isinstance(args[1], dict) and args[1].get("head") in ("simplify", "fullSimplify") and \
+                isinstance(value, Expr) and isinstance(refined, Expr) and api.leaf_count(refined) > api.leaf_count(value):
+            return value    # the simplifier's choice by leaf count stands (log(x y) is not split, abs(x) stays)
+        return refined
 
 
 def _sp_set_part(it, args, env, attrs):

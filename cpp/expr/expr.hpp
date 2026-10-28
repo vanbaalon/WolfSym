@@ -138,6 +138,8 @@ enum class Builtin : uint8_t {
     // 2 (Ferrers, cuts (-inf, -1) and (1, inf)) or 3 (Hobson, cut (-inf, 1)). Arb's acb_hypgeom_legendre_p/q.
     LegendreP, LegendreP3, LegendreP4, LegendreQ, LegendreQ3, LegendreQ4,
     HarmonicNumber, HarmonicNumber2, HurwitzZeta, BarnesG, EllipticTheta2, EllipticTheta, StieltjesGamma2,
+    // Weber's parabolic cylinder function D_nu(z) (Mathematica ParabolicCylinderD[nu, z]; DLMF 12: D_nu = U(-nu-1/2, .)).
+    ParabolicCylinderD,
 };
 
 // The reserved variadic heads (audit A5): typed identities instead of name comparisons. Their

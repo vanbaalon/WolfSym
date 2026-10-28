@@ -16,6 +16,7 @@ import threading
 from fractions import Fraction
 
 from . import api
+from . import simppipe as _pipe
 from .rewrite import Rule, blank, call, rewrite_fixpoint, when
 from .simprules_data import EXPANDING as _EXPANDING, EXPANDING_W6, RULES as _RULES, RULES_W6
 
@@ -242,15 +243,23 @@ class _Parsed:
     """A rule's parsed text. The left side is parsed on first use (it is what the pattern compiler needs); the right
     side and the side conditions are parsed when a match first needs them: a cold call compiles the rules its head
     index selects (about 70 for sin/cos) and few of them ever match."""
-    __slots__ = ("spec", "syms", "lhs", "_rhs", "_when")
+    __slots__ = ("spec", "_syms", "lhs", "_rhs", "_when")
 
     def __init__(self, spec):
         self.spec = spec
-        self.syms = {n: api.symbol(n) for n in spec["vars"]}
-        self.lhs = api.parse(spec["lhs"])
+        self._syms = None
+        blob = _stored_lhs(spec["lhs"])
+        self.lhs = api._core.deserialize(blob, None, 1 << 20) if blob is not None else api.parse(spec["lhs"])
         self._rhs = self._when = None
         if self.lhs.kind == "symbol":   # the parser already evaluated the left side away
             raise ValueError(f"rule {spec['name']}: the left side evaluates to {self.lhs}")
+
+    @property
+    def syms(self):
+        """The variables as symbols (for substituting bindings), made when a match first needs them."""
+        if self._syms is None:
+            self._syms = {n: api.symbol(n) for n in self.spec["vars"]}
+        return self._syms
 
     @property
     def rhs(self):
@@ -279,20 +288,27 @@ def _parse_rule(spec):
 
 
 def _build(spec, facts, expanding=False):
+    """The engine rule of a database entry. The left side is compiled in one kernel call (RwRule.from_expr: the
+    pattern Rule(lhs, variables=blanks) builds, without the Python pattern tree); the variables become symbols, and
+    the right side and conditions are parsed, only when a match needs them."""
     parsed = _parse_rule(spec)
-    lhs, syms = parsed.lhs, parsed.syms
+    lhs = parsed.lhs
     types = spec.get("types", {})
     tests = {n: (lambda e, _f=_TYPES[t]: _f(facts, e)) for n, t in types.items()}
-    blanks = {n: blank(n, test=tests.get(n)) for n in syms}
+    variables = [(n, tests.get(n)) for n in spec["vars"]]
     budget = spec.get("cost", 0)
     has_when = bool(spec["when"])
     rhs_text = spec["rhs"]
     fn = _FUNCTIONS[rhs_text[3:]] if rhs_text.startswith("fn:") else None
 
     def make(b):
-        return fn(b) if fn else api.substitute(parsed.rhs, {syms[n]: b[n] for n in syms})
+        if fn:
+            return fn(b)
+        syms = parsed.syms
+        return api.substitute(parsed.rhs, {syms[n]: b[n] for n in syms})
 
     def cond(b):
+        syms = parsed.syms
         sub = {syms[n]: b[n] for n in syms}
         if has_when and not any(all(holds(facts, api.substitute(p, sub)) for p in alt) for alt in parsed.when):
             return False
@@ -300,9 +316,6 @@ def _build(spec, facts, expanding=False):
 
     if lhs.kind in ("add", "mul"):
         # a sum or product pattern must also match inside a larger one: the other terms are a sequence
-        from .rewrite import Pat, _compile_tree, seq0
-        tree = _compile_tree(lhs, blanks)
-        pat = Pat((tree[0], list(tree[1]) + [seq0("restOfTerms").tree]))
         op = api.add if lhs.kind == "add" else api.mul
 
         def combined(b, _make=make):
@@ -311,8 +324,8 @@ def _build(spec, facts, expanding=False):
 
         def cond2(b, _cond=cond):
             return _cond(b)
-        return Rule(pat, combined, cond2, name=spec["name"], context=lhs.context)
-    return Rule(lhs, make, cond, variables=blanks, name=spec["name"], context=lhs.context)
+        return api._core.RwRule.from_expr(lhs, variables, "restOfTerms", combined, cond2, spec["name"])
+    return api._core.RwRule.from_expr(lhs, variables, None, make, cond, spec["name"])
 
 
 _CACHE: dict = {}
@@ -473,9 +486,51 @@ def compute_index():
     for spec in MOVES + EXPANDING + RULES:      # first occurrence wins
         if spec["name"] not in names:
             names[spec["name"]] = spec_info(spec)[::2] + (spec in EXPANDING,)
-    return {"TRIGGERS": tuple(sorted(trig)),
-            "RULES": [spec_info(s) for s in RULES], "EXPANDING": [spec_info(s) for s in EXPANDING],
-            "MOVES": [spec_info(s) for s in MOVES], "NAMES": names}
+    d = {"TRIGGERS": tuple(sorted(trig)),
+         "RULES": [spec_info(s) for s in RULES], "EXPANDING": [spec_info(s) for s in EXPANDING],
+         "MOVES": [spec_info(s) for s in MOVES], "NAMES": names}
+    d["TABLE"] = rule_table_data(d)
+    # The left sides, parsed (api.parse) and serialized: a cold process deserializes the few it compiles instead of
+    # parsing their text (_Parsed); the freshness test re-parses every one.
+    d["LHS"] = {spec["lhs"]: api._core.serialize(api.parse(spec["lhs"])) for spec in RULES + EXPANDING + MOVES}
+    return d
+
+
+def rule_table_data(ix):
+    """The static part of simpsearch's rule table over RULES, EXPANDING and MOVES (in that order, index k): which rules
+    a node can match by a function head of their left side (``by_head``) or, for left sides without heads, by its kind
+    (``by_kind``), and the saturation rules ``sat`` (k, left heads, right heads): the expanding rules and the moves not
+    marked single. ``ix`` is the index (a mapping or the stored module)."""
+    from .simprules_data import MOVES
+    get = ix.get if isinstance(ix, dict) else lambda k: getattr(ix, k)
+    names = get("NAMES")
+    specs = [(0, i, sp) for i, sp in enumerate(RULES)] + [(1, i, sp) for i, sp in enumerate(EXPANDING)] \
+        + [(2, i, sp) for i, sp in enumerate(MOVES)]
+    by_head, by_kind, sat = {}, {}, []
+    for k, (w, i, sp) in enumerate(specs):
+        lh, kind, _exp = names[sp["name"]]
+        if lh:
+            for h in lh:
+                by_head.setdefault(h, []).append(k)
+        else:
+            by_kind.setdefault(kind, []).append(k)
+        if w == 1 or (w == 2 and not sp.get("single")):
+            slh, srh, _kind = get(("RULES", "EXPANDING", "MOVES")[w])[i]
+            sat.append((k, tuple(slh), tuple(srh)))
+    return {"by_head": {h: tuple(v) for h, v in sorted(by_head.items())},
+            "by_kind": {h: tuple(v) for h, v in sorted(by_kind.items())}, "sat": sat}
+
+
+def _stored_lhs(text):
+    """The stored serialized left side for this rule text (None when the stored index is missing or stale)."""
+    m = _IDX
+    if m is None:
+        try:
+            from . import simprules_index as m
+        except ImportError:
+            return None
+    lhs = getattr(m, "LHS", None)
+    return lhs.get(text) if lhs is not None and len(m.RULES) == len(RULES) else None
 
 
 _IDX = None
@@ -562,6 +617,8 @@ def apply_rules(expr, facts=None, assumptions=None):
     e = api._as_expr(expr)
     if facts is None or assumptions is not None:
         facts = Assumptions(facts if facts is not None else current_assumptions(), assumptions)
+    if _pipe.active():          # the same driver in C++ (cpp/simplify/rules_db.cpp, wave 10)
+        return _pipe.apply_rules(e, facts)
     if not _relevant(e):
         return _contiguous(e)
     bind(facts)

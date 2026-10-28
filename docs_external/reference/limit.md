@@ -17,7 +17,8 @@
 - Works from the leading term of the lazy series of f at the point (at ∞ in 1/x; x → −∞ by x → −y); logarithmic leading terms are handled (x log x → 0). A two-sided limit compares both one-sided limits.
 - In a sum whose terms tend to opposite infinities, a term with exponential growth beats any power.
 - When the expansion fails (essential singularities such as sin(x) at ∞), a small sound analysis applies: bounded + (→ ±∞) gives ±∞, bounded × (→ 0) gives 0, an oscillation plus terms with finite limits has no limit (Indeterminate). Anything else is `Unknown`.
-- When the series engine answers `Unknown`, Gruntz's algorithm is tried (nested `exp`/`log` such as `exp(exp(x))/exp(exp(x - exp(-x)))` → e, `log(log(x))/log(x)`, `exp(x + exp(-x)) - exp(x)`; `sin`/`cos` of a divergent argument count as bounded parameters, so `sin(x) exp(-x) x^100` → 0 while `(2 + sin x) x` stays `Unknown`). Sums of exponentials with incommensurable rates (`(3^x + 5^x)^(1/x)`) are not covered. For several variables see `limit_multivariate`.
+- When the series engine answers `Unknown`, Gruntz's algorithm is tried (nested `exp`/`log` such as `exp(exp(x))/exp(exp(x - exp(-x)))` → e, `log(log(x))/log(x)`, `exp(x + exp(-x)) - exp(x)`; `sin`/`cos` of a divergent argument count as bounded parameters, so `sin(x) exp(-x) x^100` → 0, and interval bounds over the parameters give `(2 + sin x) x` → ∞). Sums of exponentials with incommensurable rates (`(3^x + 5^x)^(1/x)`) are not covered. For several variables see `limit_multivariate`.
+- Complex-valued functions (logarithms and powers of negative quantities, `I`, `(-1)^x`; also every limit at −∞ or from below that crosses a branch cut) are split into real and imaginary parts with the principal branches tracked: log a = log|a| + i arg a with arg a read from the eventual signs of Re a and Im a (a bounded parameter when a turns around 0). Both parts finite give the value; an infinite part gives `DirectedInfinity(z)` (or ±∞) when the direction converges, `zoo` when |f| → ∞ but the phase keeps turning (`x exp(i x)`; Mathematica says `Indeterminate`). A finite oscillation on one argument (`exp(i x)`, `sin(x + 1) - sin(x - 1)`) and an unbounded one of both signs (`x sin x`) are proved to have no limit: `Indeterminate`.
 - Mathematica: `Limit[f, x -> a]`, `Direction -> "FromAbove"` is "+", `"FromBelow"` is "-"; the integers `-1` (from above) and `1` (from below), `"Reals"`, `"Complexes"` and complex rays are accepted too (see `directional_limit`). A pole of odd order gives `Indeterminate` (the one-sided limits ±∞ differ), as Mathematica's default real two-sided `Limit`.
 - Sums over roots (`rootSum(p, c(t) log S(t, x), t)`, from antiderivatives of rational functions) are taken termwise over the roots (wolfsymb.calculus): at ±∞ the finite part Σ c(r) log(lc(r)) plus the log|x| part combined with the rest of f (log(x − t) at −∞ takes the branch iπ (1 − 2[Im t > 0]), written with sign(im(t)) or unitStep); at a finite point each rootSum continuous there is replaced by its value. Differentiation is not needed and no root is computed.
 
@@ -235,6 +236,36 @@ limit(F, x, oo), limit(F, x, -oo), limit(F, x, 1)
 = (0, rootSum(t^4 + t + 1, -I * pi * sign(im(t)) / (4 * t^3 + 1), t), rootSum(t^4 + t + 1, log(1 - t) / (4 * t^3 + 1), t))
 ```
 
+### Complex values (branches)
+
+```python
+limit(exp(x*log(x + 1) - x)**(1/x) / x, x, -oo)
+```
+```text
+= -exp(-1)
+```
+
+```python
+limit((2*x + I)**rational(1, 3), x, -oo)
+```
+```text
+= DirectedInfinity(1/2 * I * sqrt(3) + 1/2)
+```
+
+```python
+limit(x * exp(I*x), x, oo), limit(exp(I*x), x, oo)
+```
+```text
+= (zoo, Indeterminate)
+```
+
+```python
+limit(x**log(x), x, 0, '-')
+```
+```text
+= zoo
+```
+
 ### Scripts
 
 ```ws
@@ -275,6 +306,9 @@ oo
 - Gruntz's algorithm (MRV set, rewriting in w = exp(−A), recursion on the leading coefficient): D. Gruntz, *On computing limits in a symbolic
   manipulation system*, PhD thesis, ETH Zurich (1996); multiseries view: B. Salvy and J. Shackell, *Symbolic asymptotics: multiseries of
   inverse functions*, J. Symbolic Comput. 27 (1999); termination: J. van der Hoeven, *Transseries and real differential algebra*, LNM 1888 (2006).
+
+- Complex values: real and imaginary parts with the principal branches of log, powers and atan (NIST DLMF §4.2, §4.23), each part by
+  Gruntz's algorithm; oscillations as bounded parameters (Gruntz 1996, §3.5) with interval bounds (R. E. Moore, *Interval Analysis*, 1966).
 
 ## Related functions
 

@@ -9,6 +9,7 @@
 
 - Degree 1 and 2 give rationals and square roots; roots of unity and binomials `x^n - a` give `(-1)^(j/n)` times a real root; degrees 3 and 4 give Cardano and Ferrari radicals, with real cube roots when the cubic has one real root and square roots only for abelian quartics. Polynomials of the form g(x^k) and palindromic polynomials reduce to smaller degrees, and elements of cyclotomic fields (`2 cos(2 pi/p)` for every prime p, which Mathematica 15 keeps as `Root`) are written through roots of unity.
 - Quintics with a solvable Galois group (C5, D5, F20) are solved by Lagrange resolvents along the cyclic order fixed by Dummit's resolvent sextic; Mathematica 15 leaves them as `Root`. Unsolvable quintics (S5, A5) and higher degrees without structure stay `root` objects.
+- Solvable polynomials of degree 6 to 10 with a block system of blocks of size <= 4 (every solvable sextic and every solvable octic except AGL(1, 8) and AGammaL(1, 8)) are solved through the subfield of a block: beta (degree <= 5) in radicals, then the root as a root of a polynomial of degree <= 4 over Q(beta). Mathematica 15 solves 4 of the 29 such corpus rows (only the ones of the form g(x^2)); WolfSymb solves all 29 (tests/differential/toradicals).
 - A square root of an exactly negative number is written `I sqrt(-A)`, so every result can be evaluated in ball arithmetic. `Root` objects nested in larger expressions are replaced one by one.
 
 ## Examples
@@ -128,6 +129,53 @@ toRadicals(root(x^6 + x^5 + x^4 + x^3 + x^2 + x + 1, 6), unity -> "radicals")
 (sqrt(7) * (3 * sqrt(3) - I) / 2 + 7)^(2/3) * (sqrt(7) * (3 * sqrt(3) + I) / 42 - 1/3) + 1/6 * I * sqrt(7) + (sqrt(7) * (3 * sqrt(3) - I) / 2 + 7)^(1/3) / 3 - 1/6
 ```
 
+### Solvable sextics and octics
+
+beta + sqrt(beta) with beta^3 = beta + 1: Galois group S4 (6T7), no functional decomposition
+
+
+```python
+to_radicals(root(x**6 - 2*x**4 - 6*x**3 - 9*x**2 - 4*x + 1, 1))
+```
+```text
+= ((4 - 4 * sqrt(69) / 9)^(1/3) - sqrt(2 * (4 - 4 * sqrt(69) / 9)^(1/3) + 2 * (4 * sqrt(69) / 9 + 4)^(1/3)) + (4 * sqrt(69) / 9 + 4)^(1/3)) / 2
+```
+
+a cubic over Q(sqrt(2)): S3 wr C2
+
+
+```python
+to_radicals(root(x**6 - 2*x**3 - 2*x**2 + 1, 1))
+```
+```text
+= (sqrt(2 * sqrt(2) / 27 + 1/4) + 1/2)^(1/3) - sqrt(2) / (3 * (sqrt(2 * sqrt(2) / 27 + 1/4) + 1/2)^(1/3))
+```
+
+sqrt(2) + sqrt(3) + sqrt(5): the subfield tower is shorter than the decomposition g(x^2)
+
+
+```python
+to_radicals(root(x**8 - 40*x**6 + 352*x**4 - 960*x**2 + 576, 1))
+```
+```text
+= -sqrt(2) - sqrt(3) - sqrt(5)
+```
+
+```python
+e = to_radicals(root(x**8 - 2*x**5 - 11*x**4 - 22*x**3 - 20*x**2 - 6*x + 1, 1))
+leaf_count(e), dag_size(e)
+```
+```text
+= (264, 37)
+```
+
+```ws
+toRadicals(root(x^6 - 2*x^3 - 2*x^2 + 1, 1))
+```
+```text
+(sqrt(2 * sqrt(2) / 27 + 1/4) + 1/2)^(1/3) - sqrt(2) / (3 * (sqrt(2 * sqrt(2) / 27 + 1/4) + 1/2)^(1/3))
+```
+
 ### Not solvable in radicals
 
 ```python
@@ -173,6 +221,12 @@ expression; root objects without a verified radical form (or with more than budg
   closed forms); Galois groups by relative resolvents (R. P. Stauduhar, *The determination of Galois groups*,
   Math. Comp. 27 (1973); L. Soicher, J. McKay, J. Number Theory 20 (1985)); the exact certificate uses a primitive
   element (R. Loos, *Computing in algebraic extensions*, 1983). Reimplemented from the papers; no GPL code.
+- Solvable imprimitive polynomials of degree 6 to 10 (sextics, octics, nonics, ...): the subfield tower of a block
+  system of the Galois group (Galois correspondence; block systems by M. D. Atkinson, *An algorithm for finding the
+  blocks of a permutation group*, Math. Comp. 29 (1975)), the relative polynomial of a block written over the
+  subfield by interpolation over the conjugate blocks and checked by exact division in Q[t]/(m_beta), and the
+  quadratic, Cardano or Ferrari formula over the subfield (Lagrange resolvents of the block action); Galois groups
+  and the root labelling from `galois_group` (Stauduhar; C. Fieker, J. Klüners, LMS J. Comput. Math. 17 (2014)).
 
 ## Related functions
 

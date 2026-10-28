@@ -1,5 +1,6 @@
 #include "groebner/api.hpp"
 #include "groebner/rur.hpp"
+#include "algebra/quotient.hpp"
 
 #include <atomic>
 #include <chrono>
@@ -143,6 +144,25 @@ std::vector<Expr> groebner_basis(const std::vector<Expr>& polys, const std::vect
         return to_exprs(ctx, gens, G, [](const gb::ModTerm& t) { return Num((long)t.coeff); });
     }
     if (!in || groebner_engine() == "buchberger") return QuotientRing(gens, polys, order).basis();
+    if (groebner_engine() == "auto" && !qstats && order == MonomialOrder::Lex && gens.size() <= 4) {
+        // Tiny lex problems (Bezout number at most 8, few terms): Buchberger over Q in a few tens of
+        // microseconds, where F4 needs several primes, each a grevlex run and an FGLM conversion.
+        size_t terms = 0;
+        long bezout = 1;
+        for (const auto& f : *in) {
+            terms += f.size();
+            long d = 0;
+            for (const auto& t : f) {
+                long s = 0;
+                for (uint32_t k : t.exp) s += k;
+                d = std::max(d, s);
+            }
+            bezout *= std::max(1L, d);
+            if (bezout > 8) break;
+        }
+        if (terms <= 24 && bezout <= 8)
+            if (auto B = groebner_basis_small(polys, gens, order, 60, 40)) return *B;
+    }
     gb::QOptions qo;
     qo.stats = qstats;
     auto G = gb::groebner_q(*in, (int)gens.size(), to_gb(order), qo);

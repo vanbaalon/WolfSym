@@ -38,9 +38,11 @@ hypergeometric-symbolic: Hypergeometric shifts, poles and limits
 hypergeometric-visual: Hypergeometric functions: fast batches, plots and visual analysis
 integration: Integration, summation and elliptic integrals
 legendre: Legendre functions
+live-output: Live calculation output
 mathematica-compatibility: Mathematica compatibility
 number-fields: Number fields and factoring over extensions
 number-theory: Integers and number theory
+numeric-bvp: Boundary-value collocation
 numeric-fitting: Numerical fitting and least squares
 numeric-odes: Numerical ODEs, events and shooting
 numeric-quadrature: Numerical integration and observables

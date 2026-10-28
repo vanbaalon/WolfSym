@@ -1,6 +1,6 @@
 # inverse_branch
 
-> `inverse_branch(function, interval, *, monotonic, digits=15, min_slope=None, max_iterations=100, max_evaluations=2000)`
+> `inverse_branch(function, interval, *, monotonic, digits=15, min_slope=None, max_iterations=100, max_evaluations=2000)`  
 > Prepare a scalar inverse on a declared smooth real monotone branch, with implicit derivatives.
 
 *Module:* `wolfsymb`

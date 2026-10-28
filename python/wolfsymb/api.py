@@ -208,7 +208,7 @@ cot.__doc__ = "The cotangent cot(z) = cos(z)/sin(z) (meromorphic; poles at k pi)
 sech.__doc__ = "The hyperbolic secant sech(z) = 1/cosh(z)."
 csch.__doc__ = "The hyperbolic cosecant csch(z) = 1/sinh(z)."
 coth.__doc__ = "The hyperbolic cotangent coth(z) = cosh(z)/sinh(z)."
-gamma = _builtin("Gamma")  # FacetIR head Gamma(x); `gamma` stays free as a symbol name
+gamma = _builtin("Gamma")  # FacetIR head Gamma(x); parse and scripts read gamma(x) as Gamma(x) (a bare `gamma` stays a symbol)
 _zeta1 = _builtin("zeta")
 
 
@@ -566,6 +566,7 @@ besselY = _order_builtin("besselY", "The Bessel function Y_nu(z); cut z in (-inf
 besselI = _order_builtin("besselI", "The modified Bessel function I_nu(z); cut z in (-inf, 0] for non-integer nu.")
 besselK = _order_builtin("besselK", "The modified Bessel function K_nu(z); cut z in (-inf, 0].")
 expIntegralE = _order_builtin("expIntegralE", "The exponential integral E_n(z) = int_1^inf exp(-z t) t^(-n) dt (Mathematica ExpIntegralE[n, z]); cut z in (-inf, 0].")
+parabolicCylinderD = _order_builtin("parabolicCylinderD", "Weber's parabolic cylinder function D_nu(z) (Mathematica ParabolicCylinderD[nu, z]; DLMF 12, D_nu = U(-nu-1/2, .)); entire in z.")
 erf.__doc__ = "The error function 2/sqrt(pi) int_0^z exp(-t^2) dt (entire)."
 erfc.__doc__ = "1 - erf(z) (entire)."
 airyAi.__doc__ = "The Airy function Ai(z) (entire); airyAiPrime is Ai'(z)."
@@ -1715,7 +1716,7 @@ def series(expr, x: Expr, point=0, order=6, *, terms: int | None = None, side: i
         parts = _core.series_parts_minus_infinity(expr, x, order)
         return parts[0] if len(parts) == 1 else SeriesSum(parts)
     p, inf = _point(point, x.context)
-    if p is not None and not inf and "gamma" in _core.function_names(expr):
+    if p is not None and not inf and "Gamma" in _core.function_names(expr):
         from .series_gamma import gamma_series_rewrite     # gamma(g(x)) at a regular point or a pole (Laurent series)
         _g = gamma_series_rewrite(expr, x, p, order if terms is None else terms)
         if _g is not None:
@@ -1824,6 +1825,15 @@ def limit(expr, x: Expr, point, direction: str = "both"):
         from .gruntz import gruntz_limit
         r = gruntz_limit(expr, x, point, dirs[direction])
         if r is not None:
+            return r
+    elif v is zoo:
+        # |f| -> oo: the direction, when it converges (DirectedInfinity, as Mathematica), from the complex Gruntz path
+        from .gruntz import gruntz_limit
+        try:
+            r = gruntz_limit(expr, x, point, dirs[direction])
+        except Exception:  # noqa: BLE001  (a time budget spent on the refinement keeps zoo)
+            r = None
+        if r is oo or r is _minus_oo or isinstance(r, DirectedInfinity):
             return r
     return v
 
@@ -2329,6 +2339,13 @@ def _simplify_impl(expr, propose, estimate, measure, budget, max_states, max_can
         r["value"] = modulo_pass(r["value"], modulo)
         if measure == "leaf_count":
             r["cost_after"] = leaf_count(r["value"])
+    if measure == "leaf_count" and modulo is None and rationalize not in (True, "always") \
+            and r["value"] is not original and _core.free_symbols(original) and leaf_count(r["value"]) > leaf_count(original):
+        # never larger than a symbolic input, as Mathematica's Simplify (abs(x) with x < 0 stays abs(x), not -x);
+        # closed constants keep their evaluated forms (zeta(4) = pi^4/90); an explicit rationalize=True may grow the
+        # expression. Simplify corpus 1, W9-5.
+        r["value"] = original
+        r["cost_after"] = leaf_count(original)
     if not report or value_only:     # value_only: report=True search settings (no fast path) without building the report
         return r["value"]
     if back:

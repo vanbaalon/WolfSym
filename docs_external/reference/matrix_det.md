@@ -7,7 +7,7 @@
 
 ## Details
 
-- Dense rational inputs use native FLINT determinant algorithms; other inputs use sparse Bareiss elimination with exact rational simplification. The empty (0,0) determinant is one. Input denominators remain domain conditions; intermediate pivots do not impose exclusions on the final determinant identity.
+- Dense rational inputs use native FLINT determinant algorithms. Matrices over Q(symbols) (polynomial or rational-function entries, no assumptions) use native fraction-free Bareiss elimination on FLINT multivariate polynomials after clearing each row's denominators (every division exact, intermediate entries are minors); Gaussian, radical or function entries use sparse Bareiss elimination with exact rational simplification. The empty (0,0) determinant is one. Input denominators remain domain conditions; intermediate pivots do not impose exclusions on the final determinant identity.
 
 ## Examples
 

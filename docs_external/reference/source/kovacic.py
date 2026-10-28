@@ -30,7 +30,14 @@ KOVACIC_CREDITS = """
   *Solving second order linear differential equations with Klein's theorem*, ISSAC 2005,
   [doi:10.1145/1073884.1073920](https://doi.org/10.1145/1073884.1073920); F. Klein, *Vorlesungen über das Ikosaeder*
   (1884) for the invariants. The solutions are (f')^(-1/2) times Riemann's P-functions in 2F1 of the standard equation.
-- Implementation: exact arithmetic over Q (over Q(i) when i is needed) with own dense polynomials; the families of
+- Number fields (W9-4): the algorithm works over any field of constants that contains the poles and the square roots it
+  takes (Kovacic 1986; Ulmer-Weil 1996 above). Poles at roots of irreducible factors of degree > 1 over Q are handled
+  over their splitting field K = Q(theta) (primitive element and splitting field from `numberfield`: B. M. Trager,
+  *Algebraic factoring and rational function integration*, SYMSAC 1976; R. Loos, *Computing in algebraic extensions*,
+  1983), extended by sqrt of a non-square leading coefficient of [sqrt r] when needed; field degree at most 16. Over K
+  each solution is verified exactly in K(x) from the returned expression (its logarithmic derivative in the Riccati
+  equation).
+- Implementation: exact arithmetic over Q (over Q(i) when i is needed, over a number field K for algebraic poles) with own dense polynomials; the families of
   exponents are combined by a dynamic programme over the sums d (families with equal sums are merged), only d ∈ Z≥0 up to a cap
   are tried, every linear system for P is first decided modulo p = 2^61 - 1 and only passing candidates are solved over
   Q. A cut-off search (degree cap, time budget, irrational exponents) is reported as such and never as "no solution".
@@ -52,21 +59,24 @@ ODE_CREDITS = """
   differentiation.
 """
 
-ERR = {"E_UNSUPPORTED_DOMAIN": "no Liouvillian solution (case 4, a proof), case 3 without a rational Klein pullback over Q or Q(i), poles that are roots of irreducible polynomials of degree > 1 over Q (or > 2 over Q(i)), irrational exponents, or a search cut off by its caps"}
+ERR = {"E_UNSUPPORTED_DOMAIN": "no Liouvillian solution (case 4, a proof), case 3 without a rational Klein pullback, a number field of the poles of degree > 16, irrational exponents, or a search cut off by its caps"}
 
 ENTRIES = [
-    entry("kovacic", [("kovacic(a, b, x)", "Liouvillian solutions of y'' + a y' + b y = 0, a and b rational functions of x over Q."),
+    entry("kovacic", [("kovacic(a, b, x)", "Liouvillian solutions of y'' + a y' + b y = 0, a and b rational functions of x over Q (poles anywhere in the algebraic closure)."),
                       ("kovacic(a, b, x, max_degree=150, cases=(1, 2, 3), budget=20.0)", "caps on the degree of the polynomial P, the cases tried and the time in seconds.")],
           module="wolfsymb.kovacic", setup=SETUP, guides=G, algorithms=KOVACIC_CREDITS, errors=ERR,
           summary="Kovacic's algorithm: a basis of Liouvillian solutions of a second-order linear ODE with rational coefficients, or a proof that there is none.",
           returns="a KovacicResult: case (1, 2, 3 or 4), basis (two expressions), group, and for case 3 the polynomial (n and omega_polynomial) satisfied by y'/y",
           trust="every solution is verified by the exact zero test (unevaluated integrals by the chain rule)",
           details=["The equation is reduced to u'' = r u with r = a²/4 + a'/2 − b. Case 1 gives solutions P ∏(x − c)^α exp(∫ rational); case 2 gives sqrt(U) exp(± (K/2) ∫ dx/U) with U algebraic (a real pair cos, sin when K² < 0); case 3 (group tetrahedral, octahedral or icosahedral: n = 4, 6, 12, the polynomial for y'/y in `omega_polynomial`) writes the solutions out as 2F1 of Klein's rational pullback z = f(x) of the standard hypergeometric equation of the group (exponent differences 1/2, 1/3 and 1/3, 1/4 or 1/5), when the poles lie in Q or Q(i): far smaller than the algebraic function of degree n (Mathematica's DSolve answers with exp(∫ Root[...])). Case 4 proves that no solution in terms of exponentials, integrals and algebraic functions exists (Airy, Weber, Bessel of non-half-integer order).",
+                   "Poles at irrational algebraic numbers (roots of x² − 2, x² + x + 1, x³ − 2, ...) are handled over their splitting field; the solutions print with sqrt(…), 2^(1/3) or root(…), conjugate poles grouped (q(x)^e, or exp of the integral of the conjugate logarithmic part, which gives real atan forms).",
                    "Solutions may contain `integral(f, x)`, the unevaluated indefinite integral of reduction of order, when the integrator has no closed form.",
                    "`dsolve` calls it for the second-order linear equations that its other solvers (constant coefficients, Euler, Bessel and Airy, polynomial and hypergeometric solutions) do not recognise, and uses it in place of Bessel functions of half-integer order, which are elementary."],
           examples={"Basic examples": ["kovacic(0, -1, x).basis", "# Hermite's equation y'' - 2 x y' + 4 y = 0: the polynomial and a second solution with an integral\nkovacic(-2*x, 4, x).basis",
                                        "# Bessel of order 1/2\nkovacic(1/x, 1 - Fraction(1, 4)/x**2, x).basis"],
                     "Scope": ["# poles at ±i are handled over Q(i); the basis is real\nkovacic(0, -2/(x**2 + 1), x).basis",
+                              "# poles at ±sqrt(2) with irrational exponents: computed over Q(sqrt(2))\nkovacic(0, (2*x - 1)/(x**2 - 2)**2, x).basis",
+                              "# poles at the roots of x^2 + x + 1: a real atan form\nkovacic(0, 2*x/(x**2 + x + 1)**2, x).basis[0]",
                               "# Airy and Weber have no Liouvillian solutions (case 4)\n[kovacic(0, -x, x).case, kovacic(0, -x**2, x).case]",
                               "# Schwarz's list: the tetrahedral equation (exponent differences 1/2, 1/3, 1/3) is case 3\nr = kovacic(0, 3/(16*x**2) + 2/(9*(x - 1)**2) - 3/(16*x*(x - 1)), x)\n(r.case, r.group, r.n)",
                               "# case 3 written out: the octahedral equation pulled back by 4 x (1 - x); Klein's pullback found back\nq = (Fraction(3, 4)*x**4 - Fraction(3, 2)*x**3 + Fraction(223, 144)*x**2 - Fraction(115, 144)*x + Fraction(3, 16))/(x**2*(2*x - 1)**2*(x - 1)**2)\nr = kovacic(0, q, x)\n(r.group, r.detail)",

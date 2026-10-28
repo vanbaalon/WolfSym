@@ -13,6 +13,7 @@
 - Scoped assumptions are intersected with assumptions=. Singleton rational parameter equalities specialize before solving. Other undecided conditions remain explicit; general parameter stratification is not implemented.
 - Native dense rational matrices are bounded to 1100000 list slots per matrix; native products to 1100000000 multiply-adds. These bounds are separate from explicit sparse densification. Large sparse arrays are not silently densified.
 - Python pivot positions and sparse indices are zero-based. Mathematica/script sparse rules and Part positions are one-based. Sparse inputs are not automatically expanded to dense storage.
+- Over Q(symbols) without assumptions the inverse is the fraction-free Gauss-Jordan form of [M | I] (M the matrix with each row cleared of its denominators), which ends as [d I | adj]; each entry adj_ij L_j / d is reduced to lowest terms, as Mathematica's `Inverse`. Its condition is det != 0, reported with report=True; the entries carry it (no warning).
 
 ## Examples
 
@@ -22,7 +23,14 @@
 matrix_inverse([[a,1],[1,a]], assumptions=None, report=True)
 ```
 ```text
-= {'value': [[a / (a^2 - 1), -1 / (a^2 - 1)], [-1 / (a^2 - 1), a / (a^2 - 1)]], 'conditions': [0 != 1 - a^2], 'assumptions': [], 'domain': 'Q(i)(parameters)', 'method': 'linear_solve'}
+= {'value': [[a / (a^2 - 1), -1 / (a^2 - 1)], [-1 / (a^2 - 1), a / (a^2 - 1)]], 'conditions': [0 != a^2 - 1], 'assumptions': [], 'domain': 'Q(i)(parameters)', 'method': 'fraction_free'}
+```
+
+```python
+matrix_inverse([[a, b, 3], [1, a, b], [0, 1, a]])
+```
+```text
+= [[(a^2 - b) / (a^3 - 2 * a * b + 3), (3 - a * b) / (a^3 - 2 * a * b + 3), (b^2 - 3 * a) / (a^3 - 2 * a * b + 3)], [-a / (a^3 - 2 * a * b + 3), a^2 / (a^3 - 2 * a * b + 3), (3 - a * b) / (a^3 - 2 * a * b + 3)], [1 / (a^3 - 2 * a * b + 3), -a / (a^3 - 2 * a * b + 3), (a^2 - b) / (a^3 - 2 * a * b + 3)]]
 ```
 
 ```ws
@@ -38,6 +46,10 @@ inverse({{2,1},{1,2}})
 |---|---|---|---|
 | `assumptions` |  | `None` |  |
 | `report` |  | `False` |  |
+
+## Algorithms and credits
+
+E. H. Bareiss, Sylvester's identity and multistep integer-preserving Gaussian elimination, Math. Comp. 22 (1968); P. Nakos, P. Turner, R. Williams, Fraction-free algorithms for linear and polynomial equations, ACM SIGSAM Bulletin 31 (1997). FLINT fmpq_mpoly arithmetic and gcds.
 
 ## Related functions
 

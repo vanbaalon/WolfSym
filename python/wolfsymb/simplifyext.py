@@ -10,6 +10,7 @@ from __future__ import annotations
 from fractions import Fraction
 
 from . import api
+from . import simppipe as _pipe
 from .gammasimp import _HEADS as _GAMMA_HEADS
 from .simprules import (F_CPLX_EXP, F_FRAC_EXP, F_HALF_OF_POW, F_NONINT_EXP, apply_rules, heads,  # rule database with
                         profile)  # proved side conditions and the per-call node profile (wolfsymb.simprules)
@@ -21,6 +22,8 @@ _FLAGS_CACHE: dict = {}
 
 def scan(e):
     """(has_fractional_power, has_gamma_family_head) in one traversal."""
+    if _pipe.active():          # C++ (cpp/simplify/pipeline.cpp, wave 10)
+        return _pipe.scan(e, _GAMMA_HEADS)
     prof = profile(e)
     if prof is not None:
         return bool(prof[1] & F_FRAC_EXP), not prof[0].isdisjoint(_GAMMA_HEADS)
@@ -97,6 +100,8 @@ _HALF = api.rational(1, 2)
 def refine_needed(e):
     """False when ``assumptions._refine`` cannot change ``e``: it rewrites only abs, conjugate, re, im, log, relations and
     logic, and sqrt(u^2) (a power 1/2 of a power); one traversal decides."""
+    if _pipe.active():
+        return api._core.simp_refine_needed(e)
     prof = profile(e)
     if prof is not None:
         return not prof[0].isdisjoint(_REFINE_HEADS) or bool(prof[1] & F_HALF_OF_POW)
@@ -153,6 +158,8 @@ _CIRCULAR_HEADS = frozenset(("sin", "cos", "tan", "cot", "sec", "csc"))
 
 def _shape(e):
     """'rational' (numbers, symbols, +, *, integer powers only), 'trig' (those plus circular/hyperbolic calls) or None."""
+    if _pipe.active():
+        return api._core.simp_shape(e)
     prof = profile(e)
     if prof is not None and not prof[1] & F_CPLX_EXP:   # a complex exponent: the traversal below raises, as before
         if prof[1] & F_NONINT_EXP or not prof[0] <= _TRIG_HEADS:
@@ -226,6 +233,8 @@ def fast_path(e):
             except Exception:  # noqa: BLE001
                 return None
         return None
+    if _pipe.active():          # the rational tier in C++ (cpp/simplify/pipeline.cpp, wave 10)
+        return api._core.simp_fast_path_rational(e)
     try:
         c = api.cancel(e)
         if not _is_polynomial(c):
@@ -446,6 +455,7 @@ def _clear_call_caches():
         _CALL_CACHES.extend((_HOLDS, _NZ_CACHE, _HEADS_MEMO, _ASKS, _PI_FRACTIONS, _CONSTANTS))
     for d in _CALL_CACHES:
         d.clear()
+    _pipe.clear_call_caches()   # the C++ pipeline's per-call memos (cpp/simplify)
 
 
 class _TopCall:

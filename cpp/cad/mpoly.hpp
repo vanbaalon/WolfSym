@@ -5,16 +5,39 @@
 #include <flint/fmpq.h>
 #include <flint/fmpz_mpoly.h>
 #include <flint/fmpz_mpoly_factor.h>
+#include <flint/fmpz_poly.h>
 
 #include <algorithm>
 #include <string>
 #include <unordered_map>
 #include <vector>
 
+#include "cad/lift.hpp"
 #include "core/deadline.hpp"
 #include "core/error.hpp"
 
 namespace wolfsymb::cad::detail {
+
+// A factorisation or root isolation of a univariate polynomial cannot be interrupted either: with a deadline set,
+// one whose estimated time (an upper envelope of measured arb_fmpz_poly_complex_roots / fmpz_poly_factor times,
+// 1e-8 d^2 (d + bits) s) exceeds the time left fails at once.
+inline void univariate_budget(const fmpz_poly_t f) {
+    check_deadline();
+    double left = deadline_remaining();
+    slong d = fmpz_poly_degree(f);
+    if (left < 0 || d < 16) return;
+    double est = 1e-8 * (double)d * (double)d * ((double)d + (double)FLINT_ABS(fmpz_poly_max_bits(f)));
+    if (est > left)
+        throw TimeBudgetExceeded("time budget exceeded (cad: isolating the roots of a polynomial of degree " +
+                                 std::to_string(d) + ")");
+}
+
+// Res_{x_var}(A, B) and the discriminant in x_var (FLINT's conventions) that honour check_deadline(): small inputs go
+// to FLINT, larger ones to an interruptible modular or subresultant computation (resultant.cpp).
+// method (tests): 0 automatic, 1 modular when the grid is small enough, 2 the subresultant chain.
+void resultant(fmpz_mpoly_t R, const fmpz_mpoly_t A, const fmpz_mpoly_t B, slong var, const fmpz_mpoly_ctx_t ctx,
+               int method = 0);
+void discriminant(fmpz_mpoly_t D, const fmpz_mpoly_t F, slong var, const fmpz_mpoly_ctx_t ctx);
 
 struct MP {
     fmpz_mpoly_t v;
@@ -76,6 +99,7 @@ public:
             return out;
         }
         check_deadline();
+        factor_budget(e);
         fmpz_mpoly_factor_t fac;
         fmpz_mpoly_factor_init(fac, ctx_);
         if (!fmpz_mpoly_factor(fac, e, ctx_)) {
@@ -98,6 +122,32 @@ public:
         fmpz_mpoly_factor_clear(fac, ctx_);
         return out;
     }
+
+    // A FLINT factorisation cannot be interrupted either. Above kMaxTerms terms the projection gives up with the
+    // coded budget error; with a deadline set, a factorisation whose estimated time exceeds the time left fails now
+    // instead of after the deadline (the estimate is an upper envelope of measured fmpz_mpoly_factor times).
+    void factor_budget(const fmpz_mpoly_t e) const {
+        slong len = fmpz_mpoly_length(e, ctx_);
+        if (len > kMaxTerms)
+            throw ExpansionBudgetExceeded("cad: a projection polynomial has " + std::to_string(len) +
+                                          " terms, above the budget of " + std::to_string(kMaxTerms));
+        double left = deadline_remaining();
+        if (left < 0 || len < 64) return;
+        double est = factor_seconds(e);
+        if (est > left) throw TimeBudgetExceeded("time budget exceeded (cad: factoring a polynomial with " +
+                                                 std::to_string(len) + " terms)");
+    }
+
+    double factor_seconds(const fmpz_mpoly_t e) const {
+        int nv = 0;
+        double td = (double)fmpz_mpoly_total_degree_si(e, ctx_), len = (double)fmpz_mpoly_length(e, ctx_);
+        for (int k = 0; k < n_; ++k) nv += fmpz_mpoly_degree_si(e, k, ctx_) > 0;
+        double bits = std::max<double>(1.0, (double)FLINT_ABS(fmpz_mpoly_max_bits(e)));
+        if (nv <= 1) return 2e-10 * td * td * (bits + td);
+        return 1.5e-8 * len * td * td;
+    }
+
+    static constexpr slong kMaxTerms = 400000;
 
     int n_;
     fmpz_mpoly_ctx_t ctx_;

@@ -94,7 +94,7 @@ def _ucall(name, a, mp):
         "atanh": mp.atanh, "abs": abs, "arg": mp.arg, "mmaRe": mp.re, "mmaIm": mp.im, "re": mp.re, "im": mp.im,
         "mmaConjugate": mp.conj, "conjugate": mp.conj, "sign": lambda z: _sign(mp, z), "floor": lambda z: mp.floor(mp.re(z)),
         "ceiling": lambda z: mp.ceil(mp.re(z)), "round": lambda z: mp.floor(mp.re(z) + mp.mpf(1) / 2) if mp.re(z) - mp.floor(mp.re(z)) != 0.5 else 2 * mp.nint(mp.re(z) / 2),
-        "fractionalPart": lambda z: _frac(mp, z), "gamma": mp.gamma, "factorial": lambda z: mp.gamma(z + 1), "zeta": mp.zeta,
+        "fractionalPart": lambda z: _frac(mp, z), "gamma": mp.gamma, "Gamma": mp.gamma, "ceil": lambda z: mp.ceil(mp.re(z)), "factorial": lambda z: mp.gamma(z + 1), "zeta": mp.zeta,
         "erf": mp.erf, "erfc": mp.erfc, "erfi": mp.erfi, "lambertW": lambda z: mp.lambertw(z), "productLog": lambda z: mp.lambertw(z),
         "harmonicNumber": mp.harmonic, "fibonacci": mp.fib, "unitStep": lambda z: 1 if mp.re(z) >= 0 else 0,
         "heavisideTheta": lambda z: 1 if mp.re(z) > 0 else 0, "digamma": mp.digamma, "log": mp.log,
@@ -108,7 +108,7 @@ def _bcall(name, a, b, mp):
         "log": lambda base, z: mp.log(z) / mp.log(base), "atan": lambda x, y: mp.atan2(y, x), "pochhammer": mp.rf,
         "binomial": mp.binomial, "beta": mp.beta, "polygamma": lambda n, z: mp.polygamma(int(n), z),
         "besselJ": mp.besselj, "besselI": mp.besseli, "besselK": mp.besselk, "besselY": mp.bessely,
-        "mod": lambda x, m: x - m * mp.floor(mp.re(x / m)), "max": max, "min": min, "gamma": lambda s, z: mp.gammainc(s, z),
+        "mod": lambda x, m: x - m * mp.floor(mp.re(x / m)), "max": max, "min": min, "gamma": lambda s, z: mp.gammainc(s, z), "Gamma": lambda s, z: mp.gammainc(s, z),
         "harmonicNumber": lambda n, r: mp.harmonic(n), "hurwitzZeta": mp.zeta, "polyLog": mp.polylog,
         "sphericalBesselJ": lambda n, z: mp.sqrt(mp.pi / (2 * z)) * mp.besselj(n + mp.mpf(1) / 2, z),
     }.get(name)

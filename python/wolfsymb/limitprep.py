@@ -276,8 +276,8 @@ def stirling_rewrite(expr, x, K):
     def fn(n):
         if n.kind != "call":
             return n
-        # Euler's Gamma is the built-in head `Gamma`; lowercase gamma(...) from parse is an undeclared user function
-        # (limit(gamma(n + 1)^(1/n)/n) must stay Unknown, as for f(n + 1)). factorial, binomial and pochhammer are
+        # Euler's Gamma is the built-in head `Gamma` (parse reads gamma(...) as Gamma(...)); a user function must
+        # carry another name and stays opaque (limit(f(n + 1)^(1/n)/n) is Unknown). factorial, binomial and pochhammer are
         # the system's names for the Gamma family (as in gammasimp).
         if n.name == "Gamma" and n.head.is_builtin and len(n.args) == 1 and _dep(n.args[0], x):
             return G(n.args[0])

@@ -89,13 +89,17 @@ def test_series_gamma_laurent_and_regular():
     assert abs(num(t, {x: xv}) - mp.gamma(mp.mpf(1) / 100) * mp.sin(mp.mpf(1) / 100)) < 1e-9
 
 
-def test_user_function_gamma_is_not_euler_gamma():
-    """parse("gamma(...)") is an undeclared user function (the built-in is Gamma): no Gamma series or Stirling limit."""
+def test_gamma_is_euler_gamma_and_other_names_stay_opaque():
+    """parse("gamma(...)") is the built-in Gamma (as in scripts); an undeclared other name is a user function:
+    no Gamma series and no Stirling limit for it."""
     n = w.symbol("n")
+    assert pa("gamma(x)") == pa("Gamma(x)") and pa("gamma(x)").head.is_builtin
     s = w.series(pa("gamma(x)"), x, 0, 2)
-    assert "gamma'(0)" in str(s)
-    assert str(w.limit(pa("gamma(n+1)^(1/n)/n"), n, w.oo)) == "Unknown"
+    assert str(s).startswith("1 / x - EulerGamma") and "'(0)" not in str(s)
+    assert str(w.limit(pa("userFn(n+1)^(1/n)/n"), n, w.oo)) == "Unknown"
+    assert str(w.limit(pa("gamma(n+1)^(1/n)/n"), n, w.oo)) == "exp(-1)"
     assert str(w.limit(pa("Gamma(n+1)^(1/n)/n"), n, w.oo)) == "exp(-1)"
+    assert not pa("userFn(x)").head.is_builtin
 
 
 def test_solve_radical_with_parameter():

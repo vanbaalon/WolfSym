@@ -24,6 +24,10 @@ Exact Q(i)(parameters) matrix adapters with direct FLINT rational matrix operati
 - [`matrix_inverse`](matrix_inverse.md) — an exact square inverse with singularity and generic-domain checks.
 - [`matrix_power`](matrix_power.md) — exact integer powers by repeated squaring.
 
+## Eigensystems
+
+- [`matrices.exact_eigensystem`](matrices.exact_eigensystem.md) — exact eigenvalues and eigenvectors as Mathematica's `Eigensystem`.
+
 ## Integer lattices
 
 - [`lattice_reduce`](lattice_reduce.md) — FLINT LLL reduction of an integer row lattice.

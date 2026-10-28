@@ -90,7 +90,7 @@ def test_hyperlog_integrals(f, lo, hi, want):
 def test_integrate_returns_the_data_mine_basis(f, want):
     r = w.integrate(f, x, 0, 1)
     assert w.expand(r - want) == 0, r
-    assert lastMethod()["method"] == "hyperlogarithms"
+    assert lastMethod()["method"] in ("hyperlogarithms", "dilogarithm")    # log(1 + x)/x: the closed form (W9-3)
 
 
 def test_unreduced_constants_are_identified_with_the_exact_form_kept():

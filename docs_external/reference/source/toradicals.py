@@ -23,6 +23,12 @@ CREDITS = """
   closed forms); Galois groups by relative resolvents (R. P. Stauduhar, *The determination of Galois groups*,
   Math. Comp. 27 (1973); L. Soicher, J. McKay, J. Number Theory 20 (1985)); the exact certificate uses a primitive
   element (R. Loos, *Computing in algebraic extensions*, 1983). Reimplemented from the papers; no GPL code.
+- Solvable imprimitive polynomials of degree 6 to 10 (sextics, octics, nonics, ...): the subfield tower of a block
+  system of the Galois group (Galois correspondence; block systems by M. D. Atkinson, *An algorithm for finding the
+  blocks of a permutation group*, Math. Comp. 29 (1975)), the relative polynomial of a block written over the
+  subfield by interpolation over the conjugate blocks and checked by exact division in Q[t]/(m_beta), and the
+  quadratic, Cardano or Ferrari formula over the subfield (Lagrange resolvents of the block action); Galois groups
+  and the root labelling from `galois_group` (Stauduhar; C. Fieker, J. Klüners, LMS J. Comput. Math. 17 (2014)).
 """
 ENTRIES = [
     entry("to_radicals", [("to_radicals(expr, budget=4000, unity=\"power\")",
@@ -38,7 +44,9 @@ ENTRIES = [
           algorithms=CREDITS,
           trust="every result is proved equal to the indexed root: by qqbar equality, or (nested cyclotomic radicals, "
                 "quintics) by exact identities checked in a number field plus a root-of-unity choice with a "
-                "certified separation",
+                "certified separation, or (subfield towers) by the exact division g | f over the subfield plus the "
+                "fact that every branch of the formula is a root of g, the root then identified numerically "
+                "against the separated roots of f",
           details=["Degree 1 and 2 give rationals and square roots; roots of unity and binomials `x^n - a` give "
                    "`(-1)^(j/n)` times a real root; degrees 3 and 4 give Cardano and Ferrari radicals, with real cube "
                    "roots when the cubic has one real root and square roots only for abelian quartics. Polynomials "
@@ -48,6 +56,11 @@ ENTRIES = [
                    "Quintics with a solvable Galois group (C5, D5, F20) are solved by Lagrange resolvents along the "
                    "cyclic order fixed by Dummit's resolvent sextic; Mathematica 15 leaves them as `Root`. Unsolvable "
                    "quintics (S5, A5) and higher degrees without structure stay `root` objects.",
+                   "Solvable polynomials of degree 6 to 10 with a block system of blocks of size <= 4 (every solvable "
+                   "sextic and every solvable octic except AGL(1, 8) and AGammaL(1, 8)) are solved through the "
+                   "subfield of a block: beta (degree <= 5) in radicals, then the root as a root of a polynomial of "
+                   "degree <= 4 over Q(beta). Mathematica 15 solves 4 of the 29 such corpus rows (only the ones of "
+                   "the form g(x^2)); WolfSymb solves all 29 (tests/differential/toradicals).",
                    "A square root of an exactly negative number is written `I sqrt(-A)`, so every result can be "
                    "evaluated in ball arithmetic. `Root` objects nested in larger expressions are replaced one by one."],
           examples={"Basic examples": ["to_radicals(root(x**3 - 2, 1))", "to_radicals(root(x**3 + x + 1, 1))",
@@ -68,6 +81,16 @@ ENTRIES = [
                                 "c19 = x**9 + x**8 - 8*x**7 - 7*x**6 + 21*x**5 + 15*x**4 - 20*x**3 - 10*x**2 + 5*x + 1"
                                 "\nto_radicals(root(c19, 9), budget=30, unity=\"radicals\")",
                                 "%ws\ntoRadicals(root(x^5 + 15*x + 12, 1), budget -> 100)"],
+                    "Solvable sextics and octics": [
+                        "# beta + sqrt(beta) with beta^3 = beta + 1: Galois group S4 (6T7), no functional decomposition",
+                        "to_radicals(root(x**6 - 2*x**4 - 6*x**3 - 9*x**2 - 4*x + 1, 1))",
+                        "# a cubic over Q(sqrt(2)): S3 wr C2",
+                        "to_radicals(root(x**6 - 2*x**3 - 2*x**2 + 1, 1))",
+                        "# sqrt(2) + sqrt(3) + sqrt(5): the subfield tower is shorter than the decomposition g(x^2)",
+                        "to_radicals(root(x**8 - 40*x**6 + 352*x**4 - 960*x**2 + 576, 1))",
+                        "e = to_radicals(root(x**8 - 2*x**5 - 11*x**4 - 22*x**3 - 20*x**2 - 6*x + 1, 1))\n"
+                        "leaf_count(e), dag_size(e)",
+                        "%ws\ntoRadicals(root(x^6 - 2*x^3 - 2*x^2 + 1, 1))"],
                     "Not solvable in radicals": ["to_radicals(root(x**5 - x + 1, 1))"]},
           errors={"E_UNSUPPORTED_DOMAIN": "unity other than \"power\" or \"radicals\""},
           related=["root", "roots", "root_reduce", "denest_radicals", "galois_group", "zeta_expr"]),

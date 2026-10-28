@@ -18,43 +18,219 @@
 
 namespace wolfsymb {
 
-std::vector<Expr> postorder(const Expr& root) {
-    std::vector<Expr> out;
-    ExprSet seen;
-    // Iterative DFS: (node, next child index).
-    std::vector<std::pair<Expr, size_t>> stack;
-    std::vector<std::vector<Expr>> kids_stack;
-    stack.push_back({root, 0});
-    kids_stack.push_back(children(root));
-    seen.insert(root);
-    while (!stack.empty()) {
-        auto& [node, i] = stack.back();
-        auto& kids = kids_stack.back();
-        if (i < kids.size()) {
-            Expr k = kids[i++];
-            if (seen.insert(k).second) {
-                std::vector<Expr> kk = children(k);
-                stack.push_back({k, 0});
-                kids_stack.push_back(std::move(kk));
-            }
+namespace {
+
+// The children of a node as children() lists them, without copying the list.
+struct Kids {
+    const Expr* a = nullptr;
+    size_t n = 0;
+    const Expr* b = nullptr;   // Pow: the exponent (the base is a[0])
+    const Expr& operator[](size_t i) const { return (b && i == 1) ? *b : a[i]; }
+};
+inline Kids kids_of(const Node* p) {
+    switch (p->kind) {
+        case Kind::Call: {
+            auto& v = static_cast<const CallNode*>(p)->args;
+            return {v.data(), v.size(), nullptr};
+        }
+        case Kind::Pow: {
+            auto* q = static_cast<const PowNode*>(p);
+            return {&q->base, 2, &q->exp};
+        }
+        case Kind::Mul: {
+            auto& v = static_cast<const MulNode*>(p)->factors;
+            return {v.data(), v.size(), nullptr};
+        }
+        case Kind::Add: {
+            auto& v = static_cast<const AddNode*>(p)->terms;
+            return {v.data(), v.size(), nullptr};
+        }
+        default: return {};
+    }
+}
+
+// Set of node pointers, open addressing (a traversal's "seen" set without a heap node per entry).
+class PtrSet {
+public:
+    bool insert(const Node* p) {
+        if ((n_ + 1) * 2 > cap_) grow();
+        size_t i = slot(p);
+        while (t_[i]) {
+            if (t_[i] == p) return false;
+            i = (i + 1) & (cap_ - 1);
+        }
+        t_[i] = p;
+        ++n_;
+        return true;
+    }
+
+private:
+    size_t slot(const Node* p) const {
+        uint64_t x = (uint64_t)(uintptr_t)p;
+        x ^= x >> 29;
+        x *= 0xbf58476d1ce4e5b9ULL;
+        x ^= x >> 32;
+        return (size_t)x & (cap_ - 1);
+    }
+    void grow() {
+        std::vector<const Node*> old;
+        old.swap(heap_);
+        const Node** o = t_;
+        size_t oc = cap_;
+        cap_ = cap_ ? cap_ * 2 : 64;
+        if (cap_ <= kInline) {
+            t_ = inline_;
         } else {
-            out.push_back(node);
+            heap_.assign(cap_, nullptr);
+            t_ = heap_.data();
+        }
+        if (t_ == inline_) std::fill(inline_, inline_ + cap_, nullptr);
+        n_ = 0;
+        for (size_t i = 0; i < oc; ++i)
+            if (o[i]) {
+                size_t j = slot(o[i]);
+                while (t_[j]) j = (j + 1) & (cap_ - 1);
+                t_[j] = o[i];
+                ++n_;
+            }
+    }
+    static constexpr size_t kInline = 64;
+    const Node* inline_[kInline];
+    std::vector<const Node*> heap_;
+    const Node** t_ = nullptr;
+    size_t cap_ = 0, n_ = 0;
+};
+
+// Depth-first post-order over the unique nodes (children left to right, each node after its children, a node
+// visited once): visit(node) for every node, stopping when it returns false. The order of postorder().
+template <class F>
+bool walk_postorder(const Expr& root, F&& visit) {
+    PtrSet seen;
+    struct Frame {
+        const Node* n;
+        Kids k;
+        size_t i;
+    };
+    std::vector<Frame> stack;
+    stack.reserve(16);
+    seen.insert(root.get());
+    stack.push_back({root.get(), kids_of(root.get()), 0});
+    while (!stack.empty()) {
+        Frame& f = stack.back();
+        if (f.i < f.k.n) {
+            const Node* c = f.k[f.i++].get();
+            if (seen.insert(c)) stack.push_back({c, kids_of(c), 0});
+        } else {
+            const Node* n = f.n;
             stack.pop_back();
-            kids_stack.pop_back();
+            if (!visit(n)) return false;
         }
     }
+    return true;
+}
+
+}  // namespace
+
+std::vector<Expr> postorder(const Expr& root) {
+    std::vector<Expr> out;
+    walk_postorder(root, [&](const Node* n) {
+        out.emplace_back(n);
+        return true;
+    });
     return out;
 }
 
-// Bottom-up memoised map: f(node, new_children) -> new node.
-Expr map_bottom_up(const Expr& root, const std::function<Expr(const Expr&, std::vector<Expr>&)>& f) {
-    ExprMap<Expr> memo;
-    for (const Expr& n : postorder(root)) {
-        check_deadline();
-        std::vector<Expr> kids = children(n);
-        for (auto& k : kids) k = memo.at(k);
-        memo.emplace(n, f(n, kids));
+namespace {
+
+// Node -> derivative memo of one differentiation: open addressing on the (hash-consed) node pointer, so a
+// lookup is a pointer comparison and no entry allocates (an ExprMap allocated once per node). The first kInline
+// slots live in the object itself, so differentiating an expression of up to kInline/2 nodes allocates nothing
+// here. The keys are nodes of the expression being differentiated, which the caller keeps alive.
+class DiffMemo {
+public:
+    DiffMemo() = default;
+    DiffMemo(const DiffMemo&) = delete;
+    DiffMemo& operator=(const DiffMemo&) = delete;
+
+    void reserve(size_t n) {
+        size_t cap = kInline;
+        while (cap < 2 * n) cap <<= 1;
+        if (cap > cap_) rehash(cap);
     }
+    const Expr* find(const Expr& k) const {
+        for (size_t h = slot(k.get()); keys_[h]; h = (h + 1) & mask_)
+            if (keys_[h] == k.get()) return &vals_[h];
+        return nullptr;
+    }
+    const Expr& at(const Expr& k) const {
+        const Expr* v = find(k);
+        if (!v) throw std::out_of_range("diff: node not visited");
+        return *v;
+    }
+    void emplace(const Expr& k, Expr v) {
+        if (2 * (used_ + 1) > cap_) rehash(2 * cap_);
+        size_t h = slot(k.get());
+        while (keys_[h]) {
+            if (keys_[h] == k.get()) return;
+            h = (h + 1) & mask_;
+        }
+        keys_[h] = k.get();
+        vals_[h] = std::move(v);
+        ++used_;
+    }
+
+private:
+    static constexpr size_t kInline = 64;
+    size_t slot(const Node* p) const {
+        auto u = (uint64_t)(uintptr_t)p;
+        u ^= u >> 17;
+        u *= 0x9E3779B97F4A7C15ull;
+        return (size_t)(u >> 29) & mask_;
+    }
+    void rehash(size_t cap) {
+        std::vector<const Node*> keys(cap, nullptr);
+        std::vector<Expr> vals(cap);
+        const Node** old_keys = keys_;
+        Expr* old_vals = vals_;
+        size_t old_cap = cap_;
+        mask_ = cap - 1;
+        for (size_t i = 0; i < old_cap; ++i) {
+            if (!old_keys[i]) continue;
+            size_t h = slot(old_keys[i]);
+            while (keys[h]) h = (h + 1) & mask_;
+            keys[h] = old_keys[i];
+            vals[h] = std::move(old_vals[i]);
+        }
+        heap_keys_.swap(keys);
+        heap_vals_.swap(vals);
+        keys_ = heap_keys_.data();
+        vals_ = heap_vals_.data();
+        cap_ = cap;
+    }
+    const Node* inline_keys_[kInline] = {};
+    Expr inline_vals_[kInline];
+    std::vector<const Node*> heap_keys_;
+    std::vector<Expr> heap_vals_;
+    const Node** keys_ = inline_keys_;
+    Expr* vals_ = inline_vals_;
+    size_t cap_ = kInline, mask_ = kInline - 1, used_ = 0;
+};
+
+}  // namespace
+
+// Bottom-up memoised map: f(node, new_children) -> new node (post-order, as postorder()).
+Expr map_bottom_up(const Expr& root, const std::function<Expr(const Expr&, std::vector<Expr>&)>& f) {
+    DiffMemo memo;
+    std::vector<Expr> kids;
+    walk_postorder(root, [&](const Node* p) {
+        check_deadline();
+        Expr n(p);
+        Kids k = kids_of(p);
+        kids.clear();
+        for (size_t i = 0; i < k.n; ++i) kids.push_back(memo.at(k[i]));
+        memo.emplace(n, f(n, kids));
+        return true;
+    });
     return memo.at(root);
 }
 
@@ -69,10 +245,14 @@ bool binds_symbol(const Expr& n) {
 std::vector<Expr> free_symbols(const Expr& e) {
     std::vector<Expr> out;
     bool bound = false;
-    for (const Expr& n : postorder(e)) {
-        if (n.kind() == Kind::Symbol) out.push_back(n);
-        else if (binds_symbol(n)) bound = true;
-    }
+    walk_postorder(e, [&](const Node* p) {
+        if (p->kind == Kind::Symbol) out.emplace_back(p);
+        else if (p->kind == Kind::Call && !bound) {
+            const Head* h = static_cast<const CallNode*>(p)->head;
+            bound = h->builtin == Builtin::RootSum && !h->is_derivative();   // binds_symbol
+        }
+        return true;
+    });
     if (bound) {  // free symbols node by node, without the bound ones
         ExprMap<ExprSet> fs;
         for (const Expr& n : postorder(e)) {
@@ -95,15 +275,12 @@ std::vector<Expr> free_symbols(const Expr& e) {
 
 bool depends_on(const Expr& e, const Expr& sym) {
     if (e == sym) return true;
-    for (const Expr& n : postorder(e))
-        if (n == sym) return true;
-    return false;
+    const Node* s = sym.get();
+    return !walk_postorder(e, [&](const Node* p) { return p != s; });
 }
 
 bool has_kind(const Expr& e, Kind k) {
-    for (const Expr& n : postorder(e))
-        if (n.kind() == k) return true;
-    return false;
+    return !walk_postorder(e, [&](const Node* p) { return p->kind != k; });
 }
 
 Expr substitute(const Expr& e, const ExprMap<Expr>& mapping) {
@@ -393,6 +570,10 @@ Expr builtin_partial(const CallNode& c, size_t k, Context* ctx) {
                            mul(add(c.args[0], mu), call(c.head, lower, ctx)));
             return mul(num, pow(sub(pow_si(z, 2), one), ctx->minus_one()));
         }
+        case Builtin::ParabolicCylinderD:  // d/dz D_nu(z) = z/2 D_nu(z) - D_(nu+1)(z) (DLMF 12.8.3); nu: a derivative head
+            if (k == 1)
+                return sub(mul(ctx, {half, c.args[1], call(c.head, c.args, ctx)}), call(c.head, {add(c.args[0], one), c.args[1]}, ctx));
+            break;
         case Builtin::ExpIntegralE:  // d/dz E_n(z) = -E_{n-1}(z)
             if (k == 1) return neg(call(c.head, {sub(x, one), c.args[1]}, ctx));
             break;
@@ -411,80 +592,6 @@ Expr builtin_partial(const CallNode& c, size_t k, Context* ctx) {
     orders[k] = 1;
     return call(ctx->derivative(c.head, orders), c.args, ctx);
 }
-
-// Node -> derivative memo of one differentiation: open addressing on the (hash-consed) node pointer, so a
-// lookup is a pointer comparison and no entry allocates (an ExprMap allocated once per node). The first kInline
-// slots live in the object itself, so differentiating an expression of up to kInline/2 nodes allocates nothing
-// here. The keys are nodes of the expression being differentiated, which the caller keeps alive.
-class DiffMemo {
-public:
-    DiffMemo() = default;
-    DiffMemo(const DiffMemo&) = delete;
-    DiffMemo& operator=(const DiffMemo&) = delete;
-
-    void reserve(size_t n) {
-        size_t cap = kInline;
-        while (cap < 2 * n) cap <<= 1;
-        if (cap > cap_) rehash(cap);
-    }
-    const Expr* find(const Expr& k) const {
-        for (size_t h = slot(k.get()); keys_[h]; h = (h + 1) & mask_)
-            if (keys_[h] == k.get()) return &vals_[h];
-        return nullptr;
-    }
-    const Expr& at(const Expr& k) const {
-        const Expr* v = find(k);
-        if (!v) throw std::out_of_range("diff: node not visited");
-        return *v;
-    }
-    void emplace(const Expr& k, Expr v) {
-        if (2 * (used_ + 1) > cap_) rehash(2 * cap_);
-        size_t h = slot(k.get());
-        while (keys_[h]) {
-            if (keys_[h] == k.get()) return;
-            h = (h + 1) & mask_;
-        }
-        keys_[h] = k.get();
-        vals_[h] = std::move(v);
-        ++used_;
-    }
-
-private:
-    static constexpr size_t kInline = 64;
-    size_t slot(const Node* p) const {
-        auto u = (uint64_t)(uintptr_t)p;
-        u ^= u >> 17;
-        u *= 0x9E3779B97F4A7C15ull;
-        return (size_t)(u >> 29) & mask_;
-    }
-    void rehash(size_t cap) {
-        std::vector<const Node*> keys(cap, nullptr);
-        std::vector<Expr> vals(cap);
-        const Node** old_keys = keys_;
-        Expr* old_vals = vals_;
-        size_t old_cap = cap_;
-        mask_ = cap - 1;
-        for (size_t i = 0; i < old_cap; ++i) {
-            if (!old_keys[i]) continue;
-            size_t h = slot(old_keys[i]);
-            while (keys[h]) h = (h + 1) & mask_;
-            keys[h] = old_keys[i];
-            vals[h] = std::move(old_vals[i]);
-        }
-        heap_keys_.swap(keys);
-        heap_vals_.swap(vals);
-        keys_ = heap_keys_.data();
-        vals_ = heap_vals_.data();
-        cap_ = cap;
-    }
-    const Node* inline_keys_[kInline] = {};
-    Expr inline_vals_[kInline];
-    std::vector<const Node*> heap_keys_;
-    std::vector<Expr> heap_vals_;
-    const Node** keys_ = inline_keys_;
-    Expr* vals_ = inline_vals_;
-    size_t cap_ = kInline, mask_ = kInline - 1, used_ = 0;
-};
 
 size_t kid_count(const Expr& n) {
     switch (n.kind()) {

@@ -106,7 +106,7 @@ r = simplify(parse('1/(sqrt(x) + sqrt(y))'), rationalize=True, report=True)
 r['value'], r['conditions']
 ```
 ```text
-= ((sqrt(x) - sqrt(y)) / (x - y), [x - y])
+= (1 / (sqrt(x) + sqrt(y)), [x - y])
 ```
 
 denest: sqrt(3 + 2 sqrt(2)) = 1 + sqrt(2) unless denest=False:
@@ -126,7 +126,7 @@ gamma: Gamma(x + 1)/Gamma(x) = x unless gamma=False:
 simplify(parse('gamma(x + 1)/gamma(x)')), simplify(parse('gamma(x + 1)/gamma(x)'), gamma=False)
 ```
 ```text
-= (gamma(x + 1) / gamma(x), gamma(x + 1) / gamma(x))
+= (x, Gamma(x + 1) / Gamma(x))
 ```
 
 powsimp: (1/2)^n (1 + sqrt(5))^n = ((1 + sqrt(5))/2)^n unless powsimp=False:

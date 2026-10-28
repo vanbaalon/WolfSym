@@ -135,6 +135,7 @@ _SAME.update({"HarmonicNumber": "harmonicNumber", "HurwitzZeta": "hurwitzZeta", 
               "EllipticTheta": "ellipticTheta", "StieltjesGamma": "stieltjesGamma",
               "WhittakerW": "whittakerW", "ChebyshevT": "chebyshevT", "ChebyshevU": "chebyshevU",
               "GegenbauerC": "gegenbauerC", "FunctionExpand": "functionExpand"})
+_SAME.update({"ParabolicCylinderD": "parabolicCylinderD"})   # W9-6 (kernel builtin)
 _SAME.update({'FindRoot':'findRoot','Interpolation':'interpolation','Eigensystem':'eigensystem','Eigenvectors':'eigenvectors'})
 _SAME.update({"LinearSolve": "linearSolve", "NullSpace": "nullSpace", "MatrixRank": "matrixRank",
               "RowReduce": "rowReduce", "CoefficientArrays": "coefficientArrays", "SparseArray": "sparseArray",

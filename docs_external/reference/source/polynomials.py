@@ -218,6 +218,13 @@ GROEBNER_CREDITS = """
   and zero reductions (C. Traverso, *Gröbner trace algorithms*, ISSAC 1988). The result is accepted when a
   further prime reproduces it (probabilistic, as Singular's `modStd` without its final test and msolve).
 - **Gaussian coefficients:** primes p ≡ 1 (mod 4) and both embeddings i → ±√−1.
+- **Tiny inputs:** a basis with small coefficients is reconstructed from two primes after a learning run of under
+  0.3 ms (one prime at a time instead of parallel batches) and checked at two further primes. Lex bases of systems
+  with Bézout number ≤ 8 and few terms, and small systems with parameters, are first computed by Buchberger's
+  algorithm with the product and chain criteria (B. Buchberger, *Ein Algorithmus zum Auffinden der Basiselemente
+  des Restklassenringes nach einem nulldimensionalen Polynomideal*, PhD thesis, Innsbruck 1965) over Q, resp.
+  fraction-free over Q(parameters), under a fixed work budget (tens of microseconds); past the budget the methods
+  above take over.
 - **One parameter:** evaluation and interpolation — the trace is learned at a random value of the parameter and
   replayed at many values and primes; univariate rational reconstruction per coefficient (FireFly/FiniteFlow style:
   J. Klappert and F. Lange, *Reconstructing rational functions with FireFly*, Comput. Phys. Commun. 247 (2020);

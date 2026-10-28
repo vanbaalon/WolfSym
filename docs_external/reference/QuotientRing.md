@@ -32,7 +32,7 @@ integrability, $x + 1/x = u/g$, is the quotient $K[x]/(g x^2 - u x + g)$.
 R
 ```
 ```text
-= QuotientRing([xp, xm], [2 * xp^2 * g - 2 * xp * u + 2 * g - I * xp, 2 * xm^2 * g - 2 * xm * u + 2 * g + I * xm], order='lex')
+= QuotientRing([xp, xm], [2 * g * xp^2 - 2 * u * xp + 2 * g - I * xp, 2 * g * xm^2 - 2 * u * xm + 2 * g + I * xm], order='lex')
 ```
 
 ```python
@@ -69,7 +69,7 @@ T = QuotientRing([x], [x**2 - a], base=[a])
 T.reduce(x**3)
 ```
 ```text
-= x * a
+= a * x
 ```
 
 ```python

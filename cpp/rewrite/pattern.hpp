@@ -204,5 +204,11 @@ Expr rewrite(const Expr& e, const std::vector<Rule>& rules, RewriteStats* stats 
 Expr rewrite_fixpoint(const Expr& e, const std::vector<Rule>& rules, size_t max_steps = 65536,
                       RewriteStats* stats = nullptr);
 
+// The same over an array of rules (no copies; the rules must outlive the call). Only the rules whose left-hand side
+// root can match a node (its kind, its call head) are tried there, in list order: the result is that of trying all.
+Expr rewrite(const Rule* const* rules, size_t n, const Expr& e, RewriteStats* stats = nullptr);
+Expr rewrite_fixpoint(const Rule* const* rules, size_t n, const Expr& e, size_t max_steps = 65536,
+                      RewriteStats* stats = nullptr);
+
 }  // namespace rw
 }  // namespace wolfsymb

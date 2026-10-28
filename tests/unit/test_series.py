@@ -76,8 +76,8 @@ def test_symbolic_and_asymptotic():
 
 
 def test_special_functions():
-    assert series(gamma(1 + x), x, 0, 2).truncate() == \
-        1 - EulerGamma * x + (EulerGamma**2 / 2 + zeta(2) / 2) * x**2
+    t = series(gamma(1 + x), x, 0, 2).truncate()    # the Gamma hook writes zeta(2)/2 as pi^2/12
+    assert t == 1 - EulerGamma * x + (EulerGamma**2 / 2 + pi**2 / 12) * x**2
     assert series(gamma(x), x, 0, 0).truncate() == 1 / x - EulerGamma
     f = function("f", 1)
     s = series(f(x), x, 0, 2)

@@ -18,7 +18,7 @@
 series(gamma(1 + x), x, 0, 2)
 ```
 ```text
-= 1 - EulerGamma * x + x^2 * (EulerGamma^2 / 2 + zeta(2) / 2) + O(x^3)
+= 1 - EulerGamma * x + x^2 * (pi^2 / 12 + EulerGamma^2 / 2) + O(x^3)
 ```
 
 ```python

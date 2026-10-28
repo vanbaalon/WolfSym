@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>
+#include <deque>
 #include <iterator>
 #include <map>
 #include <optional>
@@ -65,48 +66,168 @@ namespace {
 // move), so reusing it across the states of one search changes the time, never a result: the
 // states, their order and the answer are those of the uncached search. The states of a search
 // share most of their subtrees, so most proposals and moves repeat on the same nodes.
-struct NodeInfo {
-    uint8_t flags = 0;              // kAssume | kTrig | kHyper anywhere in the subtree
-    bool has_flags = false, has_args = false, has_local = false, has_gens = false;
-    long gens = -1;                 // interned generator set (collect_gens, rational mode)
-    std::vector<Action> local;      // this node's own proposals (empty path)
-    std::vector<Expr> args;         // args_view(node)
+//
+// Bookkeeping (W9-2): moves are small integer codes, the tables are open-addressing arrays keyed by node
+// pointers (each entry holds a reference to its node, so a key cannot be reused while the cache lives), per-node
+// data sits in a deque (stable references) indexed by node, and a move that does not apply is a status, not an
+// exception, on the hot path.
+
+// The moves, as codes (cancel is together: poly.cpp).
+enum Op : uint8_t { kNoOp, kExpand, kTogether, kFactor, kFactorTerms, kApart, kCollect, kMergeTerms, kAssumptions,
+                    kTrigSin, kTrigCos, kTrigSinh, kTrigCosh, kCancel, kNumOps };
+const char* const kOpNames[kNumOps] = {"", "expand", "together", "factor", "factor_terms", "apart", "collect",
+                                       "merge_terms", "assumptions", "trig_sin", "trig_cos", "trig_sinh",
+                                       "trig_cosh", "cancel"};
+
+Op op_code(const std::string& s) {
+    for (int i = 1; i < kNumOps; ++i)
+        if (s == kOpNames[i]) return (Op)i;
+    return kNoOp;
+}
+
+inline size_t mix_ptr(const void* p) {
+    uint64_t x = (uint64_t)(uintptr_t)p;
+    x ^= x >> 33;
+    x *= 0xff51afd7ed558ccdULL;
+    x ^= x >> 33;
+    return (size_t)x;
+}
+inline size_t mix2(size_t h, size_t v) { return h ^ (v + 0x9e3779b97f4a7c15ULL + (h << 6) + (h >> 2)); }
+
+// Open addressing with linear probing; pointers to values are valid until the next insertion.
+template <class K, class V, class H>
+class FlatMap {
+public:
+    V* find(const K& k) {
+        if (slots_.empty()) return nullptr;
+        for (size_t i = H()(k) & mask_;; i = (i + 1) & mask_) {
+            Slot& s = slots_[i];
+            if (!s.used) return nullptr;
+            if (s.key == k) return &s.val;
+        }
+    }
+    // The value of k, inserted as `v` when absent; second: inserted.
+    std::pair<V*, bool> emplace(const K& k, V v) {
+        if ((n_ + 1) * 2 > slots_.size()) grow();
+        for (size_t i = H()(k) & mask_;; i = (i + 1) & mask_) {
+            Slot& s = slots_[i];
+            if (!s.used) {
+                s.used = true;
+                s.key = k;
+                s.val = std::move(v);
+                ++n_;
+                return {&s.val, true};
+            }
+            if (s.key == k) return {&s.val, false};
+        }
+    }
+    bool insert(const K& k) { return emplace(k, V()).second; }
+
+private:
+    struct Slot {
+        bool used = false;
+        K key;
+        V val;
+    };
+    void grow() {
+        std::vector<Slot> old = std::move(slots_);
+        slots_.clear();
+        slots_.resize(old.empty() ? 64 : old.size() * 2);
+        mask_ = slots_.size() - 1;
+        for (Slot& s : old) {
+            if (!s.used) continue;
+            size_t i = H()(s.key) & mask_;
+            while (slots_[i].used) i = (i + 1) & mask_;
+            slots_[i] = std::move(s);
+        }
+    }
+    std::vector<Slot> slots_;
+    size_t mask_ = 0, n_ = 0;
 };
-constexpr uint8_t kAssume = 1, kTrig = 2, kHyper = 4;
 
 struct MoveKey {
     Expr target, var;
-    std::string op, inner;
-    std::vector<int> indices;
+    uint8_t op = kNoOp;
     long gens = -1;
     bool operator==(const MoveKey& o) const {
-        return target == o.target && var == o.var && op == o.op && inner == o.inner && indices == o.indices && gens == o.gens;
+        return target == o.target && var == o.var && op == o.op && gens == o.gens;
     }
 };
 struct MoveKeyHash {
     size_t operator()(const MoveKey& k) const {
-        size_t h = std::hash<const void*>()(k.target.get());
-        auto mix = [&](size_t v) { h ^= v + 0x9e3779b97f4a7c15ULL + (h << 6) + (h >> 2); };
-        mix(std::hash<const void*>()(k.var.get()));
-        mix(std::hash<std::string>()(k.op));
-        mix(std::hash<std::string>()(k.inner));
-        for (int i : k.indices) mix((size_t)i);
-        mix((size_t)k.gens);
-        return h;
+        size_t h = mix_ptr(k.target.get());
+        h = mix2(h, mix_ptr(k.var.get()));
+        h = mix2(h, (size_t)k.op);
+        return mix2(h, (size_t)k.gens);
     }
 };
+// (node, argument index, new argument) -> the node rebuilt (replace_at_rec_cached).
+struct RebuildKey {
+    Expr node, child;
+    int index = 0;
+    bool operator==(const RebuildKey& o) const { return node == o.node && child == o.child && index == o.index; }
+};
+struct RebuildKeyHash {
+    size_t operator()(const RebuildKey& k) const {
+        return mix2(mix2(mix_ptr(k.node.get()), mix_ptr(k.child.get())), (size_t)k.index);
+    }
+};
+
 struct MoveResult {
     Expr value;       // empty: the move does not apply (it threw)
     bool length = false;
 };
 
+constexpr uint8_t kAssume = 1, kTrig = 2, kHyper = 4;
+
+struct NodeInfo {
+    Expr node;                      // keeps the key alive
+    uint8_t flags = 0;              // kAssume | kTrig | kHyper anywhere in the subtree
+    bool has_flags = false, has_args = false, has_local = false, has_gens = false, has_syms = false;
+    bool has_fractional = false, fractional = false;
+    bool binder = false;            // a rootSum (bound symbol) in the subtree
+    long gens = -1;                 // interned generator set (collect_gens, rational mode)
+    std::vector<Action> local;      // this node's own proposals (empty path)
+    std::vector<Expr> args;         // args_view(node)
+    std::vector<Expr> free;         // free_symbols(node), canonical order
+    std::vector<const Node*> all;   // every symbol node in the subtree (bound ones too), when binder
+};
+
+struct PtrHash {
+    size_t operator()(const Node* p) const { return mix_ptr(p); }
+};
+
+template <class F>
+inline void for_children(const Expr& n, F&& f) {
+    switch (n.kind()) {
+        case Kind::Call:
+            for (const Expr& a : as<CallNode>(n).args) f(a);
+            break;
+        case Kind::Pow:
+            f(as<PowNode>(n).base);
+            f(as<PowNode>(n).exp);
+            break;
+        case Kind::Mul:
+            for (const Expr& a : as<MulNode>(n).factors) f(a);
+            break;
+        case Kind::Add:
+            for (const Expr& a : as<AddNode>(n).terms) f(a);
+            break;
+        default: break;
+    }
+}
+
+bool binds_symbol(const Expr& n) {   // rootSum(p, form, t) binds t (expr/ops.cpp)
+    return n.kind() == Kind::Call && as<CallNode>(n).head->builtin == Builtin::RootSum &&
+           !as<CallNode>(n).head->is_derivative();
+}
+
 struct SearchCache {
-    ExprMap<NodeInfo> nodes;
-    ExprMap<bool> fractional;                 // !is_one(denominator(t))
-    ExprMap<std::vector<Expr>> symbols;       // free_symbols(t)
-    std::unordered_map<MoveKey, MoveResult, MoveKeyHash> moves;
-    std::unordered_map<MoveKey, std::pair<std::pair<Expr, Expr>, bool>, MoveKeyHash> fractions;
-    std::unordered_map<MoveKey, Expr, MoveKeyHash> rebuilt;   // (node, {index}, new child) -> from_args
+    FlatMap<const Node*, uint32_t, PtrHash> index;
+    std::deque<NodeInfo> infos;
+    FlatMap<MoveKey, MoveResult, MoveKeyHash> moves;
+    FlatMap<MoveKey, std::pair<std::pair<Expr, Expr>, bool>, MoveKeyHash> fractions;
+    FlatMap<RebuildKey, Expr, RebuildKeyHash> rebuilt;
     ExprMap<long> leaves;
 
     // Generator sets, interned: gens(t) is the set collect_gens(t, Mode::Rational) builds in poly.cpp
@@ -114,6 +235,19 @@ struct SearchCache {
     std::map<std::vector<const Node*>, long> gen_ids;
     std::vector<bool> gen_simple;   // only symbols, constants and calls other than exp
     std::vector<std::vector<const Node*>> gen_sets;
+
+    NodeInfo& info(const Expr& n) {
+        auto [slot, fresh] = index.emplace(n.get(), (uint32_t)infos.size());
+        if (fresh) {
+            infos.emplace_back();
+            infos.back().node = n;
+        }
+        return infos[*slot];
+    }
+    NodeInfo* known(const Expr& n) {
+        uint32_t* slot = index.find(n.get());
+        return slot ? &infos[*slot] : nullptr;
+    }
 
     long intern(std::vector<const Node*> g) {
         auto it = gen_ids.find(g);
@@ -132,91 +266,107 @@ struct SearchCache {
         return id;
     }
 
-    long gens(const Expr& root) {
-        auto done = [&](const Expr& n) { auto it = nodes.find(n); return it != nodes.end() && it->second.has_gens; };
-        if (done(root)) return nodes.at(root).gens;
-        auto kids_of = [](const Expr& n) -> std::vector<Expr> {
-            switch (n.kind()) {
-                case Kind::Add: return as<AddNode>(n).terms;
-                case Kind::Mul: return as<MulNode>(n).factors;
-                case Kind::Pow: {
-                    auto& p = as<PowNode>(n);
-                    if (!is_integer_number(p.exp) || is_number(p.base)) return {};
-                    return {p.base};
-                }
-                default: return {};
+    // The generator children of a node (collect_gens): the operands of sums and products, the base of an
+    // integer power of a non-number; none for an atom.
+    template <class F>
+    static void gen_kids(const Expr& n, F&& f) {
+        switch (n.kind()) {
+            case Kind::Add:
+                for (const Expr& t : as<AddNode>(n).terms) f(t);
+                break;
+            case Kind::Mul:
+                for (const Expr& t : as<MulNode>(n).factors) f(t);
+                break;
+            case Kind::Pow: {
+                auto& p = as<PowNode>(n);
+                if (is_integer_number(p.exp) && !is_number(p.base)) f(p.base);
+                break;
             }
-        };
+            default: break;
+        }
+    }
+
+    long gens(const Expr& root) {
+        if (NodeInfo* i = known(root); i && i->has_gens) return i->gens;
+        auto done = [&](const Expr& n) { NodeInfo* i = known(n); return i && i->has_gens; };
         std::vector<std::pair<Expr, bool>> stack{{root, false}};
         while (!stack.empty()) {
             auto [n, expanded] = stack.back();
             stack.pop_back();
             if (done(n)) continue;
-            std::vector<Expr> kids = kids_of(n);
             if (!expanded) {
                 stack.push_back({n, true});
-                for (const Expr& k : kids)
+                gen_kids(n, [&](const Expr& k) {
                     if (!done(k)) stack.push_back({k, false});
+                });
                 continue;
             }
             std::vector<const Node*> g;
             Kind k = n.kind();
-            bool atom = k == Kind::Pow ? kids.empty() : !(k == Kind::Number || k == Kind::Add || k == Kind::Mul);
+            bool kids = false;
+            gen_kids(n, [&](const Expr&) { kids = true; });
+            bool atom = k == Kind::Pow ? !kids : !(k == Kind::Number || k == Kind::Add || k == Kind::Mul);
             if (atom) {
                 g.push_back(n.get());
             } else {
-                for (const Expr& c : kids) {
-                    const auto& cg = gen_sets[nodes.at(c).gens];
+                gen_kids(n, [&](const Expr& c) {
+                    const auto& cg = gen_sets[known(c)->gens];
                     std::vector<const Node*> u;
                     std::set_union(g.begin(), g.end(), cg.begin(), cg.end(), std::back_inserter(u));
                     g.swap(u);
-                }
+                });
             }
             long id = intern(std::move(g));
-            NodeInfo& i = nodes[n];
+            NodeInfo& i = info(n);
             i.gens = id;
             i.has_gens = true;
         }
-        return nodes.at(root).gens;
+        return known(root)->gens;
     }
 
     bool has_denominator(const Expr& t) {
-        auto it = fractional.find(t);
-        if (it == fractional.end()) it = fractional.emplace(t, !integral_polynomial(t) && !is_one(denominator(t))).first;
-        return it->second;
+        NodeInfo& i = info(t);
+        if (!i.has_fractional) {
+            bool f = !integral_polynomial(t) && !is_one(denominator(t));
+            NodeInfo& j = info(t);
+            j.fractional = f;
+            j.has_fractional = true;
+            return f;
+        }
+        return i.fractional;
     }
 
     // A polynomial in its atoms with integer coefficients (no negative power, no fraction or non-real number
     // outside the atoms): its fraction (poly.cpp: canonical form, content moved out) has denominator 1.
     static bool integral_polynomial(const Expr& t) {
         auto integral = [](const Num& v) { return v.is_integer(); };
-        std::vector<Expr> stack{t};
+        std::vector<const Node*> stack{t.get()};
         while (!stack.empty()) {
-            Expr n = stack.back();
+            const Node* p = stack.back();
             stack.pop_back();
-            switch (n.kind()) {
+            switch (p->kind) {
                 case Kind::Number:
-                    if (!integral(num_of(n))) return false;
+                    if (!integral(static_cast<const NumberNode*>(p)->value)) return false;
                     break;
                 case Kind::Add: {
-                    auto& a = as<AddNode>(n);
+                    auto& a = *static_cast<const AddNode*>(p);
                     if (!integral(a.constant)) return false;
                     for (auto& c : a.coeffs)
                         if (!integral(c)) return false;
-                    for (auto& x : a.terms) stack.push_back(x);
+                    for (auto& x : a.terms) stack.push_back(x.get());
                     break;
                 }
                 case Kind::Mul: {
-                    auto& m = as<MulNode>(n);
+                    auto& m = *static_cast<const MulNode*>(p);
                     if (!integral(m.coeff)) return false;
-                    for (auto& x : m.factors) stack.push_back(x);
+                    for (auto& x : m.factors) stack.push_back(x.get());
                     break;
                 }
                 case Kind::Pow: {
-                    auto& p = as<PowNode>(n);
-                    if (!is_integer_number(p.exp) || is_number(p.base)) break;   // an atom (collect_gens)
-                    if (num_of(p.exp).is_negative_real()) return false;
-                    stack.push_back(p.base);
+                    auto& pw = *static_cast<const PowNode*>(p);
+                    if (!is_integer_number(pw.exp) || is_number(pw.base)) break;   // an atom (collect_gens)
+                    if (num_of(pw.exp).is_negative_real()) return false;
+                    stack.push_back(pw.base.get());
                     break;
                 }
                 default: break;   // symbols, constants, calls: atoms
@@ -224,26 +374,93 @@ struct SearchCache {
         }
         return true;
     }
-    const std::vector<Expr>& free_syms(const Expr& t) {
-        auto it = symbols.find(t);
-        if (it == symbols.end()) it = symbols.emplace(t, free_symbols(t)).first;
-        return it->second;
-    }
 
-    // Subtree flags, as the original single postorder pass computed them for the whole expression.
-    uint8_t flags(const Expr& root) {
-        if (auto it = nodes.find(root); it != nodes.end() && it->second.has_flags) return it->second.flags;
+    // free_symbols(t) (canonical order) from the children's sets: computed once per node of the search, not by
+    // a traversal of every new node. Subtrees with a rootSum (which binds its last argument) also keep every
+    // symbol node, bound or not, for occurs().
+    void syms(const Expr& root) {
+        if (NodeInfo* i = known(root); i && i->has_syms) return;
+        auto done = [&](const Expr& n) { NodeInfo* i = known(n); return i && i->has_syms; };
         std::vector<std::pair<Expr, bool>> stack{{root, false}};
-        auto done = [&](const Expr& n) { auto it = nodes.find(n); return it != nodes.end() && it->second.has_flags; };
+        auto less = [](const Expr& a, const Expr& b) { return compare(a, b) < 0; };
         while (!stack.empty()) {
             auto [n, expanded] = stack.back();
             stack.pop_back();
             if (done(n)) continue;
-            std::vector<Expr> kids = children(n);
             if (!expanded) {
                 stack.push_back({n, true});
-                for (const Expr& k : kids)
+                for_children(n, [&](const Expr& k) {
                     if (!done(k)) stack.push_back({k, false});
+                });
+                continue;
+            }
+            std::vector<Expr> fs;
+            bool binder = binds_symbol(n);
+            if (n.kind() == Kind::Symbol) fs.push_back(n);
+            for_children(n, [&](const Expr& k) { binder |= known(k)->binder; });
+            if (binder) {
+                fs = free_symbols(n);
+                std::vector<const Node*> all;
+                if (n.kind() == Kind::Symbol) all.push_back(n.get());
+                for_children(n, [&](const Expr& k) {
+                    NodeInfo& c = *known(k);
+                    if (c.binder) all.insert(all.end(), c.all.begin(), c.all.end());
+                    else for (const Expr& s : c.free) all.push_back(s.get());
+                });
+                std::sort(all.begin(), all.end());
+                all.erase(std::unique(all.begin(), all.end()), all.end());
+                NodeInfo& i = info(n);
+                i.all = std::move(all);
+                i.free = std::move(fs);
+                i.binder = true;
+                i.has_syms = true;
+                continue;
+            }
+            for_children(n, [&](const Expr& k) {
+                const std::vector<Expr>& cs = known(k)->free;
+                if (cs.empty()) return;
+                if (fs.empty()) {
+                    fs = cs;
+                    return;
+                }
+                std::vector<Expr> u;
+                u.reserve(fs.size() + cs.size());
+                std::set_union(fs.begin(), fs.end(), cs.begin(), cs.end(), std::back_inserter(u), less);
+                fs.swap(u);
+            });
+            NodeInfo& i = info(n);
+            i.free = std::move(fs);
+            i.has_syms = true;
+        }
+    }
+    const std::vector<Expr>& free_syms(const Expr& t) {
+        syms(t);
+        return known(t)->free;
+    }
+    // depends_on(t, s) for a symbol s: s occurs in t (bound occurrences too).
+    bool occurs(const Expr& t, const Expr& s) {
+        syms(t);
+        const NodeInfo& i = *known(t);
+        if (i.binder) return std::binary_search(i.all.begin(), i.all.end(), s.get());
+        for (const Expr& x : i.free)
+            if (x == s) return true;
+        return false;
+    }
+
+    // Subtree flags, as the original single postorder pass computed them for the whole expression.
+    uint8_t flags(const Expr& root) {
+        if (NodeInfo* i = known(root); i && i->has_flags) return i->flags;
+        auto done = [&](const Expr& n) { NodeInfo* i = known(n); return i && i->has_flags; };
+        std::vector<std::pair<Expr, bool>> stack{{root, false}};
+        while (!stack.empty()) {
+            auto [n, expanded] = stack.back();
+            stack.pop_back();
+            if (done(n)) continue;
+            if (!expanded) {
+                stack.push_back({n, true});
+                for_children(n, [&](const Expr& k) {
+                    if (!done(k)) stack.push_back({k, false});
+                });
                 continue;
             }
             uint8_t f = 0;
@@ -255,16 +472,16 @@ struct SearchCache {
             }
             if (n.kind() == Kind::Call && (as<CallNode>(n).head->builtin == Builtin::Exp || as<CallNode>(n).head->builtin == Builtin::Log))
                 f |= kAssume;  // exp(log z), log(exp z) need no declarations
-            for (const Expr& k : kids) f |= nodes.at(k).flags;
-            NodeInfo& i = nodes[n];
+            for_children(n, [&](const Expr& k) { f |= known(k)->flags; });
+            NodeInfo& i = info(n);
             i.flags = f;
             i.has_flags = true;
         }
-        return nodes.at(root).flags;
+        return known(root)->flags;
     }
 
     const std::vector<Expr>& args(const Expr& n) {
-        NodeInfo& i = nodes[n];
+        NodeInfo& i = info(n);
         if (!i.has_args) {
             i.args = args_view(n);
             i.has_args = true;
@@ -276,7 +493,7 @@ struct SearchCache {
     // the pairwise merges of a sum.
     const std::vector<Action>& local(const Expr& node) {
         {
-            NodeInfo& i = nodes[node];
+            NodeInfo& i = info(node);
             if (i.has_local) return i.local;
         }
         static const char* kOps[] = {"expand", "together", "cancel", "factor", "factor_terms"};
@@ -284,8 +501,8 @@ struct SearchCache {
         Kind k = node.kind();
         if (k == Kind::Add || k == Kind::Mul || k == Kind::Pow) {
             for (const char* op : kOps) out.push_back(Action{{}, op, {}, "", Expr(), 0});
-            std::vector<Expr> syms = free_symbols(node);
             if (k == Kind::Add) {
+                std::vector<Expr> syms = free_syms(node);
                 for (size_t s = 0; s < syms.size() && s < 3; ++s) {
                     out.push_back(Action{{}, "apart", {}, "", syms[s], 0});
                     out.push_back(Action{{}, "collect", {}, "", syms[s], 0});
@@ -297,8 +514,11 @@ struct SearchCache {
                     for (size_t j = i + 1; j < a.size() && pairs < 10; ++j) {
                         bool fractions = has_denominator(a[i]) || has_denominator(a[j]);
                         bool shared = false;
-                        for (auto& s : free_syms(a[i]))
-                            if (depends_on(a[j], s)) { shared = true; break; }
+                        if (!fractions) {   // (only read when there are no fractions)
+                            std::vector<Expr> si = free_syms(a[i]);
+                            for (auto& s : si)
+                                if (occurs(a[j], s)) { shared = true; break; }
+                        }
                         if (!fractions && !shared) continue;
                         out.push_back(Action{{}, "merge_terms", {(int)i, (int)j}, "together", Expr(), 0});
                         if (!fractions) out.push_back(Action{{}, "merge_terms", {(int)i, (int)j}, "factor", Expr(), 0});
@@ -306,7 +526,7 @@ struct SearchCache {
                     }
             }
         }
-        NodeInfo& i = nodes[node];
+        NodeInfo& i = info(node);
         i.local = std::move(out);
         i.has_local = true;
         return i.local;
@@ -358,31 +578,49 @@ std::vector<Action> default_actions(const Expr& e, long max_candidates) {
 
 namespace {
 
-Expr op_cached(const Expr& target, const std::string& op_in, const Expr& var, SearchCache& cache);
+MoveResult op_try(const Expr& target, Op op, const Expr& var, SearchCache& cache);
+
+// The value of a move, or the exception of a move that does not apply (as the uncached call would raise it:
+// UnsupportedDomainError, or std::length_error for a result too large).
+Expr value_or_throw(const MoveResult& r) {
+    if (!r.value) {
+        if (r.length) throw std::length_error("simplify: move result too large");
+        throw UnsupportedDomainError("simplify: the move does not apply");
+    }
+    return r.value;
+}
+
+Expr op_cached(const Expr& target, Op op, const Expr& var, SearchCache& cache) {
+    return value_or_throw(op_try(target, op, var, cache));
+}
+
+// Runs compute() with the search's exception policy: wall-clock and abort exceptions propagate, a length error
+// and any other kernel error are a move that does not apply.
+template <class F>
+MoveResult guarded(F&& compute) {
+    MoveResult r;
+    try {
+        r.value = compute();
+    } catch (const TimeBudgetExceeded&) {
+        throw;
+    } catch (const OperationAborted&) {
+        throw;
+    } catch (const std::length_error&) {
+        r.length = true;
+    } catch (const Error&) {
+    }
+    return r;
+}
 
 // Memo lookup: compute(), or the remembered value/failure of an earlier identical call.
 template <class F>
-Expr memo(SearchCache& cache, MoveKey key, F&& compute) {
-    auto it = cache.moves.find(key);
-    if (it == cache.moves.end()) {
-        MoveResult r;
-        try {
-            r.value = compute();
-        } catch (const TimeBudgetExceeded&) {
-            throw;
-        } catch (const OperationAborted&) {
-            throw;
-        } catch (const std::length_error&) {
-            r.length = true;
-        } catch (const Error&) {
-        }
-        it = cache.moves.emplace(std::move(key), std::move(r)).first;
+Expr memo(SearchCache& cache, const MoveKey& key, F&& compute) {
+    MoveResult* hit = cache.moves.find(key);
+    if (!hit) {
+        MoveResult r = guarded(compute);
+        hit = cache.moves.emplace(key, std::move(r)).first;
     }
-    if (!it->second.value) {
-        if (it->second.length) throw std::length_error("simplify: move result too large");
-        throw UnsupportedDomainError("simplify: the move does not apply");
-    }
-    return it->second.value;
+    return value_or_throw(*hit);
 }
 
 // Canonical forms shared between states. together(t), factor(t) and fraction(t) work on the canonical
@@ -396,9 +634,9 @@ MoveKey canonical_key(const Expr& t, SearchCache& cache) {
     MoveKey key;
     long g = cache.gens(t);
     if (!cache.gen_simple[g]) return key;
-    Expr T;
+    MoveResult T;
     try {
-        T = op_cached(t, "together", Expr(), cache);
+        T = op_try(t, kTogether, Expr(), cache);
     } catch (const TimeBudgetExceeded&) {
         throw;
     } catch (const OperationAborted&) {
@@ -406,7 +644,8 @@ MoveKey canonical_key(const Expr& t, SearchCache& cache) {
     } catch (const std::exception&) {
         return key;
     }
-    key.target = T;
+    if (!T.value) return key;
+    key.target = T.value;
     key.gens = g;
     return key;
 }
@@ -414,8 +653,8 @@ MoveKey canonical_key(const Expr& t, SearchCache& cache) {
 std::pair<Expr, Expr> fraction_cached(const Expr& t, SearchCache& cache) {
     MoveKey key = canonical_key(t, cache);
     if (key.gens < 0) key.target = t;
-    auto it = cache.fractions.find(key);
-    if (it == cache.fractions.end()) {
+    auto* hit = cache.fractions.find(key);
+    if (!hit) {
         std::pair<Expr, Expr> r;
         bool length = false;
         try {
@@ -428,13 +667,13 @@ std::pair<Expr, Expr> fraction_cached(const Expr& t, SearchCache& cache) {
             length = true;
         } catch (const Error&) {
         }
-        it = cache.fractions.emplace(std::move(key), std::make_pair(std::move(r), length)).first;
+        hit = cache.fractions.emplace(key, std::make_pair(std::move(r), length)).first;
     }
-    if (!it->second.first.first) {
-        if (it->second.second) throw std::length_error("simplify: move result too large");
+    if (!hit->first.first) {
+        if (hit->second) throw std::length_error("simplify: move result too large");
         throw UnsupportedDomainError("simplify: the move does not apply");
     }
-    return it->second.first;
+    return hit->first;
 }
 
 Expr factor_shared(const Expr& t, SearchCache& cache) {
@@ -442,7 +681,7 @@ Expr factor_shared(const Expr& t, SearchCache& cache) {
         if (auto r = factor_product_fast(t)) return *r;
     MoveKey key = canonical_key(t, cache);
     if (key.gens < 0) return factor(t);
-    key.op = "factor";
+    key.op = kFactor;
     return memo(cache, key, [&] { return factor(t); });
 }
 
@@ -452,10 +691,10 @@ Expr apart_shared(const Expr& t, const Expr& v, SearchCache& cache) {
     check_same_context(t, v);
     if (v.kind() != Kind::Symbol) throw UnsupportedDomainError("apart: the variable must be a symbol");
     auto [num, den] = fraction_cached(t, cache);
-    if (!depends_on(den, v)) return op_cached(t, "expand", Expr(), cache);
+    if (!depends_on(den, v)) return op_cached(t, kExpand, Expr(), cache);
     MoveKey key = canonical_key(t, cache);
     if (key.gens < 0) return apart_fraction(num, den, v, true);
-    key.op = "apart";
+    key.op = kApart;
     key.var = v;
     return memo(cache, key, [&] { return apart_fraction(num, den, v, true); });
 }
@@ -496,56 +735,46 @@ bool plain_linear(const Expr& t) {
 }
 
 // apply_op memoised per (node, operation, variable); cancel is together (poly.cpp), so they share entries.
-Expr op_cached(const Expr& target, const std::string& op_in, const Expr& var, SearchCache& cache) {
-    const std::string& op = op_in == "cancel" ? std::string("together") : op_in;
-    bool uses_var = op == "apart" || op == "collect";
-    MoveKey key{target, uses_var ? var : Expr(), op, "", {}};
-    auto it = cache.moves.find(key);
-    if (it == cache.moves.end()) {
-        MoveResult r;
-        try {
-            if ((op == "expand" || op == "together" || op == "factor" || op == "factor_terms") && plain_monomial(target))
-                r.value = target;
-            else if (op == "factor" && plain_linear(target)) r.value = op_cached(target, "factor_terms", Expr(), cache);
-            else if (op == "factor") r.value = factor_shared(target, cache);
-            else if (op == "apart") r.value = apart_shared(target, var, cache);
-            else if (op == "collect" && var) {   // collect expands first: share the expand move's value
-                check_same_context(target, var);
-                r.value = collect_expanded(target, op_cached(target, "expand", Expr(), cache), {var});
-            }
-            else r.value = apply_op(target, op, var);
-        } catch (const TimeBudgetExceeded&) {
-            throw;
-        } catch (const OperationAborted&) {
-            throw;
-        } catch (const std::length_error&) {
-            r.length = true;
-        } catch (const Error&) {
+// The result carries the failure of a move that does not apply (no exception).
+MoveResult op_try(const Expr& target, Op op_in, const Expr& var, SearchCache& cache) {
+    const Op op = op_in == kCancel ? kTogether : op_in;
+    const bool uses_var = op == kApart || op == kCollect;
+    MoveKey key{target, uses_var ? var : Expr(), (uint8_t)op, -1};
+    if (MoveResult* hit = cache.moves.find(key)) return *hit;
+    check_deadline();
+    MoveResult r = guarded([&]() -> Expr {
+        if ((op == kExpand || op == kTogether || op == kFactor || op == kFactorTerms) && plain_monomial(target))
+            return target;
+        if (op == kFactor && plain_linear(target)) return op_cached(target, kFactorTerms, Expr(), cache);
+        if (op == kFactor) return factor_shared(target, cache);
+        if (op == kApart) return apart_shared(target, var, cache);
+        if (op == kCollect && var) {   // collect expands first: share the expand move's value
+            check_same_context(target, var);
+            return collect_expanded(target, op_cached(target, kExpand, Expr(), cache), {var});
         }
-        it = cache.moves.emplace(std::move(key), std::move(r)).first;
-    }
-    if (!it->second.value) {
-        if (it->second.length) throw std::length_error("simplify: move result too large");
-        throw UnsupportedDomainError("simplify: the move does not apply");
-    }
-    return it->second.value;
+        return apply_op(target, kOpNames[op], var);
+    });
+    return *cache.moves.emplace(key, std::move(r)).first;
 }
 
 // replace_at (tools.cpp) with each rebuilt spine node memoised per (node, index, new child): the same
 // subexpression results are put back into the same parents in many states.
 Expr replace_at_rec_cached(const Expr& e, const std::vector<int>& path, size_t k, const Expr& value, SearchCache& cache) {
     if (k == path.size()) return value;
-    const std::vector<Expr>& args = cache.args(e);
     int i = path[k];
-    if (i < 0 || i >= (int)args.size()) throw UnsupportedDomainError("path index out of range");
-    Expr child = replace_at_rec_cached(args[i], path, k + 1, value, cache);
-    MoveKey key{e, child, "", "", {i}};
-    auto it = cache.rebuilt.find(key);
-    if (it != cache.rebuilt.end()) return it->second;
-    std::vector<Expr> a = args;
+    Expr arg;
+    {
+        const std::vector<Expr>& args = cache.args(e);
+        if (i < 0 || i >= (int)args.size()) throw UnsupportedDomainError("path index out of range");
+        arg = args[i];
+    }
+    Expr child = replace_at_rec_cached(arg, path, k + 1, value, cache);
+    RebuildKey key{e, child, i};
+    if (Expr* hit = cache.rebuilt.find(key)) return *hit;
+    std::vector<Expr> a = cache.args(e);
     a[i] = child;
     Expr r = from_args(e, a);
-    cache.rebuilt.emplace(std::move(key), r);
+    cache.rebuilt.emplace(key, r);
     return r;
 }
 
@@ -554,39 +783,46 @@ Expr replace_at_cached(const Expr& e, const std::vector<int>& path, const Expr& 
     return replace_at_rec_cached(e, path, 0, value, cache);
 }
 
-// apply_action with the move's value memoised per (target node, move). A move that threw is
-// remembered as such and throws again (as UnsupportedDomainError or std::length_error, which the
-// search treats like the original exception: the action does not apply). Wall-clock and abort
-// exceptions are never memoised.
-Expr apply_action_cached(const Expr& e, const Action& a, SearchCache& cache) {
+// apply_action with the move's value memoised per (target node, move). A move that does not apply is
+// remembered as such and returned as a failed result (the search treats it like the original exception,
+// UnsupportedDomainError or std::length_error: the action does not apply). Wall-clock and abort exceptions are
+// never memoised; malformed actions (not a move, a path or index out of range) still throw.
+MoveResult apply_action_try(const Expr& e, const Action& a, SearchCache& cache) {
     check_move(a);
     Expr target = e;
     for (int i : a.path) {
         const std::vector<Expr>& args = cache.args(target);
         if (i < 0 || i >= (int)args.size()) throw UnsupportedDomainError("path index out of range");
-        target = args[i];
+        Expr next = args[i];
+        target = std::move(next);
     }
-    Expr value;
+    MoveResult value;
     if (a.op == "merge_terms") {
         // merge_terms (tools.cpp) with its inner operation memoised on the merged sum, which
         // recurs across states even when the enclosing sum is new.
         if (target.kind() != Kind::Add) throw UnsupportedDomainError("merge_terms: the target must be a sum");
-        const std::vector<Expr>& args = cache.args(target);
-        std::vector<bool> chosen(args.size(), false);
-        for (int i : a.indices) {
-            if (i < 0 || i >= (int)args.size()) throw UnsupportedDomainError("merge_terms: index out of range");
-            if (chosen[i]) throw UnsupportedDomainError("merge_terms: repeated index");
-            chosen[i] = true;
-        }
-        if (a.indices.size() < 2) throw UnsupportedDomainError("merge_terms: choose at least two terms");
         std::vector<Expr> picked, rest;
-        for (size_t i = 0; i < args.size(); ++i) (chosen[i] ? picked : rest).push_back(args[i]);
-        rest.push_back(op_cached(add(e.ctx(), picked), a.inner_op.empty() ? "together" : a.inner_op, a.var, cache));
-        value = add(e.ctx(), rest);
+        {
+            const std::vector<Expr>& args = cache.args(target);
+            std::vector<bool> chosen(args.size(), false);
+            for (int i : a.indices) {
+                if (i < 0 || i >= (int)args.size()) throw UnsupportedDomainError("merge_terms: index out of range");
+                if (chosen[i]) throw UnsupportedDomainError("merge_terms: repeated index");
+                chosen[i] = true;
+            }
+            if (a.indices.size() < 2) throw UnsupportedDomainError("merge_terms: choose at least two terms");
+            for (size_t i = 0; i < args.size(); ++i) (chosen[i] ? picked : rest).push_back(args[i]);
+        }
+        MoveResult inner = op_try(add(e.ctx(), picked), a.inner_op.empty() ? kTogether : op_code(a.inner_op), a.var, cache);
+        if (!inner.value) return inner;
+        rest.push_back(inner.value);
+        value.value = add(e.ctx(), rest);
     } else {
-        value = op_cached(target, a.op, a.var, cache);
+        value = op_try(target, op_code(a.op), a.var, cache);
+        if (!value.value) return value;
     }
-    return replace_at_cached(e, a.path, value, cache);
+    value.value = replace_at_cached(e, a.path, value.value, cache);
+    return value;
 }
 
 double measure_cached(const Expr& e, const std::string& name, SearchCache& cache) {
@@ -704,12 +940,13 @@ double measure_floor(const Expr& e, const std::string& name, SearchCache* cache)
     }
     Expr T;
     try {
-        T = op_cached(e, "together", Expr(), *cache);
+        T = op_try(e, kTogether, Expr(), *cache).value;
     } catch (const TimeBudgetExceeded&) {
         throw;
     } catch (const std::exception&) {
         return 1;
     }
+    if (!T) return 1;
     if (T.kind() == Kind::Number) return std::min<double>((double)leaf_count_cached(T, cache->leaves), 3);
     const std::vector<const Node*>& dep = cache->gen_sets[cache->gens(T)];
     double bound = 0;
@@ -790,8 +1027,6 @@ EgraphRun egraph_run(const Expr& e, const SimplifyOptions& o, SearchCache& cache
     std::vector<char> done;
     std::unordered_set<MoveKey, MoveKeyHash> canon_done;
     ExprSet seen_best;   // root representatives already given the whole-expression moves
-    static const std::string kExpand = "expand", kTogether = "together", kFactor = "factor", kTerms = "factor_terms",
-                             kApart = "apart", kCollect = "collect";
     EgraphRun run;
     auto lc = [&](const Expr& v) { return (double)leaf_count_cached(v, cache.leaves); };
     Expr optimal;   // a member of the root class that reaches the lower bound: the search can stop
@@ -805,10 +1040,10 @@ EgraphRun egraph_run(const Expr& e, const SimplifyOptions& o, SearchCache& cache
             g.merge(c, g.add(v));
             if (!optimal && g.find(c) == g.find(root) && lc(v) <= floor) optimal = v;
         };
-        auto op = [&](const std::string& name, const Expr& var) {
+        auto op = [&](Op name, const Expr& var) {
             if (optimal) return;
             try {
-                put(op_cached(x, name, var, cache));
+                put(op_try(x, name, var, cache).value);
             } catch (const TimeBudgetExceeded&) {
                 throw;
             } catch (const OperationAborted&) {
@@ -827,7 +1062,7 @@ EgraphRun egraph_run(const Expr& e, const SimplifyOptions& o, SearchCache& cache
             put(ck.target);   // the canonical form joins this class with the one that had the moves
         }
         op(kExpand, Expr());
-        op(kTerms, Expr());
+        op(kFactorTerms, Expr());
         if (k == Kind::Add) {
             for (size_t s = 0; s < syms.size() && s < 3; ++s) op(kCollect, syms[s]);
             // Pairwise merges of terms with denominators, or sharing a symbol (as the search proposes them).
@@ -838,13 +1073,13 @@ EgraphRun egraph_run(const Expr& e, const SimplifyOptions& o, SearchCache& cache
                     bool fractions = cache.has_denominator(a[p]) || cache.has_denominator(a[q]);
                     bool shared = false;
                     for (auto& s : cache.free_syms(a[p]))
-                        if (depends_on(a[q], s)) { shared = true; break; }
+                        if (cache.occurs(a[q], s)) { shared = true; break; }
                     if (!fractions && !shared) continue;
                     ++pairs;
-                    for (const std::string* inner : {&kTogether, &kFactor}) {
-                        if (inner == &kFactor && fractions) continue;
+                    for (Op inner : {kTogether, kFactor}) {
+                        if (inner == kFactor && fractions) continue;
                         try {
-                            Expr merged = op_cached(add(x.ctx(), {a[p], a[q]}), *inner, Expr(), cache);
+                            Expr merged = op_cached(add(x.ctx(), {a[p], a[q]}), inner, Expr(), cache);
                             std::vector<Expr> rest;
                             for (size_t r = 0; r < a.size(); ++r)
                                 if (r != p && r != q) rest.push_back(a[r]);
@@ -861,14 +1096,14 @@ EgraphRun egraph_run(const Expr& e, const SimplifyOptions& o, SearchCache& cache
         }
         const uint8_t f = cache.flags(x);
         if ((f & kTrig) && (k == Kind::Add || whole)) {
-            op("trig_sin", Expr());
-            op("trig_cos", Expr());
+            op(kTrigSin, Expr());
+            op(kTrigCos, Expr());
         }
         if ((f & kHyper) && (k == Kind::Add || whole)) {
-            op("trig_sinh", Expr());
-            op("trig_cosh", Expr());
+            op(kTrigSinh, Expr());
+            op(kTrigCosh, Expr());
         }
-        if ((f & kAssume) && whole) op("assumptions", Expr());
+        if ((f & kAssume) && whole) op(kAssumptions, Expr());
     };
     std::vector<eg::Extracted> best;
     auto extract = [&] {
@@ -1042,15 +1277,14 @@ SimplifyResult simplify(const Expr& e, const SimplifyStrategy& strategy, const S
                 // A formal rewrite of its parent over the same simple atoms: same rational function,
                 // same generators, so together(cur) is the parent's canonical form (poly.cpp: the form
                 // is unique) -- seeded instead of recomputed.
-                cache.moves.emplace(MoveKey{cur, Expr(), "together", "", {}}, MoveResult{states[item.state].together, false});
+                cache.moves.emplace(MoveKey{cur, Expr(), kTogether, -1}, MoveResult{states[item.state].together, false});
             }
             Expr cur_together;   // together(cur) when known, for the children
             long cur_gens = -1;
             if (cached && !strategy.apply) {
                 cur_gens = cache.gens(cur);
                 if (cache.gen_simple[cur_gens]) {
-                    auto it = cache.moves.find(MoveKey{cur, Expr(), "together", "", {}});
-                    if (it != cache.moves.end()) cur_together = it->second.value;
+                    if (MoveResult* hit = cache.moves.find(MoveKey{cur, Expr(), kTogether, -1})) cur_together = hit->value;
                 }
             }
             std::vector<Action> actions;
@@ -1058,12 +1292,17 @@ SimplifyResult simplify(const Expr& e, const SimplifyStrategy& strategy, const S
             if (actions.empty() && strategy.default_on_empty)
                 actions = cached ? default_actions_cached(cur, options.max_candidates, cache) : default_actions(cur, options.max_candidates);
             for (const Action& a : actions) {
-                check_deadline();
+                if (!cached || strategy.apply) check_deadline();   // cached: checked where a move is computed (op_try)
                 if(options.max_actions>=0 && res.actions_attempted>=options.max_actions){res.status="budget";break;}
                 ++res.actions_attempted;
                 Expr next;
                 try {
-                    next = strategy.apply ? strategy.apply(cur, a) : cached ? apply_action_cached(cur, a, cache) : apply_action(cur, a);
+                    if (strategy.apply) next = strategy.apply(cur, a);
+                    else if (!cached) next = apply_action(cur, a);
+                    else if (!(next = apply_action_try(cur, a, cache).value)) {
+                        pruned = true;   // the action does not apply here (a memoised failure)
+                        continue;
+                    }
                 } catch (const TimeBudgetExceeded&) {
                     throw;
                 } catch (const std::length_error&) {
@@ -1080,8 +1319,7 @@ SimplifyResult simplify(const Expr& e, const SimplifyStrategy& strategy, const S
                 states.push_back(State{next, cost, item.state, a,depth});
                 if (!cur_together) {   // the together move of this state may have been evaluated by now
                     if (cur_gens >= 0 && cache.gen_simple[cur_gens]) {
-                        auto it = cache.moves.find(MoveKey{cur, Expr(), "together", "", {}});
-                        if (it != cache.moves.end()) cur_together = it->second.value;
+                        if (MoveResult* hit = cache.moves.find(MoveKey{cur, Expr(), kTogether, -1})) cur_together = hit->value;
                     }
                 }
                 if (cur_together && formal_move(cur, a, cache)) {

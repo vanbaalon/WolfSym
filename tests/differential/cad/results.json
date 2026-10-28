@@ -5,7 +5,7 @@
   "ws": "x^2 + y^2 < 1",
   "vars": "x y",
   "mma": "CylindricalDecomposition[x^2 + y^2 < 1, {x, y}]",
-  "seconds": 0.00020233308896422386,
+  "seconds": 0.00018404191359877586,
   "result_mma": "((-1 < x && x < 1) && y < Sqrt[1 - x^2]) && -Sqrt[1 - x^2] < y"
  },
  {
@@ -14,7 +14,7 @@
   "ws": "x^2 + y^2 <= 1",
   "vars": "x y",
   "mma": "CylindricalDecomposition[x^2 + y^2 <= 1, {x, y}]",
-  "seconds": 0.00019033299759030342,
+  "seconds": 0.00017570797353982925,
   "result_mma": "((-1 <= x && x <= 1) && y <= Sqrt[1 - x^2]) && -Sqrt[1 - x^2] <= y"
  },
  {
@@ -23,7 +23,7 @@
   "ws": "eq(x^2 + y^2, 1) && x > 0",
   "vars": "x y",
   "mma": "CylindricalDecomposition[x^2 + y^2 == 1 && x > 0, {x, y}]",
-  "seconds": 0.00022283405996859074,
+  "seconds": 0.00018629198893904686,
   "result_mma": "0 == y && 1 == x || (0 < x && x < 1) && (y == Sqrt[1 - x^2] || y == -Sqrt[1 - x^2])"
  },
  {
@@ -32,7 +32,7 @@
   "ws": "y^3 - x*y + 1 > 0",
   "vars": "x y",
   "mma": "CylindricalDecomposition[y^3 - x y + 1 > 0, {x, y}]",
-  "seconds": 0.00015545799396932125,
+  "seconds": 0.0001396250445395708,
   "result_mma": "3*2^(1/3)/2 <= x && (y < indexedRoot[x*y - y^3 - 1, y, 2] && indexedRoot[x*y - y^3 - 1, y, 1] < y || indexedRoot[x*y - y^3 - 1, y, 3] < y) || x < 3*2^(1/3)/2 && indexedRoot[x*y - y^3 - 1, y, 1] < y"
  },
  {
@@ -41,7 +41,7 @@
   "ws": "x*y > 1 && x + y < 4",
   "vars": "x y",
   "mma": "CylindricalDecomposition[x y > 1 && x + y < 4, {x, y}]",
-  "seconds": 0.0003167910035699606,
+  "seconds": 0.00022433302365243435,
   "result_mma": "x < 0 && y < 1/x || ((x < Sqrt[3] + 2 && y < 4 - x) && 1/x < y) && 2 - Sqrt[3] < x"
  },
  {
@@ -50,7 +50,7 @@
   "ws": "eq(y^2, x^3 - x)",
   "vars": "x y",
   "mma": "CylindricalDecomposition[y^2 == x^3 - x, {x, y}]",
-  "seconds": 0.00029854103922843933,
+  "seconds": 0.0002327919937670231,
   "result_mma": "(((-1 == x && 0 == y || 0 == x && 0 == y) || 0 == y && 1 == x) || (-1 < x && x < 0) && (y == Sqrt[x^3 - x] || y == -Sqrt[x^3 - x])) || 1 < x && (y == Sqrt[x^3 - x] || y == -Sqrt[x^3 - x])"
  },
  {
@@ -59,7 +59,7 @@
   "ws": "x^4 + y^4 < 1",
   "vars": "x y",
   "mma": "CylindricalDecomposition[x^4 + y^4 < 1, {x, y}]",
-  "seconds": 0.00018670805729925632,
+  "seconds": 0.00030866614542901516,
   "result_mma": "((-1 < x && x < 1) && y < indexedRoot[x^4 + y^4 - 1, y, 2]) && indexedRoot[x^4 + y^4 - 1, y, 1] < y"
  },
  {
@@ -68,7 +68,7 @@
   "ws": "(x^2 + y^2 - 1)*(x - y) < 0",
   "vars": "x y",
   "mma": "CylindricalDecomposition[(x^2 + y^2 - 1) (x - y) < 0, {x, y}]",
-  "seconds": 0.0003947080112993717,
+  "seconds": 0.0004858751781284809,
   "result_mma": "((((x == -Sqrt[2]/2 && Sqrt[1 - x^2] < y || (-1 <= x && x < -Sqrt[2]/2) && (x < y && y < -Sqrt[1 - x^2] || Sqrt[1 - x^2] < y)) || 1 <= x && x < y) || (x <= Sqrt[2]/2 && -Sqrt[2]/2 < x) && (y < x && -Sqrt[1 - x^2] < y || Sqrt[1 - x^2] < y)) || x < -1 && x < y) || (x < 1 && Sqrt[2]/2 < x) && (y < Sqrt[1 - x^2] && -Sqrt[1 - x^2] < y || x < y)"
  },
  {
@@ -77,7 +77,7 @@
   "ws": "y^2 < x^3 && x < 2",
   "vars": "x y",
   "mma": "CylindricalDecomposition[y^2 < x^3 && x < 2, {x, y}]",
-  "seconds": 0.00015612482093274593,
+  "seconds": 0.0001746250782161951,
   "result_mma": "((0 < x && x < 2) && y < Sqrt[x^3]) && -Sqrt[x^3] < y"
  },
  {
@@ -86,7 +86,7 @@
   "ws": "x^2 + y^2 < 4 && (x - 1)^2 + y^2 > 1",
   "vars": "x y",
   "mma": "CylindricalDecomposition[x^2 + y^2 < 4 && (x - 1)^2 + y^2 > 1, {x, y}]",
-  "seconds": 0.0003536669537425041,
+  "seconds": 0.00038095819763839245,
   "result_mma": "(0 <= x && x < 2) && (y < Sqrt[4 - x^2] && Sqrt[2*x - x^2] < y || y < -Sqrt[2*x - x^2] && -Sqrt[4 - x^2] < y) || ((-2 < x && x < 0) && y < Sqrt[4 - x^2]) && -Sqrt[4 - x^2] < y"
  },
  {
@@ -95,7 +95,7 @@
   "ws": "x^2 + y^2 + z^2 < 1",
   "vars": "x y z",
   "mma": "CylindricalDecomposition[x^2 + y^2 + z^2 < 1, {x, y, z}]",
-  "seconds": 0.0003462920431047678,
+  "seconds": 0.0002918329555541277,
   "result_mma": "((((-1 < x && x < 1) && y < Sqrt[1 - x^2]) && z < Sqrt[1 - x^2 - y^2]) && -Sqrt[1 - x^2] < y) && -Sqrt[1 - x^2 - y^2] < z"
  },
  {
@@ -104,7 +104,7 @@
   "ws": "eq(x^2 + y^2 + z^2, 1) && x + y + z > 0",
   "vars": "x y z",
   "mma": "CylindricalDecomposition[x^2 + y^2 + z^2 == 1 && x + y + z > 0, {x, y, z}]",
-  "seconds": 0.0012210828717797995,
+  "seconds": 0.001187457935884595,
   "result_mma": "((((0 == y && 0 == z) && 1 == x || (((z == Sqrt[1 - x^2 - y^2] && x <= -Sqrt[2]/2) && y < Sqrt[2 - 3*x^2]/2 - x/2) && -Sqrt[6]/3 < x) && -x/2 - Sqrt[2 - 3*x^2]/2 < y) || (x <= Sqrt[2]/2 && -Sqrt[2]/2 < x) && ((y == Sqrt[1 - x^2] && z == -Sqrt[1 - x^2 - y^2] || (z == Sqrt[1 - x^2 - y^2] && y <= Sqrt[2 - 3*x^2]/2 - x/2) && -x/2 - Sqrt[2 - 3*x^2]/2 < y) || (y < Sqrt[1 - x^2] && Sqrt[2 - 3*x^2]/2 - x/2 < y) && (z == Sqrt[1 - x^2 - y^2] || z == -Sqrt[1 - x^2 - y^2]))) || (x <= Sqrt[6]/3 && Sqrt[2]/2 < x) && ((((y == Sqrt[1 - x^2] && z == -Sqrt[1 - x^2 - y^2] || y == -Sqrt[1 - x^2] && z == -Sqrt[1 - x^2 - y^2]) || (z == Sqrt[1 - x^2 - y^2] && y <= Sqrt[2 - 3*x^2]/2 - x/2) && -x/2 - Sqrt[2 - 3*x^2]/2 <= y) || (y < Sqrt[1 - x^2] && Sqrt[2 - 3*x^2]/2 - x/2 < y) && (z == Sqrt[1 - x^2 - y^2] || z == -Sqrt[1 - x^2 - y^2])) || (y < -x/2 - Sqrt[2 - 3*x^2]/2 && -Sqrt[1 - x^2] < y) && (z == Sqrt[1 - x^2 - y^2] || z == -Sqrt[1 - x^2 - y^2]))) || (x < 1 && Sqrt[6]/3 < x) && ((y == Sqrt[1 - x^2] && z == -Sqrt[1 - x^2 - y^2] || y == -Sqrt[1 - x^2] && z == -Sqrt[1 - x^2 - y^2]) || (y < Sqrt[1 - x^2] && -Sqrt[1 - x^2] < y) && (z == Sqrt[1 - x^2 - y^2] || z == -Sqrt[1 - x^2 - y^2]))"
  },
  {
@@ -113,7 +113,7 @@
   "ws": "x*y*z > 1 && x^2 + y^2 + z^2 < 4",
   "vars": "x y z",
   "mma": "CylindricalDecomposition[x y z > 1 && x^2 + y^2 + z^2 < 4, {x, y, z}]",
-  "seconds": 0.002203832846134901,
+  "seconds": 0.0021408330649137497,
   "result_mma": "(x < Root[#^3-4*#-2&, 2] && Root[#^3-4*#-2&, 1] < x) && (((y < indexedRoot[x^4*y^2 + x^2*y^4 - 4*x^2*y^2 + 1, y, 2] && z < Sqrt[4 - x^2 - y^2]) && indexedRoot[x^4*y^2 + x^2*y^4 - 4*x^2*y^2 + 1, y, 1] < y) && 1/(x*y) < z || ((y < indexedRoot[x^4*y^2 + x^2*y^4 - 4*x^2*y^2 + 1, y, 4] && z < 1/(x*y)) && indexedRoot[x^4*y^2 + x^2*y^4 - 4*x^2*y^2 + 1, y, 3] < y) && -Sqrt[4 - x^2 - y^2] < z) || (x < Root[#^3-4*#+2&, 3] && Root[#^3-4*#+2&, 2] < x) && (((y < indexedRoot[x^4*y^2 + x^2*y^4 - 4*x^2*y^2 + 1, y, 2] && z < 1/(x*y)) && indexedRoot[x^4*y^2 + x^2*y^4 - 4*x^2*y^2 + 1, y, 1] < y) && -Sqrt[4 - x^2 - y^2] < z || ((y < indexedRoot[x^4*y^2 + x^2*y^4 - 4*x^2*y^2 + 1, y, 4] && z < Sqrt[4 - x^2 - y^2]) && indexedRoot[x^4*y^2 + x^2*y^4 - 4*x^2*y^2 + 1, y, 3] < y) && 1/(x*y) < z)"
  },
  {
@@ -122,7 +122,7 @@
   "ws": "z^2 < x*y && x^2 + y^2 < 1",
   "vars": "x y z",
   "mma": "CylindricalDecomposition[z^2 < x y && x^2 + y^2 < 1, {x, y, z}]",
-  "seconds": 0.00038070790469646454,
+  "seconds": 0.000343583058565855,
   "result_mma": "((((-1 < x && x < 0) && y < 0) && z < Sqrt[x*y]) && -Sqrt[x*y] < z) && -Sqrt[1 - x^2] < y || ((((0 < x && 0 < y) && x < 1) && y < Sqrt[1 - x^2]) && z < Sqrt[x*y]) && -Sqrt[x*y] < z"
  },
  {
@@ -131,7 +131,7 @@
   "ws": "a*x^2 + b*x + c > 0",
   "vars": "a b c",
   "mma": "Resolve[ForAll[x, a x^2 + b x + c > 0], Reals]",
-  "seconds": 0.00042383396066725254,
+  "seconds": 0.0002625419292598963,
   "result_mma": "(0 == a && 0 == b) && 0 < c || 0 < a && b^2/(4*a) < c"
  },
  {
@@ -140,7 +140,7 @@
   "ws": "eq(x^2 + a*x + 1, 0)",
   "vars": "a",
   "mma": "Resolve[Exists[x, x^2 + a x + 1 == 0], Reals]",
-  "seconds": 0.0001497080083936453,
+  "seconds": 0.00010787486098706722,
   "result_mma": "2 <= a || a <= -2"
  },
  {
@@ -149,7 +149,7 @@
   "ws": "x^2 + y^2 < 1 && y > x",
   "vars": "x",
   "mma": "Resolve[Exists[y, x^2 + y^2 < 1 && y > x], Reals]",
-  "seconds": 0.00036341696977615356,
+  "seconds": 0.00019112508744001389,
   "result_mma": "-1 < x && x < Sqrt[2]/2"
  },
  {
@@ -158,7 +158,7 @@
   "ws": "x^2 + a*x + b >= 0",
   "vars": "a b",
   "mma": "Resolve[ForAll[x, x^2 + a x + b >= 0], Reals]",
-  "seconds": 9.937514550983906e-05,
+  "seconds": 8.845794945955276e-05,
   "result_mma": "a^2/4 <= b"
  },
  {
@@ -167,7 +167,7 @@
   "ws": "eq(x^2 + y^2, 1) && eq(x + y, a)",
   "vars": "a",
   "mma": "Resolve[Exists[{x, y}, x^2 + y^2 == 1 && x + y == a], Reals]",
-  "seconds": 0.00019733398221433163,
+  "seconds": 0.00014979206025600433,
   "result_mma": "Abs[a] <= Sqrt[2]"
  },
  {
@@ -176,7 +176,7 @@
   "ws": "eq(x^3 + a*x + b, 0) && x > 0",
   "vars": "a b",
   "mma": "Resolve[Exists[x, x^3 + a x + b == 0 && x > 0], Reals]",
-  "seconds": 0.00035987491719424725,
+  "seconds": 0.00034512486308813095,
   "result_mma": "0 <= a && b < 0 || b <= 2*Sqrt[3]*Sqrt[-a^3]/9 && a < 0"
  },
  {
@@ -185,7 +185,7 @@
   "ws": "x^2 + y^2 >= 2*a*x*y",
   "vars": "a",
   "mma": "Resolve[ForAll[{x, y}, x^2 + y^2 >= 2 a x y], Reals]",
-  "seconds": 0.00014312495477497578,
+  "seconds": 0.00012045796029269695,
   "result_mma": "Abs[a] <= 1"
  },
  {
@@ -194,7 +194,7 @@
   "ws": "x*y^2 >= 0",
   "vars": "",
   "mma": "Resolve[Exists[x, ForAll[y, x y^2 >= 0]], Reals]",
-  "seconds": 1.9459053874015808e-05,
+  "seconds": 1.9416911527514458e-05,
   "result_mma": "True"
  },
  {
@@ -203,7 +203,7 @@
   "ws": "eq(y^2, x + a)",
   "vars": "a",
   "mma": "Resolve[ForAll[x, Exists[y, y^2 == x + a]], Reals]",
-  "seconds": 6.558303721249104e-05,
+  "seconds": 6.10831193625927e-05,
   "result_mma": "False"
  },
  {
@@ -212,7 +212,7 @@
   "ws": "x^4 + a*x^2 + b > 0",
   "vars": "a b",
   "mma": "Resolve[ForAll[x, x^4 + a x^2 + b > 0], Reals]",
-  "seconds": 0.00036874995566904545,
+  "seconds": 0.0003315419889986515,
   "result_mma": "a <= 0 && a^2/4 < b || 0 < a && 0 < b"
  },
  {
@@ -221,7 +221,7 @@
   "ws": "eq(x^2 + y^2, 1) && x*y > 1/4",
   "vars": "x y",
   "mma": "FindInstance[x^2 + y^2 == 1 && x y > 1/4, {x, y}, Reals]",
-  "seconds": 0.00014845910482108593,
+  "seconds": 0.0001387498341500759,
   "result_mma": "{{x -> -1/2, y -> -Sqrt[3]/2}}"
  },
  {
@@ -230,7 +230,7 @@
   "ws": "eq(x^3 + y^3, 1) && x > 1",
   "vars": "x y",
   "mma": "FindInstance[x^3 + y^3 == 1 && x > 1, {x, y}, Reals]",
-  "seconds": 6.558303721249104e-05,
+  "seconds": 6.633298471570015e-05,
   "result_mma": "{{x -> 2, y -> -7^(1/3)}}"
  },
  {
@@ -239,7 +239,7 @@
   "ws": "x^2 + y^2 + z^2 < 1 && x + y + z > 3/2",
   "vars": "x y z",
   "mma": "FindInstance[x^2 + y^2 + z^2 < 1 && x + y + z > 3/2, {x, y, z}, Reals]",
-  "seconds": 0.00017566606402397156,
+  "seconds": 0.00017741695046424866,
   "result_mma": "{{x -> 1/2, y -> 1/2, z -> 2/3}}"
  },
  {
@@ -248,7 +248,7 @@
   "ws": "x^2 + y^2 < 0",
   "vars": "x y",
   "mma": "FindInstance[x^2 + y^2 < 0, {x, y}, Reals]",
-  "seconds": 3.38749960064888e-05,
+  "seconds": 3.470899537205696e-05,
   "result_mma": "{}"
  },
  {
@@ -257,7 +257,7 @@
   "ws": "eq(x^2 - 2, 0) && eq(y^2 - 3*x, 0) && y > 0",
   "vars": "x y",
   "mma": "FindInstance[x^2 == 2 && y^2 == 3 x && y > 0, {x, y}, Reals]",
-  "seconds": 0.00010066688992083073,
+  "seconds": 0.00010349997319281101,
   "result_mma": "{{x -> Sqrt[2], y -> 2^(1/4)*Sqrt[3]}}"
  },
  {
@@ -266,7 +266,7 @@
   "ws": "eq(y^2, x^2*(x + 1))",
   "vars": "x y",
   "mma": "CylindricalDecomposition[y^2 == x^2 (x + 1), {x, y}]",
-  "seconds": 0.00024666590616106987,
+  "seconds": 0.0002018751110881567,
   "result_mma": "((-1 == x && 0 == y || 0 == x && 0 == y) || (-1 < x && x < 0) && (y == Sqrt[x^3 + x^2] || y == -Sqrt[x^3 + x^2])) || 0 < x && (y == Sqrt[x^3 + x^2] || y == -Sqrt[x^3 + x^2])"
  },
  {
@@ -275,7 +275,7 @@
   "ws": "(x^2 + y^2)^2 < 2*(x^2 - y^2)",
   "vars": "x y",
   "mma": "CylindricalDecomposition[(x^2 + y^2)^2 < 2 (x^2 - y^2), {x, y}]",
-  "seconds": 0.0002997908741235733,
+  "seconds": 0.0002869169693440199,
   "result_mma": "((0 < x && x < Sqrt[2]) && y < indexedRoot[x^4 + 2*x^2*y^2 + y^4 - 2*x^2 + 2*y^2, y, 2]) && indexedRoot[x^4 + 2*x^2*y^2 + y^4 - 2*x^2 + 2*y^2, y, 1] < y || ((x < 0 && y < indexedRoot[x^4 + 2*x^2*y^2 + y^4 - 2*x^2 + 2*y^2, y, 2]) && indexedRoot[x^4 + 2*x^2*y^2 + y^4 - 2*x^2 + 2*y^2, y, 1] < y) && -Sqrt[2] < x"
  },
  {
@@ -284,7 +284,7 @@
   "ws": "eq(x^3 + y^3 - 3*x*y, 0)",
   "vars": "x y",
   "mma": "CylindricalDecomposition[x^3 + y^3 - 3 x y == 0, {x, y}]",
-  "seconds": 0.00027145794592797756,
+  "seconds": 0.0002620830200612545,
   "result_mma": "((x == 2^(2/3) && (y == 2^(1/3) || y == -2*2^(1/3)) || y == indexedRoot[x^3 + y^3 - 3*x*y, y, 1] && x <= 0) || y == indexedRoot[x^3 + y^3 - 3*x*y, y, 1] && 2^(2/3) < x) || (0 < x && x < 2^(2/3)) && ((y == indexedRoot[x^3 + y^3 - 3*x*y, y, 1] || y == indexedRoot[x^3 + y^3 - 3*x*y, y, 2]) || y == indexedRoot[x^3 + y^3 - 3*x*y, y, 3])"
  },
  {
@@ -293,7 +293,7 @@
   "ws": "eq(y^2, x^3)",
   "vars": "x y",
   "mma": "CylindricalDecomposition[y^2 == x^3, {x, y}]",
-  "seconds": 0.0001451659481972456,
+  "seconds": 0.00013129203580319881,
   "result_mma": "0 == x && 0 == y || 0 < x && (y == Sqrt[x^3] || y == -Sqrt[x^3])"
  },
  {
@@ -302,7 +302,7 @@
   "ws": "x^2 + y^2 < 1 && y > x^2",
   "vars": "x y",
   "mma": "CylindricalDecomposition[x^2 + y^2 < 1 && y > x^2, {x, y}]",
-  "seconds": 0.0002762090880423784,
+  "seconds": 0.0003281249664723873,
   "result_mma": "((x < Root[#^4+#^2-1&, 2] && y < Sqrt[1 - x^2]) && Root[#^4+#^2-1&, 1] < x) && x^2 < y"
  },
  {
@@ -311,7 +311,7 @@
   "ws": "eq(x^2 + y^2, 1) && eq(y^2, x^3)",
   "vars": "x y",
   "mma": "CylindricalDecomposition[x^2 + y^2 == 1 && y^2 == x^3, {x, y}]",
-  "seconds": 0.0004056671168655157,
+  "seconds": 0.0004734999965876341,
   "result_mma": "x == Root[#^3+#^2-1&, 1] && (y == Root[#^6-2*#^4+3*#^2-1&, 1] || y == Root[#^6-2*#^4+3*#^2-1&, 2])"
  },
  {
@@ -320,7 +320,7 @@
   "ws": "x^3 - 3*x*y^2 > 1/2",
   "vars": "x y",
   "mma": "CylindricalDecomposition[x^3 - 3 x y^2 > 1/2, {x, y}]",
-  "seconds": 0.0002834999468177557,
+  "seconds": 0.00022283382713794708,
   "result_mma": "x < 0 && (y < Sqrt[12*x^4 - 6*x]/(6*x) || -Sqrt[12*x^4 - 6*x]/(6*x) < y) || (y < Sqrt[12*x^4 - 6*x]/(6*x) && 2^(2/3)/2 < x) && -Sqrt[12*x^4 - 6*x]/(6*x) < y"
  },
  {
@@ -329,7 +329,7 @@
   "ws": "eq(z^2, x^2 + y^2) && z > 0 && x + y + z < 2",
   "vars": "x y z",
   "mma": "CylindricalDecomposition[z^2 == x^2 + y^2 && z > 0 && x + y + z < 2, {x, y, z}]",
-  "seconds": 0.0005276668816804886,
+  "seconds": 0.0004818749148398638,
   "result_mma": "(0 == x && ((z == Sqrt[y^2] && 0 < y) && y < 1 || z == Sqrt[y^2] && y < 0) || ((z == Sqrt[x^2 + y^2] && 0 < x) && x < 2) && y < (2*x - 2)/(x - 2)) || (z == Sqrt[x^2 + y^2] && x < 0) && y < (2*x - 2)/(x - 2)"
  },
  {
@@ -338,7 +338,7 @@
   "ws": "x^2 + y^2 <= z && z <= 1",
   "vars": "x y z",
   "mma": "CylindricalDecomposition[x^2 + y^2 <= z && z <= 1, {x, y, z}]",
-  "seconds": 0.00033795787021517754,
+  "seconds": 0.00027216714806854725,
   "result_mma": "((((-1 <= x && x <= 1) && y <= Sqrt[1 - x^2]) && z <= 1) && -Sqrt[1 - x^2] <= y) && x^2 + y^2 <= z"
  },
  {
@@ -347,7 +347,7 @@
   "ws": "x*y > 1 && y*z > 1 && x*z < 2",
   "vars": "x y z",
   "mma": "CylindricalDecomposition[x y > 1 && y z > 1 && x z < 2, {x, y, z}]",
-  "seconds": 0.000411708140745759,
+  "seconds": 0.00038691703230142593,
   "result_mma": "(((((x <= Sqrt[2] && 0 < x) && z < 2/x) && 1/x < y) && 1/y < z || ((x <= -Sqrt[2] && y < x/2) && z < 1/y) && 2/x < z) || (((x < 0 && y < 1/x) && z < 1/y) && -Sqrt[2] < x) && 2/x < z) || ((z < 2/x && Sqrt[2] < x) && 1/y < z) && x/2 < y"
  },
  {
@@ -356,7 +356,7 @@
   "ws": "x^2 + y^2 + z^2 + w^2 < 1",
   "vars": "x y z w",
   "mma": "CylindricalDecomposition[x^2 + y^2 + z^2 + w^2 < 1, {x, y, z, w}]",
-  "seconds": 0.0004700829740613699,
+  "seconds": 0.0005058750975877047,
   "result_mma": "((((((-1 < x && w < Sqrt[1 - x^2 - y^2 - z^2]) && x < 1) && y < Sqrt[1 - x^2]) && z < Sqrt[1 - x^2 - y^2]) && -Sqrt[1 - x^2] < y) && -Sqrt[1 - x^2 - y^2] < z) && -Sqrt[1 - x^2 - y^2 - z^2] < w"
  },
  {
@@ -365,7 +365,7 @@
   "ws": "eq(x^2 + y^2 + z^2 + w^2, 1) && w > x",
   "vars": "x y z w",
   "mma": "CylindricalDecomposition[x^2 + y^2 + z^2 + w^2 == 1 && w > x, {x, y, z, w}]",
-  "seconds": 0.0020431249868124723,
+  "seconds": 0.0024160000029951334,
   "result_mma": "((((-1 == x && 0 == w) && 0 == y) && 0 == z || (((((w == Sqrt[1 - x^2 - y^2 - z^2] && 0 <= x) && x < Sqrt[2]/2) && y < Sqrt[1 - 2*x^2]) && z < Sqrt[1 - 2*x^2 - y^2]) && -Sqrt[1 - 2*x^2] < y) && -Sqrt[1 - 2*x^2 - y^2] < z) || (-Sqrt[2]/2 <= x && x < 0) && (((((w == -Sqrt[1 - x^2 - y^2 - z^2] && y == Sqrt[1 - x^2]) && z == -Sqrt[1 - x^2 - y^2] || (w == -Sqrt[1 - x^2 - y^2 - z^2] && y == -Sqrt[1 - x^2]) && z == -Sqrt[1 - x^2 - y^2]) || (y <= Sqrt[1 - 2*x^2] && -Sqrt[1 - 2*x^2] <= y) && (((((w == Sqrt[1 - x^2 - y^2 - z^2] && z <= Sqrt[1 - 2*x^2 - y^2]) && -Sqrt[1 - 2*x^2 - y^2] <= z || w == -Sqrt[1 - x^2 - y^2 - z^2] && z == Sqrt[1 - x^2 - y^2]) || w == -Sqrt[1 - x^2 - y^2 - z^2] && z == -Sqrt[1 - x^2 - y^2]) || (z < Sqrt[1 - x^2 - y^2] && Sqrt[1 - 2*x^2 - y^2] < z) && (w == Sqrt[1 - x^2 - y^2 - z^2] || w == -Sqrt[1 - x^2 - y^2 - z^2])) || (z < -Sqrt[1 - 2*x^2 - y^2] && -Sqrt[1 - x^2 - y^2] < z) && (w == Sqrt[1 - x^2 - y^2 - z^2] || w == -Sqrt[1 - x^2 - y^2 - z^2]))) || (y < Sqrt[1 - x^2] && Sqrt[1 - 2*x^2] < y) && ((w == -Sqrt[1 - x^2 - y^2 - z^2] && z == Sqrt[1 - x^2 - y^2] || w == -Sqrt[1 - x^2 - y^2 - z^2] && z == -Sqrt[1 - x^2 - y^2]) || (z < Sqrt[1 - x^2 - y^2] && -Sqrt[1 - x^2 - y^2] < z) && (w == Sqrt[1 - x^2 - y^2 - z^2] || w == -Sqrt[1 - x^2 - y^2 - z^2]))) || (y < -Sqrt[1 - 2*x^2] && -Sqrt[1 - x^2] < y) && ((w == -Sqrt[1 - x^2 - y^2 - z^2] && z == Sqrt[1 - x^2 - y^2] || w == -Sqrt[1 - x^2 - y^2 - z^2] && z == -Sqrt[1 - x^2 - y^2]) || (z < Sqrt[1 - x^2 - y^2] && -Sqrt[1 - x^2 - y^2] < z) && (w == Sqrt[1 - x^2 - y^2 - z^2] || w == -Sqrt[1 - x^2 - y^2 - z^2])))) || (-1 < x && x < -Sqrt[2]/2) && (((w == -Sqrt[1 - x^2 - y^2 - z^2] && y == Sqrt[1 - x^2]) && z == -Sqrt[1 - x^2 - y^2] || (w == -Sqrt[1 - x^2 - y^2 - z^2] && y == -Sqrt[1 - x^2]) && z == -Sqrt[1 - x^2 - y^2]) || (y < Sqrt[1 - x^2] && -Sqrt[1 - x^2] < y) && ((w == -Sqrt[1 - x^2 - y^2 - z^2] && z == Sqrt[1 - x^2 - y^2] || w == -Sqrt[1 - x^2 - y^2 - z^2] && z == -Sqrt[1 - x^2 - y^2]) || (z < Sqrt[1 - x^2 - y^2] && -Sqrt[1 - x^2 - y^2] < z) && (w == Sqrt[1 - x^2 - y^2 - z^2] || w == -Sqrt[1 - x^2 - y^2 - z^2])))"
  },
  {
@@ -374,7 +374,7 @@
   "ws": "x + y + z + w < 1 && x > 0 && y > 0 && z > 0 && w > 0",
   "vars": "x y z w",
   "mma": "CylindricalDecomposition[x + y + z + w < 1 && x > 0 && y > 0 && z > 0 && w > 0, {x, y, z, w}]",
-  "seconds": 0.000350333983078599,
+  "seconds": 0.0003017089329659939,
   "result_mma": "((((((0 < w && 0 < x) && 0 < y) && 0 < z) && w < 1 - x - y - z) && x < 1) && y < 1 - x) && z < 1 - x - y"
  },
  {
@@ -383,7 +383,7 @@
   "ws": "x*y*z*w > 1 && x^2 + y^2 + z^2 + w^2 < 5",
   "vars": "x y z w",
   "mma": "CylindricalDecomposition[x y z w > 1 && x^2 + y^2 + z^2 + w^2 < 5, {x, y, z, w}]",
-  "seconds": 0.014536542119458318,
+  "seconds": 0.014780167024582624,
   "result_mma": "(x < Root[#^8-15*#^6+75*#^4-125*#^2+27&, 2] && Root[#^8-15*#^6+75*#^4-125*#^2+27&, 1] < x) && ((y < indexedRoot[x^3*y + x*y^3 - 5*x*y - 2, y, 3] && indexedRoot[x^3*y + x*y^3 - 5*x*y - 2, y, 2] < y) && (((w < Sqrt[5 - x^2 - y^2 - z^2] && z < indexedRoot[x^4*y^2*z^2 + x^2*y^4*z^2 + x^2*y^2*z^4 - 5*x^2*y^2*z^2 + 1, z, 2]) && indexedRoot[x^4*y^2*z^2 + x^2*y^4*z^2 + x^2*y^2*z^4 - 5*x^2*y^2*z^2 + 1, z, 1] < z) && 1/(x*y*z) < w || ((w < 1/(x*y*z) && z < indexedRoot[x^4*y^2*z^2 + x^2*y^4*z^2 + x^2*y^2*z^4 - 5*x^2*y^2*z^2 + 1, z, 4]) && indexedRoot[x^4*y^2*z^2 + x^2*y^4*z^2 + x^2*y^2*z^4 - 5*x^2*y^2*z^2 + 1, z, 3] < z) && -Sqrt[5 - x^2 - y^2 - z^2] < w) || (y < indexedRoot[x^3*y + x*y^3 - 5*x*y + 2, y, 2] && indexedRoot[x^3*y + x*y^3 - 5*x*y + 2, y, 1] < y) && (((w < Sqrt[5 - x^2 - y^2 - z^2] && z < indexedRoot[x^4*y^2*z^2 + x^2*y^4*z^2 + x^2*y^2*z^4 - 5*x^2*y^2*z^2 + 1, z, 4]) && indexedRoot[x^4*y^2*z^2 + x^2*y^4*z^2 + x^2*y^2*z^4 - 5*x^2*y^2*z^2 + 1, z, 3] < z) && 1/(x*y*z) < w || ((w < 1/(x*y*z) && z < indexedRoot[x^4*y^2*z^2 + x^2*y^4*z^2 + x^2*y^2*z^4 - 5*x^2*y^2*z^2 + 1, z, 2]) && indexedRoot[x^4*y^2*z^2 + x^2*y^4*z^2 + x^2*y^2*z^4 - 5*x^2*y^2*z^2 + 1, z, 1] < z) && -Sqrt[5 - x^2 - y^2 - z^2] < w)) || (x < Root[#^8-15*#^6+75*#^4-125*#^2+27&, 4] && Root[#^8-15*#^6+75*#^4-125*#^2+27&, 3] < x) && ((y < indexedRoot[x^3*y + x*y^3 - 5*x*y - 2, y, 2] && indexedRoot[x^3*y + x*y^3 - 5*x*y - 2, y, 1] < y) && (((w < Sqrt[5 - x^2 - y^2 - z^2] && z < indexedRoot[x^4*y^2*z^2 + x^2*y^4*z^2 + x^2*y^2*z^4 - 5*x^2*y^2*z^2 + 1, z, 2]) && indexedRoot[x^4*y^2*z^2 + x^2*y^4*z^2 + x^2*y^2*z^4 - 5*x^2*y^2*z^2 + 1, z, 1] < z) && 1/(x*y*z) < w || ((w < 1/(x*y*z) && z < indexedRoot[x^4*y^2*z^2 + x^2*y^4*z^2 + x^2*y^2*z^4 - 5*x^2*y^2*z^2 + 1, z, 4]) && indexedRoot[x^4*y^2*z^2 + x^2*y^4*z^2 + x^2*y^2*z^4 - 5*x^2*y^2*z^2 + 1, z, 3] < z) && -Sqrt[5 - x^2 - y^2 - z^2] < w) || (y < indexedRoot[x^3*y + x*y^3 - 5*x*y + 2, y, 3] && indexedRoot[x^3*y + x*y^3 - 5*x*y + 2, y, 2] < y) && (((w < Sqrt[5 - x^2 - y^2 - z^2] && z < indexedRoot[x^4*y^2*z^2 + x^2*y^4*z^2 + x^2*y^2*z^4 - 5*x^2*y^2*z^2 + 1, z, 4]) && indexedRoot[x^4*y^2*z^2 + x^2*y^4*z^2 + x^2*y^2*z^4 - 5*x^2*y^2*z^2 + 1, z, 3] < z) && 1/(x*y*z) < w || ((w < 1/(x*y*z) && z < indexedRoot[x^4*y^2*z^2 + x^2*y^4*z^2 + x^2*y^2*z^4 - 5*x^2*y^2*z^2 + 1, z, 2]) && indexedRoot[x^4*y^2*z^2 + x^2*y^4*z^2 + x^2*y^2*z^4 - 5*x^2*y^2*z^2 + 1, z, 1] < z) && -Sqrt[5 - x^2 - y^2 - z^2] < w))"
  },
  {
@@ -392,7 +392,7 @@
   "ws": "eq(x^2 + y^2, 1) && eq(x*y, a)",
   "vars": "a",
   "mma": "Resolve[Exists[{x, y}, x^2 + y^2 == 1 && x y == a], Reals]",
-  "seconds": 0.0004913751035928726,
+  "seconds": 0.000494249863550067,
   "result_mma": "Abs[a] <= 1/2"
  },
  {
@@ -401,7 +401,7 @@
   "ws": "y^2 + x*y + a > 0",
   "vars": "a",
   "mma": "Resolve[ForAll[x, Exists[y, y^2 + x y + a > 0]], Reals]",
-  "seconds": 0.0001154579222202301,
+  "seconds": 9.37911681830883e-05,
   "result_mma": "True"
  },
  {
@@ -410,7 +410,7 @@
   "ws": "x^2 + y^2 <= 1 && x + y >= c",
   "vars": "c",
   "mma": "Resolve[Exists[{x, y}, x^2 + y^2 <= 1 && x + y >= c], Reals]",
-  "seconds": 0.0004234157968312502,
+  "seconds": 0.0003563750069588423,
   "result_mma": "c <= Sqrt[2]"
  },
  {
@@ -419,8 +419,8 @@
   "ws": "eq(a*x^2 + b*x + c, 0)",
   "vars": "a b c",
   "mma": "Resolve[Exists[x, a x^2 + b x + c == 0], Reals]",
-  "seconds": 0.00045033288188278675,
-  "result_mma": "(0 == a && (0 == b && 0 == c || 0 != b) || c <= b^2/(4*a) && 0 < a) || b^2/(4*a) <= c && a < 0"
+  "seconds": 0.00030791619792580605,
+  "result_mma": "(0 == a && 0 == c || 0 == a && 0 != b) || 4*a*c - b^2 <= 0 && 0 != a"
  },
  {
   "id": "qe15",
@@ -428,7 +428,7 @@
   "ws": "x^2 + a*x*y + y^2 >= 0",
   "vars": "a",
   "mma": "Resolve[ForAll[{x, y}, x^2 + a x y + y^2 >= 0], Reals]",
-  "seconds": 0.00017812522128224373,
+  "seconds": 0.000122124794870615,
   "result_mma": "Abs[a] <= 2"
  },
  {
@@ -437,7 +437,7 @@
   "ws": "x^2 > 1 || eq(y^2, a - x^2)",
   "vars": "a",
   "mma": "Resolve[ForAll[x, Exists[y, x^2 > 1 || y^2 == a - x^2]], Reals]",
-  "seconds": 0.00019162497483193874,
+  "seconds": 0.00018741702660918236,
   "result_mma": "1 <= a"
  },
  {
@@ -446,7 +446,7 @@
   "ws": "x^2 - a*x + y >= 0",
   "vars": "a",
   "mma": "Resolve[Exists[y, ForAll[x, x^2 - a x + y >= 0]], Reals]",
-  "seconds": 6.508314982056618e-05,
+  "seconds": 6.274995394051075e-05,
   "result_mma": "True"
  },
  {
@@ -455,7 +455,7 @@
   "ws": "x^3 + a*x + b > 0",
   "vars": "a b",
   "mma": "Resolve[Exists[x, x^3 + a x + b > 0], Reals]",
-  "seconds": 0.00017083389684557915,
+  "seconds": 0.00014229211956262589,
   "result_mma": "True"
  },
  {
@@ -464,7 +464,7 @@
   "ws": "x > 0 && y > 0 && x + y < a && x*y > 1",
   "vars": "a",
   "mma": "Resolve[Exists[{x, y}, x > 0 && y > 0 && x + y < a && x y > 1], Reals]",
-  "seconds": 0.0003056658897548914,
+  "seconds": 0.0002643340267241001,
   "result_mma": "2 < a"
  },
  {
@@ -473,7 +473,7 @@
   "ws": "eq(x^2 + y^2 + z^2, 1) && x + y + z > a",
   "vars": "a",
   "mma": "Resolve[Exists[{x, y, z}, x^2 + y^2 + z^2 == 1 && x + y + z > a], Reals]",
-  "seconds": 0.0014271670952439308,
+  "seconds": 0.0009480412118136883,
   "result_mma": "a < Sqrt[3]"
  },
  {
@@ -482,7 +482,7 @@
   "ws": "a*x^2 + 2*b*x*y + c*y^2 > 0 || (eq(x, 0) && eq(y, 0))",
   "vars": "a b c",
   "mma": "Resolve[ForAll[{x, y}, a x^2 + 2 b x y + c y^2 > 0 || (x == 0 && y == 0)], Reals]",
-  "seconds": 0.00048620812594890594,
+  "seconds": 0.00034791603684425354,
   "result_mma": "0 < a && b^2/a < c"
  },
  {
@@ -491,7 +491,7 @@
   "ws": "a > 0 && c > 0 && a*b - c > 0",
   "vars": "a b c",
   "mma": "CylindricalDecomposition[a > 0 && c > 0 && a b - c > 0, {a, b, c}]",
-  "seconds": 0.00013649999164044857,
+  "seconds": 0.00013200007379055023,
   "result_mma": "((0 < a && 0 < b) && 0 < c) && c < a*b"
  },
  {
@@ -500,7 +500,7 @@
   "ws": "p - 1 < 0 && -p - q*r > 0",
   "vars": "p q r",
   "mma": "CylindricalDecomposition[p - 1 < 0 && -p - q r > 0, {p, q, r}]",
-  "seconds": 0.0001904158852994442,
+  "seconds": 0.00019249995239078999,
   "result_mma": "(0 <= p && p < 1) && (0 < q && r < -p/q || q < 0 && -p/q < r) || p < 0 && ((0 < q && r < -p/q || q < 0 && -p/q < r) || 0 == q)"
  },
  {
@@ -509,7 +509,7 @@
   "ws": "x < y && eq(4*x^3 + 2*a*x + b, 0) && eq(4*y^3 + 2*a*y + b, 0) && 12*x^2 + 2*a > 0 && 12*y^2 + 2*a > 0",
   "vars": "a b",
   "mma": "Resolve[Exists[{x, y}, x < y && 4 x^3 + 2 a x + b == 0 && 4 y^3 + 2 a y + b == 0 && 12 x^2 + 2 a > 0 && 12 y^2 + 2 a > 0], Reals]",
-  "seconds": 0.0006052081007510424,
+  "seconds": 0.0006637498736381531,
   "result_mma": "a < 0 && Abs[b] < 2*Sqrt[6]*Sqrt[-a^3]/9"
  },
  {
@@ -518,7 +518,7 @@
   "ws": "1 - a^2 > 0 && 1 + 2*a*b*c - a^2 - b^2 - c^2 > 0",
   "vars": "a b c",
   "mma": "CylindricalDecomposition[1 - a^2 > 0 && 1 + 2 a b c - a^2 - b^2 - c^2 > 0, {a, b, c}]",
-  "seconds": 0.00034441682510077953,
+  "seconds": 0.0003042919561266899,
   "result_mma": "((((-1 < a && -1 < b) && a < 1) && b < 1) && c < a*b + Sqrt[a^2*b^2 - a^2 - b^2 + 1]) && a*b - Sqrt[a^2*b^2 - a^2 - b^2 + 1] < c"
  },
  {
@@ -527,7 +527,7 @@
   "ws": "k*x^2 + 2*g*x*y + k*y^2 >= 0",
   "vars": "g k",
   "mma": "Resolve[ForAll[{x, y}, k x^2 + 2 g x y + k y^2 >= 0], Reals]",
-  "seconds": 0.00031970790587365627,
+  "seconds": 0.00022929091937839985,
   "result_mma": "g <= 0 && -g <= k || g <= k && 0 < g"
  },
  {
@@ -536,7 +536,7 @@
   "ws": "eq(x^2 + y^2, e) && x*y > 1",
   "vars": "e",
   "mma": "Resolve[Exists[{x, y}, x^2 + y^2 == e && x y > 1], Reals]",
-  "seconds": 0.00036820792593061924,
+  "seconds": 0.00032049999572336674,
   "result_mma": "2 < e"
  },
  {
@@ -545,7 +545,7 @@
   "ws": "eq(x^2 + y^2 + z^2 + w^2, 1) && x + y + z + w > 19/10",
   "vars": "x y z w",
   "mma": "FindInstance[x^2 + y^2 + z^2 + w^2 == 1 && x + y + z + w > 19/10, {x, y, z, w}, Reals]",
-  "seconds": 0.0003279170487076044,
+  "seconds": 0.00040920800529420376,
   "result_mma": "{{x -> 1/2, y -> 1/2, z -> 1/2, w -> 1/2}}"
  },
  {
@@ -554,7 +554,7 @@
   "ws": "eq(x*y*z, 1) && x + y + z < 3 && x > 0 && y > 0",
   "vars": "x y z",
   "mma": "FindInstance[x y z == 1 && x + y + z < 3 && x > 0 && y > 0, {x, y, z}, Reals]",
-  "seconds": 0.00014050002209842205,
+  "seconds": 0.00014945794828236103,
   "result_mma": "{}"
  },
  {
@@ -563,7 +563,7 @@
   "ws": "eq(x^3 - 2*y^2, 1) && y > 0 && x < 2",
   "vars": "x y",
   "mma": "FindInstance[x^3 - 2 y^2 == 1 && y > 0 && x < 2, {x, y}, Reals]",
-  "seconds": 7.445807568728924e-05,
+  "seconds": 7.829209789633751e-05,
   "result_mma": "{{x -> 3/2, y -> Sqrt[19]/4}}"
  },
  {
@@ -572,7 +572,7 @@
   "ws": "(x - 1)^2 + (y - 1)^2 < 1/100 && x*y < 1",
   "vars": "x y",
   "mma": "FindInstance[(x - 1)^2 + (y - 1)^2 < 1/100 && x y < 1, {x, y}, Reals]",
-  "seconds": 9.054201655089855e-05,
+  "seconds": 8.220807649195194e-05,
   "result_mma": "{{x -> 1, y -> 10/11}}"
  },
  {
@@ -581,7 +581,7 @@
   "ws": "eq(x^2 + y^2, 1) && eq(y^2, x^3)",
   "vars": "x y",
   "mma": "FindInstance[x^2 + y^2 == 1 && y^2 == x^3, {x, y}, Reals]",
-  "seconds": 0.00017020897939801216,
+  "seconds": 0.00019062496721744537,
   "result_mma": "{{x -> Root[#^3+#^2-1&, 1], y -> Root[#^6-2*#^4+3*#^2-1&, 1]}}"
  },
  {
@@ -590,8 +590,8 @@
   "ws": "x^3 + y^3 + z^3 + w^3 < 1 && x*y + z*w > 1",
   "vars": "x y z w",
   "mma": "CylindricalDecomposition[x^3 + y^3 + z^3 + w^3 < 1 && x y + z w > 1, {x, y, z, w}]",
-  "seconds": 0.008357207989320159,
-  "result_mma": "(0 == x && ((((y <= indexedRoot[y^6 - 2*y^3 - 3, y, 2] && indexedRoot[y^6 - 2*y^3 - 3, y, 1] <= y) && w < 1/z) && z < 0 || y < indexedRoot[y^6 - 2*y^3 - 3, y, 1] && (((w < indexedRoot[w^3 + y^3 + z^3 - 1, w, 1] && z < indexedRoot[z^3 - y^3*z^3 - z^6 - 1, z, 2]) && indexedRoot[z^3 - y^3*z^3 - z^6 - 1, z, 1] < z) && 1/z < w || w < 1/z && z < 0)) || indexedRoot[y^6 - 2*y^3 - 3, y, 2] < y && ((z <= indexedRoot[z^3 - y^3*z^3 - z^6 - 1, z, 1] && w < 1/z || (z <= indexedRoot[z^3 - y^3*z^3 - z^6 - 1, z, 2] && w < indexedRoot[w^3 + y^3 + z^3 - 1, w, 1]) && indexedRoot[z^3 - y^3*z^3 - z^6 - 1, z, 1] < z) || (w < 1/z && z < 0) && indexedRoot[z^3 - y^3*z^3 - z^6 - 1, z, 2] < z)) || 0 < x && ((((y == 1/x && (z <= indexedRoot[x^3 + y^3 + z^3 - 1, z, 1] && w < (1 - x*y)/z || (w < indexedRoot[w^3 + x^3 + y^3 + z^3 - 1, w, 1] && z < 0) && indexedRoot[x^3 + y^3 + z^3 - 1, z, 1] < z) || ((y <= indexedRoot[x^6 + 6*x^3*y^3 + y^6 - 12*x^2*y^2 - 2*x^3 - 2*y^3 + 12*x*y - 3, y, 2] && indexedRoot[x^6 + 6*x^3*y^3 + y^6 - 12*x^2*y^2 - 2*x^3 - 2*y^3 + 12*x*y - 3, y, 1] <= y) && w < (1 - x*y)/z) && z < 0) || y < indexedRoot[x^6 + 6*x^3*y^3 + y^6 - 12*x^2*y^2 - 2*x^3 - 2*y^3 + 12*x*y - 3, y, 1] && (((w < indexedRoot[w^3 + x^3 + y^3 + z^3 - 1, w, 1] && z < indexedRoot[x^3*y^3 - x^3*z^3 - y^3*z^3 - z^6 - 3*x^2*y^2 + z^3 + 3*x*y - 1, z, 2]) && indexedRoot[x^3*y^3 - x^3*z^3 - y^3*z^3 - z^6 - 3*x^2*y^2 + z^3 + 3*x*y - 1, z, 1] < z) && (1 - x*y)/z < w || w < (1 - x*y)/z && z < 0)) || (y < 1/x && indexedRoot[x^6 + 6*x^3*y^3 + y^6 - 12*x^2*y^2 - 2*x^3 - 2*y^3 + 12*x*y - 3, y, 2] < y) && ((z <= indexedRoot[x^3*y^3 - x^3*z^3 - y^3*z^3 - z^6 - 3*x^2*y^2 + z^3 + 3*x*y - 1, z, 1] && w < (1 - x*y)/z || (z <= indexedRoot[x^3*y^3 - x^3*z^3 - y^3*z^3 - z^6 - 3*x^2*y^2 + z^3 + 3*x*y - 1, z, 2] && w < indexedRoot[w^3 + x^3 + y^3 + z^3 - 1, w, 1]) && indexedRoot[x^3*y^3 - x^3*z^3 - y^3*z^3 - z^6 - 3*x^2*y^2 + z^3 + 3*x*y - 1, z, 1] < z) || (w < (1 - x*y)/z && z < 0) && indexedRoot[x^3*y^3 - x^3*z^3 - y^3*z^3 - z^6 - 3*x^2*y^2 + z^3 + 3*x*y - 1, z, 2] < z)) || 1/x < y && (((z <= 0 && w < indexedRoot[w^3 + x^3 + y^3 + z^3 - 1, w, 1]) && indexedRoot[x^3*y^3 - x^3*z^3 - y^3*z^3 - z^6 - 3*x^2*y^2 + z^3 + 3*x*y - 1, z, 1] < z || z <= indexedRoot[x^3*y^3 - x^3*z^3 - y^3*z^3 - z^6 - 3*x^2*y^2 + z^3 + 3*x*y - 1, z, 1] && w < (1 - x*y)/z) || ((0 < z && w < indexedRoot[w^3 + x^3 + y^3 + z^3 - 1, w, 1]) && z < indexedRoot[x^3*y^3 - x^3*z^3 - y^3*z^3 - z^6 - 3*x^2*y^2 + z^3 + 3*x*y - 1, z, 2]) && (1 - x*y)/z < w))) || x < 0 && ((((y == 1/x && (((0 < z && w < indexedRoot[w^3 + x^3 + y^3 + z^3 - 1, w, 1]) && z < indexedRoot[x^3 + y^3 + z^3 - 1, z, 1]) && (1 - x*y)/z < w || w < (1 - x*y)/z && z < 0) || ((y <= indexedRoot[x^6 + 6*x^3*y^3 + y^6 - 12*x^2*y^2 - 2*x^3 - 2*y^3 + 12*x*y - 3, y, 2] && indexedRoot[x^6 + 6*x^3*y^3 + y^6 - 12*x^2*y^2 - 2*x^3 - 2*y^3 + 12*x*y - 3, y, 1] <= y) && w < (1 - x*y)/z) && z < 0) || (y < indexedRoot[x^6 + 6*x^3*y^3 + y^6 - 12*x^2*y^2 - 2*x^3 - 2*y^3 + 12*x*y - 3, y, 1] && 1/x < y) && (((w < indexedRoot[w^3 + x^3 + y^3 + z^3 - 1, w, 1] && z < indexedRoot[x^3*y^3 - x^3*z^3 - y^3*z^3 - z^6 - 3*x^2*y^2 + z^3 + 3*x*y - 1, z, 2]) && indexedRoot[x^3*y^3 - x^3*z^3 - y^3*z^3 - z^6 - 3*x^2*y^2 + z^3 + 3*x*y - 1, z, 1] < z) && (1 - x*y)/z < w || w < (1 - x*y)/z && z < 0)) || y < 1/x && (((z <= 0 && w < indexedRoot[w^3 + x^3 + y^3 + z^3 - 1, w, 1]) && indexedRoot[x^3*y^3 - x^3*z^3 - y^3*z^3 - z^6 - 3*x^2*y^2 + z^3 + 3*x*y - 1, z, 1] < z || z <= indexedRoot[x^3*y^3 - x^3*z^3 - y^3*z^3 - z^6 - 3*x^2*y^2 + z^3 + 3*x*y - 1, z, 1] && w < (1 - x*y)/z) || ((0 < z && w < indexedRoot[w^3 + x^3 + y^3 + z^3 - 1, w, 1]) && z < indexedRoot[x^3*y^3 - x^3*z^3 - y^3*z^3 - z^6 - 3*x^2*y^2 + z^3 + 3*x*y - 1, z, 2]) && (1 - x*y)/z < w)) || indexedRoot[x^6 + 6*x^3*y^3 + y^6 - 12*x^2*y^2 - 2*x^3 - 2*y^3 + 12*x*y - 3, y, 2] < y && ((z <= indexedRoot[x^3*y^3 - x^3*z^3 - y^3*z^3 - z^6 - 3*x^2*y^2 + z^3 + 3*x*y - 1, z, 1] && w < (1 - x*y)/z || (z <= indexedRoot[x^3*y^3 - x^3*z^3 - y^3*z^3 - z^6 - 3*x^2*y^2 + z^3 + 3*x*y - 1, z, 2] && w < indexedRoot[w^3 + x^3 + y^3 + z^3 - 1, w, 1]) && indexedRoot[x^3*y^3 - x^3*z^3 - y^3*z^3 - z^6 - 3*x^2*y^2 + z^3 + 3*x*y - 1, z, 1] < z) || (w < (1 - x*y)/z && z < 0) && indexedRoot[x^3*y^3 - x^3*z^3 - y^3*z^3 - z^6 - 3*x^2*y^2 + z^3 + 3*x*y - 1, z, 2] < z))"
+  "seconds": 0.009242166997864842,
+  "result_mma": "(0 == x && ((((-1 <= y && y <= 3^(1/3)) && w < 1/z) && z < 0 || y < -1 && (((w < indexedRoot[w^3 + y^3 + z^3 - 1, w, 1] && z < indexedRoot[z^3 - y^3*z^3 - z^6 - 1, z, 2]) && indexedRoot[z^3 - y^3*z^3 - z^6 - 1, z, 1] < z) && 1/z < w || w < 1/z && z < 0)) || 3^(1/3) < y && ((z <= indexedRoot[z^3 - y^3*z^3 - z^6 - 1, z, 1] && w < 1/z || (z <= indexedRoot[z^3 - y^3*z^3 - z^6 - 1, z, 2] && w < indexedRoot[w^3 + y^3 + z^3 - 1, w, 1]) && indexedRoot[z^3 - y^3*z^3 - z^6 - 1, z, 1] < z) || (w < 1/z && z < 0) && indexedRoot[z^3 - y^3*z^3 - z^6 - 1, z, 2] < z)) || 0 < x && ((((y == 1/x && (z <= indexedRoot[x^3 + y^3 + z^3 - 1, z, 1] && w < (1 - x*y)/z || (w < indexedRoot[w^3 + x^3 + y^3 + z^3 - 1, w, 1] && z < 0) && indexedRoot[x^3 + y^3 + z^3 - 1, z, 1] < z) || ((y <= indexedRoot[x^6 + 6*x^3*y^3 + y^6 - 12*x^2*y^2 - 2*x^3 - 2*y^3 + 12*x*y - 3, y, 2] && indexedRoot[x^6 + 6*x^3*y^3 + y^6 - 12*x^2*y^2 - 2*x^3 - 2*y^3 + 12*x*y - 3, y, 1] <= y) && w < (1 - x*y)/z) && z < 0) || y < indexedRoot[x^6 + 6*x^3*y^3 + y^6 - 12*x^2*y^2 - 2*x^3 - 2*y^3 + 12*x*y - 3, y, 1] && (((w < indexedRoot[w^3 + x^3 + y^3 + z^3 - 1, w, 1] && z < indexedRoot[x^3*y^3 - x^3*z^3 - y^3*z^3 - z^6 - 3*x^2*y^2 + z^3 + 3*x*y - 1, z, 2]) && indexedRoot[x^3*y^3 - x^3*z^3 - y^3*z^3 - z^6 - 3*x^2*y^2 + z^3 + 3*x*y - 1, z, 1] < z) && (1 - x*y)/z < w || w < (1 - x*y)/z && z < 0)) || (y < 1/x && indexedRoot[x^6 + 6*x^3*y^3 + y^6 - 12*x^2*y^2 - 2*x^3 - 2*y^3 + 12*x*y - 3, y, 2] < y) && ((z <= indexedRoot[x^3*y^3 - x^3*z^3 - y^3*z^3 - z^6 - 3*x^2*y^2 + z^3 + 3*x*y - 1, z, 1] && w < (1 - x*y)/z || (z <= indexedRoot[x^3*y^3 - x^3*z^3 - y^3*z^3 - z^6 - 3*x^2*y^2 + z^3 + 3*x*y - 1, z, 2] && w < indexedRoot[w^3 + x^3 + y^3 + z^3 - 1, w, 1]) && indexedRoot[x^3*y^3 - x^3*z^3 - y^3*z^3 - z^6 - 3*x^2*y^2 + z^3 + 3*x*y - 1, z, 1] < z) || (w < (1 - x*y)/z && z < 0) && indexedRoot[x^3*y^3 - x^3*z^3 - y^3*z^3 - z^6 - 3*x^2*y^2 + z^3 + 3*x*y - 1, z, 2] < z)) || 1/x < y && (((z <= 0 && w < indexedRoot[w^3 + x^3 + y^3 + z^3 - 1, w, 1]) && indexedRoot[x^3*y^3 - x^3*z^3 - y^3*z^3 - z^6 - 3*x^2*y^2 + z^3 + 3*x*y - 1, z, 1] < z || z <= indexedRoot[x^3*y^3 - x^3*z^3 - y^3*z^3 - z^6 - 3*x^2*y^2 + z^3 + 3*x*y - 1, z, 1] && w < (1 - x*y)/z) || ((0 < z && w < indexedRoot[w^3 + x^3 + y^3 + z^3 - 1, w, 1]) && z < indexedRoot[x^3*y^3 - x^3*z^3 - y^3*z^3 - z^6 - 3*x^2*y^2 + z^3 + 3*x*y - 1, z, 2]) && (1 - x*y)/z < w))) || x < 0 && ((((y == 1/x && (((0 < z && w < indexedRoot[w^3 + x^3 + y^3 + z^3 - 1, w, 1]) && z < indexedRoot[x^3 + y^3 + z^3 - 1, z, 1]) && (1 - x*y)/z < w || w < (1 - x*y)/z && z < 0) || ((y <= indexedRoot[x^6 + 6*x^3*y^3 + y^6 - 12*x^2*y^2 - 2*x^3 - 2*y^3 + 12*x*y - 3, y, 2] && indexedRoot[x^6 + 6*x^3*y^3 + y^6 - 12*x^2*y^2 - 2*x^3 - 2*y^3 + 12*x*y - 3, y, 1] <= y) && w < (1 - x*y)/z) && z < 0) || (y < indexedRoot[x^6 + 6*x^3*y^3 + y^6 - 12*x^2*y^2 - 2*x^3 - 2*y^3 + 12*x*y - 3, y, 1] && 1/x < y) && (((w < indexedRoot[w^3 + x^3 + y^3 + z^3 - 1, w, 1] && z < indexedRoot[x^3*y^3 - x^3*z^3 - y^3*z^3 - z^6 - 3*x^2*y^2 + z^3 + 3*x*y - 1, z, 2]) && indexedRoot[x^3*y^3 - x^3*z^3 - y^3*z^3 - z^6 - 3*x^2*y^2 + z^3 + 3*x*y - 1, z, 1] < z) && (1 - x*y)/z < w || w < (1 - x*y)/z && z < 0)) || y < 1/x && (((z <= 0 && w < indexedRoot[w^3 + x^3 + y^3 + z^3 - 1, w, 1]) && indexedRoot[x^3*y^3 - x^3*z^3 - y^3*z^3 - z^6 - 3*x^2*y^2 + z^3 + 3*x*y - 1, z, 1] < z || z <= indexedRoot[x^3*y^3 - x^3*z^3 - y^3*z^3 - z^6 - 3*x^2*y^2 + z^3 + 3*x*y - 1, z, 1] && w < (1 - x*y)/z) || ((0 < z && w < indexedRoot[w^3 + x^3 + y^3 + z^3 - 1, w, 1]) && z < indexedRoot[x^3*y^3 - x^3*z^3 - y^3*z^3 - z^6 - 3*x^2*y^2 + z^3 + 3*x*y - 1, z, 2]) && (1 - x*y)/z < w)) || indexedRoot[x^6 + 6*x^3*y^3 + y^6 - 12*x^2*y^2 - 2*x^3 - 2*y^3 + 12*x*y - 3, y, 2] < y && ((z <= indexedRoot[x^3*y^3 - x^3*z^3 - y^3*z^3 - z^6 - 3*x^2*y^2 + z^3 + 3*x*y - 1, z, 1] && w < (1 - x*y)/z || (z <= indexedRoot[x^3*y^3 - x^3*z^3 - y^3*z^3 - z^6 - 3*x^2*y^2 + z^3 + 3*x*y - 1, z, 2] && w < indexedRoot[w^3 + x^3 + y^3 + z^3 - 1, w, 1]) && indexedRoot[x^3*y^3 - x^3*z^3 - y^3*z^3 - z^6 - 3*x^2*y^2 + z^3 + 3*x*y - 1, z, 1] < z) || (w < (1 - x*y)/z && z < 0) && indexedRoot[x^3*y^3 - x^3*z^3 - y^3*z^3 - z^6 - 3*x^2*y^2 + z^3 + 3*x*y - 1, z, 2] < z))"
  },
  {
   "id": "nw02",
@@ -599,7 +599,7 @@
   "ws": "x*z - y < w && w < 1 && x^2 + y^2 + z^2 < 1",
   "vars": "x y z w",
   "mma": "CylindricalDecomposition[x z - y < w && w < 1 && x^2 + y^2 + z^2 < 1, {x, y, z, w}]",
-  "seconds": 0.0007232499774545431,
+  "seconds": 0.0005912920460104942,
   "result_mma": "((((((-1 < x && w < 1) && x < 1) && y < Sqrt[1 - x^2]) && z < Sqrt[1 - x^2 - y^2]) && -Sqrt[1 - x^2] < y) && -Sqrt[1 - x^2 - y^2] < z) && x*z - y < w"
  },
  {
@@ -608,8 +608,8 @@
   "ws": "eq(a*x + b*y, 1) && x^2 + y^2 < 1",
   "vars": "a b",
   "mma": "Resolve[Exists[{x, y}, a x + b y == 1 && x^2 + y^2 < 1], Reals]",
-  "seconds": 0.002716457936912775,
-  "result_mma": "(Abs[a] <= 1 && (b < -Sqrt[1 - a^2] || Sqrt[1 - a^2] < b) || 1 < a) || a < -1"
+  "seconds": 0.0006270408630371094,
+  "result_mma": "1 < a^2 + b^2"
  },
  {
   "id": "nw04",
@@ -617,7 +617,7 @@
   "ws": "a*x^2 + b*x*y + c*y^2 >= 0",
   "vars": "a b c",
   "mma": "Resolve[ForAll[{x, y}, a x^2 + b x y + c y^2 >= 0], Reals]",
-  "seconds": 0.0005938748363405466,
+  "seconds": 0.00032408395782113075,
   "result_mma": "(0 == a && 0 == b) && 0 <= c || b^2/(4*a) <= c && 0 < a"
  },
  {
@@ -626,8 +626,8 @@
   "ws": "x*w + y*z > 1 && x^2 + y^2 + z^2 + w^2 < 4",
   "vars": "x y z w",
   "mma": "CylindricalDecomposition[x w + y z > 1 && x^2 + y^2 + z^2 + w^2 < 4, {x, y, z, w}]",
-  "seconds": 0.038384417071938515,
-  "result_mma": "(((((0 == x && (((((w < Sqrt[4 - y^2 - z^2] && y < indexedRoot[y^4 - 4*y^2 + 1, y, 2]) && z < 1/y) && indexedRoot[y^4 - 4*y^2 + 1, y, 1] < y) && -Sqrt[4 - y^2] < z) && -Sqrt[4 - y^2 - z^2] < w || ((((w < Sqrt[4 - y^2 - z^2] && y < indexedRoot[y^4 - 4*y^2 + 1, y, 4]) && z < Sqrt[4 - y^2]) && indexedRoot[y^4 - 4*y^2 + 1, y, 3] < y) && 1/y < z) && -Sqrt[4 - y^2 - z^2] < w) || (x <= Root[#^4-4*#^2+1&, 3] && 0 < x) && (((((((((y <= indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 1] && w < Sqrt[4 - x^2 - y^2 - z^2]) && z < (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2)) && indexedRoot[x^4 + 2*x^2*y^2 + y^4 - 4*x^2 - 4*y^2 + 1, y, 1] < y) && (1 - y*z)/x < w) && (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z || ((((y <= indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 3] && w < Sqrt[4 - x^2 - y^2 - z^2]) && z < (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2)) && indexedRoot[x^4 + 2*x^2*y^2 + y^4 - 4*x^2 - 4*y^2 + 1, y, 3] < y) && (1 - y*z)/x < w) && (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z) || ((((indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 2] <= y && w < Sqrt[4 - x^2 - y^2 - z^2]) && y < indexedRoot[x^4 + 2*x^2*y^2 + y^4 - 4*x^2 - 4*y^2 + 1, y, 2]) && z < (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2)) && (1 - y*z)/x < w) && (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z) || ((((indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 4] <= y && w < Sqrt[4 - x^2 - y^2 - z^2]) && y < indexedRoot[x^4 + 2*x^2*y^2 + y^4 - 4*x^2 - 4*y^2 + 1, y, 4]) && z < (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2)) && (1 - y*z)/x < w) && (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z) || (y < indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 2] && indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 1] < y) && (((z <= (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) && w < Sqrt[4 - x^2 - y^2 - z^2]) && -Sqrt[4 - x^2 - y^2] < z) && -Sqrt[4 - x^2 - y^2 - z^2] < w || ((w < Sqrt[4 - x^2 - y^2 - z^2] && z < (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2)) && (1 - y*z)/x < w) && (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z)) || (y < indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 4] && indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 3] < y) && (((z <= (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) && w < Sqrt[4 - x^2 - y^2 - z^2]) && (1 - y*z)/x < w) && (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z || ((w < Sqrt[4 - x^2 - y^2 - z^2] && z < Sqrt[4 - x^2 - y^2]) && -Sqrt[4 - x^2 - y^2 - z^2] < w) && (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z))) || ((((((x <= -Sqrt[2] && w < (1 - y*z)/x) && y < indexedRoot[x^4 + 2*x^2*y^2 + y^4 - 4*x^2 - 4*y^2 + 1, y, 2]) && z < (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2)) && indexedRoot[x^4 + 2*x^2*y^2 + y^4 - 4*x^2 - 4*y^2 + 1, y, 1] < y) && Root[#^4-4*#^2+1&, 1] < x) && -Sqrt[4 - x^2 - y^2 - z^2] < w) && (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z) || (Root[#^4-4*#^2+1&, 2] <= x && x < 0) && (((((((((y <= indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 1] && w < (1 - y*z)/x) && z < (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2)) && indexedRoot[x^4 + 2*x^2*y^2 + y^4 - 4*x^2 - 4*y^2 + 1, y, 1] < y) && -Sqrt[4 - x^2 - y^2 - z^2] < w) && (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z || ((((y <= indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 3] && w < (1 - y*z)/x) && z < (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2)) && indexedRoot[x^4 + 2*x^2*y^2 + y^4 - 4*x^2 - 4*y^2 + 1, y, 3] < y) && -Sqrt[4 - x^2 - y^2 - z^2] < w) && (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z) || ((((indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 2] <= y && w < (1 - y*z)/x) && y < indexedRoot[x^4 + 2*x^2*y^2 + y^4 - 4*x^2 - 4*y^2 + 1, y, 2]) && z < (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2)) && -Sqrt[4 - x^2 - y^2 - z^2] < w) && (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z) || ((((indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 4] <= y && w < (1 - y*z)/x) && y < indexedRoot[x^4 + 2*x^2*y^2 + y^4 - 4*x^2 - 4*y^2 + 1, y, 4]) && z < (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2)) && -Sqrt[4 - x^2 - y^2 - z^2] < w) && (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z) || (y < indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 2] && indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 1] < y) && (((z <= (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) && w < Sqrt[4 - x^2 - y^2 - z^2]) && -Sqrt[4 - x^2 - y^2] < z) && -Sqrt[4 - x^2 - y^2 - z^2] < w || ((w < (1 - y*z)/x && z < (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2)) && -Sqrt[4 - x^2 - y^2 - z^2] < w) && (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z)) || (y < indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 4] && indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 3] < y) && (((z <= (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) && w < (1 - y*z)/x) && -Sqrt[4 - x^2 - y^2 - z^2] < w) && (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z || ((w < Sqrt[4 - x^2 - y^2 - z^2] && z < Sqrt[4 - x^2 - y^2]) && -Sqrt[4 - x^2 - y^2 - z^2] < w) && (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z))) || ((((((Sqrt[2] <= x && w < Sqrt[4 - x^2 - y^2 - z^2]) && x < Root[#^4-4*#^2+1&, 4]) && y < indexedRoot[x^4 + 2*x^2*y^2 + y^4 - 4*x^2 - 4*y^2 + 1, y, 2]) && z < (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2)) && indexedRoot[x^4 + 2*x^2*y^2 + y^4 - 4*x^2 - 4*y^2 + 1, y, 1] < y) && (1 - y*z)/x < w) && (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z) || (x < Root[#^4-4*#^2+1&, 2] && -Sqrt[2] < x) && ((((((((y <= indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 1] && w < (1 - y*z)/x) && z < (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2)) && indexedRoot[x^4 + 2*x^2*y^2 + y^4 - 4*x^2 - 4*y^2 + 1, y, 1] < y) && -Sqrt[4 - x^2 - y^2 - z^2] < w) && (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z || ((((y <= indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 3] && indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 2] <= y) && w < (1 - y*z)/x) && z < (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2)) && -Sqrt[4 - x^2 - y^2 - z^2] < w) && (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z) || ((((indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 4] <= y && w < (1 - y*z)/x) && y < indexedRoot[x^4 + 2*x^2*y^2 + y^4 - 4*x^2 - 4*y^2 + 1, y, 2]) && z < (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2)) && -Sqrt[4 - x^2 - y^2 - z^2] < w) && (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z) || (y < indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 2] && indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 1] < y) && (((z <= (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) && w < Sqrt[4 - x^2 - y^2 - z^2]) && -Sqrt[4 - x^2 - y^2] < z) && -Sqrt[4 - x^2 - y^2 - z^2] < w || ((w < (1 - y*z)/x && z < (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2)) && -Sqrt[4 - x^2 - y^2 - z^2] < w) && (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z)) || (y < indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 4] && indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 3] < y) && (((z <= (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) && w < (1 - y*z)/x) && -Sqrt[4 - x^2 - y^2 - z^2] < w) && (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z || ((w < Sqrt[4 - x^2 - y^2 - z^2] && z < Sqrt[4 - x^2 - y^2]) && -Sqrt[4 - x^2 - y^2 - z^2] < w) && (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z))) || (x < Sqrt[2] && Root[#^4-4*#^2+1&, 3] < x) && ((((((((y <= indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 1] && w < Sqrt[4 - x^2 - y^2 - z^2]) && z < (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2)) && indexedRoot[x^4 + 2*x^2*y^2 + y^4 - 4*x^2 - 4*y^2 + 1, y, 1] < y) && (1 - y*z)/x < w) && (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z || ((((y <= indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 3] && indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 2] <= y) && w < Sqrt[4 - x^2 - y^2 - z^2]) && z < (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2)) && (1 - y*z)/x < w) && (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z) || ((((indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 4] <= y && w < Sqrt[4 - x^2 - y^2 - z^2]) && y < indexedRoot[x^4 + 2*x^2*y^2 + y^4 - 4*x^2 - 4*y^2 + 1, y, 2]) && z < (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2)) && (1 - y*z)/x < w) && (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z) || (y < indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 2] && indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 1] < y) && (((z <= (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) && w < Sqrt[4 - x^2 - y^2 - z^2]) && -Sqrt[4 - x^2 - y^2] < z) && -Sqrt[4 - x^2 - y^2 - z^2] < w || ((w < Sqrt[4 - x^2 - y^2 - z^2] && z < (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2)) && (1 - y*z)/x < w) && (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z)) || (y < indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 4] && indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 3] < y) && (((z <= (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) && w < Sqrt[4 - x^2 - y^2 - z^2]) && (1 - y*z)/x < w) && (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z || ((w < Sqrt[4 - x^2 - y^2 - z^2] && z < Sqrt[4 - x^2 - y^2]) && -Sqrt[4 - x^2 - y^2 - z^2] < w) && (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z))"
+  "seconds": 0.038320292020216584,
+  "result_mma": "(((((0 == x && (((((w < Sqrt[4 - y^2 - z^2] && y < Root[#^4-4*#^2+1&, 2]) && z < 1/y) && Root[#^4-4*#^2+1&, 1] < y) && -Sqrt[4 - y^2] < z) && -Sqrt[4 - y^2 - z^2] < w || ((((w < Sqrt[4 - y^2 - z^2] && y < Root[#^4-4*#^2+1&, 4]) && z < Sqrt[4 - y^2]) && Root[#^4-4*#^2+1&, 3] < y) && 1/y < z) && -Sqrt[4 - y^2 - z^2] < w) || (x <= Root[#^4-4*#^2+1&, 3] && 0 < x) && (((((((((y <= indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 1] && w < Sqrt[4 - x^2 - y^2 - z^2]) && z < (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2)) && indexedRoot[x^4 + 2*x^2*y^2 + y^4 - 4*x^2 - 4*y^2 + 1, y, 1] < y) && (1 - y*z)/x < w) && (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z || ((((y <= indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 3] && w < Sqrt[4 - x^2 - y^2 - z^2]) && z < (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2)) && indexedRoot[x^4 + 2*x^2*y^2 + y^4 - 4*x^2 - 4*y^2 + 1, y, 3] < y) && (1 - y*z)/x < w) && (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z) || ((((indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 2] <= y && w < Sqrt[4 - x^2 - y^2 - z^2]) && y < indexedRoot[x^4 + 2*x^2*y^2 + y^4 - 4*x^2 - 4*y^2 + 1, y, 2]) && z < (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2)) && (1 - y*z)/x < w) && (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z) || ((((indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 4] <= y && w < Sqrt[4 - x^2 - y^2 - z^2]) && y < indexedRoot[x^4 + 2*x^2*y^2 + y^4 - 4*x^2 - 4*y^2 + 1, y, 4]) && z < (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2)) && (1 - y*z)/x < w) && (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z) || (y < indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 2] && indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 1] < y) && (((z <= (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) && w < Sqrt[4 - x^2 - y^2 - z^2]) && -Sqrt[4 - x^2 - y^2] < z) && -Sqrt[4 - x^2 - y^2 - z^2] < w || ((w < Sqrt[4 - x^2 - y^2 - z^2] && z < (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2)) && (1 - y*z)/x < w) && (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z)) || (y < indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 4] && indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 3] < y) && (((z <= (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) && w < Sqrt[4 - x^2 - y^2 - z^2]) && (1 - y*z)/x < w) && (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z || ((w < Sqrt[4 - x^2 - y^2 - z^2] && z < Sqrt[4 - x^2 - y^2]) && -Sqrt[4 - x^2 - y^2 - z^2] < w) && (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z))) || ((((((x <= -Sqrt[2] && w < (1 - y*z)/x) && y < indexedRoot[x^4 + 2*x^2*y^2 + y^4 - 4*x^2 - 4*y^2 + 1, y, 2]) && z < (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2)) && indexedRoot[x^4 + 2*x^2*y^2 + y^4 - 4*x^2 - 4*y^2 + 1, y, 1] < y) && Root[#^4-4*#^2+1&, 1] < x) && -Sqrt[4 - x^2 - y^2 - z^2] < w) && (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z) || (Root[#^4-4*#^2+1&, 2] <= x && x < 0) && (((((((((y <= indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 1] && w < (1 - y*z)/x) && z < (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2)) && indexedRoot[x^4 + 2*x^2*y^2 + y^4 - 4*x^2 - 4*y^2 + 1, y, 1] < y) && -Sqrt[4 - x^2 - y^2 - z^2] < w) && (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z || ((((y <= indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 3] && w < (1 - y*z)/x) && z < (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2)) && indexedRoot[x^4 + 2*x^2*y^2 + y^4 - 4*x^2 - 4*y^2 + 1, y, 3] < y) && -Sqrt[4 - x^2 - y^2 - z^2] < w) && (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z) || ((((indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 2] <= y && w < (1 - y*z)/x) && y < indexedRoot[x^4 + 2*x^2*y^2 + y^4 - 4*x^2 - 4*y^2 + 1, y, 2]) && z < (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2)) && -Sqrt[4 - x^2 - y^2 - z^2] < w) && (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z) || ((((indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 4] <= y && w < (1 - y*z)/x) && y < indexedRoot[x^4 + 2*x^2*y^2 + y^4 - 4*x^2 - 4*y^2 + 1, y, 4]) && z < (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2)) && -Sqrt[4 - x^2 - y^2 - z^2] < w) && (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z) || (y < indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 2] && indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 1] < y) && (((z <= (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) && w < Sqrt[4 - x^2 - y^2 - z^2]) && -Sqrt[4 - x^2 - y^2] < z) && -Sqrt[4 - x^2 - y^2 - z^2] < w || ((w < (1 - y*z)/x && z < (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2)) && -Sqrt[4 - x^2 - y^2 - z^2] < w) && (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z)) || (y < indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 4] && indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 3] < y) && (((z <= (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) && w < (1 - y*z)/x) && -Sqrt[4 - x^2 - y^2 - z^2] < w) && (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z || ((w < Sqrt[4 - x^2 - y^2 - z^2] && z < Sqrt[4 - x^2 - y^2]) && -Sqrt[4 - x^2 - y^2 - z^2] < w) && (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z))) || ((((((Sqrt[2] <= x && w < Sqrt[4 - x^2 - y^2 - z^2]) && x < Root[#^4-4*#^2+1&, 4]) && y < indexedRoot[x^4 + 2*x^2*y^2 + y^4 - 4*x^2 - 4*y^2 + 1, y, 2]) && z < (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2)) && indexedRoot[x^4 + 2*x^2*y^2 + y^4 - 4*x^2 - 4*y^2 + 1, y, 1] < y) && (1 - y*z)/x < w) && (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z) || (x < Root[#^4-4*#^2+1&, 2] && -Sqrt[2] < x) && ((((((((y <= indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 1] && w < (1 - y*z)/x) && z < (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2)) && indexedRoot[x^4 + 2*x^2*y^2 + y^4 - 4*x^2 - 4*y^2 + 1, y, 1] < y) && -Sqrt[4 - x^2 - y^2 - z^2] < w) && (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z || ((((y <= indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 3] && indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 2] <= y) && w < (1 - y*z)/x) && z < (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2)) && -Sqrt[4 - x^2 - y^2 - z^2] < w) && (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z) || ((((indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 4] <= y && w < (1 - y*z)/x) && y < indexedRoot[x^4 + 2*x^2*y^2 + y^4 - 4*x^2 - 4*y^2 + 1, y, 2]) && z < (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2)) && -Sqrt[4 - x^2 - y^2 - z^2] < w) && (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z) || (y < indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 2] && indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 1] < y) && (((z <= (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) && w < Sqrt[4 - x^2 - y^2 - z^2]) && -Sqrt[4 - x^2 - y^2] < z) && -Sqrt[4 - x^2 - y^2 - z^2] < w || ((w < (1 - y*z)/x && z < (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2)) && -Sqrt[4 - x^2 - y^2 - z^2] < w) && (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z)) || (y < indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 4] && indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 3] < y) && (((z <= (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) && w < (1 - y*z)/x) && -Sqrt[4 - x^2 - y^2 - z^2] < w) && (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z || ((w < Sqrt[4 - x^2 - y^2 - z^2] && z < Sqrt[4 - x^2 - y^2]) && -Sqrt[4 - x^2 - y^2 - z^2] < w) && (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z))) || (x < Sqrt[2] && Root[#^4-4*#^2+1&, 3] < x) && ((((((((y <= indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 1] && w < Sqrt[4 - x^2 - y^2 - z^2]) && z < (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2)) && indexedRoot[x^4 + 2*x^2*y^2 + y^4 - 4*x^2 - 4*y^2 + 1, y, 1] < y) && (1 - y*z)/x < w) && (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z || ((((y <= indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 3] && indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 2] <= y) && w < Sqrt[4 - x^2 - y^2 - z^2]) && z < (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2)) && (1 - y*z)/x < w) && (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z) || ((((indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 4] <= y && w < Sqrt[4 - x^2 - y^2 - z^2]) && y < indexedRoot[x^4 + 2*x^2*y^2 + y^4 - 4*x^2 - 4*y^2 + 1, y, 2]) && z < (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2)) && (1 - y*z)/x < w) && (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z) || (y < indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 2] && indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 1] < y) && (((z <= (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) && w < Sqrt[4 - x^2 - y^2 - z^2]) && -Sqrt[4 - x^2 - y^2] < z) && -Sqrt[4 - x^2 - y^2 - z^2] < w || ((w < Sqrt[4 - x^2 - y^2 - z^2] && z < (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2)) && (1 - y*z)/x < w) && (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z)) || (y < indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 4] && indexedRoot[x^2*y^2 + y^4 - 4*y^2 + 1, y, 3] < y) && (((z <= (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) && w < Sqrt[4 - x^2 - y^2 - z^2]) && (1 - y*z)/x < w) && (y - Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z || ((w < Sqrt[4 - x^2 - y^2 - z^2] && z < Sqrt[4 - x^2 - y^2]) && -Sqrt[4 - x^2 - y^2 - z^2] < w) && (y + Sqrt[4*x^4 - x^6 - 2*x^4*y^2 - x^2*y^4 + 4*x^2*y^2 - x^2])/(x^2 + y^2) < z))"
  },
  {
   "id": "nw06",
@@ -635,8 +635,8 @@
   "ws": "eq(a*x + b*y + c, 0) && eq(x^2 + y^2, 1)",
   "vars": "a b c",
   "mma": "Resolve[Exists[{x, y}, a x + b y + c == 0 && x^2 + y^2 == 1], Reals]",
-  "seconds": 0.005581167060881853,
-  "result_mma": "Abs[c] <= Sqrt[a^2 + b^2]"
+  "seconds": 0.0005660001188516617,
+  "result_mma": "0 <= a^2 + b^2 - c^2"
  },
  {
   "id": "nw07",
@@ -644,7 +644,7 @@
   "ws": "x*y + z*w > 1 && x^3 + y^3 + z^3 + w^3 < 1 && x + y + z + w > 1",
   "vars": "x y z w",
   "mma": "FindInstance[x y + z w > 1 && x^3 + y^3 + z^3 + w^3 < 1 && x + y + z + w > 1, {x, y, z, w}, Reals]",
-  "seconds": 0.0006878338754177094,
+  "seconds": 0.0007605841383337975,
   "result_mma": "{{x -> 0, y -> -2, z -> 3/2, w -> 5/3}}"
  },
  {
@@ -653,7 +653,7 @@
   "ws": "a*x^2 + 2*b*x*y + c*y^2 + 2*d*x + 2*e*y + f > 0",
   "vars": "",
   "mma": "Resolve[Exists[{a,b,c,d,e,f}, ForAll[{x, y}, a x^2 + 2 b x y + c y^2 + 2 d x + 2 e y + f > 0]], Reals]",
-  "seconds": 0.0004953339230269194,
+  "seconds": 0.0005433750338852406,
   "result_mma": "True"
  },
  {
@@ -662,7 +662,7 @@
   "ws": "x^6 + y^6 - 3*x^2*y^2 < 1",
   "vars": "x y",
   "mma": "CylindricalDecomposition[x^6 + y^6 - 3 x^2 y^2 < 1, {x, y}]",
-  "seconds": 0.0012072499375790358,
+  "seconds": 0.0010799579322338104,
   "result_mma": "((1 <= x && x < Root[#^6-2*#^3-1&, 2]) && (y < indexedRoot[x^6 + y^6 - 3*x^2*y^2 - 1, y, 2] && indexedRoot[x^6 + y^6 - 3*x^2*y^2 - 1, y, 1] < y || y < indexedRoot[x^6 + y^6 - 3*x^2*y^2 - 1, y, 4] && indexedRoot[x^6 + y^6 - 3*x^2*y^2 - 1, y, 3] < y) || (x <= -1 && Root[#^6+2*#^3-1&, 1] < x) && (y < indexedRoot[x^6 + y^6 - 3*x^2*y^2 - 1, y, 2] && indexedRoot[x^6 + y^6 - 3*x^2*y^2 - 1, y, 1] < y || y < indexedRoot[x^6 + y^6 - 3*x^2*y^2 - 1, y, 4] && indexedRoot[x^6 + y^6 - 3*x^2*y^2 - 1, y, 3] < y)) || ((-1 < x && x < 1) && y < indexedRoot[x^6 + y^6 - 3*x^2*y^2 - 1, y, 2]) && indexedRoot[x^6 + y^6 - 3*x^2*y^2 - 1, y, 1] < y"
  },
  {
@@ -671,7 +671,7 @@
   "ws": "y^4 - 2*x^2*y^2 + x^5 < 1/4 && x > -1",
   "vars": "x y",
   "mma": "CylindricalDecomposition[y^4 - 2 x^2 y^2 + x^5 < 1/4 && x > -1, {x, y}]",
-  "seconds": 0.0003364579752087593,
+  "seconds": 0.00036270800046622753,
   "result_mma": "(2^(3/5)/2 <= x && x < Root[4*#^5-4*#^4-1&, 1]) && (y < indexedRoot[4*x^5 - 8*x^2*y^2 + 4*y^4 - 1, y, 2] && indexedRoot[4*x^5 - 8*x^2*y^2 + 4*y^4 - 1, y, 1] < y || y < indexedRoot[4*x^5 - 8*x^2*y^2 + 4*y^4 - 1, y, 4] && indexedRoot[4*x^5 - 8*x^2*y^2 + 4*y^4 - 1, y, 3] < y) || ((-1 < x && x < 2^(3/5)/2) && y < indexedRoot[4*x^5 - 8*x^2*y^2 + 4*y^4 - 1, y, 2]) && indexedRoot[4*x^5 - 8*x^2*y^2 + 4*y^4 - 1, y, 1] < y"
  },
  {
@@ -680,7 +680,7 @@
   "ws": "eq(x^5 + y^5 - 5*x*y, 1) && x > 2",
   "vars": "x y",
   "mma": "FindInstance[x^5 + y^5 - 5 x y == 1 && x > 2, {x, y}, Reals]",
-  "seconds": 0.00012454204261302948,
+  "seconds": 0.00012483284808695316,
   "result_mma": "{{x -> 3, y -> Root[#^5-15*#+242&, 1]}}"
  },
  {
@@ -689,7 +689,7 @@
   "ws": "eq((x^2 + y^2)^3, 4*x^2*y^2)",
   "vars": "x y",
   "mma": "CylindricalDecomposition[(x^2 + y^2)^3 == 4 x^2 y^2, {x, y}]",
-  "seconds": 0.0005703330971300602,
+  "seconds": 0.0005566668696701527,
   "result_mma": "(((0 == x && 0 == y || x == -4*Sqrt[3]/9 && (y == -2*Sqrt[6]/9 || y == 2*Sqrt[6]/9)) || x == 4*Sqrt[3]/9 && (y == -2*Sqrt[6]/9 || y == 2*Sqrt[6]/9)) || (0 < x && x < 4*Sqrt[3]/9) && (((y == indexedRoot[x^6 + 3*x^4*y^2 + 3*x^2*y^4 + y^6 - 4*x^2*y^2, y, 1] || y == indexedRoot[x^6 + 3*x^4*y^2 + 3*x^2*y^4 + y^6 - 4*x^2*y^2, y, 2]) || y == indexedRoot[x^6 + 3*x^4*y^2 + 3*x^2*y^4 + y^6 - 4*x^2*y^2, y, 3]) || y == indexedRoot[x^6 + 3*x^4*y^2 + 3*x^2*y^4 + y^6 - 4*x^2*y^2, y, 4])) || (x < 0 && -4*Sqrt[3]/9 < x) && (((y == indexedRoot[x^6 + 3*x^4*y^2 + 3*x^2*y^4 + y^6 - 4*x^2*y^2, y, 1] || y == indexedRoot[x^6 + 3*x^4*y^2 + 3*x^2*y^4 + y^6 - 4*x^2*y^2, y, 2]) || y == indexedRoot[x^6 + 3*x^4*y^2 + 3*x^2*y^4 + y^6 - 4*x^2*y^2, y, 3]) || y == indexedRoot[x^6 + 3*x^4*y^2 + 3*x^2*y^4 + y^6 - 4*x^2*y^2, y, 4])"
  },
  {
@@ -698,8 +698,8 @@
   "ws": "x^6 + a*x^3 + b*x + 1 > 0",
   "vars": "a b",
   "mma": "Resolve[ForAll[x, x^6 + a x^3 + b x + 1 > 0], Reals]",
-  "seconds": 0.002612916985526681,
-  "result_mma": "(-2 == a && b < indexedRoot[3125*b^6 - 46656*b^3, b, 4]) && indexedRoot[3125*b^6 - 46656*b^3, b, 1] < b || ((b < indexedRoot[108*a^5*b^3 + 729*a^6 - 1350*a^3*b^3 + 3125*b^6 - 8748*a^4 + 27000*a*b^3 + 34992*a^2 - 46656, b, 2] && Abs[a] < 2*Sqrt[5]) && indexedRoot[108*a^5*b^3 + 729*a^6 - 1350*a^3*b^3 + 3125*b^6 - 8748*a^4 + 27000*a*b^3 + 34992*a^2 - 46656, b, 1] < b) && -2 != a"
+  "seconds": 0.002812625141814351,
+  "result_mma": "(-2 == a && 0 < b) && b < 36*5^(1/3)/25 || ((b < indexedRoot[108*a^5*b^3 + 729*a^6 - 1350*a^3*b^3 + 3125*b^6 - 8748*a^4 + 27000*a*b^3 + 34992*a^2 - 46656, b, 2] && Abs[a] < 2*Sqrt[5]) && indexedRoot[108*a^5*b^3 + 729*a^6 - 1350*a^3*b^3 + 3125*b^6 - 8748*a^4 + 27000*a*b^3 + 34992*a^2 - 46656, b, 1] < b) && -2 != a"
  },
  {
   "id": "v501",
@@ -707,7 +707,7 @@
   "ws": "x^2 + y^2 + z^2 + w^2 + v^2 < 1",
   "vars": "x y z w v",
   "mma": "CylindricalDecomposition[x^2 + y^2 + z^2 + w^2 + v^2 < 1, {x, y, z, w, v}]",
-  "seconds": 0.0006814999505877495,
+  "seconds": 0.0005640420131385326,
   "result_mma": "((((((((-1 < x && v < Sqrt[1 - w^2 - x^2 - y^2 - z^2]) && w < Sqrt[1 - x^2 - y^2 - z^2]) && x < 1) && y < Sqrt[1 - x^2]) && z < Sqrt[1 - x^2 - y^2]) && -Sqrt[1 - w^2 - x^2 - y^2 - z^2] < v) && -Sqrt[1 - x^2] < y) && -Sqrt[1 - x^2 - y^2] < z) && -Sqrt[1 - x^2 - y^2 - z^2] < w"
  },
  {
@@ -716,7 +716,7 @@
   "ws": "eq(x^2 + y^2 + z^2 + w^2 + v^2, 1) && x*y*z*w*v > 1/400",
   "vars": "x y z w v",
   "mma": "FindInstance[x^2 + y^2 + z^2 + w^2 + v^2 == 1 && x y z w v > 1/400, {x, y, z, w, v}, Reals]",
-  "seconds": 0.0005037081427872181,
+  "seconds": 0.0005295840092003345,
   "result_mma": "{{x -> -1/2, y -> -1/2, z -> -1/2, w -> -1/3, v -> Sqrt[5]/6}}"
  },
  {
@@ -725,7 +725,7 @@
   "ws": "x^2 + y^2 + z^2 + w^2 + v^2 < 1 && x + y + z + w + v > 2",
   "vars": "x y z w v",
   "mma": "FindInstance[x^2 + y^2 + z^2 + w^2 + v^2 < 1 && x + y + z + w + v > 2, {x, y, z, w, v}, Reals]",
-  "seconds": 0.001695374958217144,
+  "seconds": 0.0017995419912040234,
   "result_mma": "{{x -> 1/2, y -> 1/2, z -> 1/2, w -> 1/3, v -> 1/3}}"
  },
  {
@@ -734,7 +734,7 @@
   "ws": "x + y + z + w + v < 1 && x > 0 && y > 0 && z > 0 && w > 0 && v > 0",
   "vars": "x y z w v",
   "mma": "CylindricalDecomposition[x + y + z + w + v < 1 && x > 0 && y > 0 && z > 0 && w > 0 && v > 0, {x, y, z, w, v}]",
-  "seconds": 0.0004464159719645977,
+  "seconds": 0.0004250418860465288,
   "result_mma": "((((((((0 < v && 0 < w) && 0 < x) && 0 < y) && 0 < z) && v < 1 - w - x - y - z) && w < 1 - x - y - z) && x < 1) && y < 1 - x) && z < 1 - x - y"
  },
  {
@@ -743,7 +743,7 @@
   "ws": "x^4*y^2 + x^2*y^4 - 3*x^2*y^2 + 1 >= 0",
   "vars": "",
   "mma": "Resolve[ForAll[{x, y}, x^4 y^2 + x^2 y^4 - 3 x^2 y^2 + 1 >= 0], Reals]",
-  "seconds": 0.00020150002092123032,
+  "seconds": 0.0002068330068141222,
   "result_mma": "True"
  },
  {
@@ -752,7 +752,7 @@
   "ws": "eq(x^2 + y^2 + z^2, 1) && x*y*z > 1/5",
   "vars": "",
   "mma": "Resolve[Exists[{x, y, z}, x^2 + y^2 + z^2 == 1 && x y z > 1/5], Reals]",
-  "seconds": 0.000370291993021965,
+  "seconds": 0.00032270816154778004,
   "result_mma": "False"
  },
  {
@@ -761,7 +761,7 @@
   "ws": "x^2 + y^2 + z^2 >= x*y + y*z + z*x",
   "vars": "",
   "mma": "Resolve[ForAll[{x, y, z}, x^2 + y^2 + z^2 >= x y + y z + z x], Reals]",
-  "seconds": 7.19169620424509e-05,
+  "seconds": 7.179193198680878e-05,
   "result_mma": "True"
  },
  {
@@ -770,7 +770,7 @@
   "ws": "x <= 0 || y <= 0 || z <= 0 || x^3 + y^3 + z^3 >= 3*x*y*z",
   "vars": "",
   "mma": "Resolve[ForAll[{x, y, z}, x <= 0 || y <= 0 || z <= 0 || x^3 + y^3 + z^3 >= 3 x y z], Reals]",
-  "seconds": 0.00016283406876027584,
+  "seconds": 0.00016604107804596424,
   "result_mma": "True"
  },
  {
@@ -779,7 +779,7 @@
   "ws": "x^2 + y^2 < 1 && x^3 + y^3 > 1",
   "vars": "",
   "mma": "Resolve[Exists[{x, y}, x^2 + y^2 < 1 && x^3 + y^3 > 1], Reals]",
-  "seconds": 0.00013145897537469864,
+  "seconds": 0.0001366250216960907,
   "result_mma": "False"
  },
  {
@@ -788,7 +788,7 @@
   "ws": "eq(x*y*z, 1) && x + y + z < 3",
   "vars": "",
   "mma": "Resolve[Exists[{x, y, z}, x y z == 1 && x + y + z < 3], Reals]",
-  "seconds": 8.104206062853336e-05,
+  "seconds": 8.004205301404e-05,
   "result_mma": "True"
  },
  {
@@ -797,7 +797,7 @@
   "ws": "x^2*y^2 + y^2*z^2 + z^2*x^2 + 1 > 2*x*y*z",
   "vars": "",
   "mma": "Resolve[ForAll[{x, y, z}, x^2 y^2 + y^2 z^2 + z^2 x^2 + 1 > 2 x y z], Reals]",
-  "seconds": 0.00050166598521173,
+  "seconds": 0.0005314578302204609,
   "result_mma": "True"
  },
  {
@@ -806,7 +806,7 @@
   "ws": "eq(x^2 + y^2, 1) && eq(z^2 + w^2, 1) && x*z + y*w > 1",
   "vars": "",
   "mma": "Resolve[Exists[{x, y, z, w}, x^2 + y^2 == 1 && z^2 + w^2 == 1 && x z + y w > 1], Reals]",
-  "seconds": 0.0006061249878257513,
+  "seconds": 0.0005815839394927025,
   "result_mma": "False"
  },
  {
@@ -815,7 +815,7 @@
   "ws": "x*y > 1 && x + y < 2 && x > 0",
   "vars": "x y",
   "mma": "FindInstance[x y > 1 && x + y < 2 && x > 0, {x, y}, Reals]",
-  "seconds": 7.570791058242321e-05,
+  "seconds": 7.670815102756023e-05,
   "result_mma": "{}"
  },
  {
@@ -824,7 +824,7 @@
   "ws": "x^2 + y^2 + z^2 + w^2 < 1 && x + y + z + w > 2",
   "vars": "x y z w",
   "mma": "FindInstance[x^2 + y^2 + z^2 + w^2 < 1 && x + y + z + w > 2, {x, y, z, w}, Reals]",
-  "seconds": 0.0005750420968979597,
+  "seconds": 0.0006095829885452986,
   "result_mma": "{}"
  },
  {
@@ -833,7 +833,7 @@
   "ws": "eq(x^2 + y^2 + z^2, 1) && x*y*z > 1/5",
   "vars": "x y z",
   "mma": "FindInstance[x^2 + y^2 + z^2 == 1 && x y z > 1/5, {x, y, z}, Reals]",
-  "seconds": 0.00030145817436277866,
+  "seconds": 0.0003132079727947712,
   "result_mma": "{}"
  },
  {
@@ -842,7 +842,7 @@
   "ws": "eq(x^4 + y^4, 1) && x^2 + y^2 > 3/2",
   "vars": "x y",
   "mma": "FindInstance[x^4 + y^4 == 1 && x^2 + y^2 > 3/2, {x, y}, Reals]",
-  "seconds": 0.00018120906315743923,
+  "seconds": 0.0001860000193119049,
   "result_mma": "{}"
  },
  {
@@ -851,7 +851,7 @@
   "ws": "eq(x*y*z*w, 1) && x + y + z + w < 4 && x > 0 && y > 0 && z > 0",
   "vars": "x y z w",
   "mma": "FindInstance[x y z w == 1 && x + y + z + w < 4 && x > 0 && y > 0 && z > 0, {x, y, z, w}, Reals]",
-  "seconds": 0.00025570811703801155,
+  "seconds": 0.00026591611094772816,
   "result_mma": "{}"
  },
  {
@@ -860,7 +860,7 @@
   "ws": "a3 > 0 && a2 > 0 && a1 > 0 && a2*a1 > a3",
   "vars": "a3 a2 a1",
   "mma": "CylindricalDecomposition[a3 > 0 && a2 > 0 && a1 > 0 && a2 a1 > a3, {a3, a2, a1}]",
-  "seconds": 0.00014466582797467709,
+  "seconds": 0.00014904187992215157,
   "result_mma": "(0 < a2 && 0 < a3) && a3/a2 < a1"
  },
  {
@@ -869,7 +869,7 @@
   "ws": "eq(e^2 - p^2, m^2) && e > 0 && m > 0",
   "vars": "m p e",
   "mma": "CylindricalDecomposition[e^2 - p^2 == m^2 && e > 0 && m > 0, {m, p, e}]",
-  "seconds": 0.00019391695968806744,
+  "seconds": 0.00016795890405774117,
   "result_mma": "e == Sqrt[m^2 + p^2] && 0 < m"
  },
  {
@@ -878,7 +878,7 @@
   "ws": "m*x^2 + 2*c*x*y + k*y^2 > 0 || (eq(x, 0) && eq(y, 0))",
   "vars": "m c k",
   "mma": "Resolve[ForAll[{x, y}, m x^2 + 2 c x y + k y^2 > 0 || (x == 0 && y == 0)], Reals]",
-  "seconds": 0.0004926249384880066,
+  "seconds": 0.00043466687202453613,
   "result_mma": "0 < m && c^2/m < k"
  },
  {
@@ -887,7 +887,7 @@
   "ws": "eq(x^2 + y^2, r^2) && x + y > 1 && r > 0",
   "vars": "r",
   "mma": "Resolve[Exists[{x, y}, x^2 + y^2 == r^2 && x + y > 1 && r > 0], Reals]",
-  "seconds": 0.00036445795558393,
+  "seconds": 0.00032479199580848217,
   "result_mma": "Sqrt[2]/2 < r"
  },
  {
@@ -896,8 +896,8 @@
   "ws": "eq(s, x + y) && x > m && y > m && eq(x*y, 1)",
   "vars": "m s",
   "mma": "Resolve[Exists[{x, y}, s == x + y && x > m && y > m && x y == 1], Reals]",
-  "seconds": 0.0007664160802960396,
-  "result_mma": "((-1 <= m && 2 <= s) && m <= 0 || ((2 <= s && 0 < m) && m < 1) && s < (m^2 + 1)/m) || m < -1 && (s <= -2 && (m^2 + 1)/m < s || 2 <= s)"
+  "seconds": 0.0003202499356120825,
+  "result_mma": "(4 <= s^2 && -1 < m^2 - m*s) && 2*m - s < 0"
  },
  {
   "id": "ph13",
@@ -905,7 +905,178 @@
   "ws": "t <= 0 || t^3 + a*t^2 + b*t + 1 > 0",
   "vars": "a b",
   "mma": "Resolve[ForAll[t, t > 0 \\[Implies] t^3 + a t^2 + b t + 1 > 0], Reals]",
-  "seconds": 0.00046391692012548447,
+  "seconds": 0.0004528339486569166,
   "result_mma": "indexedRoot[4*a^3 - a^2*b^2 + 4*b^3 - 18*a*b + 27, b, 1] < b"
+ },
+ {
+  "id": "lp01",
+  "kind": "qe",
+  "ws": "x >= 0 && y >= 0 && x + y <= 1 && a*x + b*y >= c",
+  "vars": "a b c",
+  "mma": "Resolve[Exists[{x, y}, x >= 0 && y >= 0 && x + y <= 1 && a x + b y >= c], Reals]",
+  "seconds": 0.0015377090312540531,
+  "result_mma": "a <= 0 && (b <= 0 && c <= 0 || c <= b && 0 < b) || 0 < a && (b <= a && c <= a || c <= b && a < b)"
+ },
+ {
+  "id": "lp02",
+  "kind": "qe",
+  "ws": "a*x + y <= 1 && x - b*y >= 2 && x >= 0 && y >= 0",
+  "vars": "a b",
+  "mma": "Resolve[Exists[{x, y}, a x + y <= 1 && x - b y >= 2 && x >= 0 && y >= 0], Reals]",
+  "seconds": 0.0008335830643773079,
+  "result_mma": "b <= -2 && 1/2 < a || a <= 1/2"
+ },
+ {
+  "id": "lp03",
+  "kind": "qe",
+  "ws": "eq(x + y + z, 1) && x >= 0 && y >= 0 && z >= 0 && eq(a*x + b*y + c*z, 0)",
+  "vars": "a b c",
+  "mma": "Resolve[Exists[{x, y, z}, x + y + z == 1 && x >= 0 && y >= 0 && z >= 0 && a x + b y + c z == 0], Reals]",
+  "seconds": 0.0025652500335127115,
+  "result_mma": "(0 == a && (0 == b || 0 != b) || 0 < a && (c <= 0 && 0 < b || b <= 0)) || a < 0 && (0 <= c && b < 0 || 0 <= b)"
+ },
+ {
+  "id": "vs01",
+  "kind": "qe",
+  "ws": "x^2 + y^2 <= r && x + y >= s",
+  "vars": "r s",
+  "mma": "Resolve[Exists[{x, y}, x^2 + y^2 <= r && x + y >= s], Reals]",
+  "seconds": 0.00047208392061293125,
+  "result_mma": "0 <= r && s <= Sqrt[2]*Sqrt[r]"
+ },
+ {
+  "id": "vs02",
+  "kind": "qe",
+  "ws": "eq(x^2 + y^2, 1) && eq(y, a*x + b)",
+  "vars": "a b",
+  "mma": "Resolve[Exists[{x, y}, x^2 + y^2 == 1 && y == a x + b], Reals]",
+  "seconds": 0.0001504160463809967,
+  "result_mma": "-1 <= a^2 - b^2"
+ },
+ {
+  "id": "vs03",
+  "kind": "qe",
+  "ws": "eq(x*y, 1) && eq(a*x + b*y, 1)",
+  "vars": "a b",
+  "mma": "Resolve[Exists[{x, y}, x y == 1 && a x + b y == 1], Reals]",
+  "seconds": 0.0005191669333726168,
+  "result_mma": "0 == a && 0 != b || 4*a*b <= 1 && 0 != a"
+ },
+ {
+  "id": "vs04",
+  "kind": "qe",
+  "ws": "eq(y, x^2 + a) && eq(x + y, b)",
+  "vars": "a b",
+  "mma": "Resolve[Exists[{x, y}, y == x^2 + a && x + y == b], Reals]",
+  "seconds": 0.00010900013148784637,
+  "result_mma": "4*a - 4*b <= 1"
+ },
+ {
+  "id": "vs05",
+  "kind": "qe",
+  "ws": "(x - a)^2 + (y - b)^2 < 1 && x > 0 && y > 0",
+  "vars": "a b",
+  "mma": "Resolve[Exists[{x, y}, (x - a)^2 + (y - b)^2 < 1 && x > 0 && y > 0], Reals]",
+  "seconds": 0.0012445419561117887,
+  "result_mma": "(a <= 0 && -1 < a) && -Sqrt[1 - a^2] < b || -1 < b && 0 < a"
+ },
+ {
+  "id": "vs06",
+  "kind": "qe",
+  "ws": "eq(x^2 + a*y^2, 1) && eq(x + y, b)",
+  "vars": "a b",
+  "mma": "Resolve[Exists[{x, y}, x^2 + a y^2 == 1 && x + y == b], Reals]",
+  "seconds": 0.00024629198014736176,
+  "result_mma": "-1 == a && 0 != b || a*b^2 - a <= 1 && -1 != a"
+ },
+ {
+  "id": "vs07",
+  "kind": "qe",
+  "ws": "a*x^2 + y^2 <= 1 && x >= 1 && y >= c",
+  "vars": "a c",
+  "mma": "Resolve[Exists[{x, y}, a x^2 + y^2 <= 1 && x >= 1 && y >= c], Reals]",
+  "seconds": 0.0010543749667704105,
+  "result_mma": "(0 <= a && a <= 1) && c <= Sqrt[1 - a] || a < 0"
+ },
+ {
+  "id": "vs08",
+  "kind": "qe",
+  "ws": "eq(x + y, p) && eq(x*y, q) && x > 0 && y > 0",
+  "vars": "p q",
+  "mma": "Resolve[Exists[{x, y}, x + y == p && x y == q && x > 0 && y > 0], Reals]",
+  "seconds": 0.00023862486705183983,
+  "result_mma": "(0 <= p^2 - 4*q && 0 < p) && 0 < q"
+ },
+ {
+  "id": "vs09",
+  "kind": "qe",
+  "ws": "eq(x^2 - y^2, a) && eq(x*y, b)",
+  "vars": "a b",
+  "mma": "Resolve[Exists[{x, y}, x^2 - y^2 == a && x y == b], Reals]",
+  "seconds": 0.0005138330161571503,
+  "result_mma": "True"
+ },
+ {
+  "id": "vs10",
+  "kind": "qe",
+  "ws": "y >= x^2 && y <= a*x + b",
+  "vars": "a b",
+  "mma": "Resolve[Exists[{x, y}, y >= x^2 && y <= a x + b], Reals]",
+  "seconds": 0.00017545814625918865,
+  "result_mma": "-a^2/4 <= b"
+ },
+ {
+  "id": "vs11",
+  "kind": "qe",
+  "ws": "eq(t^2 + u^2, 1) && a*t + b*u > c",
+  "vars": "a b c",
+  "mma": "Resolve[Exists[{t, u}, t^2 + u^2 == 1 && a t + b u > c], Reals]",
+  "seconds": 0.004502375144511461,
+  "result_mma": "c < Sqrt[a^2 + b^2]"
+ },
+ {
+  "id": "vs12",
+  "kind": "qe",
+  "ws": "x^2 + y^2 <= 1 && (x - a)^2 + y^2 <= 1",
+  "vars": "a",
+  "mma": "Resolve[Exists[{x, y}, x^2 + y^2 <= 1 && (x - a)^2 + y^2 <= 1], Reals]",
+  "seconds": 0.0006168750114738941,
+  "result_mma": "Abs[a] <= 2"
+ },
+ {
+  "id": "vs13",
+  "kind": "qe",
+  "ws": "x >= 0 && y >= 0 && eq(x + y, 1) && a*x^2 + b*y^2 <= c",
+  "vars": "a b c",
+  "mma": "Resolve[Exists[{x, y}, x >= 0 && y >= 0 && x + y == 1 && a x^2 + b y^2 <= c], Reals]",
+  "seconds": 0.0018701660446822643,
+  "result_mma": "a <= 0 && (a <= c && a < b || b <= a && b <= c) || 0 < a && (b <= 0 && b <= c || a*b/(a + b) <= c && 0 < b)"
+ },
+ {
+  "id": "vs14",
+  "kind": "qe",
+  "ws": "eq(x^2 + y^2, r^2) && eq((x - d)^2 + y^2, s^2)",
+  "vars": "d r s",
+  "mma": "Resolve[Exists[{x, y}, x^2 + y^2 == r^2 && (x - d)^2 + y^2 == s^2], Reals]",
+  "seconds": 0.0005654168780893087,
+  "result_mma": "d^4 - 2*d^2*r^2 - 2*d^2*s^2 + r^4 - 2*r^2*s^2 + s^4 <= 0"
+ },
+ {
+  "id": "vs15",
+  "kind": "qe",
+  "ws": "eq(a*x + b*y, c) && eq(d*x - y, 0) && x > 0",
+  "vars": "a b c d",
+  "mma": "Resolve[Exists[{x, y}, a x + b y == c && d x - y == 0 && x > 0], Reals]",
+  "seconds": 0.00019283313304185867,
+  "result_mma": "0 == c && 0 == b*d + a || 0 < b*c*d + a*c && 0 != b*d + a"
+ },
+ {
+  "id": "vs16",
+  "kind": "qe",
+  "ws": "x^2 + y^2 < 1 && a*x + b*y > 1",
+  "vars": "a b",
+  "mma": "Resolve[Exists[{x, y}, x^2 + y^2 < 1 && a x + b y > 1], Reals]",
+  "seconds": 0.002202583011239767,
+  "result_mma": "(Abs[a] <= 1 && (b < -Sqrt[1 - a^2] || Sqrt[1 - a^2] < b) || 1 < a) || a < -1"
  }
 ]

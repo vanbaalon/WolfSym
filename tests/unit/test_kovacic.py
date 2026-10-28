@@ -2,7 +2,8 @@
 
 Cases 1 (exponential of a rational function), 2 (dihedral: sqrt(U) exp(+- K/2 int dx/U)), 3 (finite primitive
 group, detected with the degree of the polynomial for w = y'/y) and 4 (no Liouvillian solution); the same through
-dsolve. Every explicit solution is substituted back at rational points (certified balls, 30 digits)."""
+dsolve. Every explicit solution is substituted back at rational points (certified balls, 30 digits). Poles at
+irrational algebraic numbers run over their splitting field (W9-4)."""
 
 import pytest
 
@@ -152,9 +153,70 @@ def test_cut_off_search_is_not_a_proof():
         kovacic(0, b, x, max_degree=0)
 
 
-def test_irrational_poles_are_reported():
-    with pytest.raises(UnsupportedDomainError, match="number field"):
-        kovacic(0, 1 / (x**2 - 2)**2, x)
+_WM = 1 / ((x**2 + 1) * (x**2 - 2))
+H = R(1, 2)
+
+NUMBER_FIELD_ROWS = [   # (name, a, b, case): y'' + a y' + b y = 0 with poles at irrational algebraic numbers
+    ("legendre-sqrt2", -2*x/(2 - x**2), 6/(2 - x**2), 1),           # P_2(x/sqrt 2), Q_2 with log(x -+ sqrt 2)
+    ("chebT-sqrt2", -x/(2 - x**2), 9/(2 - x**2), 1),                # T_3(x/sqrt 2), sqrt(x^2 - 2) U_2
+    ("gegen-sqrt3", -3*x/(3 - x**2), 8/(3 - x**2), 1),              # U_2(x/sqrt 3), algebraic second solution
+    ("legendre-golden", (2*x - 1)/(x**2 - x - 1), -6/(x**2 - x - 1), 1),   # Legendre in (2x - 1)/sqrt 5
+    ("irrexp-sqrt2", 0, -(1 - 2*x)/(x**2 - 2)**2, 1),               # exponents 1 - sqrt2/4, sqrt2/4 in K: d = 0
+    ("omega", 0, 2*x/(x**2 + x + 1)**2, 1),                         # poles at the cube roots of unity: atan form
+    ("cuberoot", 0, -(1 - 3*x**2)/(x**3 - 2)**2, 1),                # splitting field of x^3 - 2 (degree 6)
+    ("mixed-i-sqrt2", 0, -(w.diff(_WM, x) + _WM**2), 1),            # Q(sqrt 2, i)
+    ("kov2-sqrt2", 0, None, 2),                                     # dihedral pulled back by x^2/2
+    ("kov2-sqrt3-trig", 0, None, 2),                                # dihedral, K^2 < 0: cos/sin
+    ("kov3-tetra-sqrt2", 0, None, 3),                               # tetrahedral pulled back by x^2/2: Klein 2F1
+]
+_PULLED = {"kov2-sqrt2": (H, H, R(1, 3), x**2 / 2), "kov2-sqrt3-trig": (R(1, 3), H, H, x**2 / 3),
+           "kov3-tetra-sqrt2": (H, R(1, 3), R(1, 3), x**2 / 2)}
+
+
+@pytest.mark.parametrize("name, a, b, case", NUMBER_FIELD_ROWS, ids=[r[0] for r in NUMBER_FIELD_ROWS])
+def test_number_field_poles(name, a, b, case):
+    """W9-4: poles at irrational algebraic numbers, computed over their splitting field; the basis is checked
+    exactly inside kovacic (K(x)) and here numerically (30 digits)."""
+    if b is None:
+        b = _pull(*_PULLED[name])
+    res = kovacic(a, b, x)
+    assert res.case == case and res.basis
+    check_basis(a, b, res.basis)
+    text = str(res.basis)
+    if name != "cuberoot":
+        assert "root(" not in text                                  # quadratic fields print with sqrt
+    if case == 3:
+        assert all("hypergeometric2F1" in str(v) for v in res.basis)
+
+
+def test_number_field_former_limitation():
+    res = kovacic(0, 1 / (x**2 - 2)**2, x)                          # was "a number field is needed"
+    assert res.case == 1 and "sqrt(2)" in str(res.basis)
+    check_basis(0, 1 / (x**2 - 2)**2, res.basis)
+
+
+def test_number_field_real_forms():
+    assert "atan" in str(kovacic(0, 2*x/(x**2 + x + 1)**2, x).basis[0])          # conjugate complex residues
+    assert "2^(1/3)" in str(kovacic(0, -(1 - 3*x**2)/(x**3 - 2)**2, x).basis[0])
+
+
+def test_leading_coefficient_square_root():
+    """the square root of a non-square leading coefficient of r is adjoined (u'' = (2 + 2/x^2) u)."""
+    b = -(2 + 2 / x**2)
+    res = kovacic(0, b, x)
+    assert res.case == 1 and "exp(sqrt(2) * x)" in str(res.basis)
+    check_basis(0, b, res.basis)
+    assert str(kovacic(0, 3 + 0 * x, x).basis) == "[cos(sqrt(3) * x), sin(sqrt(3) * x)]"
+
+
+def test_dsolve_number_field_poles():
+    eq = w.diff(y(x), x, 2) - (1 - 2*x) / (x**2 - 2)**2 * y(x)
+    sol = dsolve(eq, y(x))
+    assert "sqrt(2)" in str(sol)
+    res = substitute_function(eq, y, lambda t: w.substitute(sol, {x: t}))
+    consts = {w.symbol("C1"): R(2, 3), w.symbol("C2"): R(-3, 5)}
+    for p in (R(2, 5), R(3, 7)):
+        assert abs(complex(w.evaluate(w.substitute(res, {**consts, x: p}), backend="arb", digits=30))) < 1e-15
 
 
 @pytest.mark.parametrize("eq, kind", [
@@ -184,8 +246,8 @@ def test_dsolve_reports_the_proof_of_non_liouvillian():
 
 
 @pytest.mark.parametrize("eq, head", [
-    (w.diff(y(x), x, 2) + (x**2 + 1) * y(x), "hypergeometric1F1"),                    # Weber (parabolic cylinder)
-    (w.diff(y(x), x, 2) - (x**2 + 2*x + 3) * y(x), "hypergeometric1F1"),
+    (w.diff(y(x), x, 2) + (x**2 + 1) * y(x), "parabolicCylinderD"),                   # Weber (parabolic cylinder)
+    (w.diff(y(x), x, 2) - (x**2 + 2*x + 3) * y(x), "parabolicCylinderD"),
     (w.diff(y(x), x, 2) + w.diff(y(x), x) + x * y(x), "airyAi"),                       # Airy after the gauge
     (x**2 * w.diff(y(x), x, 2) + x * w.diff(y(x), x) + (4*x**4 - R(4, 9)) * y(x), "besselJ"),   # Lommel
     (w.diff(y(x), x, 2) + (w.exp(2*x) - R(1, 9)) * y(x), "besselJ"),                   # z = exp(x)

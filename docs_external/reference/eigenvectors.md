@@ -1,17 +1,25 @@
 # eigenvectors
 
-> `eigenvectors(matrix, b=None, *, digits=15, **options)`  
-> Numerical normalized right eigenvectors as columns.
+> `eigenvectors(matrix, b=None, *, digits=None, **options)`  
+> Exact eigenvectors of exact input, numerical normalized right eigenvectors otherwise; columns.
 
 *Module:* `wolfsymb`
 
 ## Details
 
+- Without digits/options an exact ordinary matrix gives its exact eigenvectors as columns (matrices.exact_eigensystem: Mathematica order and normalization, zero columns for defective eigenvalues); digits (default 15 for approximate input) selects the numerical solver.
 - Uses eigensystem and raises for incomplete convergence. Python vectors are columns; script/Mathematica vectors are rows. Repeated Hermitian eigenvalues are checked through invariant subspaces, not arbitrary basis phases. A defective general matrix need not supply an independent eigenbasis; inspect conditioning and residuals with eigensystem.
 
 ## Examples
 
 ### Basic examples
+
+```python
+eigenvectors([[2,1],[1,2]])
+```
+```text
+= [[1, -1], [1, 1]]
+```
 
 ```python
 eigenvectors([[2,1],[1,2]],digits=50).shape
@@ -39,7 +47,7 @@ numericEigenvectors({{2,1},{1,2}},30)
 | Option | Type | Default | Meaning |
 |---|---|---|---|
 | `b` |  | `None` |  |
-| `digits` |  | `15` | correct significant digits of numerical results |
+| `digits` |  | `None` | correct significant digits of numerical results |
 
 ## Errors
 

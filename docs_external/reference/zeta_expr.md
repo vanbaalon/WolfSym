@@ -74,6 +74,12 @@ expression, or None when a prime factor of n exceeds 61
   closed forms); Galois groups by relative resolvents (R. P. Stauduhar, *The determination of Galois groups*,
   Math. Comp. 27 (1973); L. Soicher, J. McKay, J. Number Theory 20 (1985)); the exact certificate uses a primitive
   element (R. Loos, *Computing in algebraic extensions*, 1983). Reimplemented from the papers; no GPL code.
+- Solvable imprimitive polynomials of degree 6 to 10 (sextics, octics, nonics, ...): the subfield tower of a block
+  system of the Galois group (Galois correspondence; block systems by M. D. Atkinson, *An algorithm for finding the
+  blocks of a permutation group*, Math. Comp. 29 (1975)), the relative polynomial of a block written over the
+  subfield by interpolation over the conjugate blocks and checked by exact division in Q[t]/(m_beta), and the
+  quadratic, Cardano or Ferrari formula over the subfield (Lagrange resolvents of the block action); Galois groups
+  and the root labelling from `galois_group` (Stauduhar; C. Fieker, J. Klüners, LMS J. Comput. Math. 17 (2014)).
 
 ## Related functions
 

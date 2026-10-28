@@ -8,6 +8,7 @@
 #include "core/deadline.hpp"
 #include "core/sha256.hpp"
 #include "expr/expr.hpp"
+#include "expr/ops.hpp"
 #include "io/lower.hpp"
 #include "poly/poly.hpp"
 #include "tools/simplify.hpp"
@@ -300,4 +301,49 @@ TEST_CASE("optional search contracts preserve explicit empty catalogues and boun
     REQUIRE(zero.value==e);REQUIRE(zero.states==0);REQUIRE(zero.status=="time");REQUIRE_FALSE(zero.search_complete);
     options.seconds=5;options.max_actions=1;auto one=simplify(e,strategy,options);REQUIRE(one.actions_attempted==1);REQUIRE_FALSE(one.search_complete);
     options.max_actions=-1;options.max_depth=0;auto depth=simplify(e,strategy,options);REQUIRE(depth.value==e);REQUIRE(depth.states==0);REQUIRE_FALSE(depth.search_complete);
+}
+
+TEST_CASE("default proposals use free symbols and occurrences as the uncached definitions (W9-2)", "[tools][simplify]") {
+    // The search caches free symbols per node (from the children's sets) and tests "a term shares a symbol" on those
+    // sets; the proposals must be those of free_symbols / depends_on / denominator node by node, also around a
+    // rootSum (which binds its last argument: free in neither the free set nor a merge reason, but an occurrence).
+    Context* ctx = Context::default_context();
+    Expr t = V("t"), a = V("a"), b = V("b"), x = V("x");
+    Expr rs = call(ctx->builtin(Builtin::RootSum), {add(pow_si(t, 3), add(t, integer(ctx, 1))), add(mul(t, a), b), t}, ctx);
+    std::vector<Expr> inputs = {add(ctx, {rs, mul(a, x), t}), add(ctx, {rs, pow(add(x, integer(ctx, 1)), integer(ctx, -1)), b}),
+                                S("1/x + 1/(x + 1) + (y + 1)^2"), S("a*x + b*y + c + x*y/(z + 1)")};
+    for (const Expr& e : inputs) {
+        INFO(to_mathematica(e));
+        std::vector<Action> got = default_actions(e, 1000);
+        // the root's own proposals, after the whole-expression rewrites (none here: no assumptions, trig, exp/log)
+        std::vector<Action> want;
+        for (const char* op : {"expand", "together", "cancel", "factor", "factor_terms"}) want.push_back(Action{{}, op, {}, "", Expr(), 0});
+        std::vector<Expr> syms = free_symbols(e);
+        for (size_t s = 0; s < syms.size() && s < 3; ++s) {
+            want.push_back(Action{{}, "apart", {}, "", syms[s], 0});
+            want.push_back(Action{{}, "collect", {}, "", syms[s], 0});
+        }
+        std::vector<Expr> args = args_view(e);
+        int pairs = 0;
+        for (size_t i = 0; i < args.size() && pairs < 10; ++i)
+            for (size_t j = i + 1; j < args.size() && pairs < 10; ++j) {
+                auto frac = [](const Expr& u) { return !is_one(denominator(u)); };
+                bool fractions = frac(args[i]) || frac(args[j]);
+                bool shared = false;
+                for (const Expr& s : free_symbols(args[i]))
+                    if (depends_on(args[j], s)) shared = true;
+                if (!fractions && !shared) continue;
+                want.push_back(Action{{}, "merge_terms", {(int)i, (int)j}, "together", Expr(), 0});
+                if (!fractions) want.push_back(Action{{}, "merge_terms", {(int)i, (int)j}, "factor", Expr(), 0});
+                ++pairs;
+            }
+        REQUIRE(got.size() >= want.size());
+        for (size_t k = 0; k < want.size(); ++k) {
+            REQUIRE(got[k].path.empty());
+            REQUIRE(got[k].op == want[k].op);
+            REQUIRE(got[k].var == want[k].var);
+            REQUIRE(got[k].indices == want[k].indices);
+            REQUIRE(got[k].inner_op == want[k].inner_op);
+        }
+    }
 }

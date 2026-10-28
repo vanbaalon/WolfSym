@@ -186,6 +186,7 @@ from .api import (
     weierstrassSigma,
     expIntegralEi,
     expIntegralE,
+    parabolicCylinderD,
     sinIntegral,
     cosIntegral,
     sinhIntegral,

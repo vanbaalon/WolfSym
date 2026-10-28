@@ -22,6 +22,7 @@ from __future__ import annotations
 from fractions import Fraction
 
 from . import api
+from . import simppipe as _pipe
 from .simprules import F_HALF_OF_POW, F_MUL_HALF_POW, F_MUL_TWO_POWS, F_POW_BASE_MUL, ask, profile  # per-call memos
 
 __all__ = ["powsimp", "power_simplify", "has_powsimp_candidates", "SCRIPT_FUNCTIONS"]
@@ -221,27 +222,45 @@ def _merge_product(node, positive, strict=False):
         if ex is None:
             continue
         groups.setdefault(ex, []).append(i)
+    # b^(-e) with b > 0 joins the group of exponent e as (1/b)^e: sqrt(a)/sqrt(b) = sqrt(a/b) (b > 0 fixes the branch)
+    inverted: dict = {}
+    for ex in list(groups):
+        q = _frac(ex)
+        if q is not None and q < 0 and q.denominator != 1 and -ex in groups:
+            moved = [i for i in groups[ex] if positive(node.args[i].args[0])]
+            if moved:
+                groups[-ex] = groups[-ex] + moved
+                groups[ex] = [i for i in groups[ex] if i not in moved]
+                inverted.update((i, node.args[i].args[0] ** -1) for i in moved)
     used: set = set()
     new_factors = []
     for ex, idx in groups.items():
-        good = [i for i in idx if positive(node.args[i].args[0])]
+        good = [i for i in idx if i in inverted or positive(node.args[i].args[0])]
         rest = [i for i in idx if i not in good]
         if good and len(rest) == 1:     # a > 0: a^n b^n = (a b)^n for any b and n (arg(a b) = arg b)
             good = good + rest
         if len(good) < 2:
             continue
-        base = node.args[good[0]].args[0]
+        base = inverted.get(good[0], node.args[good[0]].args[0])
         for i in good[1:]:
-            base = base * node.args[i].args[0]
+            base = base * inverted.get(i, node.args[i].args[0])
         group = api.mul(*[node.args[i] for i in good])
         cost = api.leaf_count(group)
         best = None
-        for b2 in (_distribute(base), _expanded(base)):     # the product itself, or its expansion (sqrt(2+r2) sqrt(2-r2))
+        quotient = any(i in inverted for i in good)
+        # a quotient is merged only when it cancels (sqrt(c^2 - v^2)/sqrt(1 - v^2/c^2) = sqrt(c^2)), never to the
+        # same-size sqrt(x/y)
+        candidates = (_distribute(base), _expanded(base))
+        if quotient:
+            b2 = api.cancel(api.together(base))
+            parts = [api.leaf_count(node.args[i].args[0]) for i in good]
+            candidates = (b2,) if api.leaf_count(b2) < max(parts) else ()
+        for b2 in candidates:     # the product itself, or its expansion (sqrt(2+r2) sqrt(2-r2))
             f = b2 ** ex
             c = api.leaf_count(f)
             # a single power may tie (compared as a group: the surrounding product only changes its factor count);
             # anything else (the kernel split it again, or it evaluated) must be strictly smaller
-            ok = c < cost if (f.kind != "pow" or strict) else c <= cost
+            ok = c < cost - 1 if quotient else c < cost if (f.kind != "pow" or strict) else c <= cost
             if ok and (best is None or c < best[0]):
                 best = (c, f)
         if best is None:
@@ -379,6 +398,8 @@ def powsimp(expr, facts=None, *, powers: bool = True, logs: bool = True, strict:
     one family off; ``strict=True`` (the pre-search call of ``simplify``) accepts a merge only when the group
     gets strictly smaller, so factors that may still cancel against others are not fused."""
     e = api._as_expr(expr)
+    if _pipe.active():          # the same passes in C++ (cpp/simplify/powsimp.cpp, wave 10)
+        return _pipe.powsimp(e, facts if facts is not None else _facts(), powers, logs, strict)
     if not has_powsimp_candidates(e):
         return e
     if logs:

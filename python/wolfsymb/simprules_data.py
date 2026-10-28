@@ -422,3 +422,19 @@ RULES_W6 = [
     _r("cosDoubleOverDiff", "trig", "cos(2*x)/(cos(x) - sin(x))", "cos(x) + sin(x)", "x"),
     _r("cosDoubleOverSum", "trig", "cos(2*x)/(cos(x) + sin(x))", "cos(x) - sin(x)", "x"),
 ]
+
+# Wave 9 (W9-5): the corpus-1 rows still above Mathematica's leaf count. Plain lhs -> rhs rules of the existing kinds.
+RULES_W6 += [
+    # |x||y| = |x y| for every complex x, y; log of a product of nonnegative reals (log 0 = -oo on both sides)
+    _r("logAbsSum", "explog", "log(abs(x)) + log(abs(y))", "log(abs(x*y))", "xy"),
+    # |x^a| = x^a for x > 0 and real a (abs(sqrt(x)) with x > 0)
+    _r("absRealPowerPositive", "abs", "abs(x^a)", "x^a", "xa", [["0 < x", "element(a, reals)"]]),
+    # theta = acos(1/x) lies in [0, pi/2) for x >= 1 and tan(theta) = sqrt(x^2 - 1)
+    _r("atanSqrtToAcos", "inverse", "atan(sqrt(x^2 - 1))", "acos(1/x)", "x", [["1 <= x"]]),
+    # fractionalPart(x) = x - truncate(x) (Mathematica's FractionalPart): x itself on (-1, 1)
+    _r("fracUnitInterval", "floor", "fractionalPart(x)", "x", "x", [["-1 < x", "x < 1"]]),
+    _r("maxMinusMin", "piecewise", "max(x, y) - min(x, y)", "abs(x - y)", "xy",
+       [["element(x, reals)", "element(y, reals)"]]),
+    # H(z + 1) = H(z) + 1/(z + 1) (DLMF 25.11 via psi(z + 2) = psi(z + 1) + 1/(z + 1))
+    _r("harmonicShift", "special", "harmonicNumber(x + 1) - harmonicNumber(x)", "1/(x + 1)", "x"),
+]

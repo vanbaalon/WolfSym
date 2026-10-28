@@ -92,7 +92,8 @@ RESIDUES = [
 def test_contour_integrals(f, lo, hi, assume, want, sample):
     r, codes = run(f, lo, hi, assume)
     assert close(r, want, sample), (r, want)
-    assert lastMethod()["method"] == "residues"
+    # rational integrands without parameters take the (cheaper) antiderivative route first (W9-3)
+    assert lastMethod()["method"] in ("residues", "rational antiderivative", "binomial (Euler)")
     assert "W_PRINCIPAL" not in codes
 
 

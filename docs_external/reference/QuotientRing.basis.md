@@ -22,7 +22,7 @@
 R.basis
 ```
 ```text
-= [2 * xp^2 * g - 2 * xp * u + 2 * g - I * xp, 2 * xm^2 * g - 2 * xm * u + 2 * g + I * xm]
+= [2 * g * xp^2 - 2 * u * xp + 2 * g - I * xp, 2 * g * xm^2 - 2 * u * xm + 2 * g + I * xm]
 ```
 
 ```python

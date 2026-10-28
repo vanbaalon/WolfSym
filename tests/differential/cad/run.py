@@ -132,6 +132,26 @@ CASES = [
     ("ph11", "qe", "eq(x^2 + y^2, r^2) && x + y > 1 && r > 0", "r", [("exists", "x y")], "Resolve[Exists[{x, y}, x^2 + y^2 == r^2 && x + y > 1 && r > 0], Reals]"),
     ("ph12", "qe", "eq(s, x + y) && x > m && y > m && eq(x*y, 1)", "m s", [("exists", "x y")], "Resolve[Exists[{x, y}, s == x + y && x > m && y > m && x y == 1], Reals]"),
     ("ph13", "qe", "t <= 0 || t^3 + a*t^2 + b*t + 1 > 0", "a b", [("forAll", "t")], "Resolve[ForAll[t, t > 0 \\[Implies] t^3 + a t^2 + b t + 1 > 0], Reals]"),
+    # wave 8: low-degree parametric quantifier elimination (virtual substitution for two existential variables)
+    ("lp01", "qe", "x >= 0 && y >= 0 && x + y <= 1 && a*x + b*y >= c", "a b c", [("exists", "x y")], "Resolve[Exists[{x, y}, x >= 0 && y >= 0 && x + y <= 1 && a x + b y >= c], Reals]"),
+    ("lp02", "qe", "a*x + y <= 1 && x - b*y >= 2 && x >= 0 && y >= 0", "a b", [("exists", "x y")], "Resolve[Exists[{x, y}, a x + y <= 1 && x - b y >= 2 && x >= 0 && y >= 0], Reals]"),
+    ("lp03", "qe", "eq(x + y + z, 1) && x >= 0 && y >= 0 && z >= 0 && eq(a*x + b*y + c*z, 0)", "a b c", [("exists", "x y z")], "Resolve[Exists[{x, y, z}, x + y + z == 1 && x >= 0 && y >= 0 && z >= 0 && a x + b y + c z == 0], Reals]"),
+    ("vs01", "qe", "x^2 + y^2 <= r && x + y >= s", "r s", [("exists", "x y")], "Resolve[Exists[{x, y}, x^2 + y^2 <= r && x + y >= s], Reals]"),
+    ("vs02", "qe", "eq(x^2 + y^2, 1) && eq(y, a*x + b)", "a b", [("exists", "x y")], "Resolve[Exists[{x, y}, x^2 + y^2 == 1 && y == a x + b], Reals]"),
+    ("vs03", "qe", "eq(x*y, 1) && eq(a*x + b*y, 1)", "a b", [("exists", "x y")], "Resolve[Exists[{x, y}, x y == 1 && a x + b y == 1], Reals]"),
+    ("vs04", "qe", "eq(y, x^2 + a) && eq(x + y, b)", "a b", [("exists", "x y")], "Resolve[Exists[{x, y}, y == x^2 + a && x + y == b], Reals]"),
+    ("vs05", "qe", "(x - a)^2 + (y - b)^2 < 1 && x > 0 && y > 0", "a b", [("exists", "x y")], "Resolve[Exists[{x, y}, (x - a)^2 + (y - b)^2 < 1 && x > 0 && y > 0], Reals]"),
+    ("vs06", "qe", "eq(x^2 + a*y^2, 1) && eq(x + y, b)", "a b", [("exists", "x y")], "Resolve[Exists[{x, y}, x^2 + a y^2 == 1 && x + y == b], Reals]"),
+    ("vs07", "qe", "a*x^2 + y^2 <= 1 && x >= 1 && y >= c", "a c", [("exists", "x y")], "Resolve[Exists[{x, y}, a x^2 + y^2 <= 1 && x >= 1 && y >= c], Reals]"),
+    ("vs08", "qe", "eq(x + y, p) && eq(x*y, q) && x > 0 && y > 0", "p q", [("exists", "x y")], "Resolve[Exists[{x, y}, x + y == p && x y == q && x > 0 && y > 0], Reals]"),
+    ("vs09", "qe", "eq(x^2 - y^2, a) && eq(x*y, b)", "a b", [("exists", "x y")], "Resolve[Exists[{x, y}, x^2 - y^2 == a && x y == b], Reals]"),
+    ("vs10", "qe", "y >= x^2 && y <= a*x + b", "a b", [("exists", "x y")], "Resolve[Exists[{x, y}, y >= x^2 && y <= a x + b], Reals]"),
+    ("vs11", "qe", "eq(t^2 + u^2, 1) && a*t + b*u > c", "a b c", [("exists", "t u")], "Resolve[Exists[{t, u}, t^2 + u^2 == 1 && a t + b u > c], Reals]"),
+    ("vs12", "qe", "x^2 + y^2 <= 1 && (x - a)^2 + y^2 <= 1", "a", [("exists", "x y")], "Resolve[Exists[{x, y}, x^2 + y^2 <= 1 && (x - a)^2 + y^2 <= 1], Reals]"),
+    ("vs13", "qe", "x >= 0 && y >= 0 && eq(x + y, 1) && a*x^2 + b*y^2 <= c", "a b c", [("exists", "x y")], "Resolve[Exists[{x, y}, x >= 0 && y >= 0 && x + y == 1 && a x^2 + b y^2 <= c], Reals]"),
+    ("vs14", "qe", "eq(x^2 + y^2, r^2) && eq((x - d)^2 + y^2, s^2)", "d r s", [("exists", "x y")], "Resolve[Exists[{x, y}, x^2 + y^2 == r^2 && (x - d)^2 + y^2 == s^2], Reals]"),
+    ("vs15", "qe", "eq(a*x + b*y, c) && eq(d*x - y, 0) && x > 0", "a b c d", [("exists", "x y")], "Resolve[Exists[{x, y}, a x + b y == c && d x - y == 0 && x > 0], Reals]"),
+    ("vs16", "qe", "x^2 + y^2 < 1 && a*x + b*y > 1", "a b", [("exists", "x y")], "Resolve[Exists[{x, y}, x^2 + y^2 < 1 && a x + b y > 1], Reals]"),
 ]
 
 

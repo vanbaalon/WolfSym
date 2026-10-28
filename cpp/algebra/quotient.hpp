@@ -26,6 +26,13 @@ MonomialOrder monomial_order_from_name(const std::string& name);  // "lex" | "de
 void set_groebner_engine(const std::string& name);
 std::string groebner_engine();
 
+// The reduced basis of a small system with rational coefficients by Buchberger's algorithm,
+// each element monic, when it finishes within `units` reduction steps and pairs (polynomials of
+// at most max_terms terms); nullopt otherwise. For tiny inputs this beats the multi-modular F4
+// driver, whose fixed cost is several prime images.
+std::optional<std::vector<Expr>> groebner_basis_small(const std::vector<Expr>& polys, const std::vector<Expr>& gens,
+                                                      MonomialOrder order, long units, long max_terms);
+
 class QuotientRing {
 public:
     // Relations are expressions equal to zero; they must be polynomial in the

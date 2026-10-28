@@ -1,5 +1,10 @@
 """Exact matrix adapters over the existing Q(i)(parameters) linear engine.
 
+Determinants and inverses over Q(symbols) use native fraction-free elimination (cpp/linear/symbolic_matrix.hpp:
+E. H. Bareiss, Math. Comp. 22 (1968); the Gauss-Jordan form after P. Nakos, P. Turner, R. Williams, SIGSAM Bull. 31
+(1997)). Exact eigensystems (``exact_eigensystem``) work over the number field of each irreducible characteristic
+factor (as linsys.jordan_form; M. Giesbrecht, SIAM J. Comput. 24 (1995)) with Mathematica's order and normalization.
+
 SparseArray uses zero-based tuple indices in Python, first entry wins. Script
 and Mathematica rules are one-based. Generic pivot conditions are sufficient,
 not an exhaustive stratification of parameter space.
@@ -16,7 +21,7 @@ from .errors import UnsupportedDomainError
 
 __all__ = ["PackedMatrix", "packed_matrix", "normal", "SparseArray", "linear_solve", "LinearSolveFunction", "row_reduce", "matrix_rank",
            "null_space", "coefficient_arrays", "matrix_power", "matrix_dot", "matrix_transpose",
-           "matrix_det", "matrix_inverse", "lattice_reduce"]
+           "matrix_det", "matrix_inverse", "lattice_reduce", "exact_eigensystem", "exact_eigenvectors"]
 
 MAX_DENSE = 100000
 MAX_AXIS = 100000
@@ -597,11 +602,65 @@ def _identity(n):
     return SparseArray({(i, i): 1 for i in range(n)}, (n, n))
 
 
+def _symbolic(op, matrix, assumptions, report):
+    """Native exact det/inverse over Q(symbols) (cpp/linear/symbolic_matrix.hpp: Bareiss fraction-free elimination
+    on the polynomial matrix, one gcd per inverse entry) for dense input without assumptions; None otherwise."""
+    if assumptions is not None or current_assumptions().predicates:
+        return None
+    if isinstance(matrix, SparseArray):
+        if len(matrix.shape) != 2 or matrix.shape[0] != matrix.shape[1] or matrix.shape[0] > 64:
+            return None
+        n = matrix.shape[0]
+        zero = api.number(0)
+        entries = [matrix.entries.get((i, j), zero) for i in range(n) for j in range(n)]
+    elif isinstance(matrix, (list, tuple)) and matrix and all(isinstance(r, (list, tuple)) for r in matrix):
+        n = len(matrix)
+        if n > 64 or any(len(r) != n for r in matrix):
+            return None
+        entries = [v for r in matrix for v in r]
+        if not all(type(v) is api.Expr for v in entries):
+            try:
+                entries = [v if isinstance(v, api.Expr) else _scalar(v) for v in entries]
+            except UnsupportedDomainError:
+                return None
+    else:
+        return None
+    native = api._core.symbolic_matrix(op, entries, n)
+    if native is None:
+        return None
+    conditions = list(_SOURCE_DOMAIN.get())
+    if not native[-1]:                      # source denominators: their domain conditions, as _prepare keeps them
+        from .domain import domain_info
+        for v in entries:
+            if v.kind != "number":
+                conditions.extend(domain_info(v).conditions())
+    facts = current_assumptions()
+    if op == "det":
+        return native[0] if not conditions and not report else _finish(native[0], facts, conditions, report)
+    values, det = native[0], native[1]
+    rows = [values[i * n:(i + 1) * n] for i in range(n)]
+    value = SparseArray({(i, j): v for i, r in enumerate(rows) for j, v in enumerate(r) if v != 0}, (n, n)) \
+        if isinstance(matrix, SparseArray) else rows
+    if not report:
+        # det != 0 is carried by the entries themselves (each is a quotient by a factor of det, as Mathematica's
+        # Inverse): only the source restrictions are announced
+        return _finish(value, facts, conditions, report) if conditions else value
+    unknown = ()
+    if api.free_symbols(det):
+        condition = api.ne(det, 0)
+        conditions.append(condition)
+        unknown = (condition,)
+    return _finish(value, facts, conditions, report, _unknown_conditions=unknown, method="fraction_free")
+
+
 def matrix_inverse(matrix, *, assumptions=None, report=False):
     """Exact square inverse, rejecting singular matrices and retaining generic conditions."""
     fast = _rational("inverse", matrix, assumptions=assumptions, report=report)
     if fast is not None:
         return fast["result"]
+    native = _symbolic("inverse", matrix, assumptions, report)
+    if native is not None:
+        return native
     a, facts, conditions = _prepare(matrix, assumptions)
     if a.shape[0] != a.shape[1]:
         raise UnsupportedDomainError("Inverse requires a square matrix")
@@ -643,6 +702,9 @@ def matrix_det(matrix, *, assumptions=None, report=False):
     fast = _rational("det", matrix, assumptions=assumptions, report=report)
     if fast is not None:
         return fast["result"]
+    native = _symbolic("det", matrix, assumptions, report)
+    if native is not None:
+        return native
     a, facts, conditions = _prepare(matrix, assumptions)
     n, m = a.shape
     if n != m:
@@ -705,3 +767,153 @@ def script_sparse(entries, shape, default=0):
     if not isinstance(entries, list) or any(not isinstance(r, Rule) or not isinstance(r[0], list) for r in entries):
         raise UnsupportedDomainError("SparseArray requires explicit index-list rules and dimensions")
     return SparseArray(((tuple(_integer(i)-1 for i in r[0]), r[1]) for r in entries), shape)
+
+
+# ------------------------------------------------------------------------------------------------ exact eigensystems
+
+def _ordered_values(values):
+    """Indices of exact numeric eigenvalues in Mathematica's Eigenvalues order: decreasing absolute value, ties by
+    increasing real part, then decreasing imaginary part (I before -I, -1 before 1, a conjugate pair with the positive
+    imaginary part first). None when a value has free symbols (then the factor order is kept, as Mathematica keeps
+    its symbolic order)."""
+    if any(api.free_symbols(v) for v in values):
+        return None
+    keys = []
+    for v in values:
+        z = complex(api.evaluate(v, backend="arb", digits=30))
+        keys.append((-round(abs(z), 12), round(z.real, 12), -round(z.imag, 12)))
+    return sorted(range(len(values)), key=lambda i: keys[i])
+
+
+def _null_rows(F, M, ncols, simplest=False):
+    """Mathematica's NullSpace basis of {v : M v = 0}: from the reduced row echelon form, one vector per free
+    column with that coordinate 1 and the other free ones 0, the free columns in decreasing order. ``simplest``
+    chooses the pivot with the fewest leaves (expressions; the echelon form is the same, only its writing changes)."""
+    M = [list(r) for r in M]
+    pivots, r = [], 0
+    for c in range(ncols):
+        cand = [i for i in range(r, len(M)) if not F.is_zero(M[i][c])]
+        if not cand:
+            continue
+        p = min(cand, key=lambda i: api.leaf_count(M[i][c])) if simplest else cand[0]
+        M[r], M[p] = M[p], M[r]
+        inv = F.inv(M[r][c])
+        M[r] = [F.mul(inv, x) for x in M[r]]
+        for i in range(len(M)):
+            if i != r and not F.is_zero(M[i][c]):
+                f = M[i][c]
+                M[i] = [F.sub(x, F.mul(f, y)) for x, y in zip(M[i], M[r])]
+        pivots.append(c)
+        r += 1
+        if r == len(M):
+            break
+    basis = []
+    for f in reversed([c for c in range(ncols) if c not in pivots]):
+        v = [F.zero] * ncols
+        v[f] = F.one
+        for row, p in zip(M[:r], pivots):
+            v[p] = F.neg(row[f])
+        basis.append(v)
+    return basis
+
+
+def _integral_vector(v):
+    """A vector of rationals times the lcm of its denominators (Mathematica's NullSpace over Q); others unchanged."""
+    from math import lcm
+    qs = [linsys_rational(x) for x in v]
+    if any(q is None for q in qs):
+        return v
+    m = lcm(*[q.denominator for q in qs]) if qs else 1
+    return [api.number(int(q * m)) for q in qs] if m != 1 else v
+
+
+def linsys_rational(x):
+    from .linsys import _rational as rational
+    return rational(x)
+
+
+def _eigen_rational(A):
+    """[(value, [vectors], multiplicity)] of a rational matrix: per irreducible factor m of the characteristic
+    polynomial, the eigenvectors of one formal root z are a nullspace over K = Q[z]/(m) (exact, no zero tests), then
+    each conjugate is substituted (rationals, radicals, root objects reduced to single roots as Mathematica does)."""
+    from . import linsys
+    from .algebraic import root_reduce
+    n = len(A)
+    out = []
+    for m, mult in linsys._factor_q(linsys._charpoly_q(A)):
+        F = linsys._NumberField(m)
+        z = F._gen()
+        N = [[F.sub(F.const(A[i][j]), z if i == j else F.zero) for j in range(n)] for i in range(n)]
+        basis = _null_rows(F, N, n)
+        for lam, _, _ in linsys._conjugates(m, False):
+            vecs = []
+            for v in basis:
+                vec = [linsys._elem_value(c, lam) for c in v]
+                if F.d >= 3:
+                    vec = [x if x.kind == "number" else root_reduce(x) for x in vec]
+                vecs.append(_integral_vector(vec) if F.d == 1 else vec)
+            out.append((lam, vecs, mult))
+    return out
+
+
+def _eigen_expr(A):
+    """The same over Q(i)(parameters) with eigenvalues from linear and quadratic characteristic factors (the
+    kernel's zero test decides the echelon form)."""
+    from . import linsys
+    from .script import _eigenvalues
+    F = linsys._ExprField()
+    n = len(A)
+    A = [[api._as_expr(x) for x in r] for r in A]
+    out = []
+    for lam in _eigenvalues(A):
+        for k, (mu, vecs, s) in enumerate(out):
+            if F.is_zero(mu - lam):
+                out[k] = (mu, vecs, s + 1)
+                break
+        else:
+            N = [[F.sub(A[i][j], lam if i == j else F.zero) for j in range(n)] for i in range(n)]
+            basis = _null_rows(F, N, n, simplest=True)
+            vecs = [[api.together(x) for x in v] for v in basis]
+            if not any(api.free_symbols(x) for v in vecs for x in v):
+                vecs = [_integral_vector(v) for v in vecs]
+            out.append((lam, vecs, 1))
+    return out
+
+
+def exact_eigensystem(matrix):
+    """``(values, vectors)`` of a square exact matrix as Mathematica's ``Eigensystem``: every eigenvalue repeated by
+    its algebraic multiplicity, each with its eigenvectors (a NullSpace basis of A - lambda I, the free coordinate 1,
+    rational vectors cleared of denominators) and zero vectors where the geometric multiplicity is smaller.
+    Numeric eigenvalues are ordered by decreasing absolute value (ties: decreasing argument).
+
+    Rational matrices work over the number field of each irreducible characteristic factor (``root`` objects for
+    degree >= 3); matrices with parameters or Gaussian entries need linear and quadratic characteristic factors.
+
+    >>> exact_eigensystem([[2, 1], [1, 2]])
+    ([3, 1], [[1, 1], [-1, 1]])"""
+    from . import linsys
+    a = _matrix(matrix)
+    n, m = a.shape
+    if n != m:
+        raise UnsupportedDomainError("Eigensystem requires a square matrix")
+    if n == 0:
+        return [], []
+    rows = a.normal()
+    if all(linsys._rational(x) is not None for r in rows for x in r):
+        groups = _eigen_rational([[linsys._rational(x) for x in r] for r in rows])
+    else:
+        groups = _eigen_expr(rows)
+    order = _ordered_values([g[0] for g in groups])
+    if order is not None:
+        groups = [groups[i] for i in order]
+    zero = [api.number(0)] * n
+    values, vectors = [], []
+    for lam, vecs, s in groups:
+        values += [lam] * s
+        vectors += vecs[:s] + [list(zero) for _ in range(s - len(vecs))]
+    return values, vectors
+
+
+def exact_eigenvectors(matrix):
+    """The eigenvectors of ``exact_eigensystem`` (a list of vectors, as Mathematica's ``Eigenvectors``)."""
+    return exact_eigensystem(matrix)[1]

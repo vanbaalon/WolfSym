@@ -18,6 +18,7 @@
 #include "poly/handle.hpp"
 #include "groebner/api.hpp"
 #include "linear/solve.hpp"
+#include "linear/symbolic_matrix.hpp"
 #include "codegen/codegen.hpp"
 #include "eta/eta.hpp"
 #include "io/lower.hpp"
@@ -130,6 +131,19 @@ void bind_algebra(nb::module_& m) {
     });
     rational_matrices::bind_packed(m);
     m.def("polynomial_matrix_solve", &polynomial_matrices::solve);
+    // W9-6: exact det / inverse over Q(symbols) by fraction-free elimination (cpp/linear/symbolic_matrix.hpp); None
+    // when an entry is outside Q(symbols).
+    m.def("symbolic_matrix", [](const std::string& op, const std::vector<Expr>& entries, size_t n) -> nb::object {
+        InterruptScope interrupt;
+        if (op == "det") {
+            bool polynomial = true;
+            auto d = symbolic_det(entries, n, &polynomial);
+            return d ? nb::cast(nb::make_tuple(*d, polynomial)) : nb::none();
+        }
+        auto r = symbolic_inverse(entries, n);
+        if (!r) return nb::none();
+        return nb::cast(nb::make_tuple(r->values, r->determinant, r->polynomial));
+    });
     m.def("coefficient_tensors", &coefficient_tensors);
     m.def("rational_matrix", &rational_matrices::dispatch, nb::arg("op"), nb::arg("left"), nb::arg("right").none(), nb::arg("exponent"), nb::arg("compact_threshold") = 0);
     // ---------------------------------------------------------------- quotient rings

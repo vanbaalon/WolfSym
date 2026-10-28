@@ -385,3 +385,77 @@ def test_script_names(capsys):
              'solveAlways(a*x + b = 2*x + 3, {x})')
     out = capsys.readouterr().out
     assert "2 <= a || a <= -2" in out and "a: 2" in out and "sqrt(1 - x^2)" in out
+
+
+# ---------------------------------------------------------------------------------------------------- wave 8
+
+def test_projection_honours_the_deadline():
+    """The fuzz-found 5-variable input whose CAD projection ran for minutes inside single FLINT discriminants: a
+    2 s limit gives the coded budget error (or an answer) within 2.5 s."""
+    import time
+    from wolfsymb import api
+    from wolfsymb.errors import WolfSymbError
+    f = parse("v^2 + z^2 + x^2 + y^2 + w^2 < 1 && x*y*z*v*w - 1/2 > 0 && x^2*z - 2*w - 3*y^2 > 0 && w^3 - w < y")
+    t = time.perf_counter()
+    try:
+        with api.time_limit(2):
+            find_instance_real(f, [x, y, z, w, v])
+    except WolfSymbError as ex:
+        assert getattr(ex, "code", "E_BUDGET_TIME") in ("E_BUDGET_TIME", "E_BUDGET_EXPANSION")
+    assert time.perf_counter() - t < 2.5
+
+
+@pytest.mark.parametrize("f,free,qv,want", [
+    ("eq(a*x + b*y, 1) && x^2 + y^2 < 1", "a b", "x y", "1 < a^2 + b^2"),               # nw03
+    ("eq(a*x + b*y + c, 0) && eq(x^2 + y^2, 1)", "a b c", "x y", "0 <= a^2 + b^2 - c^2"),  # nw06
+])
+def test_virtual_substitution_answers(f, free, qv, want):
+    out = resolve_real(parse(f), [("exists", [symbol(s) for s in qv.split()])], free=[symbol(s) for s in free.split()])
+    assert str(out) == str(parse(want))
+
+
+@pytest.mark.parametrize("f,free,qv", [
+    ("eq(a*x + b*y, 1) && x^2 + y^2 < 1", "a b", "x y"),
+    ("eq(a*x + b*y + c, 0) && eq(x^2 + y^2, 1)", "a b c", "x y"),
+    ("x^2 + y^2 < 1 && a*x + b*y > 1", "a b", "x y"),
+    ("eq(x^2 + y^2, r^2) && eq((x - d)^2 + y^2, s^2)", "d r s", "x y"),
+    ("eq(a*x + b*y, c) && eq(d*x - y, 0) && x > 0", "a b c d", "x y"),
+    ("eq(x^2 + a*y^2, 1) && eq(x + y, b)", "a b", "x y"),
+    ("eq(a*x^2 + b*x + c, 0)", "a b c", "x"),
+    ("eq(s, x + y) && x > m && y > m && eq(x*y, 1)", "m s", "x y"),
+])
+def test_virtual_substitution_is_exact(f, free, qv):
+    """The answer at rational parameter points equals the exact decision of the specialised closed formula."""
+    from fractions import Fraction
+    from wolfsymb import api
+    rng = random.Random(7)
+    F = parse(f)
+    fv = [symbol(s) for s in free.split()]
+    pre = [("exists", [symbol(s) for s in qv.split()])]
+    out = resolve_real(F, pre, free=fv)
+    for k in range(25):
+        pt = {p: api.number(Fraction(rng.randint(-4, 4), rng.choice([1, 2, 3])) if k > 5 else rng.choice([-1, 0, 1]))
+              for p in fv}
+        want = resolve_real(substitute(F, pt), pre, free=[])
+        got = substitute(out, pt)
+        if str(got) not in ("true", "false"):
+            got = resolve_real(got, [], free=[])
+        assert str(got) == str(want), (pt, out)
+
+
+def test_virtual_substitution_gives_way_above_degree_two():
+    # x^3: the decomposition answers (as before)
+    out = resolve_real(parse("eq(x^3 + a*x + b, 0) && x > 0 && eq(y, x)"), [("exists", [x, y])], free=[a, b])
+    assert out is not None and str(out) not in ("true", "false")
+
+
+def test_closed_formula_after_linear_elimination():
+    # every quantified variable is eliminated by the linear equations: the number is decided directly
+    assert str(resolve_real(parse("eq(2*y + 1, 0) && eq(x - 3, 0) && x + y > 2"), [("exists", [x, y])], free=[])) == "true"
+    assert str(resolve_real(parse("eq(2*y + 1, 0) && eq(x - 3, 0) && x + y > 3"), [("exists", [x, y])], free=[])) == "false"
+
+
+def test_substituted_bound_is_evaluated():
+    # hd05: over a = -2 the bounding polynomial is b^3 (3125 b^3 - 46656); its roots are written exactly
+    out = str(resolve_real(parse("x^6 + a*x^3 + b*x + 1 > 0"), forall=[x], free=[a, b]))
+    assert "3125*b^6 - 46656*b^3" not in out.replace(" ", "")

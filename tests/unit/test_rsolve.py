@@ -299,3 +299,34 @@ def test_script_bindings():
     assert out[0] == "3 * 2^n"
     assert "sqrt(5)" in out[1]
     assert out[2].replace(" ", "") in ("-1/(2*x-1)", "1/(1-2*x)")
+
+
+# ------------------------------------------------------------ W9-1: characteristic roots without the simplifier search
+
+@pytest.mark.parametrize("c1,c0,init,expected", [
+    (1, 1, (0, 1), "-sqrt(5) * ((-(sqrt(5) - 1) / 2)^n - ((sqrt(5) + 1) / 2)^n) / 5"),
+    (2, 1, (0, 1), "-sqrt(2) * ((1 - sqrt(2))^n - (sqrt(2) + 1)^n) / 4"),           # Mathematica's form
+    (4, -1, (1, 2), "((2 - sqrt(3))^n + (sqrt(3) + 2)^n) / 2"),
+    (1, 1, (2, 1), "(-(sqrt(5) - 1) / 2)^n + ((sqrt(5) + 1) / 2)^n"),
+])
+def test_quadratic_characteristic_roots_closed_form(c1, c0, init, expected):
+    # f(n+2) = c1 f(n+1) + c0 f(n): the roots are proved exactly and the constants fitted without simplify
+    lhs, rhs = f(n + 2), c1 * f(n + 1) + c0 * f(n)
+    sol = rsolve([(lhs, rhs), (f(0), init[0]), (f(1), init[1])], f(n), n)
+    assert str(sol) == expected
+    vals = [Fraction(init[0]), Fraction(init[1])]
+    for m in range(2, 12):
+        vals.append(c1 * vals[-1] + c0 * vals[-2])
+    for m, v in enumerate(vals):
+        assert abs(complex(ws.evaluate(api.substitute(sol, {n: ws.number(m)}), backend="arb", digits=30)) - float(v)) < 1e-9 * max(1, abs(v))
+
+
+def test_repeated_irrational_roots():
+    # (lambda^2 - lambda - 1)^2: n r^n terms, proved by the vanishing derivative of the characteristic polynomial
+    lhs = f(n + 4) - 2 * f(n + 3) - f(n + 2) + 2 * f(n + 1) + f(n)
+    sol = rsolve([lhs, f(0), f(1) - 1, f(2) - 1, f(3) - 2], f(n), n)
+    vals = [0, 1, 1, 2]
+    for m in range(4, 14):
+        vals.append(2 * vals[-1] + vals[-2] - 2 * vals[-3] - vals[-4])
+    for m, v in enumerate(vals):
+        assert abs(complex(ws.evaluate(api.substitute(sol, {n: ws.number(m)}), backend="arb", digits=30)) - v) < 1e-9 * max(1, abs(v))

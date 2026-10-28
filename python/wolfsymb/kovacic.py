@@ -25,9 +25,22 @@ it is returned (the integrals are replaced by a symbol W with W' = f and differe
 
 Arithmetic is exact over Q (own dense polynomials on Fractions; there is no python-flint). Square roots of
 rationals are carried as sums of rational multiples of sqrt(m), m squarefree, so that an irrational exponent
-cancelling in d is recognised. Limits, reported by `UnsupportedDomainError`: poles must be rational (a pole
-at a root of an irreducible factor of degree > 1 would need computing in a number field), and the leading
-coefficient a of [sqrt r] must be a rational square.
+cancelling in d is recognised.
+
+Number fields. Kovacic's algorithm works over any field of constants that contains the poles of r and the square
+roots it takes (Kovacic 1986 section 1; Ulmer-Weil 1996). When the denominator of r (or of a) has irreducible factors
+of degree > 1 over Q that Q(i) does not split, or a leading coefficient of [sqrt r] is not a square, the computation is
+rerun over a number field K = Q(theta): the splitting field of those factors (numberfield.splitting_field, primitive
+element and arithmetic in Q[t]/(h)), extended by the square roots that turn out to be needed (sqrt of a leading
+coefficient, i). The field elements are the class NQ (coordinates in 1, theta, ..., theta^(d-1)), swapped in for
+Fraction like GQ; the poles are the roots of the factors as elements of K, so conjugate exponents cancel exactly in
+d. The solutions print in the generators (sqrt(2), root(x^3 - 2, k), I); in exp(int w) the factors (x - c)^e of
+conjugate poles with equal e are grouped into q(x)^e (q the factor over Q) and a pair with opposite e into
+((x - c1)/(x - c2))^e. Over K each solution is verified exactly in K(x): its logarithmic derivative is rebuilt from
+the returned expression (powers with constant exponents, exp of rational functions) and substituted into the
+Riccati equation (for y1 W, W' = g, also 2 y1'/y1 + g'/g + a = 0; for case 2 additionally g^2 against the constant
+K, exactly at one point with algebraic numbers). Field degree at most 16 (sqrt of irrational exponents that are not
+squares in K are kept symbolic: such a search no longer proves case 4).
 
 Algorithms and credits:
   Kovacic, J. J., "An algorithm for solving second order linear homogeneous differential equations",
@@ -41,6 +54,8 @@ Algorithms and credits:
   Klein, F., "Vorlesungen ueber das Ikosaeder" (1884) (the invariants and the quotient maps of the groups).
   Smith, J. A., "A discussion and implementation of Kovacic's algorithm for ordinary differential
     equations", thesis, 2015 (pole-order necessary conditions and the search organisation).
+  Number fields: Kovacic 1986 (the algorithm over any field containing the poles), Ulmer-Weil 1996 (the same over
+    algebraic extensions of Q); the splitting field and primitive element from numberfield.py (Trager 1976, Loos 1983).
 Complexity: with k poles, p distinct values of d and degree bound D, case 1 and 2 cost O(k * v) for the
 dynamic programme (v = distinct partial sums) plus, per candidate, one linear system of size D over Q
 (O(D^3) Fraction operations). The cap `max_degree` (default 80) bounds D.
@@ -52,6 +67,7 @@ import contextvars
 import signal
 import threading
 from fractions import Fraction as Fr
+from math import gcd as _gcd
 
 from .errors import UnsupportedDomainError
 
@@ -146,16 +162,177 @@ class GQ:
         return f"({s.re}+{s.im}i)"
 
 
+class _NeedField(UnsupportedDomainError):
+    """The computation needs a number field: poles at roots of irreducible factors of degree > 1 (polys: extra
+    polynomials over Q, expressions in wsKovZ, whose roots must lie in it) or square roots (algs: AlgNums to adjoin).
+    An UnsupportedDomainError for the helpers used outside kovacic() (_exp_int over Q in calculus.py)."""
+
+    def __init__(self, polys=(), algs=()):
+        super().__init__("kovacic: a number field is needed (poles that are roots of irreducible polynomials of "
+                         "degree > 1, or a square root outside the field); kovacic() reruns over it")
+        self.polys, self.algs = list(polys), list(algs)
+
+
+class _NFS:
+    """State of the current number field K (set by _nf_install while Fr is NQ)."""
+    nf = None            # numberfield.NumberField
+    F = None             # its _Field (Q[t]/(h))
+    zeros = ()           # (0,) * (d - 1)
+    poles = []           # roots in K (NQ) of the factors over Q of the denominators
+    groups = []          # [(monic factor over Q as Fractions, [its roots in K])]
+    expr_cache = {}
+    const_cache = {}
+    sqrt_cache = {}
+
+
+class NQ:
+    """An element of the number field K = Q[t]/(h) of _NFS (coordinates in 1, t, ..., t^(d-1)); mixes with ints
+    and Fractions like Fraction."""
+
+    __slots__ = ("c",)
+
+    def __init__(self, a=0, b=1):
+        if isinstance(a, NQ):
+            self.c = a.c
+        else:
+            self.c = (Fraction_(a, b),) + _NFS.zeros
+
+    @staticmethod
+    def _mk(c):
+        z = NQ.__new__(NQ)
+        z.c = c
+        return z
+
+    @staticmethod
+    def _co(o):
+        if isinstance(o, NQ):
+            return o.c
+        if isinstance(o, (int, Fraction_)):
+            return (Fraction_(o),) + _NFS.zeros
+        return None
+
+    def is_rational(s):
+        return not any(s.c[1:])
+
+    def __add__(s, o):
+        if isinstance(o, (int, Fraction_)):
+            return NQ._mk((s.c[0] + o,) + s.c[1:])
+        o = NQ._co(o)
+        return NotImplemented if o is None else NQ._mk(tuple(u + v for u, v in zip(s.c, o)))
+
+    __radd__ = __add__
+
+    def __neg__(s):
+        return NQ._mk(tuple(-u for u in s.c))
+
+    def __sub__(s, o):
+        if isinstance(o, (int, Fraction_)):
+            return NQ._mk((s.c[0] - o,) + s.c[1:])
+        o = NQ._co(o)
+        return NotImplemented if o is None else NQ._mk(tuple(u - v for u, v in zip(s.c, o)))
+
+    def __rsub__(s, o):
+        return (-s) + o
+
+    def __mul__(s, o):
+        if isinstance(o, (int, Fraction_)):
+            return NQ._mk(tuple(u * o for u in s.c))
+        o = NQ._co(o)
+        if o is None:
+            return NotImplemented
+        if not any(o[1:]):
+            return NQ._mk(tuple(u * o[0] for u in s.c))
+        if not any(s.c[1:]):
+            return NQ._mk(tuple(s.c[0] * v for v in o))
+        return NQ._mk(_NFS.F.mul(s.c, o))
+
+    __rmul__ = __mul__
+
+    def _inv(s):
+        if not any(s.c[1:]):
+            return NQ._mk((1 / s.c[0],) + _NFS.zeros)
+        if not any(s.c):
+            raise ZeroDivisionError("NQ division by zero")
+        return NQ._mk(_NFS.F.inv(s.c))
+
+    def __truediv__(s, o):
+        if isinstance(o, (int, Fraction_)):
+            return NQ._mk(tuple(u / o for u in s.c))
+        o = NQ._co(o)
+        return NotImplemented if o is None else s * NQ._mk(o)._inv()
+
+    def __rtruediv__(s, o):
+        o = NQ._co(o)
+        return NotImplemented if o is None else NQ._mk(o) * s._inv()
+
+    def __eq__(s, o):
+        o = NQ._co(o)
+        return NotImplemented if o is None else s.c == o
+
+    def __hash__(s):
+        return hash(s.c[0]) if not any(s.c[1:]) else hash(s.c)
+
+    def __bool__(s):
+        return any(s.c)
+
+    def __lt__(s, o):                                       # an arbitrary total order (for sorted(poles))
+        return s.c < NQ._co(o)
+
+    def __repr__(s):
+        return f"NQ{s.c}"
+
+
+def _nf_alg(v):
+    """The algebraic number (AlgNum) of a field element (Fraction, GQ or NQ)."""
+    from ._core import AlgNum
+    if isinstance(v, NQ):
+        return _NFS.nf._eval_alg(v.c)
+    if isinstance(v, GQ):
+        re = AlgNum.rational(str(v.re.numerator), str(v.re.denominator))
+        return re.add(AlgNum.imaginary_unit().mul(AlgNum.rational(str(v.im.numerator), str(v.im.denominator))))
+    v = Fraction_(v)
+    return AlgNum.rational(str(v.numerator), str(v.denominator))
+
+
+def _nf_sqrt(z):
+    """sqrt(z) as an element of K when z is a square in K, else None."""
+    if not z:
+        return NQ(0)
+    if z.is_rational():
+        q = z.c[0]
+        if q > 0:
+            from math import isqrt
+            n, d = q.numerator, q.denominator
+            sn, sd = isqrt(n), isqrt(d)
+            if sn * sn == n and sd * sd == d:
+                return NQ(Fraction_(sn, sd))
+    if z.c in _NFS.sqrt_cache:
+        return _NFS.sqrt_cache[z.c]
+    out = None
+    s = _nf_alg(z).sqrt()
+    if _NFS.F.d % s.degree() == 0:
+        try:
+            out = NQ._mk(tuple(_NFS.nf._coordinates(s)))
+        except UnsupportedDomainError:
+            out = None
+    _NFS.sqrt_cache[z.c] = out
+    return out
+
+
 def _conj(c):
     return c.conj() if isinstance(c, GQ) else c
 
 
 def _real(q):
-    """q as a Fraction when it is real (an element of Q(i) with zero imaginary part)."""
+    """q as a Fraction when it is real (an element of Q(i) with zero imaginary part, or a rational element of K)."""
     if isinstance(q, GQ):
         if q.im:
             raise UnsupportedDomainError("kovacic: complex exponents are not supported")
         return q.re
+    if isinstance(q, NQ):
+        if not q.is_rational():
+            raise UnsupportedDomainError("kovacic: irrational exponents are not supported here")
+        return q.c[0]
     return q
 
 
@@ -164,6 +341,13 @@ def _c_expr(c):
     if isinstance(c, GQ):
         re = rational(c.re.numerator, c.re.denominator)
         return re + rational(c.im.numerator, c.im.denominator) * I if c.im else re
+    if isinstance(c, NQ):
+        if c.is_rational():
+            return rational(c.c[0].numerator, c.c[0].denominator)
+        e = _NFS.expr_cache.get(c.c)
+        if e is None:
+            e = _NFS.expr_cache[c.c] = _NFS.nf.to_expr(c.c)
+        return e
     return rational(c.numerator, c.denominator)
 
 
@@ -440,7 +624,25 @@ def _sqf(n: int):
 
 def _rad(q):
     """sqrt(q) as a Rad: a tuple of (squarefree radicand, coefficient in the field); a negative square is i s
-    over Q(i) and raises _NeedGaussian over Q."""
+    over Q(i) and raises _NeedGaussian over Q. Over a number field K: the root in K when q is a square there, i
+    adjoined for a negative rational square, else a symbolic radical (an int key for a rational, ("K", coordinates)
+    otherwise) that marks the search as no longer a proof of case 4 (radicals may be dependent over K)."""
+    if isinstance(q, NQ):
+        if not q:
+            return ()
+        s = _nf_sqrt(q)
+        if s is not None:
+            return ((1, s),)
+        _Search.complete = False
+        if not q.is_rational():
+            return ((("K", q.c), NQ(1)),)
+        q = q.c[0]
+        aq = abs(q)
+        s, m = _sqf(aq.numerator * aq.denominator)
+        if q < 0 and m == 1:
+            from ._core import AlgNum
+            raise _NeedField(algs=[AlgNum.imaginary_unit()])
+        return (((-m if q < 0 else m), NQ(Fraction_(s, aq.denominator))),)
     q = _real(q)
     if q == 0:
         return ()
@@ -459,7 +661,12 @@ def _radadd(a, b, cb=1):
     d = dict(a)
     for k, v in b:
         d[k] = d.get(k, 0) + cb * v
-    return tuple(sorted((k, v) for k, v in d.items() if v != 0))
+    return tuple(sorted(((k, v) for k, v in d.items() if v != 0), key=_radkey))
+
+
+def _radkey(kv):
+    k = kv[0]
+    return (0, k, ()) if isinstance(k, int) else (1, 0, k[1])
 
 
 def _radscale(a, c):
@@ -480,13 +687,19 @@ def _int_value(a):
             if v.im:
                 return None
             v = v.re
+        elif isinstance(v, NQ):
+            if not v.is_rational():
+                return None
+            v = v.c[0]
         if v.denominator == 1:
             return int(v)
     return None
 
 
 def _ratsqrt(q):
-    """sqrt of a square of the field (Q or Q(i)), else None."""
+    """sqrt of a square of the field (Q, Q(i) or K), else None."""
+    if isinstance(q, NQ):
+        return _nf_sqrt(q)
     try:
         r = _rad(q)
     except UnsupportedDomainError:
@@ -554,6 +767,8 @@ def _poles(r):
     d = r.d
     if len(d) == 1:
         return out
+    if Fr is NQ:
+        return _nf_poles(d)
     from .api import coefficients, factor, symbol
     z = symbol("wsKovZ")
     f = factor(_poly_expr(d, z))
@@ -581,8 +796,41 @@ def _poles(r):
                         out[GQ.c(-b.re / (2 * a.re), -s / (2 * a.re))] = k
                         continue
                     raise _NeedGaussian
-        raise UnsupportedDomainError("kovacic: r has poles that are roots of an irreducible polynomial that "
-                                     "is not linear over Q or a quadratic over Q(i) (a number field is needed)")
+        # a factor that neither Q nor Q(i) splits: rerun over its splitting field (with the denominators of r and a)
+        raise _NeedField(polys=[] if Fr is GQ else [_poly_expr(d, z)])
+    return out
+
+
+def _nf_poles(d):
+    """{c: order} for a polynomial d over K: division by the known roots in K (_NFS.poles), then a factorisation
+    over K (numberfield) for what is left; roots outside K raise UnsupportedDomainError."""
+    out = {}
+    rem = list(d)
+    for c in _NFS.poles:
+        k = 0
+        while len(rem) > 1:
+            q = [Fr(0)] * (len(rem) - 1)
+            acc = Fr(0)
+            for i in range(len(rem) - 1, 0, -1):          # synthetic division by x - c
+                acc = acc * c + rem[i]
+                q[i - 1] = acc
+            if acc * c + rem[0]:
+                break
+            rem, k = q, k + 1
+        if k:
+            out[c] = k
+        if len(rem) <= 1:
+            return out
+    from .numberfield import _Ops, _factor_dict
+    F = _NFS.F
+    ops = _Ops(F, 1)
+    _, facs = _factor_dict(_NFS.nf, ops, {(i,): NQ(v).c for i, v in enumerate(rem) if v}, 1)
+    for f, k in facs:
+        if ops.degree(f, 0) != 1:
+            raise UnsupportedDomainError("kovacic: a denominator has roots outside the number field of the poles")
+        c = -NQ._mk(f.get((0,), F.zero)) / NQ._mk(f[(1,)])
+        out[c] = out.get(c, 0) + k
+        _NFS.poles.append(c)
     return out
 
 
@@ -641,6 +889,8 @@ def _exp_int(rf, x):
     """exp(int rf dx) as an expression: the logarithmic parts become powers (x - c)^res (conjugate poles with
     a real residue combine to (x^2 - 2 Re(c) x + |c|^2)^res), the rest is exp of a rational function."""
     from .api import exp, log, number
+    if Fr is NQ:
+        return _exp_int_nf(rf, x)
     poly, polar = _split(rf)
     expo = number(0)
     for k, v in enumerate(poly):
@@ -669,6 +919,49 @@ def _exp_int(rf, x):
         else:
             out = out * (x - _c_expr(c)) ** _c_expr(res)
     return out * exp(expo) if expo != 0 else out
+
+
+def _exp_int_nf(rf, x):
+    """exp(int rf dx) over K: the non-logarithmic part as exp of one rational function (summed in K(x), so that
+    conjugate terms combine to coefficients in Q), the logarithmic part as powers: the roots of one factor q over Q
+    with equal residues e give q(x)^e; conjugate residues give a rational function over Q whose integral (logs and
+    atan with real constants, from the integrator) goes into exp; else ((x - c1)/(x - c2))^e for a pair with opposite
+    residues, else one power per pole."""
+    from .api import exp, number
+    poly, polar = _split(rf)
+    rat = RF([0] + [v / (k + 1) for k, v in enumerate(poly)])
+    logs = {}
+    for c, parts in polar.items():
+        for j, v in parts.items():
+            if j == 1:
+                logs[c] = v
+            else:
+                rat = rat + RF([v / (1 - j)]) * _lin(c) ** (1 - j)
+    out, done = number(1), set()
+    for qc, roots in _NFS.groups:
+        if len(roots) < 2 or not all(c in logs for c in roots):
+            continue
+        vals = [logs[c] for c in roots]
+        if all(v == vals[0] for v in vals[1:]):
+            out = out * _poly_expr(qc, x) ** _c_expr(vals[0])
+        else:
+            S = RF([0])
+            for c, v in zip(roots, vals):
+                S = S + RF([v]) * _lin(c).inv()
+            F = None
+            if all(v.is_rational() for v in S.n + S.d):        # conjugate residues: a rational function over Q
+                F = _try_integrate(_rf_expr(S, x), x, seconds=1)   # logs and atan with real constants
+            if F is not None:
+                out = out * exp(F)
+            elif len(roots) == 2 and vals[0] == -vals[1]:
+                out = out * ((x - _c_expr(roots[0])) / (x - _c_expr(roots[1]))) ** _c_expr(vals[0])
+            else:
+                continue
+        done.update(roots)
+    for c, res in logs.items():
+        if c not in done:
+            out = out * (x - _c_expr(c)) ** _c_expr(res)
+    return out * exp(_rf_expr(rat, x)) if not rat.is_zero() else out
 
 
 # ---------------------------------------------------------------- families (dynamic programme over sums)
@@ -812,10 +1105,6 @@ class _Search:
 
 # ---------------------------------------------------------------- case 1
 
-_NONSQUARE = ("kovacic: the leading coefficient of r is not a square in the field (needs a quadratic "
-              "extension; not implemented)")
-
-
 def _case1_local(r, c, m):
     """Options at a finite pole c of order m: [(alpha as Rad, {j: coef} of the polar part [sqrt r]_c)] or None."""
     if m == 1:
@@ -832,7 +1121,7 @@ def _case1_local(r, c, m):
     n = m // 2
     a = _ratsqrt(lau[-m])
     if a is None:
-        raise UnsupportedDomainError(_NONSQUARE)
+        raise _NeedField(algs=[_nf_alg(lau[-m]).sqrt()])           # rerun with sqrt of the leading coefficient
     cc = {-n: a}
     for j in range(1, n - 1):                    # c_{-n+j}, j = 1 .. n-2
         s = lau[-m + j] - sum(cc[-n + i] * cc[-n + j - i] for i in range(1, j))
@@ -860,7 +1149,7 @@ def _case1_inf(r, g, o):
     v = -o // 2
     a = _ratsqrt(g(2 * v))
     if a is None:
-        raise UnsupportedDomainError(_NONSQUARE)
+        raise _NeedField(algs=[_nf_alg(g(2 * v)).sqrt()])
     cc = {v: a}
     for i in range(1, v + 1):                    # c_{v-i}
         s = g(2 * v - i) - sum(cc[v - k] * cc[v - i + k] for k in range(1, i))
@@ -1213,12 +1502,20 @@ def _klein_pullback(r, poles, o, g, group, max_degree):
     if h.is_zero():
         return None
     L = L * ka + h.der() / h * kb                         # logarithmic derivative of f / lam
-    poly, polar = _split(L)
+    try:
+        poly, polar = _split(L)
+    except _NeedField:                                    # over Q or Q(i): rerun over the field of the zeros of h
+        raise
+    except UnsupportedDomainError:                        # over K: zeros of h outside the field
+        return None
     if poly or any(set(parts) != {1} for parts in polar.values()):
         return None                                       # exp(int L) is not rational
     F = RF([1])
     for c, parts in polar.items():
-        e = _real(parts[1])
+        try:
+            e = _real(parts[1])
+        except UnsupportedDomainError:
+            return None
         if e.denominator != 1:
             return None
         F = F * _lin(c) ** int(e)
@@ -1340,6 +1637,122 @@ def _check(y, a, b, x, W, gW):
     return is_zero(together(D(y1) + a * y1 + b * y), positive=True)
 
 
+class _NotRational(Exception):
+    pass
+
+
+def _k_const(e):
+    """A constant expression (rational or algebraic in the generators of K) as an element of K."""
+    key = str(e)
+    v = _NFS.const_cache.get(key)
+    if v is None:
+        try:
+            p = e.to_python()
+        except (TypeError, ValueError):
+            p = None
+        if isinstance(p, (int, Fraction_)):
+            v = NQ(p)
+        else:
+            try:
+                v = NQ._mk(tuple(_NFS.nf.element(e).coords))
+            except (UnsupportedDomainError, TypeError, ValueError) as err:
+                raise _NotRational from err
+        _NFS.const_cache[key] = v
+    return v
+
+
+def _krf(e, x):
+    """An expression rational in x with constants in K as an RF over K (raises _NotRational otherwise)."""
+    from .api import free_symbols
+    if e == x:
+        return RF([0, 1])
+    fs = free_symbols(e)
+    if not fs:
+        return RF([_k_const(e)])
+    if fs != {x}:
+        raise _NotRational
+    if e.kind == "add":
+        out = RF([0])
+        for t in e.args:
+            out = out + _krf(t, x)
+        return out
+    if e.kind == "mul":
+        out = RF([1])
+        for t in e.args:
+            out = out * _krf(t, x)
+        return out
+    if e.kind == "pow" and e.args[1].is_number():
+        p = e.args[1].to_python()
+        if isinstance(p, int):
+            return _krf(e.args[0], x) ** p
+    raise _NotRational
+
+
+def _logder(e, x):
+    """y'/y as an RF over K for y a product of powers (constant exponents) of rational functions and of exp of
+    rational functions; raises _NotRational for other forms."""
+    from .api import free_symbols
+    if x not in free_symbols(e):
+        return RF([0])
+    if e.kind == "mul":
+        out = RF([0])
+        for t in e.args:
+            out = out + _logder(t, x)
+        return out
+    if e.kind == "pow":
+        base, p = e.args
+        if free_symbols(p):
+            raise _NotRational
+        return _logder(base, x) * _k_const(p)
+    if e.kind == "call" and e.name == "exp":
+        try:
+            return _krf(e.args[0], x).der()
+        except _NotRational:                               # logs and atan from the integrator
+            from .api import diff
+            return _krf(diff(e.args[0], x), x)
+    f = _krf(e, x)
+    return f.der() / f
+
+
+def _check_nf(y, gW, spec, A, B, x):
+    """Exact check over K(x) of a solution y of y'' + A y' + B y = 0 (A, B: RF), from the returned expression:
+    spec None (y explicit), ("W", y1) for y = y1 W with W' = gW, ("K2", base, K2) for y = base F(kappa W),
+    W' = gW, F = exp, cos or sin, kappa^2 = +-K2/4 (both identities below for kappa^2 = K2/4)."""
+    def ric(L):
+        return L.der() + L * L + A * L + B
+    try:
+        if gW is None:
+            return ric(_logder(y, x)).is_zero()
+        if spec[0] == "W":
+            L1, Lg = _logder(spec[1], x), _logder(gW, x)
+            return ric(L1).is_zero() and (L1 * 2 + Lg + A).is_zero()
+        _, base, K2 = spec
+        Lb, Lg = _logder(base, x), _logder(gW, x)
+        if not (Lb * 2 + Lg + A).is_zero():
+            return False
+        R = ric(Lb)                                        # must be -(K2/4) gW^2
+        if not K2:
+            return R.is_zero()
+        if R.is_zero() or not (Lg * 2 - R.der() / R).is_zero():
+            return False
+        # gW^2 = c R with c constant: fix c at one rational point with exact algebraic numbers
+        from .algebraic import to_algnum
+        from .api import rational, substitute
+        for x0 in (Fraction_(3, 7), Fraction_(5, 11), Fraction_(-7, 13), Fraction_(11, 3)):
+            try:
+                Rv = _peval(R.n, x0) / _peval(R.d, x0)
+            except ZeroDivisionError:
+                continue
+            if not Rv:
+                continue
+            gv = to_algnum(substitute(gW, {x: rational(x0.numerator, x0.denominator)}))
+            lhs = gv.mul(gv).mul(_nf_alg(K2))
+            return lhs.equals(_nf_alg(Rv * -4))
+        return False
+    except (_NotRational, ZeroDivisionError):
+        return False
+
+
 def _run(a, b, x, max_degree, cases):
     from .api import cos, exp, number, rational, sin, sqrt, substitute, symbol, together
     from .calculus import power_expand, simplify_full
@@ -1349,8 +1762,10 @@ def _run(a, b, x, max_degree, cases):
     halfa = ra * Fraction_(-1, 2)
 
     def finish(ys, case, group):
+        if Fr is NQ:
+            return finish_nf(ys, case, group)
         out = []
-        for y, gW in ys:
+        for y, gW, _ in ys:
             y = power_expand(y) if gW is None else y
             if not _check(y, a, b, x, W, gW):
                 raise UnsupportedDomainError("kovacic: a computed solution did not verify (internal error)")
@@ -1365,8 +1780,33 @@ def _run(a, b, x, max_degree, cases):
             out.append(y)
         return KovacicResult(case, out, group)
 
+    def finish_nf(ys, case, group):
+        out, shown = [], {}
+        for y, gW, spec in ys:
+            y0 = y
+            if gW is None:
+                y = power_expand(y)
+            elif spec[0] == "W":                       # the displayed y1 (simplified as shown) is the one checked
+                y1 = shown[str(spec[1])] if str(spec[1]) in shown else power_expand(spec[1])
+                y, spec = y1 * W, ("W", y1)
+            if not _check_nf(y, gW, spec, ra, rb, x):
+                raise UnsupportedDomainError("kovacic: a computed solution did not verify (internal error)")
+            if gW is not None:
+                F = _try_integrate(gW, x, seconds=2)
+                y = substitute(y, {W: F if F is not None else _integral(gW, x)})
+            else:
+                try:
+                    ys_ = simplify_full(y)
+                    if ys_ != y and _check_nf(ys_, None, None, ra, rb, x):
+                        y = ys_                        # the simplified form only when it verifies too
+                except TypeError:
+                    pass
+                shown[str(y0)] = y
+            out.append(y)
+        return KovacicResult(case, out, group)
+
     if r.is_zero():
-        return finish([(_exp_int(halfa, x) * 1, None), (_exp_int(halfa, x) * x, None)], 1, "trivial")
+        return finish([(_exp_int(halfa, x) * 1, None, None), (_exp_int(halfa, x) * x, None, None)], 1, "trivial")
     poles = _poles(r)
     e, _ = _at_inf(r, -3)
     o = -e
@@ -1378,13 +1818,13 @@ def _run(a, b, x, max_degree, cases):
     if 1 in cases and c1ok:
         sols = _case1(r, poles, o, g, max_degree)
         if sols:
-            ys = [(_poly_expr(P, x) * _exp_int(wl + halfa, x), None) for _, P, wl in sols]
+            ys = [(_poly_expr(P, x) * _exp_int(wl + halfa, x), None, None) for _, P, wl in sols]
             if len(sols) < 2:
                 _, P, wl = sols[0]
                 u1 = _poly_expr(P, x) * _exp_int(wl, x)
                 y1 = ys[0][0]
                 gW = _exp_int(-ra, x) / y1 ** 2
-                ys.append((y1 * W, power_expand(simplify_full(gW))))
+                ys.append((y1 * W, power_expand(simplify_full(gW)), ("W", y1)))
             return finish(ys, 1, "reducible")
     if 2 in cases and c2ok:
         res = _case2(r, poles, o, g, max_degree)
@@ -1394,20 +1834,21 @@ def _run(a, b, x, max_degree, cases):
             base = sP * _exp_int(theta * Fraction_(1, 2) + halfa, x)
             gW = power_expand(simplify_full(1 / (_poly_expr(P, x) * _exp_int(theta, x))))
             if K2 == 0:
-                return finish([(base, None), (base * W, gW)], 2, "reducible (K = 0)")
+                return finish([(base, None, None), (base * W, gW, ("W", base))], 2, "reducible (K = 0)")
+            sp = ("K2", base, K2)
             try:
                 k2 = _real(K2)
             except UnsupportedDomainError:
                 k2 = None
             if k2 is None:
                 kap = sqrt(_c_expr(K2)) / 2
-                ys = [(base * exp(kap * W), gW), (base * exp(-kap * W), gW)]
+                ys = [(base * exp(kap * W), gW, sp), (base * exp(-kap * W), gW, sp)]
             elif k2 > 0:
                 kap = sqrt(rational(k2.numerator, k2.denominator)) / 2
-                ys = [(base * exp(kap * W), gW), (base * exp(-kap * W), gW)]
+                ys = [(base * exp(kap * W), gW, sp), (base * exp(-kap * W), gW, sp)]
             else:
                 kap = sqrt(rational(-k2.numerator, k2.denominator)) / 2
-                ys = [(base * cos(kap * W), gW), (base * sin(kap * W), gW)]
+                ys = [(base * cos(kap * W), gW, sp), (base * sin(kap * W), gW, sp)]
             return finish(ys, 2, "imprimitive (dihedral)")
     if 3 in cases and c3ok:
         res = _case3(r, poles, o, g, max_degree)
@@ -1447,8 +1888,9 @@ def _realify(basis):
 
 def kovacic(a, b, x, max_degree: int = 150, cases=(1, 2, 3), budget: float = 20.0) -> KovacicResult:
     """Liouvillian solutions of y'' + a y' + b y = 0 (a, b rational functions of x over Q). Returns a
-    KovacicResult; computes over Q, and over Q(i) when the equation needs i (oscillating solutions, poles at
-    +- i s), giving real bases."""
+    KovacicResult; computes over Q, over Q(i) when the equation needs i (oscillating solutions, poles at
+    +- i s), giving real bases, and over a number field (the splitting field of the poles, extended by the square
+    roots needed) when poles are irrational algebraic numbers."""
     from .api import _as_expr, together
     a, b = (together(_as_expr(v)) for v in (a, b))
     _Search.reset(budget)
@@ -1456,16 +1898,112 @@ def kovacic(a, b, x, max_degree: int = 150, cases=(1, 2, 3), budget: float = 20.
         return _run(a, b, x, max_degree, cases)
     except _NeedGaussian:
         pass
+    except _NeedField as need:
+        return _run_nf(a, b, x, max_degree, cases, need)
     g = globals()
     old = g["Fr"]
     g["Fr"] = GQ
+    _Search.complete = True                               # a fresh search (the deadline is kept)
     try:
         res = _run(a, b, x, max_degree, cases)
+    except _NeedField as need:
+        res = need
     finally:
         g["Fr"] = old
+    if isinstance(res, _NeedField):
+        return _run_nf(a, b, x, max_degree, cases, res)
     if res.basis and not any("integral" in str(v) for v in res.basis):
         res.basis = _realify(res.basis)
     return res
+
+
+_MAX_FIELD_DEGREE = 16
+
+
+def _nf_install(polys, algs):
+    """Set up K: the splitting field of the factors of degree > 1 over Q of `polys` (expressions in wsKovZ),
+    extended by the AlgNums `algs`; the roots of every factor become the known poles (_NFS.poles, _NFS.groups)."""
+    from ._core import AlgNum
+    from .api import coefficients, factor, symbol
+    from .numberfield import NumberField, splitting_field
+    z = symbol("wsKovZ")
+    facs = []
+    for p in polys:
+        f = factor(p)
+        for fac in (f.args if f.kind == "mul" else [f]):
+            if fac.kind == "pow" and fac.args[1].is_number():
+                fac = fac.args[0]
+            if fac.is_number():
+                continue
+            cs = coefficients(fac, z)
+            q = [Fraction_(cs[k].to_python()) if k in cs else Fraction_(0) for k in range(max(cs) + 1)]
+            q = [c / q[-1] for c in q]
+            if q not in facs:
+                facs.append(q)
+    nonlin = [q for q in facs if len(q) > 2]
+    K = None
+    if nonlin:
+        prod = 1
+        for q in nonlin:
+            prod = prod * _poly_expr(q, z)
+        K = splitting_field(prod, z, max_degree=_MAX_FIELD_DEGREE)
+    extra = []
+    for al in algs:
+        if al.is_rational():
+            continue
+        if K is not None:
+            try:
+                K.element(al)
+                continue                                  # already in the field
+            except UnsupportedDomainError:
+                pass
+        extra.append(al)
+    if extra or K is None:
+        K = NumberField((list(K.generators) if K is not None else []) + extra)
+    if K.degree > _MAX_FIELD_DEGREE:
+        raise UnsupportedDomainError(f"kovacic: the number field of the poles has degree > {_MAX_FIELD_DEGREE}")
+    _NFS.nf, _NFS.F = K, K._F
+    _NFS.zeros = (Fraction_(0),) * (K.degree - 1)
+    _NFS.expr_cache, _NFS.const_cache, _NFS.sqrt_cache = {}, {}, {}
+    _NFS.poles, _NFS.groups = [], []
+    for q in facs:
+        if len(q) == 2:
+            roots = [NQ(-q[0])]
+        else:
+            den = 1
+            for c in q:
+                den = den * c.denominator // _gcd(den, c.denominator)
+            roots = [NQ._mk(tuple(K.element(al).coords)) for al in AlgNum.all_roots([str(int(c * den)) for c in q])]
+        _NFS.poles.extend(roots)
+        _NFS.groups.append((q, roots))
+
+
+def _run_nf(a, b, x, max_degree, cases, need):
+    """The run over a number field K (Fr = NQ); grows K when a square root outside it is needed."""
+    from .api import symbol
+    z = symbol("wsKovZ")
+    ra, rb = _to_rf(a, x), _to_rf(b, x)                 # over Q here
+    r = ra * ra * Fraction_(1, 4) + ra.der() * Fraction_(1, 2) - rb
+    polys = [_poly_expr(p.d, z) for p in (r, ra, rb) if len(p.d) > 1] + need.polys
+    algs = list(need.algs)
+    g = globals()
+    for _ in range(6):
+        _nf_install(polys, algs)
+        old = g["Fr"]
+        g["Fr"] = NQ
+        _Search.complete = True
+        try:
+            res = _run(a, b, x, max_degree, cases)
+        except _NeedField as more:
+            polys += more.polys
+            algs += [al for al in more.algs if not any(al.equals(b_) for b_ in algs)]
+            continue
+        finally:
+            g["Fr"] = old
+        if res.basis and not any("integral" in str(v) for v in res.basis):
+            res.basis = _realify(res.basis)
+        return res
+    raise UnsupportedDomainError("kovacic: the number field kept growing (too many square roots needed)")
 
 
 def kovacic_try(b1, c1, x, **kw):

@@ -113,7 +113,7 @@ Laurent series of Gamma and zeta, Stirling's series at infinity:
 series(gamma(x), x, 0, 1)
 ```
 ```text
-= 1 / x - EulerGamma + x * (EulerGamma^2 / 2 + zeta(2) / 2) + O(x^2)
+= 1 / x - EulerGamma + x * (pi^2 / 12 + EulerGamma^2 / 2) + O(x^2)
 ```
 
 ```python

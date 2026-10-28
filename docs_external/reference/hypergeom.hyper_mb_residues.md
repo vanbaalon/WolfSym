@@ -26,7 +26,7 @@ hyper_mb_residues(F, side='left', n=1)
 hyper_mb_residues(F, side='right', n=2, z=-3)
 ```
 ```text
-= [MBResidue(MBPole(s = 0, order 1, right): -1), MBResidue(MBPole(s = 1, order 1, right): 3 * Gamma(1/2) * Gamma(4/3)^2 / (Gamma(1/3)^2 * Gamma(3/2)))]
+= [MBResidue(MBPole(s = 0, order 1, right): -Gamma(1/2) / sqrt(pi)), MBResidue(MBPole(s = 1, order 1, right): 6 * Gamma(1/2) * Gamma(4/3)^2 / (sqrt(pi) * Gamma(1/3)^2))]
 ```
 
 ## Options

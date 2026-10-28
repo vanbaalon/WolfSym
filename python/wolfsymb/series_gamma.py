@@ -55,7 +55,7 @@ def _taylor_exponent(u, z0, K):
 
 def gamma_series_rewrite(expr, x, point, order):
     """expr with its analytic gamma(g(x)) replaced as described; None when there is nothing to rewrite."""
-    if "Gamma" not in _api._core.function_names(expr):    # the built-in; parse("gamma") is a user function
+    if "Gamma" not in _api._core.function_names(expr):    # the built-in head (parse("gamma(x)") is Gamma too)
         return None
     changed = [False]
     K = order + 8

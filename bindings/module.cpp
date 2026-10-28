@@ -60,6 +60,9 @@ void bind_numeric_interpolation(nb::module_& m);
 void bind_lambertw(nb::module_& m);  // bindings/lambertw.cpp
 void bind_calcium(nb::module_& m);  // bindings/calcium.cpp
 void bind_cad(nb::module_& m);  // bindings/cad.cpp
+void bind_gruntz(nb::module_& m);  // bindings/gruntz.cpp
+void bind_zerotest(nb::module_& m);  // bindings/zerotest.cpp
+void bind_simplify_pipeline(nb::module_& m);  // bindings/simplify_pipeline.cpp
 int wolfsymb_display_mode();
 
 namespace {
@@ -993,6 +996,9 @@ NB_MODULE(_core, m) {
     bind_numeric_spectra(m);
     bind_calcium(m);
     bind_cad(m);
+    bind_gruntz(m);
+    bind_zerotest(m);
+    bind_simplify_pipeline(m);
 
     m.def("set_display_syntax", [](const std::string& s) {
         if (s == "facet") g_display = 0;

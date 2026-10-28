@@ -19,7 +19,7 @@
 limit(exp(I)/x**2, x, 0)
 ```
 ```text
-= zoo
+= DirectedInfinity(cos(1) + I * sin(1))
 ```
 
 ```python

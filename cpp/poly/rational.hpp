@@ -13,6 +13,7 @@
 #include "core/deadline.hpp"
 #include "poly/flint_ctx.hpp"
 #include "poly/mpoly.hpp"
+#include "poly/verify_build.hpp"
 
 namespace wolfsymb::poly_detail {
 
@@ -25,8 +26,12 @@ public:
         std::sort(gens_.begin(), gens_.end(), [](const Expr& a, const Expr& b) { return compare(a, b) < 0; });
         init();
     }
-    // Generators in a given order (the first is the most significant in LEX).
-    Space(Context* ectx, std::vector<Expr> ordered) : ectx_(ectx), gens_(std::move(ordered)) { init(); }
+    // Generators in a given order (the first is the most significant in LEX). Any order is
+    // allowed: the back-conversion writes products in the canonical factor order regardless.
+    Space(Context* ectx, std::vector<Expr> ordered) : ectx_(ectx), gens_(std::move(ordered)) {
+        init();
+        canonical_factor_order();
+    }
     ~Space() {
         if (ctx_ == own_) fmpq_mpoly_ctx_clear(own_);
     }
@@ -250,7 +255,9 @@ public:
             if (!have_prev || coef.is_zero()) return;
             SmallVector<Expr, 8> f;
             slong degree = 0;
-            for (slong i = 0; i < iv_; ++i) {
+            // Factors in the canonical order of their bases (the generators' order unless fac_ permutes it).
+            for (slong j = 0; j < iv_; ++j) {
+                slong i = fac_.empty() ? j : fac_[j];
                 slong k = prev[i] - (shift ? (*shift)[i] : 0);
                 if (k != 0) f.push_back(power(i, k));
                 degree += k;
@@ -295,7 +302,15 @@ public:
     }
 
     Expr to_expr(const MP& p, const std::vector<slong>* shift = nullptr) const {
-        if (simple_generators()) return to_expr_fast(p, shift);
+        if (!simple_generators()) return to_expr_general(p, shift);
+        Expr r = to_expr_fast(p, shift);
+        if (verify_fast_build() && r != to_expr_general(p, shift))
+            throw Error("InternalError", "E_INTERNAL", "Space::to_expr_fast: output differs from the canonical build");
+        return r;
+    }
+
+    // The back-conversion through the canonicalising builders (mul, add): the reference for to_expr_fast.
+    Expr to_expr_general(const MP& p, const std::vector<slong>* shift = nullptr) const {
         slong len = p.length();
         std::vector<Expr> terms;
         terms.reserve(len);
@@ -327,6 +342,17 @@ public:
     }
 
 private:
+    // fac_: the generator indices in canonical factor order (compare on the bases), left empty
+    // when the generators are already in that order (always for the ExprSet constructor).
+    void canonical_factor_order() {
+        bool sorted = true;
+        for (size_t i = 1; i < gens_.size() && sorted; ++i) sorted = compare(gens_[i - 1], gens_[i]) < 0;
+        if (sorted) return;
+        fac_.resize(gens_.size());
+        for (size_t i = 0; i < gens_.size(); ++i) fac_[i] = (slong)i;
+        std::sort(fac_.begin(), fac_.end(), [&](slong a, slong b) { return compare(gens_[a], gens_[b]) < 0; });
+    }
+
     void init() {
         if (gens_.size() > kLinear)
             for (size_t i = 0; i < gens_.size(); ++i) index_.emplace(gens_[i], (slong)i);
@@ -341,6 +367,7 @@ private:
 
     Context* ectx_;
     std::vector<Expr> gens_;
+    std::vector<slong> fac_;   // canonical factor order of the generators; empty = their own order
     static constexpr size_t kLinear = 8;
     ExprMap<slong> index_;   // only for more than kLinear generators
     slong nv_ = 0, iv_ = 0;

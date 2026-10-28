@@ -2615,11 +2615,11 @@
   },
   {
    "name": "eigenvectors",
-   "summary": "Numerical normalized right eigenvectors as columns.",
+   "summary": "Exact eigenvectors of exact input, numerical normalized right eigenvectors otherwise; columns.",
    "usage": [
     [
-     "eigenvectors(matrix, b=None, *, digits=15, **options)",
-     "Numerical normalized right eigenvectors as columns."
+     "eigenvectors(matrix, b=None, *, digits=None, **options)",
+     "Exact eigenvectors of exact input, numerical normalized right eigenvectors otherwise; columns."
     ]
    ],
    "example": "numericEigenvectors({{2,1},{1,2}},30)",
@@ -3375,11 +3375,11 @@
   },
   {
    "name": "galoisGroup",
-   "summary": "the Galois group of an irreducible polynomial over Q of degree 2 to 7, as `TransitiveGroup(n, k)`.",
+   "summary": "the Galois group of an irreducible polynomial over Q of degree 2 to 11, as `TransitiveGroup(n, k)`.",
    "usage": [
     [
      "galois_group(poly, x=None)",
-     "the Galois group of an irreducible polynomial over Q of degree 2 to 7, as `TransitiveGroup(n, k)`."
+     "the Galois group of an irreducible polynomial over Q of degree 2 to 11, as `TransitiveGroup(n, k)`."
     ]
    ],
    "example": "galoisGroup(x^5 - 2)",
@@ -5935,11 +5935,11 @@
   },
   {
    "name": "numericEigenvectors",
-   "summary": "Numerical normalized right eigenvectors as columns.",
+   "summary": "Exact eigenvectors of exact input, numerical normalized right eigenvectors otherwise; columns.",
    "usage": [
     [
-     "eigenvectors(matrix, b=None, *, digits=15, **options)",
-     "Numerical normalized right eigenvectors as columns."
+     "eigenvectors(matrix, b=None, *, digits=None, **options)",
+     "Exact eigenvectors of exact input, numerical normalized right eigenvectors otherwise; columns."
     ]
    ],
    "example": "numericEigenvectors({{2,1},{1,2}},30)",
@@ -7943,11 +7943,11 @@
   },
   {
    "name": "transitiveGroup",
-   "summary": "the transitive group TransitiveGroup(n, k) of degree n <= 7.",
+   "summary": "the transitive group TransitiveGroup(n, k) of degree n <= 11 (LMFDB numbering).",
    "usage": [
     [
      "transitive_group(n, k)",
-     "the transitive group TransitiveGroup(n, k) of degree n <= 7."
+     "the transitive group TransitiveGroup(n, k) of degree n <= 11 (LMFDB numbering)."
     ]
    ],
    "example": "transitiveGroup(4, 3)",

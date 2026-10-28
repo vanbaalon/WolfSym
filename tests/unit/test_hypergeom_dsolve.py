@@ -101,7 +101,8 @@ def test_power_change_of_variable():
     # Hermite's equation: Kummer in x^2
     eq = D(y, 2) - 2 * x * D(y) + r(2, 3) * y
     sol = w.dsolve(eq, y)
-    assert "hypergeometric1F1(-1/6, 1/2, x^2)" in str(sol)
+    # written with parabolicCylinderD since W9-6 (Weber form), before as Kummer's 1F1(-1/6, 1/2, x^2)
+    assert "parabolicCylinderD(1/3" in str(sol) or "hypergeometric1F1(-1/6, 1/2, x^2)" in str(sol)
     assert_solves(eq, sol)
 
 

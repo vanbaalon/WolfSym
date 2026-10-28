@@ -49,7 +49,7 @@ R.reduce(xp + 1/xp)
 R.reduce(xp**2)
 ```
 ```text
-= (xp * u - g + 1/2 * I * xp) / g
+= (u * xp - g + 1/2 * I * xp) / g
 ```
 
 ```python
@@ -120,7 +120,7 @@ b = symbol('b')
 quotient_ring([x, y], ['x^2 - a', 'y - x*b'], base=[a, b]).basis
 ```
 ```text
-= [x * b - y, y^2 - a * b^2]
+= [b * x - y, y^2 - a * b^2]
 ```
 
 An external engine (here Singular, if installed):

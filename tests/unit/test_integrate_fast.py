@@ -97,3 +97,43 @@ def test_dispatch():
     for text in ("1/sqrt(x^2+1)", "atan(x)", "sin(x)^2*cos(x)^2", "x*asin(x)", "sqrt(x^2+4*x+9)"):
         f = w.parse(text)
         assert is_zero(diff(w.integrate(f, x), x) - f, positive=True) or numeric_check(w.integrate(f, x), f, x, need=3)
+
+
+# ---- W9-3: exact verification in Q(x)(square roots)[exp, trig, ... as indeterminates]
+
+from wolfsymb.integrate_fast import exact_check, exact_zero  # noqa: E402
+
+
+@pytest.mark.parametrize("text", [t for t in CASES if fast_antiderivative(w.parse(t), x) is not None])
+def test_random_cases_proved_exactly(text):
+    f = w.parse(text)
+    assert exact_check(fast_antiderivative(f, x), f, x), text
+
+
+@pytest.mark.parametrize("text", ["x/sqrt(x^2 + 2*x + 5)", "sqrt(x^2 + 4*x + 9)", "1/(x*sqrt(x^2 + 1))", "x*acos(2*x + 1)",
+                                  "sin(x)^2*cos(x)^2", "exp(2*x)*cos(3*x)", "sin(3*x)^2*cos(x/2)^3", "1/sqrt(x^2 - 1)"])
+def test_wrong_antiderivatives_are_not_proved(text):
+    f = w.parse(text)
+    F = fast_antiderivative(f, x)
+    assert exact_check(F, f, x)
+    for bad in (F * w.rational(101, 100), F + x ** 2 / 1000, F + w.sqrt(x ** 2 + 1) / 1000):
+        assert exact_check(bad, f, x) is None, (text, bad)
+
+
+def test_exact_zero_branches():
+    # sqrt(x^2) = |x|: the identity sqrt(x^2) = x holds only for x > 0, and the sample points cover both signs
+    assert exact_zero(w.sqrt(x ** 2) - x, x) is None
+    assert exact_zero(w.sqrt(4 * x ** 2 + 8 * x + 4) - 2 * w.sqrt(x ** 2 + 2 * x + 1), x)
+    assert exact_zero(w.sqrt(w.number(12)) - 2 * w.sqrt(w.number(3)), x)
+    assert exact_zero(w.sin(2 * x) - 2 * w.sin(x) * w.cos(x), x)
+    assert exact_zero(w.cosh(x) ** 2 - w.sinh(x) ** 2 - 1, x)
+    assert exact_zero(w.exp(x / 2) ** 2 - w.exp(x), x)
+    assert exact_zero(w.sin(x) - w.cos(x), x) is None
+
+
+def test_no_numeric_fallback_on_the_fast_classes():
+    from wolfsymb.integrate_fast import EXACT_STATS
+    before = dict(EXACT_STATS)
+    for text in ("x/sqrt(x^2 + 2*x + 5)", "sqrt(x^2 + 4*x + 9)", "x*asin(x/4)", "sin(x)^4", "x^2*exp(3*x)"):
+        w.integrate(w.parse(text), x)
+    assert EXACT_STATS["numeric"] == before["numeric"]

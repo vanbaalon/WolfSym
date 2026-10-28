@@ -150,7 +150,13 @@ ENTRIES = [
                    "Gaussian moments P(x) exp(-c x^2) over (-oo, oo) or (0, oo) are evaluated directly. A pole of the "
                    "integrand inside the interval is refused (the integral diverges), never integrated over.",
                    "The antiderivative is differentiated and compared with f before it is used; otherwise "
-                   "UnsupportedDomainError is raised.",
+                   "UnsupportedDomainError is raised. The closed forms of the fast classes (polynomial times exp/sin/cos, "
+                   "logarithm powers, trigonometric powers, quadratic radicals, inverse functions by parts) are proved "
+                   "exactly (W9-3): d/dx F − f is computed in Q(x)(√g₁, …, √p₁, …, i) with exp, sin, cos of rational "
+                   "arguments through exp(m(x)), exp(i m(x)) and other heads taken as independent indeterminates; for "
+                   "A + B√q both A = B = 0 is checked by polynomial arithmetic, and square-root branches are fixed at a "
+                   "sample point where every radicand is positive (the identity then holds on that component of the real "
+                   "domain).",
                    "Algebraic integrands R(x, √P), deg P ≤ 4, and algebraic functions of sin and cos go through "
                    "`algint` (elliptic integrals in Legendre form: ∫dx/√(1 − k² sin²x) = F(x|k²)); definite integrals of "
                    "R(x)/√(cubic or quartic) through Carlson's reduction (`elliptic.definite`); see the integration guide.",
@@ -169,7 +175,13 @@ ENTRIES = [
                    "exact linear algebra over Q(t)): ∫₀^∞ e^(−ax) J₀(bx) dx = 1/√(a² + b²), ∫₀^∞ e^(−ax²) J₀(bx) dx = "
                    "√π e^(−b²/8a) I₀(b²/8a)/(2√a); constants of the ODE from values or limits at a point (Laurent "
                    "coefficients); differentiation under the integral sign, Γ-function and shifted Gaussian integrals; "
-                   "∫₀^∞ x^(p−1)/(xⁿ + b) dx = b^(p/n − 1) π/(n sin(pπ/n)) directly.",
+                   "∫₀^∞ x^(p−1)/(xⁿ + b) dx = b^(p/n − 1) π/(n sin(pπ/n)) directly. Closed forms tried first (W9-3): "
+                   "∫ log(A + Bx)/(C + Dx) over a finite interval as dilogarithms (Lewin 1.2: ∫₀¹ log(1 + x)/x = π²/12, "
+                   "∫₀¹ log(x)/(1 − x) = −π²/6), x^m/(xⁿ + c) over (0, ∞) and the real line by the formula above "
+                   "(∫₀^∞ 1/(x⁸ + 1) = π/(8 sin(π/8))), other rational functions without parameters by the "
+                   "antiderivative at the endpoints (poles inside the interval found by exact real-root isolation), and "
+                   "the complete elliptic integrals ∫₀^(π/2) (p + q sin²x)^(∓1/2) and ∫₀¹ (p + q x²)^(∓1/2)/√(1 − x²) "
+                   "in Legendre's form K(m), E(m).",
                    "When every method fails, the most specific refusal is reported instead of \"no antiderivative "
                    "found\": a divergence shown by a route (∫₀^∞ e^(−x)/x: \"the integral diverges at 0 … (Euler "
                    "integrals)\"; a pole of order ≥ 2 on the axis), then failed conditions; all refusals are in "
@@ -228,6 +240,8 @@ ENTRIES = [
                         "integrate(log(x)**2, x)", "integrate(1/cos(x)**3, x)", "integrate(exp(x)/(1 + exp(2*x)), x)",
                         "integrate(log(log(x))/x, x)", "integrate(exp(x)/x, x)", "integrate(sin(x)/x, x)",
                         "integrate(log(x)/(1 - x), x)", "integrate(exp(exp(x)), x)",
+                        "integrate(log(1 + x)/x, x, 0, 1)", "integrate(1/(x**8 + 1), x, 0, oo)",
+                        "integrate(1/sqrt(1 - sin(x)**2/7), x, 0, pi/2)",
                         "# Ei of complex arguments, in the conjugate pair that is real for real x\n"
                         "integrate(exp(x)*sin(x)/x, x)",
                         "# polylogarithms of higher weight\n"
@@ -343,16 +357,26 @@ ENTRIES = [
                    "with integrating factors, Bernoulli of any exponent, homogeneous and Clairaut equations. Implicit solutions "
                    "F(x, y) = C1 are returned as equations. See `kovacic`, `riccati`.",
                    "Special functions through the normal form u'' = r u (W7-3): r linear (Airy, after the gauge exp(−∫a/2)), "
-                   "r = αX² + δ (Weber's equation: parabolic cylinder functions written as exp(−μX²/2) 1F1((1 + δ/μ)/4; 1/2; μX²) "
-                   "and its odd partner, μ = √α, real on the real line also for α < 0), r = A X^m + C/X² (Lommel's generalized "
+                   "r = αX² + δ (Weber's equation: the parabolic cylinder functions D_ν(sX), D_(−ν−1)(i sX) with s⁴ = 4α, "
+                   "ν = −δ/s² − 1/2, Mathematica's DSolve pair; see `parabolicCylinderD`), r = A X^m + C/X² (Lommel's generalized "
                    "Bessel equation: √X Z_ν(β X^((m+2)/2))); coefficients rational in exp(λx) by z = exp(λx) (Bessel of exp(x)). "
                    "These solutions get a certified numerical residual check at rational points.",
+                   "Polynomial solutions (Hermite, Laguerre, Legendre, Chebyshev, Gegenbauer at integer parameters): the "
+                   "second solution y₁ ∫ W/y₁², W = h(x) exp(p(x)), comes from one exact linear system (Risch's algorithm "
+                   "for an exponential extension, Bronstein 2005, 6.2: (Q exp(p)/E)' plus an erf/erfi, Ei or logarithmic "
+                   "remainder), and Bessel bases of half-integer order are written with the explicit sums of DLMF 10.49 "
+                   "(sin, cos or exp); these residuals are checked exactly in Q(x)(√…)[exp, sin, cos, erf, …] "
+                   "(`integrate_fast.exact_zero`), numerically only when that test does not apply.",
                    "Integration constants are C1, C2, … (names already in the equation are skipped). Several branches "
                    "are returned as a list. Each solution is substituted into the equation and checked."],
           setup=SETUP,
           examples={"Basic examples": ["dsolve(diff(y(x), x) - y(x), y(x))", "dsolve(diff(y(x), x, 2) + k**2*y(x), y(x))"],
                     "Scope": ["# Schwarzschild's G_tt = 0 is separable:\ndsolve(diff(y(r), r) - y(r)*(1 - y(r))/r, y(r))",
                               "dsolve(x**2*diff(y(x), x, 2) + x*diff(y(x), x) + y(x), y(x))",
+                              "# Hermite's equation: a polynomial solution and an erfi second solution\n"
+                              "dsolve(diff(y(x), x, 2) - 2*x*diff(y(x), x) + 6*y(x), y(x))",
+                              "# half-integer Bessel order: elementary\n"
+                              "dsolve(x**2*diff(y(x), x, 2) + 2*x*diff(y(x), x) + (x**2 - 6)*y(x), y(x))",
                               "# resonance: the particular solution grows like x sin(x)\ndsolve(diff(y(x), x, 2) + y(x) - cos(x), y(x))",
                               "dsolve(diff(y(t), t) - sqrt(k/y(t)), y(t))"],
                     "Hypergeometric equations": [
@@ -364,7 +388,7 @@ ENTRIES = [
                         "dsolve((1 - x**2)*diff(y(x), x, 2) - 2*x*diff(y(x), x) + Fraction(4, 9)*y(x), y(x))",
                         "# third order: 0F2 in x^4/64\ndsolve(diff(y(x), x, 3) - x*y(x), y(x))"],
                     "Special functions": [
-                        "# Weber's equation (Mathematica: ParabolicCylinderD): Kummer's 1F1 with complex parameters, real on the real line\n"
+                        "# Weber's equation: parabolic cylinder functions, as Mathematica's DSolve\n"
                         "dsolve(diff(y(x), x, 2) + (x**2 + 1)*y(x), y(x))",
                         "dsolve(diff(y(x), x, 2) + diff(y(x), x) + x*y(x), y(x))",
                         "dsolve(x**2*diff(y(x), x, 2) + x*diff(y(x), x) + (4*x**4 - Fraction(4, 9))*y(x), y(x))",

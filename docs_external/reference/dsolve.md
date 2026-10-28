@@ -12,7 +12,8 @@
 - Hypergeometric equations (HG-11, `wolfsymb.hypergeom.recognize`): Gauss's x(1 − x)y'' + [c − (a + b + 1)x]y' − ab y = 0, Kummer's x y'' + (b − x)y' − a y = 0, the 0F1 equation and the generalized θ-form of pFq of any order (θ = x d/dx), also after affine and Möbius changes of x (three regular singular points: Riemann's P-equation), x → κ x^m, and gauges x^ρ(1 − x)^σ, exp(λx). The answer is a basis in the heads hypergeometric2F1, hypergeometric1F1, hypergeometricU, hypergeometric0F1, hypergeometricPFQ (simplified where `hyperSimplify` has a closed form). In degenerate cases the second solution is Frobenius-correct: the local basis at 1 or ∞, or the solution holomorphic at 1 (it carries the logarithm at 0: K(x), K(1 − x) for a = b = 1/2, c = 1), U(a, b, x) for Kummer's equation with integer b, Bessel K or Y for 0F1 with integer b. Solutions with heads are checked numerically at points inside |x| < 1; conditions at a regular point fix the constants exactly (values of the heads there).
 - Systems (core plan C7b): `dsolve([eq1, eq2, ...], [x(t), y(t), ...], conditions...)` solves linear systems with constant coefficients, of any order (reduced to the first-order form z' = A z + b(t)), by the exact matrix exponential (see `matrix_exp`, `jordan_form`) and variation of constants; forcing terms may be any integrable functions of t. Conditions fix the constants; the answer is a list of equations x(t) = .... Coefficients depending on t, nonlinear terms and singular leading coefficients raise E_UNSUPPORTED_DOMAIN. Solutions with `root` objects are checked numerically (50 digits), the others exactly.
 - New classes (core plan C7, `wolfsymb.kovacic` and `wolfsymb.odeclasses`): second-order linear equations with rational coefficients by Kovacic's algorithm (Liouvillian solutions: exponentials of rational functions, algebraic solutions of the dihedral case, the tetrahedral, octahedral and icosahedral case 3 as 2F1 of Klein's rational pullback; the second solution by reduction of order, an `integral(f, x)` when it is not closed; Bessel functions of half-integer order come out elementary), and first-order Riccati (by linearisation or a known solution), exact equations with integrating factors, Bernoulli of any exponent, homogeneous and Clairaut equations. Implicit solutions F(x, y) = C1 are returned as equations. See `kovacic`, `riccati`.
-- Special functions through the normal form u'' = r u (W7-3): r linear (Airy, after the gauge exp(−∫a/2)), r = αX² + δ (Weber's equation: parabolic cylinder functions written as exp(−μX²/2) 1F1((1 + δ/μ)/4; 1/2; μX²) and its odd partner, μ = √α, real on the real line also for α < 0), r = A X^m + C/X² (Lommel's generalized Bessel equation: √X Z_ν(β X^((m+2)/2))); coefficients rational in exp(λx) by z = exp(λx) (Bessel of exp(x)). These solutions get a certified numerical residual check at rational points.
+- Special functions through the normal form u'' = r u (W7-3): r linear (Airy, after the gauge exp(−∫a/2)), r = αX² + δ (Weber's equation: the parabolic cylinder functions D_ν(sX), D_(−ν−1)(i sX) with s⁴ = 4α, ν = −δ/s² − 1/2, Mathematica's DSolve pair; see `parabolicCylinderD`), r = A X^m + C/X² (Lommel's generalized Bessel equation: √X Z_ν(β X^((m+2)/2))); coefficients rational in exp(λx) by z = exp(λx) (Bessel of exp(x)). These solutions get a certified numerical residual check at rational points.
+- Polynomial solutions (Hermite, Laguerre, Legendre, Chebyshev, Gegenbauer at integer parameters): the second solution y₁ ∫ W/y₁², W = h(x) exp(p(x)), comes from one exact linear system (Risch's algorithm for an exponential extension, Bronstein 2005, 6.2: (Q exp(p)/E)' plus an erf/erfi, Ei or logarithmic remainder), and Bessel bases of half-integer order are written with the explicit sums of DLMF 10.49 (sin, cos or exp); these residuals are checked exactly in Q(x)(√…)[exp, sin, cos, erf, …] (`integrate_fast.exact_zero`), numerically only when that test does not apply.
 - Integration constants are C1, C2, … (names already in the equation are skipped). Several branches are returned as a list. Each solution is substituted into the equation and checked.
 
 ## Examples
@@ -51,6 +52,22 @@ dsolve(x**2*diff(y(x), x, 2) + x*diff(y(x), x) + y(x), y(x))
 ```
 
 ```python
+# Hermite's equation: a polynomial solution and an erfi second solution
+dsolve(diff(y(x), x, 2) - 2*x*diff(y(x), x) + 6*y(x), y(x))
+```
+```text
+= C1 * x * (2 * x^2 - 3) / 2 + C2 * (sqrt(pi) * x * erfi(x) * (2 * x^2 - 3) - 2 * exp(x^2) * (x - 1) * (x + 1))
+```
+
+```python
+# half-integer Bessel order: elementary
+dsolve(x**2*diff(y(x), x, 2) + 2*x*diff(y(x), x) + (x**2 - 6)*y(x), y(x))
+```
+```text
+= (C1 * (3 * x * cos(x) + sin(x) * (x^2 - 3)) + C2 * (3 * x * sin(x) + cos(x) * (3 - x^2))) / x^3
+```
+
+```python
 # resonance: the particular solution grows like x sin(x)
 dsolve(diff(y(x), x, 2) + y(x) - cos(x), y(x))
 ```
@@ -62,7 +79,7 @@ dsolve(diff(y(x), x, 2) + y(x) - cos(x), y(x))
 dsolve(diff(y(t), t) - sqrt(k/y(t)), y(t))
 ```
 ```text
-= 2^(1/3) * k * (3 * C1 / k + 3 * t / k)^(2/3) / 2
+= 2^(1/3) * 3^(2/3) * k * ((C1 + t) / k)^(2/3) / 2
 ```
 
 ### Hypergeometric equations
@@ -110,11 +127,11 @@ dsolve(diff(y(x), x, 3) - x*y(x), y(x))
 ### Special functions
 
 ```python
-# Weber's equation (Mathematica: ParabolicCylinderD): Kummer's 1F1 with complex parameters, real on the real line
+# Weber's equation: parabolic cylinder functions, as Mathematica's DSolve
 dsolve(diff(y(x), x, 2) + (x**2 + 1)*y(x), y(x))
 ```
 ```text
-= exp(-1/2 * I * x^2) * (C2 * x * hypergeometric1F1(3/4 + 1/4 * I, 3/2, I * x^2) + C1 * hypergeometric1F1(1/4 + 1/4 * I, 1/2, I * x^2))
+= C1 * parabolicCylinderD(-1/2 - 1/2 * I, (1 + I) * x) + C2 * parabolicCylinderD(-1/2 + 1/2 * I, (-1 + I) * x)
 ```
 
 ```python

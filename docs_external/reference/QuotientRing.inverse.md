@@ -27,14 +27,14 @@ Q.inverse(1 + x)
 R.inverse(xp)
 ```
 ```text
-= (u - xp * g + 1/2 * I) / g
+= (u - g * xp + 1/2 * I) / g
 ```
 
 ```python
 R.inverse(xp - xm)
 ```
 ```text
-= (I * xp * xm * g^2 - I * xm * g * u - I * xp * g * u - I * g^2 + I * u^2 + xm * g / 2 - xp * g / 2 + 1/4 * I) / g
+= (I * g^2 * xm * xp - I * g * u * xm - I * g * u * xp - I * g^2 + g * xm / 2 - g * xp / 2 + I * u^2 + 1/4 * I) / g
 ```
 
 ### Properties and relations

@@ -194,6 +194,7 @@ private:
     std::vector<std::vector<int>> by_level_;
     int words_ = 1;
     std::deque<Node> nodes_;
+    unsigned truth_calls_ = 0;
 
     bool is_zero_at(const Node& nd, int poly) const;
     bool any_zero(const Node& nd, const std::vector<int>& fs) const;

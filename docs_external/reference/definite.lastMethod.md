@@ -18,7 +18,7 @@ integrate(1/(x**4 + 1), x, -oo, oo)
 lastMethod()
 ```
 ```text
-= {'method': 'residues', 'trust': 'verified (numerical check)', 'principal value': False, 'conditions': []}
+= {'method': 'binomial (Euler)', 'trust': 'verified (numerical check)', 'principal value': False, 'conditions': []}
 ```
 
 ```python

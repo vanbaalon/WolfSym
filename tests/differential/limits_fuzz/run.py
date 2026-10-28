@@ -134,7 +134,9 @@ def make_cases(seed: int, n: int):
 # ------------------------------------------------------------------------------------------------ numerics
 
 
-_EXPS = (2, 5, 7, 9, 14, 21, 28, 41, 58, 81, 138)     # e^c ~ 10^1 .. 10^60
+# e^c ~ 10^1 .. 10^60. Not integers: a phase exp(2 pi i log x) is 1 at every x = e^n, which made a rotating
+# (Indeterminate) value look settled.
+_EXPS = ("23/10", "51/10", "73/10", "91/10", "142/10", "217/10", "283/10", "414/10", "583/10", "817/10", "1383/10")
 
 
 def _samples(point: str, side: int):
@@ -146,7 +148,7 @@ def _samples(point: str, side: int):
     if point == "-oo":
         return [f"-exp({c})" for c in _EXPS]
     sg = "+" if side > 0 else "-"
-    return [f"({point}) {sg} exp(-{c})" for c in _EXPS[1:]]
+    return [f"({point}) {sg} exp(-({c}))" for c in _EXPS[1:]]
 
 
 def _ball(ws, api, f, xs, x):
@@ -174,6 +176,27 @@ def _ball(ws, api, f, xs, x):
     return v
 
 
+def _direction_verdict(t, d):
+    """Samples t (|f| growing) against the claimed unit direction d: 'ok' when |f| is large and f/|f| is near d or
+    approaching it, 'suspect' when |f| shrinks or the direction has settled elsewhere."""
+    dirs = [v / abs(v) for v in t if v != 0]
+    if len(dirs) < 3:
+        return "inconclusive"
+    err = [abs(u - d) for u in dirs]
+    big = all(abs(v) > 10 ** 6 for v in t[-2:])
+    if abs(t[2]) < abs(t[1]) < abs(t[0]) < 1:
+        return "suspect"
+    if err[-1] < 1e-3 and (big or abs(t[2]) > abs(t[1]) > abs(t[0])):
+        return "ok"
+    if max(abs(dirs[0] - dirs[1]), abs(dirs[1] - dirs[2])) < 1e-9 and err[-1] > 1e-6:
+        return "suspect"
+    if err[-1] < err[-2] < err[-3] and abs(t[2]) > abs(t[1]) > abs(t[0]):
+        return "ok"
+    if err[-1] > 0.5 and err[-2] > 0.5 and err[-3] > 0.5 and big:
+        return "suspect" if max(abs(dirs[0] - dirs[1]), abs(dirs[1] - dirs[2])) < 1e-3 else "inconclusive"
+    return "inconclusive"
+
+
 def classify(ws, api, f, x, point, side, claim):
     """'ok' | 'suspect' | 'inconclusive' for a decided claim (Expr, oo, -oo, zoo, Indeterminate, Directed)."""
     import mpmath
@@ -194,8 +217,11 @@ def classify(ws, api, f, x, point, side, claim):
                 if len(vs) < 3:
                     return "inconclusive"
                 t = vs[-3:]
-                sc = max(1, abs(t[-1]))
-                if max(abs(t[0] - t[1]), abs(t[1] - t[2])) < 1e-9 * sc:
+                # settled: equal to 1e-9 relative to the samples' size (a rotating value of modulus 1e-13 is not
+                # settled), or shrinking to 0
+                sc = max(abs(v) for v in t)
+                if max(abs(t[0] - t[1]), abs(t[1] - t[2])) <= 1e-9 * sc or abs(t[2]) < 1e-3 * abs(t[1]) < \
+                        1e-6 * abs(t[0]) or sc < 1e-40:
                     lims.append(t[-1])
                 else:
                     return "ok"
@@ -216,14 +242,28 @@ def classify(ws, api, f, x, point, side, claim):
                     verdicts.append("ok")
                 elif settled:
                     verdicts.append("suspect")
-                elif reals and all(sg * v.real < -10 for v in t):
+                elif not reals:
+                    verdicts.append(_direction_verdict(t, mpmath.mpc(sg)))
+                elif reals and all(sg * v.real < -10 for v in t) and not sg * t[2].real > sg * t[1].real > \
+                        sg * t[0].real:
+                    # wrong sign and not moving toward the claim (e^3 - log(log(sqrt x)) -> -oo is still +15.8 at
+                    # x = e^138 but decreasing)
                     verdicts.append("suspect")
                 elif reals and sg * t[2].real > sg * t[1].real > sg * t[0].real and sg * t[2].real > 1:
                     verdicts.append("ok")
                 else:
                     verdicts.append("inconclusive")
                 continue
-            if claim is api.zoo or isinstance(claim, api.DirectedInfinity):
+            if isinstance(claim, api.DirectedInfinity):
+                d = _ball(ws, api, claim.direction, "0", x)
+                if d is None or abs(abs(d) - 1) > 1e-9:
+                    verdicts.append("inconclusive" if d is not None else "suspect")
+                elif settled:
+                    verdicts.append("suspect")
+                else:
+                    verdicts.append(_direction_verdict(t, d))
+                continue
+            if claim is api.zoo:
                 if all(abs(v) > 10 ** 6 for v in t[-2:]):
                     verdicts.append("ok")
                 elif settled:

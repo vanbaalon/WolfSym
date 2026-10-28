@@ -20,11 +20,13 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [Hypergeometric functions](guide-hypergeometric.md) — The hypergeometric heads 0F1, 1F1 (Kummer M), U (Tricomi), 2F1 (Gauss) with their regularized forms and the
 - [Integration, summation and elliptic integrals](guide-integration.md) — Antiderivatives, definite integrals and sums in closed form, exact where possible and always checked: an
 - [Legendre functions](guide-legendre.md) — The Legendre functions of the first and second kind P and Q, plain and associated, as heads with
+- [Live calculation output](guide-live-output.md) — Bounded output for ordinary functions: progress, metrics, curves and portable figures. Python and script callers share the same state; controls and numerical job ownership are not implemented in N1. N2 adds imported worker functions, checkpoint controls and an explicit local-browser bridge; native Wolfbook controls remain unsupported.
 - [Mathematica compatibility](guide-mathematica-compatibility.md) — Convert reviewed InputForm tasks with explicit semantic diagnostics. Conversion, execution and mathematical validation are separate outcomes.
 - [Exact matrices and sparse coefficient systems](guide-exact-matrices.md) — Exact Q(i)(parameters) matrix adapters with direct FLINT rational matrix operations and the existing modular, Dixon, interpolation and elimination engines. Generic results retain sufficient domain conditions; no numerical rank or spectral approximations.
 - [Simplification modulo equations and zero recognition](guide-simplification-modulo-zero.md) — simplify_modulo reduces an expression by the Groebner basis of equation assumptions (trigonometric and exponential atoms become polynomial variables); is_zero and the script functions isZero and equivalent decide whether a constant or expression is zero by an exact ladder and never answer True from numerics alone.
 - [Number fields and factoring over extensions](guide-number-fields.md) — Factor a polynomial over Q(a) or Q(a, b, ...) for algebraic numbers a, b (radicals, I, root objects), find a primitive element, work with elements of a number field and compute splitting fields of small degree.
 - [Integers and number theory](guide-number-theory.md) — Exact integer functions on FLINT: factorisation, primality, arithmetic functions, Jacobi and Kronecker symbols, modular arithmetic, digits and continued fractions. Integers of any size; symbolic input stays unevaluated, invalid input raises a coded error.
+- [Boundary-value collocation](guide-numeric-bvp.md) — Real machine two-point problems, unknown parameters and independently sampled residuals.
 - [Numerical fitting and least squares](guide-numeric-fitting.md) — SVD linear fits and bounded machine nonlinear residual minimization.
 - [Numerical ODEs, events and shooting](guide-numeric-odes.md) — Reusable dense IVP solutions, endpoint or interior initial data, nonsingular coupled highest derivatives, explicit algebraic outputs, precision contracts, events and boundary-value shooting.
 - [Numerical integration and observables](guide-numeric-quadrature.md) — Scalar, vector, contour, nested and low-dimensional numerical integrals with separate error evidence.
@@ -108,6 +110,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`block`](block.md) — evaluates the statements in a new local scope; the value of the last.
 - [`budget`](budget.md) — an immutable `Budget` (None means unlimited).
 - [`Budget`](Budget-class.md) — an immutable resource budget for one operation.
+- [`BVPSolution`](BVPSolution.md) — The result of solve_bvp; obtain it from a solve rather than constructing it directly.
 - [`cached`](cached.md) — the list of members of the object that have been computed.
 - [`cad.cylindrical_decomposition`](cad.cylindrical_decomposition.md) — an equivalent formula in cylindrical form: x1 in intervals, then x2 between bounds that depend on x1, and so on.
 - [`cad.decompose`](cad.decompose.md) — the CAD itself: a list of `Cell` objects with exact sample points and truth values.
@@ -208,7 +211,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`E`](E.md) — Euler's number e, represented as the call `exp(1)`.
 - [`eigensystem`](eigensystem.md) — Numerical right eigenpairs and diagnostics for A v = lambda B v.
 - [`eigenvalues`](eigenvalues.md) — Exact ordinary values, or explicit numerical values; generalized results preserve alpha/beta.
-- [`eigenvectors`](eigenvectors.md) — Numerical normalized right eigenvectors as columns.
+- [`eigenvectors`](eigenvectors.md) — Exact eigenvectors of exact input, numerical normalized right eigenvectors otherwise; columns.
 - [`einstein`](einstein.md) — the Einstein tensor G_ab = R_ab - R g_ab / 2 as a matrix.
 - [`eliminate`](eliminate.md) — the equations implied by eqs that do not contain the variables vars.
 - [`elliptic.definite`](elliptic.definite.md) — ∫_lo^hi f dx for f = R(x)/√(cubic or quartic), in Carlson or Legendre form, or None.
@@ -296,7 +299,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`function_catalogue`](function_catalogue.md) — for every typed function head: identity, arity, domain, branch convention and the evaluators that implement it.
 - [`function_expand`](function_expand.md) — Apply bounded, branch-aware special-function identities.
 - [`FunctionHead`](FunctionHead.md) — the class of function heads returned by `function`; calling one builds a call.
-- [`galois_group`](galois_group.md) — the Galois group of an irreducible polynomial over Q of degree 2 to 7, as `TransitiveGroup(n, k)`.
+- [`galois_group`](galois_group.md) — the Galois group of an irreducible polynomial over Q of degree 2 to 11, as `TransitiveGroup(n, k)`.
 - [`gamma`](gamma.md) — Euler's Gamma function Γ(z) (FacetIR head `Gamma`).
 - [`gamma_simplify`](gamma_simplify.md) — reduce ratios and products of Gamma, factorial, binomial, pochhammer and beta.
 - [`gcd`](gcd.md) — the greatest common divisor of integers or rationals.
@@ -441,6 +444,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`interrupt_all`](interrupt_all.md) — makes every running kernel operation, in any thread, stop at its next check.
 - [`intersection`](intersection.md) — the sorted distinct elements common to all the lists.
 - [`inverse`](inverse.md) — the inverse of a square matrix of expressions (a list of rows).
+- [`inverse_branch`](inverse_branch.md) — Prepare a scalar inverse on a declared smooth real monotone branch, with implicit derivatives.
 - [`inverse_fourier_transform`](inverse_fourier_transform.md) — sqrt(|b|/(2 pi)^(1+a)) integral of F(k) exp(-i b k x) dk (Mathematica's InverseFourierTransform).
 - [`inverse_laplace_transform`](inverse_laplace_transform.md) — the inverse Laplace transform (Mathematica's InverseLaplaceTransform).
 - [`inverse_mellin_transform`](inverse_mellin_transform.md) — the inverse Mellin transform of a product of Gamma functions or a tabulated function (Mathematica's InverseMellinTransform).
@@ -456,7 +460,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`jacobiSN`](jacobiSN.md) — the Jacobi elliptic function sn(u|m).
 - [`join`](join.md) — the concatenation of the lists (any number, including none empty).
 - [`jordan_form`](jordan_form.md) — (P, J) with m = P J P^-1 exactly, J in Jordan normal form.
-- [`kovacic`](kovacic.md) — Liouvillian solutions of y'' + a y' + b y = 0, a and b rational functions of x over Q.
+- [`kovacic`](kovacic.md) — Liouvillian solutions of y'' + a y' + b y = 0, a and b rational functions of x over Q (poles anywhere in the algebraic closure).
 - [`kretschmann`](kretschmann.md) — the Kretschmann scalar R_abcd R^abcd.
 - [`kronecker_symbol`](kronecker_symbol.md) — the Kronecker symbol (n/m) for any integers.
 - [`lam`](lam.md) — an anonymous function of one variable.
@@ -484,6 +488,8 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`LinearSystemSolution`](LinearSystemSolution.md) — A reusable solution selected by exact initial or linear boundary data.
 - [`listPlot`](listPlot.md) — scatter plot of the points.
 - [`listQ`](listQ.md) — true when e is a list.
+- [`live.canvas`](live.canvas.md) — Create bounded named output slots; no worker, browser, server or kernel is started.
+- [`live.start`](live.start.md) — Start an imported function in an owned worker; return a LiveRun handle.
 - [`load`](load.md) — restores an object saved with save.
 - [`local`](local.md) — declares names local to the enclosing block, optionally with initial values.
 - [`log`](log.md) — the natural logarithm (principal branch, cut along (−∞, 0]).
@@ -496,6 +502,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`mapThread`](mapThread.md) — the list {f(l1[1], l2[1], ...), f(l1[2], l2[2], ...), ...}.
 - [`matchQ`](matchQ.md) — true when expr matches pattern.
 - [`mathematicaCompatibility`](mathematicaCompatibility.md) — creates an immediate converted rule.
+- [`matrices.exact_eigensystem`](matrices.exact_eigensystem.md) — exact eigenvalues and eigenvectors as Mathematica's `Eigensystem`.
 - [`matrix`](matrix.md) — a matrix from rows given as separate list arguments.
 - [`matrix_det`](matrix_det.md) — an exact square determinant.
 - [`matrix_dot`](matrix_dot.md) — exact last/first-axis contraction of arrays.
@@ -567,6 +574,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`PackedMatrix`](PackedMatrix.md) — copies an exact rational matrix into immutable reusable native storage.
 - [`padLeft`](padLeft.md) — list padded with 0 on the left (or cut, keeping the last n elements) to length n.
 - [`padRight`](padRight.md) — list padded with 0 on the right (or cut, keeping the first n elements) to length n.
+- [`parabolicCylinderD`](parabolicCylinderD.md) — Weber's parabolic cylinder function D_ν(z) (entire in z).
 - [`parametricPlot`](parametricPlot.md) — the plane curve (fx(t), fy(t)).
 - [`ParametricSolutions`](ParametricSolutions.md) — the generic solutions as dicts unknown → value (free unknowns map to themselves).
 - [`parse`](parse.md) — the expression written in `text` (FacetIR Surface by default).
@@ -730,8 +738,10 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`slider`](slider.md) — a bounded numeric control, starting at lower.
 - [`Solutions`](Solutions.md) — the solutions as dicts unknown → value (rational, radical or AlgebraicNumber), grouped by the factors of m.
 - [`solve`](solve.md) — the solutions of a zero-dimensional polynomial system with rational coefficients, as a `Solutions` object.
+- [`solve_bvp`](solve_bvp.md) — Solve a real machine two-point BVP by residual-controlled collocation.
 - [`solve_ivp`](solve_ivp.md) — Integrate an ODESystem and return reusable dense output with termination metadata.
 - [`solve_linear`](solve_linear.md) — the exact solution of a linear system with coefficients in Q(i)(parameters).
+- [`solve_sensitivities`](solve_sensitivities.md) — Integrate a smooth real IVP and first forward parameter/initial-state derivatives.
 - [`solve_transcendental`](solve_transcendental.md) — solutions of one equation in one unknown beyond polynomials.
 - [`solveFor`](solveFor.md) — the solution of the equation eq for u: a single value, or a list of values if there are several.
 - [`sort`](sort.md) — list in canonical order: numbers by value, then everything else by printed form.
@@ -796,7 +806,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`total`](total.md) — the sum of the elements of list (0 for the empty list).
 - [`trace`](trace.md) — the sum of the diagonal entries of a square matrix.
 - [`TranscendentalSolutions`](TranscendentalSolutions.md) — returns a TranscendentalSolutions: one {x: value} per solution family.
-- [`transitive_group`](transitive_group.md) — the transitive group TransitiveGroup(n, k) of degree n <= 7.
+- [`transitive_group`](transitive_group.md) — the transitive group TransitiveGroup(n, k) of degree n <= 11 (LMFDB numbering).
 - [`transpose`](transpose.md) — the transposed matrix; rows of a rectangular matrix become columns.
 - [`trig.exact_values`](trig.exact_values.md) — expr with the exact values of trigonometric functions at rational multiples of π with denominators 5, 8, 10, 12, of their inverses, and of polygamma(1, 1/4), polygamma(1, 3/4).
 - [`trig.shift_reduce`](trig.shift_reduce.md) — sin, cos, tan, cot, sec, csc with multiples of π/2 in the argument removed.
@@ -1011,16 +1021,3 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`zeta_expr`](zeta_expr.md) — exp(2 pi i/n) in nested radicals of rational numbers.
 - [`zeta_reduce`](zeta_reduce.md) — rewrites every multiple zeta value in e (expression or series) in the Data Mine basis.
 - [`zoo`](zoo.md) — complex infinity: |f| → ∞ with no known direction (a limit value).
-
-## Live output
-
-- [Live calculation output guide](guide-live-output.md)
-- [`live.canvas`](live.canvas.md) — bounded live output and the script facade.
-
-- [`live.start`](live.start.md) — owned persistent runs, controls and a local-browser bridge.
-
-## Boundary-value collocation
-
-- [Boundary-value collocation guide](guide-numeric-bvp.md)
-- [`solve_bvp`](solve_bvp.md) — real machine two-point collocation with unknown parameters and sampled residual checks.
-- [`BVPSolution`](BVPSolution.md) — convergence diagnostics and guarded dense output.

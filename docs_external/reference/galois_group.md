@@ -1,13 +1,14 @@
 # galois_group
 
 > `galois_group(poly, x=None)`  
-> the Galois group of an irreducible polynomial over Q of degree 2 to 7, as `TransitiveGroup(n, k)`.
+> the Galois group of an irreducible polynomial over Q of degree 2 to 11, as `TransitiveGroup(n, k)`.
 
 *Module:* `wolfsymb.galois`
 
 ## Details
 
-- Mathematica 15 has the symbol `GaloisGroup` without an implementation for polynomials, so the results are checked against the discriminant, the Frobenius cycle types and classical examples.
+- Mathematica 15 has the symbol `GaloisGroup` without an implementation for polynomials, so the results are checked against the discriminant, the Frobenius cycle types, classical examples and the LMFDB.
+- Degree 8 to 11 descends from S_n or A_n through the maximal transitive subgroups (tables built by tools/make_transitive_groups.py) with relative resolvents; `generators()` then act on the roots in Root order (Gal = p T(n, k) p^-1, p from `root_permutation()`).
 - `to_radicals` uses it to skip the cyclotomic search for non-abelian fields (Kronecker–Weber), and `is_solvable_quintic` when Dummit's resolvent has a repeated root.
 
 ## Examples
@@ -63,7 +64,37 @@ galois_group(x**3 - 3*x + 1).is_abelian(), galois_group(x**3 - 2).is_abelian()
 galois_group(x**5 - 2).generators()
 ```
 ```text
-= [(2, 3, 4, 5, 1), (1, 3, 5, 2, 4)]
+= [(2, 5, 1, 3, 4), (1, 5, 4, 2, 3)]
+```
+
+```python
+g = galois_group(x**8 - 2)
+g, g.name, g.order
+```
+```text
+= (TransitiveGroup(8, 8), '2D_8(8)=[D(4)]2', 16)
+```
+
+```python
+galois_group(x**9 - 3*x**7 - x**6 + 3*x**5 + 2*x**4 + 4*x**3 - x**2 - 5*x + 1).name
+```
+```text
+= S(3)[x]3
+```
+
+```python
+[galois_group(p).name for p in [x**11 - 2, x**11 - x - 1]]
+```
+```text
+= ['F_110(11)=11:10', 'S11']
+```
+
+```python
+g = galois_group(x**8 - 2)
+g.root_permutation(), g.generators()[0]
+```
+```text
+= ((1, 5, 4, 0, 2, 3, 7, 6), (4, 7, 2, 5, 3, 8, 6, 1))
 ```
 
 ## Options
@@ -74,11 +105,11 @@ galois_group(x**5 - 2).generators()
 
 ## Returns
 
-GaloisGroup: degree, index, order, name, solvable, is_abelian(), generators() (permutations of the roots in Mathematica's Root order), observed_cycle_types
+GaloisGroup: degree, index, order, name, solvable, is_abelian(), generators() (permutations of the roots in Mathematica's Root order), root_permutation(), observed_cycle_types
 
 ## Errors
 
-- `E_UNSUPPORTED_DOMAIN`: reducible polynomial, or degree above 7
+- `E_UNSUPPORTED_DOMAIN`: reducible polynomial, or degree above 11
 
 ## Algorithms and credits
 
@@ -87,8 +118,14 @@ GaloisGroup: degree, index, order, name, solvable, is_abelian(), generators() (p
   J. McKay, *Computing Galois groups over the rationals*, J. Number Theory 20 (1985); K. Geissler and J. Klüners,
   *Galois group computation for rational polynomials*, J. Symbolic Comput. 30 (2000); Tschirnhaus transformations
   as in H. Cohen, *A Course in Computational Algebraic Number Theory*, GTM 138, §6.3.
-- Transitive groups of degree <= 7 and their numbering: G. Butler and J. McKay, *The transitive groups of degree up to
-  eleven*, Comm. Algebra 11 (1983); numbering as in GAP and the LMFDB. Reimplemented; no PARI or GAP code is used.
+- Degree 8 to 11: descent through maximal transitive subgroups with relative invariants, p-adic roots and short
+  cosets: C. Fieker and J. Klüners, *Computation of Galois groups of rational polynomials*, LMS J. Comput. Math. 17
+  (2014) 141–158.
+- Transitive groups and their numbering: G. Butler and J. McKay, *The transitive groups of degree up to eleven*,
+  Comm. Algebra 11 (1983); numbering as in GAP and the LMFDB. The tables of degree 8 to 11 are constructed by
+  `tools/make_transitive_groups.py` (subgroups of wreath products and primitive groups, cyclic extension after
+  J. Neubüser, 1960) and matched to the LMFDB numbering by a conjugacy test. Reimplemented; no PARI or GAP code
+  or data is used.
 
 ## Related functions
 

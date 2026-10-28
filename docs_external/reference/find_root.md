@@ -91,8 +91,9 @@ z=symbol("z"); find_root([2*x+y-3,x+3*y+z-5,z-1],[x,y,z],[0,0,0],linear_solver="
 | `max_iterations` |  | `100` |  |
 | `max_evaluations` |  | `2000` |  |
 | `complex_mode` |  | `'auto'` |  |
-| `method` |  | `'auto'` |  |
+| `method` |  | `'auto'` | Initial guesses locate a root, so machine guesses are allowed at higher working precision. Function parameters and interpolation data retain their own precision contracts. A small step without an acceptable residual is stagnation, never success. observer(event) requires explicit unbracketed method='newton'; it selects the portable iteration loop rather than the opaque native scalar implementation. Events are immutable diagnostics; ordinary return types remain unchanged. |
 | `linear_solver` |  | `'auto'` |  |
+| `observer` |  | `None` |  |
 
 ## Errors
 

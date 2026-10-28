@@ -24,7 +24,8 @@ and numerical evaluation in certified ball arithmetic (Arb).
         ("Elementary and special functions", ["exp", "log", "sqrt", "sin", "cos", "tan", "sec", "sinh", "cosh", "tanh",
                                               "sech", "asin", "acos", "atan", "asinh", "acosh", "atanh", "gamma",
                                               "polygamma"]),
-        ("Error, Bessel, Airy, elliptic and exponential integrals", ["erf", "besselJ", "airyAi", "ellipticK", "expIntegralEi"]),
+        ("Error, Bessel, Airy, elliptic and exponential integrals", ["erf", "besselJ", "airyAi", "parabolicCylinderD",
+                                                                      "ellipticK", "expIntegralEi"]),
         ("Special functions of integration (Si, Ci, li, erfi, Fresnel, Li₂)", ["sinIntegral", "logIntegral", "erfi",
                                                                              "fresnelS", "polyLog"]),
         ("Complex parts and phase", ["re", "im", "conjugate", "modulus", "arg", "atan2"]),
@@ -56,6 +57,11 @@ GRUNTZ_CREDITS = """
 - Gruntz's algorithm (MRV set, rewriting in w = exp(−A), recursion on the leading coefficient): D. Gruntz, *On computing limits in a symbolic
   manipulation system*, PhD thesis, ETH Zurich (1996); multiseries view: B. Salvy and J. Shackell, *Symbolic asymptotics: multiseries of
   inverse functions*, J. Symbolic Comput. 27 (1999); termination: J. van der Hoeven, *Transseries and real differential algebra*, LNM 1888 (2006).
+"""
+
+GRUNTZ_COMPLEX_CREDITS = """
+- Complex values: real and imaginary parts with the principal branches of log, powers and atan (NIST DLMF §4.2, §4.23), each part by
+  Gruntz's algorithm; oscillations as bounded parameters (Gruntz 1996, §3.5) with interval bounds (R. E. Moore, *Interval Analysis*, 1966).
 """
 
 GRUNTZ_CREDITS_NEWTON = """
@@ -505,8 +511,15 @@ ENTRIES += [
               "Anything else is `Unknown`.",
               "When the series engine answers `Unknown`, Gruntz's algorithm is tried (nested `exp`/`log` such as `exp(exp(x))/exp(exp(x - exp(-x)))` "
               "→ e, `log(log(x))/log(x)`, `exp(x + exp(-x)) - exp(x)`; `sin`/`cos` of a divergent argument count as bounded parameters, so "
-              "`sin(x) exp(-x) x^100` → 0 while `(2 + sin x) x` stays `Unknown`). Sums of exponentials with incommensurable rates "
-              "(`(3^x + 5^x)^(1/x)`) are not covered. For several variables see `limit_multivariate`.",
+              "`sin(x) exp(-x) x^100` → 0, and interval bounds over the parameters give `(2 + sin x) x` → ∞). Sums of exponentials with "
+              "incommensurable rates (`(3^x + 5^x)^(1/x)`) are not covered. For several variables see `limit_multivariate`.",
+              "Complex-valued functions (logarithms and powers of negative quantities, `I`, `(-1)^x`; also every limit at −∞ or from "
+              "below that crosses a branch cut) are split into real and imaginary parts with the principal branches tracked: "
+              "log a = log|a| + i arg a with arg a read from the eventual signs of Re a and Im a (a bounded parameter when a turns "
+              "around 0). Both parts finite give the value; an infinite part gives `DirectedInfinity(z)` (or ±∞) when the direction "
+              "converges, `zoo` when |f| → ∞ but the phase keeps turning (`x exp(i x)`; Mathematica says `Indeterminate`). "
+              "A finite oscillation on one argument (`exp(i x)`, `sin(x + 1) - sin(x - 1)`) and an unbounded one of both signs "
+              "(`x sin x`) are proved to have no limit: `Indeterminate`.",
               "Mathematica: `Limit[f, x -> a]`, `Direction -> \"FromAbove\"` is \"+\", `\"FromBelow\"` is \"-\"; the integers `-1` (from above) and `1` "
               "(from below), `\"Reals\"`, `\"Complexes\"` and complex rays are accepted too (see `directional_limit`). "
               "A pole of odd order gives `Indeterminate` (the one-sided limits ±∞ differ), as Mathematica's default real two-sided `Limit`.",
@@ -530,11 +543,13 @@ ENTRIES += [
               "Sums over roots": ["F = integrate(1/(x**4 + x + 1), x)\nlimit(F, x, oo), limit(F, x, -oo), limit(F, x, 1)"],
               "Properties and relations": ["# Exponential growth beats any power:", "limit(exp(x) - x**10, x, oo)",
                                            "# Complex directions:", "limit(I / x**2, x, 0)", "limit(I * x, x, oo)"],
+              "Complex values (branches)": ["limit(exp(x*log(x + 1) - x)**(1/x) / x, x, -oo)", "limit((2*x + I)**rational(1, 3), x, -oo)",
+                                            "limit(x * exp(I*x), x, oo), limit(exp(I*x), x, oo)", "limit(x**log(x), x, 0, '-')"],
               "Possible issues": ["# Oscillation without a limit:", "limit(sin(x), x, oo)",
                                   "# Undecided cases are Unknown, never a guess:", "limit(x**a, x, 0)",
                                   "limit(sin(x) + sin(2*x), x, oo)"],
           },
-          algorithms=SERIES_CREDITS + GRUNTZ_CREDITS,
+          algorithms=SERIES_CREDITS + GRUNTZ_CREDITS + GRUNTZ_COMPLEX_CREDITS,
           related=["series", "asymptotic", "limit_multivariate", "DirectedInfinity", "oo", "zoo", "Indeterminate", "Unknown"], guides=G),
 
     entry("directional_limit", [("directional_limit(f, x, a, direction)", "the limit of f as x → a with Mathematica's `Direction` vocabulary.")],
@@ -862,6 +877,18 @@ ENTRIES += [
          "LaTeX Ai, Ai′. No C code.", SPECIAL_CODE],
         ["evaluate(airyAi(1), backend='arb', digits=20)", "diff(airyAi(x), x, 2)", "series(airyBi(x), x, 0, 4)"],
         mma="AiryAi[z]"),
+    fun("parabolicCylinderD", [("parabolicCylinderD(nu, z)", "Weber's parabolic cylinder function D_ν(z) (entire in z).")],
+        ["Solves w″ + (ν + 1/2 − z²/4) w = 0 and decays for z → +∞; D_ν = U(−ν − 1/2, ·) in DLMF 12. Derivative "
+         "d/dz D_ν(z) = z/2 D_ν(z) − D_(ν+1)(z) (DLMF 12.8.3); in ν a derivative head. `dsolve` writes Weber equations "
+         "u″ = (α X² + δ) u with the pair D_ν(s X), D_(−ν−1)(i s X), s⁴ = 4α, as Mathematica's `DSolve`.",
+         "Numerically (Arb): 2^(ν/2) e^(−z²/4) U(−ν/2, 1/2, z²/2) (Tricomi U) for Re z > 0, where D decays; elsewhere "
+         "√π 2^(ν/2) e^(−z²/4) (M(−ν/2, 1/2, z²/2)/Γ((1−ν)/2) − √2 z M((1−ν)/2, 3/2, z²/2)/Γ(−ν/2)) with Kummer's M "
+         "(DLMF 12.7.14, 12.4.1, 12.2.6–7). Checked against mpmath `pcfd` and Mathematica.", SPECIAL_CODE],
+        ["evaluate(parabolicCylinderD(Fraction(1, 3), 2), backend='arb', digits=20)",
+         "nu = symbol('nu')\ndiff(parabolicCylinderD(nu, x), x)",
+         "y = function('y', 1)\ndsolve(diff(y(x), x, 2) - (x**2 + 2)*y(x), y(x))",
+         "%ws\nN(parabolicCylinderD(1/2, 3), 20)"],
+        mma="ParabolicCylinderD[nu, z]"),
     fun("ellipticK", [("ellipticK(m)", "the complete elliptic integral of the first kind, parameter m."),
                       ("ellipticE(m)", "the complete elliptic integral of the second kind.")],
         ["Parameter m, as Mathematica's `EllipticK[m]` (not the modulus k = √m). Cut m ∈ (1, ∞); on it the values agree "
@@ -994,7 +1021,7 @@ ENTRIES += [
               "in closed form (γ_E, ζ values); at the poles a₀ = −m by Γ(a) = Γ(a + m + 1)/∏(a + j); at an infinite argument "
               "by Stirling's series, the divergent part exp(u (log u − 1)) becoming the prefactor, so that ratios give u^(a−b)(1 + …).",
               "Numerically: Arb's `acb_gamma`.",
-              "The Python name is `gamma`; the symbol name `gamma` stays free. Mathematica: `Gamma[z]`.",
+              "The Python name is `gamma`; in text (`parse`, scripts) `gamma(x)` is the built-in `Gamma(x)`, while a bare `gamma` stays a symbol (a user function needs another name). Mathematica: `Gamma[z]`.",
           ],
           definition=r"$\Gamma(z) = \int_0^\infty t^{z-1} e^{-t}\,dt$ ($\operatorname{Re} z > 0$); $\log\Gamma(a) \sim (a - \tfrac12)\log a - a + \tfrac12\log 2\pi + \sum_{k\ge1}\frac{B_{2k}}{2k(2k-1)a^{2k-1}}$.",
           setup=SETUP,

@@ -25,11 +25,12 @@ from __future__ import annotations
 from fractions import Fraction
 
 from . import _core, api
+from ._native import ON as _NATIVE, Fallback as _Fallback
 from .errors import BudgetExceeded, UnsupportedDomainError, WolfSymbError
 
 __all__ = ["is_zero", "equivalent", "zero_test", "SCRIPT_FUNCTIONS"]
 
-_CA_FUNCS = {"exp", "log", "sin", "cos", "tan", "atan", "asin", "acos", "gamma", "erf", "abs", "re", "im", "conj",
+_CA_FUNCS = {"exp", "log", "sin", "cos", "tan", "atan", "asin", "acos", "Gamma", "erf", "abs", "re", "im", "conj",
              "sqrt"}
 
 
@@ -58,7 +59,7 @@ def _ca_tree(e, memo):
         out = None if b is None or x is None else ("pow", b, x)
     elif k == "call" and e.head.name in _CA_FUNCS and len(e.args) == 1:
         a = _ca_tree(e.args[0], memo)
-        out = None if a is None else (e.head.name, a)
+        out = None if a is None else ("gamma" if e.head.name == "Gamma" else e.head.name, a)  # Calcium's op name
     elif k == "call" and e.head.name in ("sinh", "cosh", "tanh") and len(e.args) == 1:
         a = _ca_tree(e.args[0], memo)
         if a is not None:
@@ -111,6 +112,11 @@ def zero_test(e, seconds: float | None = 20.0):
     d = api._as_expr(e)
     if d == 0:
         return True, "L0"
+    if _NATIVE[0]:          # the same ladder in C++ (cpp/zerotest, wave 10)
+        try:
+            return _core.zt_zero_test(d, seconds)
+        except _Fallback:
+            pass
     if seconds is None:
         return _zero_test(d)
     try:
@@ -164,7 +170,20 @@ def is_zero(e, seconds: float | None = 20.0):
 _FLAG_BITS = 63
 _GENERIC = ((37, 53), (41, 67), (29, 71), (43, 59), (31, 73), (47, 61), (53, 79), (59, 83), (61, 89), (67, 97))
 _GENERIC_INT = (3, 5, 7, 11, 13, 17, 19, 23, 29, 31)
-_NZ_CACHE: dict = {}
+
+
+class _PointCache(dict):
+    """The per-call memo of the point tests; clearing it (simplifyext, once per top-level call) also clears the C++
+    memo of the same tests, so that a fresh expression is always timed cold."""
+    __slots__ = ()
+
+    def clear(self):
+        dict.clear(self)
+        if _NATIVE[0]:
+            _core.zt_clear_caches()
+
+
+_NZ_CACHE: dict = _PointCache()
 _PT_CACHE: dict = {}
 
 
@@ -220,6 +239,11 @@ def point_nonzero(d) -> bool:
     """True when ``d`` is proved nonzero at a generic point of its symbols' domain (so no exact rung can prove
     ``d == 0``); False means no conclusion."""
     got = _NZ_CACHE.get(d)
+    if got is None and _NATIVE[0]:
+        try:
+            got = _NZ_CACHE[d] = _core.zt_point_nonzero(d)
+        except _Fallback:
+            pass
     if got is None:
         b = _ball_at(d)
         got = b is not None and max(abs(b[0]), abs(b[1])) > 2 * b[2] and (b[0] != 0 or b[1] != 0)
@@ -234,6 +258,11 @@ def point_nonconstant(d) -> bool:
     False means no conclusion."""
     key = ("nonconstant", d)
     got = _NZ_CACHE.get(key)
+    if got is None and _NATIVE[0]:
+        try:
+            got = _NZ_CACHE[key] = _core.zt_point_nonconstant(d)
+        except _Fallback:
+            pass
     if got is None:
         got = False
         if api.free_symbols(d):
@@ -250,6 +279,11 @@ def proved_zero(d, seconds: float | None = 20.0) -> bool:
     d = api._as_expr(d)
     if d == 0:
         return True
+    if _NATIVE[0]:
+        try:
+            return _core.zt_proved_zero(d, seconds)
+        except _Fallback:
+            pass
     if point_nonzero(d):
         return False
     return zero_test(d, seconds)[0] is True

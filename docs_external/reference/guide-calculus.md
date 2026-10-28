@@ -69,6 +69,7 @@ and numerical evaluation in certified ball arithmetic (Arb).
 - [`erf`](erf.md) — the error function 2/√π ∫₀ᶻ e^(−t²) dt (entire).
 - [`besselJ`](besselJ.md) — Bessel functions of the first and second kind.
 - [`airyAi`](airyAi.md) — the Airy functions (entire).
+- [`parabolicCylinderD`](parabolicCylinderD.md) — Weber's parabolic cylinder function D_ν(z) (entire in z).
 - [`ellipticK`](ellipticK.md) — the complete elliptic integral of the first kind, parameter m.
 - [`expIntegralEi`](expIntegralEi.md) — the exponential integral Ei(z) = −PV∫_{−z}^∞ e^(−t)/t dt.
 

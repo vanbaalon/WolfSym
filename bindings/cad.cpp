@@ -1,5 +1,7 @@
 // Python binding of the CAD lifting engine (cpp/cad/lift.hpp) for python/wolfsymb/cad.py.
 #include <flint/fmpq.h>
+#include <flint/fmpz_mpoly.h>
+#include <flint/fmpz_mpoly_factor.h>
 #include <flint/qqbar.h>
 
 #include <functional>
@@ -35,9 +37,71 @@ nb::object alg(const qqbar_t v) {
     return nb::cast(std::move(a));
 }
 
+// A Python int from an fmpz.
+nb::object pyint(const fmpz_t z) {
+    if (fmpz_fits_si(z)) return nb::int_((long long)fmpz_get_si(z));
+    char* c = fmpz_get_str(nullptr, 10, z);
+    nb::object r = nb::steal(PyLong_FromString(c, nullptr, 10));
+    flint_free(c);
+    return r;
+}
+
+void set_coeff(fmpz_t z, nb::handle h) {
+    long long v;
+    if (nb::try_cast<long long>(h, v)) {
+        fmpz_set_si(z, (slong)v);
+        return;
+    }
+    nb::str s = nb::str(h);
+    if (fmpz_set_str(z, s.c_str(), 10) != 0) throw UnsupportedDomainError("cad: invalid integer coefficient");
+}
+
 }  // namespace
 
 void bind_cad(nb::module_& m) {
+    m.def("cad_factor",
+          [](int n, nb::iterable terms) {
+              // factor sum c x^e in Z[x_1..x_n] (virtual substitution in cad.py): [(terms, exponent)] of the
+              // irreducible factors (the content left out); terms are [(exponent tuple, int)]
+              fmpz_mpoly_ctx_t ctx;
+              fmpz_mpoly_ctx_init(ctx, n, ORD_LEX);
+              fmpz_mpoly_t f;
+              fmpz_mpoly_init(f, ctx);
+              std::vector<ulong> ex(n);
+              fmpz_t c;
+              fmpz_init(c);
+              for (nb::handle t : terms) {
+                  nb::tuple tt = nb::borrow<nb::tuple>(t);
+                  nb::tuple e = nb::borrow<nb::tuple>(tt[0]);
+                  for (int i = 0; i < n; ++i) ex[i] = nb::cast<unsigned long>(e[i]);
+                  set_coeff(c, tt[1]);
+                  fmpz_mpoly_push_term_fmpz_ui(f, c, ex.data(), ctx);
+              }
+              fmpz_mpoly_sort_terms(f, ctx);
+              fmpz_mpoly_combine_like_terms(f, ctx);
+              fmpz_mpoly_factor_t fac;
+              fmpz_mpoly_factor_init(fac, ctx);
+              int ok = fmpz_mpoly_factor(fac, f, ctx);
+              nb::list out;
+              for (slong i = 0; ok && i < fac->num; ++i) {
+                  nb::list ts;
+                  const fmpz_mpoly_struct* g = fac->poly + i;
+                  for (slong t = 0; t < fmpz_mpoly_length(g, ctx); ++t) {
+                      fmpz_mpoly_get_term_exp_ui(ex.data(), g, t, ctx);
+                      nb::list el;
+                      for (int k = 0; k < n; ++k) el.append((unsigned long)ex[k]);
+                      fmpz_mpoly_get_term_coeff_fmpz(c, g, t, ctx);
+                      ts.append(nb::make_tuple(nb::tuple(el), pyint(c)));
+                  }
+                  out.append(nb::make_tuple(ts, fmpz_get_si(fac->exp + i)));
+              }
+              fmpz_mpoly_factor_clear(fac, ctx);
+              fmpz_clear(c);
+              fmpz_mpoly_clear(f, ctx);
+              fmpz_mpoly_ctx_clear(ctx);
+              if (!ok) throw UnsupportedDomainError("cad: factorisation failed");
+              return out;
+          });
     m.def("cad_cover",
           [](int n, const std::vector<cad::Terms>& atom_polys, const std::vector<std::pair<int, int>>& specs,
              const std::vector<std::pair<int, std::vector<int>>>& tree, const std::vector<int>& quant, bool want) {

@@ -41,6 +41,7 @@ from math import lcm
 
 from . import _core
 from ._core import Expr
+from ._native import ON as _NATIVE, Fallback as _Fallback
 from .api import I, _as_expr, cos, exp, expand, free_symbols, number, pi, rebuild, sin, symbol, together
 from .simprules import heads as _heads_memo
 from .zerotest import point_nonconstant, point_nonzero
@@ -423,6 +424,11 @@ def trig_identity(lhs, rhs=0):
     d = _as_expr(lhs) - _as_expr(rhs)
     if d == 0:
         return True
+    if _NATIVE[0]:              # the same decision in C++ (cpp/zerotest/trig_identity.cpp, wave 10)
+        try:
+            return _core.zt_trig_identity(d)
+        except _Fallback:
+            pass
     if point_nonzero(d):        # nonzero at a point of the domain: no identity to find (cheap necessary test)
         return None
     f = _core.trig_reduce_fourier(d)    # a polynomial in sin, cos of Q-linear arguments: Fourier form 0 is a proof
@@ -522,6 +528,12 @@ def fourier_constant(e):
 
 
 def _fourier_constant(e):
+    if _NATIVE[0]:
+        try:
+            kind, value = _core.zt_fourier_constant(e)
+            return value if kind == 1 else NOT_CONSTANT if kind == 2 else None
+        except _Fallback:
+            pass
     four = _core.trig_reduce_fourier
     f = four(e)
     if f is None:
@@ -541,6 +553,11 @@ def _constant_value(e: Expr):
     """The value of e when e is a constant function of its symbols (shown by trig_identity against its value at
     a point), else None."""
     from .api import rational, substitute
+    if _NATIVE[0]:
+        try:
+            return _core.zt_constant_value(e)
+        except _Fallback:
+            pass
     syms = list(free_symbols(e))
     if not syms:
         return None

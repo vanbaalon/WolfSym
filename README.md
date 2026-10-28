@@ -36,7 +36,7 @@ x^2*Sin[Pi*y]
 >>> series((1 + I/(2*u))**a, u, oo, 2)
 1 + 1/2 * I * alpha / u + (alpha / 8 - alpha^2 / 8) / u^2 + O(1 / u^3)
 >>> series(gamma(x), x, 0, 1)
-1 / x - EulerGamma + x * (EulerGamma^2 / 2 + zeta(2) / 2) + O(x^2)
+1 / x - EulerGamma + x * (pi^2 / 12 + EulerGamma^2 / 2) + O(x^2)
 >>> limit((1 + 1/x)**x, x, oo), limit(sin(1/x), x, 0)
 (exp(1), Indeterminate)
 >>> run("Series[(Sin[Tan[x]] - Tan[Sin[x]])/x^7, {x, 0, 2}]", "mathematica")

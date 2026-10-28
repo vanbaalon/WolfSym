@@ -200,6 +200,13 @@ RULE_CASES = {
     "halfAngleTanCotDiff": ("tan(x/2) - cot(x/2) + 2*cot(x)", "", "0", None),
     "cosDoubleOverDiff": ("cos(2*x)/(cos(x) - sin(x)) - cos(x) - sin(x)", "", "0", None),
     "cosDoubleOverSum": ("cos(2*x)/(cos(x) + sin(x)) - cos(x) + sin(x)", "", "0", None),
+    # wave 9 (W9-5): simplify corpus 1 rows
+    "logAbsSum": ("log(abs(x)) + log(abs(y)) - log(abs(x*y))", "element(x, Reals) && element(y, Reals)", "0", None),
+    "absRealPowerPositive": ("abs(sqrt(x))", "x > 0", "sqrt(x)", "element(x, Reals)"),
+    "atanSqrtToAcos": ("atan(sqrt(x^2 - 1)) - acos(1/x)", "x > 1", "0", "x < -1"),
+    "fracUnitInterval": ("fractionalPart(x)", "x > 0 && x < 1", "x", "x > 0"),
+    "maxMinusMin": ("max(x, y) - min(x, y) - abs(x - y)", "element(x, Reals) && element(y, Reals)", "0", ""),
+    "harmonicShift": ("harmonicNumber(n + 1) - harmonicNumber(n)", "element(n, Integers) && n > 0", "1/(n + 1)", None),
 }
 
 

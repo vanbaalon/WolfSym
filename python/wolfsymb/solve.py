@@ -14,7 +14,10 @@ Systems with parameters (symbols that are not unknowns) or with infinitely many 
 give :class:`ParametricSolutions`: the independent unknowns of a positive-dimensional system
 become parameters, and the generic solutions over Q(parameters) come from a lex Groebner
 basis with a separating linear form T (shape position): x_i = -r_i(T) / c_i, with T a root
-of an irreducible factor of m(T) over Q[parameters].
+of an irreducible factor of m(T) over Q[parameters]. A square system is first tried with T = x_1 directly
+(zero-dimensional over Q(parameters) when that basis is in shape position, so no dimension computation at a
+random point); small parametric bases come from a budgeted Buchberger run over Q(parameters) in the kernel
+(cpp/algebra/quotient.cpp), tens of microseconds instead of the ~1 ms of evaluation and interpolation.
 """
 
 from __future__ import annotations
@@ -499,24 +502,43 @@ def _denominator(e):
 def _parametric(polys, xs, params) -> ParametricSolutions:
     from .algebra import groebner_basis, ideal_dimension
     from .api import coefficients, expand, factor, free_symbols, substitute, together
-    rng = random.Random(20261024)
-    # Generic dimension and independent unknowns: at random parameter values.
-    point = {p: number(rng.randint(10**6, 10**7)) for p in params}
-    d, ind = ideal_dimension([expand(substitute(e, point)) for e in polys], xs) if point else ideal_dimension(polys, xs)
-    if d < 0:
-        return ParametricSolutions(polys, xs, params, [], [], [], -1, params)
-    free = [x for x in xs if x in set(ind)]
-    rest = [x for x in xs if x not in set(free)]
-    allparams = list(params) + free
     T = symbol("T")
+    first = None
+    if params and len(polys) >= len(xs) > 1:
+        # A square (or overdetermined) system is usually zero-dimensional over Q(parameters): the lex
+        # basis with the first separating form T = x_1 shows it (a basis in shape position) without the
+        # dimension computation at a random point, and the empty system ({1}) as well.
+        G = groebner_basis(list(polys) + [T - xs[0]], list(xs) + [T], order="lex")
+        if G == [number(1)]:
+            return ParametricSolutions(polys, xs, params, [], [], [], -1, params)
+        first = G
+        shape = _shape(G, list(xs), T)
+        univ = [g for g in G if not (set(free_symbols(g)) & set(xs))]
+    if first is not None and shape is not None and len(univ) == 1:
+        d, free, rest, wts = 0, [], list(xs), {xs[0]: number(1)}
+    else:
+        rng = random.Random(20261024)
+        # Generic dimension and independent unknowns: at random parameter values.
+        point = {p: number(rng.randint(10**6, 10**7)) for p in params}
+        d, ind = ideal_dimension([expand(substitute(e, point)) for e in polys], xs) if point else ideal_dimension(polys, xs)
+        if d < 0:
+            return ParametricSolutions(polys, xs, params, [], [], [], -1, params)
+        free = [x for x in xs if x in set(ind)]
+        rest = [x for x in xs if x not in set(free)]
+        if free:
+            first = None
+    allparams = list(params) + free
     # Separating forms: the unknowns themselves (in the given order), then linear combinations.
     weights = [{x: number(1)} for x in rest]
     weights += [{x: number(k + 1 + attempt * k * k) for k, x in enumerate(rest)} for attempt in range(4)]
-    for wts in weights:
+    ready = first is not None and d == 0 and shape is not None and len(univ) == 1
+    for wts in ([wts] if ready else weights):
         form = T - sum((w * x for x, w in wts.items()), number(0))
         if len(rest) == 1 and len(polys) == 1 and not free and list(wts) == rest and wts[rest[0]] == 1:
             # one polynomial equation in one unknown: the lex basis is {x - T, p(T)} (no Groebner computation)
             G = [rest[0] - T, substitute(polys[0], {rest[0]: T})]
+        elif first is not None and (ready or wts is weights[0]):
+            G = first  # computed above
         else:
             G = groebner_basis(list(polys) + [form], rest + [T], order="lex")
         if G == [number(1)]:
@@ -525,6 +547,8 @@ def _parametric(polys, xs, params) -> ParametricSolutions:
         shape = _shape(G, rest, T)
         if shape is not None and len(univ) == 1:
             break
+        if len(univ) == 1 and _is_squarefree(univ[0], T):
+            continue  # m(T) squarefree: T does not separate the solutions; the next form
         if len(univ) == 1:  # not radical: with T separating, adding sqfree(m(T)) gives the radical
             g = _sqfree(univ[0], T)
             G = groebner_basis(list(polys) + [form, g], rest + [T], order="lex")
@@ -594,6 +618,11 @@ def _shape(G, rest, T):
             return None
         out[x] = ([-c for c in found[0]], found[1])  # x = -h(T)/c, stored as (-h, c)
     return out
+
+
+def _is_squarefree(m, T):
+    from .api import diff, gcd_poly
+    return T not in _core.free_symbols(gcd_poly(m, diff(m, T)))
 
 
 def _sqfree(m, T):

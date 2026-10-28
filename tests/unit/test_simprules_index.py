@@ -15,5 +15,5 @@ def test_index_is_fresh():
 def test_index_matches_computed():
     from wolfsymb import simprules, simprules_index as m
     d = simprules.compute_index()
-    for k in ("TRIGGERS", "RULES", "EXPANDING", "MOVES", "NAMES"):
+    for k in ("TRIGGERS", "RULES", "EXPANDING", "MOVES", "NAMES", "TABLE", "LHS"):
         assert getattr(m, k) == d[k], k

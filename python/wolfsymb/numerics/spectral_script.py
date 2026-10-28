@@ -24,7 +24,11 @@ def _spectral(a,digits=None,k=None,kind='system'):
         from .spectra import _rows
         if _rows(a,2)[1] and (b is None or _rows(b,2)[1]):
             if kind=='values' and b is None and k is None:return list(eigenvalues(a))
-            raise UnsupportedDomainError('exact eigenvectors/pencils are unsupported; use N[Eigensystem[...], digits] or numericEigensystem')
+            if b is None and k is None:   # exact eigenvectors as Mathematica (rows), matrices.exact_eigensystem
+                from ..matrices import exact_eigensystem
+                values,vectors=exact_eigensystem(a)
+                return vectors if kind=='vectors' else [values,vectors]
+            raise UnsupportedDomainError('exact pencils and partial spectra are unsupported; use N[Eigensystem[...], digits] or numericEigensystem')
         digits=15
     opts={}
     if k is not None:

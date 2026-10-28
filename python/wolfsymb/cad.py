@@ -58,6 +58,23 @@ projected first. This is Mathematica's convention for ``CylindricalDecomposition
   repeated once with generic samples, and then the Lazard CAD decides (also when a stack needs exact arithmetic).
 * *Linear equations* in the innermost existential block with a constant coefficient are solved and substituted
   first (exists y (c y + r = 0 and phi) is phi[y = -r/c]), as Mathematica's Reduce does.
+* *Virtual substitution* (V. Weispfenning, "The complexity of linear problems in fields", J. Symbolic Comput. 5,
+  1988, and "Quantifier elimination for real algebra -- the quadratic case and beyond", AAECC 8, 1997; R. Loos and
+  V. Weispfenning, "Applying linear quantifier elimination", Comput. J. 36, 1993; test points as in M. Kosta, "New
+  concepts for real quantifier elimination by virtual substitution", PhD thesis, Saarland 2016): when every atom has
+  degree <= 2 in a variable of an existential block, exists x phi is the disjunction of phi[x // t] over the test
+  points t (-oo, the roots of the equations and weak inequalities, the roots + epsilon of the strict ones; only the
+  roots of one equation when phi is a conjunction with an equation: Gauss), each with its guard, square roots and
+  infinitesimals substituted virtually. The answer is simplified as in A. Dolzmann and T. Sturm, "Simplification of
+  quantifier-free formulae over ordered fields", J. Symbolic Comput. 24, 1997 (atoms on irreducible factors, sign
+  sets of one polynomial merged, context simplification, equations substituted, absorption). It is used for two
+  existential variables under an equation with a parametric coefficient (a x + b y = 1: the decomposition over the
+  free variables is large there) and for one existential variable when the answer is short; the answer is not
+  cylindrical (``1 < a^2 + b^2``), like Mathematica's Resolve.
+* *Time limits.* A FLINT resultant cannot be interrupted, and in the last projection steps one can take minutes;
+  larger resultants and discriminants use the modular method of Collins or the subresultant chain, which check the
+  deadline between steps (``cpp/cad/resultant.cpp``), and a factorisation whose estimated time exceeds the time left
+  fails at once with ``E_BUDGET_TIME``.
 * *Lifting with validated numerics* (C++, ``cpp/cad/lift.cpp``; A. Strzebonski, "Cylindrical algebraic
   decomposition using validated numerics", J. Symbolic Comput. 41, 2006, Mathematica's own method). A sample
   coordinate is a rational, an exact FLINT ``qqbar`` number, or an Arb ball that provably isolates a real root of a
@@ -120,6 +137,7 @@ Names in scripts: ``cylindricalDecomposition``, ``solveAlways``, ``resolve`` (se
 from __future__ import annotations
 
 import threading
+import weakref
 from dataclasses import dataclass
 from fractions import Fraction
 from functools import cmp_to_key
@@ -767,7 +785,11 @@ class _Engine:
             self.P[level].append(pd)
         self.ec = ec if ec >= 0 else None
         _LAST.ec = self.ec
-        self.core.set_callbacks(self._exact_stack, self._exact_sign, self._lazard)
+        # the C++ engine holds the callbacks; through a weak reference, or the cycle engine -> callback -> engine
+        # (invisible to Python's collector) would keep every engine and its cells alive
+        ref = weakref.ref(self)
+        self.core.set_callbacks(lambda n, p: ref()._exact_stack(n, p), lambda n, p: ref()._exact_sign(n, p),
+                                lambda n, p: ref()._lazard(n, p))
 
     def sync(self):
         """Python views of the Lazard residues the lifting added to the polynomial list."""
@@ -1108,9 +1130,30 @@ def _subst(b, subs):
         return b
     try:
         val = api.substitute(b, subs)
+        if b.kind == "call" and b.name == "indexedRoot" and val.kind == "call" and val.name == "indexedRoot" and \
+                api.degree(val.args[0], b.args[1]) == api.degree(b.args[0], b.args[1]):
+            val = _numeric_roots(val)       # the same number of roots: the numbering is unchanged
     except Exception:  # noqa: BLE001
         return b
     return val if api.leaf_count(val) <= api.leaf_count(b) else b
+
+
+def _numeric_roots(e):
+    """indexedRoot(q, v, j) with q free of other symbols (after outer coordinates were substituted) as its exact
+    value: the polynomial may have become reducible (b^3 (3125 b^3 - 46656)); roots counted with multiplicity."""
+    if e.kind != "call":
+        return e
+    if e.name == "indexedRoot":
+        q, v, j = e.args
+        if free_symbols(q) <= {v} and j.is_number():
+            co = api.coefficients(expand(q), v)
+            d = max(co)
+            r = _uni_roots([_fr(co[i]) if i in co else Fraction(0) for i in range(d + 1)])
+            flat = [x for x, mult in (r or []) for _ in range(mult)]
+            k = int(j.to_python())
+            if 1 <= k <= len(flat):
+                return _expr_of(flat[k - 1])
+    return e
 
 
 def _piece_cond(p, v, use_abs=False, subs=None):
@@ -1408,6 +1451,800 @@ def _eliminate_linear(formula, prefix):
     return formula, prefix
 
 
+# ------------------------------------------------------------------------------------------------ virtual substitution
+#
+# Quantifier elimination by virtual substitution for blocks in which every atom has degree <= 2 in the eliminated
+# variable (V. Weispfenning, "The complexity of linear problems in fields", J. Symbolic Comput. 5, 1988, and
+# "Quantifier elimination for real algebra -- the quadratic case and beyond", AAECC 8, 1997; R. Loos and V.
+# Weispfenning, "Applying linear quantifier elimination", Comput. J. 36, 1993; the test points and the
+# substitution rules as in M. Kosta, "New concepts for real quantifier elimination by virtual substitution", PhD
+# thesis, Saarland University, 2016). The answer is simplified as in A. Dolzmann and T. Sturm, "Simplification of
+# quantifier-free formulae over ordered fields", J. Symbolic Comput. 24, 1997 (atoms on irreducible factors, sign
+# sets of one polynomial merged, context simplification, equations substituted).
+#
+# Polynomials are dicts {exponent tuple: int} over all the variables (atoms are scaled to integer coefficients); formulas are tuples: ("t",), ("f",),
+# ("a", key, mask) with mask a set of signs (bits _VN < 0, _VZ = 0, _VP > 0) of the polynomial QF.polys[key], and
+# ("&", children), ("|", children) with sorted children.
+
+_VN, _VZ, _VP = 1, 2, 4
+_VMASK = {"<": 1, "<=": 3, "==": 2, "!=": 5, ">": 4, ">=": 6}
+_VFLIP = [((m & 1) << 2) | (m & 2) | ((m & 4) >> 2) for m in range(8)]
+_VT, _VF = ("t",), ("f",)
+_VS_MAX = 150            # formula size above which virtual substitution gives way to the CAD
+_VS_WORK = 1000          # atom substitutions above which it gives way
+_VS_MAX_ONE = 52         # the same for one quantified variable (where the decomposition is fast)
+_VS_LEAVES = 40          # longer answers are replaced by the decomposition (cylindrical, usually shorter then)
+
+
+class _VSFail(Exception):
+    pass
+
+
+def _padd(p, q):
+    r = dict(p)
+    for k, v in q.items():
+        w = r.get(k, 0) + v
+        if w:
+            r[k] = w
+        else:
+            r.pop(k, None)
+    return r
+
+
+def _pneg(p):
+    return {k: -v for k, v in p.items()}
+
+
+def _pmul(p, q):
+    if not p or not q:
+        return {}
+    r = {}
+    for k1, v1 in p.items():
+        for k2, v2 in q.items():
+            k = tuple([a + b for a, b in zip(k1, k2)])
+            w = r.get(k, 0) + v1 * v2
+            if w:
+                r[k] = w
+            else:
+                del r[k]
+    return r
+
+
+def _pscale(p, c):
+    return {k: v * c for k, v in p.items()} if c else {}
+
+
+def _pdeg(p, i):
+    return max((k[i] for k in p), default=-1)
+
+
+def _pcoeffs(p, i, d=2):
+    """[c_0, ..., c_d] of p in x_i (d >= the degree)."""
+    cs = [{} for _ in range(d + 1)]
+    for k, v in p.items():
+        cs[k[i]][k[:i] + (0,) + k[i + 1:]] = v
+    return cs
+
+
+def _pconst(p):
+    if not p:
+        return 0
+    if len(p) == 1:
+        k, v = next(iter(p.items()))
+        if not any(k):
+            return v
+    return None
+
+
+def _psubst(p, i, r, c):
+    """|c|^d p with x_i := r / c (r a polynomial free of x_i, c a nonzero integer, d the degree in x_i): the sign
+    of p at the point, with integer coefficients."""
+    d = _pdeg(p, i)
+    if d <= 0:
+        return p
+    cs = _pcoeffs(p, i, d)
+    out, cp = cs[d], 1
+    for j in range(d - 1, -1, -1):
+        cp *= c
+        out = _padd(_pmul(out, r), _pscale(cs[j], cp))
+    return _pneg(out) if c < 0 and d % 2 else out
+
+
+def _pkey(p):
+    return tuple(sorted(p.items()))
+
+
+class _QF:
+    """Quantifier-free formulas over Q[x_1..x_n], simplified on construction."""
+
+    def __init__(self, syms):
+        self.syms = syms
+        self.n = len(syms)
+        self.polys: dict = {}
+        self._atoms: dict = {}
+        self._univ_cache: dict = {}
+        self.work = 0
+        self.est = 0
+        self.est_max = _VS_MAX
+
+    # ---- atoms
+    def _prim(self, p):
+        """(primitive p with a positive leading coefficient, sign flipped?)"""
+        num, den = 0, 1
+        for v in p.values():
+            num = gcd(num, v.numerator)
+            den = lcm(den, v.denominator)
+        flip = p[max(p)] < 0
+        if num != 1 or flip:
+            num = -num if flip else num
+            p = {k: v // num for k, v in p.items()}
+        return p, flip
+
+    def _base(self, p, mask):
+        k = _pkey(p)
+        self.polys.setdefault(k, p)
+        return ("a", k, mask)
+
+    def _factors(self, p):
+        """[(irreducible primitive factor, exponent)] of a primitive polynomial (cached)."""
+        k = _pkey(p)
+        r = _VS_FACTORS.get(k)
+        if r is None:
+            if len(p) == 1:
+                (ex, _c), = p.items()
+                z = [0] * self.n
+                r = []
+                for i, e in enumerate(ex):
+                    if e:
+                        z[i] = 1
+                        r.append(({tuple(z): 1}, e))
+                        z[i] = 0
+            elif all(sum(k) <= 1 for k in p):
+                r = [(p, 1)]
+            else:
+                r = [(self._prim(dict(ts))[0], e) for ts, e in _core.cad_factor(self.n, list(p.items()))]
+            if len(_VS_FACTORS) > 20000:
+                _VS_FACTORS.clear()
+            _VS_FACTORS[k] = r
+        return r
+
+    def atom(self, p, mask):
+        """The formula sign(p) in mask, on irreducible factors."""
+        c = _pconst(p)
+        if c is not None:
+            s = _VN if c < 0 else _VZ if c == 0 else _VP
+            return _VT if mask & s else _VF
+        if mask == 0:
+            return _VF
+        if mask == 7:
+            return _VT
+        p, flip = self._prim(p)
+        if flip:
+            mask = _VFLIP[mask]
+        key = (_pkey(p), mask)
+        r = self._atoms.get(key)
+        if r is None:
+            r = self._atom_factored(p, mask)
+            self._atoms[key] = r
+        return r
+
+    def _atom_factored(self, p, mask):
+        fs = self._factors(p)
+        if len(fs) == 1 and fs[0][1] == 1 and self._psd(fs[0][0]) is None:
+            return self._base(p, mask)
+        odd, zero = [], []          # odd factors; vanishing conditions of the factors of constant sign
+        pos = False                 # a factor that is positive everywhere was dropped
+        for f, e in fs:
+            z = self._psd(f)
+            if z is not None:
+                if z is False:
+                    pos = True
+                else:
+                    zero.append(z)
+            elif e % 2:
+                odd.append(f)
+            else:
+                zero.append(self._base(f, _VZ))
+        if mask == _VZ or mask == _VN | _VP:
+            # p = 0 iff some factor vanishes (p != 0 iff none does)
+            parts = [self._base(f, mask) for f in odd] + [z if mask == _VZ else self.neg(z) for z in zero]
+            return self.or_(parts) if mask == _VZ else self.and_(parts)
+        if not zero and not pos:
+            q = odd[0]
+            for f in odd[1:]:
+                q = _pmul(q, f)
+            return self._base(q, mask)
+        Z = self.or_(zero)
+        NZ = self.neg(Z)
+        q = None
+        for f in odd:
+            q = f if q is None else _pmul(q, f)
+        parts = []
+        if mask & _VZ:
+            parts.append(Z if q is None else self.or_([Z, self._base(q, _VZ)]))
+        sm = mask & (_VN | _VP)
+        if sm:
+            parts.append(self.and_([NZ, (_VT if sm & _VP else _VF) if q is None else self._base(q, sm)]))
+        return self.or_(parts)
+
+    def _psd(self, f):
+        """None unless f has a constant sign: every monomial an even power product with a positive coefficient.
+        Then False when f > 0 everywhere (a positive constant term), else the formula f = 0 when every monomial is a
+        power of one variable (a^2 + b^4 = 0 iff a = b = 0), else the atom f = 0."""
+        if any(v < 0 or any(e % 2 for e in k) for k, v in f.items()):
+            return None
+        if (0,) * self.n in f:
+            return False
+        vs = []
+        for k in f:
+            nz = [i for i, e in enumerate(k) if e]
+            if len(nz) != 1:
+                return self._base(f, _VZ)
+            vs.append(nz[0])
+        ex = [0] * self.n
+        conds = []
+        for i in sorted(set(vs)):
+            ex[i] = 1
+            conds.append(self._base({tuple(ex): 1}, _VZ))
+            ex[i] = 0
+        return self.and_(conds)
+
+    # ---- connectives
+    def neg(self, f):
+        h = f[0]
+        if h == "t":
+            return _VF
+        if h == "f":
+            return _VT
+        if h == "a":
+            return ("a", f[1], 7 & ~f[2])
+        return ("|" if h == "&" else "&", tuple(self.neg(g) for g in f[1]))
+
+    def and_(self, xs):
+        return self._junct("&", xs)
+
+    def or_(self, xs):
+        return self._junct("|", xs)
+
+    def _junct(self, op, xs):
+        unit, zero = (_VT, _VF) if op == "&" else (_VF, _VT)
+        flat = []
+        for x in xs:
+            if x == zero:
+                return zero
+            if x == unit:
+                continue
+            if x[0] == op:
+                flat.extend(x[1])
+            else:
+                flat.append(x)
+        atoms: dict = {}
+        rest = set()
+        for x in flat:
+            if x[0] == "a":
+                m = atoms.get(x[1])
+                atoms[x[1]] = x[2] if m is None else (m & x[2] if op == "&" else m | x[2])
+            else:
+                rest.add(x)
+        out = []
+        for k, m in atoms.items():
+            if m == 0 or m == 7:
+                if (m == 0) == (op == "&"):
+                    return zero
+                continue
+            out.append(("a", k, m))
+        out.extend(rest)
+        if not out:
+            return unit
+        if len(out) == 1:
+            return out[0]
+        out.sort()
+        return (op, tuple(out))
+
+    # ---- substitution of x_i := r in every atom
+    def subst_var(self, f, i, r, c):
+        """x_i := r / c in every atom."""
+        h = f[0]
+        if h in ("t", "f"):
+            return f
+        if h == "a":
+            p = self.polys[f[1]]
+            if _pdeg(p, i) <= 0:
+                return f
+            return self.atom(_psubst(p, i, r, c), f[2])
+        parts = [self.subst_var(g, i, r, c) for g in f[1]]
+        return self.and_(parts) if h == "&" else self.or_(parts)
+
+    # ---- context simplification (Dolzmann-Sturm)
+    def simp(self, f, ctx=None):
+        """f simplified under ctx (dict key -> sign set known to hold)."""
+        h = f[0]
+        if h in ("t", "f"):
+            return f
+        if h == "a":
+            if not ctx:
+                return f
+            m = f[2]
+            s = ctx.get(f[1])
+            if s is not None:
+                m &= s
+                if m == s:
+                    return _VT
+                if m == 0:
+                    return _VF
+            pt = self._point(f[1])
+            if pt is not None:
+                # x_i = q excluded by a univariate fact of the context: the atom is about x_i != q
+                i, q = pt
+                for k2, s2 in ctx.items():
+                    u = self._univ(k2)
+                    if u is not None and u[0] == i and not (s2 & u[1](q)):
+                        if m & (_VN | _VP) == _VN | _VP:
+                            return _VT
+                        m &= _VN | _VP
+                        if m == 0:
+                            return _VF
+                        break
+            return ("a", f[1], m) if m != f[2] else f
+        ch = list(f[1])
+        for _round in range(3):
+            # equations x_i = r (r free of x_i, x_i with a constant coefficient) are substituted into the rest of
+            # a conjunction; the negated ones (x_i != r) into the rest of a disjunction
+            if h == "&" or h == "|":
+                sub = self._eq_subst(ch, _VZ if h == "&" else (_VN | _VP))
+                if sub is not None:
+                    j, i, r, c = sub
+                    rest = [self.subst_var(g, i, r, c) for t, g in enumerate(ch) if t != j]
+                    g = self.and_(rest + [ch[j]]) if h == "&" else self.or_(rest + [ch[j]])
+                    if g[0] != h:
+                        return self.simp(g, ctx)
+                    ch = list(g[1])
+            new = []
+            changed = False
+            base = dict(ctx) if ctx else {}
+            for o in ch:
+                if o[0] == "a":
+                    base[o[1]] = base.get(o[1], 7) & (o[2] if h == "&" else 7 & ~o[2])
+            for t, g in enumerate(ch):
+                if g[0] == "a":
+                    # the context of an atom: the siblings (one atom per polynomial) and the outer context
+                    c2 = dict(base)
+                    o = ctx.get(g[1]) if ctx else None
+                    if o is None:
+                        del c2[g[1]]
+                    else:
+                        c2[g[1]] = o
+                else:
+                    c2 = base
+                g2 = self.simp(g, c2)
+                changed |= g2 != g
+                new.append(g2)
+            g = self.and_(new) if h == "&" else self.or_(new)
+            if g[0] != h:
+                return self.simp(g, ctx) if changed else g
+            ch = list(g[1])
+            if not changed:
+                break
+        g = self._absorb(h, ch)
+        if g is None and h == "|":
+            g = self._merge_guards(ch) or self._resolve(ch)
+        if g is not None:
+            return self.simp(g, ctx)
+        return (h, tuple(ch))
+
+    def _absorb(self, h, ch):
+        """A || (A && C) is A (and A && (A || C) is A)."""
+        inner = "&" if h == "|" else "|"
+        sets = [frozenset(c[1]) if c[0] == inner else frozenset((c,)) for c in ch]
+        for j, B in enumerate(sets):
+            for t, A in enumerate(sets):
+                if t != j and A <= B and (A != B or t < j):
+                    out = [c for u, c in enumerate(ch) if u != j]
+                    return self.or_(out) if h == "|" else self.and_(out)
+        return None
+
+    def _resolve(self, ch):
+        """(C && a && D) || (C && !a) is (C && D) || (C && !a) for an atom a (a disjunction of conjunctions)."""
+        sets = [frozenset(c[1]) if c[0] == "&" else frozenset((c,)) for c in ch]
+        for j, B in enumerate(sets):
+            for b in B:
+                if b[0] != "a":
+                    continue
+                na = ("a", b[1], 7 & ~b[2])
+                C = B - {b}
+                for t, A in enumerate(sets):
+                    if t != j and na in A and C <= A and len(A) > 1:
+                        out = list(ch)
+                        out[t] = self.and_([x for x in A if x != na])
+                        return self.or_(out)
+        return None
+
+    def _univ(self, k):
+        """(i, sign function) when the polynomial involves only x_i."""
+        r = self._univ_cache.get(k)
+        if r is None:
+            p = self.polys[k]
+            vs = {i for e in p for i, x in enumerate(e) if x}
+            if len(vs) != 1:
+                r = False
+            else:
+                i = vs.pop()
+                cs = sorted(((e[i], c) for e, c in p.items()), reverse=True)
+
+                def sign(q, cs=cs):
+                    v = sum(c * q ** e for e, c in cs)
+                    return _VN if v < 0 else _VZ if v == 0 else _VP
+                r = (i, sign)
+            self._univ_cache[k] = r
+        return r or None
+
+    def _point(self, k):
+        """(i, q) when the polynomial is c x_i + c0 with numbers c, c0 (the atom is about x_i versus q = -c0/c)."""
+        p = self.polys[k]
+        if len(p) > 2:
+            return None
+        u = self._univ(k)
+        if u is None or _pdeg(p, u[0]) != 1:
+            return None
+        i = u[0]
+        cs = _pcoeffs(p, i, 1)
+        return i, Fraction(-_pconst(cs[0]), _pconst(cs[1]))
+
+    def _var_of(self, k):
+        """(i, c) when the polynomial is c * x_i + r with c a number and r free of x_i (the last such i)."""
+        p = self.polys[k]
+        for i in range(self.n - 1, -1, -1):
+            if _pdeg(p, i) == 1:
+                c = _pcoeffs(p, i, 1)[1]
+                cc = _pconst(c)
+                if cc is not None:
+                    return i, cc
+        return None
+
+    def _eq_subst(self, ch, mask):
+        for j, g in enumerate(ch):
+            if g[0] == "a" and g[2] == mask:
+                v = self._var_of(g[1])
+                if v is None:
+                    continue
+                i, c = v
+                p = self.polys[g[1]]
+                if not any(o is not g and self._mentions(o, i) for o in ch):
+                    continue
+                return j, i, _pneg(_pcoeffs(p, i, 1)[0]), c
+        return None
+
+    def _mentions(self, f, i):
+        h = f[0]
+        if h == "a":
+            return _pdeg(self.polys[f[1]], i) > 0
+        if h in ("&", "|"):
+            return any(self._mentions(g, i) for g in f[1])
+        return False
+
+    def _merge_guards(self, ch):
+        """(x_i != r && P) || (x_i == r && Q) with Q = P[x_i := r] is P (also P || (x_i == r && Q))."""
+        for j, z in enumerate(ch):
+            conj = z[1] if z[0] == "&" else (z,)
+            for e in conj:
+                if e[0] != "a" or e[2] != _VZ:
+                    continue
+                v = self._var_of(e[1])
+                if v is None:
+                    continue
+                i, c = v
+                r = _pneg(_pcoeffs(self.polys[e[1]], i, 1)[0])
+                Q = self.and_([x for x in conj if x is not e])
+                for t, o in enumerate(ch):
+                    if t == j:
+                        continue
+                    oc = o[1] if o[0] == "&" else (o,)
+                    P = self.and_([x for x in oc if not (x[0] == "a" and x[1] == e[1] and x[2] == (_VN | _VP))])
+                    if self.simp(self.subst_var(P, i, r, c)) == Q:
+                        out = [x for u, x in enumerate(ch) if u != j and u != t] + [P]
+                        return self.or_(out)
+        return None
+
+
+_VS_FACTORS: dict = {}
+
+
+def _vs_ints(p):
+    """A positive multiple of p with integer coefficients."""
+    den = 1
+    for v in p.values():
+        den = lcm(den, v.denominator)
+    return {k: int(v * den) for k, v in p.items()}
+
+
+def _vs_size(f):
+    return sum(_vs_size(g) for g in f[1]) if f[0] in ("&", "|") else 1
+
+
+def _vs_sign(Q, A, B, D, mask):
+    """sign(A + B sqrt(D)) in mask, for D >= 0."""
+    if not B:
+        return Q.atom(A, mask)
+    R = _padd(_pmul(A, A), _pneg(_pmul(_pmul(B, B), D)))            # A^2 - B^2 D
+    parts = []
+    if mask & _VN:
+        parts.append(Q.or_([Q.and_([Q.atom(A, _VN), Q.atom(R, _VP)]),
+                            Q.and_([Q.atom(B, _VN | _VZ), Q.or_([Q.atom(A, _VN), Q.atom(R, _VN)])])]))
+    if mask & _VZ:
+        parts.append(Q.and_([Q.atom(_pmul(A, B), _VN | _VZ), Q.atom(R, _VZ)]))
+    if mask & _VP:
+        parts.append(Q.or_([Q.and_([Q.atom(A, _VP), Q.atom(R, _VP)]),
+                            Q.and_([Q.atom(B, _VP | _VZ), Q.or_([Q.atom(A, _VP), Q.atom(R, _VN)])])]))
+    return Q.or_(parts)
+
+
+def _vs_at(Q, cs, T, mask):
+    """(c2 x^2 + c1 x + c0)[x := (p + q sqrt(D)) / d] in mask (d != 0): the sign of d^2 times the value."""
+    al, be, ga = cs
+    p0, q, D, d = T
+    A = _padd(_padd(_pmul(al, _padd(_pmul(p0, p0), _pmul(_pmul(q, q), D))), _pmul(_pmul(be, d), p0)),
+              _pmul(ga, _pmul(d, d)))
+    B = _padd(_pscale(_pmul(_pmul(al, p0), q), 2), _pmul(_pmul(be, d), q))
+    return _vs_sign(Q, A, B, D, mask)
+
+
+def _vs_atom(Q, p, i, mask, T, eps):
+    """The atom sign(p) in mask with x_i := T (+ eps); T = None is -oo."""
+    Q.work += 1
+    if Q.work > _VS_WORK:
+        raise _VSFail
+    cs = _pcoeffs(p, i)
+    al, be, ga = cs[2], cs[1], cs[0]
+    zero = Q.and_([Q.atom(al, _VZ), Q.atom(be, _VZ), Q.atom(ga, _VZ)])
+    parts = []
+    if T is None:
+        # at -oo: the sign of the leading term
+        for s, o in ((_VN, _VP), (_VP, _VN)):
+            if mask & s:
+                parts.append(Q.or_([Q.atom(al, s), Q.and_([Q.atom(al, _VZ), Q.or_([
+                    Q.atom(be, o), Q.and_([Q.atom(be, _VZ), Q.atom(ga, s)])])])]))
+        if mask & _VZ:
+            parts.append(zero)
+        return Q.or_(parts)
+    cs = (al, be, ga)
+    if not eps:
+        return _vs_at(Q, cs, T, mask)
+    # T + eps: the sign of the first derivative that does not vanish at T
+    d1 = ({}, _pscale(al, 2), be)
+    for s in (_VN, _VP):
+        if mask & s:
+            parts.append(Q.or_([_vs_at(Q, cs, T, s), Q.and_([
+                _vs_at(Q, cs, T, _VZ), Q.or_([_vs_at(Q, d1, T, s), Q.and_([_vs_at(Q, d1, T, _VZ), Q.atom(al, s)])])])]))
+    if mask & _VZ:
+        parts.append(zero)
+    return Q.or_(parts)
+
+
+def _vs_subst(Q, f, i, T, eps):
+    h = f[0]
+    if h in ("t", "f"):
+        return f
+    if h == "a":
+        p = Q.polys[f[1]]
+        if _pdeg(p, i) <= 0:
+            return f
+        return _vs_atom(Q, p, i, f[2], T, eps)
+    parts = [_vs_subst(Q, g, i, T, eps) for g in f[1]]
+    return Q.and_(parts) if h == "&" else Q.or_(parts)
+
+
+def _vs_atoms(Q, f, i, out):
+    h = f[0]
+    if h == "a":
+        if _pdeg(Q.polys[f[1]], i) > 0:
+            out.append(f)
+    elif h in ("&", "|"):
+        for g in f[1]:
+            _vs_atoms(Q, g, i, out)
+    return out
+
+
+def _vs_points(Q, p, i, eps, out, seen):
+    """The test points from the roots of p in x_i: (guard, (p0, q, D, d), eps)."""
+    cs = _pcoeffs(p, i)
+    a, b, c = cs[2], cs[1], cs[0]
+    z = (0,) * Q.n
+    if a:
+        D = _padd(_pmul(b, b), _pscale(_pmul(a, c), -4))
+        g = Q.and_([Q.atom(a, _VN | _VP), Q.atom(D, _VZ | _VP)])
+        dc = _pconst(D)
+        signs = (1,) if dc == 0 else (1, -1)
+        for s in signs:
+            T = (_pneg(b), {z: s} if dc != 0 else {}, D if dc != 0 else {}, _pscale(a, 2))
+            key = (_pkey(T[0]), s, _pkey(T[2]), _pkey(T[3]), eps)
+            if key not in seen and g != _VF:
+                seen.add(key)
+                out.append((g, T, eps))
+        if _pconst(a) is not None:
+            return
+        g = Q.and_([Q.atom(a, _VZ), Q.atom(b, _VN | _VP)])
+    else:
+        g = Q.atom(b, _VN | _VP)
+    T = (_pneg(c), {}, {}, b)
+    key = (_pkey(T[0]), 0, (), _pkey(b), eps)
+    if key not in seen and g != _VF:
+        seen.add(key)
+        out.append((g, T, eps))
+
+
+def _vs_exists(Q, f, i):
+    """exists x_i f, quantifier free (_VSFail when an atom has degree > 2 in x_i)."""
+    h = f[0]
+    if h == "|":
+        return Q.or_([_vs_exists(Q, g, i) for g in f[1]])
+    if h == "&":
+        free = [g for g in f[1] if not Q._mentions(g, i)]
+        if free:
+            dep = [g for g in f[1] if Q._mentions(g, i)]
+            return Q.and_(free + [_vs_exists(Q, Q.and_(dep), i)])
+    elif not Q._mentions(f, i):
+        return f
+    ats = _vs_atoms(Q, f, i, [])
+    for a in ats:
+        if _pdeg(Q.polys[a[1]], i) > 2:
+            raise _VSFail
+    conj = f[1] if h == "&" else (f,)
+    # Gauss: an equation among the conjuncts gives the only test points (its roots), plus the case where it
+    # vanishes identically in x_i
+    best = None
+    for g in conj:
+        if g[0] == "a" and g[2] == _VZ:
+            p = Q.polys[g[1]]
+            d = _pdeg(p, i)
+            if d > 0:
+                cs = _pcoeffs(p, i)
+                score = (d, _pconst(cs[d]) is None, len(p))
+                if best is None or score < best[0]:
+                    best = (score, g, p)
+    pts: list = []
+    seen: set = set()
+    out = []
+    if best is not None:
+        _s, g, p = best
+        _vs_points(Q, p, i, False, pts, seen)
+        allz = Q.and_([Q.atom(c, _VZ) for c in _pcoeffs(p, i)])
+        if allz != _VF:
+            out.append(_vs_exists(Q, Q.and_([x for x in conj if x is not g] + [allz]), i))
+    else:
+        out.append(_vs_subst(Q, f, i, None, False))
+        for a in ats:
+            if a[2] != 7:
+                _vs_points(Q, Q.polys[a[1]], i, not (a[2] & _VZ), pts, seen)
+    size = sum(_vs_size(o) for o in out)
+    # the substitutions below, over the whole elimination (a square root multiplies the atoms up to eightfold)
+    Q.est += sum(8 if T[1] else 1 for _g, T, _e in pts) * _vs_size(f)
+    if Q.est > Q.est_max:
+        raise _VSFail
+    for g, T, eps in pts:
+        out.append(Q.and_([g, _vs_subst(Q, f, i, T, eps)]))
+        size += _vs_size(out[-1])
+        if size > _VS_MAX:
+            raise _VSFail
+    return Q.or_(out)
+
+
+def _vs_expr(Q, f):
+    h = f[0]
+    if h == "t":
+        return _TRUE()
+    if h == "f":
+        return _FALSE()
+    if h == "a":
+        p = Q.polys[f[1]]
+        c0 = p.get((0,) * Q.n, 0)
+        e = number(0)
+        for k, v in sorted(p.items(), reverse=True):
+            if not any(k):
+                continue
+            t = number(v)
+            for s, x in zip(Q.syms, k):
+                if x:
+                    t = t * s ** x
+            e = e + t
+        rhs = number(-c0)
+        m = f[2]
+        if m == _VN:
+            return api.lt(e, rhs)
+        if m == _VN | _VZ:
+            return api.le(e, rhs)
+        if m == _VZ:
+            return api.eq(e, rhs)
+        if m == _VN | _VP:
+            return api.ne(e, rhs)
+        if m == _VP:
+            return api.gt(e, rhs)
+        return api.ge(e, rhs)
+    parts = [_vs_expr(Q, g) for g in f[1]]
+    return api.and_(*parts) if h == "&" else api.or_(*parts)
+
+
+def _vs_wanted(F, allv, m):
+    """An equation in which a monomial of the quantified variables has a coefficient with free variables
+    (a x + b y = 1)."""
+    qv, fv = allv[m:], set(map(str, allv[:m]))
+    eqs = []
+
+    def walk(t):
+        if t[0] == "atom":
+            if t[2] == "==":
+                eqs.append(t)
+        elif t[0] in ("and", "or"):
+            for u in t[1]:
+                walk(u)
+    walk(F.tree)
+    for t in eqs:
+        p = F.polys[t[1]]
+        if p.is_number():
+            continue
+        for k, c in api.coefficients(p, qv).items():
+            if any(k) and not c.is_number() and {str(v) for v in free_symbols(c)} & fv:
+                return True
+    return False
+
+
+def _vs_qe(F, allv, m, quant, small=False):
+    """Quantifier elimination by virtual substitution, or None when some atom has degree > 2 in the variable to
+    eliminate (or the formula grows too large): every block from the innermost one, a universal block as
+    not exists not."""
+    for p in F.polys:
+        if not p.is_number():
+            for v in allv[m:]:
+                if api.degree(p, v) > 2:
+                    return None
+    Q = _QF(allv)
+    if small:
+        Q.est_max = _VS_MAX_ONE
+    polys = []
+    for p in F.polys:
+        if p.is_number():
+            polys.append(_vs_ints({(0,) * Q.n: _fr(p)} if _fr(p) else {}))
+        else:
+            polys.append(_vs_ints({tuple(k): _fr(c) for k, c in api.coefficients(p, allv).items()}))
+
+    def walk(t):
+        if t[0] == "const":
+            return _VT if t[1] else _VF
+        if t[0] == "atom":
+            return Q.atom(polys[t[1]], _VMASK[t[2]])
+        ps = [walk(u) for u in t[1]]
+        return Q.and_(ps) if t[0] == "and" else Q.or_(ps)
+    f = Q.simp(walk(F.tree))
+    try:
+        for i in range(len(allv) - 1, m - 1, -1):
+            if quant[i - m] == "E":
+                f = _vs_exists(Q, f, i)
+            else:
+                f = Q.neg(_vs_exists(Q, Q.neg(f), i))
+            f = Q.simp(f)
+            if _vs_size(f) > _VS_MAX:
+                return None
+    except _VSFail:
+        return None
+    return _vs_expr(Q, f)
+
+
+def _closed_truth(F):
+    """The truth of a formula without variables (every atom polynomial is a number)."""
+    def walk(t):
+        if t[0] == "const":
+            return t[1]
+        if t[0] == "atom":
+            p = F.polys[t[1]]
+            try:
+                return _TEST[t[2]](_fr(p))
+            except TypeError:           # an algebraic number (radicals, root objects)
+                from .algebraic import to_algnum
+                return _TEST[t[2]](to_algnum(p).sign())
+        vals = [walk(u) for u in t[1]]
+        return all(vals) if t[0] == "and" else any(vals)
+    return walk(F.tree)
+
+
 def _reduce(formula, vars_, prefix, free):
     formula, prefix = _eliminate_linear(formula, prefix)
     fv = _vars(vars_) if vars_ is not None and not (isinstance(vars_, (list, tuple)) and not vars_) else []
@@ -1419,12 +2256,31 @@ def _reduce(formula, vars_, prefix, free):
             quant.append("E" if q.lower().startswith("e") else "A")
     allv = fv + qv
     if not allv:
+        if formula is not None and not isinstance(formula, (str, list, tuple, bool)) and not free_symbols(formula):
+            return _TRUE() if _closed_truth(_Formula(formula, [])) else _FALSE()   # all eliminated above
         raise UsageError("cad: no variables")
     F = _Formula(formula, allv)
     if _trivial(F):
         return _TRUE() if F.tree[1] else _FALSE()
     m = len(fv)
     quants = [None] * m + quant
+    if m > 0 and len(quant) == 2 and len(allv) >= 4 and all(q == "E" for q in quant) and _vs_wanted(F, allv, m):
+        # an existential block of two variables in which every atom has degree <= 2 and an equation has a
+        # parametric coefficient (the projection over the free variables is then large): virtual substitution,
+        # then the decomposition of the (small) quantifier-free answer in the free variables when that is shorter.
+        # Elsewhere the decomposition is as fast or faster (measured on the corpus).
+        r = _vs_qe(F, allv, m, quant)
+        if r is not None:
+            if api.leaf_count(r) <= _VS_LEAVES:
+                return r
+            c = _reduce(r, fv, [], None)
+            return c if api.leaf_count(c) < api.leaf_count(r) else r
+    if m >= 2 and quant == ["E"]:
+        # one existential variable of degree <= 2: the virtual-substitution answer when it is short (it is not
+        # cylindrical; Mathematica's Resolve answers in this form), else the decomposition
+        r = _vs_qe(F, allv, m, quant, small=True)
+        if r is not None and api.leaf_count(r) <= _VS_LEAVES:
+            return r
     if m == 0:
         # a closed formula: the cylindrical algebraic covering decides it without a full decomposition
         r = _cover(F, allv, quant)

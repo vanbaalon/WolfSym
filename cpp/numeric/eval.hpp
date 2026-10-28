@@ -31,6 +31,13 @@ struct BallResult {
 // Throws UnsupportedDomainError for free symbols or functions without a
 // numerical implementation, NumericalPrecisionError if accuracy is not reached.
 BallResult evaluate_arb(const Expr& e, long digits);
+// evaluate_arb without the decimal strings: the same real_d, imag_d, radius and certified (and the same exceptions),
+// for callers that only compare doubles (cpp/zerotest point tests).
+struct BallDoubles {
+    double real_d = 0, imag_d = 0, radius = 0;
+    bool certified = true;
+};
+BallDoubles evaluate_arb_doubles(const Expr& e, long digits);
 
 // Certified definite integral of f over the segment [a, b] in the complex plane (closed endpoints, a
 // straight path), by Arb's adaptive Gauss-Legendre integrator with certified holomorphy checks:

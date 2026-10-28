@@ -224,7 +224,7 @@ std::vector<QPoly> groebner_q(const std::vector<QPoly>& input, int nvars, OrderS
     auto aligned_one = [&](uint32_t p, uint32_t s, Aligned& out, int inner_threads) {
         try {
             out = replay_aligned(in, trace, p, s);
-            if (!fglm) return true;
+            if (!fglm && !trace.homogenized) return true;
             std::vector<ModPoly> lex;
             if (!fglm_replayed(trace, out, nvars, p, lex)) throw TraceMismatch();
             return layout.align(lex, out);
@@ -291,7 +291,14 @@ std::vector<QPoly> groebner_q(const std::vector<QPoly>& input, int nvars, OrderS
         if (ok) { add(first); ++good; }
     };
     learn(take_prime());
+    // Tiny problems (a learning run of a fraction of a millisecond, as for most systems a user
+    // types): the witnesses are tested from the first prime on and the batches grow from one
+    // prime on this thread, so a basis with small coefficients needs about four primes instead
+    // of two parallel batches; the batches join the parallel schedule once they reach its size.
+    bool tiny = st.t_learn < 3e-4;
+    const int verify_threads = tiny ? 1 : threads;
     bool witnesses_ok = false;
+    if (tiny) lift_re.witnesses_stable(), (void)(gaussian && lift_im.witnesses_stable());
     while (st.primes < opt.max_primes) {
         check_deadline();
         if (witnesses_ok) {
@@ -314,12 +321,21 @@ std::vector<QPoly> groebner_q(const std::vector<QPoly>& input, int nvars, OrderS
                 uint32_t pv = take_prime(), sv = sqrt_m1(pv);
                 double t1 = now();
                 bool vok;
-                std::vector<ModPoly> gv = run_target(pv, sv, threads, true, nullptr, vok);
+                std::vector<ModPoly> gv = run_target(pv, sv, verify_threads, true, nullptr, vok);
                 st.t_verify += now() - t1;
                 ++st.primes;
                 ++st.full_runs;
                 double tc2 = now();
                 bool same = same_mod(candidate, gv, pv, sv);
+                if (same && lift_re.primes() < 4) {
+                    // Reconstructed from few primes: a second independent prime, so that a wrong
+                    // candidate passes with probability about 2^-62 as with many primes.
+                    uint32_t p2 = take_prime(), s2 = sqrt_m1(p2);
+                    std::vector<ModPoly> g2 = run_target(p2, s2, verify_threads, true, nullptr, vok);
+                    ++st.primes;
+                    ++st.full_runs;
+                    same = same_mod(candidate, g2, p2, s2);
+                }
                 st.t_check += now() - tc2;
                 if (same) return candidate;
                 Aligned dummy;
@@ -336,15 +352,24 @@ std::vector<QPoly> groebner_q(const std::vector<QPoly>& input, int nvars, OrderS
         // Geometric batches (about 15% of the primes so far, a multiple of the threads).
         long want = std::max<long>(threads, (long)(0.15 * (double)st.primes));
         int batch = (int)(((want + threads - 1) / threads) * threads);
+        int width = threads;
+        if (tiny) {
+            long small = std::max<long>(1, st.primes / 2);
+            if (small < threads) batch = (int)small, width = 1;
+            else tiny = false;
+        }
         std::vector<uint32_t> ps(batch);
         for (auto& p : ps) p = take_prime();
         std::vector<Img> res(batch);
         std::vector<char> okv(batch, 0);
         std::atomic<int> next_k{0};
         double tb = now();
-        parallel_for(threads, [&](int) {
-            for (int k; (k = next_k.fetch_add(1)) < batch;) okv[k] = image(ps[k], res[k], 1);
-        });
+        if (width == 1)
+            for (int k = 0; k < batch; ++k) okv[k] = image(ps[k], res[k], 1);
+        else
+            parallel_for(threads, [&](int) {
+                for (int k; (k = next_k.fetch_add(1)) < batch;) okv[k] = image(ps[k], res[k], 1);
+            });
         st.t_replay += now() - tb;
         st.primes += batch;
         st.full_runs += fallbacks.exchange(0);
@@ -359,7 +384,17 @@ std::vector<QPoly> groebner_q(const std::vector<QPoly>& input, int nvars, OrderS
             witnesses_ok = false;
             continue;
         }
-        add(keep);
+        if (width == 1) {
+            double tl = now();
+            std::vector<const Aligned*> re, im;
+            std::vector<uint32_t> pk;
+            for (auto& g : keep) re.push_back(&g.re), im.push_back(&g.im), pk.push_back(g.p);
+            lift_re.add_batch(re, pk, 1);
+            if (gaussian) lift_im.add_batch(im, pk, 1);
+            st.t_lift += now() - tl;
+        } else {
+            add(keep);
+        }
         witnesses_ok = lift_re.witnesses_stable() && (!gaussian || lift_im.witnesses_stable());
     }
     throw UnsupportedDomainError("groebner: no stable reconstruction within the prime limit");

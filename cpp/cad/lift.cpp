@@ -19,6 +19,7 @@
 #include <type_traits>
 
 #include "cad/field.hpp"
+#include "cad/mpoly.hpp"
 #include "core/deadline.hpp"
 
 namespace wolfsymb::cad {
@@ -27,6 +28,7 @@ namespace {
 
 constexpr slong kPrec0 = 64;
 constexpr slong kMaxPrec = slong(1) << 15;
+constexpr int kMaxNodes = 500000;
 // A fact that the projection does not decide (a possible multiple or common root without the matching projection
 // factor) is given up on beyond this precision and the stack is computed exactly.
 constexpr slong kUnknownPrec = 512;
@@ -481,6 +483,62 @@ void separate(std::vector<Qb>& vals, std::vector<Ab>& balls) {
 
 }  // namespace
 
+// The real roots of an irreducible primitive quadratic c x^2 + b x + a (positive leading coefficient) as qqbar
+// numbers with real isolating enclosures (-b -+ sqrt(D)) / 2c, appended to rv/rb/ids; false if not separated.
+static bool quadratic_roots(const fmpz_poly_struct* f, std::vector<Qb>& rv, std::vector<Ab>& rb, std::vector<int>& ids) {
+    fmpz_t D;
+    fmpz_init(D);
+    fmpz_mul(D, f->coeffs + 1, f->coeffs + 1);
+    fmpz_submul(D, f->coeffs + 0, f->coeffs + 2);
+    fmpz_submul(D, f->coeffs + 0, f->coeffs + 2);
+    fmpz_submul(D, f->coeffs + 0, f->coeffs + 2);
+    fmpz_submul(D, f->coeffs + 0, f->coeffs + 2);
+    int sg = fmpz_sgn(D);
+    if (sg < 0) {
+        fmpz_clear(D);
+        return true;   // no real root
+    }
+    bool ok = false;
+    if (sg > 0) {      // irreducible: D is not a square, two distinct irrational roots
+        for (slong prec = 64; prec <= 1024 && !ok; prec *= 2) {
+            arb_t s, lo, hi, c2;
+            arb_init(s);
+            arb_init(lo);
+            arb_init(hi);
+            arb_init(c2);
+            arb_set_fmpz(s, D);
+            arb_sqrt(s, s, prec);
+            arb_set_fmpz(c2, f->coeffs + 2);
+            arb_mul_2exp_si(c2, c2, 1);
+            arb_set_fmpz(lo, f->coeffs + 1);
+            arb_neg(lo, lo);
+            arb_sub(lo, lo, s, prec);
+            arb_div(lo, lo, c2, prec);
+            arb_set_fmpz(hi, f->coeffs + 1);
+            arb_neg(hi, hi);
+            arb_add(hi, hi, s, prec);
+            arb_div(hi, hi, c2, prec);
+            if (!arb_overlaps(lo, hi)) {
+                for (arb_srcptr r : {(arb_srcptr)lo, (arb_srcptr)hi}) {
+                    rv.emplace_back();
+                    fmpz_poly_set(QQBAR_POLY(rv.back().v), f);
+                    acb_set_arb(QQBAR_ENCLOSURE(rv.back().v), r);
+                    rb.emplace_back();
+                    arb_set(rb.back().v, r);
+                    ids.push_back((int)rv.size() - 1);
+                }
+                ok = true;
+            }
+            arb_clear(s);
+            arb_clear(lo);
+            arb_clear(hi);
+            arb_clear(c2);
+        }
+    }
+    fmpz_clear(D);
+    return ok;
+}
+
 void Engine::rational_stack(int id, const std::vector<int>& ps, std::vector<Qb>& vals, std::vector<Group>& out,
                             std::vector<int>& nullified) {
     const Node& nd = nodes_[id];
@@ -521,6 +579,15 @@ void Engine::rational_stack(int id, const std::vector<int>& ps, std::vector<Qb>&
             fac->num = 0;
             fmpz_poly_factor_insert(fac, P, 1);
         } else {
+            try {
+                detail::univariate_budget(P);
+            } catch (...) {
+                fmpz_poly_factor_clear(fac);
+                fmpz_poly_clear(P);
+                fmpz_clear(L);
+                fmpz_clear(t);
+                throw;
+            }
             fmpz_poly_factor(fac, P);
         }
         for (slong i = 0; i < fac->num; ++i) {
@@ -547,7 +614,18 @@ void Engine::rational_stack(int id, const std::vector<int>& ps, std::vector<Qb>&
                     arb_set_fmpq(rb.back().v, r, 128);
                     fmpq_clear(r);
                     fac_roots.back().push_back((int)rv.size() - 1);
+                } else if (d == 2 && quadratic_roots(f, rv, rb, fac_roots.back())) {
+                    // real quadratic roots from the formula (no complex root isolation)
                 } else {
+                    try {
+                        detail::univariate_budget(f);
+                    } catch (...) {
+                        fmpz_poly_factor_clear(fac);
+                        fmpz_poly_clear(P);
+                        fmpz_clear(L);
+                        fmpz_clear(t);
+                        throw;
+                    }
                     acb_ptr R = _acb_vec_init(d);
                     arb_fmpz_poly_complex_roots(R, f, 0, 64);
                     for (slong r = 0; r < d; ++r) {
@@ -801,6 +879,9 @@ void Engine::make_children(int id, std::vector<Group>& groups, const std::vector
             c += mult;
         }
     int c0 = (int)nodes_.size();
+    if (c0 + 2 * m + 1 > kMaxNodes)  // about 0.5 GB of cells (the corpus needs 23000): the coded budget error instead of exhausting memory
+        throw ExpansionBudgetExceeded("cad: more than " + std::to_string(kMaxNodes) + " cells");
+    check_deadline();
     for (int i = 0; i <= 2 * m; ++i) {
         nodes_.emplace_back();
         Node& par = nodes_[id];
@@ -1560,7 +1641,8 @@ bool Engine::make_exact(int id) {
             ex[i] = (ulong)e;
             fmpz_mpoly_set_coeff_fmpz_ui(M, mi->coeffs + e, ex.data(), ctx);
         }
-        ok = fmpz_mpoly_resultant(R, M, P, i, ctx) && !fmpz_mpoly_is_zero(R, ctx);
+        detail::resultant(R, M, P, i, ctx);
+        ok = !fmpz_mpoly_is_zero(R, ctx);
         fmpz_mpoly_swap(P, R, ctx);
     }
     fmpz_poly_t N;
@@ -1577,6 +1659,12 @@ bool Engine::make_exact(int id) {
     if (!ok) {
         fmpz_poly_clear(N);
         return false;
+    }
+    try {
+        detail::univariate_budget(N);
+    } catch (...) {
+        fmpz_poly_clear(N);
+        throw;
     }
     fmpz_poly_factor_t fac;
     fmpz_poly_factor_init(fac);
@@ -1603,6 +1691,12 @@ bool Engine::make_exact(int id) {
                 if (arb_overlaps(qb.v, b)) { ++cnt; qqbar_set_fmpq(cand.v, q); }
                 fmpq_clear(q);
                 continue;
+            }
+            try {
+                detail::univariate_budget(f);
+            } catch (...) {
+                fmpz_poly_factor_clear(fac);
+                throw;
             }
             acb_ptr R2 = _acb_vec_init(d);
             arb_fmpz_poly_complex_roots(R2, f, 0, prec);
@@ -1773,6 +1867,7 @@ bool Engine::eval_tree(int id, int t, std::vector<int>& cache) {
 
 int Engine::truth_at(int id) {
     if (nodes_[id].truth >= 0) return nodes_[id].truth;
+    if ((++truth_calls_ & 255) == 0) check_deadline();
     std::vector<int> cache(atoms_.size(), 2);
     int t = tree_.empty() ? 1 : (eval_tree(id, (int)tree_.size() - 1, cache) ? 1 : 0);
     nodes_[id].truth = t;

@@ -124,6 +124,9 @@ _SPECIAL_008 = {
     "airyBi": _entry("AiryBi", 1, "special", "C -> C (entire)", "", _ARB + "; derivative airyBiPrime", **_NO_C),
     "airyAiPrime": _entry("AiryAiPrime", 1, "special", "C -> C (entire)", "", _ARB + "; Ai'' = z Ai", **_NO_C),
     "airyBiPrime": _entry("AiryBiPrime", 1, "special", "C -> C (entire)", "", _ARB + "; Bi'' = z Bi", **_NO_C),
+    "parabolicCylinderD": _entry("ParabolicCylinderD", 2, "special", "C x C -> C (entire in z)", "",
+                                 _ARB + " (Tricomi U for Re z > 0, Kummer M otherwise; DLMF 12.7.14, 12.4.1); "
+                                 "d/dz = z/2 D_nu - D_(nu+1); d/dnu is a derivative head", **_NO_C),
     "ellipticK": _entry("EllipticK", 1, "special", "parameter m (not the modulus k = sqrt(m)): C minus {1} -> C",
                         "cut m in (1, inf); on it the value matches Mathematica (K(2) = 1.3110 - 1.3110 I)",
                         _ARB + "; K(1) is infinite (nonfinite)", **_NO_C),

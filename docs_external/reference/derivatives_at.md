@@ -34,7 +34,7 @@ derivatives_at(atan(x), x, 1, 3)
 derivatives_at(gamma(x), x, 1, 2)
 ```
 ```text
-= [1, -EulerGamma, 2 * (EulerGamma^2 / 2 + zeta(2) / 2)]
+= [1, -EulerGamma, 2 * (pi^2 / 12 + EulerGamma^2 / 2)]
 ```
 
 ### Properties and relations

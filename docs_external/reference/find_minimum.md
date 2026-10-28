@@ -51,6 +51,7 @@ findMinimum((x-2)^2,{x,0})
 | `tol` |  | `None` |  |
 | `curvature_tol` |  | `None` |  |
 | `max_iterations` |  | `200` |  |
+| `observer` |  | `None` |  |
 
 ## Errors
 

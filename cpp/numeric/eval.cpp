@@ -28,6 +28,7 @@
 #include "hypergeom/heads.hpp"
 #include "hypergeom/appell.hpp"
 #include "hypergeom/derivative.hpp"
+#include "algebraic/algebraic.hpp"
 
 namespace wolfsymb {
 
@@ -513,6 +514,159 @@ private:
         throw UnsupportedDomainError("evaluate: '" + name + "' takes real values");
     }
 
+    // Declared functions with a numerical value (core plan W9-6), by name: gamma(z), gamma(a, z) (upper incomplete),
+    // factorial, logGamma, productLog/lambertW (one argument, or the branch k first), pochhammer, beta, binomial,
+    // the exact algebraic number root(k, c0, ..., cn) (cpp/algebraic, Mathematica's Root order), and Mathematica's
+    // reciprocal inverse functions acot(z) = atan(1/z) (acot(0) = pi/2), asec, acsc, acoth, asech, acsch.
+    // False when the name is not one of these.
+    bool named_value(const CallNode& c, acb_t r) {
+        const std::string& f = c.head->name;
+        const size_t n = c.args.size();
+        auto arg = [&](size_t i) { return at(c.args[i]); };
+        if ((f == "gamma" || f == "factorial") && n == 1) {
+            if (f == "gamma") {
+                acb_gamma(r, arg(0), prec_);
+            } else {
+                acb_add_ui(r, arg(0), 1, prec_);
+                acb_gamma(r, r, prec_);
+            }
+            return true;
+        }
+        if (f == "gamma" && n == 2) {
+            acb_hypgeom_gamma_upper(r, arg(0), arg(1), 0, prec_);
+            return true;
+        }
+        if (f == "logGamma" && n == 1) {
+            acb_lgamma(r, arg(0), prec_);
+            return true;
+        }
+        if ((f == "productLog" || f == "lambertW") && (n == 1 || n == 2)) {
+            fmpz_t k;
+            fmpz_init(k);
+            if (n == 2) {
+                if (!is_integer_number(c.args[0])) {
+                    fmpz_clear(k);
+                    throw UnsupportedDomainError("evaluate: " + f + "(k, z) needs an integer branch k");
+                }
+                fmpz_set(k, fmpq_numref(num_of(c.args[0]).re()));
+            }
+            acb_lambertw(r, arg(n - 1), k, 0, prec_);
+            fmpz_clear(k);
+            return true;
+        }
+        if (f == "pochhammer" && n == 2) {
+            acb_rising(r, arg(0), arg(1), prec_);
+            return true;
+        }
+        if (f == "beta" && n == 2) {   // Gamma(a) Gamma(b) / Gamma(a + b)
+            acb_t t;
+            acb_init(t);
+            acb_add(t, arg(0), arg(1), prec_);
+            acb_rgamma(t, t, prec_);
+            acb_gamma(r, arg(0), prec_);
+            acb_mul(r, r, t, prec_);
+            acb_gamma(t, arg(1), prec_);
+            acb_mul(r, r, t, prec_);
+            acb_clear(t);
+            return true;
+        }
+        if (f == "binomial" && n == 2) {   // Gamma(n + 1) / (Gamma(k + 1) Gamma(n - k + 1)), generic n
+            acb_t t;
+            acb_init(t);
+            acb_add_ui(r, arg(0), 1, prec_);
+            acb_gamma(r, r, prec_);
+            acb_add_ui(t, arg(1), 1, prec_);
+            acb_rgamma(t, t, prec_);
+            acb_mul(r, r, t, prec_);
+            acb_sub(t, arg(0), arg(1), prec_);
+            acb_add_ui(t, t, 1, prec_);
+            acb_rgamma(t, t, prec_);
+            acb_mul(r, r, t, prec_);
+            acb_clear(t);
+            return true;
+        }
+        if (f == "root" && n >= 3) {   // root(k, c0, ..., cn): integer arguments (algebraic.hpp)
+            std::vector<std::string> cs;
+            for (size_t i = 0; i < n; ++i)
+                if (!is_integer_number(c.args[i])) return false;
+            for (size_t i = 1; i < n; ++i) cs.push_back(num_of(c.args[i]).to_string());
+            long k = num_of(c.args[0]).get_si();
+            algebraic::AlgNum v = algebraic::AlgNum::from_root(cs, k);
+            qqbar_get_acb(r, v.raw(), prec_);
+            return true;
+        }
+        if (n == 1 && f.size() == 4 && f[0] == 'a' &&
+            (f == "acot" || f == "asec" || f == "acsc")) {
+            if (acb_is_zero(arg(0))) {
+                if (f == "acot") { acb_const_pi(r, prec_); acb_mul_2exp_si(r, r, -1); return true; }
+                throw UnsupportedDomainError("evaluate: " + f + "(0) is complex infinity");
+            }
+            acb_inv(r, arg(0), prec_);
+            if (f == "acot") acb_atan(r, r, prec_);
+            else if (f == "asec") acb_acos(r, r, prec_);
+            else acb_asin(r, r, prec_);
+            return true;
+        }
+        if (n == 1 && (f == "acoth" || f == "asech" || f == "acsch")) {
+            if (acb_is_zero(arg(0))) {
+                if (f == "acoth") { acb_zero(r); acb_const_pi(r, prec_); acb_mul_2exp_si(r, r, -1); acb_mul_onei(r, r); return true; }
+                throw UnsupportedDomainError("evaluate: " + f + "(0) is complex infinity");
+            }
+            acb_inv(r, arg(0), prec_);
+            if (f == "acoth") acb_atanh(r, r, prec_);
+            else if (f == "asech") acb_acosh(r, r, prec_);
+            else acb_asinh(r, r, prec_);
+            return true;
+        }
+        return false;
+    }
+
+    // D_nu(z) (DLMF 12.7.14 and 12.4.1 with 12.2.6-7, U(a, z) = D_(-a-1/2)(z)): for Re z > 0 the Tricomi form
+    // 2^(nu/2) e^(-z^2/4) U(-nu/2, 1/2, z^2/2) (no cancellation where D decays); elsewhere the entire Kummer form
+    // sqrt(pi) 2^(nu/2) e^(-z^2/4) (M(-nu/2, 1/2, z^2/2)/Gamma((1-nu)/2) - sqrt(2) z M((1-nu)/2, 3/2, z^2/2)/Gamma(-nu/2)).
+    void parabolic_cylinder_d(acb_t r, const acb_struct* nu, const acb_struct* z) {
+        acb_t w, a, b, t, u, e;
+        acb_init(w); acb_init(a); acb_init(b); acb_init(t); acb_init(u); acb_init(e);
+        acb_sqr(w, z, prec_);
+        acb_mul_2exp_si(w, w, -1);                           // z^2/2
+        acb_mul_2exp_si(e, w, -1);
+        acb_neg(e, e);
+        acb_exp(e, e, prec_);                                // e^(-z^2/4)
+        acb_mul_2exp_si(a, nu, -1);
+        acb_neg(a, a);                                       // -nu/2
+        if (arb_is_positive(acb_realref(z))) {
+            acb_one(b);
+            acb_mul_2exp_si(b, b, -1);
+            acb_hypgeom_u(r, a, b, w, prec_);
+        } else {
+            acb_one(b);
+            acb_mul_2exp_si(b, b, -1);                       // 1/2
+            acb_hypgeom_m(t, a, b, w, 0, prec_);
+            acb_add(u, a, b, prec_);                         // (1 - nu)/2
+            acb_rgamma(r, u, prec_);
+            acb_mul(t, t, r, prec_);                         // M(-nu/2, 1/2, w)/Gamma((1-nu)/2)
+            acb_set_ui(b, 3);
+            acb_mul_2exp_si(b, b, -1);                       // 3/2
+            acb_hypgeom_m(r, u, b, w, 0, prec_);
+            acb_mul(r, r, z, prec_);
+            acb_rgamma(u, a, prec_);
+            acb_mul(r, r, u, prec_);
+            acb_set_ui(u, 2);
+            acb_sqrt(u, u, prec_);
+            acb_mul(r, r, u, prec_);                         // sqrt(2) z M((1-nu)/2, 3/2, w)/Gamma(-nu/2)
+            acb_sub(r, t, r, prec_);
+            acb_const_pi(u, prec_);
+            acb_sqrt(u, u, prec_);
+            acb_mul(r, r, u, prec_);
+        }
+        acb_mul(r, r, e, prec_);
+        acb_set_ui(u, 2);
+        acb_mul_2exp_si(t, nu, -1);
+        acb_pow(u, u, t, prec_);                             // 2^(nu/2)
+        acb_mul(r, r, u, prec_);
+        acb_clear(w); acb_clear(a); acb_clear(b); acb_clear(t); acb_clear(u); acb_clear(e);
+    }
+
     // z touches the real interval [lo, hi] (lo, hi may be infinite): a branch cut along the real axis.
     static bool touches_real(const acb_struct* z, double lo, double hi) {
         if (!arb_contains_zero(acb_imagref(z))) return false;
@@ -619,6 +773,17 @@ private:
             }
         }
         if (c.head->special != Special::None) return false;
+        if (c.head->builtin == Builtin::None) {  // the named functions of named_value (W9-6)
+            const std::string& f = c.head->name;
+            if (f == "logGamma") return touches_real(at(c.args[0]), -INFINITY, 0);
+            if (f == "gamma" && c.args.size() == 2) return touches_real(at(c.args[1]), -INFINITY, 0);
+            if (f == "productLog" || f == "lambertW")   // principal: cut (-inf, -1/e]; other branches: (-inf, 0]
+                return touches_real(at(c.args.back()), -INFINITY,
+                                    c.args.size() == 1 || is_zero(c.args[0]) ? -0.36787944117144233 : 0);
+            if (f == "acot" || f == "asec" || f == "acsc" || f == "acoth" || f == "asech" || f == "acsch")
+                return true;                                                    // conservative
+            return false;
+        }
         const acb_struct* x = c.args.empty() ? nullptr : at(c.args[0]);
         auto integer_order = [&]() { return is_integer_number(c.args[0]); };
         switch (c.head->builtin) {
@@ -822,6 +987,9 @@ private:
                     physics::evaluate(r, c, [this](const Expr& v) { return at(v); }, prec_);
                     return;
                 }
+                if (!c.head->is_derivative() && c.head->builtin == Builtin::None && c.head->special == Special::None &&
+                    named_value(c, r))
+                    return;
                 if (c.head->is_derivative() || c.head->builtin == Builtin::None)
                     throw UnsupportedDomainError("evaluate: no numerical value for '" + c.head->name + "'");
                 const acb_struct* x = at(c.args[0]);
@@ -1035,6 +1203,7 @@ private:
                         real_for_real(r, c);
                         return;
                     }
+                    case Builtin::ParabolicCylinderD: parabolic_cylinder_d(r, x, at(c.args[1])); return;
                     case Builtin::Zeta: acb_zeta(r, x, prec_); return;
                     case Builtin::PolyGamma: acb_polygamma(r, x, at(c.args[1]), prec_); return;
                     case Builtin::StieltjesGamma: {
@@ -1667,6 +1836,31 @@ BallResult evaluate_arb(const Expr& e, long digits) {
         }
         if (ball_accurate(z.v, want)) {
             BallResult r = ball_result(z.v, digits);
+            r.certified = ev.certified();
+            return r;
+        }
+    }
+    throw NumericalPrecisionError("evaluate: could not reach " + std::to_string(digits) +
+                                  " digits (the value may be exactly zero, singular or ill-conditioned)");
+}
+
+BallDoubles evaluate_arb_doubles(const Expr& e, long digits) {
+    if (digits < 1 || digits > 100000) throw UnsupportedDomainError("evaluate: digits must be between 1 and 100000");
+    slong want = (slong)std::ceil(digits * 3.3219280948873623) + 4;
+    slong prec = want + 32;
+    Ball z;
+    for (int attempt = 0; attempt < 8; ++attempt, prec *= 2) {
+        Evaluator ev(prec);
+        try {
+            ev.run(e, z.v);
+        } catch (const Undecided&) {
+            continue;
+        }
+        if (ball_accurate(z.v, want)) {
+            BallDoubles r;
+            r.real_d = arf_get_d(arb_midref(acb_realref(z.v)), ARF_RND_NEAR);
+            r.imag_d = arf_get_d(arb_midref(acb_imagref(z.v)), ARF_RND_NEAR);
+            r.radius = std::max(mag_get_d(arb_radref(acb_realref(z.v))), mag_get_d(arb_radref(acb_imagref(z.v))));
             r.certified = ev.certified();
             return r;
         }

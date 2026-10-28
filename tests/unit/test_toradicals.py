@@ -270,3 +270,66 @@ def test_mp_precision_restored():
     T.cyclotomic_element_expr(19, {1: 1, 18: 1}, "radicals")
     T.zeta_power_expr(11, 3)
     assert mpmath.mp.prec == before
+
+
+# ------------------------------------------------------------------------------------------------ subfield towers
+
+def _close(e, r, digits=40):
+    import mpmath
+    from wolfsymb.toradicals import _num_cut
+    a = to_algnum(r)
+    with mpmath.workdps(digits + 20):
+        en = a.enclosure(int(3.4 * (digits + 30)))
+        target = mpmath.mpc(mpmath.mpf(en[0]), mpmath.mpf(en[1]))
+        return abs(_num_cut(e, digits + 20) - target) < mpmath.mpf(10) ** (-digits)
+
+
+TOWERS = [
+    ([1, -4, -9, -6, -2, 0, 1], "6T7"),                       # beta + sqrt(beta), beta^3 = beta + 1
+    ([-1, -10, 13, -2, -8, 0, 1], "6T3"),                     # sqrt(2) + root of x^3 - x - 1
+    ([1, 0, -2, -2, 0, 0, 1], "6T13"),                        # a cubic over Q(sqrt(2))
+    ([17, 54, 42, -10, -15, 0, 1], "6T6"),
+    ([1, -6, -20, -22, -11, -2, 0, 0, 1], "8T44"),
+    ([1, 2, 1, 0, -4, -2, 0, 0, 1], "8T47"),                  # a quartic over Q(sqrt(2)): Ferrari over the subfield
+    ([1, -2, -2, -2, 3, -2, 2, 0, 1], "8T47"),
+    ([19, 52, 67, 50, 6, -20, -8, 2, 1], "8T35"),
+]
+
+
+@pytest.mark.parametrize("cs,group", TOWERS)
+def test_subfield_tower(cs, group):
+    from wolfsymb.galois import galois_group
+    g = galois_group(cs)
+    assert f"{g.degree}T{g.index}" == group and g.solvable
+    for k in (1, len(cs) - 1):
+        r = root(cs, k)
+        e = to_radicals(r)
+        assert not is_root(e), (cs, k)
+        assert "root" not in str(e)
+        assert _close(e, r)
+
+
+def test_subfield_tower_exact_small():
+    """A small tower checked with qqbar (exact)."""
+    same([1, 0, -2, -2, 0, 0, 1], 1)
+
+
+def test_tower_beats_decomposition():
+    e = to_radicals(root([576, 0, -960, 0, 352, 0, -40, 0, 1], 1))
+    assert api.leaf_count(e) <= 22
+    assert to_algnum(e).equals(to_algnum(root([576, 0, -960, 0, 352, 0, -40, 0, 1], 1)))
+
+
+def test_tower_nonic():
+    # cbrt(2) + root of x^3 - 3 x + 1: S3 x C3 of degree 9
+    from wolfsymb.algebraic import AlgNum
+    a = AlgNum.root(["-2", "0", "0", "1"], 1).add(AlgNum.root(["1", "-3", "0", "1"], 1))
+    cs = [int(c) for c in a.minimal_polynomial()]
+    r = root(cs, 1)
+    e = to_radicals(r)
+    assert not is_root(e) and _close(e, r)
+
+
+def test_unsolvable_sextic_stays_root():
+    r = root([1, 1, 0, 0, 0, 0, 1], 1)
+    assert is_root(to_radicals(r))

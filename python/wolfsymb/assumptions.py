@@ -14,9 +14,11 @@ import math
 from types import MappingProxyType
 
 from . import api
+from ._native import ON as _NATIVE, Fallback as _Fallback
 from .errors import AssumptionError
 
 __all__ = ["Assumptions", "assuming", "refine", "complex_expand", "full_simplify"]
+_NO = object()      # "no C++ answer" (Assumptions._native_call)
 _ACTIVE = ContextVar("wolfsymb_assumptions", default=None)
 _SOURCE_DOMAIN = ContextVar("wolfsymb_source_domain", default=())
 
@@ -97,7 +99,7 @@ class Assumptions:
     predicates are retained in residual, never treated as proofs of other facts.
     Contradictions in the supported fragment raise E_ASSUMPTION.
     """
-    __slots__ = ("predicates", "residual", "facts", "fingerprint")
+    __slots__ = ("predicates", "residual", "facts", "fingerprint", "_native")
 
     def __setattr__(self, key, value):
         if hasattr(self, key):
@@ -168,6 +170,34 @@ class Assumptions:
             if view.ask(p) is False:
                 raise AssumptionError(f"inconsistent assumptions: {p}")
 
+    def _native_core(self):
+        """The C++ form of these facts (cpp/zerotest/facts.hpp, wave 10), built once; None when not representable."""
+        try:
+            return self._native
+        except AttributeError:
+            pass
+        try:
+            n = api._core.ZtFacts(list(self.predicates), list(self.residual),
+                                  [(s, f.real, f.integer, f.lo, f.hi, f.lo_closed, f.hi_closed, list(f.excluded))
+                                   for s, f in self.facts.items()])
+        except Exception:  # noqa: BLE001  (another context, an unexpected number type: the Python reference)
+            n = None
+        object.__setattr__(self, "_native", n)
+        return n
+
+    def _native_call(self, method, e):
+        """The C++ answer of ``method`` for ``e``, or _NO (switch off, not an expression, a case the port leaves to
+        the Python reference)."""
+        if not _NATIVE[0] or type(e) is not api.Expr:
+            return _NO
+        n = self._native_core()
+        if n is None:
+            return _NO
+        try:
+            return getattr(n, method)(e)
+        except _Fallback:
+            return _NO
+
     @staticmethod
     def _declared(s):
         bits = s.assumptions
@@ -176,6 +206,8 @@ class Assumptions:
                      frozenset({Fraction(0)}) if bits & 16 else frozenset())
 
     def real(self, e):
+        if (got := self._native_call("real", e)) is not _NO:
+            return got
         e = api._as_expr(e)
         if _rational(e) is not None:
             return True
@@ -199,6 +231,8 @@ class Assumptions:
 
     def interval(self, e):
         """Conservative real enclosure (lo, hi, left_closed, right_closed)."""
+        if (got := self._native_call("interval", e)) is not _NO:
+            return got
         e = api._as_expr(e)
         q = _rational(e)
         if q is not None:
@@ -273,6 +307,8 @@ class Assumptions:
 
     def ask(self, predicate):
         """Three-valued entailment in the supported algebraic/interval fragment."""
+        if (got := self._native_call("ask", predicate)) is not _NO:
+            return got
         ps = _conditions(predicate)
         if not ps:
             return True
@@ -329,6 +365,15 @@ class Assumptions:
                 if s.kind == "symbol" and q is not None and q in self.facts.get(s, self._declared(s)).excluded:
                     return h == "ne"
         r = self.interval(a[0] - a[1])
+        if delta.kind == "add" and (r is None or (h != "eq" and h != "ne" and r[0] < 0 < r[1])):
+            # Interval arithmetic loses the correlation of the symbols (c^2 - v^2 under 0 < v < c): sign rules on
+            # the factored difference, each factor decided against the facts and the known comparisons. Only for
+            # sums (the other shapes stay with the interval rules, which the simplifier's rule set is tuned to).
+            s = self._sign(delta, 0)
+            if s is not None:
+                r = {"pos": (Fraction(0), math.inf, False, False), "neg": (-math.inf, Fraction(0), False, False),
+                     "nonneg": (Fraction(0), math.inf, True, False), "nonpos": (-math.inf, Fraction(0), False, True),
+                     "zero": (Fraction(0), Fraction(0), True, True)}[s]
         if r is None:
             return None
         lo, hi, lc, hc = r
@@ -338,6 +383,80 @@ class Assumptions:
             return True if hi <= 0 else False if lo > 0 or (lo == 0 and not lc) else None
         zero = True if lo == hi == 0 else False if lo > 0 or hi < 0 or (lo == 0 and not lc) or (hi == 0 and not hc) else None
         return zero if h == "eq" or zero is None else not zero
+
+    _SIGN_MUL = {("pos", "pos"): "pos", ("pos", "neg"): "neg", ("neg", "neg"): "pos", ("pos", "nonneg"): "nonneg",
+                 ("pos", "nonpos"): "nonpos", ("neg", "nonneg"): "nonpos", ("neg", "nonpos"): "nonneg",
+                 ("nonneg", "nonneg"): "nonneg", ("nonneg", "nonpos"): "nonpos", ("nonpos", "nonpos"): "nonneg"}
+
+    def _sign(self, e, depth):
+        """'pos', 'neg', 'nonneg', 'nonpos', 'zero' or None for a real expression: the interval enclosure, a known
+        comparison (v < c decides c - v), products and quotients factor by factor, integer powers, and sums whose
+        terms share a sign. Sums of several real symbols are put over a common denominator and factored (at most three
+        levels deep), so that c^2 - v^2 is decided as (c - v)(c + v)."""
+        if _NATIVE[0] and type(e) is api.Expr and (n := self._native_core()) is not None:
+            try:
+                return n.sign(e, depth)
+            except _Fallback:
+                pass
+        r = self.interval(e)
+        if r is not None:
+            lo, hi, lc, hc = r
+            if lo == hi == 0:
+                return "zero"
+            if lo > 0 or (lo == 0 and not lc):
+                return "pos"
+            if hi < 0 or (hi == 0 and not hc):
+                return "neg"
+            if lo == 0:
+                return "nonneg"
+            if hi == 0:
+                return "nonpos"
+        for known in self.predicates:
+            if known.kind != "call" or known.name not in ("lt", "le"):
+                continue
+            difference = api.expand(known.args[1] - known.args[0])      # known: 0 < difference (or <=)
+            if e == difference:
+                return "pos" if known.name == "lt" else "nonneg"
+            if e == api.expand(-difference):
+                return "neg" if known.name == "lt" else "nonpos"
+        if depth > 3:
+            return None
+        if e.kind == "mul":
+            out = "pos"
+            for f in e.args:
+                s = self._sign(f, depth + 1)
+                if s is None:
+                    return None
+                if s == "zero":
+                    return "zero"
+                out = self._SIGN_MUL.get((out, s)) or self._SIGN_MUL.get((s, out))
+            return out
+        if e.kind == "pow":
+            q = _rational(e.args[1])
+            if q is not None and q.denominator == 1:
+                s = self._sign(e.args[0], depth + 1)
+                if s in ("pos", "zero") or s is None:
+                    return s if q > 0 or s == "pos" else None
+                if q % 2 == 0:
+                    return "pos" if s == "neg" else "nonneg"
+                if q < 0 and s in ("nonneg", "nonpos"):
+                    return None
+                return s
+            return None
+        if e.kind == "add":
+            signs = [self._sign(t, depth + 1) for t in e.args]
+            if all(s in ("pos", "nonneg", "zero") for s in signs):
+                return "pos" if "pos" in signs else "nonneg"
+            if all(s in ("neg", "nonpos", "zero") for s in signs):
+                return "neg" if "neg" in signs else "nonpos"
+            if depth <= 2 and len(api.free_symbols(e)) >= 2 and all(self.real(x) for x in api.free_symbols(e)):
+                t = api.together(e)
+                if t.kind == "mul" or (t.kind == "pow" and t != e):
+                    return self._sign(t, depth + 1)
+                f = api.factor(t)
+                if f != t and f.kind in ("mul", "pow"):
+                    return self._sign(f, depth + 1)
+        return None
 
     def to_json(self):
         """Stable, JSON-compatible predicate/residual description (not executable state)."""

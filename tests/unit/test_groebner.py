@@ -262,3 +262,65 @@ def test_four_parameter_interpolation_matches_generic():
     finally:
         _core.set_groebner_engine("auto")
     assert sorted(map(str, A)) == sorted(map(str, B))
+
+
+# ------------------------------------------------------------ W9-1: tiny systems and canonical output
+
+def _engine(name, fn):
+    _core.set_groebner_engine(name)
+    try:
+        return fn()
+    finally:
+        _core.set_groebner_engine("auto")
+
+
+@pytest.mark.parametrize("eqs,names", [
+    (["x^2 + y^2 - 1", "x*y - 1/2"], "x y"),
+    (["x + y + z", "x*y + y*z + z*x", "x*y*z - 1"], "x y z"),
+    (["x^2 - y - 1", "y^2 - z - 1", "z^2 - x - 1"], "x y z"),
+    (["3*x^2 - y + 5*x*y - 2", "x^2 - y^2 + 2/3"], "x y"),
+    (["x^2 + y*z - 1", "y^2 + z*t - 2", "z^2 + t*x - 3", "t^2 + x*y - 4"], "x y z t"),
+])
+@pytest.mark.parametrize("order", ["lex", "degrevlex"])
+def test_tiny_systems_match_f4(eqs, names, order):
+    # tiny lex bases come from a budgeted Buchberger run, the others from F4 with a short prime schedule
+    gens = list(ws.symbols(names))
+    polys = [ws.parse(e) for e in eqs]
+    A = ws.groebner_basis(polys, gens, order)
+    B = _engine("f4", lambda: ws.groebner_basis(polys, gens, order))
+    assert A == B
+    assert all(g == ws.parse(str(g)) for g in A)  # canonical expressions
+
+
+def test_tiny_basis_with_large_coefficients():
+    x, y = ws.symbols("x y")
+    big = 10**40 + 7
+    polys = [x**2 - big * y, y**2 - ws.rational(1, big) * x - 3]
+    A = ws.groebner_basis(polys, [x, y], "lex")
+    B = _engine("f4", lambda: ws.groebner_basis(polys, [x, y], "lex"))
+    assert A == B
+
+
+def test_parametric_basis_is_canonical_for_any_generator_order():
+    # generators given in a non-canonical order (z before t; parameters after them) used to give
+    # products such as z*t^2 that compared unequal to the canonical t^2*z
+    z, t, a, b = ws.symbols("z t a b")
+    for gens in ([z, t], [t, z]):
+        for order in ("lex", "degrevlex"):
+            G = ws.groebner_basis([z * t**2 - a, t * z**2 - b * t], gens, order)
+            assert all(g == ws.parse(str(g)) for g in G)
+
+
+@pytest.mark.parametrize("eqs", [
+    ["x^2 + y^2 - 1", "(x - a)^2 + y^2 - 1", "T - x"],
+    ["x + y - a", "x*y - b", "T - y"],
+    ["x^2 + 2*y^2 - 3*a", "x - y - b", "T - x"],
+    ["a*x^2 + y - 1", "x + b*y^2", "T - x"],
+])
+def test_small_parametric_bases_match_interpolation(eqs):
+    # small systems with parameters: Buchberger over Q(params) first; the block-order F4 engine agrees
+    x, y, T = ws.symbols("x y T")
+    polys = [ws.parse(e) for e in eqs]
+    A = ws.groebner_basis(polys, [x, y, T], "lex")
+    B = _engine("f4", lambda: ws.groebner_basis(polys, [x, y, T], "lex"))
+    assert len(A) == len(B) and all(ws.expand(p - q) == 0 for p, q in zip(A, B))

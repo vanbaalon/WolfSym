@@ -27,7 +27,7 @@ hyper_mb_value(hypergeometric2F1(r(1, 3), r(1, 3), r(1, 2), z), z=-3, digits=20)
 hyper_mb_value(hypergeometric2F1(r(1, 3), r(1, 3), r(1, 2), r(-1, 3)), digits=15, method='right')
 ```
 ```text
-= (CBall([0.93775128315034592209 +/- 1.01e-20] + [+/- 3.85e-30]*I), 'right residue series (37 poles, colliding ones merged; heuristic tail)')
+= (CBall([0.93775128315034592209 +/- 1.01e-20] + [+/- 9.43e-31]*I), 'right residue series (37 poles, colliding ones merged; heuristic tail)')
 ```
 
 ## Options

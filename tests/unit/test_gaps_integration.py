@@ -222,7 +222,7 @@ def test_reciprocal_heads_basics():
 
 @pytest.mark.parametrize("f, expected", [
     (w.sec(x), "atanh(sin(x))"), (w.sec(x) ** 2, "tan(x)"), (w.sec(x) * w.tan(x), "sec(x)"),
-    (w.csc(x) ** 2, "-cot(x)"), (w.cot(x) ** 2, "-(x + cot(x))"),
+    (w.csc(x) ** 2, "-cot(x)"), (w.cot(x) ** 2, "-x - cot(x)"),
 ])
 def test_reciprocal_integrals(f, expected):
     assert str(w.integrate(f, x)) == expected

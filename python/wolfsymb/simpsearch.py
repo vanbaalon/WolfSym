@@ -43,6 +43,8 @@ import time
 from itertools import combinations
 
 from . import _core, api
+from . import simppipe as _pipe
+from ._native import ON as _NATIVE, Fallback as _Fallback
 from .simprules import ask, has_heads, heads
 from .zerotest import _generic_point, proved_zero
 
@@ -215,7 +217,7 @@ def _sum_value(terms, facts, clock, step, search, signs=None, nonzero=False):
     if forms:
         d2 = _normalise_all(d, forms)
         if d2 != d:
-            if _has_head(d2, ("gamma",)):
+            if _has_head(d2, ("Gamma",)):
                 try:
                     from .gammasimp import gamma_simplify
                     d2 = gamma_simplify(d2, facts=facts)
@@ -233,7 +235,9 @@ def _sum_value(terms, facts, clock, step, search, signs=None, nonzero=False):
             signs = {}
         sa = signs[a] if a in signs else signs.setdefault(a, _sign_of(a, facts))
         sb = None if sa is None else signs[b] if b in signs else signs.setdefault(b, _sign_of(b, facts))
-        if sa is not None and sb is not None and sa == -sb and not clock.expired():
+        # sign 0 also stands for "unknown" (_real_radicals stores `or 0`): 0 == -0 must not count as opposite signs,
+        # or u, v equal but unmerged would give sqrt(u) + sqrt(v) = 0 from u = v; truly zero terms are caught above
+        if sa and sb and sa == -sb and not clock.expired():
             # a + b = 0  <=>  a^2 = b^2 when the signs are opposite
             if _zero(api.expand(a * a - b * b), min(step, clock.left())) or \
                _zero(a * a - b * b, min(step, clock.left())):
@@ -440,12 +444,48 @@ def _pair_node(node, facts, search, signs):
     return node
 
 
+def _forms_value(d, facts, clock, step, search):
+    """The normalising-rewrite step of ``_sum_value`` for the sum ``d`` (the C++ cancel_sums calls it when d has one of
+    the heads): a proved smaller equal value, or None."""
+    forms = []
+    if _has_head(d, _GAMMA_FORMS):
+        forms.append(_gamma_form)
+    if _has_head(d, ("erfc", "erf")):
+        forms.append(_erf_form)
+    if _has_head(d, ("abs",)):
+        forms.append(_abs_form)
+    if forms:
+        d2 = _normalise_all(d, forms)
+        if d2 != d:
+            if _has_head(d2, ("Gamma",)):
+                try:
+                    from .gammasimp import gamma_simplify
+                    d2 = gamma_simplify(d2, facts=facts)
+                except Exception:  # noqa: BLE001
+                    pass
+            if _zero(d2, min(step, clock.left())):
+                return api.number(0, d.context)
+            d3 = search(d2)
+            if _lc(d3) < _lc(d):
+                return d3
+    return None
+
+
 def cancel_sums(e, facts, clock, lim, search, signs=None):
     """``e`` with provably cancelling terms removed in every sum (bounded by the limits). ``signs``: a per-call memo
     of term signs under ``facts`` (shared by the calls of one ``extend``)."""
+    signs = {} if signs is None else signs
+    if _NATIVE[0]:          # the same traversal and zero proofs in C++ (cpp/zerotest/cancel.cpp, wave 10)
+        native = getattr(facts, "_native_core", None)
+        native = native() if native is not None else None
+        if native is not None:
+            try:
+                return _core.zt_cancel_sums(e, native, lim.subset, lim.max_tests, clock.left(), signs,
+                                            lambda d: _forms_value(d, facts, clock, 0.4, search))
+            except _Fallback:
+                pass
     tests = [0]
     memo = {}
-    signs = {} if signs is None else signs
 
     def go(x):
         got = memo.get(x)
@@ -509,38 +549,47 @@ def _paths(e, cap=48):
 _TABLE: list = []
 
 
+class _Infos:
+    """The rules of the table by index (RULES, EXPANDING, MOVES), each a _LazyRule made on first access."""
+    __slots__ = ("specs", "items")
+
+    def __init__(self, specs):
+        self.specs, self.items = specs, [None] * len(specs)
+
+    def __len__(self):
+        return len(self.specs)
+
+    def __getitem__(self, k):
+        r = self.items[k]
+        if r is None:
+            w, i, sp = self.specs[k]
+            r = self.items[k] = _LazyRule(w, i, sp["name"])
+        return r
+
+
 def _rule_table():
-    """(normal, expanding, extra rules, per-rule (rule, name, heads, kind) for all of them), built once against the
-    shared active-facts proxy (simprules.shared_rule_sets); every use is inside simprules.bind(facts)."""
+    """(rules by index, saturation rules (index, lhs heads, rhs heads), by_head, by_kind) over RULES, EXPANDING and
+    MOVES, built once against the shared active-facts proxy (simprules.shared_rule_sets); every use is inside
+    simprules.bind(facts). The static part is stored in the rule index (simprules.rule_table_data)."""
     if not _TABLE:
-        from .simprules import EXPANDING, RULES, _index
+        from .simprules import EXPANDING, RULES, _index, rule_table_data
         from .simprules_data import MOVES
         ix = _index()
         specs = [(0, i, sp) for i, sp in enumerate(RULES)] + [(1, i, sp) for i, sp in enumerate(EXPANDING)] \
             + [(2, i, sp) for i, sp in enumerate(MOVES)]
-        # rules are compiled on first use (_rule_at): a cold call compiles only those its expression can reach
-        info = [_LazyRule(w, i, sp["name"], *_rule_heads(sp["name"])[:2]) for w, i, sp in specs]
-        sat = []                            # saturation rules with (lhs heads, rhs heads) for the closure in _sat_rules
-        for k, (w, i, sp) in enumerate(specs):
-            if w == 1 or (w == 2 and not sp.get("single")):
-                lh, rh, _kind = (ix.RULES, ix.EXPANDING, ix.MOVES)[w][i]
-                sat.append((k, frozenset(lh), frozenset(rh)))
-        by_head, by_kind = {}, {}           # which rules a node can match: by a function head it shares, or by its kind
-        for i, r in enumerate(info):
-            if r.heads:
-                for h in r.heads:
-                    by_head.setdefault(h, []).append(i)
-            else:
-                by_kind.setdefault(r.kind, []).append(i)
-        _TABLE.append((info, sat, by_head, by_kind))
+        tab = getattr(ix, "TABLE", None) or rule_table_data(ix)
+        # rules are compiled on first use (_LazyRule.rule): a cold call compiles only those its expression can reach
+        info = _Infos(specs)
+        sat = [(k, frozenset(lh), frozenset(rh)) for k, lh, rh in tab["sat"]]
+        _TABLE.append((info, sat, tab["by_head"], tab["by_kind"]))
     return _TABLE[0]
 
 
 class _LazyRule:
-    __slots__ = ("which", "index", "name", "heads", "kind", "_rule")
+    __slots__ = ("which", "index", "name", "_rule")
 
-    def __init__(self, which, index, name, heads, kind):
-        self.which, self.index, self.name, self.heads, self.kind, self._rule = which, index, name, heads, kind, None
+    def __init__(self, which, index, name):
+        self.which, self.index, self.name, self._rule = which, index, name, None
 
     @property
     def rule(self):
@@ -648,6 +697,8 @@ def _no_moves(e, sat_rules, order, info):
 
 def rule_moves(e, facts, lim):
     """Successor expressions of ``e`` by one rule at one subexpression, in a fixed order."""
+    if _pipe.active():          # the same moves in C++ (cpp/simplify/rules_db.cpp, wave 10)
+        return _pipe.rule_moves(e, facts, lim)
     from .rewrite import rewrite
     from .simprules import bind, unbind
     info, sat_info, by_head, by_kind = _rule_table()
@@ -729,6 +780,8 @@ def _lc(x):
 
 
 def _extend(e, facts, search, lim, clock, rules_on, equivalence, trace):
+    if _pipe.active():          # the same search in C++ (cpp/simplify/pipeline.cpp, wave 10)
+        return _pipe.extend_core(e, facts, search, lim, clock, rules_on, equivalence, trace)
     # search and tidy are deterministic functions of their argument within one call (only the cooperative clock can cut
     # them short), and different states often produce the same candidate: each is computed once per argument
     signs, searched, tidied = {}, {}, {}

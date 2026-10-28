@@ -27,7 +27,7 @@ R.reduce(xp + 1/xp)
 R.reduce(xp**3)
 ```
 ```text
-= (xp * u^2 - xp * g^2 - g * u + I * xp * u - 1/2 * I * g - xp / 4) / g^2
+= (u^2 * xp - g^2 * xp - g * u + I * u * xp - 1/2 * I * g - xp / 4) / g^2
 ```
 
 ```python

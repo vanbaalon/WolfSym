@@ -1,6 +1,6 @@
 # BVPSolution
 
-> `BVPSolution`
+> `BVPSolution`  
 > The result of solve_bvp; obtain it from a solve rather than constructing it directly.
 
 *Module:* `wolfsymb`
@@ -28,6 +28,18 @@ sol.sample(0.5, derivative=1).shape
 ```text
 = (2,)
 ```
+
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `branch_label` | Union | `None` |  |
+| `working_digits` | int | `15` |  |
+| `certified` | bool | `False` |  |
+| `method` | str | `'scipy fourth-order collocation'` |  |
+| `_mesh` | object | `None` |  |
+| `_values` | object | `None` |  |
+| `_spline` | object | `None` |  |
 
 ## Algorithms and credits
 

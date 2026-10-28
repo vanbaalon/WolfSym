@@ -6,14 +6,18 @@
 #include <flint/arb_fmpz_poly.h>
 #include <flint/fmpq_poly.h>
 #include <flint/fmpz_poly.h>
+#include <flint/fmpz_vec.h>
 #include <flint/nf.h>
 #include <flint/nf_elem.h>
 
 #include <algorithm>
+#include <cmath>
+#include <string>
 #include <utility>
 #include <vector>
 
 #include "core/deadline.hpp"
+#include "core/error.hpp"
 
 namespace wolfsymb::cad::detail {
 
@@ -45,7 +49,26 @@ struct F1 {
     void sub(E& r, const E& a, const E& b) const { nf_elem_sub(r.v, a.v, b.v, nf); }
     void mul(E& r, const E& a, const E& b) const { nf_elem_mul(r.v, a.v, b.v, nf); }
     void mul_si(E& r, const E& a, slong c) const { nf_elem_scalar_mul_si(r.v, a.v, c, nf); }
-    void inv(E& r, const E& a) const { nf_elem_inv(r.v, a.v, nf); }
+    void inv(E& r, const E& a) const {
+        budget(a);
+        nf_elem_inv(r.v, a.v, nf);
+    }
+    // An inverse (a modular extended gcd) cannot be interrupted: with a deadline set, one whose estimated time
+    // (an envelope of measured nf_elem_inv times, 1.5e-11 d^3 bits^1.7 s) exceeds the time left fails at once.
+    void budget(const E& a) const {
+        check_deadline();
+        slong d = fmpq_poly_degree(nf->pol);
+        double left = deadline_remaining();
+        if (left < 0 || d <= 4) return;
+        fmpq_poly_t q;
+        fmpq_poly_init(q);
+        nf_elem_get_fmpq_poly(q, a.v, nf);
+        double bits = (double)FLINT_ABS(_fmpz_vec_max_bits(q->coeffs, q->length)) + (double)fmpz_bits(q->den);
+        fmpq_poly_clear(q);
+        if (1.5e-11 * (double)d * d * d * std::pow(bits + 64, 1.7) > left)
+            throw TimeBudgetExceeded("time budget exceeded (cad: an inverse in a number field of degree " +
+                                     std::to_string(d) + ")");
+    }
     bool is_zero(const E& a) const { return nf_elem_is_zero(a.v, nf); }
     void ball(arb_t out, const E& a, const arb_t alpha, slong prec) const {
         fmpq_poly_t q;

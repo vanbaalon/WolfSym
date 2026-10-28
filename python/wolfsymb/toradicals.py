@@ -35,6 +35,17 @@ left as it is. The methods, tried in this order on the minimal polynomial f:
    written by items 1-6; the five roots are (1/5)(-a_4 + sum_j zeta^(-jk) mu_j rho^j), rho^5 = R_1, or the same with
    r_j = zeta^e R_j^(1/5) when shorter.
 
+8. solvable polynomials of degree 6 to 10 with an imprimitive Galois group (a block system with blocks of size
+   a <= 4 and b <= 5 blocks; every solvable sextic and every solvable octic except AGL(1, 8), AGammaL(1, 8)): the
+   Galois group with the root labelling comes from :func:`wolfsymb.galois.galois_group`; for each block system
+   containing the root (Atkinson's algorithm) a symmetric function beta of the block (e_1, ..., e_a, a power sum)
+   with distinct values on the b blocks generates the subfield Q(beta) of degree b; the coefficients of
+   g(x) = prod_(i in block) (x - y_i) are written in the basis 1, beta, ..., beta^(b-1) by interpolation over the
+   conjugate blocks (denominators dividing disc(m_beta)), g | f is checked by exact division in Q[t]/(m_beta)[x],
+   beta is written by items 1-7 and the root by the quadratic, Cardano or Ferrari formula over Q(beta) (Ferrari's
+   resolvent root taken in Q(beta) when it has one, found by interpolation over the embeddings and checked); the
+   shortest form over the block systems is kept, and for 2-power towers it also competes with item 5.
+
 Afterwards exact, branch-safe clean-ups are applied (``_polish``): rational content out of radicands, denesting of
 sqrt(a + b sqrt(c)) when a^2 - b^2 c is a square, sqrt(c) sqrt(A) = sqrt(c A) for c > 0, and a square root of an
 exactly negative number is always written ``I sqrt(-A)`` so that every result evaluates in ball arithmetic.
@@ -45,8 +56,12 @@ checked exactly in Q(zeta_p) (x) Q(zeta_m) (Jacobi-sum relations tau(psi) tau(ps
 p, the Fourier inversion, beta * beta^-1 = 1), and each root of unity omega in tau = omega B^(1/q) is fixed
 numerically with separation |tau| |zeta_M - 1|. Quintics: the identity f((-a_4 + sum mu_j t^j)/5) = 0 is checked in
 K[t]/(t^5 - R_1), K = Q(zeta_5, R_1, mu_2, mu_3, mu_4) built from a primitive element (exact); the Root index of each
-of the five values follows from rho = zeta^c r_1 (c from enclosures of R_1). A qqbar check of a whole quintic or
-nested expression is out of reach (degree up to 5^4 4^k), hence these certificates.
+of the five values follows from rho = zeta^c r_1 (c from enclosures of R_1). Subfield towers (item 8): g | f exactly
+over Q(beta), and every branch choice of the formula gives a root of g (dependent radicals are written through the
+independent ones: v = -p/(3u), the Ferrari term q/m with the same sqrt(2m)), so the expression is a root of f; it is
+identified with the indexed root by a principal-branch evaluation in mpmath (radicands on the real axis to
+10^(-dps/3) put on it) closer than a quarter of the root separation. A qqbar check of a whole quintic or nested
+expression is out of reach (degree up to 5^4 4^k), hence these certificates.
 
 **Algorithms and credits.** Cardano and Ferrari (Ars Magna, 1545), Lagrange resolvents (Lagrange, Reflexions sur la
 resolution algebrique des equations, 1771), Gauss periods (Gauss, Disquisitiones Arithmeticae, 1801, section VII),
@@ -57,7 +72,10 @@ Jacobi-sum formulation of the cyclotomic radicals follows the survey idea in Web
 Application 7067, 2008, reimplemented from the mathematics), Kronecker-Weber, integer relations (H. R. P. Ferguson,
 D. H. Bailey, PSLQ, 1992, via mpmath), solvable quintics (D. S. Dummit, Solving solvable quintics, Math. Comp. 57
 (1991) 387-401: the F20 resolvent and the Lagrange-resolvent structure; Galois groups by Stauduhar's resolvents,
-Math. Comp. 27 (1973), see :mod:`wolfsymb.galois`), primitive elements (R. Loos, 1983, :mod:`wolfsymb.numberfield`).
+Math. Comp. 27 (1973), see :mod:`wolfsymb.galois`), primitive elements (R. Loos, 1983, :mod:`wolfsymb.numberfield`),
+block systems (M. D. Atkinson, An algorithm for finding the blocks of a permutation group, Math. Comp. 29 (1975)),
+the subfield towers of solvable groups (Galois correspondence; Fieker and Kluners, LMS J. Comput. Math. 17 (2014),
+for the labelled Galois group).
 Complexity: the nested form of an element of Q(zeta_p) costs O(d (p + phi(m))^2) for the exact checks per Kummer step
 with one dense product per coefficient; zeta_p and 2 cos(2 pi/p) take under 1 s for p <= 31 (zeta_23 0.6 s).
 """
@@ -150,6 +168,48 @@ def _num(e, dps=60):
         memo[t] = r
         return r
     return go(e)
+
+
+def _num_cut(e, dps=60):
+    """Like _num, with radicands within 10^(-dps/3) of the real axis put on it: an exactly real negative radicand
+    then gets the principal value exp(i pi/q) |b|^(1/q) instead of a branch decided by rounding noise (the
+    expressions here are algebraic numbers of small height, far from the axis unless exactly on it)."""
+    import mpmath
+    memo: dict = {}
+
+    def go(t):
+        r = memo.get(t)
+        if r is not None:
+            return r
+        k = t.kind
+        if k == "number":
+            q = _frac(api.re(t))
+            v = mpmath.mpf(q.numerator) / q.denominator
+            im = _frac(api.im(t))
+            r = mpmath.mpc(v, mpmath.mpf(im.numerator) / im.denominator) if im != 0 else mpmath.mpc(v)
+        elif k == "add":
+            r = mpmath.mpc(0)
+            for x in t.args:
+                r += go(x)
+        elif k == "mul":
+            r = mpmath.mpc(1)
+            for x in t.args:
+                r *= go(x)
+        elif k == "pow":
+            q = _frac(t.args[1])
+            b = go(t.args[0])
+            if q.denominator == 1:
+                r = b ** int(q)
+            else:
+                if abs(b.imag) <= mpmath.mpf(10) ** (-(dps // 3)) * abs(b):
+                    b = mpmath.mpc(b.real, 0)
+                r = mpmath.power(b, mpmath.mpf(q.numerator) / q.denominator)
+        else:
+            raise UnsupportedDomainError(f"cannot evaluate {t}")
+        memo[t] = r
+        return r
+    with mpmath.workdps(dps):
+        return go(e)
 
 
 def _fnum(e) -> complex:
@@ -1870,6 +1930,418 @@ def _quintic_roots(h, budget, depth, unity):
     return out
 
 
+# ------------------------------------------------------------------------------------------------ solvable towers
+
+def _block_systems(gens, n, i0):
+    """The block systems of the transitive permutation group <gens> (as lists of blocks), one for every minimal
+    block containing i0 and another point (Atkinson's algorithm: join two points, close under the generators)."""
+    out = {}
+    for j in range(n):
+        if j == i0:
+            continue
+        parent = list(range(n))
+
+        def find(x):
+            while parent[x] != x:
+                parent[x] = parent[parent[x]]
+                x = parent[x]
+            return x
+        queue = [(i0, j)]
+        parent[find(j)] = find(i0)
+        while queue:
+            x, y = queue.pop()
+            for g in gens:
+                a, b = find(g[x]), find(g[y])
+                if a != b:
+                    parent[b] = a
+                    queue.append((g[x], g[y]))
+        cls = {}
+        for x in range(n):
+            cls.setdefault(find(x), []).append(x)
+        blocks = sorted(tuple(c) for c in cls.values())
+        if 1 < len(blocks) < n:
+            out[tuple(blocks)] = None
+    return list(out)
+
+
+def _vandermonde_rational(betas, vals, D, dps):
+    """The rational coefficients q (denominators dividing D) with sum_l q_l beta_j^l = vals_j for every j, or None."""
+    import mpmath
+    b = len(betas)
+    V = mpmath.matrix([[betas[j] ** l for l in range(b)] for j in range(b)])
+    try:
+        sol = mpmath.lu_solve(V, mpmath.matrix(vals))
+    except ZeroDivisionError:
+        return None
+    tol = mpmath.mpf(10) ** (-(dps // 3))
+    out = []
+    for l in range(b):
+        x = sol[l] * D
+        r = mpmath.nint(x.real)
+        if abs(x.imag) > tol * (1 + abs(x)) or abs(x.real - r) > tol * (1 + abs(x)):
+            return None
+        out.append(Fraction(int(r), D))
+    return tuple(out)
+
+
+def _int_disc(cs):
+    """|disc| of the monic integer polynomial cs (low to high), at least 1."""
+    d = _disc(cs)
+    return abs(d) or 1
+
+
+class _Tower:
+    """Radicals for the roots of a monic integer polynomial h of degree n = a b whose Galois group G is solvable
+    and imprimitive: a block system of G with b blocks of size a <= 4 gives the subfield Q(beta) of degree b
+    (beta a symmetric function of the roots of one block, with distinct values on the b blocks), the roots of one
+    block are the roots of g(x) = prod_(i in block) (x - y_i), a polynomial of degree a over Q(beta) (its
+    coefficients are written in the basis 1, beta, ..., beta^(b-1) by interpolation over the conjugate blocks with
+    denominators dividing disc(m_beta)), and the root is written by the quadratic, Cardano or Ferrari formula over
+    Q(beta) with beta in radicals (degree b <= 5, recursively). Exact certificate: g divides h in Q(beta)[x]
+    (division in Q[t]/(m_beta)); every formula used yields a root of g for every choice of the radical branches
+    (the dependent radicals are written through the independent ones), so the expression is a root of h, and it is
+    identified with the indexed root numerically (the roots of h are separated)."""
+
+    def __init__(self, h, budget, depth, unity):
+        import mpmath
+        from .galois import galois_group
+        self.h = h
+        self.n = n = len(h) - 1
+        self.budget, self.depth, self.unity = budget, depth, unity
+        self.ok = False
+        G = galois_group(list(h))
+        if not G.solvable:
+            return
+        self.gens = [tuple(i - 1 for i in g) for g in G.generators()]
+        big = max(abs(c) for c in h) + 2
+        self.dps = dps = 60 + int(n * 4 * mpmath.log10(big))
+        roots = AlgNum.all_roots([str(c) for c in h])
+        self.roots = roots
+        with mpmath.workdps(dps + 10):
+            ys = []
+            for r in roots:
+                en = r.enclosure(int(dps * 3.4) + 40)
+                ys.append(mpmath.mpc(mpmath.mpf(en[0]), mpmath.mpf(en[1])))
+            self.ys = ys
+            self.sep = min(abs(ys[i] - ys[j]) for i in range(n) for j in range(i))
+        self.ok = True
+        self.memo = {}
+
+    # -- one block system --------------------------------------------------------------------------------
+
+    def _subfield(self, blocks, kind):
+        """(m_beta, K, betas, g-coefficients as K elements per block) or None."""
+        import mpmath
+        from .numberfield import _Field
+        ys = self.ys
+        dps = self.dps
+        with mpmath.workdps(dps):
+            def inv_(blk):
+                # kind 0..a-1: the elementary symmetric function e_(kind+1) of the block; kind a: the sum of
+                # squares; then e_1 + 2 e_2 + 3 e_3 + ...
+                e = [mpmath.mpc(1)]
+                for i in blk:
+                    e = [mpmath.mpc(0)] + e
+                    for t in range(len(e) - 1):
+                        e[t] -= ys[i] * e[t + 1]
+                a_ = len(blk)
+                el = [(-1) ** k * e[a_ - k] for k in range(a_ + 1)]          # el[k] = e_k
+                if kind < a_:
+                    return el[kind + 1]
+                if kind == a_:
+                    return el[1] ** 2 - 2 * el[2]
+                return sum((k * el[k] for k in range(1, a_ + 1)), mpmath.mpc(0))
+            betas = [inv_(b) for b in blocks]
+            tol = mpmath.mpf(10) ** (-(dps // 3))
+            if any(abs(betas[i] - betas[j]) < tol * (1 + abs(betas[i])) for i in range(len(betas)) for j in range(i)):
+                return None
+            mb = _int_poly_from_roots(betas, tol)
+            if mb is None:
+                return None
+            K = _Field([Fraction(c) for c in mb])
+            D = _int_disc(mb)
+            a = len(blocks[0])
+            coeffs = []                                  # coefficient of x^k (k < a) of g, as a K element
+            for k in range(a):
+                vals = []
+                for blk in blocks:
+                    e = [mpmath.mpc(1)]                  # prod (x - y): coefficients low to high
+                    for i in blk:
+                        e = [mpmath.mpc(0)] + e
+                        for t in range(len(e) - 1):
+                            e[t] -= ys[i] * e[t + 1]
+                    vals.append(e[k])
+                q = _vandermonde_rational(betas, vals, D, dps)
+                if q is None:
+                    return None
+                coeffs.append(q)
+        # exact certificate: g | h over K
+        rem = [K.conv(c) for c in self.h]
+        g = coeffs + [K.one]
+        for top in range(len(rem) - 1, a - 1, -1):
+            c = rem[top]
+            if K.is_zero(c):
+                continue
+            for k in range(a + 1):
+                rem[top - a + k] = K.sub(rem[top - a + k], K.mul(c, g[k]))
+        if any(not K.is_zero(c) for c in rem[:a]):
+            return None
+        return mb, K, betas, coeffs
+
+    def expr(self, i0):
+        if i0 in self.memo:
+            return self.memo[i0]
+        best = None
+        for blocks in _block_systems(self.gens, self.n, i0):
+            a, b = len(blocks[0]), len(blocks)
+            if a > 4 or b > 5:
+                continue
+            for kind in range(a + 2):
+                sub = self._subfield(blocks, kind)
+                if sub is None:
+                    continue
+                e = self._build(blocks, sub, i0)
+                if e is not None and (best is None or dag_size(e) < dag_size(best)):
+                    best = e
+                break
+        self.memo[i0] = best
+        return best
+
+    # -- the formula over K ------------------------------------------------------------------------------
+
+    def _build(self, blocks, sub, i0):
+        import mpmath
+        mb, K, betas, coeffs = sub
+        j0 = next(j for j, blk in enumerate(blocks) if i0 in blk)
+        beta = _alg_near(mb, betas[j0])
+        B = _expr(beta, self.budget, self.depth + 1, self.unity)
+        if B is None:
+            return None
+        Bpows = [api.number(1), B] + [B ** api.number(k) for k in range(2, K.d)]
+
+        def kx(q):
+            e = api.number(0)
+            for l, c in enumerate(q):
+                if c:
+                    e = e + _fr(c) * Bpows[l]
+            return e
+
+        def kv(q):                                    # numeric value at beta_j0
+            return sum((mpmath.mpf(c.numerator) / c.denominator * betas[j0] ** l for l, c in enumerate(q) if c),
+                       mpmath.mpc(0))
+        a = len(blocks[0])
+        cs = [tuple(c) for c in coeffs]
+        cands = _k_formula(K, cs, a, kx, kv, self.unity, self.dps)
+        if not cands:
+            return None
+        target = self.ys[i0]
+        best = None
+        for c in cands:
+            try:
+                v = _num_cut(c, self.dps)
+            except (UnsupportedDomainError, ZeroDivisionError, ValueError, OverflowError):
+                continue
+            d = abs(v - target)
+            if best is None or d < best[0]:
+                best = (d, c)
+        if best is None or best[0] > self.sep / 4:
+            return None
+        e = best[1]
+        return e if _fits(e, self.budget) else None
+
+
+def _k_formula(K, cs, a, kx, kv, unity, dps):
+    """Candidate expressions (each a root of x^a + sum cs[k] x^k over K for every branch of its radicals) for all
+    the roots: quadratic formula, Cardano, Ferrari; cs are K elements, kx(K element) its expression, kv its value."""
+    import mpmath
+    if a == 2:
+        c0, c1 = cs
+        disc = K.sub(K.mul(c1, c1), K.scale(c0, Fraction(4)))
+        sd = api.sqrt(kx(disc))
+        return [(-kx(c1) + sd) / 2, (-kx(c1) - sd) / 2]
+    if a == 3:
+        c0, c1, c2 = cs
+        s = K.scale(c2, Fraction(1, 3))
+        p = K.sub(c1, K.scale(K.mul(c2, c2), Fraction(1, 3)))
+        q = K.add(K.sub(K.scale(K.power(c2, 3), Fraction(2, 27)), K.scale(K.mul(c2, c1), Fraction(1, 3))), c0)
+        return [t - kx(s) for t in _k_depressed_cubic(K, p, q, kx, kv, unity, dps)]
+    if a == 4:
+        c0, c1, c2, c3 = cs
+        A = c3
+        p = K.sub(c2, K.scale(K.mul(A, A), Fraction(3, 8)))
+        q = K.add(K.sub(c1, K.scale(K.mul(A, c2), Fraction(1, 2))), K.scale(K.power(A, 3), Fraction(1, 8)))
+        r = K.add(K.sub(c0, K.scale(K.mul(A, c1), Fraction(1, 4))),
+                  K.sub(K.scale(K.mul(K.mul(A, A), c2), Fraction(1, 16)), K.scale(K.power(A, 4), Fraction(3, 256))))
+        sh = kx(K.scale(A, Fraction(1, 4)))
+        out = []
+        if K.is_zero(q):
+            sd = api.sqrt(kx(K.sub(K.mul(p, p), K.scale(r, Fraction(4)))))
+            for sg in (1, -1):
+                z = (-kx(p) + sg * sd) / 2
+                for t in (1, -1):
+                    out.append(t * api.sqrt(z) - sh)
+            return out
+        # resolvent m^3 + p m^2 + (p^2/4 - r) m - q^2/8: a root in K (exact) when there is one, else Cardano
+        r1 = K.sub(K.scale(K.mul(p, p), Fraction(1, 4)), r)
+        r0 = K.scale(K.mul(q, q), Fraction(-1, 8))
+        m_expr = None
+        m_k = _k_cubic_root(K, r0, r1, p)
+        if m_k is not None:
+            if K.is_zero(m_k):
+                return []
+            m_expr = kx(m_k)
+            qm = kx(K.div(q, m_k))
+        else:
+            s3 = K.scale(p, Fraction(1, 3))
+            pp = K.sub(r1, K.scale(K.mul(p, p), Fraction(1, 3)))
+            qq = K.add(K.sub(K.scale(K.power(p, 3), Fraction(2, 27)), K.scale(K.mul(p, r1), Fraction(1, 3))), r0)
+            for t in _k_depressed_cubic(K, pp, qq, kx, kv, unity, dps):
+                m_expr = t - kx(s3)
+                try:
+                    if abs(_num_cut(m_expr, 30)) > mpmath.mpf(10) ** -20:
+                        break
+                except (UnsupportedDomainError, ZeroDivisionError):
+                    continue
+            else:
+                return []
+            qm = kx(q) / m_expr
+        S = api.sqrt(2 * m_expr)
+        for eps in (1, -1):
+            dd = -(2 * kx(p) + 2 * m_expr + eps * S * qm)
+            for t in (1, -1):
+                out.append((eps * S + t * api.sqrt(dd)) / 2 - sh)
+        return out
+    return []
+
+
+def _k_depressed_cubic(K, p, q, kx, kv, unity, dps):
+    """The three Cardano expressions for the roots of t^3 + p t + q over K: u - p/(3u), u = w^k A^(1/3),
+    A = -q/2 + sqrt(q^2/4 + p^3/27) (the other square root when A = 0); each is a root for every branch."""
+    import mpmath
+    third = api.rational(1, 3)
+    if K.is_zero(p):
+        base = (-kx(q)) ** third
+        return [_unity(3, k, unity) * base if k else base for k in range(3)]
+    disc = K.add(K.scale(K.mul(q, q), Fraction(1, 4)), K.scale(K.power(p, 3), Fraction(1, 27)))
+    sd = api.sqrt(kx(disc)) if not K.is_zero(disc) else api.number(0)
+    A = -kx(q) / 2 + sd
+    try:
+        if abs(_num_cut(A, 30)) < mpmath.mpf(10) ** -20:
+            A = -kx(q) / 2 - sd
+    except (UnsupportedDomainError, ZeroDivisionError):
+        pass
+    base = A ** third
+    out = []
+    for k in range(3):
+        u = _unity(3, k, unity) * base if k else base
+        out.append(u - kx(p) / (3 * u))
+    return out
+
+
+def _k_cubic_root(K, r0, r1, r2):
+    """A root in K of m^3 + r2 m^2 + r1 m + r0 (coefficients in K), or None: candidate values from the conjugate
+    cubics (over every embedding of K) are interpolated and checked exactly."""
+    import itertools
+    import mpmath
+    d = K.d
+    with mpmath.workdps(60):
+        hb = [mpmath.mpf(c.numerator) / c.denominator for c in K.h]
+        emb = mpmath.polyroots(list(reversed(hb)), maxsteps=200, extraprec=200) if d > 1 else [mpmath.mpf(-hb[0])]
+
+        def ev(q, t):
+            return sum((mpmath.mpf(c.numerator) / c.denominator * t ** l for l, c in enumerate(q)), mpmath.mpc(0))
+        rootsets = []
+        for t in emb:
+            co = [ev(r2, t), ev(r1, t), ev(r0, t)]
+            rootsets.append(mpmath.polyroots([1, co[0], co[1], co[2]], maxsteps=200, extraprec=200))
+        D = abs(_disc([int(c * _den(K.h)) for c in K.h])) or 1
+        for choice in itertools.product(*rootsets):
+            if d == 1:
+                cand = [mpmath.mpc(choice[0])]
+            else:
+                V = mpmath.matrix([[t ** l for l in range(d)] for t in emb])
+                try:
+                    sol = mpmath.lu_solve(V, mpmath.matrix(list(choice)))
+                except ZeroDivisionError:
+                    continue
+                cand = [sol[l] for l in range(d)]
+            q = []
+            okc = True
+            for x in cand:
+                for den in (1, D, D * D):
+                    y = x * den
+                    if abs(y.imag) < 1e-25 * (1 + abs(y)) and abs(y.real - mpmath.nint(y.real)) < 1e-25 * (1 + abs(y)):
+                        q.append(Fraction(int(mpmath.nint(y.real)), den))
+                        break
+                else:
+                    okc = False
+                    break
+            if not okc:
+                continue
+            m = tuple(q)
+            val = K.add(K.add(K.mul(K.mul(m, m), K.add(m, r2)), K.mul(r1, m)), r0)
+            if K.is_zero(val):
+                return m
+    return None
+
+
+def _den(cs):
+    from math import lcm
+    d = 1
+    for c in cs:
+        d = lcm(d, Fraction(c).denominator)
+    return d
+
+
+def _only_2power_radicals(e) -> bool:
+    """Every radical of e is a 2^k-th root (and no root of unity of odd order)."""
+    stack = [e]
+    seen = set()
+    while stack:
+        t = stack.pop()
+        if t in seen:
+            continue
+        seen.add(t)
+        if t.kind == "pow":
+            ex = t.args[1]
+            if ex.kind == "number":
+                q = _frac(ex)
+                if q.denominator & (q.denominator - 1):
+                    return False
+        if t.kind not in ("number", "symbol", "constant"):
+            stack.extend(t.args)
+    return True
+
+
+def _tower_root(a, budget, depth, unity):
+    """A root of an irreducible polynomial of degree 6 to 10 with a solvable imprimitive Galois group, see _Tower."""
+    cs = _min_coeffs(a)
+    n = len(cs) - 1
+    if n < 6 or n > 10:
+        return None
+    L = cs[-1]
+    h = tuple(cs[i] * L ** (n - 1 - i) for i in range(n)) + (1,)
+    key = ("tower", h, budget, unity)
+    T = _cache.get(key)
+    if T is None:
+        try:
+            T = _Tower(list(h), budget, depth, unity)
+        except UnsupportedDomainError:
+            T = False
+        _cache[key] = T
+    if not T or not T.ok:
+        return None
+    en = a.enclosure(200)
+    import mpmath
+    with mpmath.workdps(60):
+        tgt = mpmath.mpc(mpmath.mpf(en[0]), mpmath.mpf(en[1])) * L
+        i0 = min(range(n), key=lambda i: abs(T.ys[i] - tgt))
+    e = T.expr(i0)
+    if e is None:
+        return None
+    return e if L == 1 else e / api.number(L)
+
+
 # ------------------------------------------------------------------------------------------------ driver
 
 def _expr(a, budget, depth=0, unity="power"):
@@ -1887,6 +2359,12 @@ def _expr(a, budget, depth=0, unity="power"):
         if e is not None:
             return e
     e = _decomposed(a, budget, depth, unity)
+    if e is not None and 6 <= d <= 10 and depth == 0 and _only_2power_radicals(e) and api.leaf_count(e) >= 15:
+        # a 2-power tower (square roots only): another subfield can give a shorter form than the functional
+        # decomposition (sqrt(2) + sqrt(3) + sqrt(5) instead of sqrt(10 + 2 sqrt(6) + ...))
+        t = _tower_root(a, budget, depth, unity)
+        if t is not None and api.leaf_count(_polish(t)) < api.leaf_count(_polish(e)):
+            return t
     if e is not None:
         return e
     if d >= 3:
@@ -1895,6 +2373,10 @@ def _expr(a, budget, depth=0, unity="power"):
             return e
     if d == 5:
         e = _quintic(a, budget, depth, unity)
+        if e is not None:
+            return e
+    if 6 <= d <= 10:
+        e = _tower_root(a, budget, depth, unity)
         if e is not None:
             return e
     return None

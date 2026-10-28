@@ -37,11 +37,27 @@ CREDITS = """
   quantifier elimination*, J. Symbolic Comput. 12 (1991).
 - Linear equations with a constant coefficient in an existential block are substituted first (V. Weispfenning,
   *The complexity of linear problems in fields*, J. Symbolic Comput. 5 (1988)).
+- Virtual substitution for existential blocks in which every atom has degree <= 2 in the eliminated variable
+  (V. Weispfenning, *Quantifier elimination for real algebra - the quadratic case and beyond*, AAECC 8 (1997);
+  R. Loos, V. Weispfenning, *Applying linear quantifier elimination*, Comput. J. 36 (1993); test points, Gauss
+  elimination and the substitution of square-root and infinitesimal terms as in M. Kosta, *New concepts for real
+  quantifier elimination by virtual substitution*, PhD thesis, Saarland University, 2016), with the answer simplified
+  as in A. Dolzmann, T. Sturm, *Simplification of quantifier-free formulae over ordered fields*, J. Symbolic Comput.
+  24 (1997): atoms on irreducible factors, sign sets of one polynomial merged, context simplification, equations
+  substituted, absorption. It is used for two existential variables under a parametric equation (the decomposition
+  over the free variables is then large) and for one existential variable when the answer is short.
+- Time limits inside the projection: FLINT's resultants cannot be interrupted, so larger resultants and
+  discriminants use the modular method (G. E. Collins, *The calculation of multivariate polynomial resultants*,
+  J. ACM 18 (1971); dense evaluation and interpolation modulo word primes, combined up to the Goldstein-Graham bound,
+  A. J. Goldstein, R. L. Graham, SIAM Rev. 16 (1974)) or the subresultant chain (H. Cohen, *A Course in
+  Computational Algebraic Number Theory*, Algorithm 3.3.7), both checking the deadline between steps; a
+  factorisation whose estimated time exceeds the time left fails at once with E_BUDGET_TIME, and projection
+  polynomials above 400000 terms with E_BUDGET_EXPANSION.
 - Reimplemented from the papers; no QEPCAD, Redlog, SyNRAC, Tarski, cvc5 or libpoly code is used.
 """
 KW = dict(module="wolfsymb.cad", guides=G, setup=SETUP, algorithms=CREDITS, trust="exact: every root comparison is proved "
           "(validated ball arithmetic, exact facts from the projection, exact arithmetic where numerics cannot "
-          "decide); the 101-case corpus is proved equivalent to Mathematica")
+          "decide); the 120-case corpus is proved equivalent to Mathematica")
 
 ENTRIES = [
     entry("cad.cylindrical_decomposition",
@@ -94,13 +110,19 @@ ENTRIES = [
                    "Closed formulas (no free variables) are decided by a cylindrical algebraic covering, which builds "
                    "only the cells around the samples it tries (an exists-forall over eight variables: about 1 ms).",
                    "The answer is in Reduce style: symmetric bounds as `abs(a) <= c`, two open pieces around one "
-                   "excluded point as `a != c`."],
+                   "excluded point as `a != c`.",
+                   "Two existential variables under an equation with a parametric coefficient (every atom of degree "
+                   "at most 2 in them) are eliminated by virtual substitution; the answer is then not cylindrical "
+                   "(`1 < a^2 + b^2`), as Mathematica's Resolve answers.",
+                   "A time limit (`with time_limit(2): ...`) is honoured inside the projection: the call returns "
+                   "or raises E_BUDGET_TIME within a fraction of a second of the limit."],
           examples={"Basic examples": ["cad.resolve_real(parse('a*x^2 + b*x + c > 0'), [('forAll', [x])], free=[a, b, c])",
                                        "cad.resolve_real(parse('eq(x^2 + a*x + 1, 0)'), exists=[x], free=[a])",
                                        "cad.resolve_real(parse('x^2 + a*x + b >= 0'), forall=[x], free=[a, b])",
                                        "cad.resolve_real(parse('x*y^2 >= 0'), [('exists', [x]), ('forAll', [y])])",
                                        "cad.resolve_real(parse('eq(x^2 + y^2, 1) && eq(x + y, a)'), exists=[x, y], free=[a])",
                                        "cad.resolve_real(parse('a*x^2 + 2*b*x*y + c*y^2 > 0'), [('exists', [a, b, c]), ('forAll', [x, y])])",
+                                       "cad.resolve_real(parse('eq(a*x + b*y, 1) && x^2 + y^2 < 1'), exists=[x, y], free=[a, b])",
                                        "%ws\nresolve(x^2 + a*x + 1 = 0, {{\"exists\", {x}}})"]},
           related=["cad.reduce_real", "cad.find_instance_real"]),
 

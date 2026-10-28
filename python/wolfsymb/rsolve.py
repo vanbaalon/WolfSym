@@ -57,6 +57,8 @@ def _num(x) -> Expr:
 
 def _simp(e) -> Expr:
     e = _num(e)
+    if e.kind in ("number", "symbol"):     # already simplest (no simplifier call, cold or memoised)
+        return e
     if _heavy(e):                          # Cardano radicals: simplify is far too slow; values are checked numerically
         return e
     return api.simplify(e)
@@ -234,6 +236,7 @@ class _Sol:
     def __init__(self, expr, n, valfn=None):
         self.expr = expr
         self.n = n
+        self.root = None                   # (r, k) for n^k r^n with r a characteristic root
         self._valfn = valfn
         self._cache = {}
 
@@ -324,10 +327,10 @@ def _offset(node, n):
 
 
 def _lcm_dens(dens, n):
-    from .hypergeom import recognize
     dens = [d for d in dens if not _free(d, n)]
     if not dens:
-        return _num(1)
+        return _num(1)                     # constant coefficients: no import of the hypergeometric machinery
+    from .hypergeom import recognize
     return recognize._lcm(dens, n)
 
 
@@ -569,8 +572,33 @@ def _const_homog(a, n, real=True):
                 continue
         for k in range(m):
             pk = n ** k if k else _num(1)
-            basis.append(_Sol(pk * r ** n, n))
+            sol = _Sol(pk * r ** n, n)
+            sol.root = (r, k)
+            basis.append(sol)
     return basis
+
+
+def _root_ok(a, r, k) -> bool:
+    """n^k r^n solves sum a_j f(n + j) = 0 (numeric a_j), proved exactly: r is a root of P(lam) = sum a_j lam^j
+    of multiplicity > k, i.e. P(r) = P'(r) = ... = P^(k)(r) = 0, each an exact ``expand`` to 0 (radicals of a
+    quadratic or a binomial). False when that is not decided this way (the caller then checks values)."""
+    cs = [_rat(c) for c in a]
+    if any(c is None for c in cs):
+        return False
+    for i in range(k + 1):
+        v = _num(0)
+        for j, c in enumerate(cs):
+            if j >= i and c:
+                f = 1
+                for t in range(i):
+                    f *= j - t
+                v = v + _num(c * f) * r ** (j - i)
+        try:
+            if api.expand(v) != 0:
+                return False
+        except WolfSymbError:
+            return False
+    return True
 
 
 # ------------------------------------------------------------------ hypergeometric solutions
@@ -894,6 +922,9 @@ def _solve_linear_class(a, g, r, inits, n, name, eq_syms, partial):
             + (f"; found: {', '.join(str(b.expr) for b in basis)}" if basis else ""))
     # exact checks of the homogeneous basis
     for b in basis:
+        root = getattr(b, "root", None)
+        if root is not None and _root_ok(a, *root):
+            continue                       # a characteristic root, proved exactly: no value checks needed
         ok = _residual_ok(a, None, n, b.val)
         if ok is False or not _closed_vs_val(b, n):
             raise _unsupported("internal check failed for a homogeneous solution (not returned)")
@@ -913,7 +944,70 @@ def _solve_linear_class(a, g, r, inits, n, name, eq_syms, partial):
         used = set(inits)
         if len(used) > r:
             pass
+        if yp is None:
+            out = _combine_roots(basis, inits, n, name)
+            if out is not None:
+                return out
     return _combine(basis, yp, inits, n, eq_syms, name)
+
+
+def _combine_roots(basis, inits, n, name):
+    """Initial-value fit of a homogeneous constant-coefficient recurrence whose basis is n^k r^n with real
+    irrational characteristic roots r = a + b sqrt(d) (a != 0), written as Mathematica does without the simplifier
+    search (~4 ms on a first call): c * (sum q_i n^k r_i^n) with rational q_i, the first term of the sum with a
+    positive sign, roots with their content factored ((1 + sqrt(5))/2). None when the coefficients are not
+    rational multiples of one number, or the basis is of another kind (the general path then decides)."""
+    if not basis or len(inits) != len(basis):
+        return None
+    for b in basis:
+        if b.root is None:
+            return None
+        rt = b.root[0]
+        if _has_symbols(rt) or _heavy(rt) or "I" in str(rt) or _rat(rt) is not None:
+            return None                    # rational roots: the general path's sums (2 * 3^n - 2^n) stay
+        if api.expand(rt).kind != "add":
+            return None                    # roots +-sqrt(d): Mathematica merges them (2^(n/2) ((-1)^n - 1))
+    from .algebra import solve_linear
+    Cs = [api.symbol(f"wsRC{i}") for i in range(len(basis))]
+    eqs = [sum((Cs[i] * basis[i].val(k) for i in range(len(basis))), _num(0)) - v for k, v in inits.items()]
+    if any(_has_symbols(v) for v in inits.values()):
+        return None
+    sol = solve_linear(eqs, Cs)
+    if not sol.consistent:
+        raise UndefinedValueError(f"rsolve: the initial values are inconsistent with the {name} recurrence")
+    if sol.free:
+        return None
+    cs = [_simp_closed(sol[c]) for c in Cs]
+    nz = [i for i, c in enumerate(cs) if not (_is_number(c) and _rat(c) == 0)]
+    if not nz:
+        return _Final(_num(0))
+    c0 = cs[nz[0]]
+    qs = {}
+    for i in nz:
+        q = _simp_closed(api.expand(cs[i] / c0))
+        if _rat(q) is None:
+            return None
+        qs[i] = _rat(q)
+    terms = []
+    for i in nz:
+        r, k = basis[i].root
+        base = _core.factor_terms(r)
+        if base.kind == "mul" and _is_number(base.args[0]) and _rat(base.args[0]).denominator == 1:
+            base = r                       # 1 - sqrt(2), not -(sqrt(2) - 1); (1 - sqrt(5))/2 as -(sqrt(5) - 1)/2
+        terms.append(_num(qs[i]) * (n ** k if k else _num(1)) * base ** n)
+    inner = sum(terms[1:], terms[0])
+    first = inner.args[0] if inner.kind == "add" else inner
+    if first.kind == "mul" and first.args and _is_number(first.args[0]) and (_rat(first.args[0]) or 0) < 0:
+        inner, c0 = -inner, -c0
+    return _Final(c0 * inner)
+
+
+class _Final:
+    """A result already in its final form (rsolve skips powsimp)."""
+    __slots__ = ("expr",)
+
+    def __init__(self, expr):
+        self.expr = expr
 
 
 # ------------------------------------------------------------------ nonlinear classes
@@ -1045,6 +1139,8 @@ def rsolve(eqs, f, n=None, *, partial=False):
         return _nonlinear(E, y0, y1, inits, n, name, eq_syms)
     a, g, r = data
     out = _solve_linear_class(a, g, r, inits, n, name, eq_syms, partial)
+    if isinstance(out, _Final):
+        return out.expr
     if isinstance(out, Expr):               # (1/2)^n (1+sqrt(5))^n -> ((1+sqrt(5))/2)^n (wolfsymb.powsimp)
         from .powsimp import powsimp
         out = powsimp(out)

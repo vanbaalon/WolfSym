@@ -76,7 +76,8 @@ if(WOLFSYMB_BUILD_PYTHON)
     COMMAND "${Python_EXECUTABLE}" -m nanobind --cmake_dir
     OUTPUT_STRIP_TRAILING_WHITESPACE OUTPUT_VARIABLE nanobind_ROOT)
   find_package(nanobind CONFIG REQUIRED)
-  nanobind_add_module(_core NB_STATIC bindings/module.cpp bindings/algebra.cpp bindings/polylog.cpp bindings/numbertheory.cpp bindings/polytools.cpp bindings/algebraic.cpp bindings/numberfield.cpp bindings/rewrite.cpp bindings/lambertw.cpp bindings/calcium.cpp bindings/numeric_interpolation.cpp bindings/numeric_roots.cpp bindings/numeric_linear.cpp bindings/numeric_spectra.cpp bindings/cad.cpp)
+  nanobind_add_module(_core NB_STATIC bindings/module.cpp bindings/algebra.cpp bindings/polylog.cpp bindings/numbertheory.cpp bindings/polytools.cpp bindings/algebraic.cpp bindings/numberfield.cpp bindings/rewrite.cpp bindings/lambertw.cpp bindings/calcium.cpp bindings/numeric_interpolation.cpp bindings/numeric_roots.cpp bindings/numeric_linear.cpp bindings/numeric_spectra.cpp bindings/cad.cpp bindings/zerotest.cpp bindings/simplify_pipeline.cpp)
+  target_sources(_core PRIVATE bindings/gruntz.cpp)  # W10-4: C++ Gruntz driver
   target_link_libraries(_core PRIVATE wolfsymb_core)
   if(APPLE)
     target_link_libraries(_core PRIVATE "-framework Accelerate")

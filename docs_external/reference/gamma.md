@@ -11,7 +11,7 @@
 - Γ' = Γ ψ with ψ = polygamma(0, ·).
 - Series: at a regular point through log Γ(a₀ + h) = log Γ(a₀) + Σ ψ⁽ᵏ⁻¹⁾(a₀) hᵏ/k!, with ψ⁽ᵐ⁾ at positive integers in closed form (γ_E, ζ values); at the poles a₀ = −m by Γ(a) = Γ(a + m + 1)/∏(a + j); at an infinite argument by Stirling's series, the divergent part exp(u (log u − 1)) becoming the prefactor, so that ratios give u^(a−b)(1 + …).
 - Numerically: Arb's `acb_gamma`.
-- The Python name is `gamma`; the symbol name `gamma` stays free. Mathematica: `Gamma[z]`.
+- The Python name is `gamma`; in text (`parse`, scripts) `gamma(x)` is the built-in `Gamma(x)`, while a bare `gamma` stays a symbol (a user function needs another name). Mathematica: `Gamma[z]`.
 
 ## Definition
 
@@ -39,7 +39,7 @@ diff(gamma(x), x)
 series(gamma(x), x, 0, 1)
 ```
 ```text
-= 1 / x - EulerGamma + x * (EulerGamma^2 / 2 + zeta(2) / 2) + O(x^2)
+= 1 / x - EulerGamma + x * (pi^2 / 12 + EulerGamma^2 / 2) + O(x^2)
 ```
 
 ### Scope
@@ -48,14 +48,14 @@ series(gamma(x), x, 0, 1)
 series(gamma(1 + x), x, 0, 2)
 ```
 ```text
-= 1 - EulerGamma * x + x^2 * (EulerGamma^2 / 2 + zeta(2) / 2) + O(x^3)
+= 1 - EulerGamma * x + x^2 * (pi^2 / 12 + EulerGamma^2 / 2) + O(x^3)
 ```
 
 ```python
 series(gamma(x), x, -1, 1)
 ```
 ```text
-= -1 / (x + 1) + (EulerGamma - 1) + (EulerGamma - EulerGamma^2 / 2 - zeta(2) / 2 - 1) * (x + 1) + O((x + 1)^2)
+= -1 / (x + 1) + (EulerGamma - 1) + (EulerGamma - pi^2 / 12 - EulerGamma^2 / 2 - 1) * (x + 1) + O((x + 1)^2)
 ```
 
 ```python

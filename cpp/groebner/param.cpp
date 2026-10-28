@@ -114,7 +114,7 @@ Aligned replay_at(const Learned& L, const std::vector<ParamPoly>& in, uint32_t p
             out[k][j] = v;
         }
     }
-    if (L.fglm) {
+    if (L.fglm || T.homogenized) {
         std::vector<ModPoly> lex;
         if (!fglm_replayed(T, out, L.nvars, p, lex) ||
             !align_exps(L.exps, lex, out))
@@ -420,7 +420,7 @@ Aligned replay_at_k(const Learned& L, const std::vector<MParamPoly>& in, uint32_
             out[kk][j] = v;
         }
     }
-    if (L.fglm) {
+    if (L.fglm || T.homogenized) {
         std::vector<ModPoly> lex;
         if (!fglm_replayed(T, out, L.nvars, p, lex) ||
             !align_exps(L.exps, lex, out))

@@ -1,0 +1,400 @@
+{
+ "cases": [
+  {
+   "id": "rat-1/(x^4+3)-R",
+   "e": "1/(x^4 + 3)",
+   "lo": "-oo",
+   "hi": "oo",
+   "wl_e": "1/(x^4 + 3)",
+   "wl_lo": "-Infinity",
+   "wl_hi": "Infinity"
+  },
+  {
+   "id": "rat-x^2/(x^6+2)-R",
+   "e": "x^2/(x^6 + 2)",
+   "lo": "-oo",
+   "hi": "oo",
+   "wl_e": "x^2/(x^6 + 2)",
+   "wl_lo": "-Infinity",
+   "wl_hi": "Infinity"
+  },
+  {
+   "id": "rat-1/(x^2+2x+7)^2-R",
+   "e": "1/(x^2 + 2*x + 7)^2",
+   "lo": "-oo",
+   "hi": "oo",
+   "wl_e": "1/(x^2 + 2*x + 7)^2",
+   "wl_lo": "-Infinity",
+   "wl_hi": "Infinity"
+  },
+  {
+   "id": "rat-(x+5)/((x^2+3)(x^2+7))-R",
+   "e": "(x + 5)/((x^2 + 3)*(x^2 + 7))",
+   "lo": "-oo",
+   "hi": "oo",
+   "wl_e": "(x + 5)/((x^2 + 3)*(x^2 + 7))",
+   "wl_lo": "-Infinity",
+   "wl_hi": "Infinity"
+  },
+  {
+   "id": "rat-1/(x^4+7x^2+10)-R",
+   "e": "1/(x^4 + 7*x^2 + 10)",
+   "lo": "-oo",
+   "hi": "oo",
+   "wl_e": "1/(x^4 + 7*x^2 + 10)",
+   "wl_lo": "-Infinity",
+   "wl_hi": "Infinity"
+  },
+  {
+   "id": "trig-1/(7+3cos)-0..2pi",
+   "e": "1/(7 + 3*cos(x))",
+   "lo": "0",
+   "hi": "2*pi",
+   "wl_e": "1/(3*Cos[x] + 7)",
+   "wl_lo": "0",
+   "wl_hi": "2*Pi"
+  },
+  {
+   "id": "trig-sin^2/(13-12cos)-0..2pi",
+   "e": "sin(x)^2/(13 - 12*cos(x))",
+   "lo": "0",
+   "hi": "2*pi",
+   "wl_e": "Sin[x]^2/(13 - 12*Cos[x])",
+   "wl_lo": "0",
+   "wl_hi": "2*Pi"
+  },
+  {
+   "id": "trig-cos(3x)/(10-6cos)-0..2pi",
+   "e": "cos(3*x)/(10 - 6*cos(x))",
+   "lo": "0",
+   "hi": "2*pi",
+   "wl_e": "Cos[3*x]/(10 - 6*Cos[x])",
+   "wl_lo": "0",
+   "wl_hi": "2*Pi"
+  },
+  {
+   "id": "trig-1/(3+sin)^2-0..2pi",
+   "e": "1/(3 + sin(x))^2",
+   "lo": "0",
+   "hi": "2*pi",
+   "wl_e": "1/(Sin[x] + 3)^2",
+   "wl_lo": "0",
+   "wl_hi": "2*Pi"
+  },
+  {
+   "id": "trig-sin^4cos^6-0..2pi",
+   "e": "sin(x)^4*cos(x)^6",
+   "lo": "0",
+   "hi": "2*pi",
+   "wl_e": "Cos[x]^6*Sin[x]^4",
+   "wl_lo": "0",
+   "wl_hi": "2*Pi"
+  },
+  {
+   "id": "exp-x^5e^(-5x/2)-0..oo",
+   "e": "x^5*exp(-5*x/2)",
+   "lo": "0",
+   "hi": "oo",
+   "wl_e": "x^5*Exp[-5*x/2]",
+   "wl_lo": "0",
+   "wl_hi": "Infinity"
+  },
+  {
+   "id": "exp-(x^2+3x+2)e^(-x/3)-0..oo",
+   "e": "(x^2 + 3*x + 2)*exp(-x/3)",
+   "lo": "0",
+   "hi": "oo",
+   "wl_e": "Exp[-x/3]*(x^2 + 3*x + 2)",
+   "wl_lo": "0",
+   "wl_hi": "Infinity"
+  },
+  {
+   "id": "exp-x^3e^(-2x)cos(3x)-0..oo",
+   "e": "x^3*exp(-2*x)*cos(3*x)",
+   "lo": "0",
+   "hi": "oo",
+   "wl_e": "x^3*Cos[3*x]*Exp[-2*x]",
+   "wl_lo": "0",
+   "wl_hi": "Infinity"
+  },
+  {
+   "id": "exp-xe^(-4x)sin(5x)-0..oo",
+   "e": "x*exp(-4*x)*sin(5*x)",
+   "lo": "0",
+   "hi": "oo",
+   "wl_e": "x*Exp[-4*x]*Sin[5*x]",
+   "wl_lo": "0",
+   "wl_hi": "Infinity"
+  },
+  {
+   "id": "gauss-x^6e^(-3x^2)-R",
+   "e": "x^6*exp(-3*x^2)",
+   "lo": "-oo",
+   "hi": "oo",
+   "wl_e": "x^6*Exp[-3*x^2]",
+   "wl_lo": "-Infinity",
+   "wl_hi": "Infinity"
+  },
+  {
+   "id": "gauss-e^(-3x^2+5x)-R",
+   "e": "exp(-3*x^2 + 5*x)",
+   "lo": "-oo",
+   "hi": "oo",
+   "wl_e": "Exp[5*x - 3*x^2]",
+   "wl_lo": "-Infinity",
+   "wl_hi": "Infinity"
+  },
+  {
+   "id": "gauss-x^4e^(-x^2/5)-0..oo",
+   "e": "x^4*exp(-x^2/5)",
+   "lo": "0",
+   "hi": "oo",
+   "wl_e": "x^4*Exp[-x^2/5]",
+   "wl_lo": "0",
+   "wl_hi": "Infinity"
+  },
+  {
+   "id": "gauss-e^(-2x^2)cos(3x)-R",
+   "e": "exp(-2*x^2)*cos(3*x)",
+   "lo": "-oo",
+   "hi": "oo",
+   "wl_e": "Cos[3*x]*Exp[-2*x^2]",
+   "wl_lo": "-Infinity",
+   "wl_hi": "Infinity"
+  },
+  {
+   "id": "beta-x^(5/2)(1-x)^(3/2)-0..1",
+   "e": "x^(5/2)*(1 - x)^(3/2)",
+   "lo": "0",
+   "hi": "1",
+   "wl_e": "x^(5/2)*(1 - x)^(3/2)",
+   "wl_lo": "0",
+   "wl_hi": "1"
+  },
+  {
+   "id": "beta-1/(x^(1/3)(1-x)^(2/3))-0..1",
+   "e": "1/(x^(1/3)*(1 - x)^(2/3))",
+   "lo": "0",
+   "hi": "1",
+   "wl_e": "1/(x^(1/3)*(1 - x)^(2/3))",
+   "wl_lo": "0",
+   "wl_hi": "1"
+  },
+  {
+   "id": "beta-x^(1/4)/(1+x)^3-0..oo",
+   "e": "x^(1/4)/(1 + x)^3",
+   "lo": "0",
+   "hi": "oo",
+   "wl_e": "x^(1/4)/(x + 1)^3",
+   "wl_lo": "0",
+   "wl_hi": "Infinity"
+  },
+  {
+   "id": "gamma-x^(3/2)e^(-2x)-0..oo",
+   "e": "x^(3/2)*exp(-2*x)",
+   "lo": "0",
+   "hi": "oo",
+   "wl_e": "x^(3/2)*Exp[-2*x]",
+   "wl_lo": "0",
+   "wl_hi": "Infinity"
+  },
+  {
+   "id": "beta-x^4/(1+x^6)-0..oo",
+   "e": "x^4/(1 + x^6)",
+   "lo": "0",
+   "hi": "oo",
+   "wl_e": "x^4/(x^6 + 1)",
+   "wl_lo": "0",
+   "wl_hi": "Infinity"
+  },
+  {
+   "id": "beta-x^(1/3)/(1+x^2)-0..oo",
+   "e": "x^(1/3)/(1 + x^2)",
+   "lo": "0",
+   "hi": "oo",
+   "wl_e": "x^(1/3)/(x^2 + 1)",
+   "wl_lo": "0",
+   "wl_hi": "Infinity"
+  },
+  {
+   "id": "log-log(x)/(4+x^2)-0..oo",
+   "e": "log(x)/(4 + x^2)",
+   "lo": "0",
+   "hi": "oo",
+   "wl_e": "Log[x]/(x^2 + 4)",
+   "wl_lo": "0",
+   "wl_hi": "Infinity"
+  },
+  {
+   "id": "log-log(1+x)/(1+x^2)-0..1",
+   "e": "log(1 + x)/(1 + x^2)",
+   "lo": "0",
+   "hi": "1",
+   "wl_e": "Log[x + 1]/(x^2 + 1)",
+   "wl_lo": "0",
+   "wl_hi": "1"
+  },
+  {
+   "id": "log-log(x)^2/(1+x^2)-0..oo",
+   "e": "log(x)^2/(1 + x^2)",
+   "lo": "0",
+   "hi": "oo",
+   "wl_e": "Log[x]^2/(x^2 + 1)",
+   "wl_lo": "0",
+   "wl_hi": "Infinity"
+  },
+  {
+   "id": "log-x^3log(x)-0..1",
+   "e": "x^3*log(x)",
+   "lo": "0",
+   "hi": "1",
+   "wl_e": "x^3*Log[x]",
+   "wl_lo": "0",
+   "wl_hi": "1"
+  },
+  {
+   "id": "log-log(1-x)/x-0..1",
+   "e": "log(1 - x)/x",
+   "lo": "0",
+   "hi": "1",
+   "wl_e": "Log[1 - x]/x",
+   "wl_lo": "0",
+   "wl_hi": "1"
+  },
+  {
+   "id": "log-log(1+x)/x-0..1",
+   "e": "log(1 + x)/x",
+   "lo": "0",
+   "hi": "1",
+   "wl_e": "Log[x + 1]/x",
+   "wl_lo": "0",
+   "wl_hi": "1"
+  },
+  {
+   "id": "log-log(1+2x)/x-0..1/2",
+   "e": "log(1 + 2*x)/x",
+   "lo": "0",
+   "hi": "1/2",
+   "wl_e": "Log[2*x + 1]/x",
+   "wl_lo": "0",
+   "wl_hi": "1/2"
+  },
+  {
+   "id": "log-log(x)/(1-x)-0..1",
+   "e": "log(x)/(1 - x)",
+   "lo": "0",
+   "hi": "1",
+   "wl_e": "Log[x]/(1 - x)",
+   "wl_lo": "0",
+   "wl_hi": "1"
+  },
+  {
+   "id": "log-log(x)log(1-x)-0..1",
+   "e": "log(x)*log(1 - x)",
+   "lo": "0",
+   "hi": "1",
+   "wl_e": "Log[x]*Log[1 - x]",
+   "wl_lo": "0",
+   "wl_hi": "1"
+  },
+  {
+   "id": "log-log(1+x^2)/x^2-0..oo",
+   "e": "log(1 + x^2)/x^2",
+   "lo": "0",
+   "hi": "oo",
+   "wl_e": "Log[x^2 + 1]/x^2",
+   "wl_lo": "0",
+   "wl_hi": "Infinity"
+  },
+  {
+   "id": "log-log(x)/(1+x)^3-0..oo",
+   "e": "log(x)/(1 + x)^3",
+   "lo": "0",
+   "hi": "oo",
+   "wl_e": "Log[x]/(x + 1)^3",
+   "wl_lo": "0",
+   "wl_hi": "Infinity"
+  },
+  {
+   "id": "four-cos(3x)/(x^2+2)-R",
+   "e": "cos(3*x)/(x^2 + 2)",
+   "lo": "-oo",
+   "hi": "oo",
+   "wl_e": "Cos[3*x]/(x^2 + 2)",
+   "wl_lo": "-Infinity",
+   "wl_hi": "Infinity"
+  },
+  {
+   "id": "four-xsin(2x)/(x^2+5)-R",
+   "e": "x*sin(2*x)/(x^2 + 5)",
+   "lo": "-oo",
+   "hi": "oo",
+   "wl_e": "x*Sin[2*x]/(x^2 + 5)",
+   "wl_lo": "-Infinity",
+   "wl_hi": "Infinity"
+  },
+  {
+   "id": "four-sin(2x)^2/x^2-R",
+   "e": "sin(2*x)^2/x^2",
+   "lo": "-oo",
+   "hi": "oo",
+   "wl_e": "Sin[2*x]^2/x^2",
+   "wl_lo": "-Infinity",
+   "wl_hi": "Infinity"
+  },
+  {
+   "id": "four-sin(5x)/x-0..oo",
+   "e": "sin(5*x)/x",
+   "lo": "0",
+   "hi": "oo",
+   "wl_e": "Sin[5*x]/x",
+   "wl_lo": "0",
+   "wl_hi": "Infinity"
+  },
+  {
+   "id": "four-(1-cos(3x))/x^2-0..oo",
+   "e": "(1 - cos(3*x))/x^2",
+   "lo": "0",
+   "hi": "oo",
+   "wl_e": "(1 - Cos[3*x])/x^2",
+   "wl_lo": "0",
+   "wl_hi": "Infinity"
+  },
+  {
+   "id": "ell-1/sqrt(1-x^4)-0..1",
+   "e": "1/sqrt(1 - x^4)",
+   "lo": "0",
+   "hi": "1",
+   "wl_e": "1/Sqrt[1 - x^4]",
+   "wl_lo": "0",
+   "wl_hi": "1"
+  },
+  {
+   "id": "ell-1/sqrt((1-x^2)(1-x^2/5))-0..1",
+   "e": "1/sqrt((1 - x^2)*(1 - x^2/5))",
+   "lo": "0",
+   "hi": "1",
+   "wl_e": "1/Sqrt[(1 - x^2)*(1 - x^2/5)]",
+   "wl_lo": "0",
+   "wl_hi": "1"
+  },
+  {
+   "id": "ell-sqrt(1-x^2/3)/sqrt(1-x^2)-0..1",
+   "e": "sqrt(1 - x^2/3)/sqrt(1 - x^2)",
+   "lo": "0",
+   "hi": "1",
+   "wl_e": "Sqrt[1 - x^2/3]/Sqrt[1 - x^2]",
+   "wl_lo": "0",
+   "wl_hi": "1"
+  },
+  {
+   "id": "ell-1/sqrt(1-sin^2/7)-0..pi/2",
+   "e": "1/sqrt(1 - sin(x)^2/7)",
+   "lo": "0",
+   "hi": "pi/2",
+   "wl_e": "1/Sqrt[1 - Sin[x]^2/7]",
+   "wl_lo": "0",
+   "wl_hi": "Pi/2"
+  }
+ ]
+}

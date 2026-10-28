@@ -64,6 +64,11 @@ public:
         vars.insert(vars.end(), params.begin(), params.end());
         Context* ctx = gens.empty() ? Context::default_context() : gens[0].ctx();
         if (!exprs.empty()) ctx = exprs[0].ctx();
+        // Space::to_expr builds products in the order of its variables, which must then be the
+        // canonical factor order; generators given in another order take the general builder.
+        canonical_order_ = true;
+        for (size_t i = 1; i < vars.size(); ++i)
+            if (compare_factors(vars[i - 1], vars[i]) > 0) canonical_order_ = false;
         space_ = std::make_unique<Space>(ctx, std::move(vars));
         conv_ = std::make_unique<RationalConverter>(*space_);
     }
@@ -79,7 +84,29 @@ public:
         if (has_gens(r.d)) throw UnsupportedDomainError("quotient ring: relations must be polynomial in the generators");
         return r.n;
     }
-    Expr to_expr(const MP& p) const { return space_->to_expr(p); }
+    Expr to_expr(const MP& p) const {
+        if (canonical_order_) return space_->to_expr(p);
+        const Space& s = *space_;
+        Context* ectx = s.gens().empty() ? Context::default_context() : s.gens()[0].ctx();
+        std::vector<Expr> terms;
+        std::vector<slong> e(s.nv());
+        fmpq_t c;
+        fmpq_init(c);
+        for (slong t = 0; t < p.length(); ++t) {
+            fmpq_mpoly_get_term_coeff_fmpq(c, p.get(), t, s.ctx());
+            fmpq_mpoly_get_term_exp_si(e.data(), p.get(), t, s.ctx());
+            Num k = Num::take_real(c);
+            const slong iv = s.iv();
+            if (e[iv] % 4 == 1 || e[iv] % 4 == 3) k = k * Num::imaginary_unit();
+            if (e[iv] % 4 == 2 || e[iv] % 4 == 3) k = -k;
+            std::vector<Expr> f{number(ectx, k)};
+            for (slong i = 0; i < iv; ++i)
+                if (e[i]) f.push_back(pow_si(s.gens()[i], e[i]));
+            terms.push_back(mul(ectx, f));
+        }
+        fmpq_clear(c);
+        return add(ectx, terms);
+    }
     Expr to_expr(const RF& r) const {
         Expr n = space_->to_expr(r.n);
         if (r.d.is_one()) return n;
@@ -227,6 +254,7 @@ public:
 
 private:
     size_t ng_;
+    bool canonical_order_ = true;
     MonomialOrder order_;
     std::unique_ptr<Space> space_;
     std::unique_ptr<RationalConverter> conv_;
@@ -256,6 +284,21 @@ Exps sub_exps(const Exps& a, const Exps& b) {
     return r;
 }
 
+// A work budget for a first, cheap Buchberger attempt (small systems with parameters): every
+// reduction step and every pair costs one unit, and the attempt is abandoned (BuchbergerBudget)
+// when the units run out or a polynomial grows beyond max_terms. Thread-local: nullptr = no budget.
+struct BuchbergerBudget {};
+struct PairBudget {
+    long units;
+    slong max_terms;
+};
+thread_local PairBudget* t_budget = nullptr;
+
+inline void spend(const MP& p) {
+    if (!t_budget) return;
+    if (--t_budget->units < 0 || p.length() > t_budget->max_terms) throw BuchbergerBudget{};
+}
+
 // Normal form of p modulo G over K: returns R and D with p = R / D in the
 // quotient, R reduced (no term divisible by a leading monomial of G).
 std::pair<MP, MP> normal_form(Work& w, const MP& p, const std::vector<GB>& G) {
@@ -265,6 +308,7 @@ std::pair<MP, MP> normal_form(Work& w, const MP& p, const std::vector<GB>& G) {
     MP c(s.ctx());
     while (w.leading(P, alpha, &c)) {
         check_deadline();
+        spend(P);
         const GB* g = nullptr;
         for (const GB& b : G)
             if (divides(b.lm, alpha, w.ng())) { g = &b; break; }
@@ -460,9 +504,35 @@ std::optional<std::vector<MP>> groebner_f4(Work& w, const std::vector<MP>& input
     return B;
 }
 
-std::vector<GB> groebner(Work& w, std::vector<MP> input, bool trusted = false) {
+std::vector<GB> groebner(Work& w, std::vector<MP> input, bool trusted = false);
+
+// Small inputs with parameters: Buchberger over K directly (tens of microseconds) before the
+// evaluation/interpolation engine, whose fixed cost (trace learning, many points, several
+// primes) is about a millisecond. The attempt stops after a fixed amount of work.
+bool small_parametric(const Work& w, const std::vector<MP>& input) {
+    if (g_engine != "auto" || w.s().nv() - 1 <= (slong)w.ng() || w.ng() > 4) return false;
+    slong terms = 0;
+    for (const MP& p : input) terms += p.length();
+    return terms <= 48;
+}
+
+std::vector<GB> groebner(Work& w, std::vector<MP> input, bool trusted) {
     bool f4_reduced = true;
-    if (!trusted)
+    if (!trusted && !t_budget && small_parametric(w, input)) {
+        PairBudget b{400, 400};
+        t_budget = &b;
+        try {
+            std::vector<GB> G = groebner(w, input, false);
+            t_budget = nullptr;
+            return G;
+        } catch (const BuchbergerBudget&) {
+            t_budget = nullptr;
+        } catch (...) {
+            t_budget = nullptr;
+            throw;
+        }
+    }
+    if (!trusted && !t_budget)
         if (auto B = groebner_f4(w, input, f4_reduced)) {
             if (!f4_reduced) return groebner(w, std::move(*B), true);  // reduce over K
             std::vector<GB> G;
@@ -499,6 +569,7 @@ std::vector<GB> groebner(Work& w, std::vector<MP> input, bool trusted = false) {
             }
             auto [i, j] = *best;
             pairs.erase(best);
+            if (t_budget && --t_budget->units < 0) throw BuchbergerBudget{};
             const GB &gi = G[i], &gj = G[j];
             Exps l = bl;
             // Product criterion: coprime leading monomials reduce to zero.
@@ -651,6 +722,43 @@ Expr fresh_symbol(Context* ctx, const std::string& stem, const std::vector<Expr>
 }
 
 }  // namespace
+
+// ---------------------------------------------------------------- small bases
+
+std::optional<std::vector<Expr>> groebner_basis_small(const std::vector<Expr>& polys, const std::vector<Expr>& gens,
+                                                      MonomialOrder order, long units, long max_terms) {
+    Work w(gens, order, polys);
+    if (w.s().nv() - 1 != (slong)w.ng()) return std::nullopt;  // parameters: the caller's engine
+    std::vector<MP> in;
+    for (const Expr& r : polys) in.push_back(w.poly(r));
+    for (const MP& p : in)
+        if (w.s().has_I(p)) return std::nullopt;
+    PairBudget b{units, (slong)max_terms};
+    t_budget = &b;
+    std::vector<GB> G;
+    try {
+        G = groebner(w, std::move(in), false);
+    } catch (const BuchbergerBudget&) {
+        t_budget = nullptr;
+        return std::nullopt;
+    } catch (...) {
+        t_budget = nullptr;
+        throw;
+    }
+    t_budget = nullptr;
+    std::vector<Expr> out;
+    fmpq_t lc;
+    fmpq_init(lc);
+    for (GB& g : G) {
+        if (g.poly.is_zero()) continue;
+        fmpq_mpoly_get_term_coeff_fmpq(lc, g.lc.get(), 0, w.s().ctx());
+        MP m = g.poly;
+        fmpq_mpoly_scalar_div_fmpq(m.get(), m.get(), lc, w.s().ctx());
+        out.push_back(w.to_expr(m));
+    }
+    fmpq_clear(lc);
+    return out;
+}
 
 // ---------------------------------------------------------------- QuotientRing
 

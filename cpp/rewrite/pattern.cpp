@@ -1,6 +1,7 @@
 #include "rewrite/pattern.hpp"
 
 #include <algorithm>
+#include <deque>
 #include <stdexcept>
 #include <type_traits>
 
@@ -281,8 +282,36 @@ private:
     bool (*fn_)(void*);
 };
 
+// Term views of the sums and products met during one rewrite (each is built once, not once per rule tried at
+// the node: term_view creates the coefficient*term nodes). References stay valid (deque).
+class TermViews {
+public:
+    const std::vector<Expr>& get(const Expr& e) {
+        for (size_t i = 0; i < keys_.size(); ++i)
+            if (keys_[i] == e.get()) return views_[i].second;
+        keys_.push_back(e.get());
+        views_.emplace_back(e, term_view(e));
+        return views_.back().second;
+    }
+
+    // Called where no view is in use (between rule attempts): a large expression keeps the table short (the
+    // lookup is linear).
+    void trim() {
+        if (keys_.size() >= kMax) {
+            keys_.clear();
+            views_.clear();
+        }
+    }
+
+private:
+    static constexpr size_t kMax = 64;
+    std::vector<const Node*> keys_;
+    std::deque<std::pair<Expr, std::vector<Expr>>> views_;   // the Expr keeps the key alive
+};
+
 struct Matcher {
     Bindings& b;
+    TermViews* views = nullptr;
 
     // Every function returns false iff the visitor asked to stop.
     bool match(const Pat* p, const Expr& e, Cont k) {
@@ -316,6 +345,7 @@ struct Matcher {
             case PKind::Mul: {
                 Kind want = p->kind == PKind::Add ? Kind::Add : Kind::Mul;
                 if (e.kind() != want) return true;
+                if (views) return match_ac(p, views->get(e), want, e.ctx(), k);
                 std::vector<Expr> terms = term_view(e);
                 return match_ac(p, terms, want, e.ctx(), k);
             }
@@ -481,15 +511,21 @@ bool root_compatible(const Pat* p, const Expr& e) {
     }
 }
 
-}  // namespace
-
-bool for_each_match(const Pattern& p, const Expr& e, const std::function<bool(const Bindings&)>& visit) {
+// for_each_match with the visitor called directly (the engine's hot path: no std::function per attempt).
+template <class F>
+bool match_each(const Pattern& p, const Expr& e, F&& visit, TermViews* views = nullptr) {
     if (!p.root()) return true;
     if (!root_compatible(p.root().get(), e)) return true;
     Bindings b(p.names_ptr());
-    Matcher m{b};
-    auto k = [&] { return visit(b); };
+    Matcher m{b, views};
+    auto k = [&] { return visit(static_cast<const Bindings&>(b)); };
     return m.match(p.root().get(), e, k);
+}
+
+}  // namespace
+
+bool for_each_match(const Pattern& p, const Expr& e, const std::function<bool(const Bindings&)>& visit) {
+    return match_each(p, e, visit);
 }
 
 std::optional<Bindings> first_match(const Pattern& p, const Expr& e) {
@@ -596,6 +632,111 @@ bool root_is_call_pow_add(const Pat* p) {
     }
 }
 
+// What the root of a left-hand side can match (looking through conditions), for the dispatch of the engine: any
+// node, or nodes of one kind (calls: of one head, or of any non-derivative head of one name). Only rules whose root
+// can match a node are tried there; the others would fail root_compatible() before anything else (no binding, no
+// callback), so skipping them changes nothing but the time.
+struct RootKey {
+    bool any = true;
+    bool never = false;
+    Kind kind = Kind::Number;
+    const Head* head = nullptr;
+    const std::string* name = nullptr;
+};
+
+RootKey root_key(const Pat* p) {
+    RootKey k;
+    switch (p->kind) {
+        case PKind::Lit:
+            k.any = false;
+            k.kind = p->lit.kind();
+            if (k.kind == Kind::Call) k.head = as<CallNode>(p->lit).head;
+            return k;
+        case PKind::Blank: {
+            const Constraint& c = p->con;
+            const bool call_only = c.head || !c.head_name.empty();
+            if (!c.kind && !call_only) return k;
+            k.any = false;
+            k.kind = c.kind ? *c.kind : Kind::Call;
+            if (call_only && k.kind != Kind::Call) k.never = true;
+            if (c.head) k.head = c.head;
+            else if (!c.head_name.empty()) k.name = &c.head_name;
+            return k;
+        }
+        case PKind::Call:
+            k.any = false;
+            k.kind = Kind::Call;
+            if (p->head) k.head = p->head;
+            else k.name = &p->head_name;
+            return k;
+        case PKind::Add:
+        case PKind::Mul:
+        case PKind::Pow:
+            k.any = false;
+            k.kind = p->kind == PKind::Add ? Kind::Add : p->kind == PKind::Mul ? Kind::Mul : Kind::Pow;
+            return k;
+        case PKind::Cond: return root_key(p->args[0].get());
+        case PKind::Seq: k.any = false; k.never = true; return k;
+    }
+    return k;
+}
+
+bool key_admits(const RootKey& k, Kind kind, const Head* head) {
+    if (k.any) return true;
+    if (k.never || kind != k.kind) return false;
+    if (k.head) return head == k.head;
+    if (k.name) return !head->is_derivative() && head->name == *k.name;
+    return true;
+}
+
+// Rule indices per node kind (and per call head), in list order, built on first need.
+class Dispatch {
+public:
+    Dispatch(const Rule* const* rules, size_t n) : rules_(rules), n_(n) {
+        keys_.reserve(n);
+        for (size_t i = 0; i < n; ++i) keys_.push_back(root_key(rules[i]->lhs.root().get()));
+    }
+    const std::vector<uint32_t>& candidates(const Expr& v) {
+        const Kind kind = v.kind();
+        if (kind == Kind::Call) {
+            const Head* h = as<CallNode>(v).head;
+            for (auto& [hh, list] : by_head_)
+                if (hh == h) return list;
+            by_head_.emplace_back(h, select(kind, h));
+            return by_head_.back().second;
+        }
+        const size_t ki = (size_t)kind;
+        if (ki >= kKinds) return all();
+        if (!have_[ki]) {
+            by_kind_[ki] = select(kind, nullptr);
+            have_[ki] = true;
+        }
+        return by_kind_[ki];
+    }
+
+private:
+    static constexpr size_t kKinds = 9;
+    std::vector<uint32_t> select(Kind kind, const Head* head) const {
+        std::vector<uint32_t> out;
+        for (size_t i = 0; i < n_; ++i)
+            if (rules_[i]->lhs.root() && key_admits(keys_[i], kind, head)) out.push_back((uint32_t)i);
+        return out;
+    }
+    const std::vector<uint32_t>& all() {
+        if (!have_all_) {
+            for (size_t i = 0; i < n_; ++i) all_.push_back((uint32_t)i);
+            have_all_ = true;
+        }
+        return all_;
+    }
+    const Rule* const* rules_;
+    size_t n_;
+    std::vector<RootKey> keys_;
+    std::vector<uint32_t> by_kind_[kKinds], all_;
+    bool have_[kKinds] = {}, have_all_ = false;
+    std::deque<std::pair<const Head*, std::vector<uint32_t>>> by_head_;   // stable references
+};
+
 // Node -> rewritten node, open addressing on the (canonical) node pointer; the keys stay alive in the table.
 class FlatMemo {
 public:
@@ -627,7 +768,7 @@ private:
     static size_t hash(const Expr& k) { return (size_t)(k.hash() ^ (k.hash() >> 29)); }
     void grow() {
         std::vector<Slot> old = std::move(slots_);
-        slots_.assign(old.empty() ? 1024 : old.size() * 2, Slot());
+        slots_.assign(old.empty() ? 64 : old.size() * 2, Slot());
         mask_ = slots_.size() - 1;
         for (Slot& s : old) {
             if (!s.key) continue;
@@ -641,25 +782,28 @@ private:
 };
 
 struct Engine {
-    const std::vector<Rule>& rules;
+    const Rule* const* rules;
+    size_t n;
+    Dispatch dispatch;
     FlatMemo memo;
+    TermViews views;
     size_t applications = 0;
     bool simple_roots = false;
 
-    Engine(const std::vector<Rule>& r, size_t) : rules(r) {
+    Engine(const Rule* const* r, size_t count) : rules(r), n(count), dispatch(r, count) {
         simple_roots = true;
-        for (const Rule& rule : rules)
-            if (!root_is_call_pow_add(rule.lhs.root().get())) simple_roots = false;
+        for (size_t i = 0; i < n; ++i)
+            if (!root_is_call_pow_add(rules[i]->lhs.root().get())) simple_roots = false;
     }
 
     bool fire(const Rule& r, const Expr& v, Expr& out) {
         bool fired = false;
-        for_each_match(r.lhs, v, [&](const Bindings& b) {
+        match_each(r.lhs, v, [&](const Bindings& b) {
             if (r.cond && !r.cond(b)) return true;
             out = r.fn ? r.fn(b, v.ctx()) : instantiate(r.rhs, b, v.ctx());
             fired = true;
             return false;
-        });
+        }, &views);
         return fired;
     }
 
@@ -669,8 +813,10 @@ struct Engine {
         if (!atom) {
             if (const Expr* hit = memo.find(v)) return *hit;
         }
+        views.trim();
         Expr out;
-        for (const Rule& r : rules) {
+        for (uint32_t i : dispatch.candidates(v)) {
+            const Rule& r = *rules[i];
             if (fire(r, v, out)) {
                 ++applications;
                 memo.emplace(v, out);
@@ -726,7 +872,8 @@ struct Engine {
                 }
                 [[fallthrough]];
             case Kind::Mul: {
-                std::vector<Expr> terms = term_view(v), kids;
+                const std::vector<Expr> terms = views.get(v);
+                std::vector<Expr> kids;
                 kids.reserve(terms.size());
                 bool changed = false;
                 for (const Expr& t : terms) {
@@ -743,8 +890,8 @@ struct Engine {
 
 }  // namespace
 
-Expr rewrite(const Expr& e, const std::vector<Rule>& rules, RewriteStats* stats) {
-    Engine eng(rules, 0);
+Expr rewrite(const Rule* const* rules, size_t n, const Expr& e, RewriteStats* stats) {
+    Engine eng(rules, n);
     Expr r = eng.go(e);
     if (stats) {
         stats->steps += 1;
@@ -753,8 +900,8 @@ Expr rewrite(const Expr& e, const std::vector<Rule>& rules, RewriteStats* stats)
     return r;
 }
 
-Expr rewrite_fixpoint(const Expr& e, const std::vector<Rule>& rules, size_t max_steps, RewriteStats* stats) {
-    Engine eng(rules, 0);
+Expr rewrite_fixpoint(const Rule* const* rules, size_t n, const Expr& e, size_t max_steps, RewriteStats* stats) {
+    Engine eng(rules, n);
     std::vector<Expr> history{e};
     ExprMap<size_t> seen;  // DAG nodes are canonical per context, so node identity is structural equality
     seen.emplace(e, 0);
@@ -776,6 +923,25 @@ Expr rewrite_fixpoint(const Expr& e, const std::vector<Rule>& rules, size_t max_
         cur = std::move(next);
     }
     throw ReplacementLimitError("rewriteFixpoint: no fixed point within " + std::to_string(max_steps) + " steps");
+}
+
+namespace {
+std::vector<const Rule*> pointers(const std::vector<Rule>& rules) {
+    std::vector<const Rule*> p;
+    p.reserve(rules.size());
+    for (const Rule& r : rules) p.push_back(&r);
+    return p;
+}
+}  // namespace
+
+Expr rewrite(const Expr& e, const std::vector<Rule>& rules, RewriteStats* stats) {
+    std::vector<const Rule*> p = pointers(rules);
+    return rewrite(p.data(), p.size(), e, stats);
+}
+
+Expr rewrite_fixpoint(const Expr& e, const std::vector<Rule>& rules, size_t max_steps, RewriteStats* stats) {
+    std::vector<const Rule*> p = pointers(rules);
+    return rewrite_fixpoint(p.data(), p.size(), e, max_steps, stats);
 }
 
 }  // namespace wolfsymb::rw

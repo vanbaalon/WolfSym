@@ -90,3 +90,55 @@ def test_kernel_egraph_stage_matches_search_quality():
         assert "egraph" in b and b["egraph"][2] >= 1
         assert w.leaf_count(b["value"]) <= w.leaf_count(a["value"])
         assert w.together(b["value"] - a["value"]) == 0
+
+
+# ------------------------------------------------------------------------------------------ weight 3 (W9-5)
+
+CASES3 = [
+    # Landen's three-term identity (Lewin 1981, 6.10)
+    ("polyLog(3, x) + polyLog(3, 1 - x) + polyLog(3, 1 - 1/x)", UNIT,
+     "zeta(3) + log(x)^3/6 + pi^2*log(x)/6 - log(x)^2*log(1 - x)/2"),
+    # inversion (Lewin 6.6) on x > 0
+    ("polyLog(3, -x) - polyLog(3, -1/x)", ["x > 0"], "-pi^2*log(x)/6 - log(x)^3/6"),
+    # duplication
+    ("polyLog(3, x^2) - 4*polyLog(3, x) - 4*polyLog(3, -x)", UNIT, "0"),
+    ("polyLog(3, -x^2) - 4*polyLog(3, -x) - 4*polyLog(3, x) + polyLog(3, x^4)/4 - polyLog(3, -x^2)", UNIT,
+     "polyLog(3, -x^2)"),
+    # the other three-term identity
+    ("polyLog(3, x/(x - 1)) + polyLog(3, 1 - x) + polyLog(3, x)", UNIT,
+     "zeta(3) + log(1 - x)^3/6 + pi^2*log(1 - x)/6 - log(x)*log(1 - x)^2/2"),
+    # numeric content in the letters (prime letter 2)
+    ("polyLog(3, -2*x) - polyLog(3, -1/(2*x))", ["x > 0"], "-pi^2*log(2*x)/6 - log(2*x)^3/6"),
+]
+
+
+@pytest.mark.parametrize("text,assume,expected", CASES3)
+def test_weight3_identities(text, assume, expected):
+    e = w.parse(text)
+    r = polylog_normal_form(e, facts_for(assume))
+    assert r is not None
+    x = w.symbols("x")[0]
+    pts = [(1, 3), (2, 7), (5, 6)] if assume == UNIT else [(1, 3), (5, 2), (7, 1)]
+    _same(e, r, x, pts)
+    _same(r, w.parse(expected), x, pts)
+
+
+def test_weight3_in_simplify():
+    e = w.parse("polyLog(3, 1 - x) + polyLog(3, 1 - 1/x) + polyLog(3, x) - pi^2*log(x)/6 - log(x)^3/6")
+    assert w.simplify(e, assumptions=UNIT) == w.parse("zeta(3) - log(x)^2*log(1 - x)/2")
+    assert w.simplify(w.parse("polyLog(3, x) + polyLog(3, -x) - polyLog(3, x^2)/4"), assumptions=UNIT) == 0
+
+
+def test_weight3_refuses_off_the_real_branch():
+    # 1/(1 - x) > 1 on (0, 1): Li3 is not real there; a letter changing sign; no interval
+    assert polylog_normal_form(w.parse("polyLog(3, 1/(1 - x)) - polyLog(3, 1 - x)"), facts_for(UNIT)) is None
+    assert polylog_normal_form(w.parse("polyLog(3, x) + polyLog(3, 1 - x)"), facts_for(["x > -1", "x < 1"])) is None
+    assert polylog_normal_form(w.parse("polyLog(3, x) + polyLog(3, 1 - x)"), facts_for(None)) is None
+    # no point of the domain where every trilogarithm closes (Li3 at 1/3 has no closed form): nothing is returned
+    e = w.parse("polyLog(3, x) + polyLog(3, 1 - x) + polyLog(3, 1 - 1/x)")
+    assert polylog_normal_form(e, facts_for(["x > 1/3", "x < 2/5"])) is None
+    # a rescaled argument: the constant closes at x = 3/2 (arguments 1/2, 1/2, -1)
+    e = w.parse("polyLog(3, x/3) + polyLog(3, 1 - x/3) + polyLog(3, 1 - 3/x)")
+    r = polylog_normal_form(e, facts_for(["x > 1", "x < 2"]))
+    assert r is not None
+    _same(e, r, w.symbols("x")[0], [(4, 3), (7, 4)])

@@ -13,6 +13,7 @@
 #include "core/deadline.hpp"
 #include "poly/flint_ctx.hpp"
 #include "poly/mpoly.hpp"
+#include "poly/verify_build.hpp"
 #include "expr/parallel.hpp"
 
 namespace wolfsymb {
@@ -439,9 +440,7 @@ private:
         bool any_shift = false;
         for (slong s : p.shift) any_shift |= s != 0;
 
-        if (!simple_generators()) {
-            // General atoms (radicals, exponentials, 1/(sum)) may interact under
-            // L0, so terms go through the builders.
+        auto general = [&]() {
             std::vector<Expr> out;
             out.reserve(terms.size());
             for (auto& t : terms) {
@@ -453,7 +452,12 @@ private:
                 out.push_back(mul(ectx_, f));
             }
             return add(ectx_, out);
-        }
+        };
+        // General atoms (radicals, exponentials, 1/(sum)) may interact under
+        // L0, so terms go through the builders.
+        if (!simple_generators()) return general();
+        // The reference build for the self-check, made before the fast path consumes the coefficients.
+        Expr reference = poly_detail::verify_fast_build() ? general() : Expr();
 
         // gens_[i]^k, built once per (i, k): a short list, a hash map only for many distinct powers
         struct Power {
@@ -522,9 +526,13 @@ private:
             if (compare_terms(rests[i - 1], rests[i]) >= 0)
                 throw Error("InternalError", "E_INTERNAL", "expansion produced terms out of canonical order");
 #endif
-        if (rests.empty()) return number(ectx_, constant);
-        if (rests.size() == 1 && constant.is_zero()) return scale(coefs[0], rests[0]);
-        return make_add_l0(ectx_, std::move(constant), std::move(coefs), std::move(rests));
+        Expr r;
+        if (rests.empty()) r = number(ectx_, constant);
+        else if (rests.size() == 1 && constant.is_zero()) r = scale(coefs[0], rests[0]);
+        else r = make_add_l0(ectx_, std::move(constant), std::move(coefs), std::move(rests));
+        if (reference && r != reference)
+            throw Error("InternalError", "E_INTERNAL", "expand: the fast build differs from the canonical build");
+        return r;
     }
 
     Context* ectx_;

@@ -16,6 +16,9 @@ def _pt(p):
 
 
 def _same(r, expected):
+    if expected.startswith("DirectedInfinity("):
+        return isinstance(r, api.DirectedInfinity) and api.equivalent(
+            r.direction, ws.parse(expected[len("DirectedInfinity("):-1])) is True
     if expected in ("oo", "-oo", "zoo", "Indeterminate"):
         return r is {"oo": oo, "-oo": moo, "zoo": api.zoo, "Indeterminate": ws.Indeterminate}[expected]
     if not isinstance(r, ws.Expr):
@@ -62,7 +65,7 @@ CASES = [
     ("(1 + x - (x + 1)^2)^(1/(x + 1)^3)", "x", "-1", "-", "zoo", False),
     # a coefficient that is a function of log x must not outgrow the leading power (was oo; Mathematica:
     # DirectedInfinity[(2 - I)/Sqrt[5]])
-    ("(x + 1 - sin(I*log(x)))*((x - 1)/x)^(3/2)", "x", "oo", "both", "(2 - I)/sqrt(5)", True),
+    ("(x + 1 - sin(I*log(x)))*((x - 1)/x)^(3/2)", "x", "oo", "both", "DirectedInfinity((2 - I)/sqrt(5))", True),
     ("x - 2*cosh(log(x))", "x", "oo", "both", "0", False),
     ("x - 3*sinh(log(x))", "x", "oo", "both", "-oo", False),
     # (1 + exp(exp(atan(2 x))))^(x^15): c^p with p -> oo decided directly (was 0.7 s and 700 MB of coefficients)
@@ -82,10 +85,12 @@ def test_fuzz_regressions(f, v, pt, side, expected, unknown_ok):
 
 
 def test_user_function_named_gamma_is_not_euler_gamma():
-    # parse: lowercase gamma(...) is an undeclared user function; Euler's Gamma is the built-in head Gamma
-    assert ws.limit(ws.parse("gamma(n+1)^(1/n)/n"), n, oo) is ws.Unknown
+    # parse: gamma(...) is the built-in Gamma (as in scripts); a user function needs another name and stays opaque
+    assert ws.parse("gamma(n+1)") == ws.parse("Gamma(n+1)")
+    assert ws.limit(ws.parse("userFn(n+1)^(1/n)/n"), n, oo) is ws.Unknown
     assert ws.limit(ws.parse("f(n+1)^(1/n)/n"), n, oo) is ws.Unknown
-    assert ws.limit(ws.parse("gamma(n+1)/(sqrt(2*pi*n)*(n/exp(1))^n)"), n, oo) is ws.Unknown
+    assert ws.limit(ws.parse("userFn(n+1)/(sqrt(2*pi*n)*(n/exp(1))^n)"), n, oo) is ws.Unknown
+    assert api.equivalent(ws.limit(ws.parse("gamma(n+1)^(1/n)/n"), n, oo), ws.parse("exp(-1)")) is True
     assert api.equivalent(ws.limit(ws.parse("Gamma(n+1)^(1/n)/n"), n, oo), ws.parse("exp(-1)")) is True
     assert api.equivalent(ws.limit(ws.parse("factorial(n)^(1/n)/n"), n, oo), ws.parse("exp(-1)")) is True
     assert ws.limit(ws.parse("Gamma(n+1)/(sqrt(2*pi*n)*(n/exp(1))^n) - 1"), n, oo) == 0

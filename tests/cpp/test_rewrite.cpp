@@ -288,3 +288,68 @@ TEST_CASE("rewriting shares work on a DAG", "[rewrite]") {
     REQUIRE(out != e);
     REQUIRE(rewrite(out, {r}) == out);
 }
+
+TEST_CASE("root dispatch keeps list order across root kinds (W9-2)", "[rewrite]") {
+    // Only the rules whose left side can match a node's kind/head are tried there, in list order: the first one that
+    // matches in the full list still fires.
+    Expr x = V("x"), y = V("y");
+    auto tag = [](const char* name) {
+        return [name](const Bindings&, Context* ctx) { return call(ctx->function(name, 0), {}, ctx); };
+    };
+    Constraint any_call;
+    any_call.kind = Kind::Call;
+    Constraint named;
+    named.head_name = "g";
+    Constraint sin_head;
+    sin_head.head = SIN();
+    std::vector<Rule> rules = {
+        make_rule_fn(p_add({b("a"), b("b")}), tag("addRule")),               // sums only
+        make_rule_fn(p_blank("c", sin_head), tag("sinBlank")),               // blank restricted to sin calls
+        make_rule_fn(p_call(COS(), {b("a")}), tag("cosCall")),
+        make_rule_fn(p_call_named("g", {s0("r")}), tag("gNamed")),           // any arity, by name
+        make_rule_fn(p_blank("d", any_call), tag("anyCall")),                // every call
+        make_rule_fn(p_lit(y), tag("litY")),
+        make_rule_fn(p_cond(p_pow(b("u"), b("v")), [](const Bindings&) { return true; }), tag("powCond")),
+        make_rule_fn(b("z", Type::Symbol), tag("anySymbol")),               // every symbol
+    };
+    auto first = [&](const Expr& e) { return as<CallNode>(rewrite(e, rules)).head->name; };
+    REQUIRE(first(sinx(x)) == "sinBlank");
+    REQUIRE(first(cosx(x)) == "cosCall");
+    REQUIRE(first(f("g", {x, y})) == "gNamed");
+    REQUIRE(first(f("g", {x})) == "gNamed");
+    REQUIRE(first(f("h", {x})) == "anyCall");
+    REQUIRE(first(y) == "litY");
+    REQUIRE(first(x) == "anySymbol");
+    REQUIRE(first(pow_si(add(x, I(1)), 3)) == "powCond");
+    REQUIRE(first(add(x, y)) == "addRule");
+    // a derivative head is not matched by name
+    const Head* dg = C()->derivative(F("g", 1), {1});
+    REQUIRE(as<CallNode>(rewrite(call(dg, {x}, C()), rules)).head->name == "anyCall");
+    // the same rules through the pointer interface
+    std::vector<const Rule*> ptrs;
+    for (const Rule& r : rules) ptrs.push_back(&r);
+    REQUIRE(rewrite(ptrs.data(), ptrs.size(), cosx(x)) == rewrite(cosx(x), rules));
+}
+
+TEST_CASE("sum patterns on large sums (term views shared between rules)", "[rewrite]") {
+    // more sums and products than the engine keeps term views for: results as for one sum at a time
+    Expr x = V("x");
+    Rule pyth = make_rule(p_add({p_pow(p_call(SIN(), {b("a")}), p_lit(I(2))),
+                                 p_pow(p_call(COS(), {b("a")}), p_lit(I(2))), s0("r")}),
+                          p_add({p_lit(I(1)), s0("r")}));
+    Rule other = make_rule(p_mul({p_lit(I(7)), b("q"), s0("s")}), p_mul({p_lit(I(7)), b("q"), s0("s")}),
+                           [](const Bindings&) { return false; });
+    std::vector<Expr> terms;
+    for (int i = 1; i <= 120; ++i) {
+        Expr a = add(x, I(i));
+        terms.push_back(f("box", {add(C(), {pow_si(sinx(a), 2), pow_si(cosx(a), 2), mul(I(i), x)})}));
+    }
+    Expr e = add(C(), terms);
+    Expr out = rewrite_fixpoint(e, {other, pyth}, 10);
+    for (int i = 1; i <= 120; ++i) {
+        Expr want = f("box", {add(I(1), mul(I(i), x))});
+        bool found = false;
+        for (const Expr& t : as<AddNode>(out).terms) found |= t == want;
+        REQUIRE(found);
+    }
+}

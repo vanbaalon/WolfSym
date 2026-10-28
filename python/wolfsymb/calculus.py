@@ -23,7 +23,7 @@ from ._core import Expr, FunctionHead
 from .api import (_as_expr, apart, atan, cos, diff, exp, expand, factor, free_symbols, limit, log, number, oo,
                   rational, replace, simplify, sin, sqrt, substitute, symbol, together)
 from .errors import UnsupportedDomainError
-from .integrate_fast import fast_antiderivative, numeric_check
+from .integrate_fast import exact_check, exact_zero, fast_antiderivative, numeric_check
 from .trig import exp_to_trig, trig_reduce, trig_simplify, trig_to_exp
 
 __all__ = ["substitute_function", "euler_lagrange", "integrate", "dsolve", "power_recurrence", "Equation",
@@ -1172,6 +1172,11 @@ def _fast_antiderivative(f: Expr, x: Expr):
         return None
     if F is None:
         return None
+    from .integrate_fast import EXACT_STATS
+    if exact_check(F, f, x):                # exact in Q(x)(square roots)[exp, trig as indeterminates] (W9-3)
+        EXACT_STATS["exact"] += 1
+        return F
+    EXACT_STATS["numeric"] += 1             # outside that test: the old checks (counted)
     text = str(F)
     if "sqrt" in text or "^(" in text:      # radicals: the exact zero test is the slow one, the certified numeric check first
         return F if numeric_check(F, f, x) or is_zero(diff(F, x) - f, positive=True) else None
@@ -1790,7 +1795,8 @@ def _integrate_unscoped(f, x, a=None, b=None, backend: str = "exact", digits: in
     value = simplify_full(_at(F, x, b, "-", conditions) - _at(F, x, a, "+", conditions))
     if "rootSum" in _names(value):
         value = _merge_rootsums(expand(value))
-    value = _verified(value, f, x, a, b)
+    if not _polynomial_value_ok(value, f, x, a, b):  # a polynomial at rational ends: checked exactly, else numerically
+        value = _verified(value, f, x, a, b)
     if conditions:
         from .api import and_, function, piecewise
         return piecewise([(value, and_(*conditions))], default=function("divergent", 0)())
@@ -1860,6 +1866,16 @@ def _interior_poles(f: Expr, x: Expr, a, b):
         d = denominator(together(f))
         if not _is_polynomial(d, x) or x not in free_symbols(d):
             return
+        hit = _interior_root_exact(d, x, a, b)        # W9-3: exact isolation (FLINT), mpmath only when undecided
+    except Exception:  # noqa: BLE001
+        hit = None
+    if hit is False:
+        return
+    if hit is not None and hit[0] == hit[1]:
+        raise UnsupportedDomainError(f"integrate: the integrand has a pole at x = {hit[0]} inside "
+                                     "the interval: the integral diverges (a principal value is not taken here)")
+    # an irrational pole inside, or undecided: the numerical roots below (they also print the pole)
+    try:
         cs = coefficients(expand(d), x)
         n = max(cs)
         coeffs = [complex(evaluate(cs.get(k, number(0)), backend="arb", digits=40)) for k in range(n, -1, -1)]
@@ -1876,6 +1892,53 @@ def _interior_poles(f: Expr, x: Expr, a, b):
             shown = str(q) if abs(mp.re(r) - mp.mpf(q.numerator) / q.denominator) < mp.mpf(10) ** -25 else mp.nstr(mp.re(r), 15)
             raise UnsupportedDomainError(f"integrate: the integrand has a pole at x = {shown} inside "
                                          "the interval: the integral diverges (a principal value is not taken here)")
+
+
+def _interior_root_exact(d: Expr, x: Expr, a, b):
+    """For a polynomial d with rational coefficients: False when no real root lies strictly inside (a, b), the
+    isolating interval (lo, hi) of one that does, None when undecided (irrational coefficients, an endpoint that
+    cannot be enclosed, a root too close to an endpoint)."""
+    from fractions import Fraction
+    from .polytools import root_intervals
+    from .api import evaluate
+    try:
+        roots = root_intervals(d, x)
+    except Exception:  # noqa: BLE001 - irrational or symbolic coefficients: the caller's numerical path
+        return None
+
+    def encl(v):
+        if _is_inf(v):
+            return None
+        try:
+            q = Fraction(v.to_python()) if v.kind == "number" else None
+        except (TypeError, ValueError):
+            q = None
+        if q is not None:
+            return q, q
+        c = complex(evaluate(v, backend="arb", digits=30))
+        m = Fraction(repr(c.real)) if abs(c.imag) < 1e-25 else None
+        if m is None:
+            raise ValueError
+        eps = Fraction(1, 10 ** 12) * (1 + abs(m))
+        return m - eps, m + eps
+    try:
+        A, B = encl(a), encl(b)
+    except (ValueError, TypeError, ArithmeticError):
+        return None
+    neg_a = _is_inf(a)
+    pos_b = _is_inf(b)
+    for r in roots:
+        lo, hi = r.lo, r.hi
+        above_a = neg_a or lo > A[1]
+        below_b = pos_b or hi < B[0]
+        outside = (not neg_a and hi < A[0]) or (not pos_b and lo > B[1]) or \
+            (lo == hi and ((not neg_a and lo <= A[0] and A[0] == A[1]) or (not pos_b and lo >= B[1] and B[0] == B[1])))
+        if outside:
+            continue
+        if above_a and below_b:
+            return lo, hi
+        return None                                 # straddles an endpoint: undecided here
+    return False
 
 
 def _sample_values(e: Expr):
@@ -1895,6 +1958,23 @@ def _limit_symbols(f, x, a, b):
             out |= set(free_symbols(v))
     out.discard(x)
     return out
+
+
+def _polynomial_value_ok(value, f, x, a, b) -> bool:
+    """value = int_a^b f for a polynomial f with rational coefficients and rational a, b, checked by exact rational
+    arithmetic (W9-3: 10x cheaper than the numerical integral); False when f, a, b are not of this kind or it differs."""
+    from fractions import Fraction
+    if _is_inf(a) or _is_inf(b) or free_symbols(f) - {x} or a.kind != "number" or b.kind != "number" \
+            or value.kind != "number":
+        return False
+    P = _qp(f, x)
+    if P is None:
+        return False
+    try:
+        A, B, V = Fraction(a.to_python()), Fraction(b.to_python()), Fraction(value.to_python())
+    except (TypeError, ValueError):
+        return False
+    return sum((c * (B ** (k + 1) - A ** (k + 1)) / (k + 1) for k, c in enumerate(P)), Fraction(0)) == V
 
 
 def _verified(value: Expr, f: Expr, x: Expr, a, b, params=None) -> Expr:
@@ -2236,13 +2316,134 @@ def _elliptic_definite(f, x, a, b, assume):
     sample = _assumption_sample(assume, syms) if (assume is not None and syms) else (
         _sample_values(sum(syms, rational(0, 1))) if syms else {})
     conds = []
-    r = definite(f, x, a, b, sample, conditions=conds)
+    if not syms and _odd_in(f, x):
+        return None                                 # x g(x^2): u = x^2 lowers the degree (x / sqrt(1 - x^4): asin(x^2) / 2)
+    try:
+        r = _legendre_complete(f, x, a, b) if not syms else None
+    except (UnsupportedDomainError, TypeError, ValueError, ArithmeticError):
+        r = None
     if r is None:
-        return None
+        try:
+            r = definite(f, x, a, b, sample, conditions=conds)
+        except UnsupportedDomainError:              # outside the algebraic class (trigonometric integrands): not this route
+            r = None
+    if r is None:
+        r = _elliptic_trig(f, x, a, b, sample, conds, definite)
+        if r is None:
+            return None
+    r = _complete_forms(r)
     r = _verified(r, f, x, a, b, sample)
     if conds and assume is None:
         return piecewise([(r, and_(*conds))], default=function("integral", 4)(f, x, a, b))
     return r
+
+
+def _odd_in(f, x) -> bool:
+    """f = x g(x^2) with g free of odd powers (f odd in x, no radical of x itself)."""
+    try:
+        g = together(f / x)
+        return "sqrt(x)" not in str(g) and together(substitute(g, {x: -x}) - g) == 0
+    except (UnsupportedDomainError, TypeError, ValueError):
+        return False
+
+
+def _complete_forms(r):
+    """ellipticF(pi/2, m) -> ellipticK(m), ellipticE(pi/2, m) -> ellipticE(m) (complete integrals, Mathematica's form)."""
+    from .api import ellipticE, ellipticK, pi as _pi, replace
+    for n in _subexpressions(r):
+        if n.kind == "call" and n.name in ("ellipticF", "ellipticE") and len(n.args) == 2 and n.args[0] == _pi / 2:
+            r = replace(r, n, (ellipticK if n.name == "ellipticF" else ellipticE)(n.args[1]))
+    return r
+
+
+def _legendre_complete(f, x, a, b):
+    """The complete integrals in Legendre's form (W9-3), without Carlson's reduction:
+        int_0^(pi/2) c (p + q sin^2 x)^(-1/2) dx = c K(-q/p) / sqrt(p),  int_0^(pi/2) c (p + q sin^2 x)^(1/2) dx = c sqrt(p) E(-q/p)
+    (p > 0, -q/p < 1; cos^2 = 1 - sin^2), and the same integrals as int_0^1 c (p + q x^2)^(-+1/2) / sqrt(1 - x^2) dx
+    (x = sin t). None outside these shapes."""
+    from fractions import Fraction
+    from .api import ellipticE, ellipticK, pi as _pi, replace
+    if _is_inf(a) or _is_inf(b) or a != 0:
+        return None
+    S = symbol("wsLegS")
+    if together(b - _pi / 2) == 0:
+        heads = {n.name for n in _subexpressions(f) if n.kind == "call"}
+        if heads == {"cos"}:                        # x -> pi/2 - x: cos^2 plays the part of sin^2 (Mathematica's K(m))
+            h = replace(f, cos(x) ** 2, S)
+        else:
+            h = replace(replace(f, cos(x) ** 2, 1 - S), sin(x) ** 2, S)
+        if _depends(h, x):
+            return None
+    elif b == 1:
+        g = f
+        for n in _subexpressions(f):                # sqrt(1 - x^4) = sqrt(1 - x^2) sqrt(1 + x^2): factors positive on [0, 1]
+            if n.kind == "pow" and str(n.args[1]) in ("1/2", "-1/2") and _is_polynomial(n.args[0], x):
+                P = _qp(n.args[0], x)
+                if P is None or len(P) != 5:
+                    continue
+                q_, r_ = _qdivmod(P, [Fraction(1), Fraction(0), Fraction(-1)])
+                if any(r_) or len(q_) != 3 or q_[1] != 0 or not (q_[0] > 0 and q_[0] + q_[2] > 0):
+                    continue
+                rad = sqrt(1 - x ** 2) * sqrt(_qnum(q_[0]) + _qnum(q_[2]) * x ** 2)
+                g = replace(g, n, rad if str(n.args[1]) == "1/2" else 1 / rad)
+        h = together(g * sqrt(1 - x ** 2))
+        if "sqrt" in str(h) and str(h).count("sqrt") > 1:
+            return None
+        h = substitute(power_expand(h), {x: sqrt(S)})
+        if _depends(h, x) or "sqrt(wsLegS)" in str(h):
+            return None
+    else:
+        return None
+    c, base, e = Fraction(1), None, None
+    for t in (h.args if h.kind == "mul" else (h,)):
+        if t.kind == "number":
+            try:
+                c *= Fraction(t.to_python())
+            except (TypeError, ValueError):
+                return None
+        elif t.kind == "pow" and base is None and t.args[1].kind == "number":
+            try:
+                e = Fraction(t.args[1].to_python())
+            except (TypeError, ValueError):
+                return None
+            base = t.args[0]
+        else:
+            return None
+    if base is None or e not in (Fraction(1, 2), Fraction(-1, 2)):
+        return None
+    lin = _linear(base, S)
+    if lin is None or not lin[0].is_number() or not lin[1].is_number():
+        return None
+    try:
+        q, p = Fraction(lin[0].to_python()), Fraction(lin[1].to_python())
+    except (TypeError, ValueError):
+        return None
+    if p <= 0 or q == 0 or -q / p >= 1:
+        return None
+    m = _qnum(-q / p)
+    if e < 0:
+        return _qnum(c) * ellipticK(m) / sqrt(_qnum(p))
+    return _qnum(c) * sqrt(_qnum(p)) * ellipticE(m)
+
+
+def _elliptic_trig(f, x, a, b, sample, conds, definite):
+    """int_0^(pi/2) R(sin(x)^2) dx with R algebraic (cos(x)^2 = 1 - sin(x)^2) as int_0^1 R(s^2) / sqrt(1 - s^2) ds
+    (s = sin x, increasing on the interval), handed to Carlson's reduction: Legendre's forms K(m), E(m) (W9-3)."""
+    from .api import pi as _pi, replace
+    if _is_inf(a) or _is_inf(b) or not (a == 0 and together(b - _pi / 2) == 0):
+        return None
+    s = symbol("wsEllS")
+    g = f
+    for n in _subexpressions(f):
+        if n.kind == "call" and n.name in ("sin", "cos") and n.args[0] != x:
+            return None
+    g = replace(replace(g, cos(x) ** 2, 1 - s ** 2), sin(x), s)
+    if _depends(g, x) or not _depends(g, s) or together(substitute(g, {s: -s}) - g) != 0:
+        return None                                 # (an odd power of cos x would leave x behind)
+    try:
+        return definite(together(g / sqrt(1 - s ** 2)), s, number(0), number(1), sample, conditions=conds)
+    except UnsupportedDomainError:
+        return None
 
 
 # ---------------------------------------------------------------- ordinary differential equations
@@ -2440,10 +2641,14 @@ def _linear_second_order(a: Expr, b: Expr, c: Expr, rhs: Expr, x: Expr, C1, C2):
         basis = _special_second_order(b1, c1, x)
         origin = "special" if basis is not None else None
         if basis is not None and _half_integer_bessel(basis[0]):
-            from .kovacic import prefer_elementary          # half-integer order: elementary (C7)
-            kb = prefer_elementary(basis, b1, c1, x)
-            if kb is not basis:
-                basis, origin = kb, None
+            eb = _half_bessel_elementary(basis)             # half-integer order: elementary (C7), DLMF 10.49
+            if eb is not None:
+                basis = eb
+            else:
+                from .kovacic import prefer_elementary
+                kb = prefer_elementary(basis, b1, c1, x)
+                if kb is not basis:
+                    basis, origin = kb, None
     poly_error = None
     poly_basis = False
     if basis is None:
@@ -2474,7 +2679,7 @@ def _linear_second_order(a: Expr, b: Expr, c: Expr, rhs: Expr, x: Expr, C1, C2):
         from .kovacic import VERIFIED
         if origin == "hg":
             VERIFIED.set(True)
-            basis = [simplify_full(v, True) for v in basis]      # the arguments in factored form, (x - 1)/2
+            basis = [_expand_exponents(v) if _radical_bases(v) < 2 else simplify_full(v, True) for v in basis]
         else:
             _NUMERIC_OK.set(True)
         return _common_factor_form(C1, basis[0], C2, basis[1])
@@ -2492,6 +2697,41 @@ def _linear_second_order(a: Expr, b: Expr, c: Expr, rhs: Expr, x: Expr, C1, C2):
     yp = -y1 * integrate(simplify_full(y2 * f / W), x) + y2 * integrate(simplify_full(y1 * f / W), x)
     yp = simplify_full(trig_reduce(expand(yp)), True) if _has_trig(yp) else simplify_full(yp, True)
     return hom + yp
+
+
+def _radical_bases(e: Expr) -> int:
+    """The number of distinct sums raised to non-integer powers in e (two of them, sqrt(1 - x) sqrt(x + 1), are worth
+    the simplify pass that merges and factors them; otherwise _expand_exponents gives the same form)."""
+    return len({n.args[0] for n in _subexpressions(e) if n.kind == "pow" and n.args[0].kind == "add"
+                and not (n.args[1].kind == "number" and _is_int_number(n.args[1]))})
+
+
+def _is_int_number(c) -> bool:
+    try:
+        return float(c.to_python()).is_integer()
+    except (TypeError, ValueError):
+        return False
+
+
+def _expand_exponents(e: Expr) -> Expr:
+    """Powers with symbolic or irrational exponents written with the exponent expanded (the only change the simplify
+    pass made to ode_basis results on the corpus; W9-3: that pass cost 0.3-3 ms per basis)."""
+    from .api import replace
+    for n in _subexpressions(e):
+        if n.kind == "pow" and n.args[1].kind != "number":
+            ex = expand(n.args[1])
+            if ex != n.args[1]:
+                e = replace(e, n, n.args[0] ** ex)
+    for c in _subexpressions(e):                    # sums in hypergeometric arguments over a common denominator: (x - 1) / 2
+        if c.kind == "call" and c.name.startswith("hypergeometric"):
+            new = c
+            for n in c.args:
+                if n.kind == "add" and any(t.kind == "number" and "/" in str(t) for t in n.args) \
+                        and len(free_symbols(n)) == 1 and _is_polynomial(n, next(iter(free_symbols(n)))):
+                    new = replace(new, n, factor(n))          # inside the call only (not in a radicand elsewhere)
+            if new != c:
+                e = replace(e, c, new)
+    return e
 
 
 def _exponential_change(b1: Expr, c1: Expr, f: Expr, x: Expr, C1, C2):
@@ -2688,6 +2928,8 @@ def _half_integer_bessel(e: Expr) -> bool:
         if n.kind == "call" and n.name in ("besselJ", "besselY", "besselI", "besselK"):
             nu = n.args[0]
             if not nu.is_number():
+                if not free_symbols(nu):            # an irrational or complex constant (I sqrt(3)/2): never n + 1/2
+                    continue
                 return True
             try:
                 v = Fraction(nu.to_python())
@@ -2696,6 +2938,58 @@ def _half_integer_bessel(e: Expr) -> bool:
             if v.denominator == 2:
                 return True
     return False
+
+
+def _half_bessel_elementary(basis):
+    """The Bessel basis of order n + 1/2 (n >= 0) in elementary form, or None: each element g Z(n + 1/2, z) with a
+    single Bessel call is replaced by g sqrt(z) z_n(z) (constant factors dropped) from the explicit sums of DLMF
+    10.49.2 and 10.49.4 (spherical j_n, y_n: z^(n+1) j_n = sin(z - n pi/2) A(z) + cos(z - n pi/2) B(z),
+    z^(n+1) y_n = -cos(z - n pi/2) A(z) + sin(z - n pi/2) B(z), A = sum (-1)^k a_2k z^(n-2k), B = sum (-1)^k a_(2k+1)
+    z^(n-2k-1), a_k = (n+k)! / (2^k k! (n-k)!)) and of DLMF 10.49.12 (K: e^-z sum a_k z^(n-k), and its reflection
+    z -> -z, e^z sum (-1)^k a_k z^(n-k), in place of I). The pair stays independent (J, Y -> j, y; I, K -> e^z, e^-z)."""
+    from fractions import Fraction
+    from math import factorial as fact
+    out = []
+    for el in basis:
+        calls = [n for n in _subexpressions(el) if n.kind == "call" and n.name in ("besselJ", "besselY", "besselI", "besselK")]
+        if len(calls) != 1 or not calls[0].args[0].is_number():
+            return None
+        c = calls[0]
+        try:
+            nu = Fraction(c.args[0].to_python())
+        except (TypeError, ValueError):
+            return None
+        if nu.denominator != 2:
+            return None
+        head = c.name
+        if nu < 0:                                     # J_(-nu) ~ Y_nu, Y_(-nu) ~ J_nu (DLMF 10.2.3); K_(-nu) = K_nu
+            if head == "besselI":
+                return None
+            head = {"besselJ": "besselY", "besselY": "besselJ"}.get(head, head)
+            nu = -nu
+        n = int(nu - Fraction(1, 2))
+        z = c.args[1]
+        a = [Fraction(fact(n + k), 2 ** k * fact(k) * fact(n - k)) for k in range(n + 1)]
+        def poly(cs):
+            return sum((_qnum(v) * z ** e for e, v in cs.items() if v), number(0))
+        if head in ("besselJ", "besselY"):
+            A = {n - 2 * k: (-1) ** k * a[2 * k] for k in range(n // 2 + 1)}
+            B = {n - 2 * k - 1: (-1) ** k * a[2 * k + 1] for k in range((n - 1) // 2 + 1)} if n else {}
+            s_, c_ = [(1, 0), (0, -1), (-1, 0), (0, 1)][n % 4]       # sin(z - n pi/2) = s_ sin z + c_ cos z
+            cs_, cc_ = [(0, 1), (1, 0), (0, -1), (-1, 0)][n % 4]     # cos(z - n pi/2) = cs_ sin z + cc_ cos z
+            if head == "besselY":
+                s_, c_, cs_, cc_ = -cs_, -cc_, s_, c_
+            ps = {e: s_ * A.get(e, 0) + cs_ * B.get(e, 0) for e in set(A) | set(B)}
+            pc = {e: c_ * A.get(e, 0) + cc_ * B.get(e, 0) for e in set(A) | set(B)}
+            lead = (ps if any(ps.values()) else pc)                # the highest power of z with a positive coefficient
+            if lead[max(e for e, v in lead.items() if v)] < 0:
+                ps, pc = {e: -v for e, v in ps.items()}, {e: -v for e, v in pc.items()}
+            body = poly(ps) * sin(z) + poly(pc) * cos(z)
+        else:
+            sg = -1 if head == "besselK" else 1
+            body = exp(sg * z) * factor(poly({n - k: (-sg) ** k * a[k] for k in range(n + 1)}))
+        out.append(power_expand(replace(el, c, body / z ** (n + rational(1, 2)))))
+    return out
 
 
 def _real_cbrt(k: Expr) -> Expr:
@@ -2716,11 +3010,11 @@ def _normal_form_special(b1: Expr, c1: Expr, x: Expr):
     r = b1^2/4 + b1'/2 - c1, when r is one of the standard forms (X = x - x0):
 
     * r = k x + m (Airy): Ai, Bi of k^(1/3) (x + m/k), the real cube root;
-    * r = alpha X^2 + delta (Weber; parabolic cylinder functions written with Kummer's 1F1, DLMF 12.4, 12.7.12):
-      exp(-mu X^2/2) 1F1((1 + delta/mu)/4; 1/2; mu X^2) and X exp(-mu X^2/2) 1F1((3 + delta/mu)/4; 3/2; mu X^2),
-      mu = sqrt(alpha) (imaginary for alpha < 0: the pair is still real on the real line by Kummer's
-      transformation); only when neither series terminates (otherwise the solutions are Liouvillian and
-      Kovacic's algorithm gives them in closed form);
+    * r = alpha X^2 + delta (Weber; parabolic cylinder functions, DLMF 12.2): D_nu(s X) and D_(-nu-1)(I s X) with
+      s^4 = 4 alpha (s = sqrt(2) alpha^(1/4), or (1 + I) (-alpha)^(1/4) for alpha < 0), nu = -delta/s^2 - 1/2, the pair
+      Mathematica's DSolve returns; only when neither Kummer series exp(-mu X^2/2) 1F1((1 + delta/mu)/4; 1/2; mu X^2),
+      X exp(-mu X^2/2) 1F1((3 + delta/mu)/4; 3/2; mu X^2), mu = sqrt(alpha), terminates (otherwise the solutions are
+      Liouvillian and Kovacic's algorithm gives them in closed form);
     * r = A X^m + C / X^2, m != -2 (Lommel's generalized Bessel equation, Watson 4.31): sqrt(X) Z_nu(beta X^((m+2)/2)),
       beta = 2 sqrt(|A|) / |m + 2|, nu = sqrt(1 + 4 C) / |m + 2|, J and Y for A < 0, I and K for A > 0.
 
@@ -2729,7 +3023,7 @@ def _normal_form_special(b1: Expr, c1: Expr, x: Expr):
     van Hoeij (JSC 83, 2017, 2F1 and Whittaker); here only pullbacks x -> c (x - x0)^k with these standard forms."""
     from fractions import Fraction
     from .api import (airyAi, airyBi, besselI, besselJ, besselK, besselY, coefficients, degree, denominator,
-                      hypergeometric1F1, numerator, I)
+                      numerator, parabolicCylinderD, I)
     if not (_is_rational(b1, x) and _is_rational(c1, x)):
         return None
     r = together(b1 ** 2 / 4 + diff(b1, x) / 2 - c1)
@@ -2774,9 +3068,13 @@ def _normal_form_special(b1: Expr, c1: Expr, x: Expr):
                     return None                         # a terminating series: Liouvillian (Kovacic's algorithm)
             if delta == 0:
                 return None                             # Bessel I_(+-1/4): the power path
-            ex = exp(-mu * X ** 2 / 2)
-            out = [ex * hypergeometric1F1(a1, rational(1, 2), mu * X ** 2),
-                   X * ex * hypergeometric1F1(a1 + rational(1, 2), rational(3, 2), mu * X ** 2)]
+            # D_nu(s X) and D_(-nu-1)(I s X) with s^4 = 4 alpha (s = sqrt(2) alpha^(1/4), or (1 + I) (-alpha)^(1/4)
+            # for alpha < 0), a = delta/s^2 = delta/(2 mu), nu = -a - 1/2: Mathematica's DSolve pair (DLMF 12.2.1)
+            s = power_expand(sqrt(2) * al ** rational(1, 4)) if alf > 0 else \
+                (1 + I) * power_expand((-al) ** rational(1, 4))
+            a_ = together(delta / (2 * mu))
+            out = [parabolicCylinderD(-a_ - rational(1, 2), expand(s * X)),
+                   parabolicCylinderD(a_ - rational(1, 2), expand(I * s * X))]
     else:
         # one pole x0 (rational): r(X + x0) = A X^m + C X^-2
         fac = factor(Dn)
@@ -2878,6 +3176,9 @@ def _polynomial_basis(b1: Expr, c1: Expr, x: Expr):
             y1 = substitute(y1, {p_: 0 for p_ in ps})
             if y1 == 0 or not is_zero(expand(A * diff(y1, x, 2) + B * diff(y1, x) + C * y1)):
                 continue
+        y2 = _reduction_fast(y1, b1, x)
+        if y2 is not None:
+            return [y1, y2]
         try:
             W = power_expand(simplify_full(exp(-integrate(b1, x))))
             y2 = simplify_full(y1 * integrate(simplify_full(W / y1 ** 2), x), True)
@@ -2886,6 +3187,287 @@ def _polynomial_basis(b1: Expr, c1: Expr, x: Expr):
                                          f"(try frobenius for series solutions)") from None
         return [y1, y2]
     return None
+
+
+# -- reduction of order with a polynomial solution, by linear algebra (wave 9, W9-3) -----------------------------------
+# For y'' + b1 y' + c1 y = 0 with a polynomial solution y1 and W = exp(-int b1) = h exp(p) (h a product of integer
+# powers of rational linear factors, p a polynomial), y2 = y1 int W / y1^2 dx. That integrand is (N / Dn) exp(p) with
+# polynomials N, Dn; Risch's algorithm for an exponential extension (Bronstein, Symbolic Integration I, 2005, 6.2 and
+# 5.7-5.9) says the elementary part is (Q / E) exp(p) with E = gcd(Dn, Dn') and a polynomial Q; what is left is
+# c0 exp(p) for quadratic p (erf/erfi) or sum c_i exp(p) / (x - a_i) for linear p (Ei) or p = 0 (logarithms). Writing
+# Dn = E F, the condition (Q exp(p) / E)' + remainder = (N / Dn) exp(p) is the linear system
+#     Q' F + Q (p' F - E' F / E) + Dn (c0 + sum c_i / (x - a_i)) = N
+# for the coefficients of Q and the c's (exact rationals). Its solution is the antiderivative by construction: no
+# simplifier pass and no zero test are needed (dsolve still checks the residual exactly, integrate_fast.exact_zero).
+
+def _qp(e: Expr, x: Expr):
+    """Coefficient list (Fractions, low to high) of a polynomial in x with rational coefficients, or None."""
+    from fractions import Fraction
+    from .api import coefficients
+    try:
+        cs = coefficients(expand(e), x)
+    except (UnsupportedDomainError, TypeError, ValueError):
+        return None
+    if not cs:
+        return [Fraction(0)]
+    out = [Fraction(0)] * (max(cs) + 1)
+    for k, v in cs.items():
+        if k < 0 or v.kind != "number":
+            return None
+        try:
+            out[k] = Fraction(v.to_python())
+        except (TypeError, ValueError):
+            return None
+    return out
+
+
+def _qtrim(p):
+    p = list(p)
+    while len(p) > 1 and p[-1] == 0:
+        p.pop()
+    return p
+
+
+def _qadd(p, q):
+    n = max(len(p), len(q))
+    return _qtrim([(p[i] if i < len(p) else 0) + (q[i] if i < len(q) else 0) for i in range(n)])
+
+
+def _qmul(p, q):
+    from fractions import Fraction
+    out = [Fraction(0)] * (len(p) + len(q) - 1)
+    for i, a in enumerate(p):
+        if a:
+            for j, b in enumerate(q):
+                out[i + j] += a * b
+    return _qtrim(out)
+
+
+def _qder(p):
+    from fractions import Fraction
+    return _qtrim([i * c for i, c in enumerate(p)][1:] or [Fraction(0)])
+
+
+def _qdivmod(a, b):
+    from .integrate_fast import _qdivmod as dm
+    q, r = dm(a, _qtrim(b))
+    return _qtrim(q), _qtrim(r or [0])
+
+
+def _qroots(p):
+    """Rational roots of p (each once) and the cofactor without them."""
+    from fractions import Fraction
+    from math import lcm
+    roots = []
+    p = _qtrim(p)
+    while len(p) > 1:
+        den = 1
+        for c in p:
+            den = lcm(den, c.denominator)
+        ints = [int(c * den) for c in p]
+        k = next(i for i, c in enumerate(ints) if c)
+        if k:
+            roots.append(Fraction(0))
+            p = _qtrim(p[k:])
+            continue
+        a0, an = abs(ints[0]), abs(ints[-1])
+        if a0 > 10 ** 6 or an > 10 ** 6:
+            break
+        found = None
+        for num in [d for d in range(1, a0 + 1) if a0 % d == 0]:
+            for dd in [d for d in range(1, an + 1) if an % d == 0]:
+                for r in (Fraction(num, dd), Fraction(-num, dd)):
+                    v = Fraction(0)
+                    for c in reversed(p):
+                        v = v * r + c
+                    if v == 0:
+                        found = r
+                        break
+                if found is not None:
+                    break
+            if found is not None:
+                break
+        if found is None:
+            break
+        roots.append(found)
+        p, _ = _qdivmod(p, [-found, Fraction(1)])
+    return roots, p
+
+
+def _qsolve(rows, nvars):
+    """A solution of the linear system rows (each [coefficients..., rhs]) over Q (free unknowns 0), or None."""
+    from fractions import Fraction
+    rows = [list(r) for r in rows]
+    piv = []
+    r = 0
+    for c in range(nvars):
+        k = next((i for i in range(r, len(rows)) if rows[i][c] != 0), None)
+        if k is None:
+            continue
+        rows[r], rows[k] = rows[k], rows[r]
+        inv = 1 / rows[r][c]
+        rows[r] = [v * inv for v in rows[r]]
+        for i in range(len(rows)):
+            if i != r and rows[i][c] != 0:
+                f = rows[i][c]
+                rows[i] = [a - f * b for a, b in zip(rows[i], rows[r])]
+        piv.append(c)
+        r += 1
+    if any(all(v == 0 for v in row[:-1]) and row[-1] != 0 for row in rows[r:]):
+        return None
+    sol = [Fraction(0)] * nvars
+    for i, c in enumerate(piv):
+        sol[c] = rows[i][-1]
+    return sol
+
+
+def _qexpr(p, x):
+    """sum p[i] x^i as an integer polynomial in factored form times its rational content."""
+    from fractions import Fraction
+    from math import gcd, lcm
+    den = 1
+    for c in p:
+        den = lcm(den, Fraction(c).denominator)
+    ints = [int(c * den) for c in p]
+    g = 0
+    for c in ints:
+        g = gcd(g, c)
+    g = g or 1
+    if ints and ints[-1] < 0:
+        g = -g
+    body = sum((number(c // g) * x ** i for i, c in enumerate(ints) if c), number(0))
+    return factor(body), Fraction(g, den)
+
+
+def _reduction_fast(y1: Expr, b1: Expr, x: Expr):
+    """y2 = y1 int exp(-int b1) / y1^2 for a polynomial y1 by the linear system above, or None (outside the class)."""
+    from fractions import Fraction
+    from .api import coefficients, denominator, erf, erfi, expIntegralEi, numerator, pi, sqrt
+    Y = _qp(y1, x)
+    B, A = _qp(numerator(together(b1)), x), _qp(denominator(together(b1)), x)
+    if Y is None or B is None or A is None or len(Y) < 2 and Y[0] == 0:
+        return None
+    # b1 = P0 + R / A, R / A = sum r_i / (x - a_i) over the simple rational roots of A
+    P0, R = _qdivmod(B, A)
+    roots, rest = _qroots(A)
+    if len(rest) > 1 or len(set(roots)) != len(roots):
+        return None
+    dA = _qder(A)
+    hnum, hden = [Fraction(1)], [Fraction(1)]
+    for a in roots:
+        ev = lambda q: sum((c * a ** i for i, c in enumerate(q)), Fraction(0))     # noqa: E731
+        r = ev(R) / ev(dA)
+        if r.denominator != 1:
+            return None
+        lin = [-a, Fraction(1)]
+        for _ in range(abs(int(r))):
+            if r > 0:
+                hden = _qmul(hden, lin)          # W has (x - a)^(-r)
+            else:
+                hnum = _qmul(hnum, lin)
+    p = _qtrim([Fraction(0)] + [-c / (i + 1) for i, c in enumerate(P0)])         # p = -int P0
+    dp = len(p) - 1 if any(p) else 0
+    if dp > 2:
+        return None
+    N, Dn = hnum, _qmul(_qmul(Y, Y), hden)
+    from .integrate_fast import _qgcd
+    E = _qtrim(_qgcd(Dn, _qder(Dn)))
+    F, r0 = _qdivmod(Dn, E)
+    dE = _qder(E)
+    EF, r1 = _qdivmod(_qmul(dE, F), E)
+    if any(r0) or any(r1):
+        return None
+    pp = _qder(p)
+    rem = []                                      # (polynomial Dn * g, kind, a) for the remainder integrands g
+    if dp == 2:
+        rem.append((Dn, "erf", None))
+    elif dp <= 1:
+        froots, _ = _qroots(F)
+        for a in froots:
+            q, _ = _qdivmod(Dn, [-a, Fraction(1)])
+            rem.append((q, "ei" if dp == 1 else "log", a))
+    m = max(len(N), len(Dn)) - len(F) - max(dp - 1, 0) + 2
+    m = max(m, len(E) + 1, 1)
+    # the columns: Q = sum q_k x^k contributes x^k' F + x^k (p' F - E' F / E)
+    L = _qadd(_qmul(pp, F), [-c for c in EF])
+    cols = []
+    for k in range(m):
+        xk = [Fraction(0)] * k + [Fraction(1)]
+        cols.append(_qadd(_qmul(_qder(xk), F) if k else [Fraction(0)], _qmul(xk, L)))
+    cols += [g for g, _, _ in rem]
+    n = max(len(c) for c in cols + [N])
+    rows = [[(c[i] if i < len(c) else Fraction(0)) for c in cols] + [N[i] if i < len(N) else Fraction(0)]
+            for i in range(n)]
+    sol = _qsolve(rows, len(cols))
+    if sol is None:
+        return None
+    Q = _qtrim(sol[:m])
+    # y2 = y1 Q / E exp(p) + sum c y1 S
+    terms = []
+    ep = exp(_qexpr(p, x)[0] * _qexpr(p, x)[1]) if any(p) else number(1)
+    YQ = _qmul(Y, Q)
+    q, r_ = _qdivmod(YQ, E)
+    if any(Q):
+        if any(r_):
+            num_, cn = _qexpr(YQ, x)
+            den_, cd = _qexpr(E, x)
+            terms.append((cn / cd, num_ / den_ * ep))
+        else:
+            e_, c_ = _qexpr(q, x)
+            terms.append((c_, e_ * ep))
+    ye, yc = _qexpr(Y, x)
+    if dp == 2 and sol[m]:
+        al, be, ga = p[2], p[1], p[0]
+        u = [be / (2 * al), Fraction(1)]
+        sa = sqrt(_qnum(abs(al)))
+        shift = ga - be * be / (4 * al)
+        arg = expand(sa * (x + _qnum(u[0])))
+        sp = (erfi if al > 0 else erf)(arg) * sqrt(pi)
+        c = sol[m] * yc / 2
+        if sa.kind == "number":
+            c = c / Fraction(sa.to_python())
+        else:
+            sp = sp / sa
+        if shift:
+            sp = sp * exp(_qnum(shift))
+        terms.append((c, ye * sp))
+    elif dp <= 1:
+        logs = [(c, a) for (g, kind, a), c in zip(rem, sol[m:]) if c and kind == "log"]
+        if logs and len({abs(c) for c, _ in logs}) == 1:     # (log(x - 1) - log(x + 1)) as Mathematica groups them
+            c0 = abs(logs[0][0])
+            terms.append((c0 * yc, ye * sum(((1 if c > 0 else -1) * log(x - _qnum(a) if a else x) for c, a in logs),
+                                            number(0))))
+            rem = [r_ for r_ in rem if r_[1] != "log"]
+        for (g, kind, a), c in zip(rem, sol[m:]):
+            if not c:
+                continue
+            xa = x - _qnum(a) if a else x
+            if kind == "log":
+                sp = log(xa)
+            else:
+                lam, mu = p[1], p[0]
+                sp = expIntegralEi(expand(_qnum(lam) * xa))
+                if lam * a + mu:
+                    sp = sp * exp(_qnum(lam * a + mu))
+            terms.append((c * yc, ye * sp))
+    if not terms:
+        return None
+    from math import gcd, lcm
+    den = 1
+    for c, _ in terms:
+        den = lcm(den, c.denominator)
+    g = 0
+    for c, _ in terms:
+        g = gcd(g, int(c * den))
+    scale = Fraction(g, den)
+    out = sum((_qnum(c / scale) * t for c, t in terms), number(0))
+    return out
+
+
+def _qnum(c):
+    from fractions import Fraction
+    c = Fraction(c)
+    return number(c.numerator) if c.denominator == 1 else rational(c.numerator, c.denominator)
 
 
 def _int_value(r: Expr) -> Expr:
@@ -2962,6 +3544,7 @@ def _basis(roots, x, euler: bool):
 
 
 _NUMERIC_OK = _contextvars.ContextVar("wolfsymb_dsolve_numeric_ok", default=False)
+_FINAL_FORM = _contextvars.ContextVar("wolfsymb_dsolve_final_form", default=False)
 
 
 @_sf_scoped(fast=True)
@@ -3000,6 +3583,7 @@ def dsolve(eq, func, *conditions):
     from .odeclasses import DOMAINS
     VERIFIED.set(False)
     _NUMERIC_OK.set(False)
+    _FINAL_FORM.set(False)
     DOMAINS.set({})
     if order == 1:
         y0, y1 = syms[0], syms[1]
@@ -3045,12 +3629,14 @@ def dsolve(eq, func, *conditions):
             out.append(s)
             doms.append(DOMAINS.get().get(str(s)))
             continue
-        if _NUMERIC_OK.get():                       # polynomial basis + erf/Ei/log second solution: certified numeric check
-            if _numeric_zero(substitute_function(expr, func, s)):
+        if _NUMERIC_OK.get():                       # polynomial basis + erf/Ei/log second solution: exact residual
+            res = substitute_function(expr, func, s)  # in Q(x)(roots)[T] (integrate_fast.exact_zero), else numeric
+            if exact_zero(res, x) or _numeric_zero(res):
                 out.append(s)
                 doms.append(cond)
                 continue
-        s = simplify_full(s, True)
+        if not _FINAL_FORM.get():                   # (Clairaut's C x + f(C) and envelopes are already in final form)
+            s = simplify_full(s, True)
         residual = substitute_function(expr, func, s)
         if _has_hypergeometric(s):                  # HG-11: numerical check at points inside |x| < 1
             from .hypergeom.recognize import residual_zero

@@ -1,6 +1,6 @@
 # solve_sensitivities
 
-> `solve_sensitivities(system, interval, initial, *, parameters=(), initial_state=False, initial_jacobian=None, parameter_jacobian=None, **options)`
+> `solve_sensitivities(system, interval, initial, *, parameters=(), initial_state=False, initial_jacobian=None, parameter_jacobian=None, **options)`  
 > Integrate a smooth real IVP and first forward parameter/initial-state derivatives.
 
 *Module:* `wolfsymb`

@@ -1,36 +1,58 @@
-"""``galois_group``: the Galois group of an irreducible polynomial over Q of degree <= 7 (core plan C1b).
+"""``galois_group``: the Galois group of an irreducible polynomial over Q of degree <= 11 (core plan C1b).
 
 >>> from wolfsymb import parse
 >>> from wolfsymb.galois import galois_group
 >>> galois_group(parse("x^5 - 5*x + 12"))
-TransitiveGroup(5, 3)
+TransitiveGroup(5, 2)
 
 The result is a :class:`GaloisGroup` that names the group by its transitive-group number ``TransitiveGroup(n, k)``
 (the numbering of the Butler-McKay / Hulpke tables, as used by GAP and the LMFDB), with its order, a readable name,
-whether it is solvable, and generators as permutations of the roots in Mathematica's ``Root`` order. (Mathematica 15
-has the symbol ``GaloisGroup`` but no implementation, so there is no reference output; the groups were checked
-against the discriminant, the Frobenius cycle types and known examples, see tests/unit/test_galois.py.)
+whether it is solvable, and generators as permutations of the roots in Mathematica's ``Root`` order (the
+labelling Gal = p T(n, k) p^-1 comes from the resolvents, see ``root_permutation``). (Mathematica 15 has the symbol
+``GaloisGroup`` but no implementation, so there is no reference output; degree <= 7 was checked against the
+discriminant, the Frobenius cycle types and classical examples, degree 8 to 11 against 80 number fields of the LMFDB
+with their stated groups, tests/differential/galois.)
 
 **Method.** (1) Frobenius/Chebotarev filter: for primes p with f squarefree mod p, the degrees of the irreducible
 factors of f mod p (distinct-degree factorisation) give a cycle type of the group; every candidate group must
 contain all the observed types, which already decides most cases; the types seen are a rigorous lower bound.
-(2) Stauduhar's relative-resolvent descent, in the form of a containment test: for a candidate transitive group H
-of S_n take an invariant F_H (a sum over H of a monomial x^a, with exponent vector a chosen so that the stabiliser
-of F_H is exactly H); the group G of f lies in a conjugate of H iff some F_H(tau x) (tau over the cosets S_n/H) is
-an integer, tested on roots computed to a precision determined from a root bound. The candidates are tried by
-increasing order, so the first success is G. (3) When two values F_H(tau x) coincide (a resolvent with a repeated
-root), a Tschirnhaus transformation y = g(x) with a small integer polynomial g is applied to the roots until they
-are distinct (Cohen, A Course in Computational Algebraic Number Theory, GTM 138, section 6.3). A_n and S_n are
-decided by the discriminant being a square. The integrality test is numerical with a margin of more than 20 digits
-and is cross-checked against the Frobenius cycle types (a contradiction raises an error).
+(2) Degree <= 7: Stauduhar's resolvents as a containment test: for a candidate transitive group H of S_n take an
+invariant F_H (a sum over H of a monomial x^a, with exponent vector a chosen so that the stabiliser of F_H is
+exactly H); the group G of f lies in a conjugate of H iff some F_H(tau x) (tau over the cosets S_n/H) is an
+integer; the candidates are tried by increasing order, so the first success is G. (3) Degree 8 to 11: Stauduhar's
+descent (as organised by Geissler-Kluners 2000 and Fieker-Kluners 2014): start from S_n or A_n (discriminant),
+and for each maximal transitive subgroup H of the current group G (up to G-conjugacy; precomputed tables) that can
+still contain a candidate, evaluate a G-relative invariant of H (the orbit sum of a monomial whose stabiliser in G
+is exactly H) on the cosets of G/H; an integral value at tau means Gal <= tau H tau^-1, the roots are relabelled
+and the descent continues in H; when no maximal subgroup gives an integer, Gal = G. The cheapest test (cosets
+times degree times orbit size) is tried first. The values are screened in double precision (numpy) with a
+rounding bound and the integral one is confirmed in mpmath at a precision from the root bound. Degree 11 with an
+odd discriminant (D11, AGL(1, 11) or S11): a p-adic test with "short cosets" (Fieker-Kluners): for a prime p with f
+irreducible mod p, the p-adic roots y_j = Frob^j(y_0) (unramified extension of degree 11, Hensel lifting) admit
+only one coset of AGL(1, 11) containing the Frobenius, so one invariant value decides solvability, and an S11
+coincidence is excluded by one transposed value. (4) When two values coincide (a resolvent with a repeated root),
+a Tschirnhaus transformation y = g(x) with a small integer polynomial g, of growing degree, is applied to the roots
+until they are distinct (Cohen, A Course in Computational Algebraic Number Theory, GTM 138, section 6.3). The
+integrality test is numerical with a margin of more than 20 digits (or exact p-adic with a margin of 2^80) and
+is cross-checked against the Frobenius cycle types (a contradiction raises an error).
+
+**Tables.** Transitive groups of degree <= 7 are written from their generators here; degree 8 to 11 come from
+_transitive_groups.py, generated by tools/make_transitive_groups.py: every transitive group of S_n is constructed
+inside a maximal wreath product or one of a few primitive groups by enumerating 2-generated subgroups up to
+conjugacy and cyclic extension, reduced to S_n-conjugacy classes; the numbering is matched to the LMFDB by a
+conjugacy test (the LMFDB data is used only for that check); the lattice of maximal transitive subgroups and the
+relative invariants are computed there as well. No GAP code or data is used.
 
 **Credits.** Stauduhar, The determination of Galois groups, Math. Comp. 27 (1973); Soicher and McKay, Computing
 Galois groups over the rationals, J. Number Theory 20 (1985); Geissler and Kluners, Galois group computation for
-rational polynomials, J. Symbolic Comput. 30 (2000); Cohen, GTM 138, section 6.3; Dummit, Solving solvable quintics,
-Math. Comp. 57 (1991) for the F20 test. The tables of transitive groups of degree <= 7 are reconstructed from their
-generators (Butler and McKay, The transitive groups of degree up to eleven, 1983; numbering as in the LMFDB).
-Reimplemented from the papers; no PARI/GAP code is used. Complexity: n!/|H| resolvent values of |H| monomials each
-per candidate H (at most 720 x 7 terms for n <= 7), plus O(p^2 log p) per prime for the factorisation pattern.
+rational polynomials, J. Symbolic Comput. 30 (2000); Fieker and Kluners, Computation of Galois groups of rational
+polynomials, LMS J. Comput. Math. 17 (2014) 141-158 (descent through maximal subgroups, p-adic roots, short
+cosets); Cohen, GTM 138, section 6.3; Dummit, Solving solvable quintics, Math. Comp. 57 (1991) for the F20 test;
+Butler and McKay, The transitive groups of degree up to eleven, Comm. Algebra 11 (1983); Neubueser (1960) for the
+cyclic extension method. Reimplemented from the papers; no PARI/GAP/Magma code is used. Complexity: degree <= 7,
+n!/|H| resolvent values of |H| monomials per candidate; degree 8 to 11, per descent step |G : H| values of an
+invariant with a few to a few hundred monomials (at most 5040 cosets, S11/M11), plus O(p^2 log p) per prime for
+the factorisation pattern.
 """
 
 from __future__ import annotations
@@ -166,6 +188,8 @@ def _group_gens(n, k):
             [c6((0, 1, 2)), c6((1, 2, 3, 4, 5))],
             [c6((0, 1, 2, 3, 4, 5)), c6((0, 1))],
         ][k - 1]
+    if 8 <= n <= 11:
+        return [list(g) for g in _tg(n)["gens"][k - 1]]
     if n == 7:
         c7 = lambda *c: _cyc(7, *c)  # noqa: E731
         return [[_affine(7, 1, 1)], [_affine(7, 1, 1), _affine(7, 6, 0)], [_affine(7, 1, 1), _affine(7, 2, 0)],
@@ -216,7 +240,22 @@ def _perm_cycle_type(p):
     return tuple(sorted(out, reverse=True))
 
 
+def _partitions(n, mx=None):
+    mx = n if mx is None else mx
+    if n == 0:
+        yield ()
+        return
+    for k in range(min(n, mx), 0, -1):
+        for rest in _partitions(n - k, k):
+            yield (k,) + rest
+
+
 def _types(n, k):
+    if n >= 8:
+        tg = _tg(n)
+        if k >= tg["N"] - 1:
+            return {t for t in _partitions(n) if k == tg["N"] or _is_even_type(t)}
+        return tg["types"][k - 1]
     if (n, k) not in _cycle_types:
         _cycle_types[(n, k)] = {_perm_cycle_type(p) for p in _elems(n, k)}
     return _cycle_types[(n, k)]
@@ -229,16 +268,46 @@ def _is_even_type(t):
 class GaloisGroup:
     """A transitive group ``TransitiveGroup(degree, index)`` as the Galois group of a polynomial."""
 
-    def __init__(self, degree, index, cycle_types=(), tschirnhaus=False):
+    def __init__(self, degree, index, cycle_types=(), tschirnhaus=False, coeffs=None, perm=None):
         self.degree = degree
         self.index = index
-        self.order, self.name, self.solvable = _INFO[degree][index - 1]
+        if degree <= 7:
+            self.order, self.name, self.solvable = _INFO[degree][index - 1]
+        else:
+            tg = _tg(degree)
+            self.order = tg["orders"][index - 1]
+            self.name = tg["names"][index - 1]
+            self.solvable = bool(tg["solvable"][index - 1])
         self.observed_cycle_types = tuple(sorted(cycle_types, reverse=True))
         self.used_tschirnhaus = tschirnhaus
+        self._coeffs = coeffs
+        self._perm = perm
+
+    def root_permutation(self):
+        """When the group came from a polynomial: the permutation p with Gal = p T(n, k) p^-1 acting on the roots
+        in Mathematica's Root order (images of 0..n-1), computed by the resolvents on demand (None for degree 2 and
+        for degree 11 groups decided p-adically)."""
+        if self._coeffs is None:
+            return None
+        if self._perm is None and self.degree <= 7:
+            ok, _, self._perm = _contains_conjugate(self._coeffs, self.degree, self.index, random.Random(7))
+            if not ok:
+                raise UnsupportedDomainError("galois_group: the labelling resolvent failed (internal error)")
+        if self._perm is None:
+            even = self.index == _tg(self.degree)["N"] - 1 or self.index in _tg(self.degree)["even"]
+            _, self._perm = _descent(self._coeffs, self.degree, {self.index}, even)
+        return self._perm
 
     def generators(self):
-        """Generators as permutations of 1..n (images of 1..n), roots in Mathematica's Root order."""
-        return [tuple(i + 1 for i in g) for g in _group_gens(self.degree, self.index)]
+        """Generators as permutations of 1..n (images of 1..n). For degree >= 8 groups computed from a polynomial
+        they act on the roots in Mathematica's Root order (Gal = p T p^-1, see root_permutation); otherwise they
+        are the generators of the table group TransitiveGroup(n, k)."""
+        gens = _group_gens(self.degree, self.index)
+        p = self.root_permutation()
+        if p is not None:
+            pi = _perm_inv(p)
+            gens = [_perm_mul(_perm_mul(p, g), pi) for g in gens]
+        return [tuple(i + 1 for i in g) for g in gens]
 
     def is_solvable(self):
         return self.solvable
@@ -261,9 +330,13 @@ class GaloisGroup:
 
 
 def transitive_group(n: int, k: int) -> GaloisGroup:
-    """The transitive group ``TransitiveGroup(n, k)`` (n <= 7)."""
+    """The transitive group ``TransitiveGroup(n, k)`` (2 <= n <= 11, LMFDB numbering)."""
+    if 8 <= n <= 11:
+        if not 1 <= k <= _tg(n)["N"]:
+            raise UnsupportedDomainError(f"no transitive group ({n}, {k}): degree {n} has {_tg(n)['N']}")
+        return GaloisGroup(n, k)
     if n not in _COUNT or not 1 <= k <= _COUNT[n]:
-        raise UnsupportedDomainError(f"no transitive group ({n}, {k}) in the tables (degree <= 7)")
+        raise UnsupportedDomainError(f"no transitive group ({n}, {k}) in the tables (degree 2 to 11)")
     return GaloisGroup(n, k)
 
 
@@ -428,8 +501,12 @@ def _cosets(n, k):
     allp = list(itertools.permutations(range(n)))
     nco = len(allp) // len(H)
     rng = random.Random(1234 + 10 * n + k)
-    for attempt in range(400):
-        a = tuple(rng.sample(range(n + 2), n)) if attempt % 2 == 0 else tuple(rng.randrange(0, n) for _ in range(n))
+    # low-degree exponent vectors first (entries 0..3, increasing degree: the resolvent values stay small enough for
+    # double-precision screening), then the generic ones
+    small = sorted({tuple(rng.randrange(0, 4) for _ in range(n)) for _ in range(150)}, key=lambda v: (sum(v), v))
+    tries = small[:60] + [tuple(rng.sample(range(n + 2), n)) if i % 2 == 0 else tuple(rng.randrange(0, n) for _ in range(n))
+                          for i in range(400)]
+    for a in tries:
 
         def mono(s):
             sinv = [0] * n
@@ -497,14 +574,31 @@ def _distinct(vals, tol):
     return True
 
 
+def _coset_positions(n, k):
+    """numpy index array pos[c, h, i] = s_c(h(i)) for the coset representatives s_c of S_n / T(n, k)."""
+    key = ("pos", n, k)
+    if key not in _elements:
+        import numpy as np
+        a, reps = _cosets(n, k)
+        H = sorted(_elems(n, k))
+        Ha = np.array(H, dtype=np.int64)                                 # (|H|, n)
+        R = np.array(reps, dtype=np.int64)                               # (cosets, n)
+        _elements[key] = R[:, Ha]                                        # (cosets, |H|, n): s(h(i))
+    return _elements[key]
+
+
 def _contains_conjugate(cs, n, k, rng):
-    """(found, used_tschirnhaus): does the group of cs lie in a conjugate of TransitiveGroup(n, k)?"""
+    """(found, used_tschirnhaus, s): does the group of cs lie in a conjugate s T(n, k) s^-1 of TransitiveGroup(n, k)?
+    The values F_H(s y) are screened in double precision (numpy) with a rounding bound when that bound is small,
+    the integral one confirmed in mpmath at a precision from the root bound; otherwise every value is computed in
+    mpmath."""
     import mpmath
+    import numpy as np
     lead = cs[-1]
     a, reps = _cosets(n, k)
     nroots_bound = 1 + max(abs(c) for c in cs[:-1]) / abs(lead)
     used = False
-    tcoef = None
+    xs_c = None
     for attempt in range(60):
         # y = g(lead x) with g an integer polynomial; attempt 0 is the identity
         if attempt == 0:
@@ -518,6 +612,53 @@ def _contains_conjugate(cs, n, k, rng):
         ymax = sum(abs(c) * (abs(lead) * nroots_bound) ** i for i, c in enumerate(g))
         size = len(_elems(n, k)) * ymax ** sum(a)
         dps = int(log10(size + 1) * 2) + 40
+        if xs_c is None:
+            xs_c = np.array([complex(float(e[2]), float(e[3])) for e in (r.enclosure(80) for r in _roots_alg(cs))])
+        yc = sum(c * (xs_c * lead) ** i for i, c in enumerate(g))
+        pos = _coset_positions(n, k)
+        T = np.ones(pos.shape[:2], dtype=np.complex128)
+        for i in range(n):
+            if a[i]:
+                T = T * yc[pos[:, :, i]] ** a[i]
+        vals = T.sum(axis=1)
+        eps = np.abs(T).sum(axis=1) * (4 * sum(a) + 8) * 2.2e-16 + 1e-300
+        if np.all(np.isfinite(vals)) and float(eps.max()) < 1e-3:
+            if min(abs(yc[i] - yc[j]) for i in range(n) for j in range(i)) < 1e-6 * (1 + float(np.abs(yc).max())):
+                continue
+            # pairwise separation of the values (sorted by real part, compare within the rounding window)
+            order = np.argsort(vals.real)
+            sv, se = vals[order], eps[order]
+            clash = False
+            for i in range(len(sv) - 1):
+                j = i + 1
+                while j < len(sv) and sv[j].real - sv[i].real <= 64 * (se[i] + se[j]):
+                    if abs(sv[j] - sv[i]) <= 64 * (se[i] + se[j]):
+                        clash = True
+                        break
+                    j += 1
+                if clash:
+                    break
+            if clash:
+                continue
+            near = (np.abs(vals.imag) <= 64 * eps) & (np.abs(vals.real - np.round(vals.real)) <= 64 * eps)
+            hits = [int(c) for c in np.nonzero(near)[0]]
+            if not hits:
+                return False, used, None
+            mpmath.mp.dps = dps + 10
+            xs = _roots_mp(cs, dps)
+            y = [sum((c * (r * lead) ** i for i, c in enumerate(g)), mpmath.mpc(0)) for r in xs]
+            tol = mpmath.mpf(10) ** (-dps // 2)
+            for c in hits:
+                v = mpmath.mpc(0)
+                for hrow in pos[c]:
+                    t = mpmath.mpc(1)
+                    for i in range(n):
+                        if a[i]:
+                            t *= y[int(hrow[i])] ** a[i]
+                    v += t
+                if abs(v.real - mpmath.nint(v.real)) < tol and abs(v.imag) < tol:
+                    return True, used, reps[c]
+            return False, used, None
         mpmath.mp.dps = dps + 10
         xs = _roots_mp(cs, dps)
         y = []
@@ -530,14 +671,18 @@ def _contains_conjugate(cs, n, k, rng):
         vals = _resolvent_values(cs, n, k, y, dps)
         if not _distinct(vals, mpmath.mpf(10) ** (-dps // 3)):
             continue
-        tcoef = g
         tol = mpmath.mpf(10) ** (-dps // 2)
-        for v in vals:
+        for v, s in zip(vals, reps):
             r = mpmath.nint(v.real)
             if abs(v.real - r) < tol and abs(v.imag) < tol:
-                return True, used
-        return False, used
+                return True, used, s
+        return False, used, None
     raise UnsupportedDomainError("galois_group: no Tschirnhaus transformation separated the resolvent")
+
+
+def _roots_alg(cs):
+    from .algebraic import AlgNum
+    return AlgNum.all_roots([str(c) for c in cs])
 
 
 @_keep_mp_precision
@@ -549,8 +694,8 @@ def galois_group(poly, x=None) -> GaloisGroup:
     TransitiveGroup(5, 3)"""
     cs = _poly_int(poly, x)
     n = len(cs) - 1
-    if n < 2 or n > 7:
-        raise UnsupportedDomainError("galois_group: degree 2 to 7 only")
+    if n < 2 or n > 11:
+        raise UnsupportedDomainError("galois_group: degree 2 to 11 only")
     x_ = api.symbol("wsGaloisVar")
     ex = api.number(0)
     for i, c in enumerate(cs):
@@ -560,7 +705,9 @@ def galois_group(poly, x=None) -> GaloisGroup:
     if sum(1 for t in parts if t.kind != "number") != 1 or any(t.kind == "pow" for t in parts):
         raise UnsupportedDomainError("galois_group: the polynomial must be irreducible over Q")
     if n == 2:
-        return GaloisGroup(2, 1)
+        return GaloisGroup(2, 1, coeffs=cs, perm=(0, 1))
+    if n >= 8:
+        return _galois_big(cs, n)
     types = frobenius_cycle_types(cs)
     even = _disc_is_square(cs)
     cands = []
@@ -573,19 +720,20 @@ def galois_group(poly, x=None) -> GaloisGroup:
     rng = random.Random(7)
     top = _COUNT[n]
     alt = {2: 1, 3: 1, 4: 4, 5: 4, 6: 15, 7: 6}[n]
+    idp = tuple(range(n))
     for k in cands:
         if k == top:
-            return GaloisGroup(n, k, types)
+            return GaloisGroup(n, k, types, coeffs=cs, perm=idp)
         if k == alt:
             if even:
-                return GaloisGroup(n, k, types)
+                return GaloisGroup(n, k, types, coeffs=cs, perm=idp)
             continue
         if len(cands) == 1:
-            return GaloisGroup(n, k, types)
-        ok, used = _contains_conjugate(cs, n, k, rng)
+            return GaloisGroup(n, k, types, coeffs=cs)
+        ok, used, perm = _contains_conjugate(cs, n, k, rng)
         if ok:
-            return GaloisGroup(n, k, types, used)
-    return GaloisGroup(n, top, types)
+            return GaloisGroup(n, k, types, used, coeffs=cs, perm=perm)
+    return GaloisGroup(n, top, types, coeffs=cs, perm=idp)
 
 
 def _s_galois_group(p, x=None, *opts):
@@ -600,3 +748,636 @@ SCRIPT_FUNCTIONS = {
     "galoisGroup": _s_galois_group,
     "transitiveGroup": _s_transitive_group,
 }
+
+
+# ------------------------------------------------------------------------------------------------ degree 8 to 11
+
+_TG: dict = {}
+
+
+def _pdec(s):
+    return tuple(int(c, 12) for c in s)
+
+
+def _tg(n):
+    """Parsed tables of the transitive groups of degree n (8 <= n <= 11), see _transitive_groups.py."""
+    if n in _TG:
+        return _TG[n]
+    from ._transitive_groups import DATA
+    if n not in DATA:
+        raise UnsupportedDomainError(f"galois_group: no transitive-group tables for degree {n}")
+    d = DATA[n]
+    N = len(d["orders"])
+    tg = {
+        "N": N,
+        "names": d["names"],
+        "orders": d["orders"],
+        "gens": [[_pdec(s) for s in gs] for gs in d["gens"]],
+        "types": [None if t is None else {tuple(int(c) for c in x.split(".")) for x in t} for t in d["types"]],
+        "solvable": d["solvable"],
+        "max": {int(k): [(j, _pdec(s), tuple(M)) for j, s, M in v] for k, v in d["max"].items()},
+        "top_even": [(j, None if M is None else tuple(M)) for j, M in d["top_even"]],
+        "top_odd": [(j, None if M is None else tuple(M)) for j, M in d["top_odd"]],
+    }
+    below = {}
+
+    def bl(k):
+        if k not in below:
+            s = {k}
+            for j, _, _ in tg["max"].get(k, []):
+                s |= bl(j)
+            below[k] = s
+        return below[k]
+    for k in range(1, N - 1):
+        bl(k)
+    below[N - 1] = {N - 1}.union(*(bl(j) for j, _ in tg["top_even"]))
+    below[N] = set(range(1, N + 1))
+    tg["below"] = below
+    tg["even"] = {k for k in range(1, N - 1) if all(_is_even_type(_perm_cycle_type(g)) for g in tg["gens"][k - 1])}
+    _TG[n] = tg
+    return tg
+
+
+def _perm_mul(a, b):
+    """(a b)(i) = a(b(i))."""
+    return tuple(a[i] for i in b)
+
+
+def _perm_inv(a):
+    r = [0] * len(a)
+    for i, v in enumerate(a):
+        r[v] = i
+    return tuple(r)
+
+
+def _orbit_keys(M, E_gens, G_gens, expected):
+    """The cosets of E in G through the relative invariant F = sum over the E-orbit of the monomial x^M: returns
+    (taus, keys, monos) with tau running over a transversal of G/E (tau F(x) = F(x_tau(0), ...)), keys[c] the
+    monomials of tau_c F as indices into monos (exponent tuples), or None when the orbit does not have the expected
+    size (the stabiliser of F in G is not E). The permutation action on monomials is memoised per generator."""
+    n = len(M)
+    monos = [M]
+    ids = {M: 0}
+
+    def image(g, i):
+        x = monos[i]
+        v = [0] * n
+        for j, e in enumerate(x):
+            v[g[j]] = e
+        y = tuple(v)
+        k = ids.get(y)
+        if k is None:
+            k = ids[y] = len(monos)
+            monos.append(y)
+        return k
+    orb = {0}
+    st = [0]
+    while st:
+        x = st.pop()
+        for g in E_gens:
+            y = image(g, x)
+            if y not in orb:
+                orb.add(y)
+                st.append(y)
+    key0 = frozenset(orb)
+    memo = [dict() for _ in G_gens]
+    idp = tuple(range(n))
+    seen = {key0: idp}
+    st = [key0]
+    while st:
+        k = st.pop()
+        tau = seen[k]
+        for gi, g in enumerate(G_gens):
+            mm = memo[gi]
+            out = []
+            for m in k:
+                r = mm.get(m)
+                if r is None:
+                    r = mm[m] = image(g, m)
+                out.append(r)
+            k2 = frozenset(out)
+            if k2 not in seen:
+                seen[k2] = _perm_mul(g, tau)
+                if len(seen) > expected:
+                    return None
+                st.append(k2)
+    if len(seen) != expected:
+        return None
+    return list(seen.values()), [list(k) for k in seen], monos
+
+
+def _orbit_len(M, gens):
+    """The size of the orbit of the exponent vector M under the group generated by gens."""
+    n = len(M)
+    orb = {M}
+    st = [M]
+    while st:
+        x = st.pop()
+        for g in gens:
+            v = [0] * n
+            for i, e in enumerate(x):
+                v[g[i]] = e
+            y = tuple(v)
+            if y not in orb:
+                orb.add(y)
+                st.append(y)
+    return len(orb)
+
+
+def _eval_keys(keys, monos, y):
+    """Values (complex128) and absolute sums of the invariants sum_{m in key} prod_i y_i^m_i for each key."""
+    import numpy as np
+    n = len(y)
+    E = np.array(monos, dtype=np.int16)                                # (monomials, n)
+    emax = int(E.max())
+    yv = np.asarray(y, dtype=np.complex128)
+    P = np.ones((n, emax + 1), dtype=np.complex128)
+    for e in range(1, emax + 1):
+        P[:, e] = P[:, e - 1] * yv
+    mv = P[np.arange(n)[None, :], E].prod(axis=1)                      # value of each monomial
+    K = np.asarray(keys, dtype=np.int64)
+    T = mv[K]
+    return T.sum(axis=1), np.abs(T).sum(axis=1)
+
+
+def _value_mp(key, y_mp, monos):
+    import mpmath
+    tot = mpmath.mpc(0)
+    for mi in key:
+        mono = monos[mi]
+        t = mpmath.mpc(1)
+        for i, e in enumerate(mono):
+            if e:
+                t *= y_mp[i] ** e
+        tot += t
+    return tot
+
+
+class _Roots:
+    """The roots of the monic integral polynomial h (y = lead x), in Mathematica's Root order, with a Tschirnhaus
+    transformation z = g(y) (identity first) and a current labelling (z_i of position i is root perm[i])."""
+
+    def __init__(self, cs):
+        self.cs = cs
+        lead = cs[-1]
+        n = len(cs) - 1
+        self.h = [cs[i] * lead ** (n - 1 - i) for i in range(n)] + [1]
+        self.base = AlgNumRoots(self.h)
+        self.bound = 1 + max(abs(c) for c in self.h[:-1])
+        self.g = (0, 1)
+        self.perm = tuple(range(n))
+        self.rng = random.Random(17)
+        self._mp = {}
+
+    def tschirnhaus(self):
+        """A new random transformation z = g(y), of degree growing with the number of attempts up to n - 1 (structured
+        polynomials such as x^8 - 2 need the full degree: a quadratic invariant can vanish on the span of the low
+        powers of the roots)."""
+        n = len(self.h) - 1
+        self.tries = getattr(self, "tries", 0) + 1
+        deg = min(n - 1, 1 + self.tries)
+        g = [self.rng.randint(-2, 2) for _ in range(deg)] + [1]
+        self.g = tuple(g)
+        self._mp = {}
+
+    def zbound(self):
+        return sum(abs(c) * self.bound ** i for i, c in enumerate(self.g))
+
+    def values(self):
+        ys = self.base.c128()
+        zs = [sum(c * r ** i for i, c in enumerate(self.g)) for r in ys]
+        return [zs[self.perm[i]] for i in range(len(zs))]
+
+    def values_mp(self, dps):
+        import mpmath
+        if dps not in self._mp:
+            ys = self.base.mp(dps)
+            with mpmath.workdps(dps):
+                zs = [sum((c * r ** i for i, c in enumerate(self.g)), mpmath.mpc(0)) for r in ys]
+            self._mp[dps] = zs
+        zs = self._mp[dps]
+        return [zs[self.perm[i]] for i in range(len(zs))]
+
+
+class AlgNumRoots:
+    def __init__(self, h):
+        from .algebraic import AlgNum
+        self.roots = AlgNum.all_roots([str(c) for c in h])
+        self._c = None
+        self._mp = {}
+
+    def c128(self):
+        if self._c is None:
+            out = []
+            for r in self.roots:
+                en = r.enclosure(80)
+                out.append(complex(float(en[2]), float(en[3])))
+            self._c = out
+        return self._c
+
+    def mp(self, dps):
+        import mpmath
+        if dps not in self._mp:
+            bits = int(dps * 3.33) + 40
+            with mpmath.workdps(dps + 10):
+                out = []
+                for r in self.roots:
+                    en = r.enclosure(bits)
+                    out.append(mpmath.mpc(mpmath.mpf(en[0]), mpmath.mpf(en[1])))
+            self._mp[dps] = out
+        return self._mp[dps]
+
+
+def _integral_coset(R, M, E_gens, G_gens, expected):
+    """Stauduhar's test: the transversal element tau with F(z o tau) an integer (Gal <= tau E tau^-1), None when no
+    value is integral, after Tschirnhaus transformations until the values are separated. The values are screened in
+    double precision with a rounding bound, and the integral one is confirmed with mpmath at a precision from the
+    root bound."""
+    import numpy as np
+    import mpmath
+    cos = _orbit_keys(M, E_gens, G_gens, expected)
+    if cos is None:
+        raise UnsupportedDomainError("galois_group: inconsistent relative invariant (internal error)")
+    taus, keys, monos = cos
+    deg = sum(M)
+    for attempt in range(12):
+        z = R.values()
+        vals, mags = _eval_keys(keys, monos, z)
+        eps = mags * (4 * deg + 8) * 2.2e-16 + 1e-300
+        if float(eps.max()) > 1e-3:
+            vals = None                      # double precision is not enough: mpmath for every value
+        if vals is not None:
+            near = np.abs(vals.imag) <= 64 * eps
+            near &= np.abs(vals.real - np.round(vals.real)) <= 64 * eps
+            cand = np.nonzero(near)[0]
+            # separation: the candidates must differ from every other value
+            ok_sep = True
+            for c in cand:
+                d = np.abs(vals - vals[c]) <= 64 * (eps + eps[c])
+                if int(d.sum()) > 1:
+                    ok_sep = False
+                    break
+            if not ok_sep:
+                R.tschirnhaus()
+                continue
+        else:
+            cand = range(len(keys))
+        ksize = len(keys[0])
+        B = ksize * max(R.zbound(), 2) ** deg
+        dps = int(2 * log10(B + 1)) + 40
+        zmp = R.values_mp(dps)
+        hits = []
+        with mpmath.workdps(dps):
+            tol = mpmath.mpf(10) ** (-(dps // 2))
+            mvals = {}
+            for c in cand:
+                v = _value_mp(keys[c], zmp, monos)
+                mvals[c] = v
+                if abs(v.imag) < tol and abs(v.real - mpmath.nint(v.real)) < tol:
+                    hits.append(c)
+                    if vals is not None:
+                        break                      # one integral coset suffices (the values are separated)
+            if vals is None and len(hits):
+                allv = [_value_mp(k, zmp, monos) for k in keys]
+                if any(abs(allv[c] - allv[j]) < tol for c in hits for j in range(len(keys)) if j != c):
+                    R.tschirnhaus()
+                    continue
+        if not hits:
+            return None
+        return taus[hits[0]]
+    raise UnsupportedDomainError("galois_group: no Tschirnhaus transformation separated the resolvent")
+
+
+def _block_systems_of(gens, n):
+    """Block systems of the transitive group <gens> (Atkinson: the minimal block containing 0 and j, for every j)."""
+    out = {}
+    for j in range(1, n):
+        parent = list(range(n))
+
+        def find(x):
+            while parent[x] != x:
+                parent[x] = parent[parent[x]]
+                x = parent[x]
+            return x
+        parent[find(j)] = find(0)
+        queue = [(0, j)]
+        while queue:
+            x, y = queue.pop()
+            for g in gens:
+                u, v = find(g[x]), find(g[y])
+                if u != v:
+                    parent[v] = u
+                    queue.append((g[x], g[y]))
+        cls = {}
+        for x in range(n):
+            cls.setdefault(find(x), []).append(x)
+        blocks = tuple(sorted(tuple(c) for c in cls.values()))
+        if 1 < len(blocks) < n:
+            out[blocks] = None
+    return list(out)
+
+
+def _vandermonde_product(blocks, z):
+    """prod over the blocks of prod_(i<j in block, in the block's order) (z_i - z_j)."""
+    v = 1
+    for blk in blocks:
+        for i in range(len(blk)):
+            for j in range(i + 1, len(blk)):
+                v = v * (z[blk[i]] - z[blk[j]])
+    return v
+
+
+def _sign_character(blocks, gens, n):
+    """The signs g F = chi(g) F of F = product of the block Vandermondes, for each generator g (None if some g does
+    not map F to +-F, i.e. does not permute the blocks)."""
+    import random as _r
+    rng = _r.Random(11)
+    z = [rng.random() + 1j * rng.random() for _ in range(n)]
+    f0 = _vandermonde_product(blocks, z)
+    out = []
+    for g in gens:
+        zg = [z[g[i]] for i in range(n)]
+        r = _vandermonde_product(blocks, zg) / f0
+        if abs(r - 1) < 1e-9:
+            out.append(1)
+        elif abs(r + 1) < 1e-9:
+            out.append(-1)
+        else:
+            return None
+    return out
+
+
+def _index_two_test(R, Ggens, Egens, n, even):
+    """For [G : H] = 2: True/False when H is decided by a sign character (H = G cap A_n: the discriminant; H the
+    kernel of the product of block Vandermondes F: F(y) rational, F(y) != 0 since the roots are distinct), None
+    when neither applies (generic invariant)."""
+    import mpmath
+    if all(_is_even_type(_perm_cycle_type(g)) for g in Egens) and not all(
+            _is_even_type(_perm_cycle_type(g)) for g in Ggens):
+        return even
+    for blocks in [((tuple(range(n)),))] + _block_systems_of(Ggens, n):
+        chiG = _sign_character(blocks, Ggens, n)
+        chiE = _sign_character(blocks, Egens, n)
+        if chiG is None or chiE is None or any(c != 1 for c in chiE) or all(c == 1 for c in chiG):
+            continue
+        # F(y) with y = lead x algebraic integers: rational iff Gal <= H; |F| bound for the precision
+        Bz = max(R.bound, 2)
+        deg = sum(len(b) * (len(b) - 1) // 2 for b in blocks)
+        dps = int(deg * log10(2 * Bz)) + 40
+        z = R.values_mp(dps)
+        with mpmath.workdps(dps):
+            v = _vandermonde_product(blocks, z)
+            tol = mpmath.mpf(10) ** (-(dps // 2))
+            if abs(v) < mpmath.mpf(10) ** (-(dps // 3)):
+                return None                       # roots not separated by the current transformation
+            return bool(abs(v.imag) < tol and abs(v.real - mpmath.nint(v.real)) < tol)
+    return None
+
+
+def _descent(cs, n, cands, even, R=None):
+    """Stauduhar's descent from S_n through maximal transitive subgroups with relative invariants (the lattice of
+    _transitive_groups.py), restricted to subgroups that can contain a candidate group. With a square
+    discriminant, the maximal subgroups of A_n that are K cap A_n for an odd maximal K of S_n are reached through
+    K (cheap invariant) and then the index-2 step K -> K cap A_n, which the discriminant decides. Index-2 steps
+    whose subgroup is the kernel of a product of block Vandermondes use that alternating invariant (one value,
+    a few multiplications) instead of a monomial orbit sum. Returns (k, perm): Gal = perm T(n, k) perm^-1 acting
+    on the roots in Root order."""
+    tg = _tg(n)
+    N = tg["N"]
+    R = R or _Roots(cs)
+    cur = N
+    snG = [tuple((i + 1) % n for i in range(n)), _cyc(n, (0, 1))]
+    fact = 1
+    for i in range(2, n + 1):
+        fact *= i
+    idn = tuple(range(n))
+    while True:
+        if cur >= N - 1:
+            subs = [(j, idn, M) for j, M in tg["top_odd"]]
+            if even:
+                via_odd = {j2 for k, _ in tg["top_odd"] for j2, _, _ in tg["max"].get(k, [])
+                           if tg["orders"][k - 1] == 2 * tg["orders"][j2 - 1] and j2 in tg["even"]}
+                subs += [(j, idn, M) for j, M in tg["top_even"] if j not in via_odd]
+            Ggens, Gord = snG, fact
+        else:
+            subs = tg["max"].get(cur, [])
+            Ggens, Gord = tg["gens"][cur - 1], tg["orders"][cur - 1]
+        subs = [s for s in subs if tg["below"][s[0]] & cands]
+        if not subs:
+            break
+
+        def cost(sb):
+            j, s_, M = sb
+            if Gord == 2 * tg["orders"][j - 1]:
+                return 0
+            if M is None:
+                return 10 ** 18
+            Eg = [_perm_mul(_perm_mul(s_, g), _perm_inv(s_)) for g in tg["gens"][j - 1]]
+            return (Gord // tg["orders"][j - 1]) * sum(M) * _orbit_len(M, Eg)
+        subs.sort(key=cost)
+        moved = False
+        for j, s, M in subs:
+            si = _perm_inv(s)
+            Egens = [_perm_mul(_perm_mul(s, g), si) for g in tg["gens"][j - 1]]
+            tau = None
+            if Gord == 2 * tg["orders"][j - 1] and cur < N - 1:
+                ok = _index_two_test(R, Ggens, Egens, n, even)
+                if ok is not None:
+                    tau = idn if ok else None
+                    if tau is None:
+                        continue
+            if tau is None:
+                if M is None:
+                    continue
+                tau = _integral_coset(R, M, Egens, Ggens, Gord // tg["orders"][j - 1])
+            if tau is not None:
+                ts = _perm_mul(tau, s)
+                R.perm = tuple(R.perm[ts[i]] for i in range(n))
+                cur = j
+                moved = True
+                break
+        if not moved:
+            break
+    if cur == N and even:
+        cur = N - 1
+    if cur not in cands:
+        raise UnsupportedDomainError(f"galois_group: the resolvent descent ended at {n}T{cur}, which contradicts the "
+                                     "Frobenius cycle types (internal error)")
+    return cur, R.perm
+
+
+def _galois_big(cs, n):
+    """Degree 8 to 11: Frobenius candidates, then Stauduhar's descent (degree 11 with a non-square discriminant:
+    the p-adic test of _affine_test)."""
+    tg = _tg(n)
+    N = tg["N"]
+    types = frobenius_cycle_types(cs, 80)
+    even = _disc_is_square(cs)
+    cands = set()
+    for k in range(1, N + 1):
+        k_even = k == N - 1 or k in tg["even"]
+        if k_even != even and not (k == N and not even):
+            continue
+        if types <= _types(n, k):
+            cands.add(k)
+    if not cands:
+        raise UnsupportedDomainError("galois_group: inconsistent Frobenius data (reducible input?)")
+    if len(cands) == 1:
+        k = next(iter(cands))
+        return GaloisGroup(n, k, types, coeffs=cs, perm=tuple(range(n)) if k >= N - 1 else None)
+    if n == 11 and not even:
+        k, perm = _affine_test(cs, cands)
+        return GaloisGroup(n, k, types)
+    else:
+        k, perm = _descent(cs, n, cands, even)
+    return GaloisGroup(n, k, types, coeffs=cs, perm=perm)
+
+
+class _PadicRing:
+    """(Z / p^k)[t] / (h(t)) for a monic integer polynomial h irreducible mod p: the unramified extension of Z_p of
+    degree n, truncated; t is a root of h and the Frobenius permutes the n roots cyclically."""
+
+    def __init__(self, h, p, k):
+        self.h = h
+        self.n = len(h) - 1
+        self.p = p
+        self.q = p ** k
+
+    def mul(self, a, b, q=None):
+        q = q or self.q
+        n = self.n
+        r = [0] * (2 * n - 1)
+        for i, x in enumerate(a):
+            if x:
+                for j, y in enumerate(b):
+                    r[i + j] += x * y
+        h = self.h
+        for i in range(2 * n - 2, n - 1, -1):
+            c = r[i] % q
+            if c:
+                for j in range(n):
+                    r[i - n + j] -= c * h[j]
+        return [c % q for c in r[:n]]
+
+    def add(self, a, b):
+        return [(x + y) % self.q for x, y in zip(a, b)]
+
+    def sub(self, a, b):
+        return [(x - y) % self.q for x, y in zip(a, b)]
+
+    def const(self, c):
+        return [c % self.q] + [0] * (self.n - 1)
+
+    def pow(self, a, e, q=None):
+        r = self.const(1)
+        while e:
+            if e & 1:
+                r = self.mul(r, a, q)
+            a = self.mul(a, a, q)
+            e >>= 1
+        return r
+
+    def poly(self, cs, a):
+        """cs[0] + cs[1] a + ... (Horner)."""
+        r = self.const(cs[-1])
+        for c in reversed(cs[:-1]):
+            r = self.add(self.mul(r, a), self.const(c))
+        return r
+
+    def roots(self):
+        """The n roots t^(p^j) of h, lifted to precision p^k by Newton's iteration (all in Frobenius order)."""
+        p, q, n = self.p, self.q, self.n
+        h = self.h
+        dh = [i * h[i] for i in range(1, n + 1)]
+        t = [0, 1] + [0] * (n - 2)
+        out = [t]
+        cur = t
+        for j in range(1, n):
+            cur = self.pow(cur, p, p)                  # t^(p^j) mod p
+            r = list(cur)
+            # inverse of h'(r) mod p: a^(p^n - 2) in F_(p^n)
+            u = self.pow(self.poly(dh, r), p ** n - 2, p)
+            prec = p
+            while prec < q:
+                prec = min(prec * prec, q)
+                r = self.sub(r, self.mul(self.poly(h, r), u))
+                u = self.mul(u, self.sub(self.const(2), self.mul(self.poly(dh, r), u)))
+            for _ in range(2):
+                r = self.sub(r, self.mul(self.poly(h, r), u))
+                u = self.mul(u, self.sub(self.const(2), self.mul(self.poly(dh, r), u)))
+            out.append(r)
+        return out
+
+    def rational(self, v, bound):
+        """The integer v represents (|v| <= bound), or None."""
+        if any(v[1:]):
+            return None
+        c = v[0] if v[0] <= self.q // 2 else v[0] - self.q
+        return c if abs(c) <= bound else None
+
+
+def _affine_value(Rg, ys, triples):
+    sq = [Rg.mul(y, y) for y in ys]
+    cu = [Rg.mul(s, y) for s, y in zip(sq, ys)]
+    tot = Rg.const(0)
+    for a, b, c in triples:
+        tot = Rg.add(tot, Rg.mul(Rg.mul(ys[a], sq[b]), cu[c]))
+    return tot
+
+
+def _affine_test(cs, cands):
+    """Degree 11, odd permutation group: D11, F110 = AGL(1, 11) or S11. A prime p with f irreducible mod p gives
+    p-adic roots y_j = Frob^j(y_0) in which the Frobenius is j -> j + 1; the only coset tau of F110 in S11 with
+    Frob in tau F110 tau^-1 is tau = 1 (the "short cosets" of Fieker and Kluners 2014), so Gal <= AGL(1, 11) iff
+    F(y) = sum_{a != 0, b} y_b y_(a+b)^2 y_(2a+b)^3 (stabiliser AGL(1, 11)) is an integer, provided the value is a
+    simple root of the resolvent: an integer value with Gal = S11 would make all S11-translates equal, which is
+    excluded by comparing with one transposed value. D11 inside F110 (normal, index 5) is decided the same way with
+    the D11-orbit (a = +-1) and the translate by x -> 2x."""
+    n = 11
+    lead = cs[-1]
+    h = [cs[i] * lead ** (n - 1 - i) for i in range(n)] + [1]
+    if cands == {8}:
+        return 8, None
+    p = None
+    for q in _primes(5000):
+        if lead % q == 0:
+            continue
+        if _frobenius_type(h, q) == (11,):
+            p = q
+            break
+    if p is None:
+        raise UnsupportedDomainError("galois_group: no prime with an 11-cycle Frobenius found")
+    bound = 1 + max(abs(c) for c in h[:-1])
+    rng = random.Random(23)
+    full = [(b, (a + b) % 11, (2 * a + b) % 11) for a in range(1, 11) for b in range(11)]
+    dih = [(b, (a + b) % 11, (2 * a + b) % 11) for a in (1, 10) for b in range(11)]
+    g = [0, 1]
+    for attempt in range(20):
+        zb = sum(abs(c) * bound ** i for i, c in enumerate(g))
+        B = 110 * zb ** 6 + 1
+        k = 1
+        while p ** k < B * 2 ** 80:
+            k += 1
+        Rg = _PadicRing(h, p, k)
+        ys = Rg.roots()
+        if g != [0, 1]:
+            ys = [Rg.poly(g, y) for y in ys]
+        v = Rg.rational(_affine_value(Rg, ys, full), B)
+        if v is None:
+            return 8, None
+        tr = [ys[1], ys[0]] + ys[2:]
+        if _affine_value(Rg, tr, full) == _affine_value(Rg, ys, full):
+            g = [rng.randint(-2, 2) for _ in range(3)] + [1]
+            continue
+        if 2 not in cands:
+            return 4, None
+        if 4 not in cands:
+            return 2, None
+        vd = _affine_value(Rg, ys, dih)
+        if Rg.rational(vd, B) is None:
+            return 4, None
+        tw = [ys[(2 * i) % 11] for i in range(11)]
+        if _affine_value(Rg, tw, dih) != vd:
+            return 2, None
+        g = [rng.randint(-2, 2) for _ in range(3)] + [1]
+    raise UnsupportedDomainError("galois_group: no Tschirnhaus transformation separated the degree-11 resolvent")

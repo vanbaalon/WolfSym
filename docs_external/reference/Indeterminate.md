@@ -34,7 +34,7 @@ limit(sin(1/x), x, 0)
 limit(x*sin(x), x, oo)
 ```
 ```text
-= Unknown
+= Indeterminate
 ```
 
 ## Related functions

@@ -355,8 +355,7 @@ private:
             std::vector<int> fs;
             if (pd(p).deg >= 2) {
                 MP D(P_.ctx_);
-                if (!fmpz_mpoly_discriminant(D.v, P_.polys_[p].v, level(p) - 1, P_.ctx_))
-                    throw UnsupportedDomainError("cad: discriminant failed");
+                detail::discriminant(D.v, P_.polys_[p].v, level(p) - 1, P_.ctx_);
                 fs = P_.add_factors(D.v);
             }
             PolyD& d = pd(p);
@@ -372,8 +371,7 @@ private:
         if (it != res_.end()) return it->second;
         MP R(P_.ctx_);
         MP A = P_.polys_[a], B = P_.polys_[b];
-        if (!fmpz_mpoly_resultant(R.v, A.v, B.v, level(a) - 1, P_.ctx_))
-            throw UnsupportedDomainError("cad: resultant failed");
+        detail::resultant(R.v, A.v, B.v, level(a) - 1, P_.ctx_);
         std::vector<int> fs = P_.add_factors(R.v);
         return res_[key] = fs;
     }
@@ -527,6 +525,7 @@ private:
 
     // real roots of an integer polynomial (factorisation, exact algebraic numbers, sorted)
     void roots_fmpz(const fmpz_poly_t P0, std::vector<Root>& out) {
+        detail::univariate_budget(P0);
         fmpz_poly_factor_t fac;
         fmpz_poly_factor_init(fac);
         fmpz_poly_factor(fac, P0);
@@ -577,6 +576,12 @@ private:
             }
             // real roots only (an irreducible factor is squarefree): isolating real balls are valid qqbar
             // enclosures, as arb_fmpz_poly_complex_roots returns real roots with exact zero imaginary part
+            try {
+                detail::univariate_budget(f);
+            } catch (...) {
+                fmpz_poly_factor_clear(fac);
+                throw;
+            }
             arb_ptr R = _arb_vec_init(d);
             slong nr = arb_fmpz_poly_real_roots(R, f, 0, kPrec0);
             for (slong r = 0; r < nr; ++r) {
@@ -883,7 +888,8 @@ private:
                 ex[i] = (ulong)e;
                 fmpz_mpoly_set_coeff_fmpz_ui(M, mi->coeffs + e, ex.data(), ctx);
             }
-            ok = fmpz_mpoly_resultant(R, M, P, i, ctx) && !fmpz_mpoly_is_zero(R, ctx);
+            detail::resultant(R, M, P, i, ctx);
+            ok = !fmpz_mpoly_is_zero(R, ctx);
             fmpz_mpoly_swap(P, R, ctx);
             check_deadline();
         }

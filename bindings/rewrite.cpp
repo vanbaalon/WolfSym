@@ -143,15 +143,52 @@ void bind_rewrite(nb::module_& m) {
             }
         }, nb::arg("lhs"), nb::arg("rhs"), nb::arg("cond").none() = nb::none(), nb::arg("name") = "",
            nb::arg("context").none() = nb::none())
+        // A rule compiled from an expression in one call (simprules: the rule database): the symbols named in
+        // `variables` ([(name, test or None)]) become blanks, the rest is literal (pattern_from_expr, the same
+        // tree as Pattern(lhs, variables=...)); with `rest` a sum or product left side also matches inside a larger
+        // one (the other terms go to the possibly empty sequence variable `rest`). `rhs` is a callable on the
+        // bindings dict returning an expression, `cond` an optional callable returning a bool.
+        .def_static("from_expr", [](const Expr& lhs, nb::list variables, std::optional<std::string> rest, nb::object rhs,
+                                    nb::object cond, const std::string& name) {
+            std::vector<std::pair<std::string, VarSpec>> vars;
+            for (nb::handle v : variables) {
+                nb::tuple t = nb::cast<nb::tuple>(v);
+                VarSpec spec;
+                if (!t[1].is_none()) {
+                    nb::object fn = nb::borrow(t[1]);
+                    spec.con.test = [fn](const Expr& e) { return nb::cast<bool>(fn(nb::cast(e))); };
+                }
+                vars.emplace_back(nb::cast<std::string>(t[0]), std::move(spec));
+            }
+            PatPtr l = pattern_from_expr(lhs, vars);
+            if (rest && (l->kind == PKind::Add || l->kind == PKind::Mul)) {
+                std::vector<PatPtr> args = l->args;
+                args.push_back(p_seq(*rest, 0));
+                l = l->kind == PKind::Add ? p_add(std::move(args)) : p_mul(std::move(args));
+            }
+            CondFn cf;
+            if (!cond.is_none()) cf = [cond](const Bindings& b) { return nb::cast<bool>(cond(to_dict(b))); };
+            Context* ctx = lhs.ctx();
+            // As rewrite.Rule: a right side returning a plain number gives that number in the rule's context.
+            auto fn = [rhs, ctx](const Bindings& b, Context*) {
+                nb::object v = rhs(to_dict(b));
+                if (nb::isinstance<Expr>(v)) return nb::cast<Expr>(v);
+                return nb::cast<Expr>(nb::module_::import_("wolfsymb._core").attr("number")(v, nb::cast(ctx, nb::rv_policy::reference)));
+            };
+            PyRule out{make_rule_fn(l, fn, cf, name)};
+            return out;
+        }, nb::arg("lhs"), nb::arg("variables"), nb::arg("rest").none(), nb::arg("rhs"), nb::arg("cond").none(),
+           nb::arg("name") = "")
         .def_prop_ro("name", [](const PyRule& r) { return r.rule.name; })
         .def_prop_ro("names", [](const PyRule& r) { return r.rule.lhs.names(); });
 
     // (result, passes, rule applications)
     m.def("rw_rewrite", [](const Expr& e, const std::vector<PyRule*>& rules, bool fixpoint, size_t max_steps) {
-        std::vector<Rule> rs;
-        for (auto* r : rules) rs.push_back(r->rule);
+        std::vector<const Rule*> rs;   // the rules by address (the list keeps them alive during the call)
+        rs.reserve(rules.size());
+        for (auto* r : rules) rs.push_back(&r->rule);
         RewriteStats st;
-        Expr out = fixpoint ? rewrite_fixpoint(e, rs, max_steps, &st) : rewrite(e, rs, &st);
+        Expr out = fixpoint ? rewrite_fixpoint(rs.data(), rs.size(), e, max_steps, &st) : rewrite(rs.data(), rs.size(), e, &st);
         return nb::make_tuple(out, st.steps, st.applications);
     }, nb::arg("expr"), nb::arg("rules"), nb::arg("fixpoint") = false, nb::arg("max_steps") = 65536);
 }

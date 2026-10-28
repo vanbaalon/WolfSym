@@ -197,6 +197,11 @@ def _prep(e, ctx):
             if _depends(p, x):
                 if not _depends(b, x) and _const_nonzero(b) is not True:
                     raise _Fail("variable power of zero or of an undecided constant")   # 0^(1/x) = 0, not 1
+                if b.kind == "call" and b.name == "exp":
+                    # exp(h)^p = exp(p h): h is real here (callers check); exp(k log g + r) = g^k exp(r) as below
+                    a = _api.expand(p * b.args[0])
+                    r = _split_logs(a)
+                    return r if r is not None else _exp(a)
                 return _exp(p * _log(b))
             return n
         if n.kind != "call" or not _depends(n, x):
@@ -243,13 +248,27 @@ def _osc_params(e, ctx):
             except _Fail:
                 v = None
             if v is None or v in (_PLUS, _MINUS):
-                for s, orig in ctx.osc.items():
-                    if orig == n:
-                        return s
-                s = ctx.fresh("wsOsc")
-                ctx.osc[s] = n
-                return s
+                # sin(g + c) = sin(g) cos(c) + cos(g) sin(c) for a constant c: one oscillating argument g for
+                # sin(x + 1) - sin(x - 1) (wolfsymb.gruntz_complex proves Indeterminate on one argument)
+                if a.kind == "add":
+                    c = _api.add(*[t for t in a.args if not _depends(t, x)]) if any(
+                        not _depends(t, x) for t in a.args) else None
+                    if c is not None and c != 0:
+                        g = _api.expand(a - c)
+                        sg, cg = param(_api.sin(g)), param(_api.cos(g))
+                        if n.name == "sin":
+                            return sg * _api.cos(c) + cg * _api.sin(c)
+                        return cg * _api.cos(c) - sg * _api.sin(c)
+                return param(n)
         return n
+
+    def param(n):
+        for s, orig in ctx.osc.items():
+            if orig == n:
+                return s
+        s = ctx.fresh("wsOsc")
+        ctx.osc[s] = n
+        return s
     return _walk(e, f)
 
 
@@ -672,8 +691,81 @@ def _check_lower(co, Omega, ctx):
 
 def _const_result(c, ctx):
     if any(s in _core().free_symbols(c) for s in ctx.osc):
-        return c, None
+        return c, _box_sign(c, ctx)
     return c, _ball_sign(c)
+
+
+def _box_sign(c, ctx):
+    """Sign of a value V(s) that depends on oscillation parameters, when interval arithmetic with every parameter in
+    [-1, 1] keeps it away from 0 (the function is V(s(x)) + o(1), so it then has that sign eventually); else None.
+    (sin(x + 1) + 2)^(1/x) -> 1 needs the base to be positive."""
+    syms = [s for s in _core().free_symbols(c)]
+    if any(s not in ctx.osc for s in syms):
+        return None
+    iv = mpmath.iv
+    box = iv.mpf([-1, 1])
+
+    def ev(e):
+        k = e.kind
+        if k == "symbol":
+            return box
+        if k == "number":
+            if not _real_number(e):
+                raise ValueError
+            f = Fraction(e.to_python())
+            return iv.mpf(f.numerator) / f.denominator
+        if k == "constant":
+            if str(e) == "pi":
+                return iv.pi
+            raise ValueError
+        if k == "add":
+            r = iv.mpf(0)
+            for a in e.args:
+                r = r + ev(a)
+            return r
+        if k == "mul":
+            r = iv.mpf(1)
+            for a in e.args:
+                r = r * ev(a)
+            return r
+        if k == "pow":
+            b, p = e.args
+            if p.kind == "number" and _real_number(p):
+                f = Fraction(p.to_python())
+                vb = ev(b)
+                if f.denominator == 1:
+                    n = f.numerator
+                    if n >= 0:
+                        r = iv.mpf(1)
+                        for _ in range(n):
+                            r = r * vb
+                        return r if n % 2 or vb.a >= 0 or vb.b <= 0 else iv.mpf([0, max(abs(vb.a), abs(vb.b)) ** n])
+                    if vb.a > 0 or vb.b < 0:
+                        return 1 / ev(b ** (-p))
+                    raise ValueError
+                if vb.a > 0:
+                    return iv.exp(iv.log(vb) * (iv.mpf(f.numerator) / f.denominator))
+            raise ValueError
+        if k == "call" and len(e.args) == 1 and e.head.is_builtin:
+            fn = {"sin": iv.sin, "cos": iv.cos, "exp": iv.exp, "log": iv.log}.get(e.name)
+            if fn is None:
+                raise ValueError
+            a = ev(e.args[0])
+            if e.name == "log" and not a.a > 0:
+                raise ValueError
+            return fn(a)
+        raise ValueError
+
+    try:
+        with mpmath.workdps(30):
+            r = ev(c)
+            if r.a > 0:
+                return 1
+            if r.b < 0:
+                return -1
+    except (ValueError, ZeroDivisionError, TypeError, ArithmeticError):
+        pass
+    return None
 
 
 def _lim_core(e, ctx):
@@ -709,7 +801,10 @@ def _lim_core(e, ctx):
     if s < 0:
         v, sg = _lim(co, ctx)
         if sg is None or sg == 0:
-            raise _Fail("sign of the leading coefficient")
+            ex = _Fail("sign of the leading coefficient")
+            if ctx.depth == 1 and isinstance(v, Expr):
+                ex.unbounded_value = v      # |f| ~ |V(s)| w^ex: _one may prove Indeterminate (V takes both signs)
+            raise ex
         return (_PLUS if sg > 0 else _MINUS), sg
     return _lim(co, ctx)
 
@@ -747,15 +842,40 @@ def gruntz_limit(expr, x, point, side=0):
             dn = _one(_api.substitute(expr, {x: pt - 1 / x}), x)
             if side < 0:
                 return dn
-        if up is None or dn is None:
-            return None
-        if up is dn or (isinstance(up, Expr) and isinstance(dn, Expr) and _api.equivalent(up, dn) is True):
-            return up
-        if isinstance(up, Expr) and isinstance(dn, Expr) and _api.equivalent(up, dn) is False:
-            return _api.Indeterminate
-        return None
+        return _two_sided(up, dn)
     except (_Fail, RecursionError, UnsupportedDomainError, ArithmeticError, ZeroDivisionError):
         return None
+
+
+def _two_sided(up, dn):
+    """The two-sided limit from the one-sided ones (Mathematica's convention: Indeterminate when they differ)."""
+    if up is None or dn is None or up is _api.Unknown or dn is _api.Unknown:
+        return None
+    if up is dn:
+        return up
+    D = _api.DirectedInfinity
+    if isinstance(up, Expr) and isinstance(dn, Expr):
+        eq = _api.equivalent(up, dn)
+        return up if eq is True else _api.Indeterminate if eq is False else None
+    if up is _api.Indeterminate or dn is _api.Indeterminate:
+        return _api.Indeterminate
+    infinite = (lambda r: r is _api.oo or r is _api._minus_oo or isinstance(r, D))
+    if up is _api.zoo or dn is _api.zoo:
+        # |f| -> oo on one side; the other side: also infinite gives |f| -> oo, a finite value differs
+        other = dn if up is _api.zoo else up
+        return _api.zoo if (infinite(other) or other is _api.zoo) else _api.Indeterminate
+    if isinstance(up, D) and isinstance(dn, D):
+        eq = _api.equivalent(up.direction, dn.direction)
+        return up if eq is True else _api.Indeterminate if eq is False else None
+    if infinite(up) or infinite(dn):
+        # one side infinite, the other finite or infinite in another (decided) direction
+        if isinstance(up, D) and (dn is _api.oo or dn is _api._minus_oo) or \
+                isinstance(dn, D) and (up is _api.oo or up is _api._minus_oo):
+            a, b = (up, dn) if isinstance(up, D) else (dn, up)
+            eq = _api.equivalent(a.direction, 1 if b is _api.oo else -1)
+            return b if eq is True else _api.Indeterminate if eq is False else None
+        return _api.Indeterminate
+    return None
 
 
 _SCALE_FUNCTIONS = frozenset(("exp", "log", "sin", "cos", "tan", "sinh", "cosh", "tanh", "coth", "asinh", "acosh",
@@ -780,9 +900,22 @@ def _one(expr, x):
         if any(nm not in _SCALE_FUNCTIONS for nm in _core().function_names(expr)) or not _builtin_calls_only(expr):
             raise _Fail("a function outside the exp-log scale")
         if not is_eventually_real(expr, x, ctx):
-            raise _Fail("not provably real for large x")
-        v, _ = _lim(expr, ctx)
-        return _finish(v, ctx)
+            # complex values: real and imaginary parts with tracked branches (wolfsymb.gruntz_complex)
+            from .gruntz_complex import complex_limit
+            return complex_limit(expr, x)
+        try:
+            v, _ = _lim(expr, ctx)
+        except _Fail as ex:
+            if getattr(ex, "unbounded_value", None) is None:
+                raise
+            from .gruntz_complex import _indeterminate
+            return _indeterminate(ex.unbounded_value, None, ctx, signs=True)
+        try:
+            return _finish(v, ctx)
+        except _Fail:
+            # the value depends on oscillation parameters: Indeterminate when that is proved (one argument)
+            from .gruntz_complex import _indeterminate
+            return _indeterminate(v, None, ctx)
     except (_Fail, RecursionError, UnsupportedDomainError, ArithmeticError, ZeroDivisionError):
         from .limitprep import rewrite_limit      # sums of exponentials, Stirling for gamma/factorial/binomial
         return rewrite_limit(expr, x)

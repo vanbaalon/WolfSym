@@ -371,6 +371,12 @@ def simp(e):
     if any(c.name == "polygamma" for c in calls(e)):
         from .trig import exact_values
         e = exact_values(e)              # polygamma(1, 1/4) = pi^2 + 8 Catalan, polygamma(1, 3/4) = pi^2 - 8 Catalan
+    try:                                 # W9-3: a value that expands to one product of atoms (pi log(2) / 8 from a
+        ex = expand(e)                   # polynomial in I, pi, log 2) is final: the simplify search costs ~10 ms
+        if _atomic_monomial(ex) and not _has_zeta(ex):
+            return min((e, ex), key=lambda v: (api.leaf_count(v), len(str(v))))
+    except Exception:  # noqa: BLE001
+        pass
     cands = [e]
     for fn in (together, simplify, radsimp, lambda v: simplify(radsimp(v)), lambda v: expand(radsimp(v))):
         try:
@@ -391,6 +397,26 @@ def simp(e):
             pass
     best = min(cands, key=lambda v: (api.leaf_count(v), len(str(v))))
     return best
+
+
+def _atomic_monomial(e) -> bool:
+    """e is a number or a product of numbers, symbols, constants and calls with rational arguments, with integer powers
+    of those (rational powers of numbers): nothing a simplifier could combine further."""
+    def atom(t):
+        if t.kind in ("number", "symbol", "constant"):
+            return True
+        if t.kind == "call":
+            return all(a.kind == "number" for a in t.args)
+        if t.kind == "pow":
+            b, q = t.args
+            if q.kind != "number":
+                return False
+            if b.kind == "number":
+                return True
+            r = ratvalue(q)
+            return r is not None and r.denominator == 1 and atom(b)
+        return False
+    return all(atom(t) for t in (e.args if e.kind == "mul" else (e,)))
 
 
 def iszero(e, sample=None) -> bool:
@@ -901,8 +927,22 @@ def _routes():
     def hyper_late(prob):
         return hyperint.route(prob) if prob.params else None
 
+    def rational_antiderivative(prob):
+        # W9-3: a rational integrand without parameters: the C++ Lazard-Rioboo-Trager antiderivative (real,
+        # continuous: logarithms and arctangents of polynomials) at the endpoints is 2-100x cheaper than summing
+        # residues with nested radicals (x^2/(x^6 + 2) over R: 400 ms -> 3 ms); a pole inside the interval makes the
+        # antiderivative route refuse and the residue route (principal values) takes over
+        from .calculus import _is_rational
+        if prob.params or not _is_rational(prob.f, prob.x):
+            return None
+        value = prob.recurse(prob.f, prob.x, prob.a, prob.b, prob.assume)
+        prob.preverified = True                 # compared with the numerical integral there (calculus._verified)
+        return value
+
     from . import besselint
-    early = [("residues", residues.route), ("elliptic moments", telescoping.ellipticroute),
+    early = [("dilogarithm", _dilog_route), ("binomial (Euler)", _binomial_route),
+             ("rational antiderivative", rational_antiderivative),
+             ("residues", residues.route), ("elliptic moments", telescoping.ellipticroute),
              ("Mellin transforms (Bessel)", besselint.mellinroute), ("hyperlogarithms", hyper_early)]
     late = [("hyperlogarithms", hyper_late), ("creative telescoping", telescoping.route),
             ("Euler integrals", residues.eulerroute)]
@@ -912,6 +952,120 @@ def _routes():
     except ImportError:
         pass
     return early, late
+
+
+def _dilog_route(prob):
+    """W9-3: c log(A + B x) / (C + D x) over a finite interval (rational A..D, AD != BC) in closed form. With t = C + D x
+    and K = (AD - BC) / D one has A + B x = K (1 + lambda t), lambda = B / (AD - BC), so for K > 0 and A + B x > 0 on the
+    interval (Lewin, Polylogarithms and Associated Functions, 1981, 1.2; G&R 2.728)
+        int log(A + B x) / (C + D x) dx = (log K log|t| - Li2(1 - (A + B x) / K)) / D,
+    continuous where t != 0, with real Li2 (argument <= 1). An endpoint with t = 0 needs log K = 0 (else divergent);
+    t = 0 inside the interval: not this route. Li2 at 1, -1, 1/2, 0 is written out (Euler, Landen)."""
+    from fractions import Fraction
+    from .calculus import _linear
+    f, x, a, b = prob.f, prob.x, prob.a, prob.b
+    if prob.params or isinf(a) or isinf(b):
+        return None
+    c, u, v = Fraction(1), None, None
+    for t in (f.args if f.kind == "mul" else (f,)):
+        r = ratvalue(t)
+        if r is not None:
+            c *= r
+        elif t.kind == "call" and t.name == "log" and u is None:
+            u = t.args[0]
+        elif v is None and (t == x or t.kind == "pow" and ratvalue(t.args[1]) == -1):
+            v = x if t == x else t.args[0]
+        else:
+            return None
+    if u is None or v is None:
+        return None
+    lu, lv = _linear(u, x), _linear(v, x)
+    if lu is None or lv is None:
+        return None
+    try:
+        B, A, D, C = (Fraction(ratvalue(e)) for e in (lu[0], lu[1], lv[0], lv[1]))
+    except TypeError:
+        return None
+    ra, rb = ratvalue(a), ratvalue(b)
+    if ra is None or rb is None or not ra < rb or D == 0 or B == 0 or A * D == B * C:
+        return None
+    K = (A * D - B * C) / D
+    ua, ub = A + B * ra, A + B * rb
+    ta, tb = C + D * ra, C + D * rb
+    if K <= 0 or ua < 0 or ub < 0 or (ua == 0 and ub == 0) or ta * tb < 0:
+        return None
+    if (ta == 0 or tb == 0) and K != 1:
+        return None                                  # log K log|t| diverges at t = 0
+
+    log = api.log
+
+    def li2(z):
+        z = Fraction(z)
+        table = {Fraction(0): number(0), Fraction(1): pi ** 2 / 6, Fraction(-1): -pi ** 2 / 12,
+                 Fraction(1, 2): pi ** 2 / 12 - log(number(2)) ** 2 / 2}
+        return table[z] if z in table else api.polyLog(2, _q(z))
+
+    val = li2(1 - ua / K) - li2(1 - ub / K)
+    if K != 1:
+        val = val + log(_q(K)) * (log(_q(abs(tb))) - log(_q(abs(ta))))
+    else:                                            # the antiderivative -Li2(1 - (A + B x)) / D proved exactly
+        from .integrate_fast import exact_check
+        F = -api.polyLog(2, 1 - u) * _q(c / D)
+        if exact_check(F, f, x):
+            prob.preverified = True
+            prob.trust = "exact (antiderivative checked in Q(x)[log, Li2])"
+    return simp(val * _q(c / D))
+
+
+def _binomial_route(prob):
+    """W9-3: k x^m / (c + d x^n) over (0, oo) (and over the real line for even n) by Euler's integral
+        int_0^oo x^m / (x^n + C) dx = C^((m + 1)/n - 1) pi / (n sin((m + 1) pi / n)),  C > 0, 0 <= m <= n - 2
+    (G&R 3.241.2): the form Mathematica prints, pi / (8 sin(pi / 8)) for 1 / (x^8 + 1), without residue sums."""
+    from fractions import Fraction
+    f, x, a, b = prob.f, prob.x, prob.a, prob.b
+    if prob.params or not (isinf(b) and str(b) == "oo") or not (a == 0 or (isinf(a) and str(a) == "-oo")):
+        return None
+    k, m, den = Fraction(1), 0, None
+    for t in (f.args if f.kind == "mul" else (f,)):
+        r = ratvalue(t)
+        if r is not None:
+            k *= r
+        elif t == x:
+            m += 1
+        elif t.kind == "pow" and t.args[0] == x and ratvalue(t.args[1]) is not None and ratvalue(t.args[1]) > 0 \
+                and ratvalue(t.args[1]).denominator == 1:
+            m += int(ratvalue(t.args[1]))
+        elif t.kind == "pow" and ratvalue(t.args[1]) == -1 and den is None:
+            den = t.args[0]
+        else:
+            return None
+    if den is None:
+        return None
+    cs = pcoeffs(den, x)
+    if not cs or set(cs) - {0, max(cs)} or 0 not in cs:
+        return None
+    n = max(cs)
+    c0, cn = ratvalue(cs[0]), ratvalue(cs[n])
+    if c0 is None or cn is None or n < 2 or not 0 <= m <= n - 2:
+        return None
+    C, k = Fraction(c0) / Fraction(cn), k / Fraction(cn)
+    if C <= 0:
+        return None
+    if isinf(a):                                 # the real line: n even (no real pole), odd m integrates to 0
+        if n % 2:
+            return None
+        if m % 2:
+            return number(0)
+        k = 2 * k
+    e = Fraction(m + 1, n) - 1
+    val = _q(k) * _q(C) ** _q(e) * pi / (n * api.sin(_q(Fraction(m + 1, n)) * pi))
+    return val
+
+
+def _q(c):
+    from fractions import Fraction
+    c = Fraction(c)
+    return number(c.numerator) if c.denominator == 1 else api.rational(c.numerator, c.denominator)
 
 
 _ERRORS = (WolfSymbError, NotApplicable, ValueError, ZeroDivisionError, ArithmeticError, TypeError,
@@ -940,6 +1094,7 @@ def _try(prob, routes, defer=False):
     for name, route in routes:
         prob.conditions, prob.pv, prob.method = [], None, name
         prob.trust = "verified (numerical check)"
+        prob.preverified = False
         try:
             value = route(prob)
         except NotApplicable as ex:
@@ -956,7 +1111,7 @@ def _try(prob, routes, defer=False):
                 value = realform(value, prob.sample, prob.params)
         except _ERRORS:
             pass
-        if not verify(value, f, x, a, b, prob.sample, prob.pv):
+        if not prob.preverified and not verify(value, f, x, a, b, prob.sample, prob.pv):
             continue
         if calls(value, ("mpl",)) and not prob.params:
             value = _present(prob, value)

@@ -2,9 +2,16 @@
 // and the Mathematica corpus (tests/differential/cad) check the formatted output; these check the engine itself.
 #include <catch2/catch_test_macros.hpp>
 
+#include <flint/fmpz_mpoly.h>
+
+#include <chrono>
+
 #include "cad/cover.hpp"
 #include "cad/lift.hpp"
+#include "cad/mpoly.hpp"
 #include "cad/project.hpp"
+#include "core/deadline.hpp"
+#include "core/error.hpp"
 
 using namespace wolfsymb;
 using namespace wolfsymb::cad;
@@ -161,4 +168,101 @@ TEST_CASE("covering: quantifier alternation", "[cad][cover]") {
     Terms s = {{{2, 0, 0}, "1"}, {{0, 2, 0}, "1"}, {{0, 0, 2}, "1"}, {{0, 0, 0}, "-1"}};
     Terms m = {{{1, 1, 1}, "1"}, {{0, 0, 0}, "-1/5"}};
     CHECK(cover_decide(3, {s, m}, {{0, 4}, {1, 2}}, conj(2), {1, 1, 1}, nullptr) == 0);
+}
+
+TEST_CASE("interruptible resultants agree with FLINT", "[cad]") {
+    // the modular (Collins) and subresultant (Cohen 3.3.7) paths of detail::resultant/discriminant, forced, against
+    // fmpz_mpoly_resultant/discriminant on random polynomials in 1..4 variables
+    flint_rand_t st;
+    flint_rand_init(st);
+    int checked = 0;
+    for (int it = 0; it < 300; ++it) {
+        slong nv = 1 + (slong)n_randint(st, 4);
+        fmpz_mpoly_ctx_t ctx;
+        fmpz_mpoly_ctx_init(ctx, nv, ORD_LEX);
+        fmpz_mpoly_t A, B, R0, R1;
+        fmpz_mpoly_init(A, ctx);
+        fmpz_mpoly_init(B, ctx);
+        fmpz_mpoly_init(R0, ctx);
+        fmpz_mpoly_init(R1, ctx);
+        fmpz_mpoly_randtest_bound(A, st, 1 + n_randint(st, 12), 2 + n_randint(st, 40), 1 + n_randint(st, 4), ctx);
+        fmpz_mpoly_randtest_bound(B, st, 1 + n_randint(st, 12), 2 + n_randint(st, 40), 1 + n_randint(st, 4), ctx);
+        slong var = (slong)n_randint(st, nv);
+        if (it % 3 == 0) {
+            if (fmpz_mpoly_discriminant(R0, A, var, ctx)) {
+                cad::detail::discriminant(R1, A, var, ctx);
+                CHECK(fmpz_mpoly_equal(R0, R1, ctx));
+                ++checked;
+            }
+        } else if (fmpz_mpoly_resultant(R0, A, B, var, ctx)) {
+            for (int method = 1; method <= 2; ++method) {
+                cad::detail::resultant(R1, A, B, var, ctx, method);
+                CHECK(fmpz_mpoly_equal(R0, R1, ctx));
+            }
+            ++checked;
+        }
+        fmpz_mpoly_clear(A, ctx);
+        fmpz_mpoly_clear(B, ctx);
+        fmpz_mpoly_clear(R0, ctx);
+        fmpz_mpoly_clear(R1, ctx);
+        fmpz_mpoly_ctx_clear(ctx);
+    }
+    flint_rand_clear(st);
+    CHECK(checked > 200);
+}
+
+TEST_CASE("a long discriminant in the projection stops at the deadline", "[cad]") {
+    // from the 5-variable FindInstance input of the wave-7 fuzz (degree 32 in y, 154 terms; FLINT's
+    // fmpz_mpoly_discriminant takes about 3 s and cannot be interrupted)
+    const char* poly =
+        "46656*x^18*y^20-41472*x^18*y^16+27648*x^18*y^15+10512*x^18*y^12-10560*x^18*y^11+9280*x^18*y^10-1152*"
+        "x^18*y^8-768*x^18*y^7-952*x^18*y^6+144*x^18*y^5+256*x^18*y^4+32*x^18*y^2+x^18+139968*x^16*y^22-46656"
+        "*x^16*y^20-124416*x^16*y^18+82944*x^16*y^17+41472*x^16*y^16-27648*x^16*y^15+26352*x^16*y^14-33408*x^"
+        "16*y^13+13440*x^16*y^12+12288*x^16*y^11-6400*x^16*y^10+768*x^16*y^9-1976*x^16*y^8+144*x^16*y^7+256*x"
+        "^16*y^6+96*x^16*y^5+80*x^16*y^4+139968*x^14*y^24-93312*x^14*y^22-124416*x^14*y^20+82944*x^14*y^19+82"
+        "944*x^14*y^18-55296*x^14*y^17+25056*x^14*y^16-35136*x^14*y^15-2256*x^14*y^14+19392*x^14*y^13-9344*x^"
+        "14*y^12+1536*x^14*y^11+128*x^14*y^10+768*x^14*y^9+768*x^14*y^8-256*x^14*y^6+46656*x^12*y^26+1213056*"
+        "x^12*y^24+5184*x^12*y^22+27648*x^12*y^21-705024*x^12*y^20+718848*x^12*y^19-32256*x^12*y^18+15360*x^1"
+        "2*y^17-64736*x^12*y^16-51648*x^12*y^15+255680*x^12*y^14-12288*x^12*y^13+67456*x^12*y^12-112128*x^12*"
+        "y^11+47240*x^12*y^10+2592*x^12*y^9-4608*x^12*y^8-3072*x^12*y^7-7488*x^12*y^6+1920*x^12*y^5+2240*x^12"
+        "*y^4+128*x^12*y^2+2519424*x^10*y^26-839808*x^10*y^24-1679616*x^10*y^23-1492992*x^10*y^22+1492992*x^1"
+        "0*y^21+373248*x^10*y^20+995328*x^10*y^19-1172880*x^10*y^18-174528*x^10*y^17+527040*x^10*y^16-362880*"
+        "x^10*y^15+396864*x^10*y^14-440832*x^10*y^13+5632*x^10*y^12+125952*x^10*y^11-12032*x^10*y^10+33792*x^"
+        "10*y^9-3072*x^10*y^8-6144*x^10*y^7-1024*x^10*y^6+1259712*x^8*y^28-839808*x^8*y^26-1679616*x^8*y^25-7"
+        "46496*x^8*y^24+1866240*x^8*y^23+933120*x^8*y^22+995328*x^8*y^21-1078272*x^8*y^20-1105920*x^8*y^19+44"
+        "2368*x^8*y^18+442368*x^8*y^16-24576*x^8*y^15-225280*x^8*y^14+49152*x^8*y^13+16384*x^8*y^12+11337408*"
+        "x^6*y^28-10077696*x^6*y^24+3090960*x^6*y^20+3265920*x^6*y^19-1586304*x^6*y^18-850176*x^6*y^16-125798"
+        "4*x^6*y^15+1064448*x^6*y^14-1253376*x^6*y^13+271872*x^6*y^12-30720*x^6*y^11+305152*x^6*y^10+98304*x^"
+        "6*y^9-24576*x^6*y^8-24576*x^6*y^7-24576*x^6*y^6+4096*x^6*y^4+11337408*x^4*y^30-3779136*x^4*y^28-1511"
+        "6544*x^4*y^27-10077696*x^4*y^26+6718464*x^4*y^24+13436928*x^4*y^23-3732480*x^4*y^22+2985984*x^4*y^21"
+        "-7464960*x^4*y^20-1990656*x^4*y^19+2322432*x^4*y^18-884736*x^4*y^17+3096576*x^4*y^16-1474560*x^4*y^1"
+        "5+294912*x^4*y^14-589824*x^4*y^13+114688*x^4*y^12+196608*x^4*y^11-65536*x^4*y^10+34012224*y^32-60466"
+        "176*y^28+40310784*y^27+40310784*y^24-53747712*y^23+17915904*y^22-11943936*y^20+23887872*y^19-1592524"
+        "8*y^18+3538944*y^17+1327104*y^16-3538944*y^15+3538944*y^14-1572864*y^13+262144*y^12";
+    const char* names[] = {"x", "y"};
+    fmpz_mpoly_ctx_t ctx;
+    fmpz_mpoly_ctx_init(ctx, 2, ORD_LEX);
+    fmpz_mpoly_t F, D;
+    fmpz_mpoly_init(F, ctx);
+    fmpz_mpoly_init(D, ctx);
+    REQUIRE(fmpz_mpoly_set_str_pretty(F, poly, names, ctx) == 0);
+    auto t0 = std::chrono::steady_clock::now();
+    bool stopped = false;
+    {
+        ScopedDeadline dl(0.02);
+        try {
+            cad::detail::discriminant(D, F, 1, ctx);
+        } catch (const TimeBudgetExceeded&) {
+            stopped = true;
+        }
+    }
+    double dt = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+    CHECK(stopped);
+    CHECK(dt < 0.2);
+    cad::detail::discriminant(D, F, 1, ctx);   // without a deadline: the modular method, well under FLINT's time
+    CHECK(fmpz_mpoly_degree_si(D, 1, ctx) == 0);
+    CHECK(fmpz_mpoly_length(D, ctx) == 340);
+    fmpz_mpoly_clear(F, ctx);
+    fmpz_mpoly_clear(D, ctx);
+    fmpz_mpoly_ctx_clear(ctx);
 }
