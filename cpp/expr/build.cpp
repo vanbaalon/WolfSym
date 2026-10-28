@@ -1808,41 +1808,20 @@ Expr call(const Head* head, const std::vector<Expr>& args, Context* ctx) {
             if (is_zero(args[1]) && is_integer_number(x)) return is_zero(x) ? ctx->one() : ctx->zero();
             break;
         case Builtin::GammaUpper: case Builtin::GammaRegularized: {
-            // Gamma(a, z), Q(a, z) = Gamma(a, z)/Gamma(a): Q(a, 0) = 1 and Gamma(a, 0) = Gamma(a) for a number with
-            // Re a > 0; a positive integer n: (n-1)! exp(-z) sum_(k<n) z^k/k!; a half-integer m + 1/2 >= 1/2 (m <= 20): from
-            // Gamma(1/2, z) = sqrt(pi) erfc(sqrt(z)) and Gamma(a+1, z) = a Gamma(a, z) + z^a exp(-z) (DLMF 8.4, 8.8.1);
-            // Gamma(0, z) stays (it is E_1(z); FunctionExpand/simplify rewrite it).
+            // Gamma(a, z), Q(a, z) = Gamma(a, z)/Gamma(a). As Mathematica (Gamma[3, z], Gamma[5/2, z] stay unevaluated;
+            // functionExpand gives the closed forms of DLMF 8.4, 8.8.1): Gamma(1, z) = Q(1, z) = exp(-z); Q(a, z) = 0 for
+            // a = 0, -1, -2, ... (1/Gamma(a) = 0, z not 0); at z = 0: Gamma(a, 0) = Gamma(a) and Q(a, 0) = 1 for a a number
+            // with Re a > 0, Q(0, 0) = 0. The other values at z = 0 (ComplexInfinity, Infinity, Indeterminate in Mathematica)
+            // have no expression here and stay unevaluated.
             const Expr& z = args[1];
             const bool reg = head->builtin == Builtin::GammaRegularized;
             if (is_number(x) && fmpq_sgn(num_of(x).re()) > 0 && is_zero(z))
                 return reg ? ctx->one() : call(ctx->builtin(Builtin::Gamma), {x}, ctx);
-            if (!is_number(x) || !fmpq_is_zero(num_of(x).im())) break;
-            const Num q = num_of(x);
-            Expr em = call(ctx->builtin(Builtin::Exp), {neg(z)}, ctx);
-            if (q.is_integer() && q.fits_si() && num_of(x).is_positive_real() && q.get_si() <= 30) {
-                long n = q.get_si();
-                std::vector<Expr> terms;
-                Num c(1);                                    // (n-1)!/k!, from k = n-1 down
-                for (long k = n - 1; k >= 0; --k) {
-                    terms.push_back(k == 0 ? number(ctx, c) : mul(number(ctx, c), pow(z, integer(ctx, k))));
-                    c = c * Num(k);
-                }
-                Expr v = mul(em, add(ctx, terms));
-                if (!reg) return v;
-                Num f(1);                                    // (n-1)!
-                for (long k = 2; k < n; ++k) f = f * Num(k);
-                return div(v, number(ctx, f));
-            }
-            if ((q * Num(2)).is_integer() && num_of(x).is_positive_real() && (q * Num(2)).fits_si() &&
-                (q * Num(2)).get_si() <= 41 && (!reg || (q * Num(2)).get_si() == 1)) {
-                long m = ((q * Num(2)).get_si() - 1) / 2;   // a = m + 1/2
-                Expr sz = pow(z, ctx->half());
-                Expr G = call(ctx->builtin(Builtin::Erfc), {sz}, ctx);
-                if (!reg) G = mul(pow(constant(ctx, ConstantId::Pi), ctx->half()), G);
-                for (long j = 0; j < m; ++j)
-                    G = add(mul(number(ctx, Num(2 * j + 1, 2)), G), mul(ctx, {pow(z, integer(ctx, j)), sz, em}));
-                return G;
-            }
+            if (reg && is_integer_number(x) && num_of(x).fits_si() && num_of(x).get_si() <= 0 &&
+                (!is_zero(z) || num_of(x).get_si() == 0))
+                return ctx->zero();
+            if (is_integer_number(x) && num_of(x).fits_si() && num_of(x).get_si() == 1)
+                return call(ctx->builtin(Builtin::Exp), {neg(z)}, ctx);
             break;
         }
         case Builtin::Gamma:

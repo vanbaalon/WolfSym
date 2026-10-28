@@ -246,7 +246,7 @@ def _fold_call(name, args):
                 raise ArithmeticError(f"factorial({q}) is infinite")
             return api.number(factorial(int(q)))
         return _gamma(_num(q + 1))
-    if name == "Gamma":
+    if name == "Gamma" and len(args) == 1:
         return _gamma(args[0])
     if name == _POCH:
         a, m = qs
@@ -297,7 +297,7 @@ def fold(e):
             new = [go(a) for a in n.args]
             if any(p is not q and p != q for p, q in zip(new, n.args)):
                 m = api.rebuild(n, new)
-        if m.kind == "call" and m.name in (_FACT, _BINOM, _POCH, "Gamma") and not m.head.orders:
+        if m.kind == "call" and m.name in (_FACT, _BINOM, _POCH, "Gamma") and not m.head.orders and not (m.name == "Gamma" and len(m.args) != 1):
             r = _fold_call(m.name, list(m.args))
             if r is None and m.name == _POCH:
                 kk = integer_value(m.args[1])
@@ -395,7 +395,7 @@ def _ratio(f, k):
         return base ** d
     if kd == "call" and not f.head.orders:
         name, args = f.name, list(f.args)
-        if name == "Gamma":
+        if name == "Gamma" and len(args) == 1:
             return _gamma_ratio(args[0], k)
         if name == _FACT:
             return _gamma_ratio(args[0] + 1, k)
@@ -710,7 +710,7 @@ def _gamma_normal(e, facts):
     other = []                    # (base, exponent)
     for part, sg in ((num, 1), (den, -1)):
         for base, ex in _mul_parts(part):
-            if base.kind == "call" and base.name == "Gamma" and not base.head.orders:
+            if base.kind == "call" and base.name == "Gamma" and not base.head.orders and len(base.args) == 1:
                 u = T(base.args[0])
                 gam[u] = gam.get(u, 0) + sg * ex
             elif base.kind == "add" and free(base):
@@ -920,7 +920,7 @@ def pretty(e, facts=None):
             mv = _min_value(n.args[1], facts) if _lin(n.args[1], facts) is not None else None
             if mv is not None and mv > 0:
                 return api.number(0)
-        if n.kind == "call" and n.name == "Gamma" and not n.head.orders:
+        if n.kind == "call" and n.name == "Gamma" and not n.head.orders and len(n.args) == 1:
             u = n.args[0]
             q = _frac(u)
             if q is not None:
@@ -1394,7 +1394,7 @@ def _gamma_split(t, k):
             return None
         if kd == "call" and not f.head.orders:
             name, args = f.name, list(f.args)
-            if name == "Gamma":
+            if name == "Gamma" and len(args) == 1:
                 add_gamma(args[0], e)
             elif name == _FACT:
                 add_gamma(args[0] + 1, e)

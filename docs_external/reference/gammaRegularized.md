@@ -7,7 +7,7 @@
 
 ## Details
 
-- Entire in a (finite at a = 0, −1, −2, …, where it is 0), principal branch with the cut z ∈ (−∞, 0]. L0: Q(a, 0) = 1 for a number with Re a > 0, Q(n, z) = e^(−z) Σ_(k<n) z^k/k! for integers 1 ≤ n ≤ 30, Q(1/2, z) = erfc(√z). ∂_z Q = −z^(a−1) e^(−z)/Γ(a); ∂_a is a derivative head. `series` at z → ∞ is z^(a−1) e^(−z)/Γ(a) (1 + (a − 1)/z + …). Numerically: Arb's `acb_hypgeom_gamma_upper` with the regularization flag; checked against mpmath `gammainc(..., regularized=True)`.
+- Entire in a (finite at a = 0, −1, −2, …, where it is 0), principal branch with the cut z ∈ (−∞, 0]. As Mathematica, L0 evaluates Q(1, z) = e^(−z), Q(a, z) = 0 for a = 0, −1, −2, … (z ≠ 0; Q(0, 0) = 0), Q(a, 0) = 1 for a a number with Re a > 0, and keeps Q(n, z), Q(m + 1/2, z) unevaluated; `functionExpand` gives e^(−z) Σ_(k<n) z^k/k! (1 ≤ n ≤ 30) and Q(1/2, z) = erfc(√z), Q(m + 1/2, z) from the recurrence (m ≤ 20); `simplify` uses them when strictly smaller. ∂_z Q = −z^(a−1) e^(−z)/Γ(a); ∂_a is a derivative head. `series` at z → ∞ is z^(a−1) e^(−z)/Γ(a) (1 + (a − 1)/z + …). Numerically: Arb's `acb_hypgeom_gamma_upper` with the regularization flag; checked against mpmath `gammainc(..., regularized=True)`.
 - Q(a, z) + P(a, z) = 1 with the lower regularized function P; `gamma(a, z)` is the unregularized Γ(a, z).
 
 ## Definition
@@ -19,10 +19,10 @@ $Q(a, z) = \frac{1}{\Gamma(a)} \int_z^\infty t^{a-1} e^{-t}\,dt$.
 ### Basic examples
 
 ```python
-gammaRegularized(3, x), gammaRegularized(Fraction(1, 2), x)
+gammaRegularized(3, x), function_expand(gammaRegularized(Fraction(1, 2), x))
 ```
 ```text
-= (exp(-x) * (x^2 + 2 * x + 2) / 2, erfc(sqrt(x)))
+= (gammaRegularized(3, x), erfc(sqrt(x)))
 ```
 
 ```python

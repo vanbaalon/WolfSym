@@ -611,7 +611,10 @@ typename Engine<R>::NodeP Engine<R>::build_call(const Expr& e) {
                     throw UnsupportedDomainError("series: '" + h->name + "' of a non-integer order is singular at 0");
                 break;
             case Builtin::GammaUpper: case Builtin::GammaRegularized:  // z^a at z = 0 (a Taylor expansion would be wrong)
-                if (dep_arg == 1 && zero) throw UnsupportedDomainError("series: '" + h->name + "' is singular at z = 0");
+                // entire in z for a positive integer a (Gamma(n, z) = (n-1)! exp(-z) sum_(k<n) z^k/k!)
+                if (dep_arg == 1 && zero &&
+                    !(cn.args[0].kind() == Kind::Number && num_of(cn.args[0]).is_integer() && num_of(cn.args[0]).is_positive_real()))
+                    throw UnsupportedDomainError("series: '" + h->name + "' is singular at z = 0");
                 break;
             case Builtin::ExpIntegralE:
                 if (zero) throw UnsupportedDomainError("series: 'expIntegralE' is singular at the expansion point");

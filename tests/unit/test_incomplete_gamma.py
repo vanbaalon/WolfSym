@@ -81,26 +81,44 @@ def test_real_values_are_real():
     assert str(b.real).startswith("0.0681364144414591361659959249")
 
 
-def test_half_and_integer_closed_forms():
-    assert w.parse("gamma(1, z)") == w.exp(-z)
-    assert w.parse("gamma(3, z)") == w.exp(-z) * (z ** 2 + 2 * z + 2)
-    assert w.parse("gamma(1/2, z)") == w.sqrt(w.pi) * w.erfc(w.sqrt(z))
-    assert w.parse("gammaRegularized(1/2, z)") == w.erfc(w.sqrt(z))
-    assert w.parse("gammaRegularized(3, z)") == w.exp(-z) * (z ** 2 + 2 * z + 2) / 2
-    assert w.parse("gamma(4, 0)") == 6 and w.parse("gammaRegularized(5/2, 0)") == 1
+def test_auto_evaluation_matches_mathematica():
+    # Mathematica 15: Gamma[1, z] = GammaRegularized[1, z] = E^-z; GammaRegularized[0, z] = GammaRegularized[-n, z] = 0;
+    # Gamma[3, z], Gamma[5/2, z], GammaRegularized[3, z], Gamma[1/2, z], Gamma[0, z], Gamma[-1, z] stay unevaluated
+    assert w.parse("gamma(1, z)") == w.exp(-z) == w.parse("gammaRegularized(1, z)")
+    assert w.parse("gammaRegularized(0, z)") == 0 and w.parse("gammaRegularized(-2, z)") == 0
+    assert w.parse("gammaRegularized(0, 0)") == 0
+    for s in ("gamma(2, z)", "gamma(3, z)", "gamma(5/2, z)", "gamma(1/2, z)", "gamma(-1, z)", "gammaRegularized(3, z)",
+              "gammaRegularized(1/2, z)", "gammaRegularized(-1/2, z)", "gammaRegularized(-1, 0)"):
+        e = w.parse(s)
+        assert e.kind == "call" and len(e.args) == 2, s
+    # z = 0 (numeric Re a > 0): Gamma[1, 0] = 1, Gamma[3, 0] = 2, Gamma[1/2, 0] = Gamma(1/2) = Sqrt[Pi], GammaRegularized[3, 0] = 1
+    assert w.parse("gamma(1, 0)") == 1 and w.parse("gamma(3, 0)") == 2 and w.parse("gammaRegularized(3, 0)") == 1
+    assert w.parse("gamma(1/2, 0)") == w.parse("gamma(1/2)") and w.parse("gammaRegularized(5/2, 0)") == 1
+    assert w.parse("gamma(1 + I, 0)") == w.parse("gamma(1 + I)")
+    # Gamma[a, 0] for Re a <= 0 is ComplexInfinity / Infinity / Indeterminate in Mathematica: no such value here
+    for s in ("gamma(-1, 0)", "gamma(0, 0)", "gamma(-1/2, 0)", "gamma(I, 0)", "gamma(-1 + I, 0)"):
+        e = w.parse(s)
+        assert e.kind == "call" and e.name == "Gamma" and len(e.args) == 2, s
+
+
+def test_function_expand_gives_the_closed_forms():
+    assert w.function_expand(w.parse("gamma(1/2, z)")) == w.sqrt(w.pi) * w.erfc(w.sqrt(z))
+    assert w.function_expand(w.parse("gammaRegularized(1/2, z)")) == w.erfc(w.sqrt(z))
+    assert w.function_expand(w.parse("gamma(3, z)")) == w.exp(-z) * (z ** 2 + 2 * z + 2)
+    assert w.function_expand(w.parse("gammaRegularized(3, z)")) == w.exp(-z) * (z ** 2 + 2 * z + 2) / 2
+    assert w.function_expand(w.parse("gamma(0, z)")) == w.expIntegralE(1, z)
+    assert w.function_expand(w.parse("gamma(-1, z)")) == w.parse("gamma(-1, z)")
     # the closed forms agree with the function: checked at 30 digits against mpmath at exact rational/complex points
     with mpmath.workdps(40):
         R = mpmath.mpf
         for s, aa, zz, reg in (("gamma(7/2, 3/2 + I)", R(7) / 2, mpmath.mpc(R(3) / 2, 1), False),
+                               ("gamma(5/2, 3/2 + I)", R(5) / 2, mpmath.mpc(R(3) / 2, 1), False),
+                               ("gammaRegularized(7/2, -1/3 + I)", R(7) / 2, mpmath.mpc(-R(1) / 3, 1), True),
                                ("gamma(6, -2 + I/3)", R(6), mpmath.mpc(-2, R(1) / 3), False),
-                               ("gammaRegularized(5, 1/3)", R(5), R(1) / 3, True)):
+                               ("gammaRegularized(5, 1/3)", R(5), R(1) / 3, True),
+                               ("gamma(0, 2/3)", R(0), R(2) / 3, False)):
+            assert abs(_ball(w.function_expand(w.parse(s))) - mpmath.gammainc(aa, zz, regularized=reg)) < 1e-25, s
             assert abs(_ball(w.parse(s)) - mpmath.gammainc(aa, zz, regularized=reg)) < 1e-25, s
-
-
-def test_unevaluated_stays_symbolic():
-    for s in ("gamma(a, z)", "gamma(0, z)", "gamma(-1, z)", "gamma(-1, 0)", "gamma(a, 0)", "gamma(1/3, z)"):
-        e = w.parse(s)
-        assert e.kind == "call" and e.name == "Gamma" and len(e.args) == 2
 
 
 def test_a_zero_simplify_needs_positive_real_part():
@@ -138,6 +156,12 @@ def test_series_and_limit():
     assert str(s).startswith("z^(a - 1) * exp(-z) * (1 + (a - 1) / z + (a^2 - 3 * a + 2) / z^2")
     assert w.limit(w.parse("gamma(1/3, z)"), z, w.oo) == 0
     assert w.limit(w.parse("gamma(-1/2, z)"), z, w.oo) == 0
+    assert w.limit(w.parse("gamma(a, z)"), z, w.oo) == 0 and w.limit(w.parse("gammaRegularized(a, z)"), z, w.oo) == 0
+    assert w.limit(w.parse("gamma(3, z)"), z, w.oo) == 0 and w.limit(w.parse("gamma(1/2, z)"), z, w.oo) == 0
+    # exp(-polynomial) beats z^a for any constant a (also complex or symbolic): Mathematica Limit[z^a Exp[-z], z -> oo] = 0
+    for s in ("z^a*exp(-z)", "z^(a - 1)*exp(-z)/gamma(a)", "(z^2 + 1)^a*exp(-z^2)", "z^(2 + I)*exp(-3*z)"):
+        assert w.limit(w.parse(s), z, w.oo) == 0, s
+    assert w.limit(w.parse("z^a*exp(z)"), z, w.oo) is not w.parse("0")   # not decided as 0 (the growing case)
     # the asymptotic series at z = 50 (a = 1/3): the omitted terms are O(z^-3)
     with mpmath.workdps(30):
         av, zv = mpmath.mpf(1) / 3, mpmath.mpf(50)
@@ -146,6 +170,7 @@ def test_series_and_limit():
 
 
 def test_taylor_at_a_regular_point_matches_numerics():
+    assert str(w.series(w.parse("gamma(3, z)"), z, 0, 4)).startswith("2 - z^3 / 3 + z^4 / 4")   # entire for integer a >= 1
     ser = w.series(w.parse("gamma(1/3, z)"), z, 1, 4)
     assert str(ser).startswith("Gamma(1/3, 1) - exp(-1) * (z - 1)")
     base, d1 = _ball(w.parse("gamma(1/3, 1)")), -mpmath.exp(-1)          # d/dz = -z^(a-1) e^-z = -e^-1 at z = 1
@@ -197,3 +222,19 @@ def test_cut_values_follow_mathematica_from_above():
     b = w.evaluate(w.parse("gamma(1/3, -2)"), backend="arb", digits=30)
     assert str(b.real).startswith("-1.0878682300600388859523431115")
     assert str(b.imag).startswith("-6.524300698871954646472794")
+
+
+def test_simplify_uses_the_closed_forms_only_when_smaller():
+    # kept compact when alone (Mathematica: Simplify[Gamma[3, z]] stays); the closed forms cancel in differences
+    for s in ("gamma(3, z)", "gamma(5/2, z)", "gammaRegularized(1/2, z)", "gamma(1/2, z)"):
+        assert w.simplify(w.parse(s)) == w.parse(s) and w.full_simplify(w.parse(s)) == w.parse(s)
+    for s in ("gamma(3, z) - exp(-z)*(z^2 + 2*z + 2)", "gamma(1/2, z) - sqrt(pi)*erfc(sqrt(z))",
+              "gammaRegularized(3, z) - exp(-z)*(z^2 + 2*z + 2)/2", "gamma(0, z) - expIntegralE(1, z)"):
+        assert w.simplify(w.parse(s)) == 0 and w.full_simplify(w.parse(s)) == 0, s
+
+
+def test_two_argument_gamma_is_not_the_complete_gamma_in_special_values():
+    # Gamma(1/2, z) once simplified to sqrt(pi) (the half-integer rule of Gamma(a) matched Gamma(a, z))
+    assert w.simplify(w.parse("gamma(1/2, z) - x")) == w.parse("gamma(1/2, z) - x")
+    assert w.simplify(w.parse("gamma(3/2, z)*x")) == w.parse("gamma(3/2, z)*x")
+    assert w.simplify(w.parse("gamma(1/2, z)*gamma(1/2, z)")) == w.parse("gamma(1/2, z)^2")

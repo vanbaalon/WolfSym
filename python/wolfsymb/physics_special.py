@@ -99,9 +99,36 @@ def gegenbauer_c(n,lam,x=None):
     for k in range(1,n):p,q=q,api.expand((2*(k+lam)*x*q-(k+2*lam-1)*p)/(k+1))
     return q
 
+def _incomplete_gamma_closed(n):
+    """Gamma(a, z) and Q(a, z) in closed form for a positive integer a <= 30, a half-integer m + 1/2 <= 20.5, and
+    Gamma(0, z) = E_1(z): (n-1)! exp(-z) sum_(k<n) z^k/k! (DLMF 8.4.8), and Gamma(1/2, z) = sqrt(pi) erfc(sqrt(z)),
+    Gamma(a+1, z) = a Gamma(a, z) + z^a exp(-z) (DLMF 8.4.6, 8.8.1); Q = Gamma(a, z)/Gamma(a). None when not closed."""
+    reg=n.name=='gammaRegularized';a,z=n.args;ctx=z.context
+    if a.kind!='number' or 'I' in str(a):return None
+    q=Fraction(str(a))
+    if q==0 and not reg:return api.expIntegralE(1,z)
+    if q<=0:return None
+    em=api.exp(-z)
+    if q.denominator==1 and q<=30:
+        k=int(q);terms=[];c=1
+        for j in range(k-1,-1,-1):
+            terms.append(c*z**j);c*=j
+        v=em*sum(terms[1:],terms[0])
+        return v/factorial(k-1) if reg else v
+    if q.denominator==2 and q<=Fraction(41,2):
+        m=int(q-Fraction(1,2));sz=api.sqrt(z);sp=api.sqrt(api.import_(api.pi,ctx))
+        G=sp*api.erfc(sz)
+        for j in range(m):G=Fraction(2*j+1,2)*G+z**j*sz*em
+        # Gamma(m + 1/2) = (2m)! sqrt(pi)/(4^m m!)
+        return G/(Fraction(factorial(2*m),4**m*factorial(m))*sp) if reg else G
+    return None
+
 def _rewrite(n):
     if n.kind!='call' or n.head.orders:return n
     a=n.args
+    if n.name in ('Gamma','gammaRegularized') and len(a)==2:
+        closed=_incomplete_gamma_closed(n)
+        return n if closed is None else closed
     if n.name=='harmonicNumber':
         z=a[0];r=a[1] if len(a)>1 else api.number(1,z.context)
         finite=api._core.harmonic_finite(z,r)

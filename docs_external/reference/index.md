@@ -27,6 +27,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [Number fields and factoring over extensions](guide-number-fields.md) — Factor a polynomial over Q(a) or Q(a, b, ...) for algebraic numbers a, b (radicals, I, root objects), find a primitive element, work with elements of a number field and compute splitting fields of small degree.
 - [Integers and number theory](guide-number-theory.md) — Exact integer functions on FLINT: factorisation, primality, arithmetic functions, Jacobi and Kronecker symbols, modular arithmetic, digits and continued fractions. Integers of any size; symbolic input stays unevaluated, invalid input raises a coded error.
 - [Boundary-value collocation](guide-numeric-bvp.md) — Real machine two-point problems, unknown parameters and independently sampled residuals.
+- [Boundary-value continuation](guide-numeric-continuation.md) — Follow an ordered real machine BVP solution family through parameter turning points.
 - [Numerical fitting and least squares](guide-numeric-fitting.md) — SVD linear fits and bounded machine nonlinear residual minimization.
 - [Numerical ODEs, events and shooting](guide-numeric-odes.md) — Reusable dense IVP solutions, endpoint or interior initial data, nonsingular coupled highest derivatives, explicit algebraic outputs, precision contracts, events and boundary-value shooting.
 - [Numerical integration and observables](guide-numeric-quadrature.md) — Scalar, vector, contour, nested and low-dimensional numerical integrals with separate error evidence.
@@ -110,6 +111,9 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`block`](block.md) — evaluates the statements in a new local scope; the value of the last.
 - [`budget`](budget.md) — an immutable `Budget` (None means unlimited).
 - [`Budget`](Budget-class.md) — an immutable resource budget for one operation.
+- [`BVPBranch`](BVPBranch.md) — The bounded result of continue_bvp; obtain it from a trace.
+- [`BVPBranchPoint`](BVPBranchPoint.md) — One accepted solution in an ordered continuation trace.
+- [`BVPContinuationAttempt`](BVPContinuationAttempt.md) — Compact diagnostic for an accepted or rejected corrector attempt.
 - [`BVPSolution`](BVPSolution.md) — The result of solve_bvp; obtain it from a solve rather than constructing it directly.
 - [`cached`](cached.md) — the list of members of the object that have been computed.
 - [`cad.cylindrical_decomposition`](cad.cylindrical_decomposition.md) — an equivalent formula in cylindrical form: x1 in intervals, then x2 between bounds that depend on x1, and so on.
@@ -157,6 +161,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`constantArray`](constantArray.md) — the list of n copies of c.
 - [`Context`](Context-class.md) — the class of contexts: immutable settings that every expression belongs to.
 - [`context`](context.md) — the immutable context with these conventions (characteristic 0).
+- [`continue_bvp`](continue_bvp.md) — Trace a one-parameter real machine BVP family using two converged seeds.
 - [`continued_fraction`](continued_fraction.md) — the continued fraction terms of x.
 - [`Contour`](Contour.md) — Define an oriented symbolic complex path with an exact Jacobian.
 - [`contourPlot`](contourPlot.md) — contour lines of f(x, y) over the rectangle (nine levels).
@@ -1022,9 +1027,3 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`zeta_expr`](zeta_expr.md) — exp(2 pi i/n) in nested radicals of rational numbers.
 - [`zeta_reduce`](zeta_reduce.md) — rewrites every multiple zeta value in e (expression or series) in the Data Mine basis.
 - [`zoo`](zoo.md) — complex infinity: |f| → ∞ with no known direction (a limit value).
-
-## Boundary-value continuation
-
-- [Continuation guide](guide-numeric-continuation.md)
-- [`continue_bvp`](continue_bvp.md) — bounded real one-parameter continuation through folds.
-- [`BVPBranch`](BVPBranch.md), [`BVPBranchPoint`](BVPBranchPoint.md), [`BVPContinuationAttempt`](BVPContinuationAttempt.md) — accepted solutions and attempt diagnostics.

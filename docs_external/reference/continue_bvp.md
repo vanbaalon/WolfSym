@@ -1,6 +1,6 @@
 # continue_bvp
 
-> `continue_bvp(rhs, boundary, first, second, *, steps=40, step_size=.1, min_step=1e-4, max_step=.25, max_retries=8, tolerance=1e-6, max_nodes=1000, max_calls=100000, max_storage_bytes=16777216, state_scale=None, parameter_scale=1., state_weight=.5, correction_limit=.5, rhs_jacobian=None, boundary_jacobian=None, branch_id=None)`
+> `continue_bvp(rhs, boundary, first, second, *, steps=40, step_size=.1, min_step=1e-4, max_step=.25, max_retries=8, tolerance=1e-6, max_nodes=1000, max_calls=100000, max_storage_bytes=16777216, state_scale=None, parameter_scale=1., state_weight=.5, correction_limit=.5, rhs_jacobian=None, boundary_jacobian=None, branch_id=None)`  
 > Trace a one-parameter real machine BVP family using two converged seeds.
 
 *Module:* `wolfsymb`

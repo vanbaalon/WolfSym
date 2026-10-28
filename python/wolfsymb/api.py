@@ -2303,10 +2303,31 @@ def simplify(expr, propose=None, estimate=None, measure: str = "leaf_count",
         with top_call:      # per-call caches of the stages (wolfsymb.simplifyext)
             _val = _simplify_impl(expr, propose, estimate, measure, budget, max_states, max_candidates, patience,
                                   report, assumptions, denest, rationalize, gamma, powsimp, modulo, moves, full)
+        _fn = _core.function_names(expr)
+        if "Gamma" in _fn or "gammaRegularized" in _fn:      # Gamma(n, z), Q(1/2, z), ... stay compact unless the closed form wins
+            _val = _incomplete_gamma_if_smaller(expr, _val, propose, estimate, measure, budget, max_states, max_candidates,
+                                                patience, report, assumptions, denest, rationalize, gamma, powsimp, modulo,
+                                                moves, full)
         memo_put(_mk, assumptions, _val, _time.perf_counter() - _t0)
         return _val
     return _simplify_impl(expr, propose, estimate, measure, budget, max_states, max_candidates, patience, report,
                           assumptions, denest, rationalize, gamma, powsimp, modulo, moves, full)
+
+
+def _incomplete_gamma_if_smaller(expr, val, *args, **kwargs):
+    """The upper incomplete Gamma(a, z) and Q(a, z) of integer and half-integer order are not expanded at construction
+    (as Mathematica); simplify tries the closed forms (wolfsymb.physics_special.function_expand: erfc, exp and polynomials)
+    and returns that result only when it is strictly smaller by leaf count (Gamma(3, z) - exp(-z)(z^2 + 2z + 2) -> 0)."""
+    from .physics_special import _incomplete_gamma_closed, _nodes
+    todo = [n for n in _nodes(expr) if n.kind == "call" and n.name in ("Gamma", "gammaRegularized") and len(n.args) == 2
+            and not n.head.orders and _incomplete_gamma_closed(n) is not None]
+    if not todo or len(todo) > 8:
+        return val
+    ex = expr
+    for n in todo:
+        ex = replace(ex, n, _incomplete_gamma_closed(n))
+    alt = _simplify_impl(ex, *args, **kwargs)
+    return alt if isinstance(alt, Expr) and leaf_count(alt) < leaf_count(val) else val
 
 
 _SL = None

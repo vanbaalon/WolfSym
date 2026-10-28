@@ -894,7 +894,7 @@ def _gnorm(expr, K=None):
     calls = []
 
     def walk(e):
-        if e.kind == "call" and e.name in ("Gamma", "polygamma"):
+        if e.kind == "call" and e.name in ("Gamma", "polygamma") and not (e.name == "Gamma" and len(e.args) != 1):
             calls.append(e)
         if e.kind == "pow" and e.args[0] == -1:
             calls.append(e)

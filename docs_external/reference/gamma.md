@@ -14,7 +14,7 @@
 ## Details
 
 - L0: Γ(n) = (n − 1)! for integers 1 ≤ n ≤ 1000; nothing else (Γ(1/2) stays).
-- Incomplete Γ(a, z), principal branch with the cut z ∈ (−∞, 0] (on it the value is the limit from above, as Mathematica); entire in a. L0: Γ(a, 0) = Γ(a) for a number with Re a > 0; Γ(n, z) = (n − 1)! e^(−z) Σ_(k<n) z^k/k! for integers 1 ≤ n ≤ 30, and Γ(m + 1/2, z) from Γ(1/2, z) = √π erfc(√z) by Γ(a + 1, z) = a Γ(a, z) + z^a e^(−z) (DLMF 8.4, 8.8.1; m ≤ 20). Γ(0, z) (= E₁(z)) and symbolic orders stay. `simplify` applies Γ(a, 0) = Γ(a) under 0 < a and Γ(a + 1, z) − a Γ(a, z) = z^a e^(−z). ∂_z Γ(a, z) = −z^(a−1) e^(−z); ∂_a is a derivative head. `series` at z → ∞ gives z^(a−1) e^(−z) Σ_k (a − 1)⋯(a − k) z^(−k) (DLMF 8.11.2); at z = 0 (a not a positive integer) it is refused (z^a is not a Taylor term); the limit z → +∞ is 0 for a numerical a. Numerically: Arb's `acb_hypgeom_gamma_upper`; checked against mpmath `gammainc` at 240 random points (negative and complex a, z near the cut).
+- Incomplete Γ(a, z), principal branch with the cut z ∈ (−∞, 0] (on it the value is the limit from above, as Mathematica); entire in a. As Mathematica, L0 keeps Γ(n, z), Γ(m + 1/2, z), Γ(0, z) and symbolic orders unevaluated and evaluates only Γ(1, z) = e^(−z) and Γ(a, 0) = Γ(a) for a number with Re a > 0 (the values at z = 0 for Re a ≤ 0 are infinite or indeterminate in Mathematica and stay unevaluated here). `functionExpand` gives the closed forms Γ(n, z) = (n − 1)! e^(−z) Σ_(k<n) z^k/k! (1 ≤ n ≤ 30), Γ(m + 1/2, z) from Γ(1/2, z) = √π erfc(√z) by Γ(a + 1, z) = a Γ(a, z) + z^a e^(−z) (DLMF 8.4, 8.8.1; m ≤ 20) and Γ(0, z) = E₁(z); `simplify` and `fullSimplify` use them when the result is strictly smaller (Γ(3, z) − e^(−z)(z² + 2z + 2) → 0). `simplify` also applies Γ(a, 0) = Γ(a) under 0 < a and Γ(a + 1, z) − a Γ(a, z) = z^a e^(−z). ∂_z Γ(a, z) = −z^(a−1) e^(−z); ∂_a is a derivative head. `series` at z → ∞ gives z^(a−1) e^(−z) Σ_k (a − 1)⋯(a − k) z^(−k) (DLMF 8.11.2); at z = 0 (a not a positive integer) it is refused (z^a is not a Taylor term); the limit z → +∞ is 0 for any fixed a (also symbolic: |z^a| = z^(Re a) and e^(−z) beats every power, so `limit(z^a exp(-z), z, oo)` is 0). Numerically: Arb's `acb_hypgeom_gamma_upper`; checked against mpmath `gammainc` at 240 random points (negative and complex a, z near the cut).
 - Γ' = Γ ψ with ψ = polygamma(0, ·).
 - Series: at a regular point through log Γ(a₀ + h) = log Γ(a₀) + Σ ψ⁽ᵏ⁻¹⁾(a₀) hᵏ/k!, with ψ⁽ᵐ⁾ at positive integers in closed form (γ_E, ζ values); at the poles a₀ = −m by Γ(a) = Γ(a + m + 1)/∏(a + j); at an infinite argument by Stirling's series, the divergent part exp(u (log u − 1)) becoming the prefactor, so that ratios give u^(a−b)(1 + …).
 - Numerically: Arb's `acb_gamma`.
@@ -51,6 +51,13 @@ series(gamma(x), x, 0, 1)
 
 ```python
 gamma(2, x), gamma(Fraction(1, 2), x)
+```
+```text
+= (Gamma(2, x), Gamma(1/2, x))
+```
+
+```python
+function_expand(gamma(2, x)), function_expand(gamma(Fraction(1, 2), x))
 ```
 ```text
 = (exp(-x) * (x + 1), sqrt(pi) * erfc(sqrt(x)))
@@ -97,6 +104,13 @@ series(gamma(a, u), u, oo, 3)
 
 ```python
 limit(gamma(Fraction(1, 3), u), u, oo)
+```
+```text
+= 0
+```
+
+```python
+limit(u**a*exp(-u), u, oo)
 ```
 ```text
 = 0

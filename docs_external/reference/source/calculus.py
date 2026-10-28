@@ -1019,12 +1019,16 @@ ENTRIES += [
         details=[
               "L0: Γ(n) = (n − 1)! for integers 1 ≤ n ≤ 1000; nothing else (Γ(1/2) stays).",
               "Incomplete Γ(a, z), principal branch with the cut z ∈ (−∞, 0] (on it the value is the limit from above, as "
-              "Mathematica); entire in a. L0: Γ(a, 0) = Γ(a) for a number with Re a > 0; Γ(n, z) = (n − 1)! e^(−z) Σ_(k<n) z^k/k! "
-              "for integers 1 ≤ n ≤ 30, and Γ(m + 1/2, z) from Γ(1/2, z) = √π erfc(√z) by Γ(a + 1, z) = a Γ(a, z) + z^a e^(−z) "
-              "(DLMF 8.4, 8.8.1; m ≤ 20). Γ(0, z) (= E₁(z)) and symbolic orders stay. `simplify` applies Γ(a, 0) = Γ(a) under "
-              "0 < a and Γ(a + 1, z) − a Γ(a, z) = z^a e^(−z). ∂_z Γ(a, z) = −z^(a−1) e^(−z); ∂_a is a derivative head. "
+              "Mathematica); entire in a. As Mathematica, L0 keeps Γ(n, z), Γ(m + 1/2, z), Γ(0, z) and symbolic orders unevaluated "
+              "and evaluates only Γ(1, z) = e^(−z) and Γ(a, 0) = Γ(a) for a number with Re a > 0 (the values at z = 0 for Re a ≤ 0 are "
+              "infinite or indeterminate in Mathematica and stay unevaluated here). `functionExpand` gives the closed forms "
+              "Γ(n, z) = (n − 1)! e^(−z) Σ_(k<n) z^k/k! (1 ≤ n ≤ 30), Γ(m + 1/2, z) from Γ(1/2, z) = √π erfc(√z) by "
+              "Γ(a + 1, z) = a Γ(a, z) + z^a e^(−z) (DLMF 8.4, 8.8.1; m ≤ 20) and Γ(0, z) = E₁(z); `simplify` and `fullSimplify` use "
+              "them when the result is strictly smaller (Γ(3, z) − e^(−z)(z² + 2z + 2) → 0). `simplify` also applies Γ(a, 0) = Γ(a) "
+              "under 0 < a and Γ(a + 1, z) − a Γ(a, z) = z^a e^(−z). ∂_z Γ(a, z) = −z^(a−1) e^(−z); ∂_a is a derivative head. "
               "`series` at z → ∞ gives z^(a−1) e^(−z) Σ_k (a − 1)⋯(a − k) z^(−k) (DLMF 8.11.2); at z = 0 (a not a positive integer) it "
-              "is refused (z^a is not a Taylor term); the limit z → +∞ is 0 for a numerical a. Numerically: Arb's "
+              "is refused (z^a is not a Taylor term); the limit z → +∞ is 0 for any fixed a (also symbolic: |z^a| = z^(Re a) and "
+              "e^(−z) beats every power, so `limit(z^a exp(-z), z, oo)` is 0). Numerically: Arb's "
               "`acb_hypgeom_gamma_upper`; checked against mpmath `gammainc` at 240 random points (negative and complex a, z near the cut).",
               "Γ' = Γ ψ with ψ = polygamma(0, ·).",
               "Series: at a regular point through log Γ(a₀ + h) = log Γ(a₀) + Σ ψ⁽ᵏ⁻¹⁾(a₀) hᵏ/k!, with ψ⁽ᵐ⁾ at positive integers "
@@ -1036,11 +1040,11 @@ ENTRIES += [
           definition=r"$\Gamma(z) = \int_0^\infty t^{z-1} e^{-t}\,dt$ ($\operatorname{Re} z > 0$); $\log\Gamma(a) \sim (a - \tfrac12)\log a - a + \tfrac12\log 2\pi + \sum_{k\ge1}\frac{B_{2k}}{2k(2k-1)a^{2k-1}}$.",
           setup=SETUP,
           examples={"Basic examples": ["gamma(5), gamma(Fraction(1, 2))", "diff(gamma(x), x)", "series(gamma(x), x, 0, 1)",
-                                        "gamma(2, x), gamma(Fraction(1, 2), x)", "diff(gamma(a, x), x)",
+                                        "gamma(2, x), gamma(Fraction(1, 2), x)", "function_expand(gamma(2, x)), function_expand(gamma(Fraction(1, 2), x))", "diff(gamma(a, x), x)",
                                         "%ws\ngamma(a, z) - gamma(a, z + 1)\ngamma(a, 0)"],
                     "Scope": ["evaluate(gamma(Fraction(1, 3), 2), backend='arb', digits=30)",
                               "evaluate(gamma(Fraction(1, 3), -2), backend='arb', digits=30)",
-                              "series(gamma(a, u), u, oo, 3)", "limit(gamma(Fraction(1, 3), u), u, oo)",
+                              "series(gamma(a, u), u, oo, 3)", "limit(gamma(Fraction(1, 3), u), u, oo)", "limit(u**a*exp(-u), u, oo)",
                               "simplify(gamma(a + 1, x) - a*gamma(a, x))", "simplify(gamma(a, 0) - gamma(a), assumptions='a > 0')",
                               "series(gamma(1 + x), x, 0, 2)", "series(gamma(x), x, -1, 1)", "series(gamma(u), u, oo, 2)",
                               "series(gamma(u + a) / gamma(u + b), u, oo, 1)",
@@ -1052,14 +1056,16 @@ ENTRIES += [
           related=["polygamma", "series", "asymptotic", "evaluate", "zeta"], guides=G),
 
     entry("gammaRegularized", [("gammaRegularized(a, z)", "the regularized upper incomplete gamma function Q(a, z) = Γ(a, z)/Γ(a) (Mathematica `GammaRegularized[a, z]`).")],
-          details=["Entire in a (finite at a = 0, −1, −2, …, where it is 0), principal branch with the cut z ∈ (−∞, 0]. L0: Q(a, 0) = 1 for a "
-                   "number with Re a > 0, Q(n, z) = e^(−z) Σ_(k<n) z^k/k! for integers 1 ≤ n ≤ 30, Q(1/2, z) = erfc(√z). "
+          details=["Entire in a (finite at a = 0, −1, −2, …, where it is 0), principal branch with the cut z ∈ (−∞, 0]. As Mathematica, L0 "
+                   "evaluates Q(1, z) = e^(−z), Q(a, z) = 0 for a = 0, −1, −2, … (z ≠ 0; Q(0, 0) = 0), Q(a, 0) = 1 for a a number with "
+                   "Re a > 0, and keeps Q(n, z), Q(m + 1/2, z) unevaluated; `functionExpand` gives e^(−z) Σ_(k<n) z^k/k! (1 ≤ n ≤ 30) and "
+                   "Q(1/2, z) = erfc(√z), Q(m + 1/2, z) from the recurrence (m ≤ 20); `simplify` uses them when strictly smaller. "
                    "∂_z Q = −z^(a−1) e^(−z)/Γ(a); ∂_a is a derivative head. `series` at z → ∞ is z^(a−1) e^(−z)/Γ(a) (1 + (a − 1)/z + …). "
                    "Numerically: Arb's `acb_hypgeom_gamma_upper` with the regularization flag; checked against mpmath `gammainc(..., regularized=True)`.",
                    "Q(a, z) + P(a, z) = 1 with the lower regularized function P; `gamma(a, z)` is the unregularized Γ(a, z)."],
           definition=r"$Q(a, z) = \frac{1}{\Gamma(a)} \int_z^\infty t^{a-1} e^{-t}\,dt$.",
           setup=SETUP,
-          examples={"Basic examples": ["gammaRegularized(3, x), gammaRegularized(Fraction(1, 2), x)", "diff(gammaRegularized(a, x), x)",
+          examples={"Basic examples": ["gammaRegularized(3, x), function_expand(gammaRegularized(Fraction(1, 2), x))", "diff(gammaRegularized(a, x), x)",
                                         "%ws\ngammaRegularized(a, 0)\nN(gammaRegularized(1/3, 2), 20)"],
                     "Scope": ["evaluate(gammaRegularized(Fraction(-1, 2), 1), backend='arb', digits=25)",
                               "evaluate(gammaRegularized(0, 1), backend='arb', digits=25)",

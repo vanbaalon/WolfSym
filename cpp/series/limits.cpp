@@ -335,6 +335,60 @@ bool power_to_infinity(const Expr& e, const Expr& var, const Expr& point, bool i
     return true;
 }
 
+// A polynomial in var with exact real coefficients.
+bool real_polynomial(const Expr& e, const Expr& var) {
+    if (e == var) return true;
+    if (!depends_on(e, var)) return is_number(e) && num_of(e).is_real();
+    switch (e.kind()) {
+        case Kind::Add: {
+            auto& a = as<AddNode>(e);
+            if (!a.constant.is_real()) return false;
+            for (size_t i = 0; i < a.terms.size(); ++i)
+                if (!a.coeffs[i].is_real() || !real_polynomial(a.terms[i], var)) return false;
+            return true;
+        }
+        case Kind::Mul: {
+            auto& m = as<MulNode>(e);
+            if (!m.coeff.is_real()) return false;
+            for (auto& f : m.factors)
+                if (!real_polynomial(f, var)) return false;
+            return true;
+        }
+        case Kind::Pow: {
+            auto& p = as<PowNode>(e);
+            return is_integer_number(p.exp) && num_of(p.exp).is_positive_real() && real_polynomial(p.base, var);
+        }
+        default: return false;
+    }
+}
+
+// var -> +oo: exp(h) times powers b^p, with h a real polynomial tending to -oo, b a real polynomial tending to +oo and
+// p any constant (free of var, possibly complex or symbolic): |b^p| = b^(Re p) <= b^K for a fixed K (b > 0 is real, so
+// |exp(i Im p log b)| = 1) and exp(h) b^K -> 0 for every K since h <= -var eventually. So the product tends to 0
+// (z^a exp(-z) for a symbolic a); constant factors are finite.
+bool exp_decay_beats_powers(const MulNode& m, const Expr& var, const Expr& point, bool inf) {
+    if (!inf) return false;
+    int decays = 0;
+    for (const Expr& f : m.factors) {
+        if (!depends_on(f, var)) continue;
+        if (f == var) continue;
+        if (f.kind() == Kind::Pow) {
+            auto& p = as<PowNode>(f);
+            if (depends_on(p.exp, var) || !real_polynomial(p.base, var)) return false;
+            if (series_limit(p.base, var, point, inf).kind != LimitKind::PlusInfinity) return false;
+            continue;
+        }
+        if (f.kind() == Kind::Call && as<CallNode>(f).head->builtin == Builtin::Exp && as<CallNode>(f).args.size() == 1) {
+            const Expr& h = as<CallNode>(f).args[0];
+            if (!real_polynomial(h, var) || series_limit(h, var, point, inf).kind != LimitKind::MinusInfinity) return false;
+            ++decays;
+            continue;
+        }
+        return false;
+    }
+    return decays == 1;
+}
+
 Behaviour behaviour(const Expr& e, const Expr& var, const Expr& point, bool inf, int depth) {
     Behaviour b;
     LimitResult r;
@@ -422,6 +476,13 @@ Behaviour behaviour(const Expr& e, const Expr& var, const Expr& point, bool inf,
             }
             for (auto& f : fs)
                 if (!(finite(f) || f.bounded)) rest_bounded = false;
+            if (exp_decay_beats_powers(m, var, point, inf)) {
+                b.kind = Behaviour::Limit;
+                b.limit.kind = LimitKind::Finite;
+                b.limit.value = e.ctx()->zero();
+                b.bounded = true;
+                return b;
+            }
             if (has_zero && rest_bounded) {  // squeeze
                 b.kind = Behaviour::Limit;
                 b.limit.kind = LimitKind::Finite;

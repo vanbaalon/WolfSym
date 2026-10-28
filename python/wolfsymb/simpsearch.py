@@ -874,6 +874,10 @@ def full_simplify(expr, assumptions=None, *, report=False, budget=None):
             with top_call:
                 _v = api._simplify_impl(expr, None, None, "leaf_count", None, 400, 96, "auto", True, None, True, None, True,
                                         True, None, True, True, value_only=True)
+                _fn = api._core.function_names(expr)
+                if "Gamma" in _fn or "gammaRegularized" in _fn:    # the closed forms of Gamma(n, z) when strictly smaller
+                    _v = api._incomplete_gamma_if_smaller(expr, _v, None, None, "leaf_count", None, 400, 96, "auto", True, None,
+                                                          True, None, True, True, None, True, True, value_only=True)
             memo_put(("full", expr), None, _v, time.perf_counter() - _t0)
             return _v
         r = api.simplify(expr, max_states=400, max_candidates=96, patience="auto", budget=budget, report=True, full=True)

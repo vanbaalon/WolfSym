@@ -414,7 +414,7 @@ for _k, _name, _src in (("J", "besselJ", "DLMF 10.49.3, 10.49.6 (J = sqrt(2 z/pi
 # gamma at half-integers; reflection products (DLMF 5.4.6, 5.4.7, 5.5.3)
 
 def _gamma_half(a):
-    q = _rat(a[0])
+    q = _rat(a[0]) if len(a) == 1 else None             # Gamma(a, z), the incomplete function, has 2 arguments
     return q is not None and q.denominator == 2 and abs(q) < 200
 
 
@@ -439,7 +439,7 @@ def _gamma_factors(args):
     found, rest = {}, []
     for f in args:
         base, e = (f.args[0], _int(f.args[1])) if f.kind == "pow" else (f, 1)
-        if (e and base.kind == "call" and base.head.name == "Gamma" and _rat(base.args[0]) is not None
+        if (e and base.kind == "call" and base.head.name == "Gamma" and len(base.args) == 1 and _rat(base.args[0]) is not None
                 and _rat(base.args[0]).denominator != 1 and e is not None):
             found[_rat(base.args[0])] = found.get(_rat(base.args[0]), 0) + e
         else:

@@ -543,7 +543,7 @@ def mp_eval(expr, env=None):
         if k == "call":
             name = e.name
             args = [ev(x) for x in e.args]
-            if name == "Gamma":
+            if name == "Gamma" and len(args) == 1:
                 return mp.gamma(args[0])
             if name == "polygamma":
                 return mp.psi(int(args[0]), args[1])
