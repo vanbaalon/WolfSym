@@ -57,7 +57,7 @@ struct PairHash {
 
 // Symbol tables of a context (interned once; the kernel keeps symbols alive anyway).
 struct Tables {
-    vector<Expr> ksyms, cexp, aux, katoms, usyms, asyms, bsyms;
+    vector<Expr> ksyms, cexp, bcs, aux, katoms, usyms, asyms, bsyms;
     Expr isym, Zs;
 };
 
@@ -115,6 +115,7 @@ struct EnvScope {
             slot->isym = sym("wsRischImag");
             slot->ksyms = symtab("wsRischT", 64);
             slot->cexp = symtab("wsRischE", 16);
+            slot->bcs = symtab("wsRischBC", 16);
             slot->aux = symtab("wsRischC", 16);
             slot->katoms = symtab("wsRischK", 64);
             slot->usyms = symtab("wsRischU", 400);
@@ -606,6 +607,7 @@ struct Kernel {
     Expr aux;              // tan kernels with T = tan(w): the cos(w) symbol
     std::set<long> ns;
     bool hyp = false;
+    bool pure = false;     // log kernels: orig = log of arg itself (no exp factor was split off)
 };
 
 struct Tower {
@@ -614,6 +616,7 @@ struct Tower {
     ExprSet symset;
     bool const_ok = true;
     vector<pair<Expr, Expr>> cexp;
+    vector<pair<Expr, Expr>> bcs;   // tracked branch constants (W11-3): symbol, log(u) - back(M)
 
     explicit Tower(const Expr& x_) : x(x_) { symset.insert(x); }
 
@@ -663,6 +666,7 @@ struct Tower {
     Expr back(const Expr& e) const {
         ExprMap<Expr> m;
         for (auto& [base, s] : cexp) m[s] = fexp(base);
+        for (auto& [s, o] : bcs) m[s] = o;
         for (const Kernel& k : kernels) m[k.sym] = k.kind == KK::Special ? k.out : k.orig;
         return m.empty() ? e : substitute(e, m);
     }
@@ -772,6 +776,58 @@ Expr pick6(const string& name, const Expr& s, const Expr& c) {
     if (name == "sec" || name == "sech") return div(N(1), c);
     if (name == "csc" || name == "csch") return div(N(1), s);
     return div(c, s);
+}
+
+// _real_expr: evidently real for real x and real parameters (no imaginary unit; numbers, symbols, sums, products,
+// integer powers, exp, sin, cos, sinh, cosh, atan, tanh).
+bool real_expr(const Expr& e) {
+    if (has_i(e)) return false;
+    for (const Expr& n : nodes(e)) {
+        switch (n.kind()) {
+            case Kind::Number: case Kind::Symbol: case Kind::Constant: case Kind::Add: case Kind::Mul: break;
+            case Kind::Pow: {
+                const auto& pw = as<PowNode>(n);
+                auto q = pw.exp.kind() == Kind::Number ? numv(pw.exp) : std::nullopt;
+                if (!(q && nint(*q))) return false;
+                break;
+            }
+            case Kind::Call: {
+                Builtin b = as<CallNode>(n).head->builtin;
+                if (b == Builtin::Exp || b == Builtin::Sin || b == Builtin::Cos || b == Builtin::Sinh ||
+                    b == Builtin::Cosh || b == Builtin::ATan || b == Builtin::Tanh)
+                    break;
+                return false;
+            }
+            default: return false;
+        }
+    }
+    return true;
+}
+
+// _log_number: log(|v|) of a rational as sum k log(prime) (v = n/d, both below 2^31)
+void log_number_terms(long n, long sg, vector<Expr>& out) {
+    for (long p = 2; n > 1 && p * p <= n; ++p) {
+        long k = 0;
+        while (n % p == 0) {
+            n /= p;
+            ++k;
+        }
+        if (k) out.push_back(mul(N(sg * k), flog(N(p))));
+    }
+    if (n > 1) out.push_back(mul(N(sg), flog(N(n))));
+}
+
+// _exact_log_const: log(c) for a rational c != 0 (+ i pi for c < 0), else null
+optional<Expr> exact_log_const(const Expr& c) {
+    auto v = numv(c);
+    if (!v || fmpq_is_zero(v->re())) return std::nullopt;
+    if (fmpz_bits(fmpq_numref(v->re())) > 31 || fmpz_bits(fmpq_denref(v->re())) > 31) return std::nullopt;
+    long n = std::labs(fmpz_get_si(fmpq_numref(v->re()))), d = nden(*v);
+    vector<Expr> terms;
+    log_number_terms(n, 1, terms);
+    log_number_terms(d, -1, terms);
+    if (nsgn(*v) < 0) terms.push_back(mul(E->I, constant(E->c, ConstantId::Pi)));
+    return terms.empty() ? ZERO() : addv(terms);
 }
 
 struct Builder {
@@ -886,6 +942,17 @@ struct Builder {
         return new_kernel(KK::Exp, U, [&](const Expr& s) { return mul(dU, s); }, fexp(u_orig)).sym;
     }
 
+    // _branch: M + C for log(u_orig) = M + C where the tower image M dropped a locally constant C (exact when
+    // known, else a tracked constant with image log(u_orig) - back(M); const_ok false: C may be 0)
+    Expr branch(const Expr& u_orig, const Expr& M, const optional<Expr>& exact) {
+        if (exact) return tg(wolfsymb::add(M, *exact));
+        if (T.bcs.size() >= E->tb->bcs.size()) throw Unsupported{"too many branch constants"};
+        Expr s = E->tb->bcs[T.bcs.size()];
+        T.bcs.push_back({s, sub(flog(u_orig), T.back(M))});
+        T.const_ok = false;
+        return tg(wolfsymb::add(M, s));
+    }
+
     Expr log_kernel(const Expr& U0, const Expr& u_orig) {
         Expr U = tg(U0);
         if (T.is_const(U)) return flog(u_orig);
@@ -894,6 +961,8 @@ struct Builder {
         for (Kernel& k : T.kernels)
             if (k.kind == KK::Exp) exps.push_back(&k);
         Expr result = ZERO();
+        Expr exp_part = ONE();
+        bool exp_real = true;
         Facs rest;
         for (auto& [p, e] : facs) {
             if (T.is_const(p)) continue;
@@ -907,14 +976,31 @@ struct Builder {
             }
             if (k && p.kind() == Kind::Symbol) {
                 result = wolfsymb::add(result, mul(N(e), k->arg));
+                exp_part = mul(exp_part, P(k->sym, e));
+                if (exp_real) {
+                    vector<Expr> oa = argsv(k->orig);
+                    exp_real = !oa.empty() && real_expr(oa[0]);
+                }
                 continue;
             }
             rest.push_back({p, e});
         }
-        if (rest.empty()) return tg(result);
+        if (rest.empty()) {
+            Expr M = tg(result);
+            return branch(u_orig, M, exp_real ? exact_log_const(tg(div(U, exp_part))) : std::nullopt);
+        }
         for (Kernel& k : T.kernels) {
             if (k.kind != KK::Log) continue;
-            if (auto lam = group_ratio(rest, &k, T)) return tg(wolfsymb::add(result, mul(*lam, k.sym)));
+            if (auto lam = group_ratio(rest, &k, T)) {
+                optional<Expr> exact;
+                auto lv = numv(*lam);
+                if (result == ZERO() && k.pure && lv && nint(*lv) && nget(*lv) == 1) {
+                    Expr c = tg(div(U, k.arg));
+                    auto cv = numv(c);
+                    if (T.is_const(c) && cv && nsgn(*cv) > 0) exact = exact_log_const(c);
+                }
+                return branch(u_orig, tg(wolfsymb::add(result, mul(*lam, k.sym))), exact);
+            }
         }
         bool overlap = false;
         for (Kernel& k : T.kernels) {
@@ -938,9 +1024,11 @@ struct Builder {
                 // exact on the real line (see the Python reference): theta = log(u) - result
                 orig = sub(flog(u_orig), T.back(result));
             }
+            bool pure = result == ZERO();
             Kernel& k = new_kernel(KK::Log, arg, [&](const Expr&) { return div(T.D(arg), arg); }, orig);
             k.has_group = true;
             k.group = rest;
+            k.pure = pure;
             return tg(wolfsymb::add(result, k.sym));
         }
         for (auto& [p, e] : rest) {
@@ -960,11 +1048,13 @@ struct Builder {
                 Kernel& k = new_kernel(KK::Log, pp, [&](const Expr&) { return div(T.D(pp), pp); }, flog(T.back(pp)));
                 k.has_group = true;
                 k.group = {{pp, 1}};
+                k.pure = true;
                 hit = k.sym;
             }
             result = wolfsymb::add(result, mul(N(e), *hit));
         }
-        return tg(result);
+        // a product of principal logs is the log of the product only up to 2 pi i n(x): tracked
+        return branch(u_orig, tg(result), std::nullopt);
     }
 
     struct TanGroup {

@@ -411,7 +411,7 @@ def _alg_gcd(A: Expr, B: Expr, t: Expr, phi: Expr, z: Expr, tick=None) -> Expr:
 # ---------------------------------------------------------------- the differential field (tower)
 
 class _Kernel:
-    __slots__ = ("kind", "sym", "arg", "deriv", "orig", "group", "unit", "half", "out", "aux", "ns", "hyp")
+    __slots__ = ("kind", "sym", "arg", "deriv", "orig", "group", "unit", "half", "out", "aux", "ns", "hyp", "pure")
 
     def __init__(self, kind, sym, arg, deriv, orig):
         self.kind, self.sym, self.arg, self.deriv, self.orig = kind, sym, arg, deriv, orig
@@ -422,6 +422,7 @@ class _Kernel:
         self.aux = None        # tan kernels with T = tan(w): the auxiliary cos(w) symbol
         self.ns = set()        # tan kernels: the multiples n of the unit in sin(n w), cos(n w)
         self.hyp = False       # exp kernels made from sinh, cosh, ...
+        self.pure = False      # log kernels: orig = log of arg itself (no exp factor was split off)
 
 
 class _Tower:
@@ -431,6 +432,7 @@ class _Tower:
         self.symset = {x}
         self.const_ok = True    # decisions are trustworthy (no algebraic constant atoms replaced)
         self.cexp = []          # [(c, symbol)]: exp(c) for constants c
+        self.bcs = []           # [(symbol, orig)]: tracked branch constants (W11-3), orig = log(u) - back(M)
 
     def add(self, k: _Kernel) -> _Kernel:
         self.kernels.append(k)
@@ -480,6 +482,7 @@ class _Tower:
 
     def back(self, e: Expr) -> Expr:
         m = {sym: exp(base) for base, sym in self.cexp}
+        m.update(self.bcs)
         for k in self.kernels:
             m[k.sym] = k.out if k.kind == "special" else k.orig
         return substitute(e, m) if m else e
@@ -498,12 +501,36 @@ class _Tower:
 _KSYMS = [symbol(f"wsRischT{i}") for i in range(64)]
 _CEXP = [symbol(f"wsRischE{i}") for i in range(16)]
 _AUX = [symbol(f"wsRischC{i}") for i in range(16)]
+_BCS = [symbol(f"wsRischBC{i}") for i in range(16)]
 _Z = symbol("wsRischZ")
 _RECIP = {"sec": "cos", "csc": "sin", "sech": "cosh", "csch": "sinh"}
 _TRIG = {"sin", "cos", "tan", "sec", "csc", "cot"}
 _HYP = {"sinh", "cosh", "tanh", "sech", "csch", "coth"}
 _BUILTIN_HEADS = {"exp", "log", "sin", "cos", "tan", "sinh", "cosh", "tanh", "atan", "atanh"}
 _SUPPORTED = _BUILTIN_HEADS
+
+
+_REAL_CALLS = {"exp", "sin", "cos", "sinh", "cosh", "atan", "tanh"}
+
+
+def _real_expr(e: Expr) -> bool:
+    """True when e is evidently real for real x and real parameters: no imaginary unit, and built from numbers,
+    symbols, sums, products, integer powers, and exp, sin, cos, sinh, cosh, atan, tanh (no log or radicals)."""
+    if _has_i(e):
+        return False
+    for n in _nodes(e):
+        k = n.kind
+        if k in ("number", "symbol", "constant", "add", "mul"):
+            continue
+        if k == "pow":
+            q = _num_value(n.args[1]) if n.args[1].kind == "number" else None
+            if q is not None and q.denominator == 1:
+                continue
+            return False
+        if k == "call" and n.name in _REAL_CALLS:
+            continue
+        return False
+    return True
 
 
 class _Builder:
@@ -588,6 +615,31 @@ class _Builder:
             return together(out)
         return self._new("exp", U, lambda s: dU * s, exp(u_orig)).sym
 
+    def _branch(self, u_orig: Expr, M: Expr, exact: Expr | None) -> Expr:
+        """M + C for log(u_orig) = M + C, where the tower image M has dropped a constant C (locally constant on the
+        real line: a positive or negative factor, a branch of the principal log). exact: C when it is known (a
+        logarithm of a rational number, i pi); else C is a tracked constant whose image is log(u_orig) - back(M),
+        so that the back-substituted answer differentiates to the integrand. Tracked constants are opaque
+        symbols to the algorithms (const_ok False: a 'nonelementary' verdict is then not trusted, since C may be 0)."""
+        T = self.T
+        if exact is not None:
+            return together(M + exact)
+        if len(T.bcs) >= len(_BCS):
+            raise _Unsupported("too many branch constants")
+        sym = _BCS[len(T.bcs)]
+        T.bcs.append((sym, log(u_orig) - T.back(M)))
+        T.const_ok = False
+        return together(M + sym)
+
+    def _exact_log_const(self, c: Expr) -> Expr | None:
+        """log(c) for a rational c != 0 as sum k log(prime) (+ i pi for c < 0), else None."""
+        v = _num_value(c)
+        if v is None or v == 0:
+            return None
+        if abs(v.numerator) >= 2 ** 31 or v.denominator >= 2 ** 31:
+            return None
+        return add(*_log_number(number(abs(v))), *([I * pi] if v < 0 else []))
+
     def log_kernel(self, U: Expr, u_orig: Expr) -> Expr:
         T = self.T
         U = together(U)
@@ -596,23 +648,32 @@ class _Builder:
         const, facs = _factor_list(U, gaussian=self.mode == "risch" or _has_i(U))
         exps = {k.sym: k for k in T.kernels if k.kind == "exp"}
         result, rest = ZERO, []
+        exp_part, exp_real = ONE, True
         for p, e in facs:
             if T.is_const(p):
                 continue
             k = next((exps[s] for s in exps if together(p / s).is_number() or T.is_const(together(p / s))), None)
             if k is not None and p.kind == "symbol":
                 result = result + e * k.arg
+                exp_part = exp_part * k.sym ** e
+                exp_real = exp_real and _real_expr(k.orig.args[0])
                 continue
             rest.append((p, e))
         if not rest:
-            return together(result)
+            # log(c prod E^e) = log(c) + sum e arg for real arguments and a rational c (log(-c) = log(c) + i pi)
+            return self._branch(u_orig, together(result), self._exact_log_const(together(U / exp_part)) if exp_real else None)
         # an existing kernel with the same factor group
         for k in T.kernels:
             if k.kind != "log":
                 continue
             lam = _group_ratio(rest, k.group, T)
             if lam is not None:
-                return together(result + lam * k.sym)
+                exact = None
+                if result == ZERO and k.pure and _num_value(lam) == 1:      # log(c A) = log(c) + log(A) for c > 0
+                    c = together(U / k.arg)
+                    if T.is_const(c) and (_num_value(c) or 0) > 0:
+                        exact = self._exact_log_const(c)
+                return self._branch(u_orig, together(result + lam * k.sym), exact)
         overlap = any(_group_ratio([(p, 1)], [(q, 1)], T) is not None
                       for k in T.kernels if k.kind == "log" for (q, _) in k.group for (p, _) in rest)
         if not overlap:
@@ -625,6 +686,7 @@ class _Builder:
                 orig = log(u_orig) - T.back(result)
             k = self._new("log", arg, lambda s: T.D(arg) / arg, orig)
             k.group = rest
+            k.pure = result == ZERO
             return together(result + k.sym)
         # split: one kernel per factor
         for p, e in rest:
@@ -639,9 +701,11 @@ class _Builder:
                     raise _Unsupported("log arguments sharing factors")
                 k = self._new("log", p, lambda s, p=p: T.D(p) / p, log(T.back(p)))
                 k.group = [(p, 1)]
+                k.pure = True
                 hit = k.sym
             result = result + e * hit
-        return together(result)
+        # a product of principal logs is the log of the product only up to 2 pi i n(x): tracked
+        return self._branch(u_orig, together(result), None)
 
     # -- trigonometric kernels (mode rn)
     def _tan_group(self, U: Expr, w_orig: Expr):
