@@ -6,6 +6,7 @@
 #include <deque>
 #include <iterator>
 #include <map>
+#include <memory>
 #include <optional>
 #include <queue>
 #include <stdexcept>
@@ -180,6 +181,26 @@ struct MoveResult {
 
 constexpr uint8_t kAssume = 1, kTrig = 2, kHyper = 4;
 
+// A default proposal without the weight of an Action (five strings, two vectors, three expressions): the move,
+// the merged pair of a merge_terms (i < j; the inner move), the variable of apart/collect (a symbol that its
+// node's free-symbol list keeps alive). The path of the occurrence is kept apart.
+struct DAct {
+    Op op = kNoOp, inner = kNoOp;
+    int i = -1, j = -1;
+    const Node* var = nullptr;
+};
+
+// The Action a DAct stands for, as local() used to build it.
+Action to_action(const DAct& d, const int* path, size_t len) {
+    Action a;
+    a.path.assign(path, path + len);
+    a.op = kOpNames[d.op];
+    if (d.op == kMergeTerms) a.indices = {d.i, d.j};
+    a.inner_op = kOpNames[d.inner];
+    if (d.var) a.var = Expr(d.var);
+    return a;
+}
+
 struct NodeInfo {
     Expr node;                      // keeps the key alive
     uint8_t flags = 0;              // kAssume | kTrig | kHyper anywhere in the subtree
@@ -187,7 +208,7 @@ struct NodeInfo {
     bool has_fractional = false, fractional = false;
     bool binder = false;            // a rootSum (bound symbol) in the subtree
     long gens = -1;                 // interned generator set (collect_gens, rational mode)
-    std::vector<Action> local;      // this node's own proposals (empty path)
+    std::vector<DAct> local;        // this node's own proposals (empty path)
     std::vector<Expr> args;         // args_view(node)
     std::vector<Expr> free;         // free_symbols(node), canonical order
     std::vector<const Node*> all;   // every symbol node in the subtree (bound ones too), when binder
@@ -229,6 +250,7 @@ struct SearchCache {
     FlatMap<MoveKey, std::pair<std::pair<Expr, Expr>, bool>, MoveKeyHash> fractions;
     FlatMap<RebuildKey, Expr, RebuildKeyHash> rebuilt;
     ExprMap<long> leaves;
+    unsigned deadline_ticks = 0;   // op_try polls the clock every 4th computed move (the kernel polls inside)
 
     // Generator sets, interned: gens(t) is the set collect_gens(t, Mode::Rational) builds in poly.cpp
     // (symbols, constants, calls, and powers with a non-integer exponent or a numeric base).
@@ -324,17 +346,7 @@ struct SearchCache {
         return known(root)->gens;
     }
 
-    bool has_denominator(const Expr& t) {
-        NodeInfo& i = info(t);
-        if (!i.has_fractional) {
-            bool f = !integral_polynomial(t) && !is_one(denominator(t));
-            NodeInfo& j = info(t);
-            j.fractional = f;
-            j.has_fractional = true;
-            return f;
-        }
-        return i.fractional;
-    }
+    bool has_denominator(const Expr& t);   // below fraction_cached
 
     // A polynomial in its atoms with integer coefficients (no negative power, no fraction or non-real number
     // outside the atoms): its fraction (poly.cpp: canonical form, content moved out) has denominator 1.
@@ -491,21 +503,21 @@ struct SearchCache {
 
     // This node's own proposals: the five operations, apart/collect in up to three symbols and
     // the pairwise merges of a sum.
-    const std::vector<Action>& local(const Expr& node) {
+    const std::vector<DAct>& local(const Expr& node) {
         {
             NodeInfo& i = info(node);
             if (i.has_local) return i.local;
         }
-        static const char* kOps[] = {"expand", "together", "cancel", "factor", "factor_terms"};
-        std::vector<Action> out;
+        static const Op kOps[] = {kExpand, kTogether, kCancel, kFactor, kFactorTerms};
+        std::vector<DAct> out;
         Kind k = node.kind();
         if (k == Kind::Add || k == Kind::Mul || k == Kind::Pow) {
-            for (const char* op : kOps) out.push_back(Action{{}, op, {}, "", Expr(), 0});
+            for (Op op : kOps) out.push_back(DAct{op});
             if (k == Kind::Add) {
                 std::vector<Expr> syms = free_syms(node);
                 for (size_t s = 0; s < syms.size() && s < 3; ++s) {
-                    out.push_back(Action{{}, "apart", {}, "", syms[s], 0});
-                    out.push_back(Action{{}, "collect", {}, "", syms[s], 0});
+                    out.push_back(DAct{kApart, kNoOp, -1, -1, syms[s].get()});
+                    out.push_back(DAct{kCollect, kNoOp, -1, -1, syms[s].get()});
                 }
                 // Pairwise merges of terms with denominators, or sharing a symbol.
                 std::vector<Expr> a = args(node);
@@ -520,8 +532,8 @@ struct SearchCache {
                                 if (occurs(a[j], s)) { shared = true; break; }
                         }
                         if (!fractions && !shared) continue;
-                        out.push_back(Action{{}, "merge_terms", {(int)i, (int)j}, "together", Expr(), 0});
-                        if (!fractions) out.push_back(Action{{}, "merge_terms", {(int)i, (int)j}, "factor", Expr(), 0});
+                        out.push_back(DAct{kMergeTerms, kTogether, (int)i, (int)j});
+                        if (!fractions) out.push_back(DAct{kMergeTerms, kFactor, (int)i, (int)j});
                         ++pairs;
                     }
             }
@@ -533,39 +545,65 @@ struct SearchCache {
     }
 };
 
-std::vector<Action> default_actions_cached(const Expr& e, long max_candidates, SearchCache& cache) {
-    std::vector<Action> out;
-    // Whole-expression rewrites first: assumption-guarded rules when a symbol has
-    // declarations, Pythagorean rewrites when squares of trig/hyperbolic functions occur.
+// A proposal of the search with its occurrence: the path (in ActGen::arena) and the node it leads to.
+struct GAct {
+    DAct d;
+    uint32_t off = 0, len = 0;
+    const Expr* target = nullptr;   // the subexpression at the path (kept alive by the root and the cache)
+};
+struct ActGen {
+    std::vector<GAct> out;
+    std::vector<int> arena;   // the paths
+};
+
+// The proposals of e, in the order of the search: whole-expression rewrites (assumption-guarded rules when a
+// symbol has declarations, Pythagorean rewrites when squares of trig/hyperbolic functions occur), then breadth
+// first over the occurrences, so the root's actions come first.
+void gen_actions(const Expr& e, long max_candidates, SearchCache& cache, ActGen& g) {
+    std::vector<GAct>& out = g.out;
+    out.clear();
+    g.arena.clear();
     {
         uint8_t f = cache.flags(e);
-        if (f & kAssume) out.push_back(Action{{}, "assumptions", {}, "", Expr(), 0});
+        auto whole = [&](Op op) { out.push_back(GAct{DAct{op}, 0, 0, &e}); };
+        if (f & kAssume) whole(kAssumptions);
         if (f & kTrig) {
-            out.push_back(Action{{}, "trig_sin", {}, "", Expr(), 0});
-            out.push_back(Action{{}, "trig_cos", {}, "", Expr(), 0});
+            whole(kTrigSin);
+            whole(kTrigCos);
         }
         if (f & kHyper) {
-            out.push_back(Action{{}, "trig_sinh", {}, "", Expr(), 0});
-            out.push_back(Action{{}, "trig_cosh", {}, "", Expr(), 0});
+            whole(kTrigSinh);
+            whole(kTrigCosh);
         }
     }
-    // Breadth-first over occurrences, so the root's actions come first.
-    std::vector<std::pair<Expr, std::vector<int>>> frontier{{e, {}}};
+    struct Front {
+        const Expr* node;
+        uint32_t off, len;
+    };
+    std::vector<Front> frontier{{&e, 0, 0}};
     for (size_t head = 0; head < frontier.size() && (long)out.size() < max_candidates; ++head) {
-        Expr node = frontier[head].first;
-        std::vector<int> path = frontier[head].second;
-        for (const Action& a : cache.local(node)) {
-            out.push_back(a);
-            out.back().path = path;
-        }
-        const std::vector<Expr>& a = cache.args(node);
+        const Front f = frontier[head];
+        for (const DAct& a : cache.local(*f.node)) out.push_back(GAct{a, f.off, f.len, f.node});
+        const std::vector<Expr>& a = cache.args(*f.node);
         for (size_t i = 0; i < a.size(); ++i) {
-            std::vector<int> p = path;
-            p.push_back((int)i);
-            frontier.push_back({a[i], std::move(p)});
+            uint32_t off = (uint32_t)g.arena.size();
+            for (uint32_t k = 0; k < f.len; ++k) {
+                int v = g.arena[f.off + k];
+                g.arena.push_back(v);
+            }
+            g.arena.push_back((int)i);
+            frontier.push_back({&a[i], off, f.len + 1});
         }
     }
     if ((long)out.size() > max_candidates) out.resize(max_candidates);
+}
+
+std::vector<Action> default_actions_cached(const Expr& e, long max_candidates, SearchCache& cache) {
+    ActGen g;
+    gen_actions(e, max_candidates, cache, g);
+    std::vector<Action> out;
+    out.reserve(g.out.size());
+    for (const GAct& a : g.out) out.push_back(to_action(a.d, g.arena.data() + a.off, a.len));
     return out;
 }
 
@@ -676,6 +714,33 @@ std::pair<Expr, Expr> fraction_cached(const Expr& t, SearchCache& cache) {
     return hit->first;
 }
 
+// denominator(t) != 1, by the shared fraction of t's canonical form (the same (n, d) as fraction(t); a failure is
+// raised again by denominator(t) itself).
+bool SearchCache::has_denominator(const Expr& t) {
+    NodeInfo& i = info(t);
+    if (!i.has_fractional) {
+        bool f = false;
+        if (!integral_polynomial(t)) {
+            Expr den;
+            try {
+                den = fraction_cached(t, *this).second;
+            } catch (const TimeBudgetExceeded&) {
+                throw;
+            } catch (const OperationAborted&) {
+                throw;
+            } catch (const Error&) {
+                den = denominator(t);
+            }
+            f = !is_one(den);
+        }
+        NodeInfo& j = info(t);
+        j.fractional = f;
+        j.has_fractional = true;
+        return f;
+    }
+    return i.fractional;
+}
+
 Expr factor_shared(const Expr& t, SearchCache& cache) {
     if (t.kind() == Kind::Mul)  // factor() tries the product path first (factor_product.cpp)
         if (auto r = factor_product_fast(t)) return *r;
@@ -741,7 +806,7 @@ MoveResult op_try(const Expr& target, Op op_in, const Expr& var, SearchCache& ca
     const bool uses_var = op == kApart || op == kCollect;
     MoveKey key{target, uses_var ? var : Expr(), (uint8_t)op, -1};
     if (MoveResult* hit = cache.moves.find(key)) return *hit;
-    check_deadline();
+    if ((cache.deadline_ticks++ & 3) == 0) check_deadline();
     MoveResult r = guarded([&]() -> Expr {
         if ((op == kExpand || op == kTogether || op == kFactor || op == kFactorTerms) && plain_monomial(target))
             return target;
@@ -759,8 +824,8 @@ MoveResult op_try(const Expr& target, Op op_in, const Expr& var, SearchCache& ca
 
 // replace_at (tools.cpp) with each rebuilt spine node memoised per (node, index, new child): the same
 // subexpression results are put back into the same parents in many states.
-Expr replace_at_rec_cached(const Expr& e, const std::vector<int>& path, size_t k, const Expr& value, SearchCache& cache) {
-    if (k == path.size()) return value;
+Expr replace_at_rec_cached(const Expr& e, const int* path, size_t n, size_t k, const Expr& value, SearchCache& cache) {
+    if (k == n) return value;
     int i = path[k];
     Expr arg;
     {
@@ -768,7 +833,7 @@ Expr replace_at_rec_cached(const Expr& e, const std::vector<int>& path, size_t k
         if (i < 0 || i >= (int)args.size()) throw UnsupportedDomainError("path index out of range");
         arg = args[i];
     }
-    Expr child = replace_at_rec_cached(arg, path, k + 1, value, cache);
+    Expr child = replace_at_rec_cached(arg, path, n, k + 1, value, cache);
     RebuildKey key{e, child, i};
     if (Expr* hit = cache.rebuilt.find(key)) return *hit;
     std::vector<Expr> a = cache.args(e);
@@ -778,9 +843,9 @@ Expr replace_at_rec_cached(const Expr& e, const std::vector<int>& path, size_t k
     return r;
 }
 
-Expr replace_at_cached(const Expr& e, const std::vector<int>& path, const Expr& value, SearchCache& cache) {
+Expr replace_at_cached(const Expr& e, const int* path, size_t n, const Expr& value, SearchCache& cache) {
     check_same_context(e, value);
-    return replace_at_rec_cached(e, path, 0, value, cache);
+    return replace_at_rec_cached(e, path, n, 0, value, cache);
 }
 
 // apply_action with the move's value memoised per (target node, move). A move that does not apply is
@@ -821,7 +886,29 @@ MoveResult apply_action_try(const Expr& e, const Action& a, SearchCache& cache) 
         value = op_try(target, op_code(a.op), a.var, cache);
         if (!value.value) return value;
     }
-    value.value = replace_at_cached(e, a.path, value.value, cache);
+    value.value = replace_at_cached(e, a.path.data(), a.path.size(), value.value, cache);
+    return value;
+}
+
+// apply_action_try for a default proposal: `target` is the subexpression at the path (a sum for a merge).
+MoveResult apply_dact_try(const Expr& e, const DAct& a, const Expr& target, const int* path, size_t plen, SearchCache& cache) {
+    MoveResult value;
+    if (a.op == kMergeTerms) {
+        // (merge_terms of the pair i < j: its inner operation memoised on the merged sum)
+        const std::vector<Expr>& args = cache.args(target);
+        std::vector<Expr> rest;
+        rest.reserve(args.size());
+        for (size_t k = 0; k < args.size(); ++k)
+            if ((int)k != a.i && (int)k != a.j) rest.push_back(args[k]);
+        MoveResult inner = op_try(add(e.ctx(), std::vector<Expr>{args[a.i], args[a.j]}), a.inner, Expr(), cache);
+        if (!inner.value) return inner;
+        rest.push_back(inner.value);
+        value.value = add(e.ctx(), rest);
+    } else {
+        value = op_try(target, a.op, a.var ? Expr(a.var) : Expr(), cache);
+        if (!value.value) return value;
+    }
+    value.value = replace_at_cached(e, path, plen, value.value, cache);
     return value;
 }
 
@@ -972,8 +1059,12 @@ struct State {
     Expr expr;
     double cost;
     long parent;     // index into the state table, -1 for the root
-    Action action;   // the action that produced this state
     long depth=0;
+    // The action that produced this state: a default proposal (act, with its path at path_pool[poff, poff + plen)) or,
+    // for a strategy's own, the Action itself.
+    DAct act;
+    uint32_t poff = 0, plen = 0;
+    std::unique_ptr<Action> legacy;
     // Canonical form inherited from the parent (see formal_move): together(parent) and gens(parent).
     Expr together;
     long gens = -1;
@@ -1001,6 +1092,27 @@ bool formal_move(const Expr& e, const Action& a, SearchCache& cache) {
         n = args[i];
     }
     return rational_node(n);
+}
+
+// formal_move for a default proposal.
+bool formal_move_d(const Expr& e, const DAct& a, const int* path, size_t plen, SearchCache& cache) {
+    auto formal = [](Op op) {
+        return op == kExpand || op == kTogether || op == kCancel || op == kFactor || op == kFactorTerms || op == kApart ||
+               op == kCollect;
+    };
+    if (!(a.op == kMergeTerms ? (a.inner == kNoOp || formal(a.inner)) : formal(a.op))) return false;
+    auto rational_node = [](const Expr& n) {
+        return n.kind() == Kind::Add || n.kind() == Kind::Mul || (n.kind() == Kind::Pow && is_integer_number(as<PowNode>(n).exp));
+    };
+    const Expr* n = &e;
+    for (size_t k = 0; k < plen; ++k) {
+        if (!rational_node(*n)) return false;
+        const std::vector<Expr>& args = cache.args(*n);
+        int i = path[k];
+        if (i < 0 || i >= (int)args.size()) return false;
+        n = &args[i];
+    }
+    return rational_node(*n);
 }
 
 // ---------------------------------------------------------------- equality-saturation stage
@@ -1192,6 +1304,7 @@ SimplifyResult simplify(const Expr& e, const SimplifyStrategy& strategy, const S
     const bool cached = !reference_mode();
     SearchCache cache;
     std::vector<State> states;
+    ActGen gen;
     ExprMap<long> seen;
     bool pruned=false, exhausted=false;
     std::priority_queue<QueueItem> frontier;
@@ -1203,7 +1316,8 @@ SimplifyResult simplify(const Expr& e, const SimplifyStrategy& strategy, const S
     size_t e_nodes = options.growth_factor > 0 ? stats(e).unique_nodes : 0;
     const double floor = measure_floor(e, options.measure,
                                        cached && !strategy.propose && !strategy.apply && strategy.default_on_empty ? &cache : nullptr);
-    states.push_back(State{e, c0, -1, Action{}});
+    std::vector<int> path_pool;   // the paths of the states' default proposals
+    states.push_back(State{e, c0, -1});
     seen[e]=0;
     auto tie_of=[&](const Expr& value){return strategy.tie_key?strategy.tie_key(value):std::string();};
     frontier.push(QueueItem{key_of(e, c0), 0, order++, 0,tie_of(e)});
@@ -1287,47 +1401,50 @@ SimplifyResult simplify(const Expr& e, const SimplifyStrategy& strategy, const S
                     if (MoveResult* hit = cache.moves.find(MoveKey{cur, Expr(), kTogether, -1})) cur_together = hit->value;
                 }
             }
+            const bool fast = cached && !strategy.propose && !strategy.apply && strategy.default_on_empty;
             std::vector<Action> actions;
             if (strategy.propose) actions = strategy.propose(cur);
-            if (actions.empty() && strategy.default_on_empty)
+            if (!fast && actions.empty() && strategy.default_on_empty)
                 actions = cached ? default_actions_cached(cur, options.max_candidates, cache) : default_actions(cur, options.max_candidates);
-            for (const Action& a : actions) {
+            // One action: its value, the state it makes, the bookkeeping. `legacy` actions (a strategy's own, or
+            // the uncached search) are Actions; default proposals of the cached search are DActs. True: stop.
+            auto consider = [&](auto&& compute, double prior, auto&& set_action, auto&& is_formal) -> bool {
                 if (!cached || strategy.apply) check_deadline();   // cached: checked where a move is computed (op_try)
-                if(options.max_actions>=0 && res.actions_attempted>=options.max_actions){res.status="budget";break;}
+                if(options.max_actions>=0 && res.actions_attempted>=options.max_actions){res.status="budget";return true;}
                 ++res.actions_attempted;
                 Expr next;
                 try {
-                    if (strategy.apply) next = strategy.apply(cur, a);
-                    else if (!cached) next = apply_action(cur, a);
-                    else if (!(next = apply_action_try(cur, a, cache).value)) {
+                    next = compute();
+                    if (!next && cached && !strategy.apply) {
                         pruned = true;   // the action does not apply here (a memoised failure)
-                        continue;
+                        return false;
                     }
                 } catch (const TimeBudgetExceeded&) {
                     throw;
                 } catch (const std::length_error&) {
-                    pruned=true;continue;
+                    pruned=true;return false;
                 } catch (const Error&) {
-                    pruned=true;continue;  // the action does not apply here
+                    pruned=true;return false;  // the action does not apply here
                 }
                 long depth=states[item.state].depth+1;
-                auto previous=seen.find(next);if(previous!=seen.end() && (options.max_depth<0 || previous->second<=depth))continue;
-                if(options.growth_factor>0 && stats(next).unique_nodes>e_nodes*options.growth_factor){pruned=true;continue;}
+                auto previous=seen.find(next);if(previous!=seen.end() && (options.max_depth<0 || previous->second<=depth))return false;
+                if(options.growth_factor>0 && stats(next).unique_nodes>e_nodes*options.growth_factor){pruned=true;return false;}
                 seen[next]=depth;
                 double cost = cached ? measure_cached(next, options.measure, cache) : measure(next, options.measure);
                 long idx = (long)states.size();
-                states.push_back(State{next, cost, item.state, a,depth});
+                states.push_back(State{next, cost, item.state, depth});
+                set_action(states.back());
                 if (!cur_together) {   // the together move of this state may have been evaluated by now
                     if (cur_gens >= 0 && cache.gen_simple[cur_gens]) {
                         if (MoveResult* hit = cache.moves.find(MoveKey{cur, Expr(), kTogether, -1})) cur_together = hit->value;
                     }
                 }
-                if (cur_together && formal_move(cur, a, cache)) {
+                if (cur_together && is_formal()) {
                     states.back().together = cur_together;
                     states.back().gens = cur_gens;
                 }
                 res.max_depth_reached=std::max(res.max_depth_reached,depth);
-                frontier.push(QueueItem{key_of(next, cost), a.prior, order++, idx,tie_of(next)});
+                frontier.push(QueueItem{key_of(next, cost), prior, order++, idx,tie_of(next)});
                 if((!strategy.accept || strategy.accept(next)) && (goal_best<0 || cost<states[goal_best].cost))goal_best=idx;
                 if (cost < states[best].cost) {  // first found wins ties: deterministic
                     best = idx;
@@ -1336,8 +1453,36 @@ SimplifyResult simplify(const Expr& e, const SimplifyStrategy& strategy, const S
                         // The "optimal" exit below, taken without computing the rest of this state's moves: no
                         // later state can be strictly cheaper than the bound, so the answer is the same.
                         res.status = "optimal";
-                        break;
+                        return true;
                     }
+                }
+                return false;
+            };
+            if (fast) {
+                gen_actions(cur, options.max_candidates, cache, gen);
+                for (size_t gi = 0; gi < gen.out.size(); ++gi) {
+                    const GAct& g = gen.out[gi];
+                    const int* path = gen.arena.data() + g.off;
+                    if (consider([&] { return apply_dact_try(cur, g.d, *g.target, path, g.len, cache).value; }, 0.0,
+                                 [&](State& st) {
+                                     st.act = g.d;
+                                     st.poff = (uint32_t)path_pool.size();
+                                     st.plen = g.len;
+                                     path_pool.insert(path_pool.end(), path, path + g.len);
+                                 },
+                                 [&] { return formal_move_d(cur, g.d, path, g.len, cache); }))
+                        break;
+                }
+            } else {
+                for (const Action& a : actions) {
+                    if (consider([&]() -> Expr {
+                                     if (strategy.apply) return strategy.apply(cur, a);
+                                     if (!cached) return apply_action(cur, a);
+                                     return apply_action_try(cur, a, cache).value;
+                                 },
+                                 a.prior, [&](State& st) { st.legacy = std::make_unique<Action>(a); },
+                                 [&] { return formal_move(cur, a, cache); }))
+                        break;
                 }
             }
             if(res.status=="budget" || res.status=="optimal")break;
@@ -1354,7 +1499,7 @@ SimplifyResult simplify(const Expr& e, const SimplifyStrategy& strategy, const S
     res.cost_after = states[best].cost;
     std::vector<Step> rev;
     for (long s = best; states[s].parent >= 0; s = states[s].parent)
-        rev.push_back(Step{states[s].action, states[s].expr, states[s].cost});
+        rev.push_back(Step{states[s].legacy ? *states[s].legacy : to_action(states[s].act, path_pool.data() + states[s].poff, states[s].plen), states[s].expr, states[s].cost});
     res.trace.assign(rev.rbegin(), rev.rend());
     if (use_egraph && egr.best && egr.cost < res.cost_after) {   // the e-graph found a strictly cheaper form
         res.value = res.best_checked = egr.best;
