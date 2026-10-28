@@ -3209,3 +3209,8 @@ def decide(f, x, special: bool | None = None):
         raise NonElementaryError(f"integrate: the integral of {f} is not elementary (proof: {proof})",
                                  data={"proof": proof})
     return None
+
+
+# The C++ core (cpp/integrate/risch, W10-3) replaces risch_integrate / risch_norman unless WOLFSYMB_PY_REFERENCE=1.
+from . import risch_native as _risch_native  # noqa: E402
+_risch_native.install(__import__("sys").modules[__name__])

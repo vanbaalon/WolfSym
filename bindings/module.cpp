@@ -61,6 +61,7 @@ void bind_lambertw(nb::module_& m);  // bindings/lambertw.cpp
 void bind_calcium(nb::module_& m);  // bindings/calcium.cpp
 void bind_cad(nb::module_& m);  // bindings/cad.cpp
 void bind_gruntz(nb::module_& m);  // bindings/gruntz.cpp
+void bind_risch(nb::module_& m);  // bindings/risch.cpp
 void bind_zerotest(nb::module_& m);  // bindings/zerotest.cpp
 void bind_simplify_pipeline(nb::module_& m);  // bindings/simplify_pipeline.cpp
 int wolfsymb_display_mode();
@@ -997,6 +998,7 @@ NB_MODULE(_core, m) {
     bind_calcium(m);
     bind_cad(m);
     bind_gruntz(m);
+    bind_risch(m);
     bind_zerotest(m);
     bind_simplify_pipeline(m);
 
