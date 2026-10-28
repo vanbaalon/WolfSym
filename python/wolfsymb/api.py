@@ -1829,12 +1829,9 @@ def limit(expr, x: Expr, point, direction: str = "both"):
     elif v is zoo:
         # |f| -> oo: the direction, when it converges (DirectedInfinity, as Mathematica), from the complex Gruntz path
         from .gruntz import gruntz_limit
-        from .errors import BudgetExceeded
         try:
             r = gruntz_limit(expr, x, point, dirs[direction])
-        except BudgetExceeded:
-            raise                    # the answer must not depend on the budget (zoo vs DirectedInfinity)
-        except Exception:  # noqa: BLE001  (the refinement failed: zoo stays, sound but coarser)
+        except Exception:  # noqa: BLE001  (refinement failed or spent the budget: zoo stays, sound but coarser)
             r = None
         if r is oo or r is _minus_oo or isinstance(r, DirectedInfinity):
             return r
