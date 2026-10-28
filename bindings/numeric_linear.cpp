@@ -13,6 +13,7 @@
 #include <stdexcept>
 #if __has_include(<flint/nfloat.h>)
 #include <flint/nfloat.h>
+#include "numeric_lu.hpp"
 namespace nb=nanobind;
 namespace {
 class ResidualMatrix {
@@ -114,6 +115,9 @@ public:
 #endif
 void bind_numeric_linear(nanobind::module_& m) {
 #ifdef NFLOAT_H
+#if PY_VERSION_HEX >= 0x030D0000
+    wolfsymb::numeric_lu::bind(m);
+#endif
     nanobind::class_<ResidualMatrix>(m,"NFloatResidualMatrix")
       .def(nanobind::init<const nanobind::list&,const nanobind::list&,int>())
       .def("machine_matrix",&ResidualMatrix::machine_matrix)

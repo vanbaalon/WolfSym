@@ -202,8 +202,9 @@ N5a's CPython, mpmath and nanobind transport credits still apply. No third-party
 source is copied or newly vendored; existing dependency notices remain in force.
 See the [credit ledger](numerical-methods-credits.md#n5b-prepared-polynomialrational-taylor-kernels-28-october-2026).
 
-N5c is the next independent packet: profile coupled MP Radau stage factorization,
-then test structured factors/native solves with residual and conditioning gates.
+The [N5c follow-up](physics-n5c-radau-native.md) delivers native MP Radau
+assembly, factors and checked corrections; structured stage reductions remain
+separate work.
 Early dense evaluation and public value formatting remain visible Taylor costs.
 Complex/transcendental native recurrence needs separate accuracy and performance
 qualification; it is not implicitly covered by this delivery.

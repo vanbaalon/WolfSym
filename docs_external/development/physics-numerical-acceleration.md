@@ -1,6 +1,6 @@
 # Numerical acceleration after Stage 5
 
-27 October 2026: R1–R2 are implemented; [R2 performance follow-up](physics-r2-performance.md) now batches fitting/interpolation and measures up to 16384 samples. [R3a polynomial events](physics-r3-events.md) is implemented; [D1 MP stiff-method study](physics-r3b-method-study.md) is delivered; [D2 opt-in real MP Radau](physics-r3b-adaptive.md) is implemented with dense controls, bounded Newton/factor reuse and resource-limited validation. Automatic selection remains unchanged; [D3 smooth sensitivities](physics-d3-sensitivities.md), shooting Jacobians and declared inverse branches are implemented; [N4a machine BVP collocation](physics-n4a-collocation.md) and [N4b continuation](physics-n4b-continuation.md) are implemented. [N5a dyadic MP dense output](physics-n5a-dyadic-dense.md) is delivered (28 October); [N5b polynomial/rational Taylor coefficient kernels](physics-n5b-taylor-kernel.md) are delivered; N5c structured Radau factors are next. Broader MP collocation and structured Radau factorization remain open.
+27 October 2026: R1–R2 are implemented; [R2 performance follow-up](physics-r2-performance.md) now batches fitting/interpolation and measures up to 16384 samples. [R3a polynomial events](physics-r3-events.md) is implemented; [D1 MP stiff-method study](physics-r3b-method-study.md) is delivered; [D2 opt-in real MP Radau](physics-r3b-adaptive.md) is implemented with dense controls, bounded Newton/factor reuse and resource-limited validation. Automatic selection remains unchanged; [D3 smooth sensitivities](physics-d3-sensitivities.md), shooting Jacobians and declared inverse branches are implemented; [N4a machine BVP collocation](physics-n4a-collocation.md) and [N4b continuation](physics-n4b-continuation.md) are implemented. [N5a dyadic MP dense output](physics-n5a-dyadic-dense.md) is delivered (28 October); [N5b polynomial/rational Taylor coefficient kernels](physics-n5b-taylor-kernel.md) are delivered; [N5c native MP Radau assembly/factors/checked solves](physics-n5c-radau-native.md) are delivered. Broader MP collocation and structured Radau factorization remain open.
 
 **Next numerical round (27 October 2026):** [body-based gap review and R1–R10 plan](physics-numerics-round2-plan.md), with 100 hash-verified notebooks, 137 reviewed code cells across 33 numerical-workflow notebooks, 13 authored API probes, and a [primary-source algorithm/package and credit ledger](physics-numerics-round2-literature.md). R1 ODE formulation/composition and R2 fitting are implemented; R3a events are implemented; R3b and R4–R10 remain planned.
 
@@ -305,3 +305,14 @@ remaining MP preparation/factorization costs, derivatives of observables and
 operator actions. The [research register](physics-next-round-literature.md)
 reviews recent Levin, Krylov and rational-approximation work, with explicit
 experiments and attribution rather than assumed speedups.
+
+## Native migration after N5c (28 October 2026)
+
+N5c removes Python dense iteration-matrix construction, LU, triangular solves and
+linear residual products on the supported path. The public API and Newton/adaptive
+control remain Python. The next measured migration is stage residual/update/norm
+kernels, then Radau dense-output preparation/evaluation, and eventually a native
+Newton trial for supported compiled RHS/Jacobians. Preserve exact input precision,
+abort boundaries and a tested portable fallback at each step. Do not describe the
+solver as fully native; the [N5c report](physics-n5c-radau-native.md) records the
+actual boundary and full-output comparisons.

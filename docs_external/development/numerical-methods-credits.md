@@ -838,3 +838,25 @@ macOS ARM64 / VS Code 1.142.0; it does not qualify a Wolfbook or WolfSymb releas
 - Wolfram Research's NDSolveValue and documented extrapolation method provide
   independent comparison workflows, with accuracy gates and bounded failures.
   See the [N5b report](physics-n5b-taylor-kernel.md) for provenance and limitations.
+
+## N5c native Radau linear algebra (28 October 2026)
+
+- Fredrik Johansson and FLINT contributors supply `nfloat` arithmetic, pivoted LU,
+  precomputed-factor solves and matrix operations: [nfloat](https://flintlib.org/doc/nfloat.html),
+  [generic matrices](https://flintlib.org/doc/gr_mat.html). Tested library: FLINT
+  3.6.0. Existing dependency licensing/notices apply; no upstream source was copied
+  or newly vendored. This is native use of an existing algorithm, not a novel LU.
+- WolfSymb's authored adapter assembles the Radau iteration matrix in the portable
+  rounding order, owns the matrix/factors, checks an approximate inverse and
+  conditioning estimate, and audits each rounded correction in native arithmetic.
+  Approximate checks are not a certificate. The portable mpmath LU fallback and
+  Butcher/Radau collocation credits from D2 continue to apply.
+- CPython's public integer-byte APIs, mpmath point representation and nanobind
+  supply N5a's reused dyadic bridge. No decimal or binary64 conversion is inserted
+  into this native linear path.
+- [SciPy Radau](https://github.com/scipy/scipy/blob/main/scipy/integrate/_ivp/radau.py)
+  is a design reference for a future stage-transformed solver, not an implementation
+  dependency of this MP path. No SciPy implementation source was copied.
+- Mathematica `NDSolveValue` is a separately run benchmark reference through an
+  existing Wolfbook kernel. It is neither bundled nor called by the native solver.
+  See the [N5c report](physics-n5c-radau-native.md) for measured scope and limitations.

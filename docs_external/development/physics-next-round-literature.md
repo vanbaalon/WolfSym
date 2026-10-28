@@ -122,3 +122,24 @@ design; no LLVM backend or heyoka source is adopted. An ungated experiment found
 inconsistent affine gains, so automatic dispatch requires a multiplication
 convolution or reciprocal. Complex/transcendental kernels and structured Radau
 factors remain separate work. The credit ledger records this narrower scope.
+
+## N5c native linear algebra and subsequent migration (28 October 2026)
+
+Profiling a 68-row MP Radau iteration matrix attributed about 94% of profiled
+factor-plus-solve time to portable LU. The [N5c implementation](physics-n5c-radau-native.md)
+therefore uses the already-linked FLINT `nfloat_mat_lu` and generic precomputed-LU
+solve, with native matrix assembly and residual products. It does not introduce a
+new LU algorithm. See the [FLINT nfloat documentation](https://flintlib.org/doc/nfloat.html)
+and [generic matrix documentation](https://flintlib.org/doc/gr_mat.html); installed
+FLINT 3.6.0 headers define the API actually compiled here. An approximate inverse
+supplies conditioning and inverse-residual sanity checks; these are not interval
+bounds or a verified solution certificate.
+
+[SciPy's Radau implementation](https://github.com/scipy/scipy/blob/main/scipy/integrate/_ivp/radau.py)
+provides a useful structural reference: its fixed three-stage method transforms
+stage corrections into real and complex shifted systems. WolfSymb's variable
+3..41-stage MP method needs its own transform-conditioning and residual validation
+before adopting that reduction. This remains a design lead, not delivered code.
+No SciPy source was copied. First migrate the remaining profiled stage arithmetic
+and dense-output kernels; then evaluate structured transforms and Jacobian graph
+blocks separately against the untransformed matrix at high precision.

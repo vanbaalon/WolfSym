@@ -83,7 +83,8 @@ class Radau:
                        jacobian_refreshes=0,full_newton_iterations=0,linear_solves=0,factor_reuses=0,retained_coefficients=0,
                        max_accepted_error_ratio='0',max_linear_residual='0',max_stage_residual_ratio='0',
                        jacobian_methods=[],linear_structure=[],error_control='unscaled full/half-step differences at six dense samples',
-                       certified=False)
+                       native_factorizations=0,native_linear_solves=0,native_fallbacks=0,
+                       max_native_condition='0',max_native_inverse_residual='0',certified=False)
         result.implicit_diagnostics=self.info
 
     def clear_factors(self):
@@ -110,29 +111,66 @@ class Radau:
             raise UnsupportedDomainError('MP Radau dense stage system exceeds 256 rows; reduce radau_stages or use a smaller system')
         return diagonal,J
 
-    def factor(self,h,diagonal,J,stage_dependent=False):
+    def _matrix(self,h,diagonal,J,stage_dependent=False):
+        """Portable assembly, used by fallback and independent validation only."""
         c,s,A=self.c,self.s,self.A
+        if diagonal:
+            return c.matrix([[(1 if i==j else 0)-h*A[i][j]*(J[j] if stage_dependent else J) for j in range(s)] for i in range(s)])
+        n=len(J[0]) if stage_dependent else len(J)
+        return c.matrix([[(1 if i==j and k==l else 0)-h*A[i][j]*(J[j][k][l] if stage_dependent else J[k][l]) for j in range(s) for l in range(n)] for i in range(s) for k in range(n)])
+
+    def factor(self,h,diagonal,J,stage_dependent=False):
+        c=self.c
         def freeze(x):
             return tuple(freeze(v) for v in x) if isinstance(x,(list,tuple)) else x
-        key=(c.prec,s,h,diagonal,stage_dependent,freeze(J))
+        frozen=freeze(J);key=(c.prec,self.s,h,diagonal,stage_dependent,frozen)
         if key in self.factors:
             factor=self.factors.pop(key);self.factors[key]=factor;return factor
-        if diagonal:
-            M=c.matrix([[(1 if i==j else 0)-h*A[i][j]*(J[j] if stage_dependent else J) for j in range(s)] for i in range(s)])
-        else:
-            n=len(J[0]) if stage_dependent else len(J)
-            M=c.matrix([[(1 if i==j and k==l else 0)-h*A[i][j]*(J[j][k][l] if stage_dependent else J[k][l]) for j in range(s) for l in range(n)] for i in range(s) for k in range(n)])
+        # Capture immutable source values, not a mutable Jacobian or dense matrix.
+        matrix_args=(h,diagonal,frozen,stage_dependent)
+        size=self.s*(1 if diagonal else len(J[0]) if stage_dependent else len(J))
         self.result.linear_factorizations+=1
-        try:LU,piv=c.LU_decomp(M.copy(),use_cache=False)
-        except ZeroDivisionError as e:raise _NewtonFailure('singular iteration matrix') from e
-        factor=[M,LU,piv,False,max(c.fsum(abs(M[i,j]) for j in range(M.cols)) for i in range(M.rows))]
+        LU=None;piv=None;M=None;norm=None
+        native=getattr(api._core,'NFloatLUFactor',None)
+        if native is not None and 16<=size<=256 and 54<=c.prec<=4000:
+            try:
+                LU=native.radau(self.A,J,h,diagonal,stage_dependent,c.prec)
+                condition,inverse_residual=map(c.mpf,LU.diagnostics())
+                if not all(c.isfinite(v) and v>=0 for v in (condition,inverse_residual)):
+                    raise ValueError('nonfinite native diagnostics')
+                self.info['native_factorizations']+=1
+                self.info['max_native_condition']=str(max(c.mpf(self.info['max_native_condition']),condition))
+                self.info['max_native_inverse_residual']=str(max(c.mpf(self.info['max_native_inverse_residual']),inverse_residual))
+            except (ValueError,OverflowError):
+                LU=None;self.info['native_fallbacks']+=1
+        if LU is None:
+            M=self._matrix(*matrix_args);norm=max(c.fsum(abs(M[i,j]) for j in range(M.cols)) for i in range(M.rows))
+            try:LU,piv=c.LU_decomp(M.copy(),use_cache=False)
+            except ZeroDivisionError as e:raise _NewtonFailure('singular iteration matrix') from e
+        factor=[M,LU,piv,False,norm,matrix_args]
         self.factors[key]=factor
         while len(self.factors)>4:self.factors.popitem(last=False)
         return factor
 
     def linear(self,factor,r):
-        c=self.c;M,LU,piv,used,norm=factor
+        c=self.c;M,LU,piv,used,norm=factor[:5]
         self.info['linear_solves']+=1;self.info['factor_reuses']+=used;factor[3]=True
+        if piv is None:
+            try:
+                raw,residual=LU.solve_checked(list(r))
+                if len(raw)!=len(r):raise ValueError('native correction shape')
+                x=c.matrix([c.mpf(v) for v in raw]);residual=c.mpf(residual)
+                if any(not c.isfinite(v) for v in x) or not c.isfinite(residual) or residual<0 or residual>1000*len(r)*c.eps:
+                    raise ValueError('native correction residual failed')
+                self.info['native_linear_solves']+=1
+                self.info['max_linear_residual']=str(max(c.mpf(self.info['max_linear_residual']),residual))
+                return x
+            except (ValueError,OverflowError):
+                self.info['native_fallbacks']+=1;self.result.linear_factorizations+=1
+                M=self._matrix(*factor[5]);norm=max(c.fsum(abs(M[i,j]) for j in range(M.cols)) for i in range(M.rows))
+                try:LU,piv=c.LU_decomp(M.copy(),use_cache=False)
+                except ZeroDivisionError as e:raise _NewtonFailure('singular iteration matrix') from e
+                factor[0]=M;factor[1]=LU;factor[2]=piv;factor[4]=norm
         try:x=c.U_solve(LU,c.L_solve(LU,r,piv))
         except ZeroDivisionError as e:raise _NewtonFailure('singular triangular solve') from e
         residual=c.norm(M*x-r,'inf')/(1+c.norm(r,'inf')+norm*c.norm(x,'inf'))
