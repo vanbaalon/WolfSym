@@ -9,7 +9,8 @@
 //  - One parameter: evaluation at random points modulo primes, univariate
 //    rational interpolation, CRT and rational reconstruction, checked
 //    exactly. Several parameters: exact Gauss-Jordan elimination (entries in canonical form) over
-//    Q(i)(parameters).
+//    Q(i)(parameters), carried out in the polynomial ring of the parameters alone (method "paramring", the
+//    default; the unknowns as ring variables, method "elimination", make every gcd several times slower).
 #pragma once
 
 #include <cstdint>

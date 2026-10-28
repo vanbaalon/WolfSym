@@ -1074,6 +1074,119 @@ LinearSolution solve_elimination(const System& S, const std::vector<Expr>& unkno
     return out;
 }
 
+// ---------------------------------------------------------------- several parameters: elimination in the parameter ring
+
+// The same exact Gauss-Jordan elimination as solve_elimination, but in the ring Q[parameters, I] alone:
+// the system's space has every unknown as a variable too (hundreds in the Risch-Norman systems), which
+// makes each of the many gcds slower, and the unknowns' exponents are always 0 in the entries.
+LinearSolution solve_elimination_params(const System& S, const std::vector<Expr>& unknowns) {
+    const Space& sp = *S.space;
+    uint32_t n = (uint32_t)S.n;
+    size_t np = S.params.size();
+    Space ps(unknowns[0].ctx(), std::vector<Expr>(S.params.begin(), S.params.end()));
+    RationalConverter K(ps);
+    auto move_poly = [&](const MP& p, const Space& from, const Space& to, bool down) {
+        TermSink sink(to.ctx());
+        std::vector<ulong> e(from.nv()), f(to.nv(), 0);
+        fmpq_t c;
+        fmpq_init(c);
+        for (slong t = 0; t < p.length(); ++t) {
+            fmpq_mpoly_get_term_exp_ui(e.data(), p.get(), t, from.ctx());
+            fmpq_mpoly_get_term_coeff_fmpq(c, p.get(), t, from.ctx());
+            for (size_t k = 0; k < np; ++k) {
+                if (down) f[k] = e[n + k];
+                else f[n + k] = e[k];
+            }
+            f[to.iv()] = e[from.iv()];
+            sink.add(c, f.data());
+        }
+        fmpq_clear(c);
+        return sink.finish();
+    };
+    using Row = std::map<uint32_t, RF>;
+    std::vector<Row> rows;
+    for (const auto& r : S.rows) {
+        Row m;
+        for (const Entry& en : r) m.emplace(en.col, RF{move_poly(en.value.n, sp, ps, true), move_poly(en.value.d, sp, ps, true)});
+        rows.push_back(std::move(m));
+    }
+    auto inv = [&](const RF& x) { return K.power(x, -1); };
+    auto sub_mul = [&](Row& target, const Row& src, const RF& f) {
+        for (const auto& [col, v] : src) {
+            RF t = K.times(f, v);
+            auto it = target.find(col);
+            if (it == target.end()) target.emplace(col, RF{t.n.neg(), t.d});
+            else {
+                it->second = K.add(it->second, RF{t.n.neg(), t.d});
+                if (it->second.n.is_zero()) target.erase(it);
+            }
+        }
+    };
+    std::vector<uint32_t> pivots;
+    std::vector<Row> prow;
+    std::vector<Expr> nonzero_pivots;
+    std::vector<char> used(rows.size(), 0);
+    for (uint32_t c = 0; c < n; ++c) {
+        check_deadline();
+        long best = -1;
+        size_t best_len = SIZE_MAX;
+        for (size_t i = 0; i < rows.size(); ++i) {
+            if (used[i]) continue;
+            auto it = rows[i].find(c);
+            if (it == rows[i].end()) continue;
+            if (rows[i].begin()->first != c) continue;
+            size_t len = rows[i].size() * 4 + (size_t)it->second.n.length() + (size_t)it->second.d.length();
+            if (len < best_len) { best_len = len; best = (long)i; }
+        }
+        if (best < 0) continue;
+        used[best] = 1;
+        Row pr = rows[best];
+        nonzero_pivots.push_back(ps.to_expr(pr.at(c).n));
+        nonzero_pivots.push_back(ps.to_expr(pr.at(c).d));
+        RF pinv = inv(pr.at(c));
+        for (auto& [col, v] : pr) v = K.times(v, pinv);
+        for (size_t i = 0; i < rows.size(); ++i) {
+            if (used[i]) continue;
+            auto it = rows[i].find(c);
+            if (it == rows[i].end()) continue;
+            RF f = it->second;
+            sub_mul(rows[i], pr, f);
+            // only the right-hand side left: 0 = nonzero, a proof that the system has no solution
+            if (rows[i].size() == 1 && rows[i].begin()->first == n) return finish(S, unknowns, {}, {}, {}, false, "elimination");
+        }
+        pivots.push_back(c);
+        prow.push_back(std::move(pr));
+    }
+    for (size_t i = 0; i < rows.size(); ++i)
+        if (!used[i] && !rows[i].empty()) return finish(S, unknowns, {}, {}, {}, false, "elimination");
+    for (size_t i = pivots.size(); i-- > 0;) {
+        check_deadline();
+        for (size_t j = i + 1; j < pivots.size(); ++j) {
+            auto it = prow[i].find(pivots[j]);
+            if (it == prow[i].end()) continue;
+            RF f = it->second;
+            sub_mul(prow[i], prow[j], f);
+        }
+    }
+    std::vector<uint32_t> frees;
+    std::vector<char> isp(n, 0);
+    for (uint32_t c : pivots) isp[c] = 1;
+    for (uint32_t j = 0; j < n; ++j)
+        if (!isp[j]) frees.push_back(j);
+    std::vector<std::vector<RF>> coef(pivots.size(), std::vector<RF>(frees.size() + 1, RF{sp.zero(), sp.one()}));
+    for (size_t i = 0; i < pivots.size(); ++i) {
+        auto put = [&](uint32_t col, size_t k) {
+            auto it = prow[i].find(col);
+            if (it != prow[i].end()) coef[i][k] = RF{move_poly(it->second.n, ps, sp, false), move_poly(it->second.d, ps, sp, false)};
+        };
+        for (size_t k = 0; k < frees.size(); ++k) put(frees[k], k);
+        put(n, frees.size());
+    }
+    auto out = finish(S, unknowns, pivots, frees, coef, true, "elimination");
+    out.nonzero_pivots = std::move(nonzero_pivots);
+    return out;
+}
+
 // ---------------------------------------------------------------- one parameter: evaluation and interpolation
 
 struct UPolyMod {  // numerator or denominator of an entry in F_p[t]
@@ -1447,6 +1560,7 @@ LinearSolution solve_linear(const std::vector<Expr>& equations, const std::vecto
         if (auto r = solve_interpolation(S, unknowns)) return *r;
         if (method == "interpolation") throw UnsupportedDomainError("solve_linear: interpolation needs exactly one parameter");
     }
+    if (method == "paramring" || (method == "auto" && !S.params.empty())) return solve_elimination_params(S, unknowns);
     if (method == "auto" || method == "elimination" || method == "interpolation") return solve_elimination(S, unknowns);
     throw UnsupportedDomainError("solve_linear: unknown method '" + method + "'");
 }
