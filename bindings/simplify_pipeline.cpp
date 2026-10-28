@@ -25,6 +25,10 @@
 #include "simplify/valueprobe.hpp"
 #include "zerotest/facts.hpp"
 
+namespace wolfsymb {
+void simplify_session(bool open);   // cpp/tools/simplify.cpp: the work budget shared by the searches of one call
+}
+
 namespace nb = nanobind;
 using namespace wolfsymb;
 using namespace wolfsymb::simp;
@@ -226,6 +230,7 @@ void bind_simplify_pipeline(nb::module_& m) {
         oracles().native = on;
         oracles().by_facts.clear();
     });
+    m.def("simp_session", [](bool open) { simplify_session(open); });   // work budget shared by the searches of one call
     m.def("simp_clear_call_caches", []() {
         oracles().by_facts.clear();
         clear_call_caches();

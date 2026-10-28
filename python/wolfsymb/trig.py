@@ -140,8 +140,8 @@ def _chebyshev(c, s, n):
         return cp, sp
     ck, sk = c, s                     # k = 1
     for _ in range(n - 1):
-        ck, cp = expand(2 * c * ck - cp), ck
-        sk, sp = expand(2 * c * sk - sp), sk
+        ck, cp = _expand_capped(2 * c * ck - cp), ck
+        sk, sp = _expand_capped(2 * c * sk - sp), sk
     return ck, sk
 
 
@@ -160,7 +160,7 @@ def _cos_sin(arg: Expr):
 
     def add(c2, s2):
         nonlocal C, S
-        C, S = expand(C * c2 - S * s2), expand(S * c2 + C * s2)
+        C, S = _expand_capped(C * c2 - S * s2), _expand_capped(S * c2 + C * s2)
 
     for m, q in sorted(parts.items(), key=lambda kv: str(kv[0])):
         re_q, im_q = _gauss(q)
@@ -183,6 +183,16 @@ _EXPANDED = {"sin": lambda c, s: s, "cos": lambda c, s: c, "tan": lambda c, s: s
              "csc": lambda c, s: 1 / s, "cot": lambda c, s: c / s}
 
 
+# Term budget of the expansions of trig_expand (the addition formulas, the Chebyshev recurrence and the final
+# expand); None (unbounded) except inside simplify's trigonometric stage (api._trig_stage), where a nested
+# sin(sin(..)) expansion reached 1.5 GB (W10-18).
+_TERM_CAP = [None]
+
+
+def _expand_capped(e):
+    return expand(e, max_terms=_TERM_CAP[0])
+
+
 def trig_expand(expr):
     """sin, cos and tan of sums and integer multiples written through sin and cos of the
     atoms (Mathematica: TrigExpand); tan = sin/cos. Rational non-integer multiples stay."""
@@ -203,7 +213,7 @@ def trig_expand(expr):
         memo[x] = out
         return out
 
-    return expand(walk(e))
+    return _expand_capped(walk(e))
 
 
 # ---------------------------------------------------------------- exponential forms
@@ -701,7 +711,7 @@ def _sin_cos_of_symbols(e) -> bool:
 
 def _trig_expand_fast(e):
     """trig_expand(e); when the circular calls are sin and cos of symbols the walk changes nothing, so it is expand(e)."""
-    return expand(e) if _sin_cos_of_symbols(e) else trig_expand(e)
+    return _expand_capped(e) if _sin_cos_of_symbols(e) else trig_expand(e)
 
 
 # ---------------------------------------------------------------- exact values (simplify level)

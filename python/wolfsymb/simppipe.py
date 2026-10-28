@@ -95,6 +95,15 @@ def rule_moves(e, facts, lim):
     return _core.simp_rule_moves(e, facts, lim.max_moves)
 
 
+_SESSION = hasattr(_core, "simp_session")
+
+
+def session(open_):
+    """Open or close the work budget shared by the C++ searches of one simplify call (cpp/tools/simplify.cpp)."""
+    if _SESSION:
+        _core.simp_session(open_)
+
+
 def extend_core(e, facts, search, lim, clock, rules_on, equivalence, trace):
     hooks = _HOOKS or _hooks()
     return _core.simp_extend(e, facts, search, (lim.max_states, lim.max_moves, lim.subset, lim.max_tests, lim.seconds,

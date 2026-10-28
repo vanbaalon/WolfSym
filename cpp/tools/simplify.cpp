@@ -252,6 +252,12 @@ struct SearchCache {
     ExprMap<long> leaves;
     unsigned deadline_ticks = 0;   // op_try polls the clock every 4th computed move (the kernel polls inside)
 
+    // Size bounds (W10-18, SizeLimits): the leaf count of the input, the work done by the computed moves (leaves of
+    // target and result) and the leaves of the results kept.
+    long root_leaves = 0;
+    double work = 0, stored = 0;
+    ExprMap<std::pair<double, double>> terms;   // expand_terms memo: (terms, peak over the subterms)
+
     // Generator sets, interned: gens(t) is the set collect_gens(t, Mode::Rational) builds in poly.cpp
     // (symbols, constants, calls, and powers with a non-integer exponent or a numeric base).
     std::map<std::vector<const Node*>, long> gen_ids;
@@ -829,6 +835,130 @@ Expr factor_terms_part(const Expr& e, SearchCache& cache) {
     }
 }
 
+// ---- Size bounds (W10-18) -------------------------------------------------------------------------------------
+// The kernel moves have no cost bound of their own: a factorisation of a 14 000-leaf polynomial is one FLINT call that
+// runs for minutes and gigabytes, and an expand or a Pythagorean rewrite of a large power of a sum builds 10^6 leaves.
+// The search therefore refuses, deterministically and before computing, a move whose target or estimated result is
+// beyond a limit (the move then "does not apply": the search goes on with its other moves), drops a computed result
+// that grew beyond the limit, and stops (status "budget", best state so far) when the work done or the leaves kept
+// exceed a budget that scales with the input. The limits are above every successful search of the corpora and of 200 000
+// rule-database fuzz cases (docs/agents/w10-18b/NOTES.md has the largest values seen and the margins). The environment
+// variable WOLFSYMB_SIMPLIFY_LIMITS (a test and calibration knob, read once per process; unset in normal use, so the
+// defaults below are the behaviour) overrides them: a comma list in the order of SizeLimits' fields, empty fields
+// keep the default, 0 disables a limit.
+struct SizeLimits {
+    double factor_leaves = 3000;      // factor, apart: leaves of the target
+    double together_leaves = 10000;   // together, cancel
+    double expand_terms = 1e5;        // expand, collect: estimated term count of the expanded target
+    double result_abs = 20000;        // a result with more leaves than max(result_abs, result_growth * input) is dropped
+    double result_growth = 10;
+    double work_abs = 1e7;            // leaves of targets and results of the computed moves: max(work_abs, work_per_leaf * input)
+    double work_per_leaf = 2000;
+    double stored_abs = 2e6;          // leaves of the results kept: max(stored_abs, stored_per_leaf * input)
+    double stored_per_leaf = 20;
+    double session_work = 3e8;        // all searches of one simplify call (simplify_session): the work of their moves
+    // factor of a target with at least factor_gens generators: gens^4 * (leaves of together(target)) beyond factor_cost
+    // refuses the move. The leaf count alone does not predict fmpz_mpoly_factor, which runs for minutes and gigabytes
+    // on numerators with 13-25 generators (the W10-15 zero-test sets); the number of generators does. (There is no
+    // budget on the sum over a call: legitimate sessions sum to 3e10 over hundreds of calls that take microseconds.)
+    double factor_cost = 1.5e8;
+    double factor_gens = 8;           // the proxy is only computed for targets with at least this many generators
+};
+
+// The searches of one simplify call (the main search and the inner searches of the rule stage) share a work budget:
+// simplify_session(true) opens it (nested calls join the outermost one), simplify_session(false) closes it. Outside a
+// session only the per-search budgets apply. Thread-local: searches run on the calling thread.
+thread_local int g_session_depth = 0;
+thread_local double g_session_work = 0;
+
+const SizeLimits& size_limits() {
+    static const SizeLimits lim = [] {
+        SizeLimits l;
+        if (const char* env = std::getenv("WOLFSYMB_SIMPLIFY_LIMITS")) {
+            double* f[] = {&l.factor_leaves, &l.together_leaves, &l.expand_terms, &l.result_abs, &l.result_growth,
+                           &l.work_abs, &l.work_per_leaf, &l.stored_abs, &l.stored_per_leaf, &l.session_work,
+                           &l.factor_cost, &l.factor_gens};
+            std::string str(env);
+            size_t i = 0, pos = 0;
+            while (i < 12 && pos <= str.size()) {
+                size_t comma = str.find(',', pos);
+                if (comma == std::string::npos) comma = str.size();
+                if (comma > pos) *f[i] = std::atof(str.substr(pos, comma - pos).c_str());
+                ++i;
+                pos = comma + 1;
+            }
+        }
+        return l;
+    }();
+    return lim;
+}
+
+// Thrown when the work or kept-leaves budget of a search is exhausted: a TimeBudgetExceeded for every layer that
+// already lets that one through; simplify() reports it as status "budget" (not "time": the budget is deterministic).
+struct SearchSizeBudget : TimeBudgetExceeded {
+    SearchSizeBudget() : TimeBudgetExceeded("simplify: search size budget exhausted") {}
+};
+
+// Upper bound of the number of terms of expand(n) over the atoms (calls and symbols), and of the largest such count
+// over n's subterms (function arguments are expanded on their own): a product multiplies the counts, a sum adds them,
+// a positive integer power of a sum with t terms has at most C(t + k - 1, k).
+std::pair<double, double> expand_terms(const Expr& n, SearchCache& cache) {
+    constexpr double kBig = 1e18;
+    switch (n.kind()) {
+        case Kind::Add: case Kind::Mul: case Kind::Pow: case Kind::Call: break;
+        default: return {1, 1};
+    }
+    if (auto it = cache.terms.find(n); it != cache.terms.end()) return it->second;
+    double t = 0, peak = 1;
+    switch (n.kind()) {
+        case Kind::Add:
+            for (const Expr& a : as<AddNode>(n).terms) {
+                auto [ta, pa] = expand_terms(a, cache);
+                t += ta, peak = std::max(peak, pa);
+            }
+            break;
+        case Kind::Mul:
+            t = 1;
+            for (const Expr& a : as<MulNode>(n).factors) {
+                auto [ta, pa] = expand_terms(a, cache);
+                t = std::min(kBig, t * ta), peak = std::max(peak, pa);
+            }
+            break;
+        case Kind::Pow: {
+            auto& p = as<PowNode>(n);
+            auto [tb, pb] = expand_terms(p.base, cache);
+            peak = pb;
+            t = 1;
+            if (tb > 1 && is_integer_number(p.exp) && num_of(p.exp).fits_si() && num_of(p.exp).get_si() > 1) {
+                const double k = (double)num_of(p.exp).get_si();
+                t = std::min(kBig, std::exp(std::lgamma(tb + k) - std::lgamma(k + 1) - std::lgamma(tb)));
+            }
+            break;
+        }
+        default: {  // Call
+            t = 1;
+            auto& call = as<CallNode>(n);
+            for (const Expr& a : call.args) peak = std::max(peak, expand_terms(a, cache).second);
+            break;
+        }
+    }
+    peak = std::max(peak, t);
+    cache.terms.emplace(n, std::make_pair(t, peak));
+    return {t, peak};
+}
+
+// The cost proxy of factor(target): (generators of target)^4 * leaves of together(target), the size of the canonical
+// numerator and denominator that fmpz_mpoly_factor works on; infinite when together(target) is itself too large.
+// (Calibration: largest 4.9e7 on 1.7 million factor calls of the corpora and the fuzz, 5e8 and up on the targets
+// that ran for minutes.) together is memoised and is the first step of factor anyway.
+double factor_cost_proxy(const Expr& target, SearchCache& cache) {
+    const double g = (double)cache.gen_sets[cache.gens(target)].size();
+    if (g < size_limits().factor_gens) return 0;
+    const MoveResult T = op_try(target, kTogether, Expr(), cache);
+    if (T.value) return g * g * g * g * (double)leaf_count_cached(T.value, cache.leaves);
+    return T.length ? HUGE_VAL : 0;   // too large to compute: infinite; another failure: not this check's business
+}
+
 // apply_op memoised per (node, operation, variable); cancel is together (poly.cpp), so they share entries.
 // The result carries the failure of a move that does not apply (no exception).
 MoveResult op_try(const Expr& target, Op op_in, const Expr& var, SearchCache& cache) {
@@ -837,6 +967,25 @@ MoveResult op_try(const Expr& target, Op op_in, const Expr& var, SearchCache& ca
     MoveKey key{target, uses_var ? var : Expr(), (uint8_t)op, -1};
     if (MoveResult* hit = cache.moves.find(key)) return *hit;
     if ((cache.deadline_ticks++ & 3) == 0) check_deadline();
+    const SizeLimits& lim = size_limits();
+    const double tl = (double)leaf_count_cached(target, cache.leaves);
+    double et = 0;
+    if (op == kExpand || op == kCollect) {
+        et = expand_terms(target, cache).second;
+    }
+    if (((op == kFactor || op == kApart) && lim.factor_leaves > 0 && tl > lim.factor_leaves) ||
+        ((op == kTogether) && lim.together_leaves > 0 && tl > lim.together_leaves) ||
+        ((op == kExpand || op == kCollect) && lim.expand_terms > 0 && et > lim.expand_terms) ||
+        (op == kFactor && lim.factor_cost > 0 && factor_cost_proxy(target, cache) > lim.factor_cost)) {
+        // too large to try: the move does not apply (memoised like any failure)
+        MoveResult skip;
+        skip.length = true;
+        return *cache.moves.emplace(key, std::move(skip)).first;
+    }
+    if (cache.work > std::max(lim.work_abs, lim.work_per_leaf * (double)cache.root_leaves) ||
+        (g_session_depth > 0 && lim.session_work > 0 && g_session_work > lim.session_work) ||
+        cache.stored > std::max(lim.stored_abs, lim.stored_per_leaf * (double)cache.root_leaves))
+        throw SearchSizeBudget();
     MoveResult r = guarded([&]() -> Expr {
         if ((op == kExpand || op == kTogether || op == kFactor || op == kFactorTerms) && plain_monomial(target))
             return target;
@@ -854,6 +1003,19 @@ MoveResult op_try(const Expr& target, Op op_in, const Expr& var, SearchCache& ca
         }
         return apply_op(target, kOpNames[op], var);
     });
+    if (r.value) {
+        const double rl = (double)leaf_count_cached(r.value, cache.leaves);
+        if (lim.result_abs > 0 && rl > std::max(lim.result_abs, lim.result_growth * (double)cache.root_leaves)) {
+            r.value = Expr();   // grew beyond the limit: dropped like a result that is too large
+            r.length = true;
+        }
+        cache.stored += rl;
+        cache.work += rl;
+        if (g_session_depth > 0) g_session_work += rl;
+    }
+    const double charge = op == kFactor ? tl * (1 + tl / 64) : tl;   // factor time grows like leaves^2 (measured, W10-18)
+    cache.work += charge;
+    if (g_session_depth > 0) g_session_work += charge;
     return *cache.moves.emplace(key, std::move(r)).first;
 }
 
@@ -1342,10 +1504,19 @@ struct QueueItem {
 
 }  // namespace
 
+void simplify_session(bool open) {
+    if (open) {
+        if (g_session_depth++ == 0) g_session_work = 0;
+    } else if (g_session_depth > 0) {
+        --g_session_depth;
+    }
+}
+
 SimplifyResult simplify(const Expr& e, const SimplifyStrategy& strategy, const SimplifyOptions& options) {
     ScopedDeadline scope(options.seconds);
     const bool cached = !reference_mode();
     SearchCache cache;
+    cache.root_leaves = leaf_count_cached(e, cache.leaves);
     std::vector<State> states;
     ActGen gen;
     ExprMap<long> seen;
@@ -1531,6 +1702,8 @@ SimplifyResult simplify(const Expr& e, const SimplifyStrategy& strategy, const S
             if(res.status=="budget" || res.status=="optimal")break;
         }
         exhausted=frontier.empty();
+    } catch (const SearchSizeBudget&) {
+        res.status = "budget";  // the size budget (SizeLimits): deterministic, the best state found so far
     } catch (const TimeBudgetExceeded&) {
         res.status = "time";  // a wall-clock abort: unlike "budget", the result may depend on the machine
     }

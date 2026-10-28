@@ -2320,8 +2320,19 @@ def _simp_late():
     return _SL
 
 
-def _simplify_impl(expr, propose, estimate, measure, budget, max_states, max_candidates, patience, report,
-                   assumptions, denest, rationalize, gamma, powsimp, modulo, moves, full, value_only=False):
+def _simplify_impl(*args, **kwargs):
+    """One simplify call: its C++ searches (main and rule-stage) share a deterministic work budget (cpp/tools/simplify.cpp,
+    SizeLimits.session_work); the best state found so far is returned when it is exhausted."""
+    _L = _SL or _simp_late()
+    _L.P.session(True)
+    try:
+        return _simplify_impl_body(*args, **kwargs)
+    finally:
+        _L.P.session(False)
+
+
+def _simplify_impl_body(expr, propose, estimate, measure, budget, max_states, max_candidates, patience, report,
+                        assumptions, denest, rationalize, gamma, powsimp, modulo, moves, full, value_only=False):
     _L = _SL or _simp_late()        # the stage modules, imported once (a function-level import costs ~1 us per name)
     _refine, _report = _L.A._refine, _L.A._report
     original = _as_expr(expr)
@@ -2385,6 +2396,31 @@ def _simplify_impl(expr, propose, estimate, measure, budget, max_states, max_can
     return result
 
 
+_TRIG_STAGE_LEAVES = 1500     # largest input of the trigonometric stage (corpora and fuzz: 259)
+_TRIG_STAGE_TERMS = 50000     # term budget of its expansions (corpora and fuzz: the largest candidate has ~2 000)
+_TRIG_STAGE_SECONDS = 20.0    # wall-clock backstop of the stage (corpora and fuzz: at most 0.6 s)
+
+
+def _trig_stage(v, seconds):
+    """trig.trig_simplify(v) bounded: it expands (trig_expand, expand) without a term budget, and a 750-leaf sum with
+    nested sin(sin(2 x - 2)) and tan(sin(..)) reached 1.5 GB. Inputs of more than _TRIG_STAGE_LEAVES leaves are
+    skipped, the rest runs under a cooperative time limit (a kernel loop raises, the candidate is dropped); v is
+    returned unchanged then (docs/agents/w10-18b/NOTES.md)."""
+    if leaf_count(v) > _TRIG_STAGE_LEAVES:
+        return v
+    from .errors import BudgetExceeded
+    T = (_SL or _simp_late()).T
+    outer, T._TERM_CAP[0] = T._TERM_CAP[0], _TRIG_STAGE_TERMS
+    try:
+        with time_limit(min(float(seconds), _TRIG_STAGE_SECONDS)):
+            out = T.trig_simplify(v)
+    except BudgetExceeded:
+        out = v
+    finally:
+        T._TERM_CAP[0] = outer
+    return out
+
+
 def _simplify_search(expr, propose=None, estimate=None, measure: str = "leaf_count",
              budget: Budget | None = None, max_states: int = 200, max_candidates: int = 64,
              patience: int | str = 50, report: bool = False, conditions: bool = True):
@@ -2431,14 +2467,14 @@ def _simplify_search(expr, propose=None, estimate=None, measure: str = "leaf_cou
         alt = _core.simplify(_reciprocal_to_sin_cos(r["value"]), propose, estimate, measure, float(seconds),
                              int(max_states), int(max_candidates), int(patience))["value"]
         if _has_heads(alt, _TRIG_HEADS):
-            t = _L.T.trig_simplify(alt)
+            t = _trig_stage(alt, seconds)
             alt = t if leaf_count(t) < leaf_count(alt) else alt
         if leaf_count(alt) < leaf_count(r["value"]):
             r["trace"] = list(r["trace"]) + [{"action": "reciprocal_trig", "result": alt}]
             r["value"] = alt
     if measure == "leaf_count" and _has_heads(r["value"], _TRIG_HEADS):
         # Trigonometric forms: expansion, reduction and the exponential zero test (wolfsymb.trig).
-        t = _L.T.trig_simplify(r["value"])
+        t = _trig_stage(r["value"], seconds)
         if leaf_count(t) < leaf_count(r["value"]):
             r["trace"] = list(r["trace"]) + [{"action": "trig_simplify", "result": t}]
             r["value"] = t
