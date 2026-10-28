@@ -52,61 +52,61 @@ private:
     fmpz_poly_t p_;
 };
 
-// e as a polynomial in v over Q; throws NotRational for anything else.
-void to_qpoly(fmpq_poly_t out, const Expr& e, const Expr& v) {
+// e as a polynomial in v over Q; false for anything else (no exception: the callers probe many non-polynomials).
+bool to_qpoly(fmpq_poly_t out, const Expr& e, const Expr& v) {
     switch (e.kind()) {
         case Kind::Number: {
             const Num& c = num_of(e);
-            if (!c.is_real()) throw NotRational{};
+            if (!c.is_real()) return false;
             fmpq_poly_set_fmpq(out, c.re());
-            return;
+            return true;
         }
         case Kind::Symbol:
-            if (e != v) throw NotRational{};
+            if (e != v) return false;
             fmpq_poly_zero(out);
             fmpq_poly_set_coeff_si(out, 1, 1);
-            return;
+            return true;
         case Kind::Add: {
             auto& a = as<AddNode>(e);
-            if (!a.constant.is_real()) throw NotRational{};
+            if (!a.constant.is_real()) return false;
             fmpq_poly_set_fmpq(out, a.constant.re());
             QPoly t;
             for (size_t i = 0; i < a.terms.size(); ++i) {
-                if (!a.coeffs[i].is_real()) throw NotRational{};
-                to_qpoly(t.get(), a.terms[i], v);
+                if (!a.coeffs[i].is_real()) return false;
+                if (!to_qpoly(t.get(), a.terms[i], v)) return false;
                 fmpq_poly_scalar_mul_fmpq(t.get(), t.get(), a.coeffs[i].re());
                 fmpq_poly_add(out, out, t.get());
             }
-            return;
+            return true;
         }
         case Kind::Mul: {
             auto& m = as<MulNode>(e);
-            if (!m.coeff.is_real()) throw NotRational{};
+            if (!m.coeff.is_real()) return false;
             fmpq_poly_set_fmpq(out, m.coeff.re());
             QPoly t;
             for (const Expr& f : m.factors) {
-                to_qpoly(t.get(), f, v);
+                if (!to_qpoly(t.get(), f, v)) return false;
                 fmpq_poly_mul(out, out, t.get());
             }
-            return;
+            return true;
         }
         case Kind::Pow: {
             auto& p = as<PowNode>(e);
-            if (!is_number(p.exp) || !num_of(p.exp).fits_si() || num_of(p.exp).get_si() < 0) throw NotRational{};
+            if (!is_number(p.exp) || !num_of(p.exp).fits_si() || num_of(p.exp).get_si() < 0) return false;
             long k = num_of(p.exp).get_si();
-            if (k > 4096) throw NotRational{};
+            if (k > 4096) return false;
             if (p.base == v) {
                 fmpq_poly_zero(out);
                 fmpq_poly_set_coeff_si(out, k, 1);
-                return;
+                return true;
             }
             QPoly b;
-            to_qpoly(b.get(), p.base, v);
+            if (!to_qpoly(b.get(), p.base, v)) return false;
             fmpq_poly_pow(out, b.get(), (ulong)k);
-            return;
+            return true;
         }
         default:
-            throw NotRational{};
+            return false;
     }
 }
 
@@ -143,18 +143,18 @@ struct Factors {
     }
 
     // Primitive part of base (a polynomial in v over Q), split into irreducibles, each with multiplicity e.
-    void add_base(const Expr& base, long e, const Expr& v) {
+    bool add_base(const Expr& base, long e, const Expr& v) {
         QPoly b;
-        to_qpoly(b.get(), base, v);
+        if (!to_qpoly(b.get(), base, v)) return false;
         slong d = fmpq_poly_degree(b.get());
-        if (d < 0) throw NotRational{};  // zero denominator: the general path reports it
-        if (d == 0) return;
+        if (d < 0) return false;  // zero denominator: the general path reports it
+        if (d == 0) return true;
         ZPoly z;
         fmpq_poly_get_numerator(z.get(), b.get());
         fmpz_poly_primitive_part(z.get(), z.get());  // positive leading coefficient
         if (d == 1) {
             push(z.get(), e);
-            return;
+            return true;
         }
         fmpz_poly_factor_t fac;
         fmpz_poly_factor_init(fac);
@@ -164,6 +164,7 @@ struct Factors {
             push(fac->p + i, e * fac->exp[i]);
         }
         fmpz_poly_factor_clear(fac);
+        return true;
     }
 };
 
@@ -173,21 +174,20 @@ std::optional<Expr> apart_rational_fast(const Expr& num, const Expr& den, const 
     Context* ctx = v.ctx();
     try {
         QPoly N, D;
-        to_qpoly(N.get(), num, v);
-        to_qpoly(D.get(), den, v);
+        if (!to_qpoly(N.get(), num, v) || !to_qpoly(D.get(), den, v)) return std::nullopt;
         if (fmpq_poly_degree(D.get()) < 1) return std::nullopt;
         Factors fs;
         if (den.kind() == Kind::Mul) {
             for (const Expr& f : as<MulNode>(den).factors) {
-                if (f.kind() == Kind::Pow && is_number(as<PowNode>(f).exp))
-                    fs.add_base(as<PowNode>(f).base, num_of(as<PowNode>(f).exp).get_si(), v);
-                else
-                    fs.add_base(f, 1, v);
+                bool ok = f.kind() == Kind::Pow && is_number(as<PowNode>(f).exp)
+                              ? fs.add_base(as<PowNode>(f).base, num_of(as<PowNode>(f).exp).get_si(), v)
+                              : fs.add_base(f, 1, v);
+                if (!ok) return std::nullopt;
             }
         } else if (den.kind() == Kind::Pow) {
-            fs.add_base(as<PowNode>(den).base, num_of(as<PowNode>(den).exp).get_si(), v);
+            if (!fs.add_base(as<PowNode>(den).base, num_of(as<PowNode>(den).exp).get_si(), v)) return std::nullopt;
         } else {
-            fs.add_base(den, 1, v);
+            if (!fs.add_base(den, 1, v)) return std::nullopt;
         }
         // D = c * prod q_i^k_i
         ZPoly prod;
