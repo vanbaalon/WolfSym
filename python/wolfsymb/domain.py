@@ -213,6 +213,11 @@ def domain_info(expr, real: bool = False) -> DomainInfo:
             den = {"sec": api.cos, "csc": api.sin, "cot": api.sin, "sech": api.cosh, "csch": api.sinh,
                    "coth": api.sinh}[name]
             add("pole", n, "known", f"{name} has poles where {den.__name__}(f) = 0", ne(den(f), 0))
+        elif name in ("Gamma", "gammaRegularized") and len(args) == 2:   # upper incomplete Gamma(a, z), Q(a, z)
+            order, arg = args
+            if name == "Gamma":
+                add("undefined", n, "candidate", "Gamma(a, z) is singular at z = 0 for Re(a) <= 0", ne(arg, 0))
+            add("cut", n, "known", "principal, cut z in (-inf, 0], as Mathematica", set_=real_axis_below(arg, 0))
         elif name in ("Gamma", "polygamma"):
             z = args[-1]
             poles = (and_(le(z, 0), eq(api.fractionalPart(z), 0)) if real else

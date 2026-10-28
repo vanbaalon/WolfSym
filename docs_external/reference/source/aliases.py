@@ -30,6 +30,6 @@ ALIASES = {
     "jacobiSN": ["jacobiCN", "jacobiDN", "jacobiAmplitude"],
     "weierstrassP": ["weierstrassPPrime", "weierstrassZeta", "weierstrassSigma"],
     "root_sum": ["rootSum", "RootSum"],
-    "gamma": ["Gamma"],                       # the FacetIR head of gamma (catalogue name)
+    "gamma": ["Gamma", "gammaRegularized"],                       # the FacetIR head of gamma (catalogue name)
     "expand": ["ExpandAll"],                  # the converter maps ExpandAll to expand
 }

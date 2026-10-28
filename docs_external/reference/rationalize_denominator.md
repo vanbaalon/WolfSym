@@ -72,7 +72,7 @@ rationalize_denominator(parse('1/(sqrt(x) + sqrt(y))'), symbolic=True, report=Tr
 simplify(parse('1/(a + sqrt(b))'), rationalize=True)
 ```
 ```text
-= 1 / (a + sqrt(b))
+= (a - sqrt(b)) / (a^2 - b)
 ```
 
 ## Options

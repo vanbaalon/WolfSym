@@ -438,3 +438,11 @@ RULES_W6 += [
     # H(z + 1) = H(z) + 1/(z + 1) (DLMF 25.11 via psi(z + 2) = psi(z + 1) + 1/(z + 1))
     _r("harmonicShift", "special", "harmonicNumber(x + 1) - harmonicNumber(x)", "1/(x + 1)", "x"),
 ]
+
+# W10-17: the upper incomplete gamma function Gamma(a, z) (DLMF 8.4.15, 8.8.1, 8.2.4); Mathematica evaluates
+# Gamma[a, 0] = Gamma[a] under Re[a] > 0 and keeps Gamma[a + 1, z] unevaluated
+RULES_W6 += [
+    _r("gammaIncZero", "special", "gamma(a, 0)", "gamma(a)", "a", [["0 < a"]]),
+    _r("gammaRegZero", "special", "gammaRegularized(a, 0)", "1", "a", [["0 < a"]]),
+    _r("gammaIncShift", "special", "gamma(a + 1, z) - a*gamma(a, z)", "z^a*exp(-z)", "az"),
+]

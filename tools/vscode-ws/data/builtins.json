@@ -3392,6 +3392,14 @@
     [
      "gamma(z)",
      "Euler's Gamma function Γ(z) (FacetIR head `Gamma`)."
+    ],
+    [
+     "gamma(a, z)",
+     "the upper incomplete Gamma function Γ(a, z) = ∫_z^∞ t^(a−1) e^(−t) dt (Mathematica `Gamma[a, z]`)."
+    ],
+    [
+     "gamma(a, z0, z1)",
+     "the generalized form Γ(a, z0) − Γ(a, z1) = ∫_(z0)^(z1) …; the regularized Q(a, z) is `gammaRegularized`."
     ]
    ],
    "example": "diff(gamma(x), x)",

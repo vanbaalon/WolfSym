@@ -823,6 +823,8 @@ private:
                 return touches_real(x, -INFINITY, 0);
             case Builtin::PolyLog: return touches_real(at(c.args[1]), 1, INFINITY);
             case Builtin::ExpIntegralE: return touches_real(at(c.args[1]), -INFINITY, 0);
+            case Builtin::GammaUpper: case Builtin::GammaRegularized:  // z^a: no cut for a positive integer a
+                return !(integer_order() && num_of(c.args[0]).is_positive_real()) && touches_real(at(c.args[1]), -INFINITY, 0);
             case Builtin::EllipticPi: return touches_real(x, 1, INFINITY) || touches_real(at(c.args[1]), 1, INFINITY);
             case Builtin::EllipticF: case Builtin::EllipticEInc:
                 return amplitude_cut(x, at(c.args[1]));
@@ -1204,6 +1206,8 @@ private:
                         return;
                     }
                     case Builtin::ParabolicCylinderD: parabolic_cylinder_d(r, x, at(c.args[1])); return;
+                    case Builtin::GammaUpper: acb_hypgeom_gamma_upper(r, x, at(c.args[1]), 0, prec_); return;
+                    case Builtin::GammaRegularized: acb_hypgeom_gamma_upper(r, x, at(c.args[1]), 1, prec_); return;
                     case Builtin::Zeta: acb_zeta(r, x, prec_); return;
                     case Builtin::PolyGamma: acb_polygamma(r, x, at(c.args[1]), prec_); return;
                     case Builtin::StieltjesGamma: {

@@ -149,7 +149,7 @@ translates the control structures (`Module`, `Table`, `Do`, `If`, ...) that have
 | `Drop` | `WDrop` | `drop` |  | list without its first n elements. |
 | `Eigensystem` | `WEigensystem` | `eigensystem` | `eigensystem` | Numerical right eigenpairs and diagnostics for A v = lambda B v. |
 | `Eigenvalues` | `WEigenvalues` | `eigenvalues` | `eigenvalues` | Exact ordinary values, or explicit numerical values; generalized results preserve alpha/beta. |
-| `Eigenvectors` | `WEigenvectors` | `eigenvectors` | `eigenvectors` | Numerical normalized right eigenvectors as columns. |
+| `Eigenvectors` | `WEigenvectors` | `eigenvectors` | `eigenvectors` | Exact eigenvectors of exact input, numerical normalized right eigenvectors otherwise; columns. |
 | `Eliminate` | `WEliminate` | `eliminate` |  | the equations implied by eqs that do not contain the variables vars. |
 | `EllipticE` | `WEllipticE` | `ellipticE` | `ellipticE` | the complete elliptic integral of the second kind. |
 | `EllipticF` | `WEllipticF` | `ellipticF` | `ellipticF` | the incomplete elliptic integral of the first kind ∫₀^φ dθ/√(1 − m sin²θ). |
@@ -170,6 +170,7 @@ translates the control structures (`Module`, `Table`, `Do`, `If`, ...) that have
 | `Exponent` | `WExponent` | `exponent` |  | the highest power of x in the expanded polynomial e (0 for e = 0 or free of x). |
 | `Factor` | `WFactor` | `factor` | `factor` | factorisation over Q (over Q(i) when a coefficient is non-real); rational functions factor numerator and denominator. |
 | `Factorial` | `WFactorial` | `factorial` |  | n! for a non-negative integer n; Gamma(n + 1) for a rational n. |
+| `FindMaximum` | `WFindMaximum` | `findMaximum` | `find_maximum` | Find a local maximum candidate with original-objective signs. |
 | `FindMinimum` | `WFindMinimum` | `findMinimum` | `find_minimum` | Find a local stationary candidate and independently check feasibility and tangent curvature. |
 | `FindRoot` | `WFindRoot` | `findRoot` | `find_root` | Solve a local scalar equation or square nonlinear system. |
 | `First` | `WFirst` | `first` |  | the first element of list (or the first term or factor of a sum or product). |

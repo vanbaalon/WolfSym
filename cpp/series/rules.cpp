@@ -197,6 +197,23 @@ typename Engine<R>::NodeP Engine<R>::build_call(const Expr& e) {
                 return make<SumNode<R>>(std::vector<std::pair<NodeP, T>>{{log_of(a), r.one()}, {ser, r.one()}},
                                         r.from_expr(gam));
             }
+            case Builtin::GammaUpper: case Builtin::GammaRegularized: {
+                // z -> infinity with a free of the variable: Gamma(a, z) ~ z^(a-1) exp(-z) sum_k (a-1)(a-2)...(a-k) z^(-k)
+                // (DLMF 8.11.2; |arg z| < 3 pi/2); Q(a, z) the same divided by Gamma(a). At finite z the generic rule.
+                if (depends(cn.args[0])) break;
+                NodeP z = build(cn.args[1]);
+                if (!infinite(z)) break;
+                Context* c = ctx;
+                Expr pa = cn.args[0];
+                NodeP asy = compose(inverse(z), [c, pa](long k) -> Expr {
+                    Expr f = c->one();
+                    for (long j = 1; j <= k; ++j) f = mul(f, sub(pa, number(c, Num(j))));
+                    return f;
+                });
+                Expr pref = mul(pow(cn.args[1], sub(pa, c->one())), call(B(Builtin::Exp), {neg(cn.args[1])}, ctx));
+                if (h->builtin == Builtin::GammaRegularized) pref = div(pref, call(B(Builtin::Gamma), {pa}, ctx));
+                return times(build(pref), asy);
+            }
             case Builtin::Gamma: return gamma_of(build(cn.args[0]));
             case Builtin::EllipticK: case Builtin::EllipticE: {
                 // At m = 0 (where the derivative formulas divide by m): K = pi/2 sum c_k m^k,
@@ -592,6 +609,9 @@ typename Engine<R>::NodeP Engine<R>::build_call(const Expr& e) {
             case Builtin::BesselJ: case Builtin::BesselI:
                 if (zero && !(cn.args[0].kind() == Kind::Number && num_of(cn.args[0]).is_integer()))
                     throw UnsupportedDomainError("series: '" + h->name + "' of a non-integer order is singular at 0");
+                break;
+            case Builtin::GammaUpper: case Builtin::GammaRegularized:  // z^a at z = 0 (a Taylor expansion would be wrong)
+                if (dep_arg == 1 && zero) throw UnsupportedDomainError("series: '" + h->name + "' is singular at z = 0");
                 break;
             case Builtin::ExpIntegralE:
                 if (zero) throw UnsupportedDomainError("series: 'expIntegralE' is singular at the expansion point");

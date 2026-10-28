@@ -249,6 +249,7 @@ from .api import (
     from_mathematica,
     function,
     gamma,
+    gammaRegularized,
     gcd_poly,
     resultant,
     discriminant,

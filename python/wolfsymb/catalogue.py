@@ -94,7 +94,8 @@ _HYPERGEOMETRIC = [
      "sqrt(x) + sqrt(y) > 1 raise BranchRequired (the conic (1 - x - y)^2 = 4 x y)"),
 ]
 _SPECIAL = {
-    "Gamma": _entry("Gamma", 1, "special", "C minus non-positive integers -> C",
+    "Gamma": _entry("Gamma", 1, "special", "C minus non-positive integers -> C; Gamma(a, z) the upper incomplete function (2 arguments)",
+                    "Gamma(a, z): principal branch, cut z in (-inf, 0], as Mathematica",
                     trust="Python name gamma (FacetIR head Gamma)", codegen_complex=False),
     "zeta": _entry("Zeta", 1, "special", "C minus {1} -> C", trust="no closed form for zeta'",
                    codegen_real=False, codegen_complex=False, diff="derivative head"),
@@ -127,6 +128,8 @@ _SPECIAL_008 = {
     "parabolicCylinderD": _entry("ParabolicCylinderD", 2, "special", "C x C -> C (entire in z)", "",
                                  _ARB + " (Tricomi U for Re z > 0, Kummer M otherwise; DLMF 12.7.14, 12.4.1); "
                                  "d/dz = z/2 D_nu - D_(nu+1); d/dnu is a derivative head", **_NO_C),
+    "gammaRegularized": _entry("GammaRegularized", 2, "special", "Q(a, z) = Gamma(a, z)/Gamma(a): C x C -> C (entire in a)",
+                               "principal: cut z in (-inf, 0]", _ARB + "; d/da is a derivative head", **_NO_C),
     "ellipticK": _entry("EllipticK", 1, "special", "parameter m (not the modulus k = sqrt(m)): C minus {1} -> C",
                         "cut m in (1, inf); on it the value matches Mathematica (K(2) = 1.3110 - 1.3110 I)",
                         _ARB + "; K(1) is infinite (nonfinite)", **_NO_C),

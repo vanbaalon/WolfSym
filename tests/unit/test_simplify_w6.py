@@ -207,6 +207,9 @@ RULE_CASES = {
     "fracUnitInterval": ("fractionalPart(x)", "x > 0 && x < 1", "x", "x > 0"),
     "maxMinusMin": ("max(x, y) - min(x, y) - abs(x - y)", "element(x, Reals) && element(y, Reals)", "0", ""),
     "harmonicShift": ("harmonicNumber(n + 1) - harmonicNumber(n)", "element(n, Integers) && n > 0", "1/(n + 1)", None),
+    "gammaIncZero": ("gamma(x, 0) - gamma(x)", "x > 0", "0", "x < 0"),
+    "gammaRegZero": ("gammaRegularized(x, 0)", "x > 0", "1", "x < 0"),
+    "gammaIncShift": ("gamma(x + 1, z) - x*gamma(x, z)", "x > 0", "z^x*exp(-z)", None),
 }
 
 

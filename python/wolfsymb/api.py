@@ -208,7 +208,20 @@ cot.__doc__ = "The cotangent cot(z) = cos(z)/sin(z) (meromorphic; poles at k pi)
 sech.__doc__ = "The hyperbolic secant sech(z) = 1/cosh(z)."
 csch.__doc__ = "The hyperbolic cosecant csch(z) = 1/sinh(z)."
 coth.__doc__ = "The hyperbolic cotangent coth(z) = cosh(z)/sinh(z)."
-gamma = _builtin("Gamma")  # FacetIR head Gamma(x); parse and scripts read gamma(x) as Gamma(x) (a bare `gamma` stays a symbol)
+_gamma1 = _builtin("Gamma")
+
+
+def gamma(a, z=None, z1=None):
+    """gamma(a) = Gamma(a); gamma(a, z) the upper incomplete Gamma(a, z) = int_z^inf t^(a-1) exp(-t) dt (Mathematica
+    Gamma[a, z], principal branch, cut z in (-inf, 0]); gamma(a, z0, z1) = Gamma(a, z0) - Gamma(a, z1). FacetIR head
+    Gamma (parse and scripts read gamma(...) as Gamma(...); a bare `gamma` stays a symbol)."""
+    if z is None:
+        return _gamma1(a)
+    args = [a, z] if z1 is None else [a, z, z1]
+    ctx = next((v.context for v in args if isinstance(v, Expr)), None)
+    es = [_as_expr(v, ctx) for v in args]
+    up = lambda lo: _core.builtin_function("Gamma", es[0].context, 2)(es[0], lo)
+    return up(es[1]) if z1 is None else up(es[1]) - up(es[2])
 _zeta1 = _builtin("zeta")
 
 
@@ -567,6 +580,7 @@ besselI = _order_builtin("besselI", "The modified Bessel function I_nu(z); cut z
 besselK = _order_builtin("besselK", "The modified Bessel function K_nu(z); cut z in (-inf, 0].")
 expIntegralE = _order_builtin("expIntegralE", "The exponential integral E_n(z) = int_1^inf exp(-z t) t^(-n) dt (Mathematica ExpIntegralE[n, z]); cut z in (-inf, 0].")
 parabolicCylinderD = _order_builtin("parabolicCylinderD", "Weber's parabolic cylinder function D_nu(z) (Mathematica ParabolicCylinderD[nu, z]; DLMF 12, D_nu = U(-nu-1/2, .)); entire in z.")
+gammaRegularized = _order_builtin("gammaRegularized", "The regularized upper incomplete gamma function Q(a, z) = Gamma(a, z)/Gamma(a) (Mathematica GammaRegularized[a, z]; entire in a, cut z in (-inf, 0]).")
 erf.__doc__ = "The error function 2/sqrt(pi) int_0^z exp(-t^2) dt (entire)."
 erfc.__doc__ = "1 - erf(z) (entire)."
 airyAi.__doc__ = "The Airy function Ai(z) (entire); airyAiPrime is Ai'(z)."

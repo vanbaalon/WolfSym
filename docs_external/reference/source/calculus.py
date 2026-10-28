@@ -1013,9 +1013,19 @@ ENTRIES += [
           examples={"Basic examples": ["cat = function_catalogue()\ncat['Gamma']['evaluators']",
                                        "cat['arg']['branch']", "sorted(k for k, v in cat.items() if v['evaluators']['codegen_complex'] is True)[:8]"]},
           related=["evaluate", "arg", "piecewise"], guides=G),
-    entry("gamma", [("gamma(z)", "Euler's Gamma function Γ(z) (FacetIR head `Gamma`).")],
-          details=[
+    entry("gamma", [("gamma(z)", "Euler's Gamma function Γ(z) (FacetIR head `Gamma`)."),
+                    ("gamma(a, z)", "the upper incomplete Gamma function Γ(a, z) = ∫_z^∞ t^(a−1) e^(−t) dt (Mathematica `Gamma[a, z]`)."),
+                    ("gamma(a, z0, z1)", "the generalized form Γ(a, z0) − Γ(a, z1) = ∫_(z0)^(z1) …; the regularized Q(a, z) is `gammaRegularized`.")],
+        details=[
               "L0: Γ(n) = (n − 1)! for integers 1 ≤ n ≤ 1000; nothing else (Γ(1/2) stays).",
+              "Incomplete Γ(a, z), principal branch with the cut z ∈ (−∞, 0] (on it the value is the limit from above, as "
+              "Mathematica); entire in a. L0: Γ(a, 0) = Γ(a) for a number with Re a > 0; Γ(n, z) = (n − 1)! e^(−z) Σ_(k<n) z^k/k! "
+              "for integers 1 ≤ n ≤ 30, and Γ(m + 1/2, z) from Γ(1/2, z) = √π erfc(√z) by Γ(a + 1, z) = a Γ(a, z) + z^a e^(−z) "
+              "(DLMF 8.4, 8.8.1; m ≤ 20). Γ(0, z) (= E₁(z)) and symbolic orders stay. `simplify` applies Γ(a, 0) = Γ(a) under "
+              "0 < a and Γ(a + 1, z) − a Γ(a, z) = z^a e^(−z). ∂_z Γ(a, z) = −z^(a−1) e^(−z); ∂_a is a derivative head. "
+              "`series` at z → ∞ gives z^(a−1) e^(−z) Σ_k (a − 1)⋯(a − k) z^(−k) (DLMF 8.11.2); at z = 0 (a not a positive integer) it "
+              "is refused (z^a is not a Taylor term); the limit z → +∞ is 0 for a numerical a. Numerically: Arb's "
+              "`acb_hypgeom_gamma_upper`; checked against mpmath `gammainc` at 240 random points (negative and complex a, z near the cut).",
               "Γ' = Γ ψ with ψ = polygamma(0, ·).",
               "Series: at a regular point through log Γ(a₀ + h) = log Γ(a₀) + Σ ψ⁽ᵏ⁻¹⁾(a₀) hᵏ/k!, with ψ⁽ᵐ⁾ at positive integers "
               "in closed form (γ_E, ζ values); at the poles a₀ = −m by Γ(a) = Γ(a + m + 1)/∏(a + j); at an infinite argument "
@@ -1025,8 +1035,14 @@ ENTRIES += [
           ],
           definition=r"$\Gamma(z) = \int_0^\infty t^{z-1} e^{-t}\,dt$ ($\operatorname{Re} z > 0$); $\log\Gamma(a) \sim (a - \tfrac12)\log a - a + \tfrac12\log 2\pi + \sum_{k\ge1}\frac{B_{2k}}{2k(2k-1)a^{2k-1}}$.",
           setup=SETUP,
-          examples={"Basic examples": ["gamma(5), gamma(Fraction(1, 2))", "diff(gamma(x), x)", "series(gamma(x), x, 0, 1)"],
-                    "Scope": ["series(gamma(1 + x), x, 0, 2)", "series(gamma(x), x, -1, 1)", "series(gamma(u), u, oo, 2)",
+          examples={"Basic examples": ["gamma(5), gamma(Fraction(1, 2))", "diff(gamma(x), x)", "series(gamma(x), x, 0, 1)",
+                                        "gamma(2, x), gamma(Fraction(1, 2), x)", "diff(gamma(a, x), x)",
+                                        "%ws\ngamma(a, z) - gamma(a, z + 1)\ngamma(a, 0)"],
+                    "Scope": ["evaluate(gamma(Fraction(1, 3), 2), backend='arb', digits=30)",
+                              "evaluate(gamma(Fraction(1, 3), -2), backend='arb', digits=30)",
+                              "series(gamma(a, u), u, oo, 3)", "limit(gamma(Fraction(1, 3), u), u, oo)",
+                              "simplify(gamma(a + 1, x) - a*gamma(a, x))", "simplify(gamma(a, 0) - gamma(a), assumptions='a > 0')",
+                              "series(gamma(1 + x), x, 0, 2)", "series(gamma(x), x, -1, 1)", "series(gamma(u), u, oo, 2)",
                               "series(gamma(u + a) / gamma(u + b), u, oo, 1)",
                               "evaluate(gamma(Fraction(1, 3)), backend='arb', digits=30)"],
                     "Properties and relations": ["zeta_reduce(series(log(gamma(1 + x)), x, 0, 4))"],
@@ -1034,6 +1050,22 @@ ENTRIES += [
                                         "series(gamma(u + a) / gamma(u), u, oo, 1)"]},
           algorithms=SPECIAL_SERIES_CREDITS + ARB_CREDITS,
           related=["polygamma", "series", "asymptotic", "evaluate", "zeta"], guides=G),
+
+    entry("gammaRegularized", [("gammaRegularized(a, z)", "the regularized upper incomplete gamma function Q(a, z) = Γ(a, z)/Γ(a) (Mathematica `GammaRegularized[a, z]`).")],
+          details=["Entire in a (finite at a = 0, −1, −2, …, where it is 0), principal branch with the cut z ∈ (−∞, 0]. L0: Q(a, 0) = 1 for a "
+                   "number with Re a > 0, Q(n, z) = e^(−z) Σ_(k<n) z^k/k! for integers 1 ≤ n ≤ 30, Q(1/2, z) = erfc(√z). "
+                   "∂_z Q = −z^(a−1) e^(−z)/Γ(a); ∂_a is a derivative head. `series` at z → ∞ is z^(a−1) e^(−z)/Γ(a) (1 + (a − 1)/z + …). "
+                   "Numerically: Arb's `acb_hypgeom_gamma_upper` with the regularization flag; checked against mpmath `gammainc(..., regularized=True)`.",
+                   "Q(a, z) + P(a, z) = 1 with the lower regularized function P; `gamma(a, z)` is the unregularized Γ(a, z)."],
+          definition=r"$Q(a, z) = \frac{1}{\Gamma(a)} \int_z^\infty t^{a-1} e^{-t}\,dt$.",
+          setup=SETUP,
+          examples={"Basic examples": ["gammaRegularized(3, x), gammaRegularized(Fraction(1, 2), x)", "diff(gammaRegularized(a, x), x)",
+                                        "%ws\ngammaRegularized(a, 0)\nN(gammaRegularized(1/3, 2), 20)"],
+                    "Scope": ["evaluate(gammaRegularized(Fraction(-1, 2), 1), backend='arb', digits=25)",
+                              "evaluate(gammaRegularized(0, 1), backend='arb', digits=25)",
+                              "simplify(gammaRegularized(a, 0), assumptions='a > 0')"]},
+          algorithms=ARB_CREDITS,
+          related=["gamma", "erf", "expIntegralEi", "evaluate"], guides=G),
 
     entry("polygamma", [("polygamma(m, z)", "the polygamma function ψ⁽ᵐ⁾(z) = dᵐ⁺¹ log Γ(z)/dzᵐ⁺¹; polygamma(0, z) is the digamma ψ(z).")],
           details=["No L0 values (polygamma(0, 1) stays); `series` gives ψ⁽ᵐ⁾(n) = (−1)^(m+1) m! (ζ(m+1) − H_{n−1}^(m+1)) and ψ(n) = −γ + H_{n−1}.",

@@ -40,9 +40,9 @@ risch_norman(exp(x)/x, x, special=True, deadline=time.monotonic() + 10, max_unkn
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `special` | bool | `False` | True: add special-function kernels (Ei, erf, Si, Ci, li, Li₂, ...) to the ansatz; False (default): elementary kernels only |
-| `deadline` | float \| None | `None` | an absolute `time.monotonic()` value (None: 30 seconds from the call) |
-| `max_unknowns` | int | `360` | cap on the number of unknown coefficients of the ansatz (default 360) |
+| `special` |  | `False` | True: add special-function kernels (Ei, erf, Si, Ci, li, Li₂, ...) to the ansatz; False (default): elementary kernels only |
+| `deadline` |  | `None` | an absolute `time.monotonic()` value (None: 30 seconds from the call) |
+| `max_unknowns` |  | `360` | cap on the number of unknown coefficients of the ansatz (default 360) |
 
 ## Related functions
 

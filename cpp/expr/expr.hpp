@@ -140,6 +140,10 @@ enum class Builtin : uint8_t {
     HarmonicNumber, HarmonicNumber2, HurwitzZeta, BarnesG, EllipticTheta2, EllipticTheta, StieltjesGamma2,
     // Weber's parabolic cylinder function D_nu(z) (Mathematica ParabolicCylinderD[nu, z]; DLMF 12: D_nu = U(-nu-1/2, .)).
     ParabolicCylinderD,
+    // The upper incomplete gamma function Gamma(a, z) (Mathematica Gamma[a, z]; the one-argument Gamma is the complete
+    // one) and the regularized Q(a, z) = Gamma(a, z)/Gamma(a) (GammaRegularized[a, z]); principal branch, cut z in
+    // (-inf, 0]. Gamma[a, z0, z1] is read as Gamma(a, z0) - Gamma(a, z1).
+    GammaUpper, GammaRegularized,
 };
 
 // The reserved variadic heads (audit A5): typed identities instead of name comparisons. Their

@@ -574,6 +574,12 @@ Expr builtin_partial(const CallNode& c, size_t k, Context* ctx) {
             if (k == 1)
                 return sub(mul(ctx, {half, c.args[1], call(c.head, c.args, ctx)}), call(c.head, {add(c.args[0], one), c.args[1]}, ctx));
             break;
+        case Builtin::GammaUpper: case Builtin::GammaRegularized:  // d/dz Gamma(a, z) = -z^(a-1) exp(-z) (and / Gamma(a)); d/da: a derivative head
+            if (k == 1) {
+                Expr d = neg(mul(pow(c.args[1], sub(x, one)), B(Builtin::Exp, neg(c.args[1]))));
+                return c.head->builtin == Builtin::GammaUpper ? d : mul(d, pow(B(Builtin::Gamma, x), ctx->minus_one()));
+            }
+            break;
         case Builtin::ExpIntegralE:  // d/dz E_n(z) = -E_{n-1}(z)
             if (k == 1) return neg(call(c.head, {sub(x, one), c.args[1]}, ctx));
             break;

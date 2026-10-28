@@ -106,7 +106,7 @@ r = simplify(parse('1/(sqrt(x) + sqrt(y))'), rationalize=True, report=True)
 r['value'], r['conditions']
 ```
 ```text
-= (1 / (sqrt(x) + sqrt(y)), [x - y])
+= ((sqrt(x) - sqrt(y)) / (x - y), [x - y])
 ```
 
 denest: sqrt(3 + 2 sqrt(2)) = 1 + sqrt(2) unless denest=False:

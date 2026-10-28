@@ -48,7 +48,7 @@ risch_integrate(exp(x**2), x, deadline=time.monotonic() + 10)
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `deadline` | float \| None | `None` | an absolute `time.monotonic()` value after which the verdict is ("undecided", "time limit"); None: 30 seconds from the call |
+| `deadline` |  | `None` | an absolute `time.monotonic()` value after which the verdict is ("undecided", "time limit"); None: 30 seconds from the call |
 
 ## Related functions
 

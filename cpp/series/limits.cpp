@@ -441,6 +441,21 @@ Behaviour behaviour(const Expr& e, const Expr& var, const Expr& point, bool inf,
         }
         case Kind::Call: {
             auto& c = as<CallNode>(e);
+            if (!c.head->is_derivative() && c.args.size() == 2 &&
+                (c.head->builtin == Builtin::GammaUpper || c.head->builtin == Builtin::GammaRegularized)) {
+                // Gamma(a, z) and Q(a, z) tend to 0 as the real z -> +oo (a free of the variable): z^(a-1) exp(-z)
+                Behaviour z = behaviour(c.args[1], var, point, inf, depth + 1);
+                if (!depends_on(c.args[0], var) && z.kind == Behaviour::Limit && z.limit.kind == LimitKind::PlusInfinity &&
+                    real_var(c.args[1], var, point, inf)) {
+                    Behaviour o;
+                    o.kind = Behaviour::Limit;
+                    o.limit.kind = LimitKind::Finite;
+                    o.limit.value = var.ctx()->zero();
+                    o.bounded = true;
+                    return o;
+                }
+                return b;
+            }
             if (c.head->is_derivative() || c.args.size() != 1) return b;
             Behaviour a = behaviour(c.args[0], var, point, inf, depth + 1);
             if (a.kind == Behaviour::Oscillating && !real_var(c.args[0], var, point, inf)) return b;  // complex oscillation

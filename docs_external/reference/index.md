@@ -302,6 +302,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`galois_group`](galois_group.md) — the Galois group of an irreducible polynomial over Q of degree 2 to 11, as `TransitiveGroup(n, k)`.
 - [`gamma`](gamma.md) — Euler's Gamma function Γ(z) (FacetIR head `Gamma`).
 - [`gamma_simplify`](gamma_simplify.md) — reduce ratios and products of Gamma, factorial, binomial, pochhammer and beta.
+- [`gammaRegularized`](gammaRegularized.md) — the regularized upper incomplete gamma function Q(a, z) = Γ(a, z)/Γ(a) (Mathematica `GammaRegularized[a, z]`).
 - [`gcd`](gcd.md) — the greatest common divisor of integers or rationals.
 - [`gcd_poly`](gcd_poly.md) — the monic greatest common divisor of two polynomials over Q, or over Q(i) when a coefficient is non-real.
 - [`gegenbauer_c`](gegenbauer_c.md) — Gegenbauer C_n^lambda(x), or the renormalized two-argument form.

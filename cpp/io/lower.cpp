@@ -482,6 +482,11 @@ private:
             return call(ctx_->function("mzv", -1), lower_args(n), ctx_);
         // The script names that differ from the native head names (one name table with scripts and convert.py):
         // gamma(x) is Gamma(x), ceiling(x) is ceil(x). A bare `gamma` stays a symbol.
+        if ((h == "gamma" || h == "Gamma") && n.args.size() == 3) {  // the generalized Gamma(a, z0, z1) = Gamma(a, z0) - Gamma(a, z1)
+            std::vector<Expr> l = lower_args(n);
+            return sub(call(ctx_->builtin(Builtin::GammaUpper), {l[0], l[1]}, ctx_),
+                       call(ctx_->builtin(Builtin::GammaUpper), {l[0], l[2]}, ctx_));
+        }
         Builtin b = builtin_from_native(h == "gamma" ? "Gamma" : h == "ceiling" ? "ceil" : h, (int)n.args.size());
         if (b != Builtin::None) {
             arity(n, (size_t)builtin_arity(b));
@@ -1310,6 +1315,8 @@ private:
         }
         if (h == "Log" && a.size() == 2)
             return F::compound("/", {F::compound("log", {a[1]}), F::compound("log", {a[0]})});
+        if (h == "Gamma" && a.size() == 3)  // Gamma[a, z0, z1] = Gamma[a, z0] - Gamma[a, z1]
+            return F::compound("-", {F::compound("Gamma", {a[0], a[1]}), F::compound("Gamma", {a[0], a[2]})});
         if (h == "PolyGamma" && a.size() == 1) return F::compound("polygamma", {F::integer("0"), a[0]});
         if (h.rfind("Weierstrass", 0) == 0 && a.size() == 2 && a[1]->is("seq") && a[1]->args.size() == 2)
             if (Builtin wb = builtin_from_mathematica(h); wb != Builtin::None)  // WeierstrassP[u, {g2, g3}]
