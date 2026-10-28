@@ -22,6 +22,7 @@
 #include "expr/ops.hpp"
 #include "poly/poly.hpp"
 #include "poly/rational.hpp"
+#include "zerotest/zerotest.hpp"
 
 namespace wolfsymb {
 
@@ -983,11 +984,119 @@ std::optional<LinearSolution> solve_dixon_sparse(const System& S, const std::vec
 
 // ---------------------------------------------------------------- exact elimination over Q(i)(parameters)
 
+// ---------------------------------------------------------------- relations among the generators
+
+// The elimination treats every atom of the coefficients (cos(2), sin(2), exp(1), log(2), sqrt(2), sin(a), ...) as an
+// independent ring variable, but they may satisfy relations that the kernel does not apply (sin(2)^2 + cos(2)^2 = 1,
+// cos(4) = 2 cos(2)^2 - 1, log(4) = 2 log(2), sqrt(2)^2 = 2 inside a polynomial). A nonzero ring element can then be
+// zero as a value. A pivot (or a leftover right-hand side that proves "no solution") is therefore tested with the zero
+// test of cpp/zerotest when it involves such an atom: nonzero is certified (generic point, Arb enclosure, Calcium), zero
+// removes the entry, and an undecided answer is an error, never a guess. Plain symbols are independent of everything
+// and of each other, so systems whose parameters are all symbols pay nothing.
+enum class Zero3 { NonZero, Zero, Unknown };
+
+struct RelationGuard {
+    std::vector<slong> vars;  // ring variables of the atoms that are not plain symbols
+    RelationGuard(const std::vector<Expr>& params, slong offset) {
+        for (size_t k = 0; k < params.size(); ++k)
+            if (params[k].kind() != Kind::Symbol) vars.push_back(offset + (slong)k);
+    }
+    // p is a nonzero polynomial of the ring: is its value nonzero?
+    Zero3 test(const Space& sp, const MP& p) const {
+        if (vars.empty()) return Zero3::NonZero;
+        bool involved = false;
+        for (slong v : vars)
+            if (fmpq_mpoly_degree_si(p.get(), v, sp.ctx()) > 0) { involved = true; break; }
+        if (!involved) return Zero3::NonZero;
+        try {
+            Expr e = sp.to_expr(p);
+            if (zt::point_nonzero(e)) return Zero3::NonZero;
+            zt::ZeroVerdict z = zt::zero_test(e, 5.0);
+            if (z.value == zt::Tri::True) return Zero3::Zero;
+            if (z.value == zt::Tri::False) return Zero3::NonZero;
+        } catch (const zt::Fallback&) {
+        }
+        return Zero3::Unknown;
+    }
+};
+
+[[noreturn]] void undecided_error() {
+    throw UnsupportedDomainError(
+        "solve_linear: cannot decide whether an entry built from transcendental constants vanishes (relations among them)");
+}
+
+using GRow = std::map<uint32_t, RF>;
+
+// The row for the pivot of column c: among the unused rows that begin at c, the shortest entry (Markowitz-like) whose
+// value is certified nonzero. Entries found to be zero are removed. -1: none.
+long select_pivot(std::vector<GRow>& rows, const std::vector<char>& used, uint32_t c, const RelationGuard& g,
+                  const Space& sp) {
+    std::vector<char> skipped;
+    bool undecided = false;
+    for (;;) {
+        long best = -1;
+        size_t best_len = SIZE_MAX;
+        for (size_t i = 0; i < rows.size(); ++i) {
+            if (used[i] || (!skipped.empty() && skipped[i])) continue;
+            auto it = rows[i].find(c);
+            if (it == rows[i].end()) continue;
+            if (rows[i].begin()->first != c) continue;
+            size_t len = rows[i].size() * 4 + (size_t)it->second.n.length() + (size_t)it->second.d.length();
+            if (len < best_len) { best_len = len; best = (long)i; }
+        }
+        if (best < 0) break;
+        switch (g.test(sp, rows[best].at(c).n)) {
+            case Zero3::NonZero: return best;
+            case Zero3::Zero: rows[best].erase(c); break;
+            case Zero3::Unknown:
+                if (skipped.empty()) skipped.assign(rows.size(), 0);
+                skipped[best] = 1;
+                undecided = true;
+                break;
+        }
+    }
+    if (undecided) undecided_error();
+    return -1;
+}
+
+// A row reduced to the right-hand side alone (column n): true when it is certified nonzero (0 = b: no solution); a
+// right-hand side that is zero as a value is removed.
+bool rhs_contradiction(GRow& row, uint32_t n, const RelationGuard& g, const Space& sp) {
+    if (row.size() != 1 || row.begin()->first != n) return true;
+    switch (g.test(sp, row.begin()->second.n)) {
+        case Zero3::NonZero: return true;
+        case Zero3::Zero: row.clear(); return false;
+        case Zero3::Unknown: undecided_error();
+    }
+    return true;
+}
+
+// The only parameter t of a system: is Q(t) a purely transcendental extension of Q (no relation can involve t)? A plain
+// symbol or an atom that contains a symbol is not algebraic over Q. A closed atom must be provably transcendental:
+// pi, e, exp/sin/cos/tan/sinh/cosh/tanh of a nonzero rational (Lindemann-Weierstrass), log of a positive rational
+// other than 1 (Lindemann-Weierstrass for exp). Anything else (sqrt(2), 2^(1/3), ...) is handled by the guarded elimination.
+bool lone_atom_transcendental(const Expr& a) {
+    if (a.kind() == Kind::Symbol) return true;
+    if (!free_symbols(a).empty()) return true;
+    if (a.kind() == Kind::Constant) return as<ConstantNode>(a).id == ConstantId::Pi || as<ConstantNode>(a).id == ConstantId::E;
+    if (a.kind() != Kind::Call) return false;
+    auto& c = as<CallNode>(a);
+    if (c.args.size() != 1 || !is_number(c.args[0])) return false;
+    const Num& v = num_of(c.args[0]);
+    if (!v.is_real() || v.is_zero()) return false;
+    static const char* const heads[] = {"exp", "sin", "cos", "tan", "sinh", "cosh", "tanh"};
+    for (const char* h : heads)
+        if (c.head->name == h) return true;
+    if (c.head->name == "log") return v.is_positive_real() && !v.is_one();
+    return false;
+}
+
 LinearSolution solve_elimination(const System& S, const std::vector<Expr>& unknowns) {
     const Space& sp = *S.space;
     RationalConverter& K = *S.conv;
     uint32_t n = (uint32_t)S.n;
     using Row = std::map<uint32_t, RF>;
+    RelationGuard guard(S.params, (slong)S.n);
     std::vector<Row> rows;
     for (const auto& r : S.rows) {
         Row m;
@@ -1013,17 +1122,8 @@ LinearSolution solve_elimination(const System& S, const std::vector<Expr>& unkno
     bool consistent = true;
     for (uint32_t c = 0; c < n; ++c) {
         check_deadline();
-        // Pivot: the shortest remaining row with an entry in column c (Markowitz-like).
-        long best = -1;
-        size_t best_len = SIZE_MAX;
-        for (size_t i = 0; i < rows.size(); ++i) {
-            if (used[i]) continue;
-            auto it = rows[i].find(c);
-            if (it == rows[i].end()) continue;
-            if (rows[i].begin()->first != c) continue;
-            size_t len = rows[i].size() * 4 + (size_t)it->second.n.length() + (size_t)it->second.d.length();
-            if (len < best_len) { best_len = len; best = (long)i; }
-        }
+        // Pivot: the shortest remaining row with an entry in column c (Markowitz-like), certified nonzero.
+        long best = select_pivot(rows, used, c, guard, sp);
         if (best < 0) continue;
         used[best] = 1;
         Row pr = rows[best];
@@ -1044,7 +1144,7 @@ LinearSolution solve_elimination(const System& S, const std::vector<Expr>& unkno
         prow.push_back(std::move(pr));
     }
     for (size_t i = 0; i < rows.size(); ++i)
-        if (!used[i] && !rows[i].empty()) consistent = false;  // only the rhs can be left
+        if (!used[i] && !rows[i].empty() && rhs_contradiction(rows[i], n, guard, sp)) consistent = false;  // only the rhs can be left
     if (!consistent) return finish(S, unknowns, {}, {}, {}, false, "elimination");
     // Back substitution.
     for (size_t i = pivots.size(); i-- > 0;) {
@@ -1104,6 +1204,7 @@ LinearSolution solve_elimination_params(const System& S, const std::vector<Expr>
         return sink.finish();
     };
     using Row = std::map<uint32_t, RF>;
+    RelationGuard guard(S.params, 0);
     std::vector<Row> rows;
     for (const auto& r : S.rows) {
         Row m;
@@ -1128,16 +1229,7 @@ LinearSolution solve_elimination_params(const System& S, const std::vector<Expr>
     std::vector<char> used(rows.size(), 0);
     for (uint32_t c = 0; c < n; ++c) {
         check_deadline();
-        long best = -1;
-        size_t best_len = SIZE_MAX;
-        for (size_t i = 0; i < rows.size(); ++i) {
-            if (used[i]) continue;
-            auto it = rows[i].find(c);
-            if (it == rows[i].end()) continue;
-            if (rows[i].begin()->first != c) continue;
-            size_t len = rows[i].size() * 4 + (size_t)it->second.n.length() + (size_t)it->second.d.length();
-            if (len < best_len) { best_len = len; best = (long)i; }
-        }
+        long best = select_pivot(rows, used, c, guard, ps);
         if (best < 0) continue;
         used[best] = 1;
         Row pr = rows[best];
@@ -1152,13 +1244,15 @@ LinearSolution solve_elimination_params(const System& S, const std::vector<Expr>
             RF f = it->second;
             sub_mul(rows[i], pr, f);
             // only the right-hand side left: 0 = nonzero, a proof that the system has no solution
-            if (rows[i].size() == 1 && rows[i].begin()->first == n) return finish(S, unknowns, {}, {}, {}, false, "elimination");
+            if (rows[i].size() == 1 && rows[i].begin()->first == n && rhs_contradiction(rows[i], n, guard, ps))
+                return finish(S, unknowns, {}, {}, {}, false, "elimination");
         }
         pivots.push_back(c);
         prow.push_back(std::move(pr));
     }
     for (size_t i = 0; i < rows.size(); ++i)
-        if (!used[i] && !rows[i].empty()) return finish(S, unknowns, {}, {}, {}, false, "elimination");
+        if (!used[i] && !rows[i].empty() && rhs_contradiction(rows[i], n, guard, ps))
+            return finish(S, unknowns, {}, {}, {}, false, "elimination");
     for (size_t i = pivots.size(); i-- > 0;) {
         check_deadline();
         for (size_t j = i + 1; j < pivots.size(); ++j) {
@@ -1556,7 +1650,11 @@ LinearSolution solve_linear(const std::vector<Expr>& equations, const std::vecto
         if (!numeric) throw UnsupportedDomainError("solve_linear: modular method needs numeric coefficients");
         return *solve_modular(S, unknowns);
     }
-    if (method == "interpolation" || (method == "auto" && S.params.size() == 1 && S.rows.size() > 8)) {
+    // Interpolation treats the lone parameter as an independent transcendental; an atom that may be algebraic
+    // (sqrt(2)) or whose relations are unknown goes to the guarded elimination instead.
+    bool interp_ok = S.params.size() == 1 && lone_atom_transcendental(S.params[0]);
+    if (method == "interpolation" || (method == "auto" && S.params.size() == 1 && S.rows.size() > 8 && interp_ok)) {
+        if (S.params.size() == 1 && !interp_ok) throw UnsupportedDomainError("solve_linear: interpolation needs a parameter that is provably transcendental");
         if (auto r = solve_interpolation(S, unknowns)) return *r;
         if (method == "interpolation") throw UnsupportedDomainError("solve_linear: interpolation needs exactly one parameter");
     }
