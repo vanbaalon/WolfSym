@@ -57,7 +57,7 @@ def test_patience_auto_plateau_and_fixed_patience():
     assert auto["states"] < fixed["states"]
     assert simplify(e, patience=50) == fixed["value"]          # an integer is the fixed rule
     assert kernel_patience(50) == 50 and kernel_patience(0) == 0 and kernel_patience(-3) == 0
-    assert kernel_patience("auto", parse("x/(x + 1)")) == -160015       # rational: plateau max(16, 1.5 s)
+    assert kernel_patience("auto", parse("x/(x + 1)")) == -100015       # rational: plateau max(10, 1.5 s)
     assert kernel_patience("auto", parse("sin(x) + 1")) == -1015        # else: max(8, leaf count, 1.5 s)
     import pytest
     with pytest.raises(ValueError):

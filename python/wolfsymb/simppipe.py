@@ -132,6 +132,16 @@ def scan(e, gamma_heads):
     return _core.simp_scan(e, gamma_heads)
 
 
+def has_complex_number(e):
+    """A number leaf with a nonzero imaginary part occurs in ``e`` (cpp/simplify/pipeline.cpp)."""
+    return _core.simp_has_complex_number(e)
+
+
+def radical_pass_possible(e):
+    """False when denest.simplify_pass (numeric rationalising and denesting) cannot change ``e`` (cpp/simplify/pipeline.cpp)."""
+    return _core.simp_radical_pass_possible(e)
+
+
 _SV = {"version": None, "heads": None, "ok": False}
 _CIRC = ("sin", "cos", "tan", "sec", "csc", "cot")
 

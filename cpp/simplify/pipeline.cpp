@@ -151,6 +151,76 @@ std::pair<bool, bool> scan(const Expr& e, const HeadSet* gamma_heads) {
     return {rad, gam};
 }
 
+// A power the denesting and numeric rationalising passes (denest.simplify_pass, rationalize="numeric") can act on.
+// Both passes only change closed numeric algebraic subexpressions (denest.from_expr: numbers, sums, products and
+// powers of them; a symbol, constant or call makes it None): denest rewrites a fractional power (denominator 2..6) of
+// a closed base that is not a rational; _rationalize rewrites a closed node with a negative power whose base is not a
+// rational, or a negative fractional power of a rational. Anything else is returned unchanged, so a power outside these
+// shapes lets the passes be skipped. The test below is a superset: base free of symbols, constants and calls, and
+//   exponent not an integer: base not a real number (any base for a negative exponent);
+//   negative integer exponent: base not a real number.
+bool radical_pass_possible(const Expr& e) {
+    ExprMap<bool> closed;   // the node is built from numbers, sums, products and powers only
+    std::function<bool(const Expr&)> is_closed = [&](const Expr& x) -> bool {
+        const Kind k = x.kind();
+        if (k == Kind::Number) return true;
+        if (k != Kind::Add && k != Kind::Mul && k != Kind::Pow) return false;
+        auto it = closed.find(x);
+        if (it != closed.end()) return it->second;
+        bool ok = true;
+        for (const Expr& a : args(x))
+            if (!is_closed(a)) { ok = false; break; }
+        closed.emplace(x, ok);
+        return ok;
+    };
+    std::vector<Expr> stack{e};
+    ExprSet seen;
+    while (!stack.empty()) {
+        Expr x = std::move(stack.back());
+        stack.pop_back();
+        const Kind k = x.kind();
+        if (k != Kind::Add && k != Kind::Mul && k != Kind::Pow && k != Kind::Call) continue;
+        if (!seen.insert(x).second) continue;
+        if (k == Kind::Pow) {
+            const auto& a = args(x);
+            const Expr& base = a[0];
+            const Expr& ex = a[1];
+            if (ex.kind() == Kind::Number && is_closed(base)) {
+                const Num& q = num_of(ex);
+                const bool base_real_number = base.kind() == Kind::Number && num_of(base).is_real();
+                if (!q.is_real()) return true;
+                if (q.is_integer()) {
+                    if (q.is_negative_real() && !base_real_number) return true;
+                } else if (q.is_negative_real() || !base_real_number) {
+                    return true;
+                }
+            }
+        }
+        for (const Expr& a : args(x)) stack.push_back(a);
+    }
+    return false;
+}
+
+// A number leaf with a nonzero imaginary part occurs in e (the trig stage treats exp of such an argument as a circular
+// function).
+bool has_complex_number(const Expr& e) {
+    std::vector<Expr> stack{e};
+    ExprSet seen;
+    while (!stack.empty()) {
+        Expr x = std::move(stack.back());
+        stack.pop_back();
+        const Kind k = x.kind();
+        if (k == Kind::Number) {
+            if (!num_of(x).is_real()) return true;
+            continue;
+        }
+        if (k != Kind::Add && k != Kind::Mul && k != Kind::Pow && k != Kind::Call) continue;
+        if (!seen.insert(x).second) continue;
+        for (const Expr& a : args(x)) stack.push_back(a);
+    }
+    return false;
+}
+
 bool refine_needed(const Expr& e) {
     static const HeadSet* refine_heads = heads_of_names(
         {"abs", "conjugate", "re", "im", "log", "lt", "le", "eq", "ne", "and", "or", "not", "element"});

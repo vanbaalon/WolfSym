@@ -2403,6 +2403,20 @@ _TRIG_STAGE_TERMS = 50000     # term budget of its expansions (corpora and fuzz:
 _TRIG_STAGE_SECONDS = 20.0    # wall-clock backstop of the stage (corpora and fuzz: at most 0.6 s)
 
 
+_CIRCULAR_HYPERBOLIC = frozenset(("sin", "cos", "tan", "sinh", "cosh", "tanh", "sec", "csc", "cot", "sech", "csch", "coth"))
+
+
+def _trig_stage_possible(v, _L):
+    """False when the trigonometric stage cannot shorten ``v``: its only trigonometric heads are exp with real arguments
+    (exp(y), exp(3)): expansion and reduction act on circular and hyperbolic calls and on exp of a complex argument, and
+    the search already reduces expressions in exp(real) as rational functions of those atoms. Everything else runs the stage."""
+    if _L.R.has_heads(v, _CIRCULAR_HYPERBOLIC):
+        return True
+    if not _L.P.active():
+        return True
+    return _L.P.has_complex_number(v)
+
+
 def _trig_stage(v, seconds):
     """trig.trig_simplify(v) bounded: it expands (trig_expand, expand) without a term budget, and a 750-leaf sum with
     nested sin(sin(2 x - 2)) and tan(sin(..)) reached 1.5 GB. Inputs of more than _TRIG_STAGE_LEAVES leaves are
@@ -2474,7 +2488,7 @@ def _simplify_search(expr, propose=None, estimate=None, measure: str = "leaf_cou
         if leaf_count(alt) < leaf_count(r["value"]):
             r["trace"] = list(r["trace"]) + [{"action": "reciprocal_trig", "result": alt}]
             r["value"] = alt
-    if measure == "leaf_count" and _has_heads(r["value"], _TRIG_HEADS):
+    if measure == "leaf_count" and _has_heads(r["value"], _TRIG_HEADS) and _trig_stage_possible(r["value"], _L):
         # Trigonometric forms: expansion, reduction and the exponential zero test (wolfsymb.trig).
         t = _trig_stage(r["value"], seconds)
         if leaf_count(t) < leaf_count(r["value"]):

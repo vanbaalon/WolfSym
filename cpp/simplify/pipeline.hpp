@@ -46,6 +46,13 @@ bool two_roots(const Expr& e);
 // simplifyext.scan: (has a fractional power, has a Gamma-family head) in one traversal.
 std::pair<bool, bool> scan(const Expr& e, const HeadSet* gamma_heads);
 
+// denest.simplify_pass can change e: a power (closed numeric base) of the shapes listed in pipeline.cpp. A superset test:
+// false lets pre_simplify skip the pass.
+bool radical_pass_possible(const Expr& e);
+
+// A number leaf with a nonzero imaginary part occurs in e.
+bool has_complex_number(const Expr& e);
+
 // simplifyext.refine_needed: assumptions._refine can change e (a head it rewrites, or sqrt of a power).
 bool refine_needed(const Expr& e);
 

@@ -177,6 +177,7 @@ struct RebuildKeyHash {
 struct MoveResult {
     Expr value;       // empty: the move does not apply (it threw)
     bool length = false;
+    bool same = false;   // apply_*_try only: the move leaves its target (so the state) as it is
 };
 
 constexpr uint8_t kAssume = 1, kTrig = 2, kHyper = 4;
@@ -188,6 +189,9 @@ struct DAct {
     Op op = kNoOp, inner = kNoOp;
     int i = -1, j = -1;
     const Node* var = nullptr;
+    // Set (on a node's own proposal, see SearchCache::local) once the move is known to leave its node as it is: the
+    // value of a move is a function of the node, so every later state holding that node skips the proposal.
+    mutable bool noop = false;
 };
 
 // The Action a DAct stands for, as local() used to build it.
@@ -556,6 +560,7 @@ struct GAct {
     DAct d;
     uint32_t off = 0, len = 0;
     const Expr* target = nullptr;   // the subexpression at the path (kept alive by the root and the cache)
+    const DAct* src = nullptr;      // the node's own proposal this is a copy of (null for the whole-expression rewrites)
 };
 struct ActGen {
     std::vector<GAct> out;
@@ -589,7 +594,7 @@ void gen_actions(const Expr& e, long max_candidates, SearchCache& cache, ActGen&
     std::vector<Front> frontier{{&e, 0, 0}};
     for (size_t head = 0; head < frontier.size() && (long)out.size() < max_candidates; ++head) {
         const Front f = frontier[head];
-        for (const DAct& a : cache.local(*f.node)) out.push_back(GAct{a, f.off, f.len, f.node});
+        for (const DAct& a : cache.local(*f.node)) out.push_back(GAct{a, f.off, f.len, f.node, &a});
         const std::vector<Expr>& a = cache.args(*f.node);
         for (size_t i = 0; i < a.size(); ++i) {
             uint32_t off = (uint32_t)g.arena.size();
@@ -772,7 +777,8 @@ Expr apart_shared(const Expr& t, const Expr& v, SearchCache& cache) {
 
 // Shapes on which the rational moves are known in advance (checked on 8000 random cases against the kernel
 // operations; atoms are symbols, constants and calls other than exp, coefficients rational):
-//   monomial  c * a1^k1 * ... (integer k): expand, together, factor and factor_terms return it unchanged;
+//   monomial  c * a1^k1 * ... (integer k; also radicals of symbols and of positive rationals, x^(1/2), 2^(1/3)):
+//             expand, together, factor and factor_terms return it unchanged;
 //   linear    c0 + c1 a1 + ... (distinct atoms): factor is factor_terms (a linear polynomial is irreducible
 //             up to its content).
 bool plain_atom(const Expr& a) {
@@ -785,7 +791,13 @@ bool plain_power(const Expr& f) {
     if (plain_atom(f)) return true;
     if (f.kind() != Kind::Pow) return false;
     auto& p = as<PowNode>(f);
-    return plain_atom(p.base) && is_integer_number(p.exp);
+    if (plain_atom(p.base) && is_integer_number(p.exp)) return true;
+    // a radical atom: a symbol or a positive rational to a real fractional exponent (x^(1/2), 2^(1/3), y^(-2/3)); the
+    // rational moves leave a monomial in these as well (19 000 random monomials over radicals, symbols, constants and
+    // calls, and the four moves: no exception)
+    if (p.exp.kind() != Kind::Number || !num_of(p.exp).is_real()) return false;
+    if (p.base.kind() == Kind::Symbol) return true;
+    return p.base.kind() == Kind::Number && num_of(p.base).is_real() && num_of(p.base).is_positive_real();
 }
 bool plain_monomial(const Expr& t) {
     if (t.kind() == Kind::Pow) return plain_power(t);
@@ -1105,11 +1117,17 @@ MoveResult apply_dact_try(const Expr& e, const DAct& a, const Expr& target, cons
         if (!inner.value) return inner;
         rest.push_back(inner.value);
         value.value = add(e.ctx(), rest);
+        if (value.value == target) {   // the merge leaves the sum as it is
+            value.value = e;
+            value.same = true;
+            return value;
+        }
     } else {
         value = op_try(target, a.op, a.var ? Expr(a.var) : Expr(), cache);
         if (!value.value) return value;
         if (value.value == target) {   // a move that leaves its target alone leaves the state alone
             value.value = e;
+            value.same = true;
             return value;
         }
     }
@@ -1677,7 +1695,19 @@ SimplifyResult simplify(const Expr& e, const SimplifyStrategy& strategy, const S
                 for (size_t gi = 0; gi < gen.out.size(); ++gi) {
                     const GAct& g = gen.out[gi];
                     const int* path = gen.arena.data() + g.off;
-                    if (consider([&] { return apply_dact_try(cur, g.d, *g.target, path, g.len, cache).value; }, 0.0,
+                    if (g.src && g.src->noop) {   // known to leave its node alone: the action it would be is a repeat of the state
+                        if (options.max_actions >= 0 && res.actions_attempted >= options.max_actions) {
+                            res.status = "budget";
+                            break;
+                        }
+                        ++res.actions_attempted;
+                        continue;
+                    }
+                    if (consider([&] {
+                                     MoveResult mr = apply_dact_try(cur, g.d, *g.target, path, g.len, cache);
+                                     if (mr.same && g.src) g.src->noop = true;
+                                     return mr.value;
+                                 }, 0.0,
                                  [&](State& st) {
                                      st.act = g.d;
                                      st.poff = (uint32_t)path_pool.size();

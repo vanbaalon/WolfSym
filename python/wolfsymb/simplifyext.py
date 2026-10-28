@@ -91,7 +91,10 @@ def pre_simplify(e, *, denest=True, rationalize=None, gamma=True, facts=None, po
         e = (_LATE or _late())[4].gamma_simplify(e, facts=facts)
         rad = rad or scan(e)[0]
     if rad and (denest or rationalize):
-        e, conditions = (_LATE or _late())[3].simplify_pass(e, denest_on=bool(denest), rationalize=rationalize)
+        # denesting and numeric rationalising act only on closed numeric algebraic powers (denest.from_expr): a fractional
+        # power of a symbol or of a rational, as in (sqrt(x) + sqrt(3)) (sqrt(x) - sqrt(3)), leaves e as it is
+        if rationalize in (True, "always") or not _pipe.active() or _pipe.radical_pass_possible(e):
+            e, conditions = (_LATE or _late())[3].simplify_pass(e, denest_on=bool(denest), rationalize=rationalize)
     return e, conditions
 
 
@@ -325,15 +328,17 @@ def early_value(e, facts):
 # max(m, f * lc, K * best_at) expansions without improvement, lc being the leaf count of the input and best_at the
 # expansion count when the current best form was found (cpp/tools/simplify.cpp, status "plateau"). The kernel takes it
 # as patience = -(10000 m + 100 (10 f) + 10 K). Measured on every kernel search of the two simplify corpora (W6-11):
-#   rational functions of the symbols (_core.is_rational_in_symbols): m = 16, f = 0 -- their searches improve within
-#     11 expansions of the previous best (simp157);
+#   rational functions of the symbols (_core.is_rational_in_symbols): m = 10, f = 0 -- their searches improve within
+#     10 expansions of the previous best (the slowest: one search of the two corpora and 8 000 rule-database fuzz cases,
+#     a 37-leaf input whose third improvement came 10 expansions after the second; every other one needed 7 or fewer;
+#     W11-1 lowered m from 16: the tail of 16 fruitless expansions was most of the time of breit-wigner-sum);
 #   anything else: m = 8, f = 1 -- a larger input needs a longer plateau (simp147, 45 leaves with im(...), improves
 #     only after 40 expansions without progress);
 #   K = 1.5 (no corpus search depends on it).
 # With these no row of either corpus changes. An integer keeps the fixed rule (n expansions without improvement; 0 or a
 # negative integer never stops, as before).
 AUTO_K = 1.5
-AUTO_RATIONAL = (16, 0.0)       # (m, f)
+AUTO_RATIONAL = (10, 0.0)       # (m, f)
 AUTO_OTHER = (8, 1.0)
 
 

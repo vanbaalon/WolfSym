@@ -332,6 +332,14 @@ void bind_simplify_pipeline(nb::module_& m) {
         auto [sv, ex] = values_possible(e, it->second.second);
         return nb::make_tuple(nb::bool_(sv), nb::bool_(ex));
     });
+    m.def("simp_radical_pass_possible", [](const Expr& e) {
+        StageScope stage;
+        return radical_pass_possible(e);
+    });
+    m.def("simp_has_complex_number", [](const Expr& e) {
+        StageScope stage;
+        return has_complex_number(e);
+    });
     m.def("simp_refine_needed", [](const Expr& e) {
         StageScope stage;
         return refine_needed(e);
