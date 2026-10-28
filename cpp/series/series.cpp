@@ -19,6 +19,7 @@
 
 #include "eta/eta.hpp"
 #include "numeric/zero_test.hpp"
+#include "zerotest/zerotest.hpp"
 #include "io/lower.hpp"
 #include "polylog/rules.hpp"
 
@@ -250,6 +251,32 @@ bool closed_constant_finite(const Expr& e) {
         std::optional<bool> z = constant_is_zero(e);
         return z && *z;
     }
+}
+
+std::optional<bool> constant_zero_decided(const Expr& e) {
+    std::optional<bool> z = constant_is_zero(e);
+    if (z) return z;
+    // The ladder treats log(0) or tan(pi/2) as values (log(0) tanh(I pi) "= 0"): every closed built-in call must have a
+    // finite enclosure first.
+    for (const Expr& m : postorder(e)) {
+        if (m.kind() != Kind::Call || as<CallNode>(m).head->builtin == Builtin::None || !free_symbols(m).empty()) continue;
+        try {
+            BallResult b = evaluate_arb(m, 15);
+            auto bad = [](const std::string& v) { return v.find("nan") != std::string::npos || v.find("inf") != std::string::npos; };
+            if (bad(b.real) || bad(b.imag)) return std::nullopt;
+        } catch (const Error&) {
+            return std::nullopt;
+        }
+    }
+    // Constants that vanish through relations the canonical form does not know (cos(4) - 2 cos(2)^2 + 1,
+    // sin(2)^2 + cos(2)^2 - 1): the Python ladder's verdicts, only proofs.
+    try {
+        zt::ZeroVerdict v = zt::zero_test(e, 3.0);
+        if (v.value == zt::Tri::True) return true;
+        if (v.value == zt::Tri::False) return false;
+    } catch (const zt::Fallback&) {
+    }
+    return std::nullopt;
 }
 
 Expr fresh_symbol(Context* ctx, const Expr& e, const std::string& base) {

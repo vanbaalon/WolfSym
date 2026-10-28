@@ -9,6 +9,7 @@
 // Hoeven, "Transseries and real differential algebra", LNM 1888 (2006); Stirling's series: Abramowitz and Stegun
 // 6.1.37, G. Nemes, "On the coefficients of the asymptotic expansion of n!", J. Integer Seq. 13 (2010).
 #include "series/gruntz.hpp"
+#include "series/internal.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -214,7 +215,7 @@ int const_nonzero(const Expr& c) {
     if (is_number(c)) return num_of(c).is_zero() ? 0 : 1;
     std::optional<bool> z;
     try {
-        z = constant_is_zero(c);
+        z = series_detail::constant_zero_decided(c);
     } catch (const std::exception&) {
         return -1;
     }

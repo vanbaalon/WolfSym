@@ -167,7 +167,7 @@ inline bool obviously_positive(const Expr& e) {
 
 inline bool special_zero(const Expr& a) {
     if (!has_closed_atoms(a)) return false;
-    std::optional<bool> z = constant_is_zero(a);
+    std::optional<bool> z = constant_zero_decided(a);
     if (!z) throw UnsupportedDomainError("series: cannot decide whether the coefficient " + print_text(a, "surface") + " is zero");
     return *z;
 }
@@ -1476,7 +1476,7 @@ typename Engine<R>::NodeP Engine<R>::build(const Expr& e) {
                 } else {
                     if (!depends(p.base)) {
                         // c^g = exp(g log c) needs c != 0: 0^(1/x) is 0 for x > 0, not exp(log(0)/x) -> 1.
-                        std::optional<bool> z = constant_is_zero(p.base);
+                        std::optional<bool> z = constant_zero_decided(p.base);
                         if (!z || *z) throw UnsupportedDomainError("series: a variable power of zero or of an undecided constant");
                     }
                     n = exp_of(build(mul(p.exp, call(ctx->builtin(Builtin::Log), {p.base}, ctx))));
