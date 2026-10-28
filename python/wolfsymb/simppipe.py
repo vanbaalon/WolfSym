@@ -26,8 +26,10 @@ from ._native import ON
 __all__ = ["active", "apply_rules", "powsimp", "rule_moves", "extend_core", "clear_call_caches"]
 
 _STATE = {"key": None}
-# Opt-in (WOLFSYMB_SIMP_PIPELINE=1) until W10-1's parity checks are complete; the Python reference is the default.
-_HAVE = hasattr(_core, "simp_apply_rules") and os.environ.get("WOLFSYMB_SIMP_PIPELINE", "").strip() == "1"
+# On by default since W10-1's parity checks (0 differences on both corpora, the core gate, the unit suite and 168000 fuzz
+# cases). WOLFSYMB_PY_REFERENCE=1 (or wolfsymb._native.set_enabled(False)) selects the Python reference; so does
+# WOLFSYMB_SIMP_PIPELINE=0, which switches off only this pipeline.
+_HAVE = hasattr(_core, "simp_apply_rules") and os.environ.get("WOLFSYMB_SIMP_PIPELINE", "").strip() != "0"
 
 
 def _load(which, i, full):
