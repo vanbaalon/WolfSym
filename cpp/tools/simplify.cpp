@@ -799,6 +799,36 @@ bool plain_linear(const Expr& t) {
     return true;
 }
 
+// factor_terms (tools.cpp) of a product or a power with the recursion into the sums memoised per node: the
+// same factors recur in many states. An unchanged operand list returns the node itself, as the rebuild of a
+// canonical product (or power) from its own parts does.
+Expr factor_terms_part(const Expr& e, SearchCache& cache) {
+    switch (e.kind()) {
+        case Kind::Add: return op_cached(e, kFactorTerms, Expr(), cache);
+        case Kind::Mul: {
+            auto& m = as<MulNode>(e);
+            std::vector<Expr> fs;
+            fs.reserve(m.factors.size() + 1);
+            fs.push_back(Expr());
+            bool same = true;
+            for (const Expr& f : m.factors) {
+                Expr g = factor_terms_part(f, cache);
+                same = same && g == f;
+                fs.push_back(std::move(g));
+            }
+            if (same) return e;
+            fs[0] = number(e.ctx(), m.coeff);
+            return mul(e.ctx(), fs);
+        }
+        case Kind::Pow: {
+            auto& p = as<PowNode>(e);
+            Expr b = factor_terms_part(p.base, cache);
+            return b == p.base ? e : pow(b, p.exp);
+        }
+        default: return e;
+    }
+}
+
 // apply_op memoised per (node, operation, variable); cancel is together (poly.cpp), so they share entries.
 // The result carries the failure of a move that does not apply (no exception).
 MoveResult op_try(const Expr& target, Op op_in, const Expr& var, SearchCache& cache) {
@@ -810,6 +840,7 @@ MoveResult op_try(const Expr& target, Op op_in, const Expr& var, SearchCache& ca
     MoveResult r = guarded([&]() -> Expr {
         if ((op == kExpand || op == kTogether || op == kFactor || op == kFactorTerms) && plain_monomial(target))
             return target;
+        if (op == kFactorTerms && target.kind() != Kind::Add) return factor_terms_part(target, cache);
         if (op == kFactor && plain_linear(target)) return op_cached(target, kFactorTerms, Expr(), cache);
         if (op == kFactor) return factor_shared(target, cache);
         if (op == kApart) return apart_shared(target, var, cache);
@@ -885,6 +916,10 @@ MoveResult apply_action_try(const Expr& e, const Action& a, SearchCache& cache) 
     } else {
         value = op_try(target, op_code(a.op), a.var, cache);
         if (!value.value) return value;
+        if (value.value == target) {   // a move that leaves its target alone leaves the state alone
+            value.value = e;
+            return value;
+        }
     }
     value.value = replace_at_cached(e, a.path.data(), a.path.size(), value.value, cache);
     return value;
@@ -907,6 +942,10 @@ MoveResult apply_dact_try(const Expr& e, const DAct& a, const Expr& target, cons
     } else {
         value = op_try(target, a.op, a.var ? Expr(a.var) : Expr(), cache);
         if (!value.value) return value;
+        if (value.value == target) {   // a move that leaves its target alone leaves the state alone
+            value.value = e;
+            return value;
+        }
     }
     value.value = replace_at_cached(e, path, plen, value.value, cache);
     return value;
