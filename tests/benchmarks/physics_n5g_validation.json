@@ -1,0 +1,149 @@
+{
+  "scope": "sequential pytest files, 60 s / 512 MiB RSS per process",
+  "cases": [
+    {
+      "file": "tests/unit/test_numerics_block_lu.py",
+      "exit": 0,
+      "failure": null,
+      "peak_rss_bytes": 130170880,
+      "seconds": 14.10878779199993,
+      "summary": "12 passed in 13.09s"
+    },
+    {
+      "file": "tests/unit/test_numerics_ode_native.py",
+      "exit": 0,
+      "failure": null,
+      "peak_rss_bytes": 128565248,
+      "seconds": 35.76566554099554,
+      "summary": "13 passed in 34.66s"
+    },
+    {
+      "file": "tests/unit/test_numerics_radau_tableau.py",
+      "exit": 0,
+      "failure": null,
+      "peak_rss_bytes": 125288448,
+      "seconds": 9.248894625001412,
+      "summary": "21 passed in 8.18s"
+    },
+    {
+      "file": "tests/unit/test_numerics_radau_stages_native.py",
+      "exit": 0,
+      "failure": null,
+      "peak_rss_bytes": 130809856,
+      "seconds": 2.8120776249998016,
+      "summary": "24 passed in 2.08s"
+    },
+    {
+      "file": "tests/unit/test_numerics_radau_native.py",
+      "exit": 0,
+      "failure": null,
+      "peak_rss_bytes": 126812160,
+      "seconds": 3.0437234999990324,
+      "summary": "25 passed in 1.37s"
+    },
+    {
+      "file": "tests/unit/test_numerics_radau.py",
+      "exit": 0,
+      "failure": null,
+      "peak_rss_bytes": 132562944,
+      "seconds": 14.029259249997267,
+      "summary": "24 passed in 12.68s"
+    },
+    {
+      "file": "tests/unit/test_numerics_ode.py",
+      "exit": 0,
+      "failure": null,
+      "peak_rss_bytes": 181256192,
+      "seconds": 2.9063060830012546,
+      "summary": "33 passed in 1.90s"
+    },
+    {
+      "file": "tests/unit/test_numerics_ode_events.py",
+      "exit": 0,
+      "failure": null,
+      "peak_rss_bytes": 164478976,
+      "seconds": 3.7263148330021068,
+      "summary": "24 passed in 2.40s"
+    },
+    {
+      "file": "tests/unit/test_numerics_ode_formulations.py",
+      "exit": 0,
+      "failure": null,
+      "peak_rss_bytes": 164528128,
+      "seconds": 6.635368499999458,
+      "summary": "22 passed in 4.70s"
+    },
+    {
+      "file": "tests/unit/test_numerics_sensitivities.py",
+      "exit": 0,
+      "failure": null,
+      "peak_rss_bytes": 170016768,
+      "seconds": 13.56692670800112,
+      "summary": "26 passed in 12.47s"
+    },
+    {
+      "file": "tests/unit/test_numerics_dense_polynomial.py",
+      "exit": 0,
+      "failure": null,
+      "peak_rss_bytes": 124485632,
+      "seconds": 2.236253666000266,
+      "summary": "10 passed in 0.43s"
+    },
+    {
+      "file": "tests/unit/test_numerics_dyadic_dense.py",
+      "exit": 0,
+      "failure": null,
+      "peak_rss_bytes": 123944960,
+      "seconds": 2.68668933299341,
+      "summary": "19 passed in 1.64s"
+    },
+    {
+      "file": "tests/unit/test_numerics_taylor_native.py",
+      "exit": 0,
+      "failure": null,
+      "peak_rss_bytes": 124600320,
+      "seconds": 1.6733014160054154,
+      "summary": "28 passed in 0.43s"
+    },
+    {
+      "file": "tests/unit/test_numerics_round2_observables.py",
+      "exit": 0,
+      "failure": null,
+      "peak_rss_bytes": 173932544,
+      "seconds": 4.130865499995707,
+      "summary": "25 passed in 3.04s"
+    },
+    {
+      "file": "tests/unit/test_numerics_acceleration.py",
+      "exit": 0,
+      "failure": null,
+      "peak_rss_bytes": 125026304,
+      "seconds": 1.479809042000852,
+      "summary": "25 passed in 0.22s"
+    },
+    {
+      "file": "tests/unit/test_numerics_system_acceleration.py",
+      "exit": 0,
+      "failure": null,
+      "peak_rss_bytes": 142376960,
+      "seconds": 1.4296120420040097,
+      "summary": "19 passed in 0.53s"
+    },
+    {
+      "file": "tests/unit/test_numerics_bvp.py",
+      "exit": 0,
+      "failure": null,
+      "peak_rss_bytes": 176521216,
+      "seconds": 1.9569089580036234,
+      "summary": "18 passed in 0.85s"
+    },
+    {
+      "file": "tests/unit/test_numerics_continuation.py",
+      "exit": 0,
+      "failure": null,
+      "peak_rss_bytes": 176422912,
+      "seconds": 3.2330687919966294,
+      "summary": "26 passed in 1.65s"
+    }
+  ]
+}

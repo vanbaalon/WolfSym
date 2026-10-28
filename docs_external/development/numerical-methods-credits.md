@@ -919,3 +919,22 @@ macOS ARM64 / VS Code 1.142.0; it does not qualify a Wolfbook or WolfSymb releas
 - Mathematica NDSolveValue is a separate reference through the existing Wolfbook
   kernel; neither tool is bundled. See the [N5f report](physics-n5f-native-expressions.md)
   for measured scope and the remaining native factorization bottleneck.
+
+
+## N5g native block triangular factors (28 October 2026)
+
+- Robert E. Tarjan, [Depth-First Search and Linear Graph Algorithms](https://doi.org/10.1137/0201010),
+  SIAM Journal on Computing 1(2), 146–160 (1972), supplies strongly connected
+  components. The adapter uses an authored bounded traversal of represented
+  matrix dependencies; no implementation source was copied.
+- Timothy A. Davis's [SuiteSparse BTF](https://github.com/DrTimothyAldenDavis/SuiteSparse/tree/dev/BTF)
+  is a structural design reference. WolfSymb does not link/copy BTF, perform its
+  maximum-transversal step, or claim general sparse factorization support.
+- Fredrik Johansson and FLINT contributors supply the existing nfloat LU, matrix
+  products and precomputed-factor solves (tested FLINT 3.6.0). Existing licensing
+  and the N5a dyadic-bridge credits apply. No dependency was added.
+- Native block ownership, conservative dispatch, inverse zero-column handling and
+  preservation of full original-matrix checks are authored integration work.
+  This is a classical structural optimization, not the 2026 low-rank IRK method.
+  Mathematica comparisons use the existing separate Wolfbook kernel. See the
+  [N5g report](physics-n5g-block-factors.md) for scope and evidence.

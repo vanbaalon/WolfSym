@@ -352,3 +352,16 @@ while the measured 32-state nonlinear solve improves 1.09× and other full-solve
 controls remain approximately flat. The 1024-output vector and 180-row coupled
 control stay within measured memory limits. Guarded native factor preparation
 remains the main coupled-system cost; stage reductions need separate validation.
+
+
+## N5g block factors (28 October 2026)
+
+[N5g](physics-n5g-block-factors.md) exposes exact dependency components and uses
+native block forward substitution and pivoted diagonal-block LU. Complete
+original-matrix inverse, conditioning and correction residual audits remain.
+Dispatch requires at least 32 rows, at least three components, a largest block
+no greater than half the rows and the structured storage budget. Two-component,
+nearly irreducible and dense cases keep dense LU. Benchmarks reach 256 factor
+rows and 252 coupled ODE rows; the public cap is unchanged. Irreducible stage
+reductions remain the next algorithmic study. The report retains full accuracy
+controls, interleaved measurements and fresh Mathematica comparisons.

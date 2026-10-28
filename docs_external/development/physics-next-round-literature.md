@@ -187,3 +187,16 @@ still dominates coupled controls. Automatic dispatch excludes small/affine RHS
 graphs after mixed full-solve timing results. The N5e stage-parallel/low-rank
 research gates remain the next structural optimization study, with no removal
 of original-matrix residual or conditioning checks.
+
+
+## N5g structural factorization (28 October 2026)
+
+[N5g](physics-n5g-block-factors.md) uses [Tarjan's SCC algorithm](https://doi.org/10.1137/0201010)
+(1972) to expose exact dependency blocks in represented iteration matrices.
+[SuiteSparse BTF](https://github.com/DrTimothyAldenDavis/SuiteSparse/tree/dev/BTF)
+is a design reference; its code, matching algorithm and library are not adopted.
+The reduction is classical. It preserves the complete original-matrix inverse,
+conditioning and rounded-correction checks. Automatic dispatch requires at least
+three components after two-component whole-solve results proved inconsistent.
+Irreducible stage transforms and the recent low-rank Sylvester method remain
+separate research candidates; this packet does not implement either.

@@ -144,6 +144,7 @@ class Radau:
                        max_accepted_error_ratio='0',max_linear_residual='0',max_stage_residual_ratio='0',
                        jacobian_methods=[],linear_structure=[],error_control='unscaled full/half-step differences at six dense samples',
                        native_factorizations=0,native_linear_solves=0,native_fallbacks=0,
+                       native_block_factorizations=0,max_native_blocks=0,max_native_block_size=0,
                        max_native_condition='0',max_native_inverse_residual='0',
                        native_stage_evaluations=0,native_stage_updates=0,native_dense_preparations=0,native_stage_fallbacks=0,certified=False)
         self.info.update(tableau_info)
@@ -206,6 +207,11 @@ class Radau:
                 if not all(c.isfinite(v) and v>=0 for v in (condition,inverse_residual)):
                     raise ValueError('nonfinite native diagnostics')
                 self.info['native_factorizations']+=1
+                sizes=LU.block_sizes() if hasattr(LU,'block_sizes') else [size]
+                if len(sizes)>1:
+                    self.info['native_block_factorizations']+=1
+                    self.info['max_native_blocks']=max(self.info['max_native_blocks'],len(sizes))
+                    self.info['max_native_block_size']=max(self.info['max_native_block_size'],max(sizes))
                 self.info['max_native_condition']=str(max(c.mpf(self.info['max_native_condition']),condition))
                 self.info['max_native_inverse_residual']=str(max(c.mpf(self.info['max_native_inverse_residual']),inverse_residual))
             except (ValueError,OverflowError):

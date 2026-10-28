@@ -781,3 +781,5 @@ N5d: docs_external/development/physics-n5d-radau-stages.md records native MP Rad
 N5e native Radau tableau construction and bounded reuse: development/physics-n5e-radau-tableau.md. Guarded coefficients and immutable precision/stage cache; Gauss–Jacobi nodes and adaptive orchestration remain Python. Recent method candidates and credits are recorded separately; native acceleration requires a rebuilt extension.
 
 N5f bounded native MP Radau expressions and batched state Jacobians: development/physics-n5f-native-expressions.md. Conservative automatic RHS dispatch; unsupported graphs/callbacks remain portable. Ordered arithmetic and bounded per-solve programs; native factor preparation and Python orchestration remain.
+
+N5g native Radau block triangular factors: development/physics-n5g-block-factors.md. Exact SCC dependencies with conservative dispatch and complete original-matrix audits; 256-row coupled limit unchanged. Irreducible stage reductions remain open.

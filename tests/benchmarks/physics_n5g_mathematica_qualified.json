@@ -1,0 +1,396 @@
+{
+  "version": "15.0.1 for Mac OS X ARM (64-bit) (July 2, 2026)",
+  "date": "2026-10-28",
+  "scope": "symbolic preparation + NDSolveValue + 64 full-state outputs; analytic oracle outside timing; one warm-up and three measured runs; 15 seconds / 512 MiB additional memory per run",
+  "cases": [
+    {
+      "states": 2,
+      "digits": 30,
+      "stages": 9,
+      "goal": 26,
+      "method": "Automatic",
+      "status": "passed",
+      "median_seconds": 0.010373,
+      "runs": [
+        {
+          "seconds": 0.010695,
+          "max_error": "8.36274354819985944702654983594879`5.010564845555859*^-26",
+          "passed": true,
+          "output_values": 128
+        },
+        {
+          "seconds": 0.010303,
+          "max_error": "8.36274354819985944702654983594879`5.010564845555859*^-26",
+          "passed": true,
+          "output_values": 128
+        },
+        {
+          "seconds": 0.010373,
+          "max_error": "8.36274354819985944702654983594879`5.010564845555859*^-26",
+          "passed": true,
+          "output_values": 128
+        }
+      ]
+    },
+    {
+      "states": 2,
+      "digits": 30,
+      "stages": 9,
+      "goal": 26,
+      "method": "Extrapolation",
+      "status": "passed",
+      "median_seconds": 0.050651,
+      "runs": [
+        {
+          "seconds": 0.044776,
+          "max_error": "1.320561634804438853667796221267`3.2768332553523747*^-27",
+          "passed": true,
+          "output_values": 128
+        },
+        {
+          "seconds": 0.050651,
+          "max_error": "1.320561634804438853667796221267`3.2768332553523747*^-27",
+          "passed": true,
+          "output_values": 128
+        },
+        {
+          "seconds": 0.074809,
+          "max_error": "1.320561634804438853667796221267`3.2768332553523747*^-27",
+          "passed": true,
+          "output_values": 128
+        }
+      ]
+    },
+    {
+      "states": 4,
+      "digits": 30,
+      "stages": 17,
+      "goal": 26,
+      "method": "Automatic",
+      "status": "passed",
+      "median_seconds": 0.031667,
+      "runs": [
+        {
+          "seconds": 0.096435,
+          "max_error": "8.67087251715679999003134582389643`5.026278867725358*^-26",
+          "passed": true,
+          "output_values": 256
+        },
+        {
+          "seconds": 0.026171,
+          "max_error": "8.67087251715679999003134582389643`5.026278867725358*^-26",
+          "passed": true,
+          "output_values": 256
+        },
+        {
+          "seconds": 0.031667,
+          "max_error": "8.67087251715679999003134582389643`5.026278867725358*^-26",
+          "passed": true,
+          "output_values": 256
+        }
+      ]
+    },
+    {
+      "states": 4,
+      "digits": 30,
+      "stages": 17,
+      "goal": 26,
+      "method": "Extrapolation",
+      "status": "passed",
+      "median_seconds": 0.136059,
+      "runs": [
+        {
+          "seconds": 0.145913,
+          "max_error": "1.4517390538118947774375840658994`3.331534842108143*^-27",
+          "passed": true,
+          "output_values": 256
+        },
+        {
+          "seconds": 0.136059,
+          "max_error": "1.4517390538118947774375840658994`3.331534842108143*^-27",
+          "passed": true,
+          "output_values": 256
+        },
+        {
+          "seconds": 0.133854,
+          "max_error": "1.4517390538118947774375840658994`3.331534842108143*^-27",
+          "passed": true,
+          "output_values": 256
+        }
+      ]
+    },
+    {
+      "states": 8,
+      "digits": 30,
+      "stages": 17,
+      "goal": 26,
+      "method": "Automatic",
+      "status": "passed",
+      "median_seconds": 0.049953,
+      "runs": [
+        {
+          "seconds": 0.03927,
+          "max_error": "2.465518097330154429110814666069488`5.48012426131222*^-25",
+          "passed": true,
+          "output_values": 512
+        },
+        {
+          "seconds": 0.051322,
+          "max_error": "2.465518097330154429110814666069488`5.48012426131222*^-25",
+          "passed": true,
+          "output_values": 512
+        },
+        {
+          "seconds": 0.049953,
+          "max_error": "2.465518097330154429110814666069488`5.48012426131222*^-25",
+          "passed": true,
+          "output_values": 512
+        }
+      ]
+    },
+    {
+      "states": 8,
+      "digits": 30,
+      "stages": 17,
+      "goal": 26,
+      "method": "Extrapolation",
+      "status": "passed",
+      "median_seconds": 0.278334,
+      "runs": [
+        {
+          "seconds": 0.296147,
+          "max_error": "1.6418588892202825699871993697011`3.378196259339753*^-27",
+          "passed": true,
+          "output_values": 512
+        },
+        {
+          "seconds": 0.271451,
+          "max_error": "1.6418588892202825699871993697011`3.378196259339753*^-27",
+          "passed": true,
+          "output_values": 512
+        },
+        {
+          "seconds": 0.278334,
+          "max_error": "1.6418588892202825699871993697011`3.378196259339753*^-27",
+          "passed": true,
+          "output_values": 512
+        }
+      ]
+    },
+    {
+      "states": 20,
+      "digits": 30,
+      "stages": 9,
+      "goal": 26,
+      "method": "Automatic",
+      "status": "passed",
+      "median_seconds": 0.168004,
+      "runs": [
+        {
+          "seconds": 0.14575,
+          "max_error": "2.51024622162181599635950274858699`5.487932388694197*^-25",
+          "passed": true,
+          "output_values": 1280
+        },
+        {
+          "seconds": 0.168004,
+          "max_error": "2.51024622162181599635950274858699`5.487932388694197*^-25",
+          "passed": true,
+          "output_values": 1280
+        },
+        {
+          "seconds": 0.169422,
+          "max_error": "2.51024622162181599635950274858699`5.487932388694197*^-25",
+          "passed": true,
+          "output_values": 1280
+        }
+      ]
+    },
+    {
+      "states": 20,
+      "digits": 30,
+      "stages": 9,
+      "goal": 26,
+      "method": "Extrapolation",
+      "status": "passed",
+      "median_seconds": 0.728313,
+      "runs": [
+        {
+          "seconds": 0.57923,
+          "max_error": "1.8200638164183756252695318801878`3.422947046518826*^-27",
+          "passed": true,
+          "output_values": 1280
+        },
+        {
+          "seconds": 0.728313,
+          "max_error": "1.8200638164183756252695318801878`3.422947046518826*^-27",
+          "passed": true,
+          "output_values": 1280
+        },
+        {
+          "seconds": 0.87011,
+          "max_error": "1.8200638164183756252695318801878`3.422947046518826*^-27",
+          "passed": true,
+          "output_values": 1280
+        }
+      ]
+    },
+    {
+      "states": 28,
+      "digits": 30,
+      "stages": 9,
+      "goal": 26,
+      "method": "Automatic",
+      "status": "passed",
+      "median_seconds": 0.242525,
+      "runs": [
+        {
+          "seconds": 0.242525,
+          "max_error": "2.519800227091165400025422260302128`5.489582177374061*^-25",
+          "passed": true,
+          "output_values": 1792
+        },
+        {
+          "seconds": 0.381037,
+          "max_error": "2.519800227091165400025422260302128`5.489582177374061*^-25",
+          "passed": true,
+          "output_values": 1792
+        },
+        {
+          "seconds": 0.230003,
+          "max_error": "2.519800227091165400025422260302128`5.489582177374061*^-25",
+          "passed": true,
+          "output_values": 1792
+        }
+      ]
+    },
+    {
+      "states": 28,
+      "digits": 30,
+      "stages": 9,
+      "goal": 26,
+      "method": "Extrapolation",
+      "status": "passed",
+      "median_seconds": 1.010335,
+      "runs": [
+        {
+          "seconds": 1.477186,
+          "max_error": "1.8582825225782031012380060961787`3.43197217302425*^-27",
+          "passed": true,
+          "output_values": 1792
+        },
+        {
+          "seconds": 0.873692,
+          "max_error": "1.8582825225782031012380060961787`3.43197217302425*^-27",
+          "passed": true,
+          "output_values": 1792
+        },
+        {
+          "seconds": 1.010335,
+          "max_error": "1.8582825225782031012380060961787`3.43197217302425*^-27",
+          "passed": true,
+          "output_values": 1792
+        }
+      ]
+    },
+    {
+      "states": 2,
+      "digits": 50,
+      "stages": 17,
+      "goal": 46,
+      "method": "Automatic",
+      "status": "failed_or_limited",
+      "warmup": {
+        "passed": false,
+        "reason": "$Failed",
+        "messages": []
+      }
+    },
+    {
+      "states": 2,
+      "digits": 50,
+      "stages": 17,
+      "goal": 46,
+      "method": "Extrapolation",
+      "status": "passed",
+      "median_seconds": 0.714024,
+      "runs": [
+        {
+          "seconds": 0.705221,
+          "max_error": "5.771170023895660315656889431997`4.188772499829411*^-47",
+          "passed": true,
+          "output_values": 128
+        },
+        {
+          "seconds": 0.714024,
+          "max_error": "5.771170023895660315656889431997`4.188772499829411*^-47",
+          "passed": true,
+          "output_values": 128
+        },
+        {
+          "seconds": 1.012171,
+          "max_error": "5.771170023895660315656889431997`4.188772499829411*^-47",
+          "passed": true,
+          "output_values": 128
+        }
+      ]
+    },
+    {
+      "states": 2,
+      "digits": 100,
+      "stages": 33,
+      "goal": 96,
+      "method": "Automatic",
+      "status": "failed_or_limited",
+      "warmup": {
+        "passed": false,
+        "reason": "$Failed",
+        "messages": []
+      }
+    },
+    {
+      "states": 2,
+      "digits": 100,
+      "stages": 33,
+      "goal": 96,
+      "method": "Extrapolation",
+      "status": "failed_or_limited",
+      "warmup": {
+        "passed": false,
+        "reason": "\"time_limit\"",
+        "messages": []
+      }
+    },
+    {
+      "states": 2,
+      "digits": 200,
+      "stages": 41,
+      "goal": 196,
+      "method": "Automatic",
+      "status": "failed_or_limited",
+      "warmup": {
+        "passed": false,
+        "reason": "$Failed",
+        "messages": []
+      }
+    },
+    {
+      "states": 2,
+      "digits": 200,
+      "stages": 41,
+      "goal": 196,
+      "method": "Extrapolation",
+      "status": "failed_or_limited",
+      "warmup": {
+        "passed": false,
+        "reason": "\"time_limit\"",
+        "messages": []
+      }
+    }
+  ],
+  "operation_id": "ad8d2b05-a08d-455a-a86b-7f0554d54c0c",
+  "goal_offset": 4,
+  "source_sha256": {
+    "tests/benchmarks/physics_n5g_radau.wl": "a5b30c167faa3f83be979b4b5e826bb489eea73048cdc7924e54e8f64cc6b71d"
+  }
+}

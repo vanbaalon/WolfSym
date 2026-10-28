@@ -164,3 +164,10 @@ credits apply. The tape validation, automatic dispatch, state-Jacobian batching
 and fallback integration are authored work using existing ordered DAG lowering.
 No upstream source is copied, dependency added, or novel arithmetic method claimed.
 See the [credit ledger](numerical-methods-credits.md#n5f-native-ode-expression-evaluation-28-october-2026).
+
+
+## Follow-up
+
+[N5g](physics-n5g-block-factors.md) addresses reducible factor preparation with
+exact dependency blocks, retaining global conditioning and correction audits.
+Irreducible stage reductions remain open; native expression coverage is unchanged.
