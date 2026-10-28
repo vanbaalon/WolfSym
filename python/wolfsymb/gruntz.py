@@ -269,7 +269,53 @@ def _osc_params(e, ctx):
         s = ctx.fresh("wsOsc")
         ctx.osc[s] = n
         return s
-    return _walk(e, f)
+    out = _walk(e, f)
+    _check_osc_vanishing(out, ctx)
+    return out
+
+
+_OSC_SAFE = ("exp", "sin", "cos", "atan", "tanh", "sinh", "cosh", "abs")
+
+
+def _check_osc_vanishing(e, ctx):
+    """A factor that depends on an oscillation parameter and may vanish (1/(sin x - 1/2), log(cos x)) makes the
+    expansion non-uniform in the parameter: exp(-x)/(sin(x) - 1/2) is unbounded near infinity, not 0. Every base of a
+    negative or fractional power and every log argument that depends on a parameter needs a proved sign (interval
+    arithmetic with the parameters in [-1, 1]; _box_sign), and parameters sit only inside bounded calls."""
+    if not ctx.osc:
+        return
+    syms = set(ctx.osc)
+
+    def has(n):
+        return any(s in syms for s in _core().free_symbols(n))
+
+    seen, stack = set(), [e]
+    while stack:
+        n = stack.pop()
+        if n.kind in ("number", "symbol", "constant") or n in seen:
+            continue
+        seen.add(n)
+        if not has(n):
+            continue
+        b = None
+        if n.kind == "pow":
+            p = n.args[1]
+            if not (p.kind == "number" and Fraction(p.to_python()).denominator == 1 and Fraction(p.to_python()) >= 0):
+                b = n.args[0]
+        elif n.kind == "call":
+            if n.name == "log" and n.head.is_builtin and len(n.args) == 1:
+                b = n.args[0]
+            elif n.name not in _OSC_SAFE or not n.head.is_builtin:
+                raise _Fail("oscillation parameter inside a singular function")
+        if b is not None and has(b):
+            try:
+                ok = _lim(b, ctx)[1]
+                ok = ok is not None and ok != 0
+            except _Fail:
+                ok = False
+            if not ok:
+                raise _Fail("a factor that depends on an oscillation may vanish")
+        stack.extend(n.args)
 
 
 # ------------------------------------------------------------------------------------------- MRV set
@@ -891,7 +937,21 @@ def _builtin_calls_only(e):
     return all(_builtin_calls_only(a) for a in e.args)
 
 
+def _gn():
+    from . import gruntz_native
+    return gruntz_native
+
+
+def _native_on():
+    """The C++ driver is used unless WOLFSYMB_PY_REFERENCE / gruntz_native.set_enabled / _native.set_enabled select
+    the Python reference."""
+    from . import _native, gruntz_native
+    return gruntz_native.ON[0] and _native.ON[0]
+
+
 def _one(expr, x):
+    if _native_on():
+        return _gn().one(expr, x)      # the C++ port (cpp/series/gruntz), same results
     ctx = _Ctx(x)
     try:
         # A function outside the exp-log scale (gamma, factorial, binomial, ...) is not an MRV candidate: the
@@ -969,6 +1029,8 @@ def _leadterm(e, ctx):
 def gruntz_asymptotic(expr, x, n=1):
     """First n terms of the expansion of ``expr`` at x -> +oo in the exp-log scale (list of Expr), or None."""
     expr = _api._as_expr(expr, x.context)
+    if _native_on():
+        return _gn().asymptotic_terms(expr, x, n)
     ctx = _Ctx(x)
     terms, r = [], expr
     try:

@@ -88,8 +88,16 @@ def test_python_and_script_surfaces():
 
 
 def test_eigen_corpus_agrees_with_mathematica():
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "differential" / "eigen"))
-    import run
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore")
-        assert run.main() == 0
+    here = str(Path(__file__).resolve().parents[1] / "differential" / "eigen")
+    saved = {k: sys.modules.pop(k) for k in ("run", "corpus") if k in sys.modules}
+    sys.path.insert(0, here)
+    try:
+        import run
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            assert run.main() == 0
+    finally:            # other harnesses (transforms, limits_fuzz) also have modules named run and corpus
+        sys.path.remove(here)
+        for k in ("run", "corpus"):
+            sys.modules.pop(k, None)
+        sys.modules.update(saved)

@@ -1,0 +1,86 @@
+"""Wave 10, W10-4: the C++ Gruntz driver (cpp/series/gruntz, wolfsymb.gruntz_native) against its Python reference
+(wolfsymb.gruntz, limitprep, gruntz_complex), and the oscillation soundness rule: a factor that depends on an
+oscillation and can vanish on the path (sin(x) - 1/2) is not bounded away from zero, so exp(-x)/(sin(x) - 1/2) has no
+limit (it was 0)."""
+import pytest
+
+import wolfsymb as ws
+from wolfsymb import api, gruntz_native
+
+from tests.unit.test_limits_c6b import CORPUS, _point
+
+x = ws.symbol("x")
+
+native = pytest.mark.skipif(not hasattr(api._core, "gruntz_one"), reason="C++ Gruntz driver not built")
+
+
+def _both(f, point):
+    """The limit by the C++ driver and by the Python reference."""
+    old = gruntz_native.set_enabled(True)
+    try:
+        a = ws.limit(f, x, point)
+        gruntz_native.set_enabled(False)
+        b = ws.limit(f, x, point)
+    finally:
+        gruntz_native.set_enabled(old)
+    return a, b
+
+
+@native
+@pytest.mark.parametrize("text,point,expected", CORPUS)
+def test_corpus_parity(text, point, expected):
+    a, b = _both(ws.run(text, "mathematica"), _point(point))
+    assert repr(a) == repr(b)
+
+
+VANISHING = ["exp(-x)/(sin(x) - 1/2)", "x*exp(-x)/(sin(x) - 1/2)", "exp(-x)/sin(x)", "exp(-x)/(sin(x) - 1)",
+             "exp(-x)/(sin(x)^2 - 1/4)", "exp(-x)/(cos(x) + sin(x))", "1/(x*(sin(x) - 1/2))", "exp(-x)/cos(2*x + 1)",
+             "exp(-x)*log(sin(x) + 1)", "exp(-x^2)/(sin(x)*cos(x))", "exp(-x)*(sin(x) + 1/2)^(-1/2)"]
+BOUNDED_AWAY = [("exp(-x)/(sin(x) + 2)", 0), ("x*exp(-x)/(cos(x) + 3)", 0), ("exp(-x)/(sin(x)^2 + 1/4)", 0),
+                ("exp(-x)*log(sin(x) + 3)", 0), ("(sin(x) + 2)^(1/x)", 1), ("exp(-x)*sin(x)", 0)]
+
+
+@pytest.mark.parametrize("text", VANISHING)
+@pytest.mark.parametrize("cpp", [True, False])
+def test_vanishing_oscillation_is_not_bounded_away(text, cpp):
+    old = gruntz_native.set_enabled(cpp)
+    try:
+        r = ws.limit(ws.parse(text), x, ws.oo)
+    finally:
+        gruntz_native.set_enabled(old)
+    assert r is ws.Unknown or r is ws.Indeterminate, (text, r)
+
+
+@pytest.mark.parametrize("text,value", BOUNDED_AWAY)
+@pytest.mark.parametrize("cpp", [True, False])
+def test_oscillation_bounded_away_from_zero(text, value, cpp):
+    old = gruntz_native.set_enabled(cpp)
+    try:
+        r = ws.limit(ws.parse(text), x, ws.oo)
+    finally:
+        gruntz_native.set_enabled(old)
+    assert r == value
+
+
+@native
+@pytest.mark.parametrize("text", ["exp(x)/(1 - 1/x)", "x^x/exp(x*log(x) - x)", "exp(exp(x))/(x + exp(-x))",
+                                  "log(x + exp(x))"])
+def test_asymptotic_parity(text):
+    from wolfsymb.gruntz import gruntz_asymptotic
+    f = ws.parse(text)
+    old = gruntz_native.set_enabled(True)
+    try:
+        a = gruntz_asymptotic(f, x, 2)
+        gruntz_native.set_enabled(False)
+        b = gruntz_asymptotic(f, x, 2)
+    finally:
+        gruntz_native.set_enabled(old)
+    assert repr(a) == repr(b)
+
+
+@native
+@pytest.mark.parametrize("text", ["factorial(x)^(1/x)/x", "Gamma(x + 1/2)/(Gamma(x)*sqrt(x))", "(2^x + 3^x)^(1/x)",
+                                  "(3^x + 5^x)^(1/x)", "binomial(2*x, x)^(1/x)", "pochhammer(x, x)^(1/x)/x"])
+def test_limitprep_parity(text):
+    a, b = _both(ws.parse(text), ws.oo)
+    assert repr(a) == repr(b)

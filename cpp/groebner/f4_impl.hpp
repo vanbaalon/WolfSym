@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <atomic>
 #include <chrono>
+#include <cstdlib>
 #include <cstring>
 #include <deque>
 #include <exception>
@@ -60,6 +61,24 @@ inline void axpy_mod(int64_t* acc, const uint32_t* cl, const uint32_t* cf, size_
         acc[cl[k]] = x + ((x >> 63) & p2);
     }
 }
+
+// Memory budgets of one F4 run (the lex closure of a positive-dimensional ideal grows without
+// bound: a run used to reach 1.5 GB in seconds, or run minutes and end in "exponent above
+// 65535"). They fail fast with ExpansionBudgetExceeded instead. WOLFSYMB_GB_BUDGET_SCALE
+// scales them (tests use a small value).
+inline double budget_scale() {
+    static const double v = [] {
+        const char* e = std::getenv("WOLFSYMB_GB_BUDGET_SCALE");
+        double x = e ? std::atof(e) : 1.0;
+        return x > 0 ? x : 1.0;
+    }();
+    return v;
+}
+inline size_t max_monomials() { return (size_t)(4e6 * budget_scale()); }      // a few hundred MB of table at 5 variables
+inline size_t max_matrix_rows() { return (size_t)(2e6 * budget_scale()); }
+inline size_t max_dense_terms() { return (size_t)(3e7 * budget_scale()); }    // entries of the reduced rows of one matrix
+inline size_t max_trace_entries() { return (size_t)(3e7 * budget_scale()); }  // column indices recorded for replay (4 bytes each)
+inline size_t max_matrix_terms() { return (size_t)(2.5e7 * budget_scale()); }   // 8 bytes per term (monomial, column)
 
 class MonTable {
 public:
@@ -189,6 +208,7 @@ private:
             i = (i + 1) & mask;
         }
         Mon id = (Mon)deg_.size();
+        if (id >= max_monomials()) throw ExpansionBudgetExceeded("groebner: monomial budget exceeded (the computation grows too large)");
         exps_.insert(exps_.end(), tmp_.begin(), tmp_.end());
         deg_.push_back(d);
         hash_.push_back(h);
@@ -443,6 +463,7 @@ private:
         std::vector<Mon> seen;               // monomials of the matrix
         std::vector<Mon> todo;
         std::unordered_set<uint64_t> keys;   // (u, g) already present
+        size_t terms = 0;                    // total length of the rows (budget)
     };
     struct DRow {
         std::vector<uint32_t> col, val;
@@ -453,6 +474,7 @@ private:
     int threads_ = 1;
     bool mc_ = false;
     Trace* rec_;
+    size_t trace_entries_ = 0;
     size_t nstep_ = 0;
     std::vector<Pair> B_;
     std::vector<char> active_;
@@ -523,6 +545,9 @@ private:
         if (!M.keys.insert(key).second) return false;
         Row r{u, g, {}, {}};
         const Poly& f = G[g];
+        M.terms += f.m.size();
+        if (M.terms > max_matrix_terms() || M.rows.size() >= max_matrix_rows())
+            throw ExpansionBudgetExceeded("groebner: matrix budget exceeded (the computation grows too large)");
         r.mon.resize(f.m.size());
         for (size_t k = 0; k < f.m.size(); ++k) r.mon[k] = T.mul(u, f.m[k]);
         grow_marks();
@@ -709,6 +734,7 @@ private:
             }
         };
         std::atomic<size_t> next{0};
+        std::atomic<size_t> dense_terms{0};
         auto run_blocks = [&](int t) {
             std::vector<int64_t> acc(ncols, 0);
             std::vector<uint32_t> oc, ov;
@@ -735,6 +761,8 @@ private:
                         ov.clear();
                         reduce_acc(acc, from, oc, ov);
                         if (oc.empty()) { zero = true; break; }
+                        if (dense_terms.fetch_add(oc.size(), std::memory_order_relaxed) + oc.size() > max_dense_terms())
+                            throw ExpansionBudgetExceeded("groebner: reduced matrix budget exceeded (the computation grows too large)");
                         store[t].push_back(DRow{oc, ov});
                         DRow* dr = &store[t].back();
                         uint32_t inv = inv_mod(dr->val[0], p_);
@@ -853,6 +881,11 @@ private:
                 for (uint32_t c : dr->col) sup.push_back(renum[c]);
                 t.supports.push_back(std::move(sup));
             }
+            for (const CRow& cr : t.piv) trace_entries_ += cr.cols.size();
+            for (const CRow& cr : t.src) trace_entries_ += cr.cols.size();
+            for (const auto& sp : t.supports) trace_entries_ += sp.size();
+            if (trace_entries_ > max_trace_entries())
+                throw ExpansionBudgetExceeded("groebner: trace budget exceeded (the computation grows too large)");
             rec_->steps.push_back(std::move(t));
         }
         // New basis elements, smallest leading monomial first.

@@ -64,11 +64,7 @@ public:
         vars.insert(vars.end(), params.begin(), params.end());
         Context* ctx = gens.empty() ? Context::default_context() : gens[0].ctx();
         if (!exprs.empty()) ctx = exprs[0].ctx();
-        // Space::to_expr builds products in the order of its variables, which must then be the
-        // canonical factor order; generators given in another order take the general builder.
-        canonical_order_ = true;
-        for (size_t i = 1; i < vars.size(); ++i)
-            if (compare_factors(vars[i - 1], vars[i]) > 0) canonical_order_ = false;
+        // Any generator order: Space::to_expr writes products in the canonical factor order itself.
         space_ = std::make_unique<Space>(ctx, std::move(vars));
         conv_ = std::make_unique<RationalConverter>(*space_);
     }
@@ -84,29 +80,7 @@ public:
         if (has_gens(r.d)) throw UnsupportedDomainError("quotient ring: relations must be polynomial in the generators");
         return r.n;
     }
-    Expr to_expr(const MP& p) const {
-        if (canonical_order_) return space_->to_expr(p);
-        const Space& s = *space_;
-        Context* ectx = s.gens().empty() ? Context::default_context() : s.gens()[0].ctx();
-        std::vector<Expr> terms;
-        std::vector<slong> e(s.nv());
-        fmpq_t c;
-        fmpq_init(c);
-        for (slong t = 0; t < p.length(); ++t) {
-            fmpq_mpoly_get_term_coeff_fmpq(c, p.get(), t, s.ctx());
-            fmpq_mpoly_get_term_exp_si(e.data(), p.get(), t, s.ctx());
-            Num k = Num::take_real(c);
-            const slong iv = s.iv();
-            if (e[iv] % 4 == 1 || e[iv] % 4 == 3) k = k * Num::imaginary_unit();
-            if (e[iv] % 4 == 2 || e[iv] % 4 == 3) k = -k;
-            std::vector<Expr> f{number(ectx, k)};
-            for (slong i = 0; i < iv; ++i)
-                if (e[i]) f.push_back(pow_si(s.gens()[i], e[i]));
-            terms.push_back(mul(ectx, f));
-        }
-        fmpq_clear(c);
-        return add(ectx, terms);
-    }
+    Expr to_expr(const MP& p) const { return space_->to_expr(p); }
     Expr to_expr(const RF& r) const {
         Expr n = space_->to_expr(r.n);
         if (r.d.is_one()) return n;
@@ -254,7 +228,6 @@ public:
 
 private:
     size_t ng_;
-    bool canonical_order_ = true;
     MonomialOrder order_;
     std::unique_ptr<Space> space_;
     std::unique_ptr<RationalConverter> conv_;
