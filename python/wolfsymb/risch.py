@@ -620,7 +620,9 @@ class _Builder:
                 arg, orig = U, log(u_orig)
             else:
                 arg = together(const * _prod(rest))
-                orig = log(T.back(arg))
+                # exact on the real line: log(u) = result + theta holds only up to 2 pi i n(x) for the principal
+                # log of arg (the branch constant would multiply the polynomial coefficients of theta)
+                orig = log(u_orig) - T.back(result)
             k = self._new("log", arg, lambda s: T.D(arg) / arg, orig)
             k.group = rest
             return together(result + k.sym)
@@ -3400,3 +3402,57 @@ def decide(f, x, special: bool | None = None):
 # The C++ core (cpp/integrate/risch, W10-3) replaces risch_integrate / risch_norman unless WOLFSYMB_PY_REFERENCE=1.
 from . import risch_native as _risch_native  # noqa: E402
 _risch_native.install(__import__("sys").modules[__name__])
+
+
+# ---------------------------------------------------------------- numeric certificate of the antiderivative (W10-22)
+# The tower writes log(u) = (exp part) + theta + (dropped constant): identities that hold only up to constants 2 pi i n
+# that are locally constant on the real line but jump between intervals (or up to a dropped log of a constant). A
+# polynomial coefficient of theta turns such a constant into a wrong derivative R' - f on a whole interval, which no
+# differentiation of the answer shows. risch_integrate therefore certifies "elementary" answers (both
+# implementations, since this wraps the installed function): R' - f is evaluated with Arb (25 digits) at sample points
+# of both signs and on several intervals, and an answer that fails is reported "undecided".
+_CERT_POINTS = ((-23, 10), (-11, 10), (-7, 10), (-3, 10), (3, 10), (37, 100), (7, 10), (113, 100), (2, 1), (29, 10))
+_CERT_PARAMS = (rational(3, 2), rational(7, 5), rational(11, 7), rational(5, 3), rational(13, 9), rational(9, 4))
+
+
+def _certify_antiderivative(F: Expr, f: Expr, x: Expr) -> bool:
+    """True when R' - f vanishes (Arb, 25 digits, relative 1e-10) at every sample point where it can be evaluated, and
+    at least three points could be (a point on a pole or outside the domain is skipped)."""
+    from .api import evaluate
+    try:
+        d = diff(F, x) - f
+    except Exception:  # noqa: BLE001
+        return False
+    pars = sorted((v for v in _fs(f) | _fs(F) if v != x), key=str)
+    sub = {v: _CERT_PARAMS[i % len(_CERT_PARAMS)] for i, v in enumerate(pars)}
+    seen = 0
+    for a, b in _CERT_POINTS:
+        pt = {**sub, x: rational(a, b)}
+        try:
+            v = complex(evaluate(substitute(d, pt), backend="arb", digits=25))
+            sc = complex(evaluate(substitute(f, pt), backend="arb", digits=25))
+        except Exception:  # noqa: BLE001
+            continue
+        if v != v or sc != sc or abs(v) == float("inf") or abs(sc) == float("inf"):
+            continue
+        if abs(v) > 1e-10 * max(1.0, abs(sc)):
+            return False
+        seen += 1
+    return seen >= 3
+
+
+def _install_certificate(mod) -> None:
+    raw = mod.risch_integrate
+
+    def risch_integrate(f, x, deadline=None):
+        status, val = raw(f, x, deadline)
+        if status == "elementary" and not _certify_antiderivative(val, mod._as(f), mod._as(x)):
+            return "undecided", "elementary candidate failed the numeric check (branch constants of logarithms)"
+        return status, val
+
+    risch_integrate.__doc__ = raw.__doc__
+    risch_integrate.reference = getattr(raw, "reference", raw)
+    mod.risch_integrate = risch_integrate
+
+
+_install_certificate(__import__("sys").modules[__name__])

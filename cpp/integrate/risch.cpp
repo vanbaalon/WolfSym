@@ -935,7 +935,8 @@ struct Builder {
                 orig = flog(u_orig);
             } else {
                 arg = tg(mul(cst, prod(rest)));
-                orig = flog(T.back(arg));
+                // exact on the real line (see the Python reference): theta = log(u) - result
+                orig = sub(flog(u_orig), T.back(result));
             }
             Kernel& k = new_kernel(KK::Log, arg, [&](const Expr&) { return div(T.D(arg), arg); }, orig);
             k.has_group = true;
