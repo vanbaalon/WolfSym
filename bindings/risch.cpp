@@ -79,6 +79,8 @@ void bind_risch(nb::module_& m) {
         },
         nb::arg("f"), nb::arg("x"), nb::arg("special"), nb::arg("seconds"), nb::arg("max_unknowns"),
         "The Risch-Norman ansatz (wolfsymb.risch.risch_norman in C++, before the real form): (G, has_tan) or None.");
+    m.def("risch_hidden_zero_candidates", &risch::has_hidden_zero_candidates, nb::arg("f"), nb::arg("x"),
+          "True when f has a sum whose constants may cancel through relations the kernel does not canonicalise.");
     m.def("risch_special_exponent_order", &risch::special_exponent_order, nb::arg("num_keys"), nb::arg("in_num"),
           nb::arg("den_keys"), nb::arg("in_den"), nb::arg("od"));
 }

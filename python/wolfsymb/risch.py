@@ -33,7 +33,7 @@ from . import _core
 from ._core import Expr
 from .api import (I, add, atan, coefficients, cos, diff, exp, expand, factor, fraction, free_symbols, gcd_poly,
                   log, number, pi, rational, resultant, sin, sqrt, substitute, symbol, tan, together)
-from .errors import NonElementaryError, WolfSymbError
+from .errors import NonElementaryError, UnsupportedDomainError, WolfSymbError
 
 __all__ = ["integrate_elementary", "decide", "risch_integrate", "risch_norman", "has_special", "SPECIAL"]
 
@@ -2723,6 +2723,105 @@ def _build_rn(f: Expr, x: Expr):
     return b, F
 
 
+_HZ = getattr(_core, "risch_hidden_zero_candidates", None)
+
+
+def _relation_atoms(e: Expr, memo: dict) -> bool:
+    """True when e contains a non-Symbol atom whose constants may satisfy relations the kernel does not canonicalise:
+    a function call, pi, or a power with a non-integer exponent (a radical)."""
+    got = memo.get(e)
+    if got is not None:
+        return got
+    k = e.kind
+    if k == "call" or k == "constant":
+        r = True
+    elif k == "pow" and not (e.args[1].kind == "number" and str(e.args[1]).lstrip("-").isdigit()):
+        r = True
+    else:
+        r = any(_relation_atoms(a, memo) for a in e.args)
+    memo[e] = r
+    return r
+
+
+def clear_hidden_zeros(f, x, seconds: float = 2.0):
+    """f with every x-free sum that is zero only through a relation among constants (sin(2)^2 + cos(2)^2 - 1,
+    cos(4) - 2 cos(2)^2 + 1, log(4) - 2 log(2), ...: the kernel keeps their atoms independent) replaced by 0, so that
+    no exponent, denominator or leading coefficient that is really zero is used as nonzero (exp(x (log(4) - 2 log(2)))
+    is exp(0) = 1, not an exponential tower). The test is the zero ladder (zerotest.is_zero); sums without
+    function, pi or radical atoms are skipped. A closed constant whose zero test is undecided raises
+    UnsupportedDomainError (a sum with parameters is trusted only when proved zero). f itself when nothing is replaced."""
+    f, x = _as(f), _as(x)
+    if f.is_number():
+        return f
+    if _HZ is not None and not _HZ(f, x):      # C++ filter (cpp/integrate/hiddenzero.cpp): no sum to test
+        return f
+    rel: dict = {}
+    if not _relation_atoms(f, rel):
+        return f
+    from .api import mul
+    from .zerotest import is_zero
+    one = number(1)
+    memo: dict = {}
+    depends: dict = {}
+
+    def dep(e):
+        r = depends.get(e)
+        if r is None:
+            r = e == x or any(dep(a) for a in e.args)
+            depends[e] = r
+        return r
+
+    def group_zeros(e):
+        """The terms of the sum e grouped by their x-dependent part: a group of two or more terms whose
+        coefficients sum to zero (x log(4) - 2 x log(2)), or the whole of an x-free sum, is dropped."""
+        groups: dict = {}
+        for t in e.args:
+            if not dep(t):
+                key, c = one, t
+            elif t.kind == "mul":
+                cs = [a for a in t.args if not dep(a)]
+                key = mul(*[a for a in t.args if dep(a)])
+                c = mul(*cs) if cs else one
+            else:
+                key, c = t, one
+            groups.setdefault(key, []).append((t, c))
+        dead, drop = set(), set()
+        for key, items in groups.items():
+            if len(items) < 2:
+                continue
+            c = add(*[c for _, c in items])
+            if not _relation_atoms(c, rel):
+                continue
+            z = is_zero(c, seconds)
+            if z is True:
+                dead.add(key)
+            elif z is None and not _fs(c):
+                raise UnsupportedDomainError(f"integrate: cannot decide whether the constant {c} is zero")
+            else:       # nonzero: the terms with atoms may still cancel among themselves (Z + 1, Z a hidden zero)
+                atomic = [(t, c) for t, c in items if _relation_atoms(c, rel)]
+                if len(atomic) >= 2 and len(atomic) < len(items) and is_zero(add(*[c for _, c in atomic]), seconds) is True:
+                    drop.update(t for t, _ in atomic)
+        if not dead and not drop:
+            return e
+        return add(*[t for key, items in groups.items() if key not in dead for t, _ in items if t not in drop])
+
+    def visit(e):
+        got = memo.get(e)
+        if got is not None:
+            return got
+        out = e
+        if e.args and _relation_atoms(e, rel):
+            new = [visit(a) for a in e.args]
+            if any(n is not a and n != a for n, a in zip(new, e.args)):
+                from .api import rebuild
+                out = rebuild(e, new)
+            if out.kind == "add":
+                out = group_zeros(out)
+        memo[e] = out
+        return out
+    return visit(f)
+
+
 def risch_integrate(f, x, deadline: float | None = None):
     """The transcendental Risch algorithm on f (exp and log towers over Q(i)(x); trigonometric functions
     through exp(i w)): ("elementary", F), ("nonelementary", proof), or ("undecided", reason). F may be
@@ -2730,6 +2829,10 @@ def risch_integrate(f, x, deadline: float | None = None):
     answer is ("undecided", "time limit"); None means 30 seconds from now."""
     f, x = _as(f), _as(x)
     deadline = deadline or time.monotonic() + 30
+    try:
+        f = clear_hidden_zeros(f, x)
+    except UnsupportedDomainError as e:
+        return "undecided", str(e)
     try:
         b, F = _build(f, x, "risch")
     except _Unsupported as e:
@@ -2762,6 +2865,10 @@ def risch_norman(f, x, special: bool = False, deadline: float | None = None, max
     the number of unknown coefficients of the ansatz."""
     f, x = _as(f), _as(x)
     deadline = deadline or time.monotonic() + 30
+    try:
+        f = clear_hidden_zeros(f, x)
+    except UnsupportedDomainError:
+        return None
     try:
         b, F = _build_rn(f, x)
     except (_Unsupported, _Rebase):

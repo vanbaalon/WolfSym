@@ -1690,6 +1690,12 @@ def _integrate_unscoped(f, x, a=None, b=None, backend: str = "exact", digits: in
     cubics: integrate(1/(x^3 + x + 1), x, rational_forms="radicals")); "rootsum" keeps rootSum for every part
     whose residue polynomial has degree >= 3."""
     f, x = _as_expr(f), _as_expr(x)
+    from .risch import clear_hidden_zeros
+    f = clear_hidden_zeros(f, x)    # constants that are zero through relations the kernel keeps (log(4) - 2 log(2))
+    if a is not None and not _is_inf(a):
+        a = clear_hidden_zeros(a, x)
+    if b is not None and not _is_inf(b):
+        b = clear_hidden_zeros(b, x)
     if rational_forms != "auto":
         if rational_forms not in _RATIONAL_FORM_NAMES:
             raise UnsupportedDomainError(f"integrate: rational_forms must be one of {_RATIONAL_FORM_NAMES}")
@@ -3572,6 +3578,8 @@ def dsolve(eq, func, *conditions):
     if not isinstance(func, Expr) or func.kind != "call" or len(func.args) != 1:
         raise UnsupportedDomainError("dsolve: give the unknown as an applied function y(x)")
     x = func.args[0]
+    from .risch import clear_hidden_zeros
+    expr = clear_hidden_zeros(expr, x)      # coefficients that are zero through relations (log(4) - 2 log(2)): the order drops
     jets = _jets(expr, func, x)
     order = max(jets)
     syms = {k: symbol(f"wsY{k}") for k in jets}

@@ -74,4 +74,8 @@ NormanOutcome risch_norman(const Expr& f, const Expr& x, bool special, double se
 std::vector<long> special_exponent_order(const std::vector<long>& num_keys, bool in_num,
                                          const std::vector<long>& den_keys, bool in_den, long od);
 
+// True when f has a sum that may be zero through a relation among constants (hiddenzero.cpp): the cheap filter in
+// front of risch.clear_hidden_zeros. False means that no zero test is needed.
+bool has_hidden_zero_candidates(const Expr& f, const Expr& x);
+
 }  // namespace wolfsymb::risch

@@ -2089,6 +2089,8 @@ def collect(expr, variables, coeff_transform: str | None = None, budget: Budget 
 def apart(expr, variable: Expr, budget: Budget | None = None) -> Expr:
     """Partial fractions in ``variable`` over Q (other symbols are
     coefficients), like Mathematica's Apart."""
+    from .risch import clear_hidden_zeros    # a leading coefficient that is zero through relations (log(4) - 2 log(2))
+    expr = clear_hidden_zeros(expr, variable)
     return _budgeted(_core.apart, budget, _as_expr(expr), variable)
 
 

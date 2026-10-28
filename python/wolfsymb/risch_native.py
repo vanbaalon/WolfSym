@@ -19,6 +19,7 @@ import time
 from types import SimpleNamespace
 
 from . import _core
+from .errors import UnsupportedDomainError
 
 __all__ = ["enabled", "set_enabled", "ON", "install"]
 
@@ -49,6 +50,10 @@ def install(mod) -> None:
         f, x = mod._as(f), mod._as(x)
         deadline = deadline or time.monotonic() + 30
         try:
+            f = mod.clear_hidden_zeros(f, x)
+        except UnsupportedDomainError as e:
+            return "undecided", str(e)
+        try:
             res = _core.risch_integrate_core(f, x, deadline - time.monotonic())
         except RuntimeError:
             if STRICT[0]:
@@ -61,6 +66,10 @@ def install(mod) -> None:
             return ref_norman(f, x, special, deadline, max_unknowns)
         f, x = mod._as(f), mod._as(x)
         deadline = deadline or time.monotonic() + 30
+        try:
+            f = mod.clear_hidden_zeros(f, x)
+        except UnsupportedDomainError:
+            return None
         try:
             res = _core.risch_norman_core(f, x, bool(special), deadline - time.monotonic(), int(max_unknowns))
         except RuntimeError:
