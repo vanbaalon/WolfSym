@@ -300,6 +300,20 @@ def _num(q: Fraction):
     return api.number(q) if q.denominator == 1 else api.number(q.numerator) / api.number(q.denominator)
 
 
+_MAX_LOG_POWER_BITS = 65536    # keep in step with kMaxLogPowerBits (cpp/simplify/powsimp.cpp)
+
+
+def _log_power_small(pairs) -> bool:
+    """True when prod p**c (integer c) has at most _MAX_LOG_POWER_BITS bits: a leaf count counts log(2**(2**31)) as
+    smaller than 2**31 log(2), and that integer is 256 MB (fuzz f11_1231)."""
+    bits = 0
+    for p, c in pairs:
+        bits += abs(int(c)) * (int(p).bit_length() + 1)
+        if bits > _MAX_LOG_POWER_BITS:
+            return False
+    return True
+
+
 def _merge_logs(node, positive):
     terms = list(node.args)
     info = [_log_term(t) for t in terms]
@@ -318,12 +332,13 @@ def _merge_logs(node, positive):
         vec = {p: c for p, c in vec.items() if c != 0}
         others = [t for i, t in enumerate(terms) if i not in set(rat)]
         cands = [[_num(c) * api.log(api.number(p)) for p, c in sorted(vec.items())]]
-        if vec and all(c.denominator == 1 for c in vec.values()):
+        all_int = all(c.denominator == 1 for c in vec.values())
+        if vec and all_int and _log_power_small(vec.items()):
             q = Fraction(1)
             for p, c in vec.items():
                 q *= Fraction(p) ** int(c)
             cands.append([api.log(_num(q))])
-        elif vec:
+        elif vec and not all_int:
             from math import gcd
             den = 1
             for c in vec.values():
@@ -334,6 +349,7 @@ def _merge_logs(node, positive):
             gg = reduce(gcd, [int(c) for c in ints.values()])
             if gg:
                 g, ints = g * gg, {p: c / gg for p, c in ints.items()}
+            if gg and _log_power_small(ints.items()):
                 q = Fraction(1)
                 for p, c in ints.items():
                     q *= Fraction(p) ** int(c)

@@ -207,3 +207,16 @@ def test_corpus_gap_numerics():
         e = R("sqrt(x^2*y^2)")
         m = api.simplify(e, assumptions=["element(x,Reals)", "element(y,Reals)"])
         assert abs(val(e, x=x, y=y) - val(m, x=x, y=y)) < 1e-12
+
+
+def test_log_merge_bounded():
+    """Integer multiples of log(p) are merged into log(p^c) only below 65536 bits (f11_1231: 2^31 log 2 became the
+    256 MB integer 2^(2^31), > 1.5 GB); small merges are kept."""
+    big = R("2147483648*log(2) + x")
+    assert powsimp(big) == big
+    assert str(powsimp(R("2^20*log(2) + 3*log(3) + 5*log(5)"))) != ""
+    assert str(powsimp(R("20*log(2) + 3*log(3)"))) == str(R("log(2^20*27)"))
+    e = R("(((-1/2 + pi^2/4)^2)^8 + log(sqrt(2)))")
+    r = api.full_simplify(e) if hasattr(api, "full_simplify") else w.full_simplify(e)
+    d = val(r) - val(e)
+    assert abs(d) < 1e-20

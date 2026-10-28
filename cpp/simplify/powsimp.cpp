@@ -1,6 +1,7 @@
 #include "simplify/powsimp.hpp"
 
 #include <algorithm>
+#include <cmath>
 #include <map>
 #include <numeric>
 
@@ -331,6 +332,20 @@ Num rat_power(const Num& p, const Num& c) {  // Fraction(p) ** int(c) for an int
     return p.pow(fmpq_numref(c.re()));
 }
 
+// Upper bound on the bit length of prod p^c over (p, c) pairs with integer c (p a prime, c = ints or the vector).
+// merge_logs forms log(prod p^c) only below kMaxLogPowerBits: a leaf count counts log(2^(2^31)) as smaller than
+// 2^31 log(2), and the integer 2^(2^31) is 256 MB (fuzz f11_1231: ((pi^2/4 - 1/2)^2)^8 + log(sqrt(2)) > 1.5 GB).
+constexpr double kMaxLogPowerBits = 65536.0;
+bool log_power_small(const std::vector<std::pair<Num, Num>>& vec) {
+    double bits = 0;
+    for (const auto& [p, c] : vec) {
+        const double e = std::fabs(fmpz_get_d(fmpq_numref(c.re())));
+        bits += e * static_cast<double>(fmpz_bits(fmpq_numref(p.re())) + 1);
+        if (bits > kMaxLogPowerBits) return false;
+    }
+    return true;
+}
+
 Expr merge_logs(const Expr& node, Positive& positive) {
     Context* dc = Context::default_context();
     std::vector<Expr> terms = args(node);
@@ -377,11 +392,11 @@ Expr merge_logs(const Expr& node, Positive& positive) {
         }
         bool all_int = !vec.empty();
         for (auto& pc : vec) all_int &= pc.second.is_integer();
-        if (!vec.empty() && all_int) {
+        if (!vec.empty() && all_int && log_power_small(vec)) {
             Num q(1);
             for (auto& [p, c] : vec) q = q * rat_power(p, c);
             cands.push_back({log_of(py_num(dc, q))});
-        } else if (!vec.empty()) {
+        } else if (!vec.empty() && !all_int) {
             fmpz_t den, g2;
             fmpz_init_set_ui(den, 1);
             fmpz_init(g2);
@@ -403,6 +418,8 @@ Expr merge_logs(const Expr& node, Positive& positive) {
             if (!gg.is_zero()) {
                 g = g * gg;
                 for (auto& pc : ints) pc.second = pc.second / gg;
+            }
+            if (!gg.is_zero() && log_power_small(ints)) {
                 Num q(1);
                 for (auto& [p, c] : ints) q = q * rat_power(p, c);
                 cands.push_back({mul(py_num(dc, g), log_of(py_num(dc, q)))});
