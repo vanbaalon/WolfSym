@@ -49,6 +49,7 @@ from .geometry import Metric
 from .constraints import reduce_real, find_instance, RealSet, RealInterval, WitnessResult
 from .numerics.fitting import find_fit, least_squares, FitResult, LeastSquaresResult
 from .numerics.bvp import BVPSolution, solve_bvp
+from .numerics.continuation import BVPBranch, BVPBranchPoint, BVPContinuationAttempt, continue_bvp
 from .numerics.optimize import (find_maximum, MaximumResult, find_minimum, multistart_minimum, classify_extremum,
                                 MinimumResult, MultistartResult, StabilityResult)
 from .numerics import (NumericValue, NumericArray, approx, numeric_array, NumericOptions,

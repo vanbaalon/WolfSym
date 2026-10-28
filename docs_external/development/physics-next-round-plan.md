@@ -1,6 +1,6 @@
 # Next development round: live calculations and numerical physics
 
-27 October 2026. Planning baseline: `d7faec0`. **N1 output and the bounded N2 browser runtime are implemented; N3a ODE stepping/parameter scans and N3b bounded iteration observers are implemented; N4a machine collocation is implemented; broader N3 coverage, N4b continuation and N5–N10 remain proposals.**
+27 October 2026. Planning baseline: `d7faec0`. **N1 output and the bounded N2 browser runtime are implemented; N3a ODE stepping/parameter scans and N3b bounded iteration observers are implemented; N4a machine collocation and N4b one-parameter continuation are implemented; broader N3 coverage, a live BVP explorer, MP collocation and N5–N10 remain proposals.**
 See the [N1 delivery report](physics-n1-live-output.md) and
 [live-output guide](../live-calculations.md) for the tested scope.
 This updates delivery priorities after D3; it does not renumber the original
@@ -81,9 +81,12 @@ portable Newton, minimization iterations and completed quadrature segments, with
 precision-preserving events and explicit diagnostic partials. Broader method
 coverage, adaptive-panel/native callbacks and lifecycle qualification remain;
 [N4a machine collocation is delivered](physics-n4a-collocation.md), including unknown
-parameters, independent sampled defects and bounded mesh/work budgets. N4b
-pseudo-arclength continuation through folds is the next numerical capability;
-the full N4 acceptance contract remains open.
+parameters, independent sampled defects and bounded mesh/work budgets.
+[N4b continuation is delivered](physics-n4b-continuation.md): real one-parameter
+Bratu fold crossing, ordered trace identity, rejected-step control and bounded
+retention. This meets the bounded machine numerical acceptance; a live branch
+explorer and MP collocation remain open. N5 MP throughput is the next numerical
+priority.
 
 ## First implementation packet: N1 — delivered bounded output
 

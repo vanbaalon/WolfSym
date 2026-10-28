@@ -765,3 +765,27 @@ macOS ARM64 / VS Code 1.142.0; it does not qualify a Wolfbook or WolfSymb releas
   The [delivery report](physics-n4a-collocation.md) distinguishes failed references
   and residual diagnostics from certified errors. Continuation and an MP method
   study remain open; no proposed modern continuation package is claimed as used.
+
+
+## N4b / D4b one-parameter continuation (28 October 2026)
+
+- Herbert B. Keller, *Lectures on Numerical Methods in Bifurcation Problems*
+  (Springer, 1988), supplies the established pseudo-arclength framework. Romain
+  Veltz and BifurcationKit contributors'
+  [PALC documentation](https://bifurcationkit.github.io/BifurcationKitDocs.jl/dev/PALC/)
+  informed the normalized metric, secant predictor and failed-step halving.
+  These are method/design references; no Julia implementation or package is
+  copied, vendored, installed or required.
+- [AUTO-07p contributors](https://github.com/auto-07p/auto-07p) provide a reference
+  for broader continuation capabilities, not the implementation used here.
+  Branch switching, stability analysis and certified bifurcation discovery are
+  not inferred from that reference.
+- The installed SciPy `solve_bvp` remains the numerical collocation/Newton engine
+  under its existing BSD-3-Clause dependency. Its Kierzenka–Shampine and related
+  citations are listed under N4a above. The auxiliary integral constraint,
+  independent spline-product quadrature, bounded records/cache and fixtures are
+  authored integration work. No new dependency or upstream source port is added.
+- The authored [Mathematica reference](../../tests/benchmarks/physics_n4b_continuation.wl)
+  uses documented `NDSolveValue` shooting and `NIntegrate`; it is not a proprietary
+  continuation implementation. See the [delivery report](physics-n4b-continuation.md)
+  for scope, matched-output checks and timing limitations.

@@ -1022,3 +1022,9 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`zeta_expr`](zeta_expr.md) — exp(2 pi i/n) in nested radicals of rational numbers.
 - [`zeta_reduce`](zeta_reduce.md) — rewrites every multiple zeta value in e (expression or series) in the Data Mine basis.
 - [`zoo`](zoo.md) — complex infinity: |f| → ∞ with no known direction (a limit value).
+
+## Boundary-value continuation
+
+- [Continuation guide](guide-numeric-continuation.md)
+- [`continue_bvp`](continue_bvp.md) — bounded real one-parameter continuation through folds.
+- [`BVPBranch`](BVPBranch.md), [`BVPBranchPoint`](BVPBranchPoint.md), [`BVPContinuationAttempt`](BVPContinuationAttempt.md) — accepted solutions and attempt diagnostics.

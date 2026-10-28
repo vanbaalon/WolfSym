@@ -1,0 +1,488 @@
+{
+  "python": "3.14.6",
+  "numpy": "2.5.4",
+  "scipy": "1.18.1",
+  "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+  "scope": "two seed solves, 24 continuation steps, 501-point full-state output at every accepted point; 5 warm repetitions",
+  "cases": [
+    {
+      "initial_nodes": 20,
+      "analytic_jacobians": true,
+      "seconds": [
+        0.1962277080019703,
+        0.2181626670062542,
+        0.3674681659977068,
+        0.23040662499988684,
+        0.1361327920021722
+      ],
+      "median_seconds": 0.2181626670062542,
+      "cpu_seconds": [
+        0.06374999999999997,
+        0.06678400000000007,
+        0.06693500000000008,
+        0.07218099999999994,
+        0.06527099999999986
+      ],
+      "median_cpu_seconds": 0.06678400000000007,
+      "points": 26,
+      "attempts": 24,
+      "callback_calls": 803,
+      "final_nodes": 325,
+      "stored_array_bytes": 421312,
+      "turning_intervals": [
+        [
+          15,
+          17
+        ]
+      ],
+      "max_parameter_error": 6.121994466923297e-09,
+      "max_state_error": 2.370045049104874e-09
+    },
+    {
+      "initial_nodes": 100,
+      "analytic_jacobians": true,
+      "seconds": [
+        0.16932583400193835,
+        0.16550358300446533,
+        0.19600179200642742,
+        0.19542983299470507,
+        0.13247600000613602
+      ],
+      "median_seconds": 0.16932583400193835,
+      "cpu_seconds": [
+        0.06374799999999992,
+        0.06373499999999988,
+        0.058732000000000006,
+        0.06169099999999994,
+        0.063755
+      ],
+      "median_cpu_seconds": 0.06373499999999988,
+      "points": 26,
+      "attempts": 24,
+      "callback_calls": 763,
+      "final_nodes": 355,
+      "stored_array_bytes": 463264,
+      "turning_intervals": [
+        [
+          15,
+          17
+        ]
+      ],
+      "max_parameter_error": 5.7777462814101455e-09,
+      "max_state_error": 2.9807756263267038e-09
+    },
+    {
+      "initial_nodes": 500,
+      "analytic_jacobians": true,
+      "seconds": [
+        0.3015268340022885,
+        0.30146895900543313,
+        0.2687857079945388,
+        0.22503166599926772,
+        0.34461991699936334
+      ],
+      "median_seconds": 0.30146895900543313,
+      "cpu_seconds": [
+        0.07865699999999998,
+        0.07842100000000007,
+        0.08250000000000002,
+        0.07539699999999994,
+        0.08064099999999996
+      ],
+      "median_cpu_seconds": 0.07865699999999998,
+      "points": 26,
+      "attempts": 24,
+      "callback_calls": 591,
+      "final_nodes": 500,
+      "stored_array_bytes": 1246336,
+      "turning_intervals": [
+        [
+          15,
+          17
+        ]
+      ],
+      "max_parameter_error": 9.83141168475754e-09,
+      "max_state_error": 2.000393628520669e-09
+    },
+    {
+      "initial_nodes": 40,
+      "analytic_jacobians": true,
+      "seconds": [
+        0.19047283299732953,
+        0.33056424999813316,
+        0.13202599999931408,
+        0.2860582079956657,
+        0.2897725000002538
+      ],
+      "median_seconds": 0.2860582079956657,
+      "cpu_seconds": [
+        0.06724000000000019,
+        0.06660299999999975,
+        0.06512299999999982,
+        0.06474800000000025,
+        0.06411200000000017
+      ],
+      "median_cpu_seconds": 0.06512299999999982,
+      "points": 26,
+      "attempts": 24,
+      "callback_calls": 789,
+      "final_nodes": 331,
+      "stored_array_bytes": 423424,
+      "turning_intervals": [
+        [
+          15,
+          17
+        ]
+      ],
+      "max_parameter_error": 5.9298064236656955e-09,
+      "max_state_error": 2.581192704020907e-09
+    },
+    {
+      "initial_nodes": 40,
+      "analytic_jacobians": false,
+      "seconds": [
+        0.255052833002992,
+        0.16037016700283857,
+        0.1689150000020163,
+        0.3293476670005475,
+        0.14419412500137696
+      ],
+      "median_seconds": 0.1689150000020163,
+      "cpu_seconds": [
+        0.07457099999999972,
+        0.06955400000000012,
+        0.07379500000000005,
+        0.07624300000000028,
+        0.06957499999999994
+      ],
+      "median_cpu_seconds": 0.07379500000000005,
+      "points": 26,
+      "attempts": 24,
+      "callback_calls": 1269,
+      "final_nodes": 331,
+      "stored_array_bytes": 423424,
+      "turning_intervals": [
+        [
+          15,
+          17
+        ]
+      ],
+      "max_parameter_error": 5.929739810284218e-09,
+      "max_state_error": 2.5811920378870923e-09
+    }
+  ],
+  "refinement": [
+    {
+      "step": 0.2,
+      "points": 26,
+      "lower_amplitude": 1.0691913581282073,
+      "upper_amplitude": 1.430437740125133
+    },
+    {
+      "step": 0.1,
+      "points": 50,
+      "lower_amplitude": 1.058005041403142,
+      "upper_amplitude": 1.2337507363688944
+    },
+    {
+      "step": 0.05,
+      "points": 98,
+      "lower_amplitude": 1.1413628936504023,
+      "upper_amplitude": 1.2289674237605743
+    }
+  ],
+  "path": [
+    {
+      "index": 0,
+      "parameter": 0.0,
+      "amplitude": 0.0,
+      "arclength": 0.0,
+      "step": 0.0,
+      "arc_residual": 0.0,
+      "correction_norm": 0.0,
+      "boundary_residual": 0.0,
+      "defect": 0.0
+    },
+    {
+      "index": 1,
+      "parameter": 0.1,
+      "amplitude": 0.01263228687889667,
+      "arclength": 0.07234536117787699,
+      "step": 0.0,
+      "arc_residual": 0.0,
+      "correction_norm": 0.0,
+      "boundary_residual": 5.7240898388669515e-21,
+      "defect": 1.383019765969798e-09
+    },
+    {
+      "index": 2,
+      "parameter": 0.375955751968483,
+      "amplitude": 0.0489514772080871,
+      "arclength": 0.27235232305661694,
+      "step": 0.2,
+      "arc_residual": 5.3215903905723394e-11,
+      "correction_norm": 0.0016687783705695743,
+      "boundary_residual": 2.7755575615628914e-17,
+      "defect": 2.3662415904023134e-08
+    },
+    {
+      "index": 3,
+      "parameter": 0.651062751784591,
+      "amplitude": 0.08754381588769754,
+      "arclength": 0.47237080302674606,
+      "step": 0.2,
+      "arc_residual": 3.014782867793997e-12,
+      "correction_norm": 0.002718883659709205,
+      "boundary_residual": 2.7755575615628914e-17,
+      "defect": 6.7904505258856e-08
+    },
+    {
+      "index": 4,
+      "parameter": 0.925121503367706,
+      "amplitude": 0.12874281811513524,
+      "arclength": 0.672395226072276,
+      "step": 0.2,
+      "arc_residual": 6.266262508880516e-11,
+      "correction_norm": 0.003125666270101859,
+      "boundary_residual": 2.7755575615628914e-17,
+      "defect": 1.3773682824905968e-07
+    },
+    {
+      "index": 5,
+      "parameter": 1.1978797642458,
+      "amplitude": 0.17296536816922312,
+      "arclength": 0.8724282588090536,
+      "step": 0.2,
+      "arc_residual": 9.832634706441468e-12,
+      "correction_norm": 0.0036351316261845528,
+      "boundary_residual": 5.551115123125783e-17,
+      "defect": 3.413119898971869e-08
+    },
+    {
+      "index": 6,
+      "parameter": 1.46899347673892,
+      "amplitude": 0.2207395920674746,
+      "arclength": 1.072474166355452,
+      "step": 0.2,
+      "arc_residual": 1.5611234527312945e-11,
+      "correction_norm": 0.004285454447047919,
+      "boundary_residual": 7.485653671359879e-20,
+      "defect": 5.64101551860755e-08
+    },
+    {
+      "index": 7,
+      "parameter": 1.73798004020978,
+      "amplitude": 0.27274789639451336,
+      "arclength": 1.2725400533122873,
+      "step": 0.2,
+      "arc_residual": 2.232358742304541e-11,
+      "correction_norm": 0.00513411286356166,
+      "boundary_residual": 2.7755575615628914e-17,
+      "defect": 8.750288826348822e-08
+    },
+    {
+      "index": 8,
+      "parameter": 2.00413986601289,
+      "amplitude": 0.32989222702194104,
+      "arclength": 1.4726383335688786,
+      "step": 0.2,
+      "arc_residual": 3.032601947339231e-11,
+      "correction_norm": 0.006270705663238788,
+      "boundary_residual": 1.3877787807814457e-16,
+      "defect": 1.3025370917171923e-07
+    },
+    {
+      "index": 9,
+      "parameter": 2.26641842527095,
+      "amplitude": 0.3933957617202625,
+      "arclength": 1.6727919508806683,
+      "step": 0.2,
+      "arc_residual": 6.6719407776361095e-12,
+      "correction_norm": 0.007840313789995747,
+      "boundary_residual": 1.1102230246251565e-16,
+      "defect": 1.3414561926879718e-07
+    },
+    {
+      "index": 10,
+      "parameter": 2.52315060547525,
+      "amplitude": 0.46496514091768876,
+      "arclength": 1.8730461945956427,
+      "step": 0.2,
+      "arc_residual": 3.2999436516689684e-12,
+      "correction_norm": 0.010087721473969826,
+      "boundary_residual": 1.6653345369377348e-16,
+      "defect": 3.389088931414817e-08
+    },
+    {
+      "index": 11,
+      "parameter": 2.77155924924971,
+      "amplitude": 0.5470513927763642,
+      "arclength": 2.073497489823182,
+      "step": 0.2,
+      "arc_residual": 4.371614181764016e-12,
+      "correction_norm": 0.013443279237208887,
+      "boundary_residual": 2.7755575615628914e-17,
+      "defect": 4.8137147187834274e-08
+    },
+    {
+      "index": 12,
+      "parameter": 3.00671737971632,
+      "amplitude": 0.6432503305048708,
+      "arclength": 2.2743684400477084,
+      "step": 0.2,
+      "arc_residual": 5.92215165795551e-12,
+      "correction_norm": 0.018685251984796265,
+      "boundary_residual": 1.1102230246251565e-16,
+      "defect": 6.85826722679658e-08
+    },
+    {
+      "index": 13,
+      "parameter": 3.21935258460085,
+      "amplitude": 0.7587612830889819,
+      "arclength": 2.476206998261072,
+      "step": 0.2,
+      "arc_residual": 8.340106383286638e-12,
+      "correction_norm": 0.027180941453769526,
+      "boundary_residual": 1.1102230246251565e-16,
+      "defect": 9.890163506630007e-08
+    },
+    {
+      "index": 14,
+      "parameter": 3.39173480122787,
+      "amplitude": 0.8999778958736149,
+      "arclength": 2.680309844812251,
+      "step": 0.2,
+      "arc_residual": 1.0757117419046835e-11,
+      "correction_norm": 0.040718201900272706,
+      "boundary_residual": 8.326672684688674e-17,
+      "defect": 1.3783077624710079e-07
+    },
+    {
+      "index": 15,
+      "parameter": 3.49514987376771,
+      "amplitude": 1.0691913581282073,
+      "arclength": 2.888519583909648,
+      "step": 0.2,
+      "arc_residual": 9.555189972587641e-12,
+      "correction_norm": 0.05789037449203586,
+      "boundary_residual": 8.326672684688674e-17,
+      "defect": 1.1999708982434537e-07
+    },
+    {
+      "index": 16,
+      "parameter": 3.50853483933634,
+      "amplitude": 1.2527506268416504,
+      "arclength": 3.098844705054346,
+      "step": 0.2,
+      "arc_residual": 3.7847447398320355e-11,
+      "correction_norm": 0.06508960439018739,
+      "boundary_residual": 2.7755575615628914e-17,
+      "defect": 1.3241864405866738e-07
+    },
+    {
+      "index": 17,
+      "parameter": 3.44819510964042,
+      "amplitude": 1.430437740125133,
+      "arclength": 3.3054726893701263,
+      "step": 0.2,
+      "arc_residual": 3.1061792027387014e-11,
+      "correction_norm": 0.05191458287251232,
+      "boundary_residual": 6.956258079325942e-19,
+      "defect": 1.3667802856440023e-07
+    },
+    {
+      "index": 18,
+      "parameter": 3.34360256797638,
+      "amplitude": 1.5972645543917652,
+      "arclength": 3.508274953692176,
+      "step": 0.2,
+      "arc_residual": 2.115141395364617e-11,
+      "correction_norm": 0.03359700020256474,
+      "boundary_residual": 2.7755575615628914e-17,
+      "defect": 1.2951861932523165e-07
+    },
+    {
+      "index": 19,
+      "parameter": 3.21326583283354,
+      "amplitude": 1.7558674294440335,
+      "arclength": 3.7093642662756947,
+      "step": 0.2,
+      "arc_residual": 1.5666856700846665e-11,
+      "correction_norm": 0.02090243147528237,
+      "boundary_residual": 8.605060650715641e-19,
+      "defect": 1.2702087359801804e-07
+    },
+    {
+      "index": 20,
+      "parameter": 3.06745991530762,
+      "amplitude": 1.9089984238571533,
+      "arclength": 3.909798269019337,
+      "step": 0.2,
+      "arc_residual": 1.1189688065016412e-11,
+      "correction_norm": 0.013182923056525785,
+      "boundary_residual": 1.4576775277756466e-18,
+      "defect": 1.2080950058222588e-07
+    },
+    {
+      "index": 21,
+      "parameter": 2.91232904217276,
+      "amplitude": 2.0586974373544433,
+      "arclength": 4.1099729143633805,
+      "step": 0.2,
+      "arc_residual": 7.429307169459776e-12,
+      "correction_norm": 0.008359942678352073,
+      "boundary_residual": 2.7755575615628914e-17,
+      "defect": 1.3538264207890473e-07
+    },
+    {
+      "index": 22,
+      "parameter": 2.75184006390738,
+      "amplitude": 2.2064761042856795,
+      "arclength": 4.310041130666549,
+      "step": 0.2,
+      "arc_residual": 5.150962989475261e-12,
+      "correction_norm": 0.005224095787000516,
+      "boundary_residual": 1.1102230246251565e-16,
+      "defect": 1.396946591736638e-07
+    },
+    {
+      "index": 23,
+      "parameter": 2.58874100732105,
+      "amplitude": 2.353482933320312,
+      "arclength": 4.510066881936494,
+      "step": 0.2,
+      "arc_residual": 3.8719027983802334e-12,
+      "correction_norm": 0.003209543994813812,
+      "boundary_residual": 2.7755575615628914e-17,
+      "defect": 1.3242290302448416e-07
+    },
+    {
+      "index": 24,
+      "parameter": 2.42506260404063,
+      "amplitude": 2.5006108406794345,
+      "arclength": 4.710079065346653,
+      "step": 0.2,
+      "arc_residual": 2.8526625506231085e-12,
+      "correction_norm": 0.002207603596731494,
+      "boundary_residual": 2.7755575615628914e-17,
+      "defect": 1.3258013602090536e-07
+    },
+    {
+      "index": 25,
+      "parameter": 2.26239372808335,
+      "amplitude": 2.6485654055798067,
+      "arclength": 4.910091620010269,
+      "step": 0.2,
+      "arc_residual": 2.1470603073225902e-12,
+      "correction_norm": 0.0022409872657059393,
+      "boundary_residual": 5.551115123125783e-17,
+      "defect": 1.3109020267871253e-07
+    }
+  ],
+  "peak_rss_bytes": 160940032,
+  "sha256": {
+    "python/wolfsymb/numerics/continuation.py": "e9cdf4ad9460ddf342c96d2ae1c63b12e50f72dbd2caf18387d42bbc85827cc3",
+    "examples/bratu_continuation.py": "91c1afd62542dc6f138076c791ab382061a74087fb689cec89cc081db350871e",
+    "tests/benchmarks/physics_n4b_continuation.py": "ac8e2b1e994f7d9fef92acf445c2a762f95f2e817e357c3f1031f5f2af8e04b7"
+  }
+}

@@ -1,6 +1,6 @@
 # Next numerical round: notebook workflows, missing capabilities and performance
 
-27 October 2026. Original audit baseline: **`30dc40e`**; execution-plan revision at **`489d582`**. Status: **R1–R2 implemented and validated; R3a polynomial events implemented; D1/R3b.1 method study delivered; D2/R3b.2 opt-in real MP Radau is implemented with bounded validation; D3 smooth sensitivities, shooting Jacobians and declared inverse branches are implemented; broader RG/Higgs acceptance, automatic stiff switching, event/reset derivatives and D4b–D10 remain open; D4a machine collocation is delivered**.
+27 October 2026. Original audit baseline: **`30dc40e`**; execution-plan revision at **`489d582`**. Status: **R1–R2 implemented and validated; R3a polynomial events implemented; D1/R3b.1 method study delivered; D2/R3b.2 opt-in real MP Radau is implemented with bounded validation; D3 smooth sensitivities, shooting Jacobians and declared inverse branches are implemented; broader RG/Higgs acceptance, automatic stiff switching, event/reset derivatives and D5–D10 remain open; D4a collocation and bounded D4b machine continuation are delivered**.
 See the [R1 implementation and measurements](physics-round2-r1-ode-formulations.md). This follows the original ten stages and their
 performance follow-ups. It does not reopen already completed root, interpolation,
 ODE, quadrature or spectral engines as if they were absent.
@@ -588,3 +588,14 @@ work/storage limits. Normalized modes, boundary layers and Bratu solutions from
 separate guesses pass bounded tests. This supersedes the earlier scheduling
 notes: D4b pseudo-arclength continuation is next; fold tracking, automatic branch
 identity and MP collocation are not delivered by D4a.
+
+
+## D4b delivery — 28 October 2026
+
+[N4b/D4b](physics-n4b-continuation.md) follows a real one-parameter BVP family
+through the Bratu fold with secant prediction, residual-checked collocation,
+independent arclength checks and bounded step retries/storage. This supersedes
+the preceding “D4b is next” note. Trace IDs and sampled turning intervals are
+explicitly numerical bookkeeping, not proofs of uniqueness or certified folds.
+MP collocation and branch switching remain open. The next N-series numerical
+packet is N5 MP throughput; D5/D6 quadrature remains mapped to N7.

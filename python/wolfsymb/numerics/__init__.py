@@ -34,3 +34,6 @@ __all__ += ['inverse_branch','InverseBranch']
 
 from .bvp import BVPSolution, solve_bvp
 __all__ += ['BVPSolution', 'solve_bvp']
+
+from .continuation import BVPBranch, BVPBranchPoint, BVPContinuationAttempt, continue_bvp
+__all__ += ["BVPBranch", "BVPBranchPoint", "BVPContinuationAttempt", "continue_bvp"]

@@ -87,3 +87,15 @@ Prefer adapter reuse where it is sound and small. For novel algorithms, publish
 a failed or negative experiment as such; it still informs the plan. No source
 citation is evidence that an unimplemented feature is available or that WolfSymb
 will match a paper's hardware-dependent speedup.
+
+
+## N4 implementation update — 28 October 2026
+
+N4a uses installed SciPy collocation. [N4b](physics-n4b-continuation.md) now adds
+an authored one-parameter secant/arclength layer, informed by the BifurcationKit
+PALC documentation reviewed on 28 October 2026 (documentation generated
+22 October 2026). This adopts the established method, not BifurcationKit or AUTO
+source/runtime dependencies. Bounded caching reuses only reference spline values
+within one corrector. Broader branch discovery, stability and MP method studies
+remain proposals. Other entries in this research register retain their stated
+proposal/experiment status.
