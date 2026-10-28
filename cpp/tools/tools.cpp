@@ -518,7 +518,39 @@ struct UPoly {
     const Expr& lead() const { return c.back(); }
 };
 
-Expr kcanon(const Expr& e) { return is_number(e) ? e : together(e); }
+// Coefficient-swell guard (W10-16). The coefficients are rational functions in the other symbols, canonicalised by
+// together() (a multivariate gcd inside FLINT that cannot be interrupted). The extended Euclid of pinvmod over
+// Q(params) swells roughly twofold per step, so a few steps past the point where the operand is hopeless one call
+// ran for seconds and above 1.5 GB, deaf to the time budget. The operand's tree size (counted with early exit, so
+// the check is O(limit) even on a heavily shared DAG) is compared with a fixed limit before the call: successful
+// calls in the apart differential never exceed 45 000 nodes, the limit is 200 000.
+constexpr long kApartCoeffNodes = 200000;
+
+bool tree_size_within(const Expr& e, long& left) {
+    if (--left < 0) return false;
+    switch (e.kind()) {
+        case Kind::Add:
+        case Kind::Mul:
+        case Kind::Call:
+            for (const Expr& a : args_view(e))
+                if (!tree_size_within(a, left)) return false;
+            return true;
+        case Kind::Pow:
+            return tree_size_within(as<PowNode>(e).base, left) && tree_size_within(as<PowNode>(e).exp, left);
+        default:
+            return true;
+    }
+}
+
+Expr kcanon(const Expr& e) {
+    if (is_number(e)) return e;
+    check_deadline();
+    long left = kApartCoeffNodes;
+    if (!tree_size_within(e, left))
+        throw ExpansionBudgetExceeded("apart: a coefficient grew beyond " + std::to_string(kApartCoeffNodes) +
+                                      " nodes (extended Euclid over a multivariate coefficient field)");
+    return together(e);
+}
 Expr kadd(const Expr& a, const Expr& b) { return kcanon(add(a, b)); }
 Expr ksub(const Expr& a, const Expr& b) { return kcanon(sub(a, b)); }
 Expr kmul(const Expr& a, const Expr& b) { return kcanon(mul(a, b)); }

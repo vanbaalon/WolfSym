@@ -844,6 +844,10 @@ MoveResult op_try(const Expr& target, Op op_in, const Expr& var, SearchCache& ca
         if (op == kFactor && plain_linear(target)) return op_cached(target, kFactorTerms, Expr(), cache);
         if (op == kFactor) return factor_shared(target, cache);
         if (op == kApart) return apart_shared(target, var, cache);
+        if (op >= kTrigSin && op <= kTrigCosh) {   // "nothing to rewrite" is an empty value, not an exception
+            std::optional<Expr> r = pythagoras_try(target, kOpNames[op] + 5);   // "trig_" + sin|cos|sinh|cosh
+            return r ? *r : Expr();
+        }
         if (op == kCollect && var) {   // collect expands first: share the expand move's value
             check_same_context(target, var);
             return collect_expanded(target, op_cached(target, kExpand, Expr(), cache), {var});

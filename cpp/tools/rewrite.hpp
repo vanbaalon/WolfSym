@@ -2,6 +2,9 @@
 // values allowed by the symbols' declared assumptions.
 #pragma once
 
+#include <optional>
+#include <string>
+
 #include "expr/expr.hpp"
 
 namespace wolfsymb {
@@ -20,5 +23,8 @@ Expr apply_assumptions(const Expr& e);
 // other's, then expand. to = "sin" rewrites cos^n, "cos" rewrites sin^n, "sinh" rewrites
 // cosh^n, "cosh" rewrites sinh^n.
 Expr pythagoras(const Expr& e, const std::string& to);
+// pythagoras without the exception for "nothing to rewrite" (no power of the function to replace): nullopt then
+// (the simplify search probes this move on many subexpressions). An unknown target still throws.
+std::optional<Expr> pythagoras_try(const Expr& e, const std::string& to);
 
 }  // namespace wolfsymb

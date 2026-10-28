@@ -175,7 +175,7 @@ Expr apply_assumptions(const Expr& e) {
     });
 }
 
-Expr pythagoras(const Expr& e, const std::string& to) {
+std::optional<Expr> pythagoras_try(const Expr& e, const std::string& to) {
     Context* ctx = e.ctx();
     Builtin from, other;
     int sgn;  // from^2 = 1 + sgn other^2... cos^2 = 1 - sin^2, sin^2 = 1 - cos^2, cosh^2 = 1 + sinh^2, sinh^2 = cosh^2 - 1
@@ -198,8 +198,14 @@ Expr pythagoras(const Expr& e, const std::string& to) {
         Expr base = pow_si(sq, k / 2);
         return k % 2 ? mul(base, as<PowNode>(n).base) : base;
     });
-    if (!changed) throw UnsupportedDomainError("pythagoras: nothing to rewrite");
+    if (!changed) return std::nullopt;
     return expand(r);
+}
+
+Expr pythagoras(const Expr& e, const std::string& to) {
+    std::optional<Expr> r = pythagoras_try(e, to);
+    if (!r) throw UnsupportedDomainError("pythagoras: nothing to rewrite");
+    return *r;
 }
 
 }  // namespace wolfsymb
