@@ -55,6 +55,22 @@ def scan(e):
     return rad, gam
 
 
+_LATE: list = []
+
+
+def _late():
+    """(assumptions, specialvalues, powsimp, denest, gammasimp) modules, bound at the first call (they import api, and a
+    function-level import costs about a microsecond per name on the per-call path)."""
+    from . import assumptions, denest, gammasimp, powsimp, specialvalues
+    _LATE[:] = [assumptions, specialvalues, powsimp, denest, gammasimp]
+    return _LATE
+
+
+def _LATE_A():
+    """The assumptions module (bound at the first call)."""
+    return (_LATE or _late())[0]
+
+
 def pre_simplify(e, *, denest=True, rationalize=None, gamma=True, facts=None, powsimp=True, post=False, rules=True):
     """(expression, conditions): the expression after the enabled passes.
 
@@ -64,8 +80,7 @@ def pre_simplify(e, *, denest=True, rationalize=None, gamma=True, facts=None, po
     if rationalize is None:
         rationalize = "numeric"
     if powsimp:
-        from .powsimp import powsimp as _powsimp
-        e = _powsimp(e, facts, strict=not post)     # before the search only merges that shrink
+        e = (_LATE or _late())[2].powsimp(e, facts, strict=not post)     # before the search only merges that shrink
     if rules:
         e = apply_rules(e, facts)
     if not (denest or gamma or rationalize):
@@ -73,12 +88,10 @@ def pre_simplify(e, *, denest=True, rationalize=None, gamma=True, facts=None, po
     rad, gam = scan(e)
     conditions: list = []
     if gam and gamma:
-        from .gammasimp import gamma_simplify
-        e = gamma_simplify(e, facts=facts)
+        e = (_LATE or _late())[4].gamma_simplify(e, facts=facts)
         rad = rad or scan(e)[0]
     if rad and (denest or rationalize):
-        from .denest import simplify_pass
-        e, conditions = simplify_pass(e, denest_on=bool(denest), rationalize=rationalize)
+        e, conditions = (_LATE or _late())[3].simplify_pass(e, denest_on=bool(denest), rationalize=rationalize)
     return e, conditions
 
 
@@ -143,8 +156,7 @@ def symbol_subs(e, facts):
     key = (frozenset(syms), facts)
     got = _SUBS.get(key)
     if got is None:
-        from .assumptions import symbol_substitutions
-        got = symbol_substitutions(e, facts)
+        got = (_LATE or _late())[0].symbol_substitutions(e, facts)
         if len(_SUBS) > 256:
             _SUBS.clear()
         _SUBS[key] = got
@@ -369,8 +381,7 @@ def _memo_key(base, assumptions):
             fp = facts_for(assumptions).fingerprint
         except Exception:  # noqa: BLE001  (invalid assumptions: let the real call raise)
             return None
-    from .specialvalues import registry_version
-    return (base, fp, registry_version())
+    return (base, fp, (_LATE or _late())[1].registry_version())
 
 
 # ``Assumptions(current_assumptions(), assumptions)`` for an explicit ``assumptions=`` argument, built once per (active
@@ -390,7 +401,8 @@ def _facts_key(a):
 
 def facts_for(assumptions):
     """The active facts combined with ``assumptions`` (``current_assumptions()`` itself when it is None)."""
-    from .assumptions import Assumptions, current_assumptions
+    A = (_LATE or _late())[0]
+    Assumptions, current_assumptions = A.Assumptions, A.current_assumptions
     cur = current_assumptions()
     if assumptions is None:
         return cur

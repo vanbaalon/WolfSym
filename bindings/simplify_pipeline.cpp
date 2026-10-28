@@ -22,6 +22,7 @@
 #include "simplify/pipeline.hpp"
 #include "simplify/powsimp.hpp"
 #include "simplify/rules_db.hpp"
+#include "simplify/valueprobe.hpp"
 #include "zerotest/facts.hpp"
 
 namespace nb = nanobind;
@@ -312,6 +313,19 @@ void bind_simplify_pipeline(nb::module_& m) {
         }
         auto [rad, gam] = scan(e, it->second.second);
         return nb::make_tuple(nb::bool_(rad), nb::bool_(gam));
+    });
+    // simp_values_possible(e, sv_heads): (special_values may change e, exact_values may change e); see valueprobe.hpp
+    m.def("simp_values_possible", [](const Expr& e, nb::handle sv_heads) {
+        StageScope stage;
+        static auto* sets = new std::unordered_map<PyObject*, std::pair<nb::object, const HeadSet*>>();
+        auto it = sets->find(sv_heads.ptr());
+        if (it == sets->end()) {
+            std::vector<std::string> names;
+            for (nb::handle h : sv_heads) names.push_back(nb::cast<std::string>(h));
+            it = sets->emplace(sv_heads.ptr(), std::make_pair(nb::borrow(sv_heads), heads_of_names(names))).first;
+        }
+        auto [sv, ex] = values_possible(e, it->second.second);
+        return nb::make_tuple(nb::bool_(sv), nb::bool_(ex));
     });
     m.def("simp_refine_needed", [](const Expr& e) {
         StageScope stage;

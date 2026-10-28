@@ -2277,7 +2277,8 @@ def simplify(expr, propose=None, estimate=None, measure: str = "leaf_count",
     Results are memoised (wolfsymb.simplifyext.memo_get: key, bounds and bypass rules are documented there).
     """
     if not (report or propose or estimate or modulo is not None or budget is not None) and isinstance(expr, Expr):
-        from .simplifyext import memo_get, memo_put, top_call
+        _X = (_SL or _simp_late()).X
+        memo_get, memo_put, top_call = _X.memo_get, _X.memo_put, _X.top_call
         _mk = (expr, measure, max_states, max_candidates, patience, denest, rationalize, gamma, powsimp, moves, full)
         _hit = memo_get(_mk, assumptions)
         if _hit is not None:
@@ -2292,26 +2293,37 @@ def simplify(expr, propose=None, estimate=None, measure: str = "leaf_count",
                           assumptions, denest, rationalize, gamma, powsimp, modulo, moves, full)
 
 
+_SL = None
+
+
+def _simp_late():
+    """The stage modules of simplify (they import api, so they are bound at the first call, not at import)."""
+    global _SL
+    import types
+    from . import assumptions, simplifyext, simppipe, simpsearch, simprules, specialvalues, trig
+    _SL = types.SimpleNamespace(A=assumptions, X=simplifyext, P=simppipe, Q=simpsearch, R=simprules, V=specialvalues,
+                                T=trig)
+    return _SL
+
+
 def _simplify_impl(expr, propose, estimate, measure, budget, max_states, max_candidates, patience, report,
                    assumptions, denest, rationalize, gamma, powsimp, modulo, moves, full, value_only=False):
-    from .assumptions import Assumptions, current_assumptions, _refine, _report, symbol_substitutions
+    _L = _SL or _simp_late()        # the stage modules, imported once (a function-level import costs ~1 us per name)
+    _refine, _report = _L.A._refine, _L.A._report
     original = _as_expr(expr)
-    from .simplifyext import facts_for as _facts_for       # cached Assumptions(current_assumptions(), assumptions)
-    facts = _facts_for(assumptions)
+    facts = _L.X.facts_for(assumptions)       # cached Assumptions(current_assumptions(), assumptions)
     if not (report or propose or estimate or modulo is not None) and measure == "leaf_count":
-        from .simplifyext import early_value as _early_value    # a constant polynomial in sin, cos (one kernel call)
-        _ev = _early_value(original, facts)
+        _ev = _L.X.early_value(original, facts)    # a constant polynomial in sin, cos (one kernel call)
         if _ev is not None:
             return _ev
-    from .simplifyext import refine_needed as _refine_needed, symbol_subs as _symbol_subs
+    _refine_needed, _symbol_subs = _L.X.refine_needed, _L.X.symbol_subs
     e = _refine(original, facts) if _refine_needed(original) else original
     _ext = dict(denest=denest, rationalize=rationalize, gamma=gamma, powsimp=powsimp, facts=facts)
-    from .simplifyext import pre_simplify as _pre_simplify
+    _pre_simplify = _L.X.pre_simplify
     e, _pre_conditions = _pre_simplify(e, **_ext)
     forward = _symbol_subs(e, facts)
     if not (forward or report or propose or estimate or modulo is not None) and measure == "leaf_count":
-        from .simplifyext import fast_path as _fast_path      # cheap tiers before the search (W6-4)
-        _fp = _fast_path(e)
+        _fp = _L.X.fast_path(e)      # cheap tiers before the search (W6-4)
         if _fp is not None:
             return _fp
     back = {v: k for k, v in forward.items()}
@@ -2326,7 +2338,7 @@ def _simplify_impl(expr, propose, estimate, measure, budget, max_states, max_can
         if measure == "leaf_count":
             r["cost_after"] = leaf_count(_post)
     if moves and measure == "leaf_count":  # rule moves and equivalence cancellation (wolfsymb.simpsearch)
-        from .simpsearch import extend as _extend, FULL as _FULL, SIMPLE as _SIMPLE
+        _extend, _FULL, _SIMPLE = _L.Q.extend, _L.Q.FULL, _L.Q.SIMPLE
         _inner = lambda x: substitute(_simplify_search(substitute(x, forward) if forward else x, propose, estimate,
                                                        measure, budget, 40, 32, 15), back if back else {})
         _trace = []
@@ -2385,15 +2397,18 @@ def _simplify_search(expr, propose=None, estimate=None, measure: str = "leaf_cou
     """
     e = _as_expr(expr)
     seconds = budget.seconds if budget is not None and budget.seconds is not None else 60.0
-    from .simplifyext import kernel_patience as _kernel_patience
-    from .simprules import TRIG_HEADS as _TRIG_HEADS, has_heads as _has_heads     # per-call head memo (same answers)
-    from .specialvalues import call_heads as _sv_heads, special_values as _special_values
-    if _has_heads(e, _sv_heads()):
+    _L = _SL or _simp_late()
+    _kernel_patience = _L.X.kernel_patience
+    _TRIG_HEADS, _has_heads = _L.R.TRIG_HEADS, _L.R.has_heads     # per-call head memo (same answers)
+    _sv_heads, _special_values = _L.V.call_heads, _L.V.special_values
+    _values_possible = _L.P.values_possible       # C++ probe: False when neither stage can match
+    _sv_may, _ex_may = _values_possible(e)
+    if _sv_may and _has_heads(e, _sv_heads()):
         e = _special_values(e)      # registry of special values (wolfsymb.specialvalues, plan C4)
-    if _has_heads(e, _EXACT_VALUE_HEADS):
+        _ex_may = _values_possible(e)[1]
+    if _ex_may and _has_heads(e, _EXACT_VALUE_HEADS):
         # exact values with nested radicals (sin(pi/12), atan(2 - sqrt(3)), polygamma(1, 1/4)): wolfsymb.trig
-        from .trig import exact_values
-        e = exact_values(e)
+        e = _L.T.exact_values(e)
     patience = _kernel_patience(patience, e)    # "auto" -> the kernel's plateau rule (cpp/tools/simplify.cpp)
     r = _core.simplify(e, propose, estimate, measure, float(seconds),
                        int(max_states), int(max_candidates), int(patience))
@@ -2402,16 +2417,14 @@ def _simplify_search(expr, propose=None, estimate=None, measure: str = "leaf_cou
         alt = _core.simplify(_reciprocal_to_sin_cos(r["value"]), propose, estimate, measure, float(seconds),
                              int(max_states), int(max_candidates), int(patience))["value"]
         if _has_heads(alt, _TRIG_HEADS):
-            from .trig import trig_simplify
-            t = trig_simplify(alt)
+            t = _L.T.trig_simplify(alt)
             alt = t if leaf_count(t) < leaf_count(alt) else alt
         if leaf_count(alt) < leaf_count(r["value"]):
             r["trace"] = list(r["trace"]) + [{"action": "reciprocal_trig", "result": alt}]
             r["value"] = alt
     if measure == "leaf_count" and _has_heads(r["value"], _TRIG_HEADS):
         # Trigonometric forms: expansion, reduction and the exponential zero test (wolfsymb.trig).
-        from .trig import trig_simplify
-        t = trig_simplify(r["value"])
+        t = _L.T.trig_simplify(r["value"])
         if leaf_count(t) < leaf_count(r["value"]):
             r["trace"] = list(r["trace"]) + [{"action": "trig_simplify", "result": t}]
             r["value"] = t

@@ -764,12 +764,11 @@ def extend(e, facts, search, lim: SearchLimits = SIMPLE, rule_moves_on=True, equ
     ``search(expr) -> expr`` is the kernel search with the assumption symbols in place; it runs after every move. Never
     returns something larger than ``e``."""
     clock = _Clock(lim.seconds)
-    from .assumptions import current_assumptions
-    from .simplifyext import scope
+    from . import simplifyext as _X
     try:
-        if facts is current_assumptions():      # already the active scope (assuming would rebuild the same facts)
+        if facts is _X._LATE_A().current_assumptions():      # already the active scope (assuming would rebuild the same facts)
             return _extend(e, facts, search, lim, clock, rule_moves_on, equivalence, trace)
-        with scope(facts):
+        with _X.scope(facts):
             return _extend(e, facts, search, lim, clock, rule_moves_on, equivalence, trace)
     except (ValueError, TypeError, ArithmeticError, KeyError, IndexError):
         return e        # an unsupported shape: the second stage is optional, the first stage's result stands
