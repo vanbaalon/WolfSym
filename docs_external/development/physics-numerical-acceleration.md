@@ -340,3 +340,15 @@ and gains up to 2.92× cold / 3.56× warm. Mathematica Automatic remains faster 
 and the 50-digit accepted comparison. Native RHS/Jacobian execution is next;
 recent adaptive-order and stage-parallel low-rank methods have separate research
 and conditioning/dense-error gates in the updated literature register.
+
+
+## N5f native expressions (28 October 2026)
+
+[N5f](physics-n5f-native-expressions.md) moves supported ordered real expression
+tapes and batched state-Jacobian values into C++/FLINT. Automatic RHS dispatch
+requires at least 32 nodes and a square or reciprocal; small/affine expressions
+retain the portable evaluator. Prepared nonlinear vectors improve 4.32–5.83×,
+while the measured 32-state nonlinear solve improves 1.09× and other full-solve
+controls remain approximately flat. The 1024-output vector and 180-row coupled
+control stay within measured memory limits. Guarded native factor preparation
+remains the main coupled-system cost; stage reductions need separate validation.

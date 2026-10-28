@@ -902,3 +902,20 @@ macOS ARM64 / VS Code 1.142.0; it does not qualify a Wolfbook or WolfSymb releas
 - Mathematica NDSolveValue supplies an independent, separately executed benchmark
   through Wolfbook. Both remain outside the solver and distribution. See the
   [N5e report](physics-n5e-radau-tableau.md) for accepted and failed controls.
+
+
+## N5f native ODE expression evaluation (28 October 2026)
+
+- Fredrik Johansson and FLINT contributors provide existing [arf](https://flintlib.org/doc/arf.html)
+  rounded addition, multiplication and division (tested FLINT 3.6.0). Existing
+  dependency notices/licenses continue to apply.
+- CPython public integer-byte APIs, mpmath represented points and nanobind provide
+  the reused N5a bridge. Existing ordered DAG lowering supplies operand order and
+  constants; symbolic differentiation supplies state-Jacobian expressions.
+- The bounded native tape, per-solve preparation, selective dispatch, sparse
+  derivative batching and fallback handling are authored integration work. No
+  upstream source is copied, newly vendored or installed. This is not a new
+  integration algorithm, JIT backend or certified computation.
+- Mathematica NDSolveValue is a separate reference through the existing Wolfbook
+  kernel; neither tool is bundled. See the [N5f report](physics-n5f-native-expressions.md)
+  for measured scope and the remaining native factorization bottleneck.

@@ -1,0 +1,125 @@
+{
+  "version": "15.0.1 for Mac OS X ARM (64-bit) (July 2, 2026)",
+  "date": "2026-10-28",
+  "scope": "symbolic preparation + NDSolveValue + 64 full-state outputs; analytic oracle outside timing; one warm-up and three measured runs; 15 seconds / 512 MiB additional memory per run",
+  "cases": [
+    {
+      "states": 2,
+      "digits": 30,
+      "stages": 9,
+      "goal": 26,
+      "method": "Automatic",
+      "status": "passed",
+      "median_seconds": 0.006568,
+      "runs": [
+        {
+          "seconds": 0.006568,
+          "max_error": "3.09026058300847260291805497151528`4.516068639912221*^-26",
+          "passed": true,
+          "output_values": 128
+        },
+        {
+          "seconds": 0.005425,
+          "max_error": "3.09026058300847260291805497151528`4.516068639912221*^-26",
+          "passed": true,
+          "output_values": 128
+        },
+        {
+          "seconds": 0.007864,
+          "max_error": "3.09026058300847260291805497151528`4.516068639912221*^-26",
+          "passed": true,
+          "output_values": 128
+        }
+      ]
+    },
+    {
+      "states": 2,
+      "digits": 30,
+      "stages": 9,
+      "goal": 26,
+      "method": "Extrapolation",
+      "status": "passed",
+      "median_seconds": 0.037344,
+      "runs": [
+        {
+          "seconds": 0.041136,
+          "max_error": "1.226255887807634537270108212326`2.130976323938735*^-28",
+          "passed": true,
+          "output_values": 128
+        },
+        {
+          "seconds": 0.037184,
+          "max_error": "1.226255887807634537270108212326`2.130976323938735*^-28",
+          "passed": true,
+          "output_values": 128
+        },
+        {
+          "seconds": 0.037344,
+          "max_error": "1.226255887807634537270108212326`2.130976323938735*^-28",
+          "passed": true,
+          "output_values": 128
+        }
+      ]
+    },
+    {
+      "states": 32,
+      "digits": 30,
+      "stages": 17,
+      "goal": 26,
+      "method": "Automatic",
+      "status": "passed",
+      "median_seconds": 0.042389,
+      "runs": [
+        {
+          "seconds": 0.047338,
+          "max_error": "3.09026058300847260291805497151528`4.516068639912221*^-26",
+          "passed": true,
+          "output_values": 2048
+        },
+        {
+          "seconds": 0.041593,
+          "max_error": "3.09026058300847260291805497151528`4.516068639912221*^-26",
+          "passed": true,
+          "output_values": 2048
+        },
+        {
+          "seconds": 0.042389,
+          "max_error": "3.09026058300847260291805497151528`4.516068639912221*^-26",
+          "passed": true,
+          "output_values": 2048
+        }
+      ]
+    },
+    {
+      "states": 32,
+      "digits": 30,
+      "stages": 17,
+      "goal": 26,
+      "method": "Extrapolation",
+      "status": "passed",
+      "median_seconds": 0.564251,
+      "runs": [
+        {
+          "seconds": 0.564251,
+          "max_error": "1.226255887807634537270108212326`2.130976323938735*^-28",
+          "passed": true,
+          "output_values": 2048
+        },
+        {
+          "seconds": 0.478261,
+          "max_error": "1.226255887807634537270108212326`2.130976323938735*^-28",
+          "passed": true,
+          "output_values": 2048
+        },
+        {
+          "seconds": 0.584715,
+          "max_error": "1.226255887807634537270108212326`2.130976323938735*^-28",
+          "passed": true,
+          "output_values": 2048
+        }
+      ]
+    }
+  ],
+  "source_sha256": "03246c066942e3e01d436dd8c6e6fa189254971eed11ffed137fb330c32c1cfb",
+  "wolfbook_operation": "7ae46785-5359-4575-aa1a-8d3bf1129b98"
+}

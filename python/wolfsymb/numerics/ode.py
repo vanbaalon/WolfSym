@@ -382,9 +382,19 @@ def solve_ivp(system, interval, initial, *, digits=15, method='auto', rtol=None,
         if min(rt,at)<=1000*c.eps:raise UnsupportedDomainError('Radau tolerances are below guarded arithmetic precision')
         result._c=c;result.backend='Radau MP'
     if system.function.precision_limit is not None and system.function.precision_limit<digits:raise UnsupportedDomainError('RHS precision is below requested ODE precision')
+    native_rhs=None;native_jacobian=None;native_stats=None
+    if mp_radau and system.rhs is not None:
+        from .ode_native import Evaluator,statistics,state_jacobian
+        native_stats=statistics();native_rhs=Evaluator(system.function,c,native_stats,'rhs',automatic=True)
+        if native_rhs.program is None:native_rhs=None
+        native_jacobian=state_jacobian(system,c,native_stats)
     def rhs(t,state,ctx=c):
         if result.evaluations>=max_evaluations:raise _WorkLimit('evaluation_limit')
-        result.evaluations+=1;return system.values(t,state,ctx,digits)
+        result.evaluations+=1
+        if native_rhs is not None and ctx is c:
+            value=native_rhs([t,*state])
+            if value is not None:return value
+        return system.values(t,state,ctx,digits)
     initial_rhs=rhs(a,y)  # Singular initial points are invalid problems, not successful partial solutions.
     if mp_radau and any(c.im(v) for v in initial_rhs):raise UnsupportedDomainError('MP Radau currently supports real right-hand sides only')
     evs=tuple(events)
@@ -473,6 +483,17 @@ def solve_ivp(system, interval, initial, *, digits=15, method='auto', rtol=None,
                 def implicit_rhs(x,v):return rhs(mp_sided(x,c),v)
                 def implicit_jac(x,v):
                     x=mp_sided(x,c)
+                    if native_jacobian is not None:
+                        evaluator,positions=native_jacobian;values=evaluator([x,*v])
+                        if values is not None:
+                            if diagonal_jacobian is not None:
+                                row=[c.zero]*system.dimension
+                                for (i,j),value in zip(positions,values):row[i]=value
+                                return True,row,'symbolic diagonal'
+                            J=[[c.zero]*system.dimension for _ in range(system.dimension)]
+                            for (i,j),value in zip(positions,values):J[i][j]=value
+                            diagonal=all(value==0 or i==j for (i,j),value in zip(positions,values))
+                            return diagonal,([row[i] for i,row in enumerate(J)] if diagonal else J),'symbolic'
                     if diagonal_jacobian is not None:
                         return True,diagonal_jacobian._values([x,*v],c,digits),'symbolic diagonal'
                     estimate=system.function._jacobian([x,*v],c,digits,evaluate=lambda z:rhs(x,z[1:]))
@@ -482,6 +503,7 @@ def solve_ivp(system, interval, initial, *, digits=15, method='auto', rtol=None,
                 if implicit is None:implicit=Radau(c,stages,implicit_rhs,implicit_jac,result,rt,at)
                 else:
                     implicit.rhs=implicit_rhs;implicit.jacobian=implicit_jac;implicit.clear_factors()
+                if native_stats is not None:implicit.info['native_expressions']=native_stats
                 sample=implicit_rhs(t,y)
                 ratios=[max(abs(v),at/rt)/abs(f) for v,f in zip(y,sample) if f]
                 h=direction*min(cap,abs(stop-t)/8,min(ratios)/100 if ratios else abs(stop-t)/8)

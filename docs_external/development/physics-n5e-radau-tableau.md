@@ -146,3 +146,11 @@ matrix residuals, conditioning, nonlinear controls and memory-bounded sparse PDE
 fixtures before lifting the 256-row coupled-system limit. Adaptive order and
 embedded estimators require dense-output error qualification; endpoint order
 2s−1 alone cannot replace the current sampled dense checks.
+
+
+## Follow-up
+
+[N5f](physics-n5f-native-expressions.md) adds bounded native ordered RHS evaluation
+and batched state-only Jacobians. Small/affine RHS expressions remain portable
+under conservative automatic dispatch. This narrows the Python boundary but
+leaves the larger native factor-preparation cost for a structured-stage study.

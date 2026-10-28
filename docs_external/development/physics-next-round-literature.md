@@ -175,3 +175,15 @@ or low-rank stage correction. No project source is copied or installed. Stronger
 methods remain explicit research gates rather than reasons to remove existing
 accuracy/resource checks. Native RHS/Jacobian execution is the next migration
 packet; stage reductions should be qualified separately.
+
+
+## N5f execution boundary (28 October 2026)
+
+[N5f](physics-n5f-native-expressions.md) implements a bounded native ordered
+arithmetic tape and batched state-only Jacobians, using existing FLINT arf and
+WolfSymb DAG lowering. It adopts no new solver algorithm. Prepared nonlinear
+expression gains exceed whole-solve gains because guarded factor preparation
+still dominates coupled controls. Automatic dispatch excludes small/affine RHS
+graphs after mixed full-solve timing results. The N5e stage-parallel/low-rank
+research gates remain the next structural optimization study, with no removal
+of original-matrix residual or conditioning checks.

@@ -1,6 +1,6 @@
 # Next development round: live calculations and numerical physics
 
-27 October 2026. Planning baseline: `d7faec0`. **N1 output and the bounded N2 browser runtime are implemented; N3a ODE stepping/parameter scans and N3b bounded iteration observers are implemented; N4a machine collocation and N4b one-parameter continuation are implemented; N5a dyadic MP dense output, N5b real polynomial/rational Taylor kernels, N5c native MP Radau linear algebra and N5d stage/dense kernels and N5e guarded tableau construction/reuse are implemented; broader N3 coverage, a live BVP explorer, MP collocation, the rest of N5 and N6–N10 remain proposals.**
+27 October 2026. Planning baseline: `d7faec0`. **N1 output and the bounded N2 browser runtime are implemented; N3a ODE stepping/parameter scans and N3b bounded iteration observers are implemented; N4a machine collocation and N4b one-parameter continuation are implemented; N5a dyadic MP dense output, N5b real polynomial/rational Taylor kernels, N5c native MP Radau linear algebra, N5d stage/dense kernels, N5e guarded tableau construction/reuse and N5f bounded native expressions are implemented; broader N3 coverage, a live BVP explorer, MP collocation, the rest of N5 and N6–N10 remain proposals.**
 See the [N1 delivery report](physics-n1-live-output.md) and
 [live-output guide](../live-calculations.md) for the tested scope.
 This updates delivery priorities after D3; it does not renumber the original
@@ -95,8 +95,11 @@ solves and residual checks in C++. [N5d stage/dense kernels](physics-n5d-radau-s
 buffers and dense polynomials, with portable-order rounding and lazy coefficient
 export. [N5e guarded tableau construction and bounded reuse](physics-n5e-radau-tableau.md)
 now reduce cold and repeated preparation costs. Python still owns Newton/adaptive
-orchestration, callbacks and Gauss–Jacobi node generation. Next qualify native RHS/Jacobian execution,
-then move a complete Newton trial behind one native call. Stage transformations
+orchestration, callbacks and Gauss–Jacobi node generation.
+[N5f](physics-n5f-native-expressions.md) now supports a bounded ordered native
+RHS subset and batched state Jacobians, with conservative automatic dispatch.
+Next study structured stage factors against original-system residuals; broader
+expression coverage and a complete native Newton trial remain separate work. Stage transformations
 and graph-block decomposition remain open. Keep callback and old-extension
 fallbacks and qualify each boundary independently.
 Native acceleration requires a rebuilt extension; older
