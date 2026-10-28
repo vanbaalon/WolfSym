@@ -775,3 +775,5 @@ Get more detail on demand:
 - pochhammer(a, n) — the rising factorial a (a + 1…
 - gcd(a, b, ...) — the greates
 N5c: docs_external/development/physics-n5c-radau-native.md records native MP Radau assembly, guarded reusable LU and correction residuals, portable fallback, full-output benchmarks and credits. Python still owns adaptive/Newton orchestration; staged native migration is documented.
+
+N5d: docs_external/development/physics-n5d-radau-stages.md records native MP Radau stage buffers, residual/update arithmetic and dense polynomials, rounding-compatible fallbacks, full-output comparisons, large-state tests and credits. Tableau generation and RHS/Jacobian/adaptive orchestration remain Python.

@@ -316,3 +316,14 @@ Newton trial for supported compiled RHS/Jacobians. Preserve exact input precisio
 abort boundaries and a tested portable fallback at each step. Do not describe the
 solver as fully native; the [N5c report](physics-n5c-radau-native.md) records the
 actual boundary and full-output comparisons.
+
+## N5d stage and dense kernels (28 October 2026)
+
+[N5d](physics-n5d-radau-stages.md) now moves stage residuals, scales, correction
+norms/updates and Radau dense preparation/evaluation into C++/FLINT arf. Native
+buffers survive Newton iterations; dense polynomials own their coefficients and
+export them lazily. Operation-order comparisons and exponent-spread fallbacks
+preserve the portable calculation. Tableau construction, callbacks and adaptive
+orchestration remain Python; the earlier N5c migration outline is now partly done.
+Next profile bounded tableau reuse and native RHS/Jacobian execution before moving
+an entire Newton trial. The report includes full-output and large-stage benchmarks.

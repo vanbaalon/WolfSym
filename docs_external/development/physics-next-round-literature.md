@@ -143,3 +143,17 @@ before adopting that reduction. This remains a design lead, not delivered code.
 No SciPy source was copied. First migrate the remaining profiled stage arithmetic
 and dense-output kernels; then evaluate structured transforms and Jacobian graph
 blocks separately against the untransformed matrix at high precision.
+
+## N5d arithmetic boundary (28 October 2026)
+
+The [N5d adapter](physics-n5d-radau-stages.md) uses existing FLINT arf arithmetic and
+`arf_sum`, with individual products rounded before summation, to preserve the
+portable stage and dense arithmetic. This is a native implementation of existing
+operations, not a new collocation or summation algorithm. See the
+[arf reference](https://flintlib.org/doc/arf.html) and the installed FLINT 3.6.0 API.
+Inspection of [mpmath 1.3.0's mpf_sum](https://github.com/mpmath/mpmath/blob/1.3.0/mpmath/libmp/libmpf.py)
+showed that extreme exponent spreads can discard terms. The native adapter limits
+the spread between canonical product exponents to twice the context bit precision;
+otherwise it falls back to the portable computation. It does not silently replace
+that behavior with a different summation result. No upstream implementation source
+was copied. Structured stage transforms remain a separately qualified future method.

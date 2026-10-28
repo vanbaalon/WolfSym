@@ -1,0 +1,1970 @@
+{
+  "parent": "9ee8d2d4a48566ab2ba73a19951f87a370b3f744",
+  "python": "3.14.6",
+  "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+  "native_sha256": "0573a0c123469c92ff379395e58592b81ca83271a634902109d18117df40638f",
+  "source_sha256": {
+    "python/wolfsymb/numerics/ode_radau.py": "84af97eeb823083c1396275f826ec5162c02c8d0d317dcbb70b8adb22bfdfbcc",
+    "bindings/numeric_linear.cpp": "5c5689c8035f9f49109aca9b046aa221749f77ee44b7be7af8d0f7dccd519374",
+    "bindings/numeric_radau.hpp": "f82dc75c417c721bbbcb71696c7ac517abf929bfe115742ed968d81a057d6eb6",
+    "bindings/numeric_dyadic.hpp": "78e44f11cfc134b44a52ab0b3530138860011b9b5ab5553367b103abb19f5709",
+    "tests/benchmarks/physics_n5d_radau.py": "3fdd1512e0b57c2b2f5e2672e6615134c5a95f9d66875680e9ff56943825df90"
+  },
+  "scope": "stage: plan preparation + three residual/update iterations + dense preparation + 32 values and 32 derivatives, full-state outputs; IVP: symbolic preparation + complete solve + 64 full-state outputs; digest/analytic audits outside timing",
+  "limits": {
+    "seconds_per_process": 60,
+    "rss_bytes": 536870912
+  },
+  "cases": [
+    {
+      "kind": "stage",
+      "states": 1,
+      "digits": 30,
+      "stages": 3,
+      "variant": "parent",
+      "repeats": 3,
+      "status": "passed",
+      "median_seconds": 0.0006436659969040193,
+      "median_cpu_seconds": 0.0006430000000000047,
+      "runs": [
+        {
+          "seconds": 0.0006436659969040193,
+          "cpu_seconds": 0.0006430000000000047,
+          "output_sha256": "710950d8006e5d3d2299d92ea216445bc313fa0e2ab729cd4daee98b2b327300",
+          "output_values": 64
+        },
+        {
+          "seconds": 0.0006354590004775673,
+          "cpu_seconds": 0.0006339999999999679,
+          "output_sha256": "710950d8006e5d3d2299d92ea216445bc313fa0e2ab729cd4daee98b2b327300",
+          "output_values": 64
+        },
+        {
+          "seconds": 0.0007107499986886978,
+          "cpu_seconds": 0.0007109999999999617,
+          "output_sha256": "710950d8006e5d3d2299d92ea216445bc313fa0e2ab729cd4daee98b2b327300",
+          "output_values": 64
+        }
+      ],
+      "peak_rss_bytes": 98549760,
+      "observed_peak_rss_bytes": 90537984
+    },
+    {
+      "kind": "stage",
+      "states": 1,
+      "digits": 30,
+      "stages": 3,
+      "variant": "native",
+      "repeats": 3,
+      "status": "passed",
+      "median_seconds": 0.00043812499643536285,
+      "median_cpu_seconds": 0.0004370000000000207,
+      "runs": [
+        {
+          "seconds": 0.0005082089992356487,
+          "cpu_seconds": 0.0005080000000000084,
+          "output_sha256": "710950d8006e5d3d2299d92ea216445bc313fa0e2ab729cd4daee98b2b327300",
+          "output_values": 64
+        },
+        {
+          "seconds": 0.0003721249959198758,
+          "cpu_seconds": 0.00037199999999998346,
+          "output_sha256": "710950d8006e5d3d2299d92ea216445bc313fa0e2ab729cd4daee98b2b327300",
+          "output_values": 64
+        },
+        {
+          "seconds": 0.00043812499643536285,
+          "cpu_seconds": 0.0004370000000000207,
+          "output_sha256": "710950d8006e5d3d2299d92ea216445bc313fa0e2ab729cd4daee98b2b327300",
+          "output_values": 64
+        }
+      ],
+      "peak_rss_bytes": 98091008,
+      "observed_peak_rss_bytes": 49758208
+    },
+    {
+      "kind": "stage",
+      "states": 4,
+      "digits": 50,
+      "stages": 17,
+      "variant": "native",
+      "repeats": 3,
+      "status": "passed",
+      "median_seconds": 0.004154791997279972,
+      "median_cpu_seconds": 0.0018209999999999615,
+      "runs": [
+        {
+          "seconds": 0.0018557910007075407,
+          "cpu_seconds": 0.0017329999999999846,
+          "output_sha256": "cd3700489f14e2dd421a57a88deaa6ad59b6e6a169fae6fc58cfbf7009d38ce8",
+          "output_values": 256
+        },
+        {
+          "seconds": 0.004277708001609426,
+          "cpu_seconds": 0.0018209999999999615,
+          "output_sha256": "cd3700489f14e2dd421a57a88deaa6ad59b6e6a169fae6fc58cfbf7009d38ce8",
+          "output_values": 256
+        },
+        {
+          "seconds": 0.004154791997279972,
+          "cpu_seconds": 0.0022240000000000038,
+          "output_sha256": "cd3700489f14e2dd421a57a88deaa6ad59b6e6a169fae6fc58cfbf7009d38ce8",
+          "output_values": 256
+        }
+      ],
+      "peak_rss_bytes": 97730560,
+      "observed_peak_rss_bytes": 97648640
+    },
+    {
+      "kind": "stage",
+      "states": 4,
+      "digits": 50,
+      "stages": 17,
+      "variant": "parent",
+      "repeats": 3,
+      "status": "passed",
+      "median_seconds": 0.012761833000695333,
+      "median_cpu_seconds": 0.012760999999999967,
+      "runs": [
+        {
+          "seconds": 0.012595375003002118,
+          "cpu_seconds": 0.012594999999999967,
+          "output_sha256": "cd3700489f14e2dd421a57a88deaa6ad59b6e6a169fae6fc58cfbf7009d38ce8",
+          "output_values": 256
+        },
+        {
+          "seconds": 0.012761833000695333,
+          "cpu_seconds": 0.012760999999999967,
+          "output_sha256": "cd3700489f14e2dd421a57a88deaa6ad59b6e6a169fae6fc58cfbf7009d38ce8",
+          "output_values": 256
+        },
+        {
+          "seconds": 0.0184188749990426,
+          "cpu_seconds": 0.012768000000000002,
+          "output_sha256": "cd3700489f14e2dd421a57a88deaa6ad59b6e6a169fae6fc58cfbf7009d38ce8",
+          "output_values": 256
+        }
+      ],
+      "peak_rss_bytes": 98287616,
+      "observed_peak_rss_bytes": 98254848
+    },
+    {
+      "kind": "stage",
+      "states": 128,
+      "digits": 50,
+      "stages": 17,
+      "variant": "parent",
+      "repeats": 1,
+      "status": "passed",
+      "median_seconds": 0.7157902079998166,
+      "median_cpu_seconds": 0.41137900000000005,
+      "runs": [
+        {
+          "seconds": 0.7157902079998166,
+          "cpu_seconds": 0.41137900000000005,
+          "output_sha256": "bfb88ec25b89879e089ba2c2a5b0df18f648b7df07a3b8f1aa5e7da46b83b2a7",
+          "output_values": 8192
+        }
+      ],
+      "peak_rss_bytes": 103956480,
+      "observed_peak_rss_bytes": 103956480
+    },
+    {
+      "kind": "stage",
+      "states": 128,
+      "digits": 50,
+      "stages": 17,
+      "variant": "native",
+      "repeats": 1,
+      "status": "passed",
+      "median_seconds": 0.04309908300638199,
+      "median_cpu_seconds": 0.038046000000000024,
+      "runs": [
+        {
+          "seconds": 0.04309908300638199,
+          "cpu_seconds": 0.038046000000000024,
+          "output_sha256": "bfb88ec25b89879e089ba2c2a5b0df18f648b7df07a3b8f1aa5e7da46b83b2a7",
+          "output_values": 8192
+        }
+      ],
+      "peak_rss_bytes": 103235584,
+      "observed_peak_rss_bytes": 102858752
+    },
+    {
+      "kind": "stage",
+      "states": 128,
+      "digits": 200,
+      "stages": 41,
+      "variant": "native",
+      "repeats": 1,
+      "status": "passed",
+      "median_seconds": 0.23743200000171782,
+      "median_cpu_seconds": 0.19598300000000002,
+      "runs": [
+        {
+          "seconds": 0.23743200000171782,
+          "cpu_seconds": 0.19598300000000002,
+          "output_sha256": "e5df30b9f93de15b88fbc77f42759ad3b0165de948cec30d1aeebee4a22e4f1a",
+          "output_values": 8192
+        }
+      ],
+      "peak_rss_bytes": 113868800,
+      "observed_peak_rss_bytes": 110952448
+    },
+    {
+      "kind": "stage",
+      "states": 128,
+      "digits": 200,
+      "stages": 41,
+      "variant": "parent",
+      "repeats": 1,
+      "status": "passed",
+      "median_seconds": 2.83561920899956,
+      "median_cpu_seconds": 2.086119,
+      "runs": [
+        {
+          "seconds": 2.83561920899956,
+          "cpu_seconds": 2.086119,
+          "output_sha256": "e5df30b9f93de15b88fbc77f42759ad3b0165de948cec30d1aeebee4a22e4f1a",
+          "output_values": 8192
+        }
+      ],
+      "peak_rss_bytes": 111394816,
+      "observed_peak_rss_bytes": 111312896
+    },
+    {
+      "kind": "stage",
+      "states": 1024,
+      "digits": 200,
+      "stages": 41,
+      "variant": "parent",
+      "repeats": 1,
+      "status": "passed",
+      "median_seconds": 23.88352720900002,
+      "median_cpu_seconds": 17.551098000000003,
+      "runs": [
+        {
+          "seconds": 23.88352720900002,
+          "cpu_seconds": 17.551098000000003,
+          "output_sha256": "50b9e6a92acfd8a91c721827454e8c83175fb18593ec4cf27f7dcd18dae21195",
+          "output_values": 65536
+        }
+      ],
+      "peak_rss_bytes": 195166208,
+      "observed_peak_rss_bytes": 195166208
+    },
+    {
+      "kind": "stage",
+      "states": 1024,
+      "digits": 200,
+      "stages": 41,
+      "variant": "native",
+      "repeats": 1,
+      "status": "passed",
+      "median_seconds": 2.7860504160053097,
+      "median_cpu_seconds": 1.5778390000000004,
+      "runs": [
+        {
+          "seconds": 2.7860504160053097,
+          "cpu_seconds": 1.5778390000000004,
+          "output_sha256": "50b9e6a92acfd8a91c721827454e8c83175fb18593ec4cf27f7dcd18dae21195",
+          "output_values": 65536
+        }
+      ],
+      "peak_rss_bytes": 218923008,
+      "observed_peak_rss_bytes": 218923008
+    },
+    {
+      "kind": "ivp",
+      "states": 2,
+      "digits": 30,
+      "stages": 9,
+      "variant": "native",
+      "repeats": 3,
+      "status": "passed",
+      "median_seconds": 0.07438745800027391,
+      "median_cpu_seconds": 0.04362300000000002,
+      "runs": [
+        {
+          "seconds": 0.06579695900290972,
+          "cpu_seconds": 0.04362300000000002,
+          "error": "2.5358750793934104394005472150645785358945751209032712702526984863799075985686119e-26",
+          "error_target": "0.000000000000000000000001",
+          "output_values": 128,
+          "steps": 26,
+          "evaluations": 704,
+          "diagnostics": {
+            "stages": 9,
+            "classical_order": 17,
+            "dense_degree": 9,
+            "arithmetic_digits": 55,
+            "attempted_steps": 13,
+            "rejected_steps": 0,
+            "newton_iterations": 78,
+            "newton_failures": 0,
+            "jacobian_refreshes": 0,
+            "full_newton_iterations": 0,
+            "linear_solves": 78,
+            "factor_reuses": 52,
+            "retained_coefficients": 520,
+            "max_accepted_error_ratio": "0.1029160556308866024045644555308867065542735947409963489",
+            "max_linear_residual": "5.568707803611425045856190559221953104052283370642170338e-58",
+            "max_stage_residual_ratio": "6.746442909261941521183498624480634256134160393816035267e-35",
+            "jacobian_methods": [
+              "symbolic"
+            ],
+            "linear_structure": [
+              "dense block"
+            ],
+            "error_control": "unscaled full/half-step differences at six dense samples",
+            "native_factorizations": 26,
+            "native_linear_solves": 78,
+            "native_fallbacks": 0,
+            "max_native_condition": "1.191081641496599895231799475838201114502880509088098314",
+            "max_native_inverse_residual": "2.541372697009288234376146290395012779028391117793013437e-96",
+            "native_stage_evaluations": 78,
+            "native_stage_updates": 78,
+            "native_dense_preparations": 39,
+            "native_stage_fallbacks": 0,
+            "certified": false
+          }
+        },
+        {
+          "seconds": 0.07627183400472859,
+          "cpu_seconds": 0.04309400000000002,
+          "error": "2.5358750793934104394005472150645785358945751209032712702526984863799075985686119e-26",
+          "error_target": "0.000000000000000000000001",
+          "output_values": 128,
+          "steps": 26,
+          "evaluations": 704,
+          "diagnostics": {
+            "stages": 9,
+            "classical_order": 17,
+            "dense_degree": 9,
+            "arithmetic_digits": 55,
+            "attempted_steps": 13,
+            "rejected_steps": 0,
+            "newton_iterations": 78,
+            "newton_failures": 0,
+            "jacobian_refreshes": 0,
+            "full_newton_iterations": 0,
+            "linear_solves": 78,
+            "factor_reuses": 52,
+            "retained_coefficients": 520,
+            "max_accepted_error_ratio": "0.1029160556308866024045644555308867065542735947409963489",
+            "max_linear_residual": "5.568707803611425045856190559221953104052283370642170338e-58",
+            "max_stage_residual_ratio": "6.746442909261941521183498624480634256134160393816035267e-35",
+            "jacobian_methods": [
+              "symbolic"
+            ],
+            "linear_structure": [
+              "dense block"
+            ],
+            "error_control": "unscaled full/half-step differences at six dense samples",
+            "native_factorizations": 26,
+            "native_linear_solves": 78,
+            "native_fallbacks": 0,
+            "max_native_condition": "1.191081641496599895231799475838201114502880509088098314",
+            "max_native_inverse_residual": "2.541372697009288234376146290395012779028391117793013437e-96",
+            "native_stage_evaluations": 78,
+            "native_stage_updates": 78,
+            "native_dense_preparations": 39,
+            "native_stage_fallbacks": 0,
+            "certified": false
+          }
+        },
+        {
+          "seconds": 0.07438745800027391,
+          "cpu_seconds": 0.04500799999999999,
+          "error": "2.5358750793934104394005472150645785358945751209032712702526984863799075985686119e-26",
+          "error_target": "0.000000000000000000000001",
+          "output_values": 128,
+          "steps": 26,
+          "evaluations": 704,
+          "diagnostics": {
+            "stages": 9,
+            "classical_order": 17,
+            "dense_degree": 9,
+            "arithmetic_digits": 55,
+            "attempted_steps": 13,
+            "rejected_steps": 0,
+            "newton_iterations": 78,
+            "newton_failures": 0,
+            "jacobian_refreshes": 0,
+            "full_newton_iterations": 0,
+            "linear_solves": 78,
+            "factor_reuses": 52,
+            "retained_coefficients": 520,
+            "max_accepted_error_ratio": "0.1029160556308866024045644555308867065542735947409963489",
+            "max_linear_residual": "5.568707803611425045856190559221953104052283370642170338e-58",
+            "max_stage_residual_ratio": "6.746442909261941521183498624480634256134160393816035267e-35",
+            "jacobian_methods": [
+              "symbolic"
+            ],
+            "linear_structure": [
+              "dense block"
+            ],
+            "error_control": "unscaled full/half-step differences at six dense samples",
+            "native_factorizations": 26,
+            "native_linear_solves": 78,
+            "native_fallbacks": 0,
+            "max_native_condition": "1.191081641496599895231799475838201114502880509088098314",
+            "max_native_inverse_residual": "2.541372697009288234376146290395012779028391117793013437e-96",
+            "native_stage_evaluations": 78,
+            "native_stage_updates": 78,
+            "native_dense_preparations": 39,
+            "native_stage_fallbacks": 0,
+            "certified": false
+          }
+        }
+      ],
+      "peak_rss_bytes": 98877440,
+      "observed_peak_rss_bytes": 98697216
+    },
+    {
+      "kind": "ivp",
+      "states": 2,
+      "digits": 30,
+      "stages": 9,
+      "variant": "parent",
+      "repeats": 3,
+      "status": "passed",
+      "median_seconds": 0.09911333300260594,
+      "median_cpu_seconds": 0.07645999999999997,
+      "runs": [
+        {
+          "seconds": 0.10608275000413414,
+          "cpu_seconds": 0.07640200000000003,
+          "error": "2.5358750793934104394005472150645785358945751209032712702526984863799075985686119e-26",
+          "error_target": "0.000000000000000000000001",
+          "output_values": 128,
+          "steps": 26,
+          "evaluations": 704,
+          "diagnostics": {
+            "stages": 9,
+            "classical_order": 17,
+            "dense_degree": 9,
+            "arithmetic_digits": 55,
+            "attempted_steps": 13,
+            "rejected_steps": 0,
+            "newton_iterations": 78,
+            "newton_failures": 0,
+            "jacobian_refreshes": 0,
+            "full_newton_iterations": 0,
+            "linear_solves": 78,
+            "factor_reuses": 52,
+            "retained_coefficients": 520,
+            "max_accepted_error_ratio": "0.1029160556308866024045644555308867065542735947409963489",
+            "max_linear_residual": "5.568707803611425045856190559221953104052283370642170338e-58",
+            "max_stage_residual_ratio": "6.746442909261941521183498624480634256134160393816035267e-35",
+            "jacobian_methods": [
+              "symbolic"
+            ],
+            "linear_structure": [
+              "dense block"
+            ],
+            "error_control": "unscaled full/half-step differences at six dense samples",
+            "native_factorizations": 26,
+            "native_linear_solves": 78,
+            "native_fallbacks": 0,
+            "max_native_condition": "1.191081641496599895231799475838201114502880509088098314",
+            "max_native_inverse_residual": "2.541372697009288234376146290395012779028391117793013437e-96",
+            "certified": false
+          }
+        },
+        {
+          "seconds": 0.09619591700175079,
+          "cpu_seconds": 0.07645999999999997,
+          "error": "2.5358750793934104394005472150645785358945751209032712702526984863799075985686119e-26",
+          "error_target": "0.000000000000000000000001",
+          "output_values": 128,
+          "steps": 26,
+          "evaluations": 704,
+          "diagnostics": {
+            "stages": 9,
+            "classical_order": 17,
+            "dense_degree": 9,
+            "arithmetic_digits": 55,
+            "attempted_steps": 13,
+            "rejected_steps": 0,
+            "newton_iterations": 78,
+            "newton_failures": 0,
+            "jacobian_refreshes": 0,
+            "full_newton_iterations": 0,
+            "linear_solves": 78,
+            "factor_reuses": 52,
+            "retained_coefficients": 520,
+            "max_accepted_error_ratio": "0.1029160556308866024045644555308867065542735947409963489",
+            "max_linear_residual": "5.568707803611425045856190559221953104052283370642170338e-58",
+            "max_stage_residual_ratio": "6.746442909261941521183498624480634256134160393816035267e-35",
+            "jacobian_methods": [
+              "symbolic"
+            ],
+            "linear_structure": [
+              "dense block"
+            ],
+            "error_control": "unscaled full/half-step differences at six dense samples",
+            "native_factorizations": 26,
+            "native_linear_solves": 78,
+            "native_fallbacks": 0,
+            "max_native_condition": "1.191081641496599895231799475838201114502880509088098314",
+            "max_native_inverse_residual": "2.541372697009288234376146290395012779028391117793013437e-96",
+            "certified": false
+          }
+        },
+        {
+          "seconds": 0.09911333300260594,
+          "cpu_seconds": 0.07674500000000006,
+          "error": "2.5358750793934104394005472150645785358945751209032712702526984863799075985686119e-26",
+          "error_target": "0.000000000000000000000001",
+          "output_values": 128,
+          "steps": 26,
+          "evaluations": 704,
+          "diagnostics": {
+            "stages": 9,
+            "classical_order": 17,
+            "dense_degree": 9,
+            "arithmetic_digits": 55,
+            "attempted_steps": 13,
+            "rejected_steps": 0,
+            "newton_iterations": 78,
+            "newton_failures": 0,
+            "jacobian_refreshes": 0,
+            "full_newton_iterations": 0,
+            "linear_solves": 78,
+            "factor_reuses": 52,
+            "retained_coefficients": 520,
+            "max_accepted_error_ratio": "0.1029160556308866024045644555308867065542735947409963489",
+            "max_linear_residual": "5.568707803611425045856190559221953104052283370642170338e-58",
+            "max_stage_residual_ratio": "6.746442909261941521183498624480634256134160393816035267e-35",
+            "jacobian_methods": [
+              "symbolic"
+            ],
+            "linear_structure": [
+              "dense block"
+            ],
+            "error_control": "unscaled full/half-step differences at six dense samples",
+            "native_factorizations": 26,
+            "native_linear_solves": 78,
+            "native_fallbacks": 0,
+            "max_native_condition": "1.191081641496599895231799475838201114502880509088098314",
+            "max_native_inverse_residual": "2.541372697009288234376146290395012779028391117793013437e-96",
+            "certified": false
+          }
+        }
+      ],
+      "peak_rss_bytes": 99188736,
+      "observed_peak_rss_bytes": 99008512
+    },
+    {
+      "kind": "ivp",
+      "states": 4,
+      "digits": 30,
+      "stages": 17,
+      "variant": "parent",
+      "repeats": 3,
+      "status": "passed",
+      "median_seconds": 0.2848481670007459,
+      "median_cpu_seconds": 0.17892600000000003,
+      "runs": [
+        {
+          "seconds": 0.2859225419961149,
+          "cpu_seconds": 0.17951300000000003,
+          "error": "4.9815765688121011002865196124834241299365813736350698282822272462166378790620807e-31",
+          "error_target": "0.000000000000000000000001",
+          "output_values": 256,
+          "steps": 10,
+          "evaluations": 512,
+          "diagnostics": {
+            "stages": 17,
+            "classical_order": 33,
+            "dense_degree": 17,
+            "arithmetic_digits": 59,
+            "attempted_steps": 5,
+            "rejected_steps": 0,
+            "newton_iterations": 30,
+            "newton_failures": 0,
+            "jacobian_refreshes": 0,
+            "full_newton_iterations": 0,
+            "linear_solves": 30,
+            "factor_reuses": 20,
+            "retained_coefficients": 720,
+            "max_accepted_error_ratio": "0.000000010952992039951361310335757556625252204246632356589573836148",
+            "max_linear_residual": "1.4409902792840747706329603397261828923039971617536178394528e-61",
+            "max_stage_residual_ratio": "7.8345660458573479563089958858671300627745198104836937085726e-39",
+            "jacobian_methods": [
+              "symbolic"
+            ],
+            "linear_structure": [
+              "dense block"
+            ],
+            "error_control": "unscaled full/half-step differences at six dense samples",
+            "native_factorizations": 10,
+            "native_linear_solves": 30,
+            "native_fallbacks": 0,
+            "max_native_condition": "2.4836301338851673952982137814148930756721674354792005383105",
+            "max_native_inverse_residual": "3.2894205868657093374264143314226261622478397128934291364706e-96",
+            "certified": false
+          }
+        },
+        {
+          "seconds": 0.2769500829963363,
+          "cpu_seconds": 0.17892600000000003,
+          "error": "4.9815765688121011002865196124834241299365813736350698282822272462166378790620807e-31",
+          "error_target": "0.000000000000000000000001",
+          "output_values": 256,
+          "steps": 10,
+          "evaluations": 512,
+          "diagnostics": {
+            "stages": 17,
+            "classical_order": 33,
+            "dense_degree": 17,
+            "arithmetic_digits": 59,
+            "attempted_steps": 5,
+            "rejected_steps": 0,
+            "newton_iterations": 30,
+            "newton_failures": 0,
+            "jacobian_refreshes": 0,
+            "full_newton_iterations": 0,
+            "linear_solves": 30,
+            "factor_reuses": 20,
+            "retained_coefficients": 720,
+            "max_accepted_error_ratio": "0.000000010952992039951361310335757556625252204246632356589573836148",
+            "max_linear_residual": "1.4409902792840747706329603397261828923039971617536178394528e-61",
+            "max_stage_residual_ratio": "7.8345660458573479563089958858671300627745198104836937085726e-39",
+            "jacobian_methods": [
+              "symbolic"
+            ],
+            "linear_structure": [
+              "dense block"
+            ],
+            "error_control": "unscaled full/half-step differences at six dense samples",
+            "native_factorizations": 10,
+            "native_linear_solves": 30,
+            "native_fallbacks": 0,
+            "max_native_condition": "2.4836301338851673952982137814148930756721674354792005383105",
+            "max_native_inverse_residual": "3.2894205868657093374264143314226261622478397128934291364706e-96",
+            "certified": false
+          }
+        },
+        {
+          "seconds": 0.2848481670007459,
+          "cpu_seconds": 0.17834400000000006,
+          "error": "4.9815765688121011002865196124834241299365813736350698282822272462166378790620807e-31",
+          "error_target": "0.000000000000000000000001",
+          "output_values": 256,
+          "steps": 10,
+          "evaluations": 512,
+          "diagnostics": {
+            "stages": 17,
+            "classical_order": 33,
+            "dense_degree": 17,
+            "arithmetic_digits": 59,
+            "attempted_steps": 5,
+            "rejected_steps": 0,
+            "newton_iterations": 30,
+            "newton_failures": 0,
+            "jacobian_refreshes": 0,
+            "full_newton_iterations": 0,
+            "linear_solves": 30,
+            "factor_reuses": 20,
+            "retained_coefficients": 720,
+            "max_accepted_error_ratio": "0.000000010952992039951361310335757556625252204246632356589573836148",
+            "max_linear_residual": "1.4409902792840747706329603397261828923039971617536178394528e-61",
+            "max_stage_residual_ratio": "7.8345660458573479563089958858671300627745198104836937085726e-39",
+            "jacobian_methods": [
+              "symbolic"
+            ],
+            "linear_structure": [
+              "dense block"
+            ],
+            "error_control": "unscaled full/half-step differences at six dense samples",
+            "native_factorizations": 10,
+            "native_linear_solves": 30,
+            "native_fallbacks": 0,
+            "max_native_condition": "2.4836301338851673952982137814148930756721674354792005383105",
+            "max_native_inverse_residual": "3.2894205868657093374264143314226261622478397128934291364706e-96",
+            "certified": false
+          }
+        }
+      ],
+      "peak_rss_bytes": 106708992,
+      "observed_peak_rss_bytes": 106184704
+    },
+    {
+      "kind": "ivp",
+      "states": 4,
+      "digits": 30,
+      "stages": 17,
+      "variant": "native",
+      "repeats": 3,
+      "status": "passed",
+      "median_seconds": 0.1361085410026135,
+      "median_cpu_seconds": 0.11201200000000006,
+      "runs": [
+        {
+          "seconds": 0.1334856250032317,
+          "cpu_seconds": 0.111205,
+          "error": "4.9815765688121011002865196124834241299365813736350698282822272462166378790620807e-31",
+          "error_target": "0.000000000000000000000001",
+          "output_values": 256,
+          "steps": 10,
+          "evaluations": 512,
+          "diagnostics": {
+            "stages": 17,
+            "classical_order": 33,
+            "dense_degree": 17,
+            "arithmetic_digits": 59,
+            "attempted_steps": 5,
+            "rejected_steps": 0,
+            "newton_iterations": 30,
+            "newton_failures": 0,
+            "jacobian_refreshes": 0,
+            "full_newton_iterations": 0,
+            "linear_solves": 30,
+            "factor_reuses": 20,
+            "retained_coefficients": 720,
+            "max_accepted_error_ratio": "0.000000010952992039951361310335757556625252204246632356589573836148",
+            "max_linear_residual": "1.4409902792840747706329603397261828923039971617536178394528e-61",
+            "max_stage_residual_ratio": "7.8345660458573479563089958858671300627745198104836937085726e-39",
+            "jacobian_methods": [
+              "symbolic"
+            ],
+            "linear_structure": [
+              "dense block"
+            ],
+            "error_control": "unscaled full/half-step differences at six dense samples",
+            "native_factorizations": 10,
+            "native_linear_solves": 30,
+            "native_fallbacks": 0,
+            "max_native_condition": "2.4836301338851673952982137814148930756721674354792005383105",
+            "max_native_inverse_residual": "3.2894205868657093374264143314226261622478397128934291364706e-96",
+            "native_stage_evaluations": 30,
+            "native_stage_updates": 30,
+            "native_dense_preparations": 15,
+            "native_stage_fallbacks": 0,
+            "certified": false
+          }
+        },
+        {
+          "seconds": 0.1361085410026135,
+          "cpu_seconds": 0.11201200000000006,
+          "error": "4.9815765688121011002865196124834241299365813736350698282822272462166378790620807e-31",
+          "error_target": "0.000000000000000000000001",
+          "output_values": 256,
+          "steps": 10,
+          "evaluations": 512,
+          "diagnostics": {
+            "stages": 17,
+            "classical_order": 33,
+            "dense_degree": 17,
+            "arithmetic_digits": 59,
+            "attempted_steps": 5,
+            "rejected_steps": 0,
+            "newton_iterations": 30,
+            "newton_failures": 0,
+            "jacobian_refreshes": 0,
+            "full_newton_iterations": 0,
+            "linear_solves": 30,
+            "factor_reuses": 20,
+            "retained_coefficients": 720,
+            "max_accepted_error_ratio": "0.000000010952992039951361310335757556625252204246632356589573836148",
+            "max_linear_residual": "1.4409902792840747706329603397261828923039971617536178394528e-61",
+            "max_stage_residual_ratio": "7.8345660458573479563089958858671300627745198104836937085726e-39",
+            "jacobian_methods": [
+              "symbolic"
+            ],
+            "linear_structure": [
+              "dense block"
+            ],
+            "error_control": "unscaled full/half-step differences at six dense samples",
+            "native_factorizations": 10,
+            "native_linear_solves": 30,
+            "native_fallbacks": 0,
+            "max_native_condition": "2.4836301338851673952982137814148930756721674354792005383105",
+            "max_native_inverse_residual": "3.2894205868657093374264143314226261622478397128934291364706e-96",
+            "native_stage_evaluations": 30,
+            "native_stage_updates": 30,
+            "native_dense_preparations": 15,
+            "native_stage_fallbacks": 0,
+            "certified": false
+          }
+        },
+        {
+          "seconds": 0.1403862500010291,
+          "cpu_seconds": 0.11232699999999995,
+          "error": "4.9815765688121011002865196124834241299365813736350698282822272462166378790620807e-31",
+          "error_target": "0.000000000000000000000001",
+          "output_values": 256,
+          "steps": 10,
+          "evaluations": 512,
+          "diagnostics": {
+            "stages": 17,
+            "classical_order": 33,
+            "dense_degree": 17,
+            "arithmetic_digits": 59,
+            "attempted_steps": 5,
+            "rejected_steps": 0,
+            "newton_iterations": 30,
+            "newton_failures": 0,
+            "jacobian_refreshes": 0,
+            "full_newton_iterations": 0,
+            "linear_solves": 30,
+            "factor_reuses": 20,
+            "retained_coefficients": 720,
+            "max_accepted_error_ratio": "0.000000010952992039951361310335757556625252204246632356589573836148",
+            "max_linear_residual": "1.4409902792840747706329603397261828923039971617536178394528e-61",
+            "max_stage_residual_ratio": "7.8345660458573479563089958858671300627745198104836937085726e-39",
+            "jacobian_methods": [
+              "symbolic"
+            ],
+            "linear_structure": [
+              "dense block"
+            ],
+            "error_control": "unscaled full/half-step differences at six dense samples",
+            "native_factorizations": 10,
+            "native_linear_solves": 30,
+            "native_fallbacks": 0,
+            "max_native_condition": "2.4836301338851673952982137814148930756721674354792005383105",
+            "max_native_inverse_residual": "3.2894205868657093374264143314226261622478397128934291364706e-96",
+            "native_stage_evaluations": 30,
+            "native_stage_updates": 30,
+            "native_dense_preparations": 15,
+            "native_stage_fallbacks": 0,
+            "certified": false
+          }
+        }
+      ],
+      "peak_rss_bytes": 107200512,
+      "observed_peak_rss_bytes": 107216896
+    },
+    {
+      "kind": "ivp",
+      "states": 8,
+      "digits": 30,
+      "stages": 17,
+      "variant": "native",
+      "repeats": 3,
+      "status": "passed",
+      "median_seconds": 0.3974254999993718,
+      "median_cpu_seconds": 0.493171,
+      "runs": [
+        {
+          "seconds": 0.3974254999993718,
+          "cpu_seconds": 0.49321400000000004,
+          "error": "4.9815765688121011002865196124834241299365813736350698282822272462166378790620807e-31",
+          "error_target": "0.000000000000000000000001",
+          "output_values": 512,
+          "steps": 10,
+          "evaluations": 512,
+          "diagnostics": {
+            "stages": 17,
+            "classical_order": 33,
+            "dense_degree": 17,
+            "arithmetic_digits": 59,
+            "attempted_steps": 5,
+            "rejected_steps": 0,
+            "newton_iterations": 30,
+            "newton_failures": 0,
+            "jacobian_refreshes": 0,
+            "full_newton_iterations": 0,
+            "linear_solves": 30,
+            "factor_reuses": 20,
+            "retained_coefficients": 1440,
+            "max_accepted_error_ratio": "0.000000010952992039951361310335757556625252204246632356589573836148",
+            "max_linear_residual": "1.4532718592970582615018369555031900808467001772759791836481e-61",
+            "max_stage_residual_ratio": "7.8345660458573479563089958858671300627745198104836937085726e-39",
+            "jacobian_methods": [
+              "symbolic"
+            ],
+            "linear_structure": [
+              "dense block"
+            ],
+            "error_control": "unscaled full/half-step differences at six dense samples",
+            "native_factorizations": 10,
+            "native_linear_solves": 30,
+            "native_fallbacks": 0,
+            "max_native_condition": "2.4836301726521412259596353020285842732767473118961697954851",
+            "max_native_inverse_residual": "3.8234183282419964374057890585881866059907635694122859766511e-96",
+            "native_stage_evaluations": 30,
+            "native_stage_updates": 30,
+            "native_dense_preparations": 15,
+            "native_stage_fallbacks": 0,
+            "certified": false
+          }
+        },
+        {
+          "seconds": 0.3898810829996364,
+          "cpu_seconds": 0.493171,
+          "error": "4.9815765688121011002865196124834241299365813736350698282822272462166378790620807e-31",
+          "error_target": "0.000000000000000000000001",
+          "output_values": 512,
+          "steps": 10,
+          "evaluations": 512,
+          "diagnostics": {
+            "stages": 17,
+            "classical_order": 33,
+            "dense_degree": 17,
+            "arithmetic_digits": 59,
+            "attempted_steps": 5,
+            "rejected_steps": 0,
+            "newton_iterations": 30,
+            "newton_failures": 0,
+            "jacobian_refreshes": 0,
+            "full_newton_iterations": 0,
+            "linear_solves": 30,
+            "factor_reuses": 20,
+            "retained_coefficients": 1440,
+            "max_accepted_error_ratio": "0.000000010952992039951361310335757556625252204246632356589573836148",
+            "max_linear_residual": "1.4532718592970582615018369555031900808467001772759791836481e-61",
+            "max_stage_residual_ratio": "7.8345660458573479563089958858671300627745198104836937085726e-39",
+            "jacobian_methods": [
+              "symbolic"
+            ],
+            "linear_structure": [
+              "dense block"
+            ],
+            "error_control": "unscaled full/half-step differences at six dense samples",
+            "native_factorizations": 10,
+            "native_linear_solves": 30,
+            "native_fallbacks": 0,
+            "max_native_condition": "2.4836301726521412259596353020285842732767473118961697954851",
+            "max_native_inverse_residual": "3.8234183282419964374057890585881866059907635694122859766511e-96",
+            "native_stage_evaluations": 30,
+            "native_stage_updates": 30,
+            "native_dense_preparations": 15,
+            "native_stage_fallbacks": 0,
+            "certified": false
+          }
+        },
+        {
+          "seconds": 0.5698347909928998,
+          "cpu_seconds": 0.49233800000000016,
+          "error": "4.9815765688121011002865196124834241299365813736350698282822272462166378790620807e-31",
+          "error_target": "0.000000000000000000000001",
+          "output_values": 512,
+          "steps": 10,
+          "evaluations": 512,
+          "diagnostics": {
+            "stages": 17,
+            "classical_order": 33,
+            "dense_degree": 17,
+            "arithmetic_digits": 59,
+            "attempted_steps": 5,
+            "rejected_steps": 0,
+            "newton_iterations": 30,
+            "newton_failures": 0,
+            "jacobian_refreshes": 0,
+            "full_newton_iterations": 0,
+            "linear_solves": 30,
+            "factor_reuses": 20,
+            "retained_coefficients": 1440,
+            "max_accepted_error_ratio": "0.000000010952992039951361310335757556625252204246632356589573836148",
+            "max_linear_residual": "1.4532718592970582615018369555031900808467001772759791836481e-61",
+            "max_stage_residual_ratio": "7.8345660458573479563089958858671300627745198104836937085726e-39",
+            "jacobian_methods": [
+              "symbolic"
+            ],
+            "linear_structure": [
+              "dense block"
+            ],
+            "error_control": "unscaled full/half-step differences at six dense samples",
+            "native_factorizations": 10,
+            "native_linear_solves": 30,
+            "native_fallbacks": 0,
+            "max_native_condition": "2.4836301726521412259596353020285842732767473118961697954851",
+            "max_native_inverse_residual": "3.8234183282419964374057890585881866059907635694122859766511e-96",
+            "native_stage_evaluations": 30,
+            "native_stage_updates": 30,
+            "native_dense_preparations": 15,
+            "native_stage_fallbacks": 0,
+            "certified": false
+          }
+        }
+      ],
+      "peak_rss_bytes": 161611776,
+      "observed_peak_rss_bytes": 161595392
+    },
+    {
+      "kind": "ivp",
+      "states": 8,
+      "digits": 30,
+      "stages": 17,
+      "variant": "parent",
+      "repeats": 3,
+      "status": "passed",
+      "median_seconds": 0.5457982079969952,
+      "median_cpu_seconds": 0.6270760000000002,
+      "runs": [
+        {
+          "seconds": 0.4719158329971833,
+          "cpu_seconds": 0.5848890000000001,
+          "error": "4.9815765688121011002865196124834241299365813736350698282822272462166378790620807e-31",
+          "error_target": "0.000000000000000000000001",
+          "output_values": 512,
+          "steps": 10,
+          "evaluations": 512,
+          "diagnostics": {
+            "stages": 17,
+            "classical_order": 33,
+            "dense_degree": 17,
+            "arithmetic_digits": 59,
+            "attempted_steps": 5,
+            "rejected_steps": 0,
+            "newton_iterations": 30,
+            "newton_failures": 0,
+            "jacobian_refreshes": 0,
+            "full_newton_iterations": 0,
+            "linear_solves": 30,
+            "factor_reuses": 20,
+            "retained_coefficients": 1440,
+            "max_accepted_error_ratio": "0.000000010952992039951361310335757556625252204246632356589573836148",
+            "max_linear_residual": "1.4532718592970582615018369555031900808467001772759791836481e-61",
+            "max_stage_residual_ratio": "7.8345660458573479563089958858671300627745198104836937085726e-39",
+            "jacobian_methods": [
+              "symbolic"
+            ],
+            "linear_structure": [
+              "dense block"
+            ],
+            "error_control": "unscaled full/half-step differences at six dense samples",
+            "native_factorizations": 10,
+            "native_linear_solves": 30,
+            "native_fallbacks": 0,
+            "max_native_condition": "2.4836301726521412259596353020285842732767473118961697954851",
+            "max_native_inverse_residual": "3.8234183282419964374057890585881866059907635694122859766511e-96",
+            "certified": false
+          }
+        },
+        {
+          "seconds": 0.5457982079969952,
+          "cpu_seconds": 0.6270760000000002,
+          "error": "4.9815765688121011002865196124834241299365813736350698282822272462166378790620807e-31",
+          "error_target": "0.000000000000000000000001",
+          "output_values": 512,
+          "steps": 10,
+          "evaluations": 512,
+          "diagnostics": {
+            "stages": 17,
+            "classical_order": 33,
+            "dense_degree": 17,
+            "arithmetic_digits": 59,
+            "attempted_steps": 5,
+            "rejected_steps": 0,
+            "newton_iterations": 30,
+            "newton_failures": 0,
+            "jacobian_refreshes": 0,
+            "full_newton_iterations": 0,
+            "linear_solves": 30,
+            "factor_reuses": 20,
+            "retained_coefficients": 1440,
+            "max_accepted_error_ratio": "0.000000010952992039951361310335757556625252204246632356589573836148",
+            "max_linear_residual": "1.4532718592970582615018369555031900808467001772759791836481e-61",
+            "max_stage_residual_ratio": "7.8345660458573479563089958858671300627745198104836937085726e-39",
+            "jacobian_methods": [
+              "symbolic"
+            ],
+            "linear_structure": [
+              "dense block"
+            ],
+            "error_control": "unscaled full/half-step differences at six dense samples",
+            "native_factorizations": 10,
+            "native_linear_solves": 30,
+            "native_fallbacks": 0,
+            "max_native_condition": "2.4836301726521412259596353020285842732767473118961697954851",
+            "max_native_inverse_residual": "3.8234183282419964374057890585881866059907635694122859766511e-96",
+            "certified": false
+          }
+        },
+        {
+          "seconds": 0.5974563749987283,
+          "cpu_seconds": 0.6326969999999998,
+          "error": "4.9815765688121011002865196124834241299365813736350698282822272462166378790620807e-31",
+          "error_target": "0.000000000000000000000001",
+          "output_values": 512,
+          "steps": 10,
+          "evaluations": 512,
+          "diagnostics": {
+            "stages": 17,
+            "classical_order": 33,
+            "dense_degree": 17,
+            "arithmetic_digits": 59,
+            "attempted_steps": 5,
+            "rejected_steps": 0,
+            "newton_iterations": 30,
+            "newton_failures": 0,
+            "jacobian_refreshes": 0,
+            "full_newton_iterations": 0,
+            "linear_solves": 30,
+            "factor_reuses": 20,
+            "retained_coefficients": 1440,
+            "max_accepted_error_ratio": "0.000000010952992039951361310335757556625252204246632356589573836148",
+            "max_linear_residual": "1.4532718592970582615018369555031900808467001772759791836481e-61",
+            "max_stage_residual_ratio": "7.8345660458573479563089958858671300627745198104836937085726e-39",
+            "jacobian_methods": [
+              "symbolic"
+            ],
+            "linear_structure": [
+              "dense block"
+            ],
+            "error_control": "unscaled full/half-step differences at six dense samples",
+            "native_factorizations": 10,
+            "native_linear_solves": 30,
+            "native_fallbacks": 0,
+            "max_native_condition": "2.4836301726521412259596353020285842732767473118961697954851",
+            "max_native_inverse_residual": "3.8234183282419964374057890585881866059907635694122859766511e-96",
+            "certified": false
+          }
+        }
+      ],
+      "peak_rss_bytes": 160497664,
+      "observed_peak_rss_bytes": 160514048
+    },
+    {
+      "kind": "ivp",
+      "states": 2,
+      "digits": 50,
+      "stages": 17,
+      "variant": "parent",
+      "repeats": 3,
+      "status": "passed",
+      "median_seconds": 0.23139479199744528,
+      "median_cpu_seconds": 0.181983,
+      "runs": [
+        {
+          "seconds": 0.23139479199744528,
+          "cpu_seconds": 0.17976700000000007,
+          "error": "1.187340013580756825868884186523745668338493691365888054117386818087167989607689170637454391643475845e-49",
+          "error_target": "1.0e-44",
+          "output_values": 128,
+          "steps": 22,
+          "evaluations": 1124,
+          "diagnostics": {
+            "stages": 17,
+            "classical_order": 33,
+            "dense_degree": 17,
+            "arithmetic_digits": 79,
+            "attempted_steps": 11,
+            "rejected_steps": 0,
+            "newton_iterations": 66,
+            "newton_failures": 0,
+            "jacobian_refreshes": 0,
+            "full_newton_iterations": 0,
+            "linear_solves": 66,
+            "factor_reuses": 44,
+            "retained_coefficients": 792,
+            "max_accepted_error_ratio": "0.0170612025649009179133217233828313714129128028204895603610723574838016519184002",
+            "max_linear_residual": "4.431043304784834570587998405070469191083280725121470652610868698052805531094416e-82",
+            "max_stage_residual_ratio": "5.568736823551152286796229280518908933096697177365221188444393119635257981582337e-39",
+            "jacobian_methods": [
+              "symbolic"
+            ],
+            "linear_structure": [
+              "dense block"
+            ],
+            "error_control": "unscaled full/half-step differences at six dense samples",
+            "native_factorizations": 22,
+            "native_linear_solves": 66,
+            "native_fallbacks": 0,
+            "max_native_condition": "1.236215019773805646971145433365443047051126680110283240359000664394829841913898",
+            "max_native_inverse_residual": "1.54570398182262825575748553801867607849259066687650566687198965273805340023819e-115",
+            "certified": false
+          }
+        },
+        {
+          "seconds": 0.3059840419955435,
+          "cpu_seconds": 0.181983,
+          "error": "1.187340013580756825868884186523745668338493691365888054117386818087167989607689170637454391643475845e-49",
+          "error_target": "1.0e-44",
+          "output_values": 128,
+          "steps": 22,
+          "evaluations": 1124,
+          "diagnostics": {
+            "stages": 17,
+            "classical_order": 33,
+            "dense_degree": 17,
+            "arithmetic_digits": 79,
+            "attempted_steps": 11,
+            "rejected_steps": 0,
+            "newton_iterations": 66,
+            "newton_failures": 0,
+            "jacobian_refreshes": 0,
+            "full_newton_iterations": 0,
+            "linear_solves": 66,
+            "factor_reuses": 44,
+            "retained_coefficients": 792,
+            "max_accepted_error_ratio": "0.0170612025649009179133217233828313714129128028204895603610723574838016519184002",
+            "max_linear_residual": "4.431043304784834570587998405070469191083280725121470652610868698052805531094416e-82",
+            "max_stage_residual_ratio": "5.568736823551152286796229280518908933096697177365221188444393119635257981582337e-39",
+            "jacobian_methods": [
+              "symbolic"
+            ],
+            "linear_structure": [
+              "dense block"
+            ],
+            "error_control": "unscaled full/half-step differences at six dense samples",
+            "native_factorizations": 22,
+            "native_linear_solves": 66,
+            "native_fallbacks": 0,
+            "max_native_condition": "1.236215019773805646971145433365443047051126680110283240359000664394829841913898",
+            "max_native_inverse_residual": "1.54570398182262825575748553801867607849259066687650566687198965273805340023819e-115",
+            "certified": false
+          }
+        },
+        {
+          "seconds": 0.22779570800048532,
+          "cpu_seconds": 0.1845380000000001,
+          "error": "1.187340013580756825868884186523745668338493691365888054117386818087167989607689170637454391643475845e-49",
+          "error_target": "1.0e-44",
+          "output_values": 128,
+          "steps": 22,
+          "evaluations": 1124,
+          "diagnostics": {
+            "stages": 17,
+            "classical_order": 33,
+            "dense_degree": 17,
+            "arithmetic_digits": 79,
+            "attempted_steps": 11,
+            "rejected_steps": 0,
+            "newton_iterations": 66,
+            "newton_failures": 0,
+            "jacobian_refreshes": 0,
+            "full_newton_iterations": 0,
+            "linear_solves": 66,
+            "factor_reuses": 44,
+            "retained_coefficients": 792,
+            "max_accepted_error_ratio": "0.0170612025649009179133217233828313714129128028204895603610723574838016519184002",
+            "max_linear_residual": "4.431043304784834570587998405070469191083280725121470652610868698052805531094416e-82",
+            "max_stage_residual_ratio": "5.568736823551152286796229280518908933096697177365221188444393119635257981582337e-39",
+            "jacobian_methods": [
+              "symbolic"
+            ],
+            "linear_structure": [
+              "dense block"
+            ],
+            "error_control": "unscaled full/half-step differences at six dense samples",
+            "native_factorizations": 22,
+            "native_linear_solves": 66,
+            "native_fallbacks": 0,
+            "max_native_condition": "1.236215019773805646971145433365443047051126680110283240359000664394829841913898",
+            "max_native_inverse_residual": "1.54570398182262825575748553801867607849259066687650566687198965273805340023819e-115",
+            "certified": false
+          }
+        }
+      ],
+      "peak_rss_bytes": 100941824,
+      "observed_peak_rss_bytes": 100777984
+    },
+    {
+      "kind": "ivp",
+      "states": 2,
+      "digits": 50,
+      "stages": 17,
+      "variant": "native",
+      "repeats": 3,
+      "status": "passed",
+      "median_seconds": 0.12919154099654406,
+      "median_cpu_seconds": 0.10546499999999992,
+      "runs": [
+        {
+          "seconds": 0.12919154099654406,
+          "cpu_seconds": 0.10636400000000001,
+          "error": "1.187340013580756825868884186523745668338493691365888054117386818087167989607689170637454391643475845e-49",
+          "error_target": "1.0e-44",
+          "output_values": 128,
+          "steps": 22,
+          "evaluations": 1124,
+          "diagnostics": {
+            "stages": 17,
+            "classical_order": 33,
+            "dense_degree": 17,
+            "arithmetic_digits": 79,
+            "attempted_steps": 11,
+            "rejected_steps": 0,
+            "newton_iterations": 66,
+            "newton_failures": 0,
+            "jacobian_refreshes": 0,
+            "full_newton_iterations": 0,
+            "linear_solves": 66,
+            "factor_reuses": 44,
+            "retained_coefficients": 792,
+            "max_accepted_error_ratio": "0.0170612025649009179133217233828313714129128028204895603610723574838016519184002",
+            "max_linear_residual": "4.431043304784834570587998405070469191083280725121470652610868698052805531094416e-82",
+            "max_stage_residual_ratio": "5.568736823551152286796229280518908933096697177365221188444393119635257981582337e-39",
+            "jacobian_methods": [
+              "symbolic"
+            ],
+            "linear_structure": [
+              "dense block"
+            ],
+            "error_control": "unscaled full/half-step differences at six dense samples",
+            "native_factorizations": 22,
+            "native_linear_solves": 66,
+            "native_fallbacks": 0,
+            "max_native_condition": "1.236215019773805646971145433365443047051126680110283240359000664394829841913898",
+            "max_native_inverse_residual": "1.54570398182262825575748553801867607849259066687650566687198965273805340023819e-115",
+            "native_stage_evaluations": 66,
+            "native_stage_updates": 66,
+            "native_dense_preparations": 33,
+            "native_stage_fallbacks": 0,
+            "certified": false
+          }
+        },
+        {
+          "seconds": 0.1349032910002279,
+          "cpu_seconds": 0.10343099999999994,
+          "error": "1.187340013580756825868884186523745668338493691365888054117386818087167989607689170637454391643475845e-49",
+          "error_target": "1.0e-44",
+          "output_values": 128,
+          "steps": 22,
+          "evaluations": 1124,
+          "diagnostics": {
+            "stages": 17,
+            "classical_order": 33,
+            "dense_degree": 17,
+            "arithmetic_digits": 79,
+            "attempted_steps": 11,
+            "rejected_steps": 0,
+            "newton_iterations": 66,
+            "newton_failures": 0,
+            "jacobian_refreshes": 0,
+            "full_newton_iterations": 0,
+            "linear_solves": 66,
+            "factor_reuses": 44,
+            "retained_coefficients": 792,
+            "max_accepted_error_ratio": "0.0170612025649009179133217233828313714129128028204895603610723574838016519184002",
+            "max_linear_residual": "4.431043304784834570587998405070469191083280725121470652610868698052805531094416e-82",
+            "max_stage_residual_ratio": "5.568736823551152286796229280518908933096697177365221188444393119635257981582337e-39",
+            "jacobian_methods": [
+              "symbolic"
+            ],
+            "linear_structure": [
+              "dense block"
+            ],
+            "error_control": "unscaled full/half-step differences at six dense samples",
+            "native_factorizations": 22,
+            "native_linear_solves": 66,
+            "native_fallbacks": 0,
+            "max_native_condition": "1.236215019773805646971145433365443047051126680110283240359000664394829841913898",
+            "max_native_inverse_residual": "1.54570398182262825575748553801867607849259066687650566687198965273805340023819e-115",
+            "native_stage_evaluations": 66,
+            "native_stage_updates": 66,
+            "native_dense_preparations": 33,
+            "native_stage_fallbacks": 0,
+            "certified": false
+          }
+        },
+        {
+          "seconds": 0.12735149999934947,
+          "cpu_seconds": 0.10546499999999992,
+          "error": "1.187340013580756825868884186523745668338493691365888054117386818087167989607689170637454391643475845e-49",
+          "error_target": "1.0e-44",
+          "output_values": 128,
+          "steps": 22,
+          "evaluations": 1124,
+          "diagnostics": {
+            "stages": 17,
+            "classical_order": 33,
+            "dense_degree": 17,
+            "arithmetic_digits": 79,
+            "attempted_steps": 11,
+            "rejected_steps": 0,
+            "newton_iterations": 66,
+            "newton_failures": 0,
+            "jacobian_refreshes": 0,
+            "full_newton_iterations": 0,
+            "linear_solves": 66,
+            "factor_reuses": 44,
+            "retained_coefficients": 792,
+            "max_accepted_error_ratio": "0.0170612025649009179133217233828313714129128028204895603610723574838016519184002",
+            "max_linear_residual": "4.431043304784834570587998405070469191083280725121470652610868698052805531094416e-82",
+            "max_stage_residual_ratio": "5.568736823551152286796229280518908933096697177365221188444393119635257981582337e-39",
+            "jacobian_methods": [
+              "symbolic"
+            ],
+            "linear_structure": [
+              "dense block"
+            ],
+            "error_control": "unscaled full/half-step differences at six dense samples",
+            "native_factorizations": 22,
+            "native_linear_solves": 66,
+            "native_fallbacks": 0,
+            "max_native_condition": "1.236215019773805646971145433365443047051126680110283240359000664394829841913898",
+            "max_native_inverse_residual": "1.54570398182262825575748553801867607849259066687650566687198965273805340023819e-115",
+            "native_stage_evaluations": 66,
+            "native_stage_updates": 66,
+            "native_dense_preparations": 33,
+            "native_stage_fallbacks": 0,
+            "certified": false
+          }
+        }
+      ],
+      "peak_rss_bytes": 100761600,
+      "observed_peak_rss_bytes": 100745216
+    },
+    {
+      "kind": "ivp",
+      "states": 2,
+      "digits": 100,
+      "stages": 33,
+      "variant": "native",
+      "repeats": 3,
+      "status": "passed",
+      "median_seconds": 0.9792526249948423,
+      "median_cpu_seconds": 0.7187699999999999,
+      "runs": [
+        {
+          "seconds": 0.9792526249948423,
+          "cpu_seconds": 0.7187699999999999,
+          "error": "4.99944443764293283958386604760113367874220706259347124979315826359601265849448683586831097000013915880387976165047297156356255112447283726070760459984e-101",
+          "error_target": "1.0e-94",
+          "output_values": 128,
+          "steps": 28,
+          "evaluations": 2774,
+          "diagnostics": {
+            "stages": 33,
+            "classical_order": 65,
+            "dense_degree": 33,
+            "arithmetic_digits": 145,
+            "attempted_steps": 14,
+            "rejected_steps": 0,
+            "newton_iterations": 84,
+            "newton_failures": 0,
+            "jacobian_refreshes": 0,
+            "full_newton_iterations": 0,
+            "linear_solves": 84,
+            "factor_reuses": 56,
+            "retained_coefficients": 1904,
+            "max_accepted_error_ratio": "0.0004859892393221465167696047618781513185395486900805013373325564783378438233499052627685571939308556787696451527991560652557363064287606689745480802",
+            "max_linear_residual": "5.301774854470207086536235793800202489912869682163538232991021940369356037761011860588157514760468378073219361032797358396209793130902475072062114e-148",
+            "max_stage_residual_ratio": "6.6543136514344508577451209815145206019737878289523075412918671516849587456430304430075458305358359402261843352664938315755395129409698628965561e-55",
+            "jacobian_methods": [
+              "symbolic"
+            ],
+            "linear_structure": [
+              "dense block"
+            ],
+            "error_control": "unscaled full/half-step differences at six dense samples",
+            "native_factorizations": 28,
+            "native_linear_solves": 84,
+            "native_fallbacks": 0,
+            "max_native_condition": "1.181152037846597449213834251443130411291559031563746092752955371629243708487264762564486507706277595199640893520263952839689868218802479929427297",
+            "max_native_inverse_residual": "1.754717457449542655302242549284337096557103283535200792753036211555724693880163094606822291919418256469683894543789516660741478839852998179591129e-192",
+            "native_stage_evaluations": 84,
+            "native_stage_updates": 84,
+            "native_dense_preparations": 42,
+            "native_stage_fallbacks": 0,
+            "certified": false
+          }
+        },
+        {
+          "seconds": 1.220737834002648,
+          "cpu_seconds": 0.7187289999999997,
+          "error": "4.99944443764293283958386604760113367874220706259347124979315826359601265849448683586831097000013915880387976165047297156356255112447283726070760459984e-101",
+          "error_target": "1.0e-94",
+          "output_values": 128,
+          "steps": 28,
+          "evaluations": 2774,
+          "diagnostics": {
+            "stages": 33,
+            "classical_order": 65,
+            "dense_degree": 33,
+            "arithmetic_digits": 145,
+            "attempted_steps": 14,
+            "rejected_steps": 0,
+            "newton_iterations": 84,
+            "newton_failures": 0,
+            "jacobian_refreshes": 0,
+            "full_newton_iterations": 0,
+            "linear_solves": 84,
+            "factor_reuses": 56,
+            "retained_coefficients": 1904,
+            "max_accepted_error_ratio": "0.0004859892393221465167696047618781513185395486900805013373325564783378438233499052627685571939308556787696451527991560652557363064287606689745480802",
+            "max_linear_residual": "5.301774854470207086536235793800202489912869682163538232991021940369356037761011860588157514760468378073219361032797358396209793130902475072062114e-148",
+            "max_stage_residual_ratio": "6.6543136514344508577451209815145206019737878289523075412918671516849587456430304430075458305358359402261843352664938315755395129409698628965561e-55",
+            "jacobian_methods": [
+              "symbolic"
+            ],
+            "linear_structure": [
+              "dense block"
+            ],
+            "error_control": "unscaled full/half-step differences at six dense samples",
+            "native_factorizations": 28,
+            "native_linear_solves": 84,
+            "native_fallbacks": 0,
+            "max_native_condition": "1.181152037846597449213834251443130411291559031563746092752955371629243708487264762564486507706277595199640893520263952839689868218802479929427297",
+            "max_native_inverse_residual": "1.754717457449542655302242549284337096557103283535200792753036211555724693880163094606822291919418256469683894543789516660741478839852998179591129e-192",
+            "native_stage_evaluations": 84,
+            "native_stage_updates": 84,
+            "native_dense_preparations": 42,
+            "native_stage_fallbacks": 0,
+            "certified": false
+          }
+        },
+        {
+          "seconds": 0.9244523750021472,
+          "cpu_seconds": 0.726798,
+          "error": "4.99944443764293283958386604760113367874220706259347124979315826359601265849448683586831097000013915880387976165047297156356255112447283726070760459984e-101",
+          "error_target": "1.0e-94",
+          "output_values": 128,
+          "steps": 28,
+          "evaluations": 2774,
+          "diagnostics": {
+            "stages": 33,
+            "classical_order": 65,
+            "dense_degree": 33,
+            "arithmetic_digits": 145,
+            "attempted_steps": 14,
+            "rejected_steps": 0,
+            "newton_iterations": 84,
+            "newton_failures": 0,
+            "jacobian_refreshes": 0,
+            "full_newton_iterations": 0,
+            "linear_solves": 84,
+            "factor_reuses": 56,
+            "retained_coefficients": 1904,
+            "max_accepted_error_ratio": "0.0004859892393221465167696047618781513185395486900805013373325564783378438233499052627685571939308556787696451527991560652557363064287606689745480802",
+            "max_linear_residual": "5.301774854470207086536235793800202489912869682163538232991021940369356037761011860588157514760468378073219361032797358396209793130902475072062114e-148",
+            "max_stage_residual_ratio": "6.6543136514344508577451209815145206019737878289523075412918671516849587456430304430075458305358359402261843352664938315755395129409698628965561e-55",
+            "jacobian_methods": [
+              "symbolic"
+            ],
+            "linear_structure": [
+              "dense block"
+            ],
+            "error_control": "unscaled full/half-step differences at six dense samples",
+            "native_factorizations": 28,
+            "native_linear_solves": 84,
+            "native_fallbacks": 0,
+            "max_native_condition": "1.181152037846597449213834251443130411291559031563746092752955371629243708487264762564486507706277595199640893520263952839689868218802479929427297",
+            "max_native_inverse_residual": "1.754717457449542655302242549284337096557103283535200792753036211555724693880163094606822291919418256469683894543789516660741478839852998179591129e-192",
+            "native_stage_evaluations": 84,
+            "native_stage_updates": 84,
+            "native_dense_preparations": 42,
+            "native_stage_fallbacks": 0,
+            "certified": false
+          }
+        }
+      ],
+      "peak_rss_bytes": 115359744,
+      "observed_peak_rss_bytes": 115359744
+    },
+    {
+      "kind": "ivp",
+      "states": 2,
+      "digits": 100,
+      "stages": 33,
+      "variant": "parent",
+      "repeats": 3,
+      "status": "passed",
+      "median_seconds": 1.2778178330045193,
+      "median_cpu_seconds": 1.0363190000000002,
+      "runs": [
+        {
+          "seconds": 1.4860912499934784,
+          "cpu_seconds": 1.089454,
+          "error": "4.99944443764293283958386604760113367874220706259347124979315826359601265849448683586831097000013915880387976165047297156356255112447283726070760459984e-101",
+          "error_target": "1.0e-94",
+          "output_values": 128,
+          "steps": 28,
+          "evaluations": 2774,
+          "diagnostics": {
+            "stages": 33,
+            "classical_order": 65,
+            "dense_degree": 33,
+            "arithmetic_digits": 145,
+            "attempted_steps": 14,
+            "rejected_steps": 0,
+            "newton_iterations": 84,
+            "newton_failures": 0,
+            "jacobian_refreshes": 0,
+            "full_newton_iterations": 0,
+            "linear_solves": 84,
+            "factor_reuses": 56,
+            "retained_coefficients": 1904,
+            "max_accepted_error_ratio": "0.0004859892393221465167696047618781513185395486900805013373325564783378438233499052627685571939308556787696451527991560652557363064287606689745480802",
+            "max_linear_residual": "5.301774854470207086536235793800202489912869682163538232991021940369356037761011860588157514760468378073219361032797358396209793130902475072062114e-148",
+            "max_stage_residual_ratio": "6.6543136514344508577451209815145206019737878289523075412918671516849587456430304430075458305358359402261843352664938315755395129409698628965561e-55",
+            "jacobian_methods": [
+              "symbolic"
+            ],
+            "linear_structure": [
+              "dense block"
+            ],
+            "error_control": "unscaled full/half-step differences at six dense samples",
+            "native_factorizations": 28,
+            "native_linear_solves": 84,
+            "native_fallbacks": 0,
+            "max_native_condition": "1.181152037846597449213834251443130411291559031563746092752955371629243708487264762564486507706277595199640893520263952839689868218802479929427297",
+            "max_native_inverse_residual": "1.754717457449542655302242549284337096557103283535200792753036211555724693880163094606822291919418256469683894543789516660741478839852998179591129e-192",
+            "certified": false
+          }
+        },
+        {
+          "seconds": 1.2137374590020045,
+          "cpu_seconds": 1.0274150000000004,
+          "error": "4.99944443764293283958386604760113367874220706259347124979315826359601265849448683586831097000013915880387976165047297156356255112447283726070760459984e-101",
+          "error_target": "1.0e-94",
+          "output_values": 128,
+          "steps": 28,
+          "evaluations": 2774,
+          "diagnostics": {
+            "stages": 33,
+            "classical_order": 65,
+            "dense_degree": 33,
+            "arithmetic_digits": 145,
+            "attempted_steps": 14,
+            "rejected_steps": 0,
+            "newton_iterations": 84,
+            "newton_failures": 0,
+            "jacobian_refreshes": 0,
+            "full_newton_iterations": 0,
+            "linear_solves": 84,
+            "factor_reuses": 56,
+            "retained_coefficients": 1904,
+            "max_accepted_error_ratio": "0.0004859892393221465167696047618781513185395486900805013373325564783378438233499052627685571939308556787696451527991560652557363064287606689745480802",
+            "max_linear_residual": "5.301774854470207086536235793800202489912869682163538232991021940369356037761011860588157514760468378073219361032797358396209793130902475072062114e-148",
+            "max_stage_residual_ratio": "6.6543136514344508577451209815145206019737878289523075412918671516849587456430304430075458305358359402261843352664938315755395129409698628965561e-55",
+            "jacobian_methods": [
+              "symbolic"
+            ],
+            "linear_structure": [
+              "dense block"
+            ],
+            "error_control": "unscaled full/half-step differences at six dense samples",
+            "native_factorizations": 28,
+            "native_linear_solves": 84,
+            "native_fallbacks": 0,
+            "max_native_condition": "1.181152037846597449213834251443130411291559031563746092752955371629243708487264762564486507706277595199640893520263952839689868218802479929427297",
+            "max_native_inverse_residual": "1.754717457449542655302242549284337096557103283535200792753036211555724693880163094606822291919418256469683894543789516660741478839852998179591129e-192",
+            "certified": false
+          }
+        },
+        {
+          "seconds": 1.2778178330045193,
+          "cpu_seconds": 1.0363190000000002,
+          "error": "4.99944443764293283958386604760113367874220706259347124979315826359601265849448683586831097000013915880387976165047297156356255112447283726070760459984e-101",
+          "error_target": "1.0e-94",
+          "output_values": 128,
+          "steps": 28,
+          "evaluations": 2774,
+          "diagnostics": {
+            "stages": 33,
+            "classical_order": 65,
+            "dense_degree": 33,
+            "arithmetic_digits": 145,
+            "attempted_steps": 14,
+            "rejected_steps": 0,
+            "newton_iterations": 84,
+            "newton_failures": 0,
+            "jacobian_refreshes": 0,
+            "full_newton_iterations": 0,
+            "linear_solves": 84,
+            "factor_reuses": 56,
+            "retained_coefficients": 1904,
+            "max_accepted_error_ratio": "0.0004859892393221465167696047618781513185395486900805013373325564783378438233499052627685571939308556787696451527991560652557363064287606689745480802",
+            "max_linear_residual": "5.301774854470207086536235793800202489912869682163538232991021940369356037761011860588157514760468378073219361032797358396209793130902475072062114e-148",
+            "max_stage_residual_ratio": "6.6543136514344508577451209815145206019737878289523075412918671516849587456430304430075458305358359402261843352664938315755395129409698628965561e-55",
+            "jacobian_methods": [
+              "symbolic"
+            ],
+            "linear_structure": [
+              "dense block"
+            ],
+            "error_control": "unscaled full/half-step differences at six dense samples",
+            "native_factorizations": 28,
+            "native_linear_solves": 84,
+            "native_fallbacks": 0,
+            "max_native_condition": "1.181152037846597449213834251443130411291559031563746092752955371629243708487264762564486507706277595199640893520263952839689868218802479929427297",
+            "max_native_inverse_residual": "1.754717457449542655302242549284337096557103283535200792753036211555724693880163094606822291919418256469683894543789516660741478839852998179591129e-192",
+            "certified": false
+          }
+        }
+      ],
+      "peak_rss_bytes": 114655232,
+      "observed_peak_rss_bytes": 114638848
+    },
+    {
+      "kind": "ivp",
+      "states": 2,
+      "digits": 200,
+      "stages": 41,
+      "variant": "parent",
+      "repeats": 3,
+      "status": "passed",
+      "median_seconds": 1.6311384579967125,
+      "median_cpu_seconds": 1.1143869999999998,
+      "runs": [
+        {
+          "seconds": 1.306937540997751,
+          "cpu_seconds": 1.108252,
+          "error": "4.984727372483545238180107479360506063836655443068141106615063107692089455129779258288200706835837967599696261914900453234571188920783512840696815686366956029511402156033554537788394440637535948114604397262046546570123718576433442466807056538146347743e-201",
+          "error_target": "1.0e-194",
+          "output_values": 128,
+          "steps": 6,
+          "evaluations": 740,
+          "diagnostics": {
+            "stages": 41,
+            "classical_order": 81,
+            "dense_degree": 41,
+            "arithmetic_digits": 253,
+            "attempted_steps": 3,
+            "rejected_steps": 0,
+            "newton_iterations": 18,
+            "newton_failures": 0,
+            "jacobian_refreshes": 0,
+            "full_newton_iterations": 0,
+            "linear_solves": 18,
+            "factor_reuses": 12,
+            "retained_coefficients": 504,
+            "max_accepted_error_ratio": "0.000000000000000000000000000000000000000187682579218384154112493330925462560726542437481957990979785116728336930930544888691485377044532220893413744960737483709884099767525535650062343756578344049953813509779251412684143831043660511462898280127986366472559208309693632263158497270560633080774",
+            "max_linear_residual": "5.784978875496390930415868528555801878324968602020568986770296033289385901975247897028575672078193287163639257824937576976006508491874715137140389509405335539834762373300930059302288494897326015101494160437505817123446336001601281824865133848478242930742e-260",
+            "max_stage_residual_ratio": "0.000000000000000000000000000000000000000000000000000000000000004262429339781430112125471856264322988838659983302703216146641641907782774155368703633573233531787957715593660679496970986865911820021378100115648001702366743715169530181788729152109771873213951578029720653760214974007076921420880473229266370172058891418",
+            "jacobian_methods": [
+              "symbolic"
+            ],
+            "linear_structure": [
+              "dense block"
+            ],
+            "error_control": "unscaled full/half-step differences at six dense samples",
+            "native_factorizations": 6,
+            "native_linear_solves": 18,
+            "native_fallbacks": 0,
+            "max_native_condition": "1.000020988157444736119398674653464416481010235647712407821622441338081539345906506348511232760998977361688897676803287269564193034159785503234680621204550034644798308203135091759689748962756632995342831584743551458494050476926833097040976020288067636213",
+            "max_native_inverse_residual": "7.182959166490771529723773225562884338563795294623985355584006411078574051253670958950880195634363895744850569488388798706782112126735466382711419999781765198393644795663289340938365687399127071692697982456975551360531998861507909575288350573869973354111e-289",
+            "certified": false
+          }
+        },
+        {
+          "seconds": 1.755406291995314,
+          "cpu_seconds": 1.1143869999999998,
+          "error": "4.984727372483545238180107479360506063836655443068141106615063107692089455129779258288200706835837967599696261914900453234571188920783512840696815686366956029511402156033554537788394440637535948114604397262046546570123718576433442466807056538146347743e-201",
+          "error_target": "1.0e-194",
+          "output_values": 128,
+          "steps": 6,
+          "evaluations": 740,
+          "diagnostics": {
+            "stages": 41,
+            "classical_order": 81,
+            "dense_degree": 41,
+            "arithmetic_digits": 253,
+            "attempted_steps": 3,
+            "rejected_steps": 0,
+            "newton_iterations": 18,
+            "newton_failures": 0,
+            "jacobian_refreshes": 0,
+            "full_newton_iterations": 0,
+            "linear_solves": 18,
+            "factor_reuses": 12,
+            "retained_coefficients": 504,
+            "max_accepted_error_ratio": "0.000000000000000000000000000000000000000187682579218384154112493330925462560726542437481957990979785116728336930930544888691485377044532220893413744960737483709884099767525535650062343756578344049953813509779251412684143831043660511462898280127986366472559208309693632263158497270560633080774",
+            "max_linear_residual": "5.784978875496390930415868528555801878324968602020568986770296033289385901975247897028575672078193287163639257824937576976006508491874715137140389509405335539834762373300930059302288494897326015101494160437505817123446336001601281824865133848478242930742e-260",
+            "max_stage_residual_ratio": "0.000000000000000000000000000000000000000000000000000000000000004262429339781430112125471856264322988838659983302703216146641641907782774155368703633573233531787957715593660679496970986865911820021378100115648001702366743715169530181788729152109771873213951578029720653760214974007076921420880473229266370172058891418",
+            "jacobian_methods": [
+              "symbolic"
+            ],
+            "linear_structure": [
+              "dense block"
+            ],
+            "error_control": "unscaled full/half-step differences at six dense samples",
+            "native_factorizations": 6,
+            "native_linear_solves": 18,
+            "native_fallbacks": 0,
+            "max_native_condition": "1.000020988157444736119398674653464416481010235647712407821622441338081539345906506348511232760998977361688897676803287269564193034159785503234680621204550034644798308203135091759689748962756632995342831584743551458494050476926833097040976020288067636213",
+            "max_native_inverse_residual": "7.182959166490771529723773225562884338563795294623985355584006411078574051253670958950880195634363895744850569488388798706782112126735466382711419999781765198393644795663289340938365687399127071692697982456975551360531998861507909575288350573869973354111e-289",
+            "certified": false
+          }
+        },
+        {
+          "seconds": 1.6311384579967125,
+          "cpu_seconds": 1.120758,
+          "error": "4.984727372483545238180107479360506063836655443068141106615063107692089455129779258288200706835837967599696261914900453234571188920783512840696815686366956029511402156033554537788394440637535948114604397262046546570123718576433442466807056538146347743e-201",
+          "error_target": "1.0e-194",
+          "output_values": 128,
+          "steps": 6,
+          "evaluations": 740,
+          "diagnostics": {
+            "stages": 41,
+            "classical_order": 81,
+            "dense_degree": 41,
+            "arithmetic_digits": 253,
+            "attempted_steps": 3,
+            "rejected_steps": 0,
+            "newton_iterations": 18,
+            "newton_failures": 0,
+            "jacobian_refreshes": 0,
+            "full_newton_iterations": 0,
+            "linear_solves": 18,
+            "factor_reuses": 12,
+            "retained_coefficients": 504,
+            "max_accepted_error_ratio": "0.000000000000000000000000000000000000000187682579218384154112493330925462560726542437481957990979785116728336930930544888691485377044532220893413744960737483709884099767525535650062343756578344049953813509779251412684143831043660511462898280127986366472559208309693632263158497270560633080774",
+            "max_linear_residual": "5.784978875496390930415868528555801878324968602020568986770296033289385901975247897028575672078193287163639257824937576976006508491874715137140389509405335539834762373300930059302288494897326015101494160437505817123446336001601281824865133848478242930742e-260",
+            "max_stage_residual_ratio": "0.000000000000000000000000000000000000000000000000000000000000004262429339781430112125471856264322988838659983302703216146641641907782774155368703633573233531787957715593660679496970986865911820021378100115648001702366743715169530181788729152109771873213951578029720653760214974007076921420880473229266370172058891418",
+            "jacobian_methods": [
+              "symbolic"
+            ],
+            "linear_structure": [
+              "dense block"
+            ],
+            "error_control": "unscaled full/half-step differences at six dense samples",
+            "native_factorizations": 6,
+            "native_linear_solves": 18,
+            "native_fallbacks": 0,
+            "max_native_condition": "1.000020988157444736119398674653464416481010235647712407821622441338081539345906506348511232760998977361688897676803287269564193034159785503234680621204550034644798308203135091759689748962756632995342831584743551458494050476926833097040976020288067636213",
+            "max_native_inverse_residual": "7.182959166490771529723773225562884338563795294623985355584006411078574051253670958950880195634363895744850569488388798706782112126735466382711419999781765198393644795663289340938365687399127071692697982456975551360531998861507909575288350573869973354111e-289",
+            "certified": false
+          }
+        }
+      ],
+      "peak_rss_bytes": 144474112,
+      "observed_peak_rss_bytes": 144474112
+    },
+    {
+      "kind": "ivp",
+      "states": 2,
+      "digits": 200,
+      "stages": 41,
+      "variant": "native",
+      "repeats": 3,
+      "status": "passed",
+      "median_seconds": 1.0485634170036064,
+      "median_cpu_seconds": 0.9556009999999997,
+      "runs": [
+        {
+          "seconds": 1.1321067079989007,
+          "cpu_seconds": 0.9608059999999998,
+          "error": "4.984727372483545238180107479360506063836655443068141106615063107692089455129779258288200706835837967599696261914900453234571188920783512840696815686366956029511402156033554537788394440637535948114604397262046546570123718576433442466807056538146347743e-201",
+          "error_target": "1.0e-194",
+          "output_values": 128,
+          "steps": 6,
+          "evaluations": 740,
+          "diagnostics": {
+            "stages": 41,
+            "classical_order": 81,
+            "dense_degree": 41,
+            "arithmetic_digits": 253,
+            "attempted_steps": 3,
+            "rejected_steps": 0,
+            "newton_iterations": 18,
+            "newton_failures": 0,
+            "jacobian_refreshes": 0,
+            "full_newton_iterations": 0,
+            "linear_solves": 18,
+            "factor_reuses": 12,
+            "retained_coefficients": 504,
+            "max_accepted_error_ratio": "0.000000000000000000000000000000000000000187682579218384154112493330925462560726542437481957990979785116728336930930544888691485377044532220893413744960737483709884099767525535650062343756578344049953813509779251412684143831043660511462898280127986366472559208309693632263158497270560633080774",
+            "max_linear_residual": "5.784978875496390930415868528555801878324968602020568986770296033289385901975247897028575672078193287163639257824937576976006508491874715137140389509405335539834762373300930059302288494897326015101494160437505817123446336001601281824865133848478242930742e-260",
+            "max_stage_residual_ratio": "0.000000000000000000000000000000000000000000000000000000000000004262429339781430112125471856264322988838659983302703216146641641907782774155368703633573233531787957715593660679496970986865911820021378100115648001702366743715169530181788729152109771873213951578029720653760214974007076921420880473229266370172058891418",
+            "jacobian_methods": [
+              "symbolic"
+            ],
+            "linear_structure": [
+              "dense block"
+            ],
+            "error_control": "unscaled full/half-step differences at six dense samples",
+            "native_factorizations": 6,
+            "native_linear_solves": 18,
+            "native_fallbacks": 0,
+            "max_native_condition": "1.000020988157444736119398674653464416481010235647712407821622441338081539345906506348511232760998977361688897676803287269564193034159785503234680621204550034644798308203135091759689748962756632995342831584743551458494050476926833097040976020288067636213",
+            "max_native_inverse_residual": "7.182959166490771529723773225562884338563795294623985355584006411078574051253670958950880195634363895744850569488388798706782112126735466382711419999781765198393644795663289340938365687399127071692697982456975551360531998861507909575288350573869973354111e-289",
+            "native_stage_evaluations": 18,
+            "native_stage_updates": 18,
+            "native_dense_preparations": 9,
+            "native_stage_fallbacks": 0,
+            "certified": false
+          }
+        },
+        {
+          "seconds": 1.0271367500026827,
+          "cpu_seconds": 0.9518560000000003,
+          "error": "4.984727372483545238180107479360506063836655443068141106615063107692089455129779258288200706835837967599696261914900453234571188920783512840696815686366956029511402156033554537788394440637535948114604397262046546570123718576433442466807056538146347743e-201",
+          "error_target": "1.0e-194",
+          "output_values": 128,
+          "steps": 6,
+          "evaluations": 740,
+          "diagnostics": {
+            "stages": 41,
+            "classical_order": 81,
+            "dense_degree": 41,
+            "arithmetic_digits": 253,
+            "attempted_steps": 3,
+            "rejected_steps": 0,
+            "newton_iterations": 18,
+            "newton_failures": 0,
+            "jacobian_refreshes": 0,
+            "full_newton_iterations": 0,
+            "linear_solves": 18,
+            "factor_reuses": 12,
+            "retained_coefficients": 504,
+            "max_accepted_error_ratio": "0.000000000000000000000000000000000000000187682579218384154112493330925462560726542437481957990979785116728336930930544888691485377044532220893413744960737483709884099767525535650062343756578344049953813509779251412684143831043660511462898280127986366472559208309693632263158497270560633080774",
+            "max_linear_residual": "5.784978875496390930415868528555801878324968602020568986770296033289385901975247897028575672078193287163639257824937576976006508491874715137140389509405335539834762373300930059302288494897326015101494160437505817123446336001601281824865133848478242930742e-260",
+            "max_stage_residual_ratio": "0.000000000000000000000000000000000000000000000000000000000000004262429339781430112125471856264322988838659983302703216146641641907782774155368703633573233531787957715593660679496970986865911820021378100115648001702366743715169530181788729152109771873213951578029720653760214974007076921420880473229266370172058891418",
+            "jacobian_methods": [
+              "symbolic"
+            ],
+            "linear_structure": [
+              "dense block"
+            ],
+            "error_control": "unscaled full/half-step differences at six dense samples",
+            "native_factorizations": 6,
+            "native_linear_solves": 18,
+            "native_fallbacks": 0,
+            "max_native_condition": "1.000020988157444736119398674653464416481010235647712407821622441338081539345906506348511232760998977361688897676803287269564193034159785503234680621204550034644798308203135091759689748962756632995342831584743551458494050476926833097040976020288067636213",
+            "max_native_inverse_residual": "7.182959166490771529723773225562884338563795294623985355584006411078574051253670958950880195634363895744850569488388798706782112126735466382711419999781765198393644795663289340938365687399127071692697982456975551360531998861507909575288350573869973354111e-289",
+            "native_stage_evaluations": 18,
+            "native_stage_updates": 18,
+            "native_dense_preparations": 9,
+            "native_stage_fallbacks": 0,
+            "certified": false
+          }
+        },
+        {
+          "seconds": 1.0485634170036064,
+          "cpu_seconds": 0.9556009999999997,
+          "error": "4.984727372483545238180107479360506063836655443068141106615063107692089455129779258288200706835837967599696261914900453234571188920783512840696815686366956029511402156033554537788394440637535948114604397262046546570123718576433442466807056538146347743e-201",
+          "error_target": "1.0e-194",
+          "output_values": 128,
+          "steps": 6,
+          "evaluations": 740,
+          "diagnostics": {
+            "stages": 41,
+            "classical_order": 81,
+            "dense_degree": 41,
+            "arithmetic_digits": 253,
+            "attempted_steps": 3,
+            "rejected_steps": 0,
+            "newton_iterations": 18,
+            "newton_failures": 0,
+            "jacobian_refreshes": 0,
+            "full_newton_iterations": 0,
+            "linear_solves": 18,
+            "factor_reuses": 12,
+            "retained_coefficients": 504,
+            "max_accepted_error_ratio": "0.000000000000000000000000000000000000000187682579218384154112493330925462560726542437481957990979785116728336930930544888691485377044532220893413744960737483709884099767525535650062343756578344049953813509779251412684143831043660511462898280127986366472559208309693632263158497270560633080774",
+            "max_linear_residual": "5.784978875496390930415868528555801878324968602020568986770296033289385901975247897028575672078193287163639257824937576976006508491874715137140389509405335539834762373300930059302288494897326015101494160437505817123446336001601281824865133848478242930742e-260",
+            "max_stage_residual_ratio": "0.000000000000000000000000000000000000000000000000000000000000004262429339781430112125471856264322988838659983302703216146641641907782774155368703633573233531787957715593660679496970986865911820021378100115648001702366743715169530181788729152109771873213951578029720653760214974007076921420880473229266370172058891418",
+            "jacobian_methods": [
+              "symbolic"
+            ],
+            "linear_structure": [
+              "dense block"
+            ],
+            "error_control": "unscaled full/half-step differences at six dense samples",
+            "native_factorizations": 6,
+            "native_linear_solves": 18,
+            "native_fallbacks": 0,
+            "max_native_condition": "1.000020988157444736119398674653464416481010235647712407821622441338081539345906506348511232760998977361688897676803287269564193034159785503234680621204550034644798308203135091759689748962756632995342831584743551458494050476926833097040976020288067636213",
+            "max_native_inverse_residual": "7.182959166490771529723773225562884338563795294623985355584006411078574051253670958950880195634363895744850569488388798706782112126735466382711419999781765198393644795663289340938365687399127071692697982456975551360531998861507909575288350573869973354111e-289",
+            "native_stage_evaluations": 18,
+            "native_stage_updates": 18,
+            "native_dense_preparations": 9,
+            "native_stage_fallbacks": 0,
+            "certified": false
+          }
+        }
+      ],
+      "peak_rss_bytes": 142868480,
+      "observed_peak_rss_bytes": 142884864
+    }
+  ]
+}

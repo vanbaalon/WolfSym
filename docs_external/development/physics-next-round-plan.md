@@ -1,6 +1,6 @@
 # Next development round: live calculations and numerical physics
 
-27 October 2026. Planning baseline: `d7faec0`. **N1 output and the bounded N2 browser runtime are implemented; N3a ODE stepping/parameter scans and N3b bounded iteration observers are implemented; N4a machine collocation and N4b one-parameter continuation are implemented; N5a dyadic MP dense output, N5b real polynomial/rational Taylor kernels and N5c native MP Radau linear algebra are implemented; broader N3 coverage, a live BVP explorer, MP collocation, the rest of N5 and N6–N10 remain proposals.**
+27 October 2026. Planning baseline: `d7faec0`. **N1 output and the bounded N2 browser runtime are implemented; N3a ODE stepping/parameter scans and N3b bounded iteration observers are implemented; N4a machine collocation and N4b one-parameter continuation are implemented; N5a dyadic MP dense output, N5b real polynomial/rational Taylor kernels, N5c native MP Radau linear algebra and N5d stage/dense kernels are implemented; broader N3 coverage, a live BVP explorer, MP collocation, the rest of N5 and N6–N10 remain proposals.**
 See the [N1 delivery report](physics-n1-live-output.md) and
 [live-output guide](../live-calculations.md) for the tested scope.
 This updates delivery priorities after D3; it does not renumber the original
@@ -91,12 +91,13 @@ is delivered with bounded 2/20/64/128-state, 30/50/100/200-digit comparisons.
 are delivered with conservative automatic dispatch; affine, complex and
 transcendental graphs retain the portable recurrence. [N5c native MP Radau linear
 algebra](physics-n5c-radau-native.md) now keeps matrix assembly, guarded factors,
-solves and residual checks in C++. Python retains Newton/adaptive orchestration
-and callbacks. Stage transformations and graph-block decomposition remain open.
-The next native migration should profile and batch stage residual/update/norm
-kernels, followed by dense output; then move supported compiled RHS/Jacobian
-execution and an entire Newton trial behind one native call. Keep callback and
-old-extension fallbacks and qualify each boundary independently.
+solves and residual checks in C++. [N5d stage/dense kernels](physics-n5d-radau-stages.md) now retain native stage
+buffers and dense polynomials, with portable-order rounding and lazy coefficient
+export. Python still owns Newton/adaptive orchestration, callbacks and tableau
+generation. Next qualify bounded tableau reuse and native RHS/Jacobian execution,
+then move a complete Newton trial behind one native call. Stage transformations
+and graph-block decomposition remain open. Keep callback and old-extension
+fallbacks and qualify each boundary independently.
 Native acceleration requires a rebuilt extension; older
 extensions retain the decimal/mpmath fallback.
 

@@ -860,3 +860,21 @@ macOS ARM64 / VS Code 1.142.0; it does not qualify a Wolfbook or WolfSymb releas
 - Mathematica `NDSolveValue` is a separately run benchmark reference through an
   existing Wolfbook kernel. It is neither bundled nor called by the native solver.
   See the [N5c report](physics-n5c-radau-native.md) for measured scope and limitations.
+
+## N5d native Radau stage and dense arithmetic (28 October 2026)
+
+- Fredrik Johansson and the FLINT contributors supply [arf arithmetic and arf_sum](https://flintlib.org/doc/arf.html).
+  Tested dependency: FLINT 3.6.0. Existing notices/licenses continue to apply.
+- WolfSymb's authored adapter owns stage buffers and dense coefficient arrays,
+  implements the existing Radau stage expressions and Horner evaluation in their
+  original rounding order, and provides bounded resource/fallback handling. This
+  is not a new Radau method or a claim of certified global ODE accuracy.
+- The [mpmath 1.3.0 source](https://github.com/mpmath/mpmath/blob/1.3.0/mpmath/libmp/libmpf.py)
+  informs the conservative exponent-spread gate for compatibility with `fsum`.
+  Original-operation tests use the existing Python implementation as a reference.
+  No mpmath or FLINT implementation source was copied or newly vendored.
+- Butcher/Radau collocation and mpmath quadrature credits from D2, the CPython/mpmath/
+  nanobind dyadic bridge credits from N5a, and the N5c native LU credits still apply.
+- Mathematica is a separate benchmark reference through the existing Wolfbook
+  kernel, not a solver dependency or bundled component. See the
+  [N5d report](physics-n5d-radau-stages.md) for benchmark scope and remaining Python work.

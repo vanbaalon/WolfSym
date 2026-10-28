@@ -50,11 +50,34 @@ def coefficients(c,s):
 
 class Dense:
     """One immutable polynomial on a scaled step; no Taylor-event protocol."""
-    def __init__(self,t,h,y,K,basis,c):
-        self.t0=t;self.h=h;self.c=c
-        self._coefficients=tuple(tuple([y[i]]+[h*c.fsum(K[j][i]*p[k] for j,p in enumerate(basis)) for k in range(1,len(basis)+1)]) for i in range(len(y)))
+    def __init__(self,t,h,y,K,basis,c,plan=None,info=None):
+        self.t0=t;self.h=h;self.c=c;self._native=None;self._native_bits=c.prec
+        self._portable_coefficients=None;self._info=info
+        if plan is not None:
+            try:
+                self._native=plan.dense(y,h,K)
+                if info is not None:info['native_dense_preparations']+=1
+                return
+            except (ValueError,OverflowError):
+                if info is not None:info['native_stage_fallbacks']+=1
+        self._portable_coefficients=tuple(tuple([y[i]]+[h*c.fsum(K[j][i]*p[k] for j,p in enumerate(basis)) for k in range(1,len(basis)+1)]) for i in range(len(y)))
+    @property
+    def _coefficients(self):
+        # Explicit audit/fallback export only; native dense objects own their data.
+        if self._portable_coefficients is None:
+            self._portable_coefficients=tuple(tuple(self.c.make_mpf(v) for v in row) for row in self._native.coefficients())
+        return self._portable_coefficients
+
     def __call__(self,t,order=0):
+        if order not in (0,1):raise ValueError('Radau dense output supports derivative orders 0 and 1')
         c=self.c;q=(c.mpf(t)-self.t0)/self.h
+        if self._native is not None and c.prec==self._native_bits:
+            try:return [c.mpf(v) for v in self._native.evaluate(q,order)]
+            except (ValueError,OverflowError):
+                # Export the original represented coefficients before releasing it.
+                self._coefficients
+                self._native=None
+                if self._info is not None:self._info['native_stage_fallbacks']+=1
         if order==0:return [c.polyval(list(reversed(row)),q) for row in self._coefficients]
         if order==1:return [c.polyval(list(reversed([k*v for k,v in enumerate(row)][1:])),q)/self.h for row in self._coefficients]
         raise ValueError('Radau dense output supports derivative orders 0 and 1')
@@ -84,8 +107,14 @@ class Radau:
                        max_accepted_error_ratio='0',max_linear_residual='0',max_stage_residual_ratio='0',
                        jacobian_methods=[],linear_structure=[],error_control='unscaled full/half-step differences at six dense samples',
                        native_factorizations=0,native_linear_solves=0,native_fallbacks=0,
-                       max_native_condition='0',max_native_inverse_residual='0',certified=False)
+                       max_native_condition='0',max_native_inverse_residual='0',
+                       native_stage_evaluations=0,native_stage_updates=0,native_dense_preparations=0,native_stage_fallbacks=0,certified=False)
         result.implicit_diagnostics=self.info
+        self._native_plan=None;self._native_bits=c.prec
+        native=getattr(api._core,'ArfRadauPlan',None)
+        if native is not None and 54<=c.prec<=4000:
+            try:self._native_plan=native(self.A,self.basis,c.prec)
+            except (ValueError,OverflowError):self.info['native_stage_fallbacks']+=1
 
     def clear_factors(self):
         self.factors.clear();self.frozen=None;self.jac_age=0
@@ -179,10 +208,23 @@ class Radau:
             raise _NewtonFailure('linear residual failed')
         return x
 
+    def _scales(self,y,Z):
+        return [[self.atol+self.rtol*max(abs(y[k]),abs(z)) for k,z in enumerate(row)] for row in Z]
+
+    def _residual(self,y,h,K,Z):
+        c,s,A=self.c,self.s,self.A
+        R=[[y[k]+h*c.fsum(A[i][j]*K[j][k] for j in range(s))-Z[i][k] for k in range(len(y))] for i in range(s)]
+        scales=self._scales(y,Z)
+        return R,scales,max(abs(v)/scale for row,srow in zip(R,scales) for v,scale in zip(row,srow))
+
     def step(self,t,y,h,jac=None):
         c,s,A=self.c,self.s,self.A;n=len(y)
         diagonal,J=self.jac(t,y) if jac is None else jac
-        Z=[list(y) for _ in range(s)]
+        Z=[list(y) for _ in range(s)];native=None
+        plan=self._native_plan if c.prec==self._native_bits else None
+        if plan is not None:
+            try:native=plan.start(y,h,self.rtol,self.atol)
+            except (ValueError,OverflowError):self.info['native_stage_fallbacks']+=1
         previous=None;full=False;stage_dependent=False
         for iteration in range(self.max_iterations):
             api.check_abort()
@@ -190,9 +232,15 @@ class Radau:
                 diagonal,J=self.jac(t+self.nodes[s//2]*h,Z[s//2])
                 self.info['jacobian_refreshes']+=1
             K=[self.f(t+self.nodes[i]*h,Z[i]) for i in range(s)]
-            R=[[y[k]+h*c.fsum(A[i][j]*K[j][k] for j in range(s))-Z[i][k] for k in range(n)] for i in range(s)]
-            scales=[[self.atol+self.rtol*max(abs(y[k]),abs(Z[i][k])) for k in range(n)] for i in range(s)]
-            residual=max(abs(R[i][k])/scales[i][k] for i in range(s) for k in range(n))
+            scales=None
+            if native is not None:
+                try:
+                    raw,ratio=native.residual(K)
+                    R=[[c.mpf(v) for v in row] for row in raw];residual=c.mpf(ratio)
+                    self.info['native_stage_evaluations']+=1
+                except (ValueError,OverflowError):
+                    native=None;self.info['native_stage_fallbacks']+=1
+            if native is None:R,scales,residual=self._residual(y,h,K,Z)
             self.info['newton_iterations']+=1
             # Switch only when observed simplified-Newton contraction cannot
             # reach the acceptance threshold within the remaining budget.
@@ -216,13 +264,25 @@ class Radau:
             else:
                 delta=self.linear(self.factor(h,False,J,stage_dependent),c.matrix([v for row in R for v in row]))
                 D=[[delta[i*n+k] for k in range(n)] for i in range(s)]
-            correction=max(abs(D[i][k])/scales[i][k] for i in range(s) for k in range(n))
+            updated=None
+            if native is not None:
+                try:
+                    raw,ratio=native.correct(D)
+                    updated=[[c.mpf(v) for v in row] for row in raw];correction=c.mpf(ratio)
+                    self.info['native_stage_updates']+=1
+                except (ValueError,OverflowError):
+                    native=None;self.info['native_stage_fallbacks']+=1
+            if native is None:
+                if scales is None:scales=self._scales(y,Z)
+                correction=max(abs(D[i][k])/scales[i][k] for i in range(s) for k in range(n))
             if residual<=c.mpf(1)/100 and correction<=c.mpf(1)/100:
                 self.info['max_stage_residual_ratio']=str(max(c.mpf(self.info['max_stage_residual_ratio']),residual))
-                dense=Dense(t,h,y,K,self.basis,c)
+                dense=Dense(t,h,y,K,self.basis,c,plan,self.info)
                 return dense(t+h),dense
-            for i in range(s):
-                for k in range(n):Z[i][k]+=D[i][k]
+            if updated is not None:Z=updated
+            else:
+                for i in range(s):
+                    for k in range(n):Z[i][k]+=D[i][k]
         raise _NewtonFailure('Newton iteration limit')
 
     def trial(self,t,y,h):

@@ -203,3 +203,7 @@ Each step needs independent high-precision oracles, bounded lifetime/failure tes
 frozen-parent and Mathematica full-output comparisons, updated credits and its own
 commit. Native arithmetic and reduced boundary crossings should be measured
 separately from a change of numerical method.
+
+Follow-up: [N5d](physics-n5d-radau-stages.md) delivers native stage residual/update
+and dense polynomial kernels. Tableau generation, callbacks and adaptive/Newton
+orchestration remain Python; the remaining migration steps above are still open.
