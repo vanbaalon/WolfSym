@@ -476,6 +476,54 @@ vector<Expr> const_atoms(const Expr& e) {
     return out;
 }
 
+// _res_guard (risch.py): throw Undecided before a resultant whose FLINT call would run for minutes or gigabytes (it
+// cannot be interrupted): m^4 sqrt(N Lmax (Lmin + 1)) >= 4e7 with m the larger degree in t, N the product over the other
+// symbols (not z) of the degree bound mp deg_v(q) + mq deg_v(p) + 1 of the resultant, L the leaf counts. Integer
+// arithmetic with saturation, exactly as the Python reference.
+void res_guard(const Expr& pn, const Expr& qn, const Expr& t, const Expr& z) {
+    vector<Expr> syms{t};
+    ExprSet all = fs(pn);
+    for (const Expr& e : fs(qn)) all.insert(e);
+    vector<Expr> others;
+    for (const Expr& e : all)
+        if (e != t && e != z) others.push_back(e);
+    syms.insert(syms.end(), others.begin(), others.end());
+    auto degs = [&](const Expr& e) {
+        vector<long> d(syms.size(), 0);
+        ExprSet f = fs(e);
+        bool dep = false;
+        for (const Expr& s : syms) dep = dep || f.count(s);
+        if (!dep) return d;
+        bool first = true;
+        for (auto& [k, v] : coefficients(e, syms)) {
+            for (size_t i = 0; i < syms.size(); ++i) d[i] = first ? k[i] : std::max(d[i], k[i]);
+            first = false;
+        }
+        return d;
+    };
+    vector<long> dp = degs(pn), dq = degs(qn);
+    long mp = dp[0], mq = dq[0], m = std::max(mp, mq);
+    typedef unsigned __int128 U;
+    const U lim = (U)1600000000000000ULL;          // (4e7)^2
+    bool big = false;
+    U v = 1;
+    auto mulsat = [&](U f) {                       // v < lim and f < lim before the product: no overflow
+        if (big || v == 0) return;                 // a zero degree makes the product 0
+        if (f >= lim) { big = true; return; }
+        v *= f;
+        if (v >= lim) big = true;
+    };
+    for (int i = 0; i < 8; ++i) mulsat((U)std::max(m, 0L));
+    for (size_t i = 1; i < syms.size() && !big; ++i) {
+        long b = mp * dq[i] + mq * dp[i] + 1;
+        mulsat((U)std::max(b, 0L));
+    }
+    long lp = wolfsymb::leaf_count(pn), lq = wolfsymb::leaf_count(qn);
+    mulsat((U)std::max(lp, lq));
+    mulsat((U)(std::min(lp, lq) + 1));
+    if (big) throw Undecided{"resultant too large (degree bound)"};
+}
+
 // _res: the resultant in t (Gaussian numbers and constant atoms allowed)
 Expr res(const Expr& p, const Expr& q, const Expr& t) {
     Expr pn = frac(tg(p)).first, qn = frac(tg(q)).first;
@@ -493,6 +541,7 @@ Expr res(const Expr& p, const Expr& q, const Expr& t) {
         for (size_t i = 0; i < n; ++i) back[E->tb->katoms[i]] = atoms[i];
         return tg(substitute(r, back));
     }
+    res_guard(pn, qn, t, E->Zs);
     if (has_i(pn) || has_i(qn)) return sym_to_gauss(resultant(gauss_to_sym(pn), gauss_to_sym(qn), t));
     return tg(resultant(pn, qn, t));
 }
@@ -2400,6 +2449,66 @@ Expr mono(const vector<Expr>& syms, const vector<long>& m) {
     return r;
 }
 
+// The ansatz monomials (exponent vectors with entry i <= per[i] and total <= dgt) in lexicographic order; when they
+// (plus nlin logarithm unknowns) exceed max_unknowns, the first max_unknowns - nlin by total degree (stable; a negative
+// count is the Python slice bound). Counted first and built degree by degree (the Python reference does the same), so a
+// tower of 20 kernels never builds millions of vectors; false when more than kRnMonoCap are needed.
+constexpr long kRnMonoCap = 100000;
+constexpr long kRnSystemLeaves = 1200000;   // the most leaves of the ansatz equations handed to solve_linear
+bool rn_monomials(const vector<long>& per, long dgt, long nlin, long max_unknowns, vector<vector<long>>& out) {
+    const size_t n = per.size();
+    vector<vector<double>> suf(n + 1, vector<double>((size_t)dgt + 1, 0.0));   // double: counts may be astronomical
+    suf[n][0] = 1;
+    for (size_t i = n; i-- > 0;)
+        for (long s = 0; s <= dgt; ++s) {
+            double c = 0;
+            for (long j = 0; j <= std::min(per[i], s); ++j) c += suf[i + 1][(size_t)(s - j)];
+            suf[i][(size_t)s] = c;
+        }
+    double total = 0;
+    for (double c : suf[0]) total += c;
+    if (total + (double)nlin <= (double)max_unknowns) {
+        if (total > (double)kRnMonoCap) return false;
+        out.assign(1, {});
+        for (size_t i = 0; i < n; ++i) {
+            vector<vector<long>> nx;
+            for (auto& m : out) {
+                long s = 0;
+                for (long v : m) s += v;
+                for (long j = 0; j <= per[i]; ++j)
+                    if (s + j <= dgt) {
+                        auto m2 = m;
+                        m2.push_back(j);
+                        nx.push_back(std::move(m2));
+                    }
+            }
+            out = std::move(nx);
+        }
+        return true;
+    }
+    long keep = max_unknowns - nlin;
+    double need = keep >= 0 ? (double)keep : std::max(0.0, total + (double)keep);
+    if (need > (double)kRnMonoCap) return false;
+    const size_t want = (size_t)need;
+    out.clear();
+    vector<long> pre;
+    std::function<void(size_t, long)> gen = [&](size_t i, long rem) {
+        if (i == n) {
+            out.push_back(pre);
+            return;
+        }
+        for (long j = 0; j <= std::min(per[i], rem); ++j)
+            if (suf[i + 1][(size_t)(rem - j)] > 0) {
+                pre.push_back(j);
+                gen(i + 1, rem - j);
+                pre.pop_back();
+                if (out.size() >= want) return;
+            }
+    };
+    for (long s = 0; s <= dgt && out.size() < want; ++s) gen(0, s);
+    return true;
+}
+
 optional<Expr> rn_solve(Tower& T, const Expr& F, const ExprMap<long>& bounds, long max_unknowns) {
     vector<Expr> syms = T.syms();
     auto [num, den] = frac(tg(F));
@@ -2469,33 +2578,8 @@ optional<Expr> rn_solve(Tower& T, const Expr& F, const ExprMap<long>& bounds, lo
             per.push_back(b);
         }
         long dgt = dg + attempt;
-        vector<vector<long>> monos{{}};
-        for (size_t i = 0; i < syms.size(); ++i) {
-            vector<vector<long>> nx;
-            for (auto& m : monos) {
-                long s = 0;
-                for (long v : m) s += v;
-                for (long j = 0; j <= per[i]; ++j)
-                    if (s + j <= dgt) {
-                        auto m2 = m;
-                        m2.push_back(j);
-                        nx.push_back(std::move(m2));
-                    }
-            }
-            monos = std::move(nx);
-        }
-        if ((long)(monos.size() + lin.size()) > max_unknowns) {
-            auto total = [](const vector<long>& m) {
-                long s = 0;
-                for (long v : m) s += v;
-                return s;
-            };
-            std::stable_sort(monos.begin(), monos.end(),
-                             [&](const vector<long>& a, const vector<long>& b) { return total(a) < total(b); });
-            long keep = max_unknowns - (long)lin.size();
-            if (keep < 0) keep = std::max(0L, (long)monos.size() + keep);   // a negative slice bound
-            if ((size_t)keep < monos.size()) monos.resize((size_t)keep);
-        }
+        vector<vector<long>> monos;
+        if (!rn_monomials(per, dgt, (long)lin.size(), max_unknowns, monos)) return std::nullopt;
         size_t na = std::min(monos.size(), E->tb->asyms.size()), nb = std::min(lin.size(), E->tb->bsyms.size());
         vector<Expr> As(E->tb->asyms.begin(), E->tb->asyms.begin() + (long)na);
         vector<Expr> Bs(E->tb->bsyms.begin(), E->tb->bsyms.begin() + (long)nb);
@@ -2547,6 +2631,11 @@ optional<Expr> rn_solve(Tower& T, const Expr& F, const ExprMap<long>& bounds, lo
         vector<Expr> cterms;
         for (size_t i = 0; i < na; ++i) cterms.push_back(mul(As[i], mono(syms, monos[i])));
         Expr cand = div(addv(cterms), cden);
+        {
+            long leaves = 0;                // as the Python reference: the exact solve is not interruptible
+            for (const Expr& e : eqs) leaves += wolfsymb::leaf_count(e);
+            if (leaves > kRnSystemLeaves) return std::nullopt;
+        }
         LinearSolution raw;
         try {
             raw = solve_linear(eqs, unknowns, "auto");

@@ -31,6 +31,7 @@ import risch_corpus as rc  # noqa: E402
 
 x = w.symbol("x")
 a = w.symbol("a")
+CHECK_LEAVES = 200     # larger d/dx - f that numeric_zero cannot decide are not zero-tested (the simplify search takes 10 s to 1.5 GB): counted as deriv_skipped
 
 
 def rpoly(rng, deg=3, params=False):
@@ -139,7 +140,7 @@ def worker(A):
     _guard(A)
     risch_native.STRICT[0] = True
     stats = dict(cases=0, skipped=0, diff=0, elementary=0, nonelem=0, undecided=0, deriv_bad=0, deriv_zero=0,
-                 deriv_numeric=0, norman=0, errors=0)
+                 deriv_numeric=0, deriv_skipped=0, norman=0, errors=0)
     tpy = tcx = 0.0
     out = open(A.out, "a")
     trace = Path(A.trace)
@@ -190,6 +191,8 @@ def worker(A):
                 d = w.diff(c[1], x) - f
                 if numeric_zero(d):
                     stats["deriv_numeric"] += 1
+                elif w.leaf_count(d) > CHECK_LEAVES:     # the zero test of a huge complex-form d/dx is > 1.5 GB (W10-15)
+                    stats["deriv_skipped"] += 1
                 elif w.calculus.is_zero(d, positive=True):
                     stats["deriv_zero"] += 1
                 else:
@@ -221,7 +224,7 @@ def worker(A):
 def supervise(A):
     import subprocess
     tot = dict(cases=0, skipped=0, diff=0, elementary=0, nonelem=0, undecided=0, deriv_bad=0, deriv_zero=0,
-               deriv_numeric=0, norman=0, errors=0, hang_ref=0, hang_cpp=0, memory=0, tpy=0.0, tcpp=0.0)
+               deriv_numeric=0, deriv_skipped=0, norman=0, errors=0, hang_ref=0, hang_cpp=0, memory=0, tpy=0.0, tcpp=0.0)
     start = A.start
     trace, statsf = Path(A.trace), Path(A.stats)
     log = open(A.out, "a")

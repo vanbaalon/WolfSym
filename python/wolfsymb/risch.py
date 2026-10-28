@@ -329,6 +329,37 @@ def _const_atoms(e: Expr):
     return out
 
 
+_RES_LIMIT2 = 1_600_000_000_000_000      # (4e7)^2: the resultant size bound below, squared (integers only)
+_RES_TRACE = None                         # a list: every guarded resultant appends (m, N, leaves p, leaves q)
+
+
+def _res_guard(pn: Expr, qn: Expr, t: Expr):
+    """Raise _Undecided before a resultant whose FLINT call would run for minutes or gigabytes (it cannot be
+    interrupted): m^4 sqrt(N L_max (L_min + 1)) >= 4e7, m the larger degree in t, N the product over the other
+    symbols (not z) of the degree bound m_p deg_v(q) + m_q deg_v(p) + 1 of the resultant, L the leaf counts. Fitted on
+    ~2500 resultants of the fuzz (fast ones stay below 3.5e7, the slow ones from 4.8e7); the 51 fuzz hangs, which ran
+    for 10 s up to several minutes and 2 GB, are all above it."""
+    others = sorted((_fs(pn) | _fs(qn)) - {t, _Z}, key=str)
+    syms = [t] + others
+
+    def degs(e):
+        if not _fs(e) & set(syms):
+            return [0] * len(syms)
+        ks = list(coefficients(e, syms))
+        return [max(k[i] for k in ks) for i in range(len(syms))] if ks else [0] * len(syms)
+    dp, dq = degs(pn), degs(qn)
+    mp, mq = dp[0], dq[0]
+    m = max(mp, mq)
+    n = 1
+    for i in range(1, len(syms)):
+        n *= mp * dq[i] + mq * dp[i] + 1
+    lp, lq = _core.leaf_count(pn), _core.leaf_count(qn)
+    if _RES_TRACE is not None:
+        _RES_TRACE.append((m, n, lp, lq))
+    if m ** 8 * n * max(lp, lq) * (min(lp, lq) + 1) >= _RES_LIMIT2:
+        raise _Undecided("resultant too large (degree bound)")
+
+
 def _res(p: Expr, q: Expr, t: Expr) -> Expr:
     """The resultant in t (coefficients rational in the other symbols, Gaussian numbers allowed)."""
     pn, qn = fraction(together(p))[0], fraction(together(q))[0]
@@ -340,6 +371,7 @@ def _res(p: Expr, q: Expr, t: Expr) -> Expr:
             pn, qn = replace(pn, a, k), replace(qn, a, k)
         r = _res(pn, qn, t)
         return together(substitute(r, {k: a for a, k in m}))
+    _res_guard(pn, qn, t)
     if _has_i(pn) or _has_i(qn):
         return _sym_to_gauss(resultant(_gauss_to_sym(pn), _gauss_to_sym(qn), t))
     return together(resultant(pn, qn, t))
@@ -1905,6 +1937,53 @@ def _is_square(q: Fraction) -> bool:
     return n >= 0 and isqrt(n) ** 2 == n and isqrt(d) ** 2 == d
 
 
+_RN_SYSTEM_LEAVES = 1_200_000   # the most leaves of the ansatz equations handed to solve_linear
+_RN_MONO_CAP = 100000     # the most ansatz monomials built (the default cap keeps 360; larger caps are for callers)
+
+
+def _rn_monomials(per, dgt, nlin, max_unknowns):
+    """The ansatz monomials: exponent tuples with entry i <= per[i] and total <= dgt, in lexicographic order; when
+    they (plus the nlin logarithm unknowns) exceed max_unknowns, the first max_unknowns - nlin by total degree
+    (stable). Counted first and built degree by degree, so a tower of 20 kernels never builds the full list of
+    millions of tuples (a 1.5 GB blow-up before the truncation); None when more than _RN_MONO_CAP are needed."""
+    n = len(per)
+    suf = [[0] * (dgt + 1) for _ in range(n + 1)]       # suf[i][s]: tuples of the variables i.. with total s
+    suf[n][0] = 1
+    for i in range(n - 1, -1, -1):
+        for s in range(dgt + 1):
+            suf[i][s] = sum(suf[i + 1][s - j] for j in range(min(per[i], s) + 1))
+    total = sum(suf[0])
+    if total + nlin <= max_unknowns:
+        if total > _RN_MONO_CAP:
+            return None
+        monos = [()]
+        for i in range(n):
+            monos = [m + (j,) for m in monos for j in range(per[i] + 1) if sum(m) + j <= dgt]
+        return monos
+    keep = max_unknowns - nlin
+    need = keep if keep >= 0 else max(0, total + keep)
+    if need > _RN_MONO_CAP:
+        return None
+    out = []
+
+    def gen(i, rem, pre):
+        if i == n:
+            out.append(tuple(pre))
+            return
+        for j in range(min(per[i], rem) + 1):
+            if suf[i + 1][rem - j]:
+                pre.append(j)
+                gen(i + 1, rem - j, pre)
+                pre.pop()
+                if len(out) >= need:
+                    return
+    for s in range(dgt + 1):
+        if len(out) >= need:
+            break
+        gen(0, s, [])
+    return out
+
+
 def _rn_solve(T: _Tower, F: Expr, deadline: float, bounds=None, extra_logs=(), max_unknowns=360):
     """Risch-Norman: an antiderivative U/V + sum c_j L_j of F (rational in T.syms) in T.syms (the L_j
     as output expressions in T.syms), or None."""
@@ -1958,11 +2037,9 @@ def _rn_solve(T: _Tower, F: Expr, deadline: float, bounds=None, extra_logs=(), m
                 b = min(b, bounds[s])
             per.append(b)
         dgt = dg + attempt
-        monos = [()]
-        for i in range(len(syms)):
-            monos = [m + (j,) for m in monos for j in range(per[i] + 1) if sum(m) + j <= dgt]
-        if len(monos) + len(lin) > max_unknowns:
-            monos = sorted(monos, key=sum)[:max_unknowns - len(lin)]
+        monos = _rn_monomials(per, dgt, len(lin), max_unknowns)
+        if monos is None:               # the ansatz needs more unknowns than any solve could take
+            return None
         As = _ASYMS[:len(monos)]
         Bs = _BSYMS[:len(lin)]
         # the system column by column over a common denominator L (one small together per unknown)
@@ -1995,6 +2072,8 @@ def _rn_solve(T: _Tower, F: Expr, deadline: float, bounds=None, extra_logs=(), m
         eqs = [e for e in eqs if e != ZERO]
         cand = add(*[a * _mono(syms, m) for a, m in zip(As, monos)]) / cden
         from .algebra import solve_linear
+        if sum(_core.leaf_count(e) for e in eqs) > _RN_SYSTEM_LEAVES:
+            return None                 # the exact solve is not interruptible: beyond ~1 GB and a minute
         try:
             sol = solve_linear(eqs, list(As) + list(Bs))
         except WolfSymbError:
