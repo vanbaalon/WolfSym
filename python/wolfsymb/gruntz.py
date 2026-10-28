@@ -116,6 +116,7 @@ class _Ctx:
     def __init__(self, x):
         self.x = x
         self.osc = {}      # parameter symbol -> the oscillating expression it stands for
+        self.vanish = False    # the last _prep left a negative integer power of a base that may vanish
         self.depth = 0
         self.memo = {}
         self.active = set()
@@ -281,7 +282,14 @@ def _check_osc_vanishing(e, ctx):
     """A factor that depends on an oscillation parameter and may vanish (1/(sin x - 1/2), log(cos x)) makes the
     expansion non-uniform in the parameter: exp(-x)/(sin(x) - 1/2) is unbounded near infinity, not 0. Every base of a
     negative or fractional power and every log argument that depends on a parameter needs a proved sign (interval
-    arithmetic with the parameters in [-1, 1]; _box_sign), and parameters sit only inside bounded calls."""
+    arithmetic with the parameters in [-1, 1]; _box_sign), and parameters sit only inside bounded calls.
+
+    A negative integer power 1/g^k of a base that may vanish is not an error by itself: the expression is then
+    unbounded near the zeros of g, so a limit 0 or a finite limit read off the leading coefficient is unsound
+    (``ctx.vanish`` makes _lim_core refuse the limit 0), while an unbounded or oscillating leading coefficient that
+    takes both signs (x/sin(x)) is still Indeterminate (_indeterminate samples angles where g does not vanish)."""
+    vanish = False
+    ctx.vanish = False
     if not ctx.osc:
         return
     syms = set(ctx.osc)
@@ -298,10 +306,12 @@ def _check_osc_vanishing(e, ctx):
         if not has(n):
             continue
         b = None
+        integer = False
         if n.kind == "pow":
             p = n.args[1]
             if not (p.kind == "number" and Fraction(p.to_python()).denominator == 1 and Fraction(p.to_python()) >= 0):
                 b = n.args[0]
+                integer = p.kind == "number" and Fraction(p.to_python()).denominator == 1
         elif n.kind == "call":
             if n.name == "log" and n.head.is_builtin and len(n.args) == 1:
                 b = n.args[0]
@@ -314,8 +324,11 @@ def _check_osc_vanishing(e, ctx):
             except _Fail:
                 ok = False
             if not ok:
-                raise _Fail("a factor that depends on an oscillation may vanish")
+                if not integer:
+                    raise _Fail("a factor that depends on an oscillation may vanish")
+                vanish = True
         stack.extend(n.args)
+    ctx.vanish = vanish      # after the nested _lim calls (their _prep overwrote it)
 
 
 # ------------------------------------------------------------------------------------------- MRV set
@@ -811,6 +824,72 @@ def _box_sign(c, ctx):
                 return -1
     except (ValueError, ZeroDivisionError, TypeError, ArithmeticError):
         pass
+    return _circle_sign(c, ctx)
+
+
+def _circle_sign(c, ctx):
+    """Sign of V = a + sum_g (b_g sin g + c_g cos g) (rational a, b_g, c_g; the parameters of the same argument g
+    lie on the unit circle, not in the box): |b sin g + c cos g| <= sqrt(b^2 + c^2) with equality attained, so
+    V has the sign of a when |a| > sum_g sqrt(b_g^2 + c_g^2). The square roots are bounded above by integer
+    square roots at scale 2^-40 (exact integer arithmetic; a tie or a miss within 2^-40 is not decided). Gives
+    exp(-x)/(sin(x) + cos(x) + 2) -> 0 although the box [-1, 1]^2 contains 0. None when V is not of this form."""
+    def rat(e):
+        if e.kind == "number":
+            try:
+                v = e.to_python()
+            except (TypeError, ValueError):
+                raise ValueError
+            if isinstance(v, (int, Fraction)):
+                return Fraction(v)
+        raise ValueError
+
+    def lin(e):                         # (constant, {parameter: coefficient})
+        k = e.kind
+        if k == "number":
+            return rat(e), {}
+        if k == "symbol" and e in ctx.osc:
+            return Fraction(0), {e: Fraction(1)}
+        if k == "add":
+            a, d = Fraction(0), {}
+            for t in e.args:
+                a1, d1 = lin(t)
+                a += a1
+                for s_, v in d1.items():
+                    d[s_] = d.get(s_, 0) + v
+            return a, d
+        if k == "mul":
+            f, var = Fraction(1), None
+            for t in e.args:
+                a1, d1 = lin(t)
+                if d1:
+                    if var is not None:
+                        raise ValueError
+                    var = (a1, d1)
+                else:
+                    f *= a1
+            if var is None:
+                return f, {}
+            return f * var[0], {s_: f * v for s_, v in var[1].items()}
+        raise ValueError
+
+    try:
+        a, d = lin(c)
+    except ValueError:
+        return None
+    if not d:
+        return None
+    groups = {}
+    for s_, v in d.items():
+        orig = ctx.osc[s_]
+        g = groups.setdefault(orig.args[0], [Fraction(0), Fraction(0)])
+        g[0 if orig.name == "sin" else 1] += v
+    from math import isqrt
+    total = Fraction(0)
+    for bs, cs in groups.values():
+        q = (bs * bs + cs * cs) * (1 << 80)
+        total += Fraction(isqrt(q.numerator // q.denominator) + 1, 1 << 40)
+    if abs(a) > total:
+        return 1 if a > 0 else -1
     return None
 
 
@@ -821,6 +900,7 @@ def _lim_core(e, ctx):
     if e == x:
         return _PLUS, 1
     e = _prep(e, ctx)
+    van = ctx.vanish
     if not _depends(e, x):
         return _const_result(e, ctx)
     if e == x:
@@ -839,6 +919,8 @@ def _lim_core(e, ctx):
     _check_lower(co, Omega, ctx)
     s = _ball_sign(ex)
     if s > 0:
+        if van:
+            raise _Fail("a factor that depends on an oscillation may vanish")
         try:    # the limit is 0 whatever the oscillation parameters in co; its sign may be unknown
             sg = _lim(co, ctx)[1]
         except _Fail:
@@ -852,7 +934,12 @@ def _lim_core(e, ctx):
                 ex.unbounded_value = v      # |f| ~ |V(s)| w^ex: _one may prove Indeterminate (V takes both signs)
             raise ex
         return (_PLUS if sg > 0 else _MINUS), sg
-    return _lim(co, ctx)
+    r = _lim(co, ctx)
+    if van and not (isinstance(r[0], Expr) and any(s_ in _core().free_symbols(r[0]) for s_ in ctx.osc)):
+        # the terms dropped after co are unbounded near the zeros of the vanishing base (1 + exp(-x)/sin(x)): a value
+        # that does not depend on the oscillation is not the limit; one that does is (_indeterminate)
+        raise _Fail("a factor that depends on an oscillation may vanish")
+    return r
 
 
 # ---------------------------------------------------------------------------------------- entry point

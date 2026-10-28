@@ -15,6 +15,7 @@ pole order met in practice reduces; the engine then truncates at the requested o
 from __future__ import annotations
 
 from fractions import Fraction
+from functools import lru_cache
 
 from . import api as _api
 from .api import Expr
@@ -40,11 +41,13 @@ def _walk(e, fn):
     return fn(e)
 
 
+@lru_cache(maxsize=4096)
 def _psi(m, z0):
     from .summation import _polygamma
     return _polygamma(m, _api.rational(z0.numerator, z0.denominator))
 
 
+@lru_cache(maxsize=512)
 def _taylor_exponent(u, z0, K):
     from math import factorial
     out = _api.number(0)
@@ -58,6 +61,7 @@ def gamma_series_rewrite(expr, x, point, order):
     if "Gamma" not in _api._core.function_names(expr):    # the built-in head (parse("gamma(x)") is Gamma too)
         return None
     changed = [False]
+    bare = expr.kind == "call" and expr.name == "Gamma"    # nothing else can shift the pole order: a short exponent suffices
     K = order + 8
 
     def fn(n):
@@ -76,11 +80,38 @@ def gamma_series_rewrite(expr, x, point, order):
         changed[0] = True
         if z0.denominator == 1 and z0 <= 0:
             m = int(-z0)
+            Km = order + m + 2 if bare else K
             den = _api.number(1)
             for j in range(m + 1):
                 den = den * (u - j)
-            return _api.exp(_taylor_exponent(u, Fraction(1), K)) / den
+            return _api.exp(_taylor_exponent(u, Fraction(1), Km)) / den
         from .summation import _gamma_number
-        return _gamma_number(z0) * _api.exp(_taylor_exponent(u, z0, K))
+        return _gamma_number(z0) * _api.exp(_taylor_exponent(u, z0, order + 2 if bare else K))
     out = _walk(expr, fn)
     return out if changed[0] else None
+
+
+_SERIES_CACHE: dict = {}
+
+
+def gamma_series(expr, x, p, order, terms, side):
+    """series() of an expression containing gamma at the finite point p: the rewrite, then the kernel engine; the
+    finished Series (an immutable value) is memoized, so repeated expansions cost one dictionary lookup.
+    None when there is nothing to rewrite."""
+    key = (expr, x, p, order, terms, side)
+    hit = _SERIES_CACHE.get(key)
+    if hit is not None:
+        return hit
+    g = gamma_series_rewrite(expr, x, p, order if terms is None else terms)
+    if g is None:
+        return None
+    core = _api._core
+    if terms is not None:
+        out = core.series_terms(g, x, p, False, terms)
+    else:
+        parts = core.series_parts(g, x, p, False, order, side)
+        out = parts[0] if len(parts) == 1 else _api.SeriesSum(parts)
+    if len(_SERIES_CACHE) >= 128:
+        _SERIES_CACHE.pop(next(iter(_SERIES_CACHE)))
+    _SERIES_CACHE[key] = out
+    return out

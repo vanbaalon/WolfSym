@@ -84,3 +84,45 @@ def test_asymptotic_parity(text):
 def test_limitprep_parity(text):
     a, b = _both(ws.parse(text), ws.oo)
     assert repr(a) == repr(b)
+
+
+# W10-6: sin/cos of one argument lie on the unit circle, and sign-changing bases give proved Indeterminate only.
+CIRCLE_ZERO = ["exp(-x)/(sin(x) + cos(x) + 2)", "exp(-x)/(3*sin(x) + 4*cos(x) + 6)",
+               "x*exp(-x)/(2*sin(2*x) - cos(2*x) + 3)", "exp(-x)/(sin(x) + cos(x) + 3/2)"]
+CIRCLE_TOUCHING = ["exp(-x)/(sin(x) + cos(x))", "exp(-x)/(3*sin(x) + 4*cos(x) + 5)",
+                   "exp(-x)/(sin(x) + cos(x) + 1)", "exp(-x)/(sin(x) + cos(x) + 1/2)",
+                   "exp(-x)/(sin(x) + cos(2*x) + 2)"]      # the last: different arguments, box [-1, 1]^2 contains 0
+INDETERMINATE = ["x/sin(x)", "cos(x + 1)/sin(x + 1)", "sin(x) + exp(-x)/(sin(x) - sin(1/3))"]
+NOT_DECIDED = ["1 + exp(-x)/sin(x)", "x + exp(-x)/sin(x)", "exp(-x)/sin(x)"]   # terms near the zeros are unbounded
+
+
+@pytest.mark.parametrize("text", CIRCLE_ZERO)
+@pytest.mark.parametrize("cpp", [True, False])
+def test_unit_circle_bounds_the_base_away_from_zero(text, cpp):
+    old = gruntz_native.set_enabled(cpp)
+    try:
+        assert ws.limit(ws.parse(text), x, ws.oo) == 0
+    finally:
+        gruntz_native.set_enabled(old)
+
+
+@pytest.mark.parametrize("text", CIRCLE_TOUCHING + NOT_DECIDED)
+@pytest.mark.parametrize("cpp", [True, False])
+def test_touching_or_vanishing_base_is_not_zero(text, cpp):
+    old = gruntz_native.set_enabled(cpp)
+    try:
+        r = ws.limit(ws.parse(text), x, ws.oo)
+    finally:
+        gruntz_native.set_enabled(old)
+    assert r is ws.Unknown, (text, r)
+
+
+@pytest.mark.parametrize("text", INDETERMINATE)
+@pytest.mark.parametrize("cpp", [True, False])
+def test_sign_changing_base_is_indeterminate(text, cpp):
+    old = gruntz_native.set_enabled(cpp)
+    try:
+        r = ws.limit(ws.parse(text), x, ws.oo)
+    finally:
+        gruntz_native.set_enabled(old)
+    assert r is ws.Indeterminate, (text, r)

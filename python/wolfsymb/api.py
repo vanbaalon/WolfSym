@@ -1717,10 +1717,10 @@ def series(expr, x: Expr, point=0, order=6, *, terms: int | None = None, side: i
         return parts[0] if len(parts) == 1 else SeriesSum(parts)
     p, inf = _point(point, x.context)
     if p is not None and not inf and "Gamma" in _core.function_names(expr):
-        from .series_gamma import gamma_series_rewrite     # gamma(g(x)) at a regular point or a pole (Laurent series)
-        _g = gamma_series_rewrite(expr, x, p, order if terms is None else terms)
+        from .series_gamma import gamma_series     # gamma(g(x)) at a regular point or a pole (Laurent series)
+        _g = gamma_series(expr, x, p, order, terms, side)
         if _g is not None:
-            expr = _g
+            return _g
     if terms is not None:
         return _core.series_terms(expr, x, p if p is not None else 0, inf, terms)
     parts = _core.series_parts(expr, x, p if p is not None else 0, inf, order, side)

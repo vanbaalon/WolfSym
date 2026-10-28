@@ -256,6 +256,7 @@ struct Ctx {
     Context* c;
     std::vector<std::pair<Expr, Expr>> osc;  // parameter symbol -> the oscillating expression it stands for
     int depth = 0;
+    bool vanish = false;  // the last prep left a negative integer power of a base that may vanish
     ExprMap<Memo> memo;
     ExprSet active;
     int count = 0;
@@ -376,7 +377,13 @@ const char* const kOscSafe[] = {"exp", "sin", "cos", "atan", "tanh", "sinh", "co
 // _check_osc_vanishing: a factor that depends on an oscillation parameter and may vanish (1/(sin x - 1/2), log(cos x))
 // makes the expansion non-uniform in the parameter; every base of a negative or fractional power and every log argument
 // that depends on a parameter needs a proved eventual sign, and parameters sit only inside bounded calls.
+//
+// A negative integer power 1/g^k of a base that may vanish is not an error by itself (see the reference): ctx.vanish
+// makes lim_core refuse the limit 0 and a leading value free of the parameters; an oscillating leading coefficient of
+// both signs (x/sin(x)) is still Indeterminate.
 void check_osc_vanishing(const Expr& e, Ctx& ctx) {
+    bool vanish = false;
+    ctx.vanish = false;
     if (ctx.osc.empty()) return;
     auto has = [&](const Expr& n) { return any_in(free_symbols(n), ctx.osc); };
     ExprSet seen;
@@ -388,9 +395,13 @@ void check_osc_vanishing(const Expr& e, Ctx& ctx) {
         seen.insert(n);
         if (!has(n)) continue;
         Expr b;
+        bool integer = false;
         if (n.kind() == Kind::Pow) {
             const Expr& p = exp_of(n);
-            if (!(is_number(p) && num_of(p).is_integer() && num_sign(num_of(p)) >= 0)) b = base_of(n);
+            if (!(is_number(p) && num_of(p).is_integer() && num_sign(num_of(p)) >= 0)) {
+                b = base_of(n);
+                integer = is_number(p) && num_of(p).is_integer();
+            }
         } else if (n.kind() == Kind::Call) {
             const CallNode& cn = as<CallNode>(n);
             const std::string& nm = cn.head->name;
@@ -407,10 +418,14 @@ void check_osc_vanishing(const Expr& e, Ctx& ctx) {
                 ok = r.has_sign && r.sign != 0;
             } catch (const GruntzFail&) {
             }
-            if (!ok) fail("a factor that depends on an oscillation may vanish");
+            if (!ok) {
+                if (!integer) fail("a factor that depends on an oscillation may vanish");
+                vanish = true;
+            }
         }
         for (const Expr& a : args(n)) stack.push_back(a);
     }
+    ctx.vanish = vanish;  // after the nested lim calls (their prep overwrote it)
 }
 
 // _osc_params: sin(g), cos(g) whose argument has no finite limit become parameters s, |s| <= 1.
@@ -1108,6 +1123,115 @@ Iv iv_eval(const Expr& e, const Ctx& ctx) {
 
 // _box_sign: the sign of V(s) when interval arithmetic with every oscillation parameter in [-1, 1] keeps it away
 // from 0; 2 when not decided (the reference's None).
+// _circle_sign: V = a + sum_g (b_g sin g + c_g cos g) with rational a, b_g, c_g; the parameters of one argument g lie on
+// the unit circle, so |b sin g + c cos g| <= sqrt(b^2 + c^2) and V has the sign of a when |a| > sum_g sqrt(b_g^2 + c_g^2).
+// The square roots are bounded above by integer square roots at scale 2^-40 (exact; a tie or a miss within 2^-40 is
+// not decided). 2 when V is not of this form or not decided.
+struct Lin {
+    Num a;
+    std::vector<std::pair<Expr, Num>> d;  // parameter -> coefficient
+};
+Lin circle_lin(const Expr& e, const Ctx& ctx) {
+    Lin r;
+    switch (e.kind()) {
+        case Kind::Number:
+            if (!num_of(e).is_real()) throw IvFail{};
+            r.a = num_of(e);
+            return r;
+        case Kind::Symbol:
+            if (!ctx.is_osc(e)) throw IvFail{};
+            r.d.emplace_back(e, Num(1));
+            return r;
+        case Kind::Add:
+            for (const Expr& t : args(e)) {
+                Lin q = circle_lin(t, ctx);
+                r.a = r.a + q.a;
+                for (auto& [sy, v] : q.d) {
+                    bool found = false;
+                    for (auto& [sy2, v2] : r.d)
+                        if (sy2 == sy) v2 = v2 + v, found = true;
+                    if (!found) r.d.emplace_back(sy, v);
+                }
+            }
+            return r;
+        case Kind::Mul: {
+            Num f(1);
+            bool have = false;
+            Lin var;
+            for (const Expr& t : args(e)) {
+                Lin q = circle_lin(t, ctx);
+                if (!q.d.empty()) {
+                    if (have) throw IvFail{};
+                    have = true;
+                    var = std::move(q);
+                } else {
+                    f = f * q.a;
+                }
+            }
+            if (!have) {
+                r.a = f;
+                return r;
+            }
+            r.a = f * var.a;
+            for (auto& [sy, v] : var.d) r.d.emplace_back(sy, f * v);
+            return r;
+        }
+        default: throw IvFail{};
+    }
+}
+
+int circle_sign(const Expr& c, const Ctx& ctx) {
+    try {
+        Lin l = circle_lin(c, ctx);
+        if (l.d.empty()) return 2;
+        struct Group {
+            Expr arg;
+            Num bs, cs;
+        };
+        std::vector<Group> groups;
+        for (auto& [sy, v] : l.d) {
+            const Expr* orig = nullptr;
+            for (const auto& [p, n] : ctx.osc)
+                if (p == sy) orig = &n;
+            if (!orig) return 2;
+            const Expr& g = call_args(*orig)[0];
+            Group* gr = nullptr;
+            for (auto& q : groups)
+                if (q.arg == g) gr = &q;
+            if (!gr) {
+                groups.push_back(Group{g, Num(0), Num(0)});
+                gr = &groups.back();
+            }
+            if (head_name(*orig) == "sin") gr->bs = gr->bs + v;
+            else gr->cs = gr->cs + v;
+        }
+        fmpq_t total, t, q;
+        fmpz_t m;
+        fmpq_init(total), fmpq_init(t), fmpq_init(q);
+        fmpz_init(m);
+        for (auto& g : groups) {
+            Num qq = g.bs * g.bs + g.cs * g.cs;
+            fmpq_mul_2exp(q, qq.re(), 80);
+            fmpz_fdiv_q(m, fmpq_numref(q), fmpq_denref(q));  // floor(q 2^80)
+            fmpz_sqrt(m, m);
+            fmpz_add_ui(m, m, 1);
+            fmpz_set(fmpq_numref(t), m);
+            fmpz_one(fmpq_denref(t));
+            fmpq_div_2exp(t, t, 40);
+            fmpq_add(total, total, t);
+        }
+        fmpq_t av;
+        fmpq_init(av);
+        fmpq_abs(av, l.a.re());
+        int res = fmpq_cmp(av, total) > 0 ? fmpq_sgn(l.a.re()) : 2;
+        fmpq_clear(total), fmpq_clear(t), fmpq_clear(q), fmpq_clear(av);
+        fmpz_clear(m);
+        return res;
+    } catch (const IvFail&) {
+    }
+    return 2;
+}
+
 int box_sign(const Expr& c, const Ctx& ctx) {
     for (const Expr& s : free_symbols(c))
         if (!ctx.is_osc(s)) return 2;
@@ -1119,7 +1243,7 @@ int box_sign(const Expr& c, const Ctx& ctx) {
     } catch (const Error& e) {
         if (!(cls_value(e.cls()) || cls_arith(e.cls()) || cls_type(e.cls()))) throw;
     }
-    return 2;
+    return circle_sign(c, ctx);
 }
 
 LimR const_result(const Expr& c, Ctx& ctx) {
@@ -1149,6 +1273,7 @@ LimR lim_core(const Expr& e0, Ctx& ctx) {
     if (!dep(e0, x)) return const_result(e0, ctx);
     if (e0 == x) return plus_infinity();
     Expr e = prep(e0, ctx);
+    const bool van = ctx.vanish;
     if (!dep(e, x)) return const_result(e, ctx);
     if (e == x) return plus_infinity();
     std::vector<Expr> Omega = mrv(e, ctx);
@@ -1167,6 +1292,7 @@ LimR lim_core(const Expr& e0, Ctx& ctx) {
     check_lower(co, Omega, ctx);
     int s = ball_sign(ex);
     if (s > 0) {
+        if (van) fail("a factor that depends on an oscillation may vanish");
         LimR r;
         r.val.v = c->zero();
         try {  // the limit is 0 whatever the oscillation parameters in co; its sign may be unknown
@@ -1192,7 +1318,10 @@ LimR lim_core(const Expr& e0, Ctx& ctx) {
         r.has_sign = true;
         return r;
     }
-    return lim(co, ctx);
+    LimR r = lim(co, ctx);
+    // the terms dropped after co are unbounded near the zeros of the vanishing base (1 + exp(-x)/sin(x))
+    if (van && (r.val.infinite() || !ctx.has_osc(r.val.v))) fail("a factor that depends on an oscillation may vanish");
+    return r;
 }
 
 LimR lim(const Expr& e, Ctx& ctx) {
