@@ -56,6 +56,20 @@ bool numeric_eligible(const Expr& e, const Expr& var, const Expr& point, bool in
     return true;
 }
 
+// An atom whose call arguments and radicands are already in together() form: the rational-function ring leaves it
+// as it is, so coefficients agree term for term with the expression ring's (which never rewrites inside calls).
+bool canonical_atom(const Expr& g) {
+    for (const Expr& n : postorder(g)) {
+        if (n.kind() == Kind::Call) {
+            for (const Expr& a : as<CallNode>(n).args)
+                if (together(a) != a) return false;
+        } else if (n.kind() == Kind::Pow && !is_integer_number(as<PowNode>(n).exp)) {
+            if (together(as<PowNode>(n).base) != as<PowNode>(n).base) return false;
+        }
+    }
+    return true;
+}
+
 struct Raw {
     long den = 1;
     long lo = 0;
@@ -68,12 +82,15 @@ struct Raw {
 // Runs `body(engine, root)` with the cheapest ring that works, refining the
 // exponent denominator when a fractional power needs it.
 template <class F>
-Raw run_engine(const Expr& e, const Expr& var, const Expr& point, bool inf, long target_hint, F&& body) {
+Raw run_engine(const Expr& e, const Expr& var, const Expr& point, bool inf, long target_hint, F&& body,
+               bool learn_atoms = false) {
     Context* ctx = e.ctx();
     Expr L = fresh_symbol(ctx, e, "logt");
     long den = 1;
     bool try_numeric = numeric_eligible(e, var, point, inf);
     bool try_rf = true;
+    ExprSet learned;  // atoms met during RFRing attempts (cos(1) from sin(1 + t)), added to the next one
+    int rf_rounds = 0;
     for (int attempt = 0; attempt < 12; ++attempt) {
         try {
             if (try_numeric) {
@@ -104,7 +121,9 @@ Raw run_engine(const Expr& e, const Expr& var, const Expr& point, bool inf, long
                             for (const Expr& n : postorder(x))
                                 if (n.kind() == Kind::Symbol || n.kind() == Kind::Constant) atoms.insert(n);
                     atoms.erase(var);
+                    for (const Expr& g : learned) atoms.insert(g);
                     RFRing r(ctx, L, atoms);
+                    r.strict = !learned.empty();
                     Engine<RFRing> E(ctx, r, var, lp, inf, den, target_hint * den);
                     Raw out = body(E, E.build(le));
                     if (!down.empty()) {
@@ -115,8 +134,17 @@ Raw run_engine(const Expr& e, const Expr& var, const Expr& point, bool inf, long
                     out.L = L;
                     out.canonical = true;
                     return out;
-                } catch (NeedExprRing&) {
-                    try_rf = false;
+                } catch (NeedExprRing& need) {
+                    size_t before = learned.size();
+                    bool stable = true;
+                    for (const Expr& g : need.missing) {
+                        if (!canonical_atom(g)) stable = false;
+                        learned.insert(g);
+                    }
+                    if (!stable) learned.clear(), before = 0;  // the ExprRing forms differ: keep the fallback
+                    // Retry with the new atoms while that stays cheap; the restart repeats the engine run.
+                    if (!learn_atoms || !stable || learned.size() == before || learned.size() > 24 || ++rf_rounds > 16) try_rf = false;
+                    else { --attempt; continue; }
                 }
             }
             ExprRing r(ctx, L);
@@ -255,7 +283,9 @@ Leading leading_term(const Expr& e, const Expr& var, const Expr& point, bool inf
         r.pre = root->pre;
         long v = root->valuation();
         r.lo = v;
-        r.coeffs.push_back(E.r.to_expr(root->at(v)));
+        auto cv = root->at(v);
+        E.r.finalizing = true;
+        r.coeffs.push_back(E.r.to_expr(cv));
         return r;
     });
     out.den = raw.den;
@@ -337,9 +367,12 @@ SeriesResult series_impl(const Expr& e, const Expr& var, const Expr& point, bool
         Raw out;
         out.pre = root->pre;
         out.lo = root->lo;
-        for (long k = root->lo; k < end; ++k) out.coeffs.push_back(E.r.to_expr(root->at(k)));
+        std::vector<typename std::decay_t<decltype(E)>::T> vals;
+        for (long k = root->lo; k < end; ++k) vals.push_back(root->at(k));
+        E.r.finalizing = true;
+        for (auto& v : vals) out.coeffs.push_back(E.r.to_expr(v));
         return out;
-    });
+    }, true);
     return make_result(raw, var, point, at_infinity, end);
 }
 
@@ -434,7 +467,9 @@ SeriesResult series_terms(const Expr& e, const Expr& var, const Expr& point, boo
         long limit = E.search_limit(k);
         for (; found < count && k < limit; ++k) {
             auto v = root->at(k);
+            E.r.finalizing = true;
             out.coeffs.push_back(E.r.to_expr(v));
+            E.r.finalizing = false;
             if (!E.r.is_zero(v)) { ++found; last = k; }
         }
         out.coeffs.resize(last - out.lo + 1);

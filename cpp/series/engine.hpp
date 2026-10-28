@@ -71,6 +71,7 @@ public:
         if (!is_number(e)) throw NeedSymbolic{};
         return num_of(e);
     }
+    mutable bool finalizing = false;
     Expr to_expr(const T& a) const { return number(ctx, a); }
     T log_t() const { throw NeedSymbolic{}; }
 };
@@ -220,6 +221,7 @@ public:
         return special_zero(a);
     }
     T from_expr(const Expr& e) const { return norm(e); }
+    mutable bool finalizing = false;
     Expr to_expr(const T& a) const { return a; }
     T log_t() const { return L; }
 
@@ -239,7 +241,9 @@ private:
 // not among the input's (for example cos(a) from an expansion at a, or
 // zeta(3) from Gamma) throws NeedExprRing, and the driver falls back to
 // ExprRing.
-struct NeedExprRing {};
+struct NeedExprRing {
+    std::vector<Expr> missing;  // atoms the space lacks: the driver may retry with them added
+};
 
 class RFRing {
 public:
@@ -256,6 +260,11 @@ public:
     Context* ctx;
     Expr L;
     bool special_ = false;  // the atoms include constants that together() cannot relate
+    // Set after atoms were learned from a failed attempt: a call or radical inside a coefficient whose argument is not
+    // in together() form makes the ring give up, because it would write the argument canonically where ExprRing
+    // keeps it (log(1/cos(1) + 1) against log((cos(1) + 1)/cos(1))): the two rings must produce the same output.
+    bool strict = false;
+    mutable bool finalizing = false;  // the coefficients are being read out: canonical forms are wanted
 
     T zero() const { return nullptr; }
     T one() const { return make(RF{space_->one(), space_->one()}); }
@@ -296,26 +305,51 @@ public:
         if (!a) return nullptr;
         return wrap(conv_->times(*a, conv_->power(*b, -1)));
     }
-    bool is_zero(const T& a) const { return !a || (special_ && special_zero(to_expr(a))); }
+    bool is_zero(const T& a) const { return !a || (special_ && special_zero(to_expr_raw(a))); }
     bool is_obviously_zero(const T& a) const { return !a; }
     T from_expr(const Expr& e) const {
         if (is_number(e)) return from_num(num_of(e));
         ExprSet gs;
         poly_detail::collect_gens(e, poly_detail::Mode::Rational, gs);
+        if (strict && !calls_stable(e)) throw NeedExprRing{};
+        NeedExprRing need;
         for (const Expr& g : gs)
-            if (!space_->has(g)) throw NeedExprRing{};
+            if (!space_->has(g)) need.missing.push_back(g);
+        if (!need.missing.empty()) throw need;
         return wrap(conv_->canonicalize(conv_->convert(e)));
     }
-    Expr to_expr(const T& a) const {
+    Expr to_expr_raw(const T& a) const {
         if (!a) return ctx->zero();
         Expr n = space_->to_expr(a->n);
         if (a->d.is_one()) return n;
         return wolfsymb::mul(n, pow(space_->to_expr(a->d), ctx->minus_one()));
     }
+    // Inside the engine (arguments of calls built from coefficients) a strict ring hands out what ExprRing would hold:
+    // the expanded value, which is determined for a monomial denominator; any other denominator gives up.
+    Expr to_expr(const T& a) const {
+        Expr r = to_expr_raw(a);
+        if (!strict || finalizing || !a || a->d.is_one()) return r;
+        if (a->d.length() != 1) throw NeedExprRing{};
+        return expand(r);
+    }
     T log_t() const { return make(RF{space_->gen(space_->index(L)), space_->one()}); }
 
 private:
     using MP = poly_detail::MP;
+    bool calls_stable(const Expr& e) const {
+        for (const Expr& n : postorder(e)) {
+            if (stable_.count(n)) continue;
+            if (n.kind() == Kind::Call) {
+                for (const Expr& a : as<CallNode>(n).args)
+                    if (wolfsymb::together(a) != a) return false;
+            } else if (n.kind() == Kind::Pow && !is_integer_number(as<PowNode>(n).exp)) {
+                if (wolfsymb::together(as<PowNode>(n).base) != as<PowNode>(n).base) return false;
+            }
+            stable_.insert(n);
+        }
+        return true;
+    }
+    mutable ExprSet stable_;
     static T make(RF r) { return std::make_shared<const RF>(std::move(r)); }
     static T wrap(RF r) { return r.n.is_zero() ? nullptr : make(std::move(r)); }
     std::shared_ptr<poly_detail::Space> space_;
