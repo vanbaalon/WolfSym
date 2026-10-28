@@ -15,6 +15,7 @@
 #include <flint/nfloat.h>
 #include "numeric_lu.hpp"
 #include "numeric_radau.hpp"
+#include "numeric_radau_tableau.hpp"
 namespace nb=nanobind;
 namespace {
 class ResidualMatrix {
@@ -119,6 +120,8 @@ void bind_numeric_linear(nanobind::module_& m) {
 #if PY_VERSION_HEX >= 0x030D0000
     wolfsymb::numeric_lu::bind(m);
     wolfsymb::numeric_radau::bind(m);
+    if constexpr(std::endian::native==std::endian::little && sizeof(ulong)==8)
+        m.def("radau_tableau",&wolfsymb::numeric_radau::tableau);
 #endif
     nanobind::class_<ResidualMatrix>(m,"NFloatResidualMatrix")
       .def(nanobind::init<const nanobind::list&,const nanobind::list&,int>())

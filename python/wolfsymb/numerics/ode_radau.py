@@ -5,6 +5,8 @@ Butcher (2008); mpmath provides MP Gauss-Jacobi quadrature and pivoted LU.
 See docs_external/development/physics-r3b-adaptive.md for limits and credits.
 """
 from collections import OrderedDict
+import sys
+from .cache import caches, _MISSING
 from .. import api
 from ..errors import UnsupportedDomainError
 
@@ -25,10 +27,8 @@ def stage_count(digits, requested=None):
     return min(41,max(5,2*((digits+3)//4)+1))
 
 
-def coefficients(c,s):
-    """Right Radau nodes and integrated Lagrange bases at context precision."""
-    nodes,_=c.gauss_quadrature(s-1,'jacobi',1,0)
-    nodes=[(x+1)/2 for x in nodes]+[c.one]
+def _portable_coefficients(c,s,nodes):
+    """Original Lagrange construction, retained as fallback and reference."""
     basis=[]
     for j,xj in enumerate(nodes):
         api.check_abort()
@@ -45,6 +45,42 @@ def coefficients(c,s):
     eps=c.power(10,-c.dps+s)
     if max(abs(sum(row)-x) for row,x in zip(A,nodes))>eps:
         raise RadauFailure('radau_coefficient_precision')
+    return nodes,A,basis
+
+
+def coefficients(c,s,info=None):
+    """Precision-keyed, bounded reuse of context-free Radau coefficient tuples."""
+    api.check_abort()
+    native=getattr(api._core,'radau_tableau',None)
+    eligible=(3<=s<=41 and 54<=c.prec<=4000 and getattr(c,'_prec_rounding',(None,None))[1]=='n')
+    cache=caches()[1]
+    key=('radau-tableau-v1',c.prec,s,native)
+    entry=cache.get(key) if eligible else _MISSING
+    if entry is not _MISSING:
+        (nodes,A,basis),backend=entry
+        restored=([c.make_mpf(v) for v in nodes],[[c.make_mpf(v) for v in row] for row in A],
+                  [[c.make_mpf(v) for v in row] for row in basis])
+        api.check_abort()
+        if info is not None:info.update(tableau_backend=backend,tableau_cache_hit=True)
+        return restored
+    nodes,_=c.gauss_quadrature(s-1,'jacobi',1,0)
+    nodes=[(x+1)/2 for x in nodes]+[c.one]
+    api.check_abort();A=None;backend='portable Lagrange'
+    if native is not None and eligible:
+        try:
+            rawA,rawbasis=native(nodes,c.prec)
+            A=[[c.make_mpf(v) for v in row] for row in rawA]
+            basis=[[c.make_mpf(v) for v in row] for row in rawbasis]
+            backend='native guarded nodal polynomial'
+        except (ValueError,OverflowError):A=None
+    if A is None:nodes,A,basis=_portable_coefficients(c,s,nodes)
+    api.check_abort()
+    if eligible:
+        def pack(v):return tuple(map(int,v._mpf_))
+        payload=(tuple(map(pack,nodes)),tuple(tuple(map(pack,row)) for row in A),tuple(tuple(map(pack,row)) for row in basis))
+        def weight(v):return sys.getsizeof(v)+(sum(map(weight,v)) if isinstance(v,tuple) else 0)
+        entry=(payload,backend);cache.put(key,entry,256+weight(entry))
+    if info is not None:info.update(tableau_backend=backend,tableau_cache_hit=False)
     return nodes,A,basis
 
 
@@ -100,7 +136,8 @@ class Radau:
         self.c=c;self.s=s;self.rhs=rhs;self.jacobian=jacobian;self.result=result
         self.rtol=rtol;self.atol=atol;self.factors=OrderedDict()
         self.frozen=None;self.jac_age=0
-        self.nodes,self.A,self.basis=coefficients(c,s)
+        tableau_info={}
+        self.nodes,self.A,self.basis=coefficients(c,s,tableau_info)
         self.info=dict(stages=s,classical_order=2*s-1,dense_degree=s,arithmetic_digits=c.dps,
                        attempted_steps=0,rejected_steps=0,newton_iterations=0,newton_failures=0,
                        jacobian_refreshes=0,full_newton_iterations=0,linear_solves=0,factor_reuses=0,retained_coefficients=0,
@@ -109,6 +146,7 @@ class Radau:
                        native_factorizations=0,native_linear_solves=0,native_fallbacks=0,
                        max_native_condition='0',max_native_inverse_residual='0',
                        native_stage_evaluations=0,native_stage_updates=0,native_dense_preparations=0,native_stage_fallbacks=0,certified=False)
+        self.info.update(tableau_info)
         result.implicit_diagnostics=self.info
         self._native_plan=None;self._native_bits=c.prec
         native=getattr(api._core,'ArfRadauPlan',None)

@@ -1,0 +1,133 @@
+{
+  "scope": "sequential pytest files, 60 s / 512 MiB RSS per process",
+  "cases": [
+    {
+      "file": "tests/unit/test_numerics_radau_tableau.py",
+      "exit": 0,
+      "failure": null,
+      "peak_rss_bytes": 124076032,
+      "seconds": 4.993269041995518,
+      "summary": "21 passed in 4.47s"
+    },
+    {
+      "file": "tests/unit/test_numerics_radau_stages_native.py",
+      "exit": 0,
+      "failure": null,
+      "peak_rss_bytes": 130203648,
+      "seconds": 1.6291314589980175,
+      "summary": "24 passed in 1.14s"
+    },
+    {
+      "file": "tests/unit/test_numerics_radau_native.py",
+      "exit": 0,
+      "failure": null,
+      "peak_rss_bytes": 126140416,
+      "seconds": 1.5215085840027314,
+      "summary": "25 passed in 0.74s"
+    },
+    {
+      "file": "tests/unit/test_numerics_radau.py",
+      "exit": 0,
+      "failure": null,
+      "peak_rss_bytes": 132120576,
+      "seconds": 8.203860832996725,
+      "summary": "24 passed in 7.45s"
+    },
+    {
+      "file": "tests/unit/test_numerics_ode.py",
+      "exit": 0,
+      "failure": null,
+      "peak_rss_bytes": 181174272,
+      "seconds": 1.5120885419964907,
+      "summary": "33 passed in 0.91s"
+    },
+    {
+      "file": "tests/unit/test_numerics_ode_events.py",
+      "exit": 0,
+      "failure": null,
+      "peak_rss_bytes": 162054144,
+      "seconds": 1.0849826249977923,
+      "summary": "24 passed in 0.65s"
+    },
+    {
+      "file": "tests/unit/test_numerics_ode_formulations.py",
+      "exit": 0,
+      "failure": null,
+      "peak_rss_bytes": 162922496,
+      "seconds": 2.265124958001252,
+      "summary": "22 passed in 1.79s"
+    },
+    {
+      "file": "tests/unit/test_numerics_sensitivities.py",
+      "exit": 0,
+      "failure": null,
+      "peak_rss_bytes": 165527552,
+      "seconds": 5.271263666996674,
+      "summary": "26 passed in 4.82s"
+    },
+    {
+      "file": "tests/unit/test_numerics_dense_polynomial.py",
+      "exit": 0,
+      "failure": null,
+      "peak_rss_bytes": 119537664,
+      "seconds": 0.5342434580015833,
+      "summary": "10 passed in 0.14s"
+    },
+    {
+      "file": "tests/unit/test_numerics_dyadic_dense.py",
+      "exit": 0,
+      "failure": null,
+      "peak_rss_bytes": 122109952,
+      "seconds": 1.085850291994575,
+      "summary": "19 passed in 0.63s"
+    },
+    {
+      "file": "tests/unit/test_numerics_taylor_native.py",
+      "exit": 0,
+      "failure": null,
+      "peak_rss_bytes": 123092992,
+      "seconds": 0.6392215000014403,
+      "summary": "28 passed in 0.17s"
+    },
+    {
+      "file": "tests/unit/test_numerics_round2_observables.py",
+      "exit": 0,
+      "failure": null,
+      "peak_rss_bytes": 171212800,
+      "seconds": 1.2926064170023892,
+      "summary": "25 passed in 0.80s"
+    },
+    {
+      "file": "tests/unit/test_numerics_acceleration.py",
+      "exit": 0,
+      "failure": null,
+      "peak_rss_bytes": 122798080,
+      "seconds": 0.5376363750037854,
+      "summary": "25 passed in 0.10s"
+    },
+    {
+      "file": "tests/unit/test_numerics_system_acceleration.py",
+      "exit": 0,
+      "failure": null,
+      "peak_rss_bytes": 139771904,
+      "seconds": 0.650015708997671,
+      "summary": "19 passed in 0.22s"
+    },
+    {
+      "file": "tests/unit/test_numerics_bvp.py",
+      "exit": 0,
+      "failure": null,
+      "peak_rss_bytes": 172998656,
+      "seconds": 0.7652310830017086,
+      "summary": "18 passed in 0.33s"
+    },
+    {
+      "file": "tests/unit/test_numerics_continuation.py",
+      "exit": 0,
+      "failure": null,
+      "peak_rss_bytes": 171737088,
+      "seconds": 0.9692152089992305,
+      "summary": "26 passed in 0.55s"
+    }
+  ]
+}

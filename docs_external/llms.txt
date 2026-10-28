@@ -777,3 +777,5 @@ Get more detail on demand:
 N5c: docs_external/development/physics-n5c-radau-native.md records native MP Radau assembly, guarded reusable LU and correction residuals, portable fallback, full-output benchmarks and credits. Python still owns adaptive/Newton orchestration; staged native migration is documented.
 
 N5d: docs_external/development/physics-n5d-radau-stages.md records native MP Radau stage buffers, residual/update arithmetic and dense polynomials, rounding-compatible fallbacks, full-output comparisons, large-state tests and credits. Tableau generation and RHS/Jacobian/adaptive orchestration remain Python.
+
+N5e native Radau tableau construction and bounded reuse: development/physics-n5e-radau-tableau.md. Guarded coefficients and immutable precision/stage cache; Gauss–Jacobi nodes and adaptive orchestration remain Python. Recent method candidates and credits are recorded separately; native acceleration requires a rebuilt extension.

@@ -878,3 +878,27 @@ macOS ARM64 / VS Code 1.142.0; it does not qualify a Wolfbook or WolfSymb releas
 - Mathematica is a separate benchmark reference through the existing Wolfbook
   kernel, not a solver dependency or bundled component. See the
   [N5d report](physics-n5d-radau-stages.md) for benchmark scope and remaining Python work.
+
+
+## N5e guarded Radau tableaux (28 October 2026)
+
+- Shreyas Ekanathan, Oscar Smith and Christopher Rackauckas,
+  [A Fully Adaptive Radau Method](https://arxiv.org/abs/2412.14362) (2024, revised
+  2025), and OrdinaryDiffEqFIRK motivate precision/order-keyed tableau reuse.
+  This packet does not implement their adaptive-order solver or embedded estimator.
+- Fredrik Johansson and FLINT contributors supply existing [arf arithmetic](https://flintlib.org/doc/arf.html)
+  (tested FLINT 3.6.0); mpmath still supplies Gauss–Jacobi nodes. Butcher/Radau
+  collocation credits from D2 and the N5a CPython/mpmath/nanobind bridge apply.
+  Existing dependency licenses/notices are unchanged.
+- The shared nodal polynomial, synthetic division, guard bits, moment gates,
+  immutable cache representation and resource/abort handling are authored work
+  using classical algorithms. No third-party implementation source is copied,
+  newly vendored or installed. Numerical checks are not certificates.
+- Fabio Durastante and Mariarosa Mazza's [2026 stage-parallel low-rank method](https://doi.org/10.1007/s10915-026-03185-z)
+  and BSD-3-Clause [SP_IRK.jl](https://github.com/Cirdans-Home/SP_IRK.jl) are credited
+  research candidates only. Their algorithm/code is not implemented or bundled.
+  The [research register](physics-next-round-literature.md#n5e-recent-radau-review-28-october-2026)
+  also records Axelsson–Dravins–Neytcheva and Diffrax/Optimistix references.
+- Mathematica NDSolveValue supplies an independent, separately executed benchmark
+  through Wolfbook. Both remain outside the solver and distribution. See the
+  [N5e report](physics-n5e-radau-tableau.md) for accepted and failed controls.

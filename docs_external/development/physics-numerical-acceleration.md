@@ -327,3 +327,16 @@ preserve the portable calculation. Tableau construction, callbacks and adaptive
 orchestration remain Python; the earlier N5c migration outline is now partly done.
 Next profile bounded tableau reuse and native RHS/Jacobian execution before moving
 an entire Newton trial. The report includes full-output and large-stage benchmarks.
+
+
+## N5e tableau construction and reuse (28 October 2026)
+
+[N5e](physics-n5e-radau-tableau.md) adds guarded C++/FLINT integrated-basis and
+collocation-matrix construction plus immutable precision/stage-keyed reuse in
+the existing thread-local prepared cache. Gauss–Jacobi roots remain mpmath.
+Cold preparation improves 1.22–2.83×; whole-solve results include a small regression
+and gains up to 2.92× cold / 3.56× warm. Mathematica Automatic remains faster at
+30 digits. See the report for measured scope, memory limits, full accuracy gates
+and the 50-digit accepted comparison. Native RHS/Jacobian execution is next;
+recent adaptive-order and stage-parallel low-rank methods have separate research
+and conditioning/dense-error gates in the updated literature register.

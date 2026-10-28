@@ -157,3 +157,21 @@ the spread between canonical product exponents to twice the context bit precisio
 otherwise it falls back to the portable computation. It does not silently replace
 that behavior with a different summation result. No upstream implementation source
 was copied. Structured stage transforms remain a separately qualified future method.
+
+
+## N5e recent Radau review (28 October 2026)
+
+| Primary source / project | Decision and next evidence |
+|---|---|
+| Ekanathan, Smith and Rackauckas, [adaptive Radau](https://arxiv.org/abs/2412.14362), December 2024 / revised May 2025; [OrdinaryDiffEqFIRK](https://docs.sciml.ai/OrdinaryDiffEq/dev/implicit/FIRK/) | Adopt bounded tableau reuse. Adaptive order and embedded estimates remain candidates; require accuracy-controlled dense output, startup/rejection accounting and precision sweeps before replacing step doubling. |
+| Durastante and Mazza, [Stage-Parallel IRK Methods Via Low-Rank Matrix Equation Corrections](https://doi.org/10.1007/s10915-026-03185-z), published 18 February 2026; [SP_IRK.jl](https://github.com/Cirdans-Home/SP_IRK.jl) (BSD-3-Clause) | Promising larger-system prototype: decouple a perturbed stage system, then recover with a low-rank Sylvester correction. Require bounded MP Krylov/Sylvester solves, original-system residuals, conditioning and sparse PDE/nonlinear fixtures. Not implemented. |
+| Axelsson, Dravins and Neytcheva, [stage-parallel preconditioners](https://doi.org/10.1002/nla.2532), online 2023 / 2024 issue | Candidate real stage preconditioner for an operator/Krylov backend; first demonstrate robust iteration counts and memory bounds against direct solves. Not implemented. |
+| [Diffrax VeryChord](https://docs.kidger.site/diffrax/api/nonlinear_solver/) / Optimistix | Per-step linearization reuse is a useful comparison; WolfSymb already uses frozen Jacobians and factors. No new adoption or performance claim. |
+
+[N5e](physics-n5e-radau-tableau.md) implements only guarded native tableau
+construction and bounded reuse. Its shared nodal polynomial/synthetic division is
+classical authored polynomial arithmetic, not an implementation of adaptive order
+or low-rank stage correction. No project source is copied or installed. Stronger
+methods remain explicit research gates rather than reasons to remove existing
+accuracy/resource checks. Native RHS/Jacobian execution is the next migration
+packet; stage reductions should be qualified separately.

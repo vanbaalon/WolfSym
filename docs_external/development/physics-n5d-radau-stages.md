@@ -189,3 +189,13 @@ retaining explicit callback boundaries, cooperative cancellation and trial-level
 live diagnostics. Keep graph blocks and stage transformations as separately
 validated changes. Each packet needs accuracy gates, full-output comparisons,
 updated credits and its own commit.
+
+
+## Follow-up
+
+[N5e](physics-n5e-radau-tableau.md) moves integrated-basis and matrix construction
+to guarded native arithmetic and caches immutable completed tableaux within the
+existing prepared-cache budget. Gauss–Jacobi nodes and solver orchestration remain
+Python. Its coefficients use different rounding, qualified by independent moment
+and full-solution checks; N5d operation-order claims still concern stage/dense
+arithmetic for supplied represented coefficients.
