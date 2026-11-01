@@ -15,6 +15,7 @@ s1 on the largest summation index; "output" holds Mathematica InputForm text, MZ
   {"op": "eta_small", "word": w, "shift": m, "order": n}   Taylor coefficients [u^0..u^n] of eta(u + I m, w)
   {"op": "eta_large", "word": w, "order": n}               large-u series of eta(u, w) (Normal + O[1/u]^n)
   {"op": "zeta_reduce", "words": [w, ...]}                 Data Mine reduction of each zeta(w), as a list
+  {"op": "zeta_basis", "weight": w}                        the irreducible MZVs of weight <= w, as a list of words
 Requests whose MZV weight (|w| + order for eta_small) needs reduction tables that are not on disk yet, or exceeds
 the supported maximum 18, answer E_ETA_WEIGHT (the first is overridden by "allow_slow": true).
 """
@@ -205,6 +206,12 @@ class Session:
                 return {"ok": False, "error": {"code": "E_ETA_WEIGHT", "message":
                         f"the reduction tables for MZV weight {max(weights)} are not cached; "
                         'pass "allow_slow": true to build them (very slow, once per machine)'}}
+            if op == "zeta_basis":
+                from .api import zeta_basis
+                w = int(req["weight"])
+                if w > _MAX_MZV_WEIGHT:
+                    return {"ok": False, "error": {"code": "E_ETA_WEIGHT", "message": f"weight {w} exceeds {_MAX_MZV_WEIGHT}"}}
+                return {"ok": True, "output": "{" + ", ".join("{" + ", ".join(map(str, b)) + "}" for b in zeta_basis(w)) + "}"}
             if op == "zeta_reduce":
                 vals = [api.to_mathematica(zeta_reduce(zeta(*map(int, w)))) for w in req["words"]]
                 return {"ok": True, "output": "{" + ", ".join(vals) + "}"}
@@ -231,7 +238,7 @@ class Session:
                 out = {"ok": False, "error": {"code": "E_UNKNOWN_FUNCTION", "message": ex.args[0]}}
         elif op == "names":
             out = {"ok": True, "output": wfunctions()}
-        elif op in ("eta_small", "eta_large", "zeta_reduce"):
+        elif op in ("eta_small", "eta_large", "zeta_reduce", "zeta_basis"):
             out = self.eta_op(op, req)
         elif op == "ping":
             from . import __version__

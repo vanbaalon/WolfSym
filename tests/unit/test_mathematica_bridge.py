@@ -107,3 +107,9 @@ def test_eta_weight_guard(session, monkeypatch, tmp_path):
     monkeypatch.undo()
     r = session.handle({"op": "eta_small", "word": [3, 2], "shift": 1, "order": 5})
     assert r["ok"]
+
+
+def test_zeta_basis_op(session):
+    r = session.handle({"op": "zeta_basis", "weight": 11})
+    assert r["ok"] and r["output"] == "{{2}, {3}, {5}, {7}, {5, 3}, {9}, {7, 3}, {11}, {5, 3, 3}}"
+    assert not session.handle({"op": "zeta_basis", "weight": 19})["ok"]

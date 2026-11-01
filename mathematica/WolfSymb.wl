@@ -38,6 +38,7 @@ WolfSymb::nostart = "The WolfSymb session could not start with `1`: `2`";
 WolfSymbEtaSmallU::usage = "WolfSymbEtaSmallU[{s1,...,sk}, m, n] is the list of Taylor coefficients [u^0..u^n] of eta(u + I m, s1..sk) = Sum_{n1>...>nk>=0} Prod (u + I n_j + I m)^-s_j (s1 on the largest index; words starting with 1 are regularised by dropping Log[N]). MZVs are reduced to the Data Mine basis and appear as Zeta[k], Pi^(2k) and MZV[s1,...,sk]. A total weight Total[word]+n whose reduction tables are not cached yet (weights 10 to 18 are built once per machine and take long), or above 18, is refused with E_ETA_WEIGHT.";
 WolfSymbEtaLargeU::usage = "WolfSymbEtaLargeU[{s1,...,sk}, n] is the large-u series of eta(u, s1..sk) through u^-n (Euler-Maclaurin / Boole), as Normal + O[u, Infinity]-style truncation; Log[u] appears for words starting with 1.";
 WolfSymbZetaReduce::usage = "WolfSymbZetaReduce[{{s1,...},...}] reduces each multiple zeta value zeta(s1,...) (n1>...>nk>=1) to the Data Mine basis; a single word {s1,...} is also accepted.";
+WolfSymbZetaBasis::usage = "WolfSymbZetaBasis[w] is the list of irreducible multiple zeta values {s1,...,sk} of weight at most w (w <= 18) used by WolfSymbZetaReduce (Data Mine basis, s1 on the largest summation index).";
 WolfSymbRun::usage = "WolfSymbRun[expr] evaluates expr (Series, Limit, Expand, Together, Cancel, Factor, D, N, Normal, SeriesCoefficient) in the WolfSymb C++ kernel through LibraryLink; WolfSymbRun[\"text\"] sends InputForm text.";
 WSSeries::usage = "WSSeries[f, {x, x0, n}] is Series computed by the WolfSymb C++ kernel (LibraryLink).";
 WSLimit::usage = "WSLimit[f, x -> x0] is Limit computed by the WolfSymb C++ kernel (LibraryLink).";
@@ -157,6 +158,7 @@ WolfSymbEtaSmallU[word_List, m_Integer : 1, n_Integer] := etaCall[<|"op" -> "eta
 WolfSymbEtaLargeU[word_List, n_Integer] := etaCall[<|"op" -> "eta_large", "word" -> word, "order" -> n|>];
 WolfSymbZetaReduce[words : {__List}] := etaCall[<|"op" -> "zeta_reduce", "words" -> words|>];
 WolfSymbZetaReduce[word : {__Integer}] := First[WolfSymbZetaReduce[{word}]];
+WolfSymbZetaBasis[w_Integer] := etaCall[<|"op" -> "zeta_basis", "weight" -> w|>];
 
 WolfSymbStop[] := (If[running[], Quiet@WriteLine[$proc, "{\"op\": \"quit\"}"]; Pause[0.1]; KillProcess[$proc]]; $proc = None;);
 
