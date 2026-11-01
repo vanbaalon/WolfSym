@@ -15,8 +15,8 @@ s1 on the largest summation index; "output" holds Mathematica InputForm text, MZ
   {"op": "eta_small", "word": w, "shift": m, "order": n}   Taylor coefficients [u^0..u^n] of eta(u + I m, w)
   {"op": "eta_large", "word": w, "order": n}               large-u series of eta(u, w) (Normal + O[1/u]^n)
   {"op": "zeta_reduce", "words": [w, ...]}                 Data Mine reduction of each zeta(w), as a list
-Requests whose MZV weight (|w| + order for eta_small) exceeds 17, the disk-cached range of zeta_reduce, answer
-E_ETA_WEIGHT unless "allow_slow" is true.
+Requests whose MZV weight (|w| + order for eta_small) needs reduction tables that are not on disk yet, or exceeds
+the supported maximum 18, answer E_ETA_WEIGHT (the first is overridden by "allow_slow": true).
 """
 
 from __future__ import annotations
@@ -29,7 +29,18 @@ import tempfile
 __all__ = ["Session", "to_mathematica_text", "wfunctions", "main"]
 
 _NOTHING = object()
-_CACHED_MZV_WEIGHT = 17
+_MAX_MZV_WEIGHT = 18  # kMaxZetaWeight of cpp/mzv/reduce.hpp
+
+
+def _mzv_tables_cached(weight: int) -> bool:
+    """Whether zeta_reduce can answer a weight-`weight` request without building tables (weights below 10 are
+    recomputed in milliseconds; weight w >= 10 is read from ~/.cache/wolfsymb/zeta-v1-L1-w<w>.txt, written once)."""
+    import os
+    from pathlib import Path
+    if os.environ.get("WOLFSYMB_NO_CACHE"):
+        return weight < 10
+    base = Path(os.environ.get("WOLFSYMB_CACHE_DIR") or Path.home() / ".cache" / "wolfsymb")
+    return all((base / f"zeta-v1-L1-w{w}.txt").exists() for w in range(10, weight + 1))
 
 
 def to_mathematica_text(v, figure_dir=None) -> str:
@@ -183,14 +194,17 @@ class Session:
         from .api import I, eta, symbol, zeta, zeta_reduce
         from .eta import EtaAlgebra
         try:
-            # zeta_reduce is disk-cached through weight 17; a request of weight 18 or more starts a table build
-            # that takes very long (hours) and is refused unless "allow_slow" is true.
+            # A request whose tables are not cached starts a build that takes very long (about 15 minutes at weight 16-17,
+            # longer above); weights above the supported maximum are refused. Both need "allow_slow" or are errors.
             weights = ([sum(map(int, w)) for w in req["words"]] if op == "zeta_reduce"
                        else [sum(map(int, req["word"])) + int(req["order"])] if op == "eta_small" else [])
-            if weights and max(weights) > _CACHED_MZV_WEIGHT and not req.get("allow_slow"):
+            if weights and max(weights) > _MAX_MZV_WEIGHT:
                 return {"ok": False, "error": {"code": "E_ETA_WEIGHT", "message":
-                        f"MZV weight {max(weights)} exceeds the cached range ({_CACHED_MZV_WEIGHT}); "
-                        'pass "allow_slow": true to build the reduction table (very slow)'}}
+                        f"MZV weight {max(weights)} exceeds the supported maximum {_MAX_MZV_WEIGHT}"}}
+            if weights and not _mzv_tables_cached(max(weights)) and not req.get("allow_slow"):
+                return {"ok": False, "error": {"code": "E_ETA_WEIGHT", "message":
+                        f"the reduction tables for MZV weight {max(weights)} are not cached; "
+                        'pass "allow_slow": true to build them (very slow, once per machine)'}}
             if op == "zeta_reduce":
                 vals = [api.to_mathematica(zeta_reduce(zeta(*map(int, w)))) for w in req["words"]]
                 return {"ok": True, "output": "{" + ", ".join(vals) + "}"}
