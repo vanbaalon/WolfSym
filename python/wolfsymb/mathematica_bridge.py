@@ -10,7 +10,13 @@ definitions made in Mathematica, f[x_] := ..., stay available) and answered with
 Figures are published into a temporary folder and returned as WolfSymb`Private`figure["dir"].
 
 Other ops: {"op": "help", "name": "Integrate"} (the usage card), {"op": "names"} (the W-functions),
-{"op": "ping"}, {"op": "quit"}.
+{"op": "ping"}, {"op": "quit"}, and the eta/MZV ops (word = [s1, ..., sk] in the eta(u, s1..sk) convention,
+s1 on the largest summation index; "output" holds Mathematica InputForm text, MZVs as MZV[s1, ..., sk]):
+  {"op": "eta_small", "word": w, "shift": m, "order": n}   Taylor coefficients [u^0..u^n] of eta(u + I m, w)
+  {"op": "eta_large", "word": w, "order": n}               large-u series of eta(u, w) (Normal + O[1/u]^n)
+  {"op": "zeta_reduce", "words": [w, ...]}                 Data Mine reduction of each zeta(w), as a list
+Requests whose MZV weight (|w| + order for eta_small) exceeds 17, the disk-cached range of zeta_reduce, answer
+E_ETA_WEIGHT unless "allow_slow" is true.
 """
 
 from __future__ import annotations
@@ -23,6 +29,7 @@ import tempfile
 __all__ = ["Session", "to_mathematica_text", "wfunctions", "main"]
 
 _NOTHING = object()
+_CACHED_MZV_WEIGHT = 17
 
 
 def to_mathematica_text(v, figure_dir=None) -> str:
@@ -170,6 +177,34 @@ class Session:
         """Messages of this request: the interpreter's per-statement ones and any raised outside it."""
         return self.it.warning_payloads[before:] + [m.to_dict() for m in seen]
 
+    def eta_op(self, op: str, req: dict) -> dict:
+        """The eta-algebra ops of the Mathematica package (WolfSymbEtaSmallU, WolfSymbEtaLargeU, WolfSymbZetaReduce)."""
+        from . import api
+        from .api import I, eta, symbol, zeta, zeta_reduce
+        from .eta import EtaAlgebra
+        try:
+            # zeta_reduce is disk-cached through weight 17; a request of weight 18 or more starts a table build
+            # that takes very long (hours) and is refused unless "allow_slow" is true.
+            weights = ([sum(map(int, w)) for w in req["words"]] if op == "zeta_reduce"
+                       else [sum(map(int, req["word"])) + int(req["order"])] if op == "eta_small" else [])
+            if weights and max(weights) > _CACHED_MZV_WEIGHT and not req.get("allow_slow"):
+                return {"ok": False, "error": {"code": "E_ETA_WEIGHT", "message":
+                        f"MZV weight {max(weights)} exceeds the cached range ({_CACHED_MZV_WEIGHT}); "
+                        'pass "allow_slow": true to build the reduction table (very slow)'}}
+            if op == "zeta_reduce":
+                vals = [api.to_mathematica(zeta_reduce(zeta(*map(int, w)))) for w in req["words"]]
+                return {"ok": True, "output": "{" + ", ".join(vals) + "}"}
+            u = symbol("u")
+            E = self._eta_algebra = getattr(self, "_eta_algebra", None) or EtaAlgebra(u)
+            word = [int(a) for a in req["word"]]
+            n = int(req["order"])
+            if op == "eta_small":
+                s = E.small_u(eta(u + int(req.get("shift", 1)) * I, *word), order=n)
+                return {"ok": True, "output": "{" + ", ".join(api.to_mathematica(s.coefficient(k)) for k in range(n + 1)) + "}"}
+            return {"ok": True, "output": _series(E.large_u(eta(u, *word), order=n))}
+        except Exception as ex:  # noqa: BLE001
+            return {"ok": False, "error": {"code": "E_ETA", "message": f"{type(ex).__name__}: {ex}"}}
+
     def handle(self, req: dict) -> dict:
         op = req.get("op", "eval")
         if op == "eval":
@@ -182,6 +217,8 @@ class Session:
                 out = {"ok": False, "error": {"code": "E_UNKNOWN_FUNCTION", "message": ex.args[0]}}
         elif op == "names":
             out = {"ok": True, "output": wfunctions()}
+        elif op in ("eta_small", "eta_large", "zeta_reduce"):
+            out = self.eta_op(op, req)
         elif op == "ping":
             from . import __version__
             out = {"ok": True, "output": __version__}

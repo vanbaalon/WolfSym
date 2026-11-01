@@ -76,3 +76,30 @@ def test_server_round_trip():
     assert [x["id"] for x in replies] == [1, 2, 3]
     assert replies[1]["output"] == "(-1 + x)*(1 + x)" or replies[1]["output"] == "(x - 1)*(x + 1)"
     assert replies[2]["output"].startswith("integrate(f, x)")
+
+
+def test_eta_small_u_ops(session):
+    # eta(u + I, 3, 2): s1 on the largest summation index; coefficients [u^0..u^3], MZVs in the Data Mine basis
+    r = session.handle({"op": "eta_small", "word": [2, 3], "shift": 1, "order": 1})
+    assert r["ok"] and r["output"] == "{1/3*I*Pi^2*Zeta[3] - 9/2*I*Zeta[5], Pi^6/180 - 2*Zeta[3]^2}"
+    # a word starting with 1 is regularised (Log N dropped): EulerGamma appears
+    r = session.handle({"op": "eta_small", "word": [1, 1], "shift": 1, "order": 0})
+    assert r["ok"] and r["output"] == "{Pi^2/12 - EulerGamma^2/2}"
+
+
+def test_eta_large_u_and_zeta_reduce_ops(session):
+    r = session.handle({"op": "eta_large", "word": [2], "order": 4})
+    assert r["ok"] and r["output"].startswith("1/(2*u^2) - I/u")
+    r = session.handle({"op": "zeta_reduce", "words": [[5, 3], [3, 5], [2, 2]]})
+    assert r["ok"] and r["output"] == "{MZV[5, 3], Zeta[3]*Zeta[5] - Pi^8/9450 - MZV[5, 3], Pi^4/120}"
+    r = session.handle({"op": "eta_small", "word": [], "order": "x"})
+    assert not r["ok"] and r["error"]["code"] == "E_ETA"
+
+
+def test_eta_weight_guard(session):
+    r = session.handle({"op": "eta_small", "word": [3, 2], "shift": 1, "order": 13})  # weight 18
+    assert not r["ok"] and r["error"]["code"] == "E_ETA_WEIGHT"
+    r = session.handle({"op": "zeta_reduce", "words": [[10, 8]]})
+    assert not r["ok"] and r["error"]["code"] == "E_ETA_WEIGHT"
+    r = session.handle({"op": "eta_small", "word": [3, 2], "shift": 1, "order": 5})
+    assert r["ok"]
