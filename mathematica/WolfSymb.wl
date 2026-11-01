@@ -128,7 +128,9 @@ $here = DirectoryName[$InputFileName];
 Quiet@Get[FileNameJoin[{$here, "WolfViz.wl"}]];
 
 If[!StringQ[$WolfSymbPython],
-  $WolfSymbPython = SelectFirst[{FileNameJoin[{$here, "..", ".venv", "bin", "python"}]}, FileExistsQ, "python3"]];
+  $WolfSymbPython = SelectFirst[{ExpandFileName[FileNameJoin[{$here, "..", ".venv", "bin", "python"}]]}, FileExistsQ, "python3"]];
+(* ExpandFileName resolves the ".." component: StartProcess of a path containing "mathematica/../.venv/bin/python" reports
+   "Program not found" in a standalone kernel (wolframscript), although it works from the notebook front end. *)
 
 $proc = None;
 $id = 0;
