@@ -2,6 +2,7 @@
 #include "core/scope_exit.hpp"
 
 #include <algorithm>
+#include <atomic>
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
@@ -63,19 +64,80 @@ ZetaWord from_bits(const Bits& b) {
     return w;
 }
 
-std::map<Bits, long> shuffle(const Bits& a, const Bits& b) {
-    // All interleavings: choose the positions of a's letters among |a| + |b|.
-    std::map<Bits, long> out;
-    size_t m = a.size(), n = b.size();
-    std::vector<char> pick(m + n, 0);
-    std::fill(pick.begin(), pick.begin() + (long)m, 1);
-    std::sort(pick.begin(), pick.end());
-    do {
-        Bits w(m + n);
-        size_t i = 0, j = 0;
-        for (size_t k = 0; k < m + n; ++k) w[k] = pick[k] ? a[i++] : b[j++];
-        out[w] += 1;
-    } while (std::next_permutation(pick.begin(), pick.end()));
+long binom_si(int n, int k) {
+    if (k < 0 || k > n) return 0;
+    if (k > n - k) k = n - k;
+    long r = 1;
+    for (int i = 1; i <= k; ++i) r = r * (n - k + i) / i;
+    return r;
+}
+
+// Fast block-binomial shuffle directly in ZetaWord space: groups consecutive 0-bits
+// before each nonzero letter (+-1), avoiding permuting identical 0-bits.
+std::map<ZetaWord, long> shuffle_words(const ZetaWord& wa, const ZetaWord& wb) {
+    if (wa.empty()) return {{wb, 1}};
+    if (wb.empty()) return {{wa, 1}};
+    const size_t da = wa.size(), db = wb.size();
+    std::vector<int> za(da), zb(db);
+    std::vector<char> ea(da), eb(db);
+    char ca = 1, cb = 1;
+    for (size_t i = 0; i < da; ++i) {
+        if (wa[i] < 0) ca = (char)-ca;
+        za[i] = std::abs(wa[i]) - 1;
+        ea[i] = ca;
+    }
+    for (size_t j = 0; j < db; ++j) {
+        if (wb[j] < 0) cb = (char)-cb;
+        zb[j] = std::abs(wb[j]) - 1;
+        eb[j] = cb;
+    }
+    std::map<ZetaWord, long> out;
+    ZetaWord cur;
+    cur.reserve(da + db);
+    std::function<void(size_t, int, size_t, int, char, long)> rec =
+        [&](size_t ia, int rza, size_t ib, int rzb, char prev, long mult) {
+            if (ia == da) {
+                size_t old_sz = cur.size();
+                char p = prev;
+                for (size_t j = ib; j < db; ++j) {
+                    int z = (j == ib) ? rzb : zb[j];
+                    int s = z + 1;
+                    cur.push_back(eb[j] == p ? s : -s);
+                    p = eb[j];
+                }
+                out[cur] += mult;
+                cur.resize(old_sz);
+                return;
+            }
+            if (ib == db) {
+                size_t old_sz = cur.size();
+                char p = prev;
+                for (size_t i = ia; i < da; ++i) {
+                    int z = (i == ia) ? rza : za[i];
+                    int s = z + 1;
+                    cur.push_back(ea[i] == p ? s : -s);
+                    p = ea[i];
+                }
+                out[cur] += mult;
+                cur.resize(old_sz);
+                return;
+            }
+            int next_za = (ia + 1 < da) ? za[ia + 1] : 0;
+            for (int k = 0; k <= rzb; ++k) {
+                int s = rza + k + 1;
+                cur.push_back(ea[ia] == prev ? s : -s);
+                rec(ia + 1, next_za, ib, rzb - k, ea[ia], mult * binom_si(rza + k, rza));
+                cur.pop_back();
+            }
+            int next_zb = (ib + 1 < db) ? zb[ib + 1] : 0;
+            for (int k = 0; k <= rza; ++k) {
+                int s = rzb + k + 1;
+                cur.push_back(eb[ib] == prev ? s : -s);
+                rec(ia, rza - k, ib + 1, next_zb, eb[ib], mult * binom_si(rzb + k, rzb));
+                cur.pop_back();
+            }
+        };
+    rec(0, za[0], 0, zb[0], 1, 1);
     return out;
 }
 
@@ -183,8 +245,7 @@ std::map<ZetaWord, Num> shuffle_reg(const ZetaWord& w, std::map<ZetaWord, std::m
     while (j < w.size() && w[j] == 1) ++j;
     ZetaWord x(w.begin() + 1, w.end());
     std::map<ZetaWord, Num> out;
-    for (auto& [b, n] : shuffle(Bits{1}, to_bits(x))) {
-        ZetaWord y = from_bits(b);
+    for (auto& [y, n] : shuffle_words(ZetaWord{1}, x)) {
         if (y == w) continue;
         for (auto& [z, v] : shuffle_reg(y, memo)) out[z] += -(Num(n) * v);
     }
@@ -448,19 +509,35 @@ void compute_weight(State& S, int w) {
     const int nw = (int)col_word.size(), C = nw + (int)monos.size();
 
     // Relations as integer rows.
+    const int n_threads = std::max(1, get_threads());
     std::vector<Row> rows;
-    auto emit = [&](const std::map<ZetaWord, long>& r) {
+    auto make_row = [&](const std::map<ZetaWord, long>& r) -> Row {
         Row row;
         for (auto& [x, n] : r)
             if (n != 0) row.push_back({col.at(x), n});
+        return row;
+    };
+    auto emit = [&](const std::map<ZetaWord, long>& r) {
+        Row row = make_row(r);
         if (!row.empty()) rows.push_back(std::move(row));
     };
-    for (size_t i = 0; i < monos.size(); ++i) {  // m - (its word expansion) = 0
-        std::vector<ZetaWord> fs;
-        for (int g : monos[i]) fs.push_back(S.gens[g]);
-        Row row{{nw + (int)i, 1}};
-        for (auto& [x, n] : word_product(fs)) row.push_back({col.at(x), -n});
-        rows.push_back(std::move(row));
+    if (!monos.empty()) {
+        std::vector<Row> mono_rows(monos.size());
+        int nt = std::min<int>(n_threads, (int)monos.size());
+        std::atomic<size_t> next_i{0};
+        parallel_for(nt, [&](int) {
+            for (;;) {
+                size_t i = next_i.fetch_add(1, std::memory_order_relaxed);
+                if (i >= monos.size()) break;
+                std::vector<ZetaWord> fs;
+                fs.reserve(monos[i].size());
+                for (int g : monos[i]) fs.push_back(S.gens[g]);
+                Row row{{nw + (int)i, 1}};
+                for (auto& [x, n] : word_product(fs)) row.push_back({col.at(x), -n});
+                mono_rows[i] = std::move(row);
+            }
+        });
+        for (auto& row : mono_rows) rows.push_back(std::move(row));
     }
     if (level > 1)  // doubling: sum over all signs of ζ(s; σ) = 2^(k - |s|) ζ(s), for s1 >= 2
         for (const ZetaWord& x : compositions(w, true, 1)) {
@@ -475,15 +552,26 @@ void compute_weight(State& S, int w) {
             r[x] -= 1;
             emit(r);
         }
-    for (const ZetaWord& b : compositions(w - 1, true, level)) {  // Hoffman: st((1), b) - sh(x1, b), convergent part
-        std::map<ZetaWord, long> r;
-        for (auto& [x, n] : stuffle(ZetaWord{1}, b))
-            if (convergent(x)) r[x] += n;
-        for (auto& [x, n] : shuffle(Bits{1}, to_bits(b))) {
-            ZetaWord y = from_bits(x);
-            if (convergent(y)) r[y] -= n;
-        }
-        emit(r);
+    {
+        std::vector<ZetaWord> hoff_words = compositions(w - 1, true, level);
+        std::vector<Row> hoff_rows(hoff_words.size());
+        int nt = std::max(1, std::min<int>(n_threads, (int)hoff_words.size()));
+        std::atomic<size_t> next_i{0};
+        parallel_for(nt, [&](int) {
+            for (;;) {
+                size_t idx = next_i.fetch_add(1, std::memory_order_relaxed);
+                if (idx >= hoff_words.size()) break;
+                const ZetaWord& b = hoff_words[idx];
+                std::map<ZetaWord, long> r;
+                for (auto& [x, n] : stuffle(ZetaWord{1}, b))
+                    if (convergent(x)) r[x] += n;
+                for (auto& [y, n] : shuffle_words(ZetaWord{1}, b))
+                    if (convergent(y)) r[y] -= n;
+                hoff_rows[idx] = make_row(r);
+            }
+        });
+        for (auto& row : hoff_rows)
+            if (!row.empty()) rows.push_back(std::move(row));
     }
 
     if (level > 1) {
@@ -518,8 +606,8 @@ void compute_weight(State& S, int w) {
                 for (const ZetaWord& b : compositions(w - wa, true, level)) {
                     check_deadline();
                     std::map<ZetaWord, Num> r;
-                    for (auto& [x, n] : shuffle(to_bits(a), to_bits(b)))
-                        for (auto& [z, v] : shuffle_reg(from_bits(x), smemo)) r[z] += Num(n) * v;
+                    for (auto& [x, n] : shuffle_words(a, b))
+                        for (auto& [z, v] : shuffle_reg(x, smemo)) r[z] += Num(n) * v;
                     for (auto& [x, n] : stuffle(a, b))
                         for (auto& [z, v] : shuffle_reg(x, smemo)) r[z] += -(Num(n) * v);
                     emit(integer_row(r));
@@ -534,20 +622,42 @@ void compute_weight(State& S, int w) {
     size_t ds_ia = 0, ds_ib = 0;
     std::function<bool(size_t)> more_rows = [&](size_t want) -> bool {
         size_t start = rows.size();
+        const size_t chunk_cap = std::min<size_t>(want, 16384);
         while (rows.size() - start < want) {
-            if (2 * ds_wa > w) return false;
-            const auto& A = comps[ds_wa];
-            const auto& B = comps[w - ds_wa];
-            if (ds_ia >= A.size()) { ++ds_wa; ds_ia = ds_ib = 0; continue; }
-            if (ds_ib >= B.size()) { ++ds_ia; ds_ib = 0; continue; }
-            const ZetaWord& a = A[ds_ia];
-            const ZetaWord& b = B[ds_ib++];
-            if (ds_wa * 2 == w && b < a) continue;
             check_deadline();
-            std::map<ZetaWord, long> r;
-            for (auto& [x, n] : stuffle(a, b)) r[x] += n;
-            for (auto& [x, n] : shuffle(to_bits(a), to_bits(b))) r[from_bits(x)] -= n;
-            emit(r);
+            size_t need = std::min<size_t>(want - (rows.size() - start), chunk_cap);
+            std::vector<std::pair<const ZetaWord*, const ZetaWord*>> batch_pairs;
+            batch_pairs.reserve(need);
+            while (batch_pairs.size() < need) {
+                if (2 * ds_wa > w) break;
+                const auto& A = comps[ds_wa];
+                const auto& B = comps[w - ds_wa];
+                if (ds_ia >= A.size()) { ++ds_wa; ds_ia = ds_ib = 0; continue; }
+                if (ds_ib >= B.size()) { ++ds_ia; ds_ib = 0; continue; }
+                const ZetaWord& a = A[ds_ia];
+                const ZetaWord& b = B[ds_ib++];
+                if (ds_wa * 2 == w && b < a) continue;
+                batch_pairs.push_back({&a, &b});
+            }
+            if (batch_pairs.empty()) return rows.size() > start;
+            std::vector<Row> batch_rows(batch_pairs.size());
+            int nt = std::max(1, std::min<int>(n_threads, (int)batch_pairs.size()));
+            std::atomic<size_t> next_i{0};
+            parallel_for(nt, [&](int) {
+                for (;;) {
+                    size_t idx = next_i.fetch_add(1, std::memory_order_relaxed);
+                    if (idx >= batch_pairs.size()) break;
+                    const ZetaWord& a = *batch_pairs[idx].first;
+                    const ZetaWord& b = *batch_pairs[idx].second;
+                    std::map<ZetaWord, long> r;
+                    for (auto& [x, n] : stuffle(a, b)) r[x] += n;
+                    for (auto& [x, n] : shuffle_words(a, b)) r[x] -= n;
+                    batch_rows[idx] = make_row(r);
+                }
+            });
+            for (auto& row : batch_rows)
+                if (!row.empty()) rows.push_back(std::move(row));
+            if (2 * ds_wa > w) return rows.size() > start;
         }
         return true;
     };
