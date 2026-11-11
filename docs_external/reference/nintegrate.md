@@ -94,7 +94,7 @@ See the [Stage 8 report](../development/physics-stage8-report.md) and [method cr
 
 ## Related functions
 
-[`nintegrate`](nintegrate.md) · [`Contour`](Contour.md) · [`QuadratureResult`](QuadratureResult.md) · [`numericQ`](numericQ.md) · [`integrate_numeric`](integrate_numeric.md) · [`numeric_function`](numeric_function.md) · [`solve_ivp`](solve_ivp.md)
+[`nintegrate`](nintegrate.md) · [`Contour`](Contour.md) · [`QuadratureResult`](QuadratureResult.md) · [`numericQ`](numericQ.md) · [`integration.integrate_numeric`](integration.integrate_numeric.md) · [`numeric_function`](numeric_function.md) · [`solve_ivp`](solve_ivp.md)
 
 ## Guides
 
