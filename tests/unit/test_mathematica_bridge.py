@@ -98,7 +98,7 @@ def test_eta_large_u_and_zeta_reduce_ops(session):
 
 def test_eta_weight_guard(session, monkeypatch, tmp_path):
     # above the supported maximum: always refused
-    r = session.handle({"op": "eta_small", "word": [3, 2], "shift": 1, "order": 14, "allow_slow": True})  # weight 19
+    r = session.handle({"op": "eta_small", "word": [3, 2], "shift": 1, "order": 16, "allow_slow": True})  # weight 21 > 20
     assert not r["ok"] and r["error"]["code"] == "E_ETA_WEIGHT"
     # uncached tables (empty cache directory): refused without allow_slow
     monkeypatch.setenv("WOLFSYMB_CACHE_DIR", str(tmp_path))
@@ -112,4 +112,4 @@ def test_eta_weight_guard(session, monkeypatch, tmp_path):
 def test_zeta_basis_op(session):
     r = session.handle({"op": "zeta_basis", "weight": 11})
     assert r["ok"] and r["output"] == "{{2}, {3}, {5}, {7}, {5, 3}, {9}, {7, 3}, {11}, {5, 3, 3}}"
-    assert not session.handle({"op": "zeta_basis", "weight": 19})["ok"]
+    assert not session.handle({"op": "zeta_basis", "weight": 21})["ok"]
