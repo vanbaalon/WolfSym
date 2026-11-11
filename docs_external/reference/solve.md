@@ -3,6 +3,9 @@
 > `solve(equations, unknowns)`  
 > the solutions of a zero-dimensional polynomial system with rational coefficients, as a `Solutions` object.
 >
+> `solve(equations, unknowns, assumptions=conditions, report=True)`  
+> filtered exact candidates and retained domain conditions; see AssumedSolutions.
+>
 > `solve(equations, unknowns)`  
 > with parameters (symbols that are not unknowns) or infinitely many solutions: the generic solutions as `ParametricSolutions`.
 
@@ -20,6 +23,13 @@
 ## Examples
 
 ### Basic examples
+
+```python
+solve([x*x], [x], assumptions='x>=0', report=True)['value'].exact()
+```
+```text
+= [{x: 0}]
+```
 
 ```python
 S = solve([x**2 + y**2 - 5, x*y - 2], [x, y])

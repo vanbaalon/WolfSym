@@ -2255,15 +2255,10 @@
   },
   {
    "name": "cylindricalDecomposition",
-   "summary": "an equivalent formula in cylindrical form: x1 in intervals, then x2 between bounds that depend on x1, and so on.",
-   "usage": [
-    [
-     "cad.cylindrical_decomposition(formula, vars)",
-     "an equivalent formula in cylindrical form: x1 in intervals, then x2 between bounds that depend on x1, and so on."
-    ]
-   ],
-   "example": "cylindricalDecomposition({x^2 + y^2 = 1, x > 0}, {x, y})",
-   "page": "cad.cylindrical_decomposition.md"
+   "summary": "",
+   "usage": [],
+   "example": "",
+   "page": ""
   },
   {
    "name": "decompose",
@@ -2615,11 +2610,11 @@
   },
   {
    "name": "eigenvectors",
-   "summary": "Exact eigenvectors of exact input, numerical normalized right eigenvectors otherwise; columns.",
+   "summary": "Numerical normalized right eigenvectors as columns.",
    "usage": [
     [
-     "eigenvectors(matrix, b=None, *, digits=None, **options)",
-     "Exact eigenvectors of exact input, numerical normalized right eigenvectors otherwise; columns."
+     "eigenvectors(matrix, b=None, *, digits=15, **options)",
+     "Numerical normalized right eigenvectors as columns."
     ]
    ],
    "example": "numericEigenvectors({{2,1},{1,2}},30)",
@@ -3111,15 +3106,15 @@
   },
   {
    "name": "findInstance",
-   "summary": "up to n exact real points satisfying the formula; [] proves there is none.",
+   "summary": "Return exact witnesses with explicit exhaustion and budget status.",
    "usage": [
     [
-     "cad.find_instance_real(formula, vars, n=1)",
-     "up to n exact real points satisfying the formula; [] proves there is none."
+     "find_instance(condition, variables, *, domain=\"reals\", bounds=None, count=1, parameters=None, excluded=(), max_candidates=100000, time_limit=None)",
+     "Return exact witnesses with explicit exhaustion and budget status."
     ]
    ],
    "example": "",
-   "page": "cad.find_instance_real.md"
+   "page": "find_instance.md"
   },
   {
    "name": "findMaximum",
@@ -3375,15 +3370,10 @@
   },
   {
    "name": "galoisGroup",
-   "summary": "the Galois group of an irreducible polynomial over Q of degree 2 to 11, as `TransitiveGroup(n, k)`.",
-   "usage": [
-    [
-     "galois_group(poly, x=None)",
-     "the Galois group of an irreducible polynomial over Q of degree 2 to 11, as `TransitiveGroup(n, k)`."
-    ]
-   ],
-   "example": "galoisGroup(x^5 - 2)",
-   "page": "galois_group.md"
+   "summary": "",
+   "usage": [],
+   "example": "",
+   "page": ""
   },
   {
    "name": "gamma",
@@ -3392,14 +3382,6 @@
     [
      "gamma(z)",
      "Euler's Gamma function Γ(z) (FacetIR head `Gamma`)."
-    ],
-    [
-     "gamma(a, z)",
-     "the upper incomplete Gamma function Γ(a, z) = ∫_z^∞ t^(a−1) e^(−t) dt (Mathematica `Gamma[a, z]`)."
-    ],
-    [
-     "gamma(a, z0, z1)",
-     "the generalized form Γ(a, z0) − Γ(a, z1) = ∫_(z0)^(z1) …; the regularized Q(a, z) is `gammaRegularized`."
     ]
    ],
    "example": "diff(gamma(x), x)",
@@ -4298,7 +4280,7 @@
      "sqrt(|b|/(2 pi)^(1+a)) integral of F(k) exp(-i b k x) dk (Mathematica's InverseFourierTransform)."
     ]
    ],
-   "example": "inverseFourierTransform(exp(-k^2/4), k, x)",
+   "example": "",
    "page": "inverse_fourier_transform.md"
   },
   {
@@ -4310,7 +4292,7 @@
      "the inverse Laplace transform (Mathematica's InverseLaplaceTransform)."
     ]
    ],
-   "example": "inverse_laplace_transform(1/(sqrt(s) + 1), s, t)",
+   "example": "inverse_laplace_transform(1/(s*(s + 1)), s, t)",
    "page": "inverse_laplace_transform.md"
   },
   {
@@ -5943,11 +5925,11 @@
   },
   {
    "name": "numericEigenvectors",
-   "summary": "Exact eigenvectors of exact input, numerical normalized right eigenvectors otherwise; columns.",
+   "summary": "Numerical normalized right eigenvectors as columns.",
    "usage": [
     [
-     "eigenvectors(matrix, b=None, *, digits=None, **options)",
-     "Exact eigenvectors of exact input, numerical normalized right eigenvectors otherwise; columns."
+     "eigenvectors(matrix, b=None, *, digits=15, **options)",
+     "Numerical normalized right eigenvectors as columns."
     ]
    ],
    "example": "numericEigenvectors({{2,1},{1,2}},30)",
@@ -6783,15 +6765,10 @@
   },
   {
    "name": "resolve",
-   "summary": "eliminate the quantifier prefix [(\"exists\" or \"forAll\", variables), ...] (outermost first) over the reals.",
-   "usage": [
-    [
-     "cad.resolve_real(formula, prefix, free=None)",
-     "eliminate the quantifier prefix [(\"exists\" or \"forAll\", variables), ...] (outermost first) over the reals."
-    ]
-   ],
-   "example": "resolve(x^2 + a*x + 1 = 0, {{\"exists\", {x}}})",
-   "page": "cad.resolve_real.md"
+   "summary": "",
+   "usage": [],
+   "example": "",
+   "page": ""
   },
   {
    "name": "rest",
@@ -7314,6 +7291,10 @@
      "the simplest equal form found by a deterministic best-first search over exact moves at any subexpression."
     ],
     [
+     "simplify(e, assumptions=conditions, report=True)",
+     "scoped refinement and search with residual assumptions and required domain predicates."
+    ],
+    [
      "simplify(e, report=True)",
      "the search report: value, trace, status, trust and the side conditions the result assumes."
     ],
@@ -7434,6 +7415,10 @@
      "the solutions of a zero-dimensional polynomial system with rational coefficients, as a `Solutions` object."
     ],
     [
+     "solve(equations, unknowns, assumptions=conditions, report=True)",
+     "filtered exact candidates and retained domain conditions; see AssumedSolutions."
+    ],
+    [
      "solve(equations, unknowns)",
      "with parameters (symbols that are not unknowns) or infinitely many solutions: the generic solutions as `ParametricSolutions`."
     ]
@@ -7443,15 +7428,10 @@
   },
   {
    "name": "solveAlways",
-   "summary": "the parameter values for which the equations hold identically in vars (all coefficients vanish).",
-   "usage": [
-    [
-     "cad.solve_always(equations, vars, params=None)",
-     "the parameter values for which the equations hold identically in vars (all coefficients vanish)."
-    ]
-   ],
-   "example": "solveAlways(a*x + b = 2*x + 3, {x})",
-   "page": "cad.solve_always.md"
+   "summary": "",
+   "usage": [],
+   "example": "",
+   "page": ""
   },
   {
    "name": "solveFor",
@@ -7906,7 +7886,7 @@
    "summary": "replace each root object by an exact expression in radicals when one is found.",
    "usage": [
     [
-     "to_radicals(expr, budget=4000, unity=\"power\")",
+     "to_radicals(expr, budget=4000)",
      "replace each root object by an exact expression in radicals when one is found."
     ]
    ],
@@ -7951,15 +7931,10 @@
   },
   {
    "name": "transitiveGroup",
-   "summary": "the transitive group TransitiveGroup(n, k) of degree n <= 11 (LMFDB numbering).",
-   "usage": [
-    [
-     "transitive_group(n, k)",
-     "the transitive group TransitiveGroup(n, k) of degree n <= 11 (LMFDB numbering)."
-    ]
-   ],
-   "example": "transitiveGroup(4, 3)",
-   "page": "transitive_group.md"
+   "summary": "",
+   "usage": [],
+   "example": "",
+   "page": ""
   },
   {
    "name": "transpose",

@@ -3,6 +3,9 @@
 > `simplify(e)`  
 > the simplest equal form found by a deterministic best-first search over exact moves at any subexpression.
 >
+> `simplify(e, assumptions=conditions, report=True)`  
+> scoped refinement and search with residual assumptions and required domain predicates.
+>
 > `simplify(e, report=True)`  
 > the search report: value, trace, status, trust and the side conditions the result assumes.
 >
@@ -49,6 +52,13 @@ simplify(sin(x)**2 + cos(x)**2)
 ```
 
 ### Scope
+
+```python
+simplify(sqrt(x*x), assumptions='x<=0', report=True)['value']
+```
+```text
+= -x
+```
 
 Assumption-guarded rules:
 

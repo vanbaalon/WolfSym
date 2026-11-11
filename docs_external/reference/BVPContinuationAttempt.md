@@ -1,6 +1,6 @@
 # BVPContinuationAttempt
 
-> `BVPContinuationAttempt`  
+> `BVPContinuationAttempt`
 > Compact diagnostic for an accepted or rejected corrector attempt.
 
 *Module:* `wolfsymb`

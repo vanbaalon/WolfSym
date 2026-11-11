@@ -669,6 +669,7 @@ ENTRIES = [
 
     # ------------------------------------------------------------ simplification search
     entry("simplify", [("simplify(e)", "the simplest equal form found by a deterministic best-first search over exact moves at any subexpression."),
+                       ("simplify(e, assumptions=conditions, report=True)", "scoped refinement and search with residual assumptions and required domain predicates."),
                        ("simplify(e, report=True)", "the search report: value, trace, status, trust and the side conditions the result assumes."),
                        ("simplify(e, propose=f, estimate=h)", "uses a strategy: `f(state)` proposes moves, `h(state)` is added to the cost when ordering the frontier.")],
           details=["Moves: expand, together, cancel, factor, factor_terms, apart, collect, pairwise merges of terms, the "
@@ -718,7 +719,8 @@ ENTRIES = [
                                        "simplify(sin(x)**2 + cos(x)**2)"],
                     "Exact values": ["simplify(sin(pi/12)), simplify(cos(pi/5)), simplify(atan(2 - sqrt(3)))",
                                      "simplify(sec(x)**2 - tan(x)**2)", "simplify(polygamma(1, Fraction(1, 4)) - pi**2)"],
-                    "Scope": ["# Assumption-guarded rules:", "simplify(sqrt(p**2)), simplify(sqrt(n**2)), simplify(exp(log(x + 1)))",
+                    "Scope": ["simplify(sqrt(x*x), assumptions='x<=0', report=True)['value']",
+                              "# Assumption-guarded rules:", "simplify(sqrt(p**2)), simplify(sqrt(n**2)), simplify(exp(log(x + 1)))",
                               "# Moves act inside function arguments and on selected terms of a sum:",
                               "e = exp((x**2 - 1)/(x - 1)) + y**2 + 2*y + 1\nr = simplify(e, report=True)\nr['value'], r['conditions']",
                               "[(s['action']['path'], s['action']['op'], s['action']['inner_op']) for s in r['trace']]"],
@@ -915,6 +917,7 @@ ENTRIES = [
           related=["solve", "quotient_ring", "factor", "solve_linear"], guides=G),
 
     entry("solve", [("solve(equations, unknowns)", "the solutions of a zero-dimensional polynomial system with rational coefficients, as a `Solutions` object."),
+                    ("solve(equations, unknowns, assumptions=conditions, report=True)", "filtered exact candidates and retained domain conditions; see AssumedSolutions."),
                     ("solve(equations, unknowns)", "with parameters (symbols that are not unknowns) or infinitely many solutions: the generic solutions as `ParametricSolutions`.")],
           details=["Mathematica: `Solve[eqs, vars]` (exact, `Root` objects) and `NSolve[eqs, vars]` (numerical).",
                    "Equations are expressions equal to zero, `(lhs, rhs)` pairs, or strings with `==`.",
@@ -931,7 +934,8 @@ ENTRIES = [
                    "roots, higher degrees `AlgebraicFunction`. The solutions are generic, with sufficient `conditions`, "
                    "`cases()` for the special parameter values and `multiplicities()` (see `ParametricSolutions`)."],
           setup=SETUP,
-          examples={"Basic examples": ["S = solve([x**2 + y**2 - 5, x*y - 2], [x, y])\nlen(S), S.exact()",
+          examples={"Basic examples": ["solve([x*x], [x], assumptions='x>=0', report=True)['value'].exact()",
+                                       "S = solve([x**2 + y**2 - 5, x*y - 2], [x, y])\nlen(S), S.exact()",
                                        "solve([x**2 - 2*x - 1, y - x + 1], [x, y]).exact()"],
                     "Scope": ["# Multiple solutions: dimension counts multiplicities:",
                               "S = solve([x**2 + y + z - 1, x + y**2 + z - 1, x + y + z**2 - 1], [x, y, z])\nlen(S), S.dimension, S.multiplicities()",

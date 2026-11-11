@@ -1,6 +1,6 @@
 # BVPBranchPoint
 
-> `BVPBranchPoint`  
+> `BVPBranchPoint`
 > One accepted solution in an ordered continuation trace.
 
 *Module:* `wolfsymb`
