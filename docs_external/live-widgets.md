@@ -98,6 +98,7 @@ source evaluation or general native-stack suspension.
 Machine controls validate bounds and any declared step grid. Precision-aware
 number fields use, for example:
 
+<!-- doc-example: skip (fragment: canvas is the control-panel argument of a live function) -->
 ```python
 canvas.number("coupling", value="1/3", minimum="0", maximum="2", digits=30,
               policy="observation")
@@ -110,6 +111,7 @@ does not upgrade already computed states.
 
 ## Requested, accepted and applied
 
+<!-- doc-example: skip (fragment: run is the handle of a live session started as above) -->
 ```python
 snapshot = run.snapshot()
 ack = run.set_parameters({"drive": .4},

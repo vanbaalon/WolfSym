@@ -34,7 +34,7 @@ In the Mathematica package the same engines are `WIntegrate` and `WSum` (see [Wo
 ```python
 from wolfsymb import *
 from fractions import Fraction
-x, t, a, b, k, n = symbols("x t a b k n")
+x, t, a, b, k, n, s = symbols("x t a b k n s")
 integrate(x * sin(3*x), x)
 ```
 
