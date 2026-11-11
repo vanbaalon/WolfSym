@@ -7,7 +7,10 @@
 #include <flint/acb_hypgeom.h>
 #include <flint/arith.h>
 
+#include <atomic>
 #include "core/deadline.hpp"
+#include "core/pool.hpp"
+#include "core/threads.hpp"
 #include "expr/ops.hpp"
 #include "poly/poly.hpp"
 #include "series/series.hpp"
@@ -421,6 +424,40 @@ void eta_acb(acb_t out, const EtaWord& w, const acb_t u, slong prec) {
         }
     }
     acb_set_round(out, &T[k], prec);
+}
+
+void eta_acb_batch(acb_ptr out, const std::vector<EtaWord>& words, const acb_ptr pts, size_t n_pts, slong prec) {
+    size_t n_words = words.size();
+    size_t total = n_words * n_pts;
+    if (total == 0) return;
+    // Pre-populate the asymptotic cache and FLINT Bernoulli cache on the main thread
+    // so parallel worker threads do pure lock-free reads.
+    double digits = (double)(prec + 30) * 0.30103;
+    long K = (long)(1.2 * digits) + 10;
+    for (const auto& w : words) {
+        if (w.empty()) continue;
+        if (w[0] == 1) {
+            auto parts = eta_regularize(w);
+            for (const auto& layer : parts)
+                for (const auto& [y, _] : layer)
+                    for (size_t j = 1; j <= y.size(); ++j)
+                        if (y[0] != 1) (void)eta_asymptotic(EtaWord(y.begin(), y.begin() + j), K);
+        } else if (w.size() > 1 || w[0] < 0) {
+            for (size_t j = 1; j <= w.size(); ++j)
+                (void)eta_asymptotic(EtaWord(w.begin(), w.begin() + j), K);
+        }
+    }
+    int n_threads = std::max(1, std::min<int>(get_threads(), (int)total));
+    std::atomic<size_t> next_idx{0};
+    parallel_for(n_threads, [&](int) {
+        for (;;) {
+            size_t idx = next_idx.fetch_add(1, std::memory_order_relaxed);
+            if (idx >= total) break;
+            size_t w_idx = idx / n_pts;
+            size_t pt_idx = idx % n_pts;
+            eta_acb(out + idx, words[w_idx], pts + pt_idx, prec);
+        }
+    });
 }
 
 // ---------------------------------------------------------------- the algebra
@@ -837,6 +874,77 @@ EtaAlgebra::Element EtaAlgebra::sigma(const Element& f) const {
         }
     }
     return r;
+}
+
+std::pair<EtaAlgebra::Element, EtaAlgebra::Element> EtaAlgebra::analytic_split(const Element& f, const Num& line_im) const {
+    if (!line_im.is_real()) throw UnsupportedDomainError("eta: splitting line height must be real");
+    Builder out_plus, out_minus;
+    for (auto& [m, c] : f) {
+        auto [c_plus, c_minus] = c.split_by_im(line_im);
+        if (m.empty()) {
+            out_plus.put(Mono{}, c_plus);
+            out_minus.put(Mono{}, c_minus);
+            continue;
+        }
+        // Check that all eta factors in m are analytic in Im(u) > line_im,
+        // i.e., their pole ladder u = -base - i*n (n >= 0) has -Im(base) <= line_im (Im(base) + line_im >= 0).
+        for (auto& [base, w] : m) {
+            const Num& b = num_of(base);
+            fmpq_t sum;
+            fmpq_init(sum);
+            fmpq_add(sum, b.im(), line_im.re());
+            int cmp = fmpq_sgn(sum);
+            fmpq_clear(sum);
+            if (cmp < 0)
+                throw UnsupportedDomainError("eta: analytic_split requires eta factor singularities (-base - i*N) to have Im <= line_im");
+        }
+        if (!c_plus.is_zero()) out_plus.put(m, c_plus);
+        if (c_minus.is_zero()) continue;
+        // For each upper-half-plane pole a of c_minus (Im(a) > line_im), expand prod_r eta_{w_r}(u + b_r) in Taylor series
+        // at u = a up to order J - 1 to extract the rational principal part P_a(u).
+        PF principal_sum = PF::constant(ctx_->zero());
+        for (auto& [a, coeffs] : c_minus.poles()) {
+            long J = (long)coeffs.size();
+            if (J == 0) continue;
+            // Multiply Taylor jets of each factor (b_r, w_r) around u = a up to order J - 1.
+            std::vector<Expr> jet(J, ctx_->zero());
+            jet[0] = ctx_->one();
+            for (auto& [base, w] : m) {
+                Expr a0 = number(ctx_, a + num_of(base));
+                std::vector<Expr> fjet(J, ctx_->zero());
+                for (long n = 0; n < J; ++n) fjet[n] = eta_taylor_coeff(ctx_, w, a0, n);
+                std::vector<Expr> next(J, ctx_->zero());
+                for (long p = 0; p < J; ++p) {
+                    if (is_zero(jet[p])) continue;
+                    for (long q = 0; p + q < J; ++q)
+                        if (!is_zero(fjet[q])) next[p + q] = pf_add(next[p + q], pf_mul(jet[p], fjet[q]));
+                }
+                jet = std::move(next);
+            }
+            // Multiply (sum_{j=1}^J coeffs[j-1] (u - a)^-j) by (sum_{n=0}^{J-1} jet[n] (u - a)^n) and keep negative powers (u - a)^-k (1 <= k <= J).
+            for (long j = 1; j <= J; ++j) {
+                const Expr& cj = coeffs[j - 1];
+                if (is_zero(cj)) continue;
+                for (long n = 0; n < j; ++n) {
+                    long k = j - n;  // power (u - a)^-k
+                    Expr term_c = pf_mul(cj, jet[n]);
+                    if (!is_zero(term_c)) principal_sum += PF::pole(term_c, a, k, ctx_);
+                }
+            }
+        }
+        principal_sum.normalize();
+        out_minus.put(Mono{}, principal_sum);
+        out_plus.put(m, c_minus);
+        out_plus.put(Mono{}, -principal_sum);
+    }
+    return {out_plus.finish(), out_minus.finish()};
+}
+
+EtaAlgebra::Element EtaAlgebra::half_shift_R(const Element& f, const Num& line_im) const {
+    auto [f_plus, f_minus] = analytic_split(f, line_im);
+    Expr half_i = div(imaginary_unit(ctx_), integer(ctx_, 2));
+    Expr minus_half_i = neg(half_i);
+    return add(shift(f_plus, half_i), shift(f_minus, minus_half_i));
 }
 
 }  // namespace wolfsymb

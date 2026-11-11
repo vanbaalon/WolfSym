@@ -65,6 +65,10 @@ public:
     PF scale(const Expr& c) const;
     PF shift(const Num& d) const;  // R(u + d)
     PF diff() const;
+    // Split relative to the horizontal line Im(u) = line_im ( must be real ):
+    // first has polynomial part + poles with Im(a) < line_im (analytic above the line),
+    // second has poles with Im(a) > line_im (analytic below the line, decaying at infinity).
+    std::pair<PF, PF> split_by_im(const Num& line_im) const;
 
     bool operator==(const PF& o) const;
     bool operator!=(const PF& o) const { return !(*this == o); }

@@ -35,10 +35,18 @@ WolfSymb::dym = "did you mean `1`?";
 WolfSymb::msg = "WolfSymb message `1`: `2`";
 WolfSymb::nostart = "The WolfSymb session could not start with `1`: `2`";
 
-WolfSymbEtaSmallU::usage = "WolfSymbEtaSmallU[{s1,...,sk}, m, n] is the list of Taylor coefficients [u^0..u^n] of eta(u + I m, s1..sk) = Sum_{n1>...>nk>=0} Prod (u + I n_j + I m)^-s_j (s1 on the largest index; words starting with 1 are regularised by dropping Log[N]). MZVs are reduced to the Data Mine basis and appear as Zeta[k], Pi^(2k) and MZV[s1,...,sk]. A total weight Total[word]+n whose reduction tables are not cached yet (weights 10 to 18 are built once per machine and take long), or above 18, is refused with E_ETA_WEIGHT.";
+WolfSymbEtaSmallU::usage = "WolfSymbEtaSmallU[{s1,...,sk}, m, n] is the list of Taylor coefficients [u^0..u^n] of eta(u + I m, s1..sk) = Sum_{n1>...>nk>=0} Prod (u + I n_j + I m)^-s_j (s1 on the largest index; words starting with 1 are regularised by dropping Log[N]). MZVs are reduced to the Data Mine basis and appear as Zeta[k], Pi^(2k) and MZV[s1,...,sk]. A total weight Total[word]+n whose reduction tables are not cached yet (weights 10 to 20 are built once per machine and take long), or above 20, is refused with E_ETA_WEIGHT.";
+WolfSymbEtaSmallUBatch::usage = "WolfSymbEtaSmallUBatch[{{{s1,...}, m, n}, ...}] computes multiple small-u Taylor expansions in a single C++ request.";
 WolfSymbEtaLargeU::usage = "WolfSymbEtaLargeU[{s1,...,sk}, n] is the large-u series of eta(u, s1..sk) through u^-n (Euler-Maclaurin / Boole), as Normal + O[u, Infinity]-style truncation; Log[u] appears for words starting with 1.";
+WolfSymbEtaN::usage = "WolfSymbEtaN[words, pts, digits:30] evaluates eta(u, s1..sk) at complex points pts to digits precision using parallel C++ Arb ball arithmetic.";
+WolfSymbEtaCanonical::usage = "WolfSymbEtaCanonical[expr, u:Global`u] canonicalizes an expression in u and Eta[u + shift, s1,...] using the C++ EtaAlgebra engine.";
+WolfSymbEtaShift::usage = "WolfSymbEtaShift[expr, delta, u:Global`u] shifts u -> u + delta and canonicalizes in C++ EtaAlgebra.";
+WolfSymbEtaDiff::usage = "WolfSymbEtaDiff[expr, n:1, u:Global`u] differentiates n times with respect to u in C++ EtaAlgebra.";
+WolfSymbEtaSigma::usage = "WolfSymbEtaSigma[expr, convention:\"QSCWeakCoupling\", u:Global`u] applies the finite-difference inverse Sigma in C++ EtaAlgebra.";
+WolfSymbEtaAnalyticSplit::usage = "WolfSymbEtaAnalyticSplit[expr, lineIm:0, u:Global`u] splits expr(u) = {fPlus(u), fMinus(u)} relative to Im[u] == lineIm in C++ EtaAlgebra.";
+WolfSymbEtaHalfShiftR::usage = "WolfSymbEtaHalfShiftR[expr, lineIm:0, u:Global`u] applies the continuum NA shift-ladder operator (R f)(u) = fPlus(u + I/2) + fMinus(u - I/2) in C++ EtaAlgebra.";
 WolfSymbZetaReduce::usage = "WolfSymbZetaReduce[{{s1,...},...}] reduces each multiple zeta value zeta(s1,...) (n1>...>nk>=1) to the Data Mine basis; a single word {s1,...} is also accepted.";
-WolfSymbZetaBasis::usage = "WolfSymbZetaBasis[w] is the list of irreducible multiple zeta values {s1,...,sk} of weight at most w (w <= 18) used by WolfSymbZetaReduce (Data Mine basis, s1 on the largest summation index).";
+WolfSymbZetaBasis::usage = "WolfSymbZetaBasis[w] is the list of irreducible multiple zeta values {s1,...,sk} of weight at most w (w <= 20) used by WolfSymbZetaReduce (Data Mine basis, s1 on the largest summation index).";
 WolfSymbRun::usage = "WolfSymbRun[expr] evaluates expr (Series, Limit, Expand, Together, Cancel, Factor, D, N, Normal, SeriesCoefficient) in the WolfSymb C++ kernel through LibraryLink; WolfSymbRun[\"text\"] sends InputForm text.";
 WSSeries::usage = "WSSeries[f, {x, x0, n}] is Series computed by the WolfSymb C++ kernel (LibraryLink).";
 WSLimit::usage = "WSLimit[f, x -> x0] is Limit computed by the WolfSymb C++ kernel (LibraryLink).";
@@ -155,7 +163,27 @@ etaCall[assoc_Association] := Module[{r = request[assoc]},
   If[TrueQ[r["ok"]], ToExpression[r["output"], InputForm],
     Message[WolfSymb::err, r["error"]["code"], r["error"]["message"]]; $Failed]];
 WolfSymbEtaSmallU[word_List, m_Integer : 1, n_Integer] := etaCall[<|"op" -> "eta_small", "word" -> word, "shift" -> m, "order" -> n|>];
+WolfSymbEtaSmallUBatch[items : {{_List, _Integer, _Integer} ..}] := etaCall[<|"op" -> "eta_small_batch", "items" -> items|>];
 WolfSymbEtaLargeU[word_List, n_Integer] := etaCall[<|"op" -> "eta_large", "word" -> word, "order" -> n|>];
+WolfSymbEtaN[words : {{___Integer} ..}, pts_List, digits_Integer : 30] :=
+  etaCall[<|"op" -> "eta_eval", "words" -> words, "points" -> (ToString[#, InputForm] & /@ pts), "digits" -> digits|>];
+WolfSymbEtaN[word : {___Integer}, pts_List, digits_Integer : 30] :=
+  Module[{r = WolfSymbEtaN[{word}, pts, digits]}, If[ListQ[r], First[r], $Failed]];
+WolfSymbEtaN[word : {___Integer}, pt : Except[_List], digits_Integer : 30] :=
+  Module[{r = WolfSymbEtaN[{word}, {pt}, digits]}, If[ListQ[r], r[[1, 1]], $Failed]];
+exprText[e_] := If[StringQ[e], e, ToString[e, InputForm]];
+WolfSymbEtaCanonical[expr_, u_Symbol : Global`u] :=
+  etaCall[<|"op" -> "eta_canonical", "expr" -> exprText[expr], "var" -> SymbolName[u]|>];
+WolfSymbEtaShift[expr_, delta_, u_Symbol : Global`u] :=
+  etaCall[<|"op" -> "eta_shift", "expr" -> exprText[expr], "delta" -> exprText[delta], "var" -> SymbolName[u]|>];
+WolfSymbEtaDiff[expr_, n_Integer : 1, u_Symbol : Global`u] :=
+  etaCall[<|"op" -> "eta_diff", "expr" -> exprText[expr], "n" -> n, "var" -> SymbolName[u]|>];
+WolfSymbEtaSigma[expr_, convention_String : "QSCWeakCoupling", u_Symbol : Global`u] :=
+  etaCall[<|"op" -> "eta_sigma", "expr" -> exprText[expr], "convention" -> convention, "var" -> SymbolName[u]|>];
+WolfSymbEtaAnalyticSplit[expr_, lineIm_ : 0, u_Symbol : Global`u] :=
+  etaCall[<|"op" -> "eta_analytic_split", "expr" -> exprText[expr], "line_im" -> exprText[lineIm], "var" -> SymbolName[u]|>];
+WolfSymbEtaHalfShiftR[expr_, lineIm_ : 0, u_Symbol : Global`u] :=
+  etaCall[<|"op" -> "eta_half_shift_R", "expr" -> exprText[expr], "line_im" -> exprText[lineIm], "var" -> SymbolName[u]|>];
 WolfSymbZetaReduce[words : {__List}] := etaCall[<|"op" -> "zeta_reduce", "words" -> words|>];
 WolfSymbZetaReduce[word : {__Integer}] := First[WolfSymbZetaReduce[{word}]];
 WolfSymbZetaBasis[w_Integer] := etaCall[<|"op" -> "zeta_basis", "weight" -> w|>];

@@ -273,6 +273,22 @@ PF PF::diff() const {
     return r;
 }
 
+std::pair<PF, PF> PF::split_by_im(const Num& line_im) const {
+    if (!line_im.is_real()) throw UnsupportedDomainError("eta: splitting line height must be real");
+    PF plus, minus;
+    plus.ctx_ = ctx_;
+    minus.ctx_ = ctx_;
+    plus.poly_ = poly_;
+    for (auto& [a, v] : poles_) {
+        int cmp = fmpq_cmp(a.im(), line_im.re());
+        if (cmp <= 0) plus.poles_[a] = v;
+        else minus.poles_[a] = v;
+    }
+    plus.trim();
+    minus.trim();
+    return {plus, minus};
+}
+
 bool PF::operator==(const PF& o) const {
     if (poly_.size() != o.poly_.size() || poles_.size() != o.poles_.size()) return false;
     for (size_t k = 0; k < poly_.size(); ++k)

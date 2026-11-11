@@ -30,7 +30,7 @@ import tempfile
 __all__ = ["Session", "to_mathematica_text", "wfunctions", "main"]
 
 _NOTHING = object()
-_MAX_MZV_WEIGHT = 18  # kMaxZetaWeight of cpp/mzv/reduce.hpp
+_MAX_MZV_WEIGHT = 20  # kMaxZetaWeight of cpp/mzv/reduce.hpp
 
 
 def _mzv_tables_cached(weight: int) -> bool:
@@ -190,15 +190,22 @@ class Session:
         return self.it.warning_payloads[before:] + [m.to_dict() for m in seen]
 
     def eta_op(self, op: str, req: dict) -> dict:
-        """The eta-algebra ops of the Mathematica package (WolfSymbEtaSmallU, WolfSymbEtaLargeU, WolfSymbZetaReduce)."""
+        """The eta-algebra ops of the Mathematica package."""
+        from decimal import Decimal
         from . import api
         from .api import I, eta, symbol, zeta, zeta_reduce
-        from .eta import EtaAlgebra
+        from .eta import EtaAlgebra, eval_words
         try:
             # A request whose tables are not cached starts a build that takes very long (about 15 minutes at weight 16-17,
             # longer above); weights above the supported maximum are refused. Both need "allow_slow" or are errors.
-            weights = ([sum(map(int, w)) for w in req["words"]] if op == "zeta_reduce"
-                       else [sum(map(int, req["word"])) + int(req["order"])] if op == "eta_small" else [])
+            if op == "zeta_reduce":
+                weights = [sum(map(abs, map(int, w))) for w in req["words"]]
+            elif op == "eta_small":
+                weights = [sum(map(abs, map(int, req["word"]))) + int(req["order"])]
+            elif op == "eta_small_batch":
+                weights = [sum(map(abs, map(int, item[0]))) + int(item[2]) for item in req["items"]]
+            else:
+                weights = []
             if weights and max(weights) > _MAX_MZV_WEIGHT:
                 return {"ok": False, "error": {"code": "E_ETA_WEIGHT", "message":
                         f"MZV weight {max(weights)} exceeds the supported maximum {_MAX_MZV_WEIGHT}"}}
@@ -215,8 +222,55 @@ class Session:
             if op == "zeta_reduce":
                 vals = [api.to_mathematica(zeta_reduce(zeta(*map(int, w)))) for w in req["words"]]
                 return {"ok": True, "output": "{" + ", ".join(vals) + "}"}
-            u = symbol("u")
-            E = self._eta_algebra = getattr(self, "_eta_algebra", None) or EtaAlgebra(u)
+            if op == "eta_eval":
+                digits = int(req.get("digits", 30))
+                words = [[int(a) for a in w] for w in req["words"]]
+                pts = [api.from_mathematica(str(p)) for p in req["points"]]
+                mat = eval_words(words, pts, digits=digits)
+                def _fmt(s: str) -> str:
+                    parts = s.lower().split("e")
+                    return parts[0] + f"`{digits}" + ("*^" + parts[1] if len(parts) > 1 else "")
+                rows = []
+                for row in mat:
+                    cells = [_fmt(re) if Decimal(im) == 0 else f"({_fmt(re)} + {_fmt(im)}*I)" for re, im, _ in row]
+                    rows.append("{" + ", ".join(cells) + "}")
+                return {"ok": True, "output": "{" + ", ".join(rows) + "}"}
+            var_name = str(req.get("var", "u"))
+            u = symbol(var_name)
+            conv = str(req.get("convention", "QSCWeakCoupling"))
+            if var_name == "u" and conv == "QSCWeakCoupling":
+                E = self._eta_algebra = getattr(self, "_eta_algebra", None) or EtaAlgebra(u)
+            else:
+                E = EtaAlgebra(u, convention=conv)
+            if op == "eta_small_batch":
+                out_items = []
+                for w_raw, sh_raw, n_raw in req["items"]:
+                    w_i = [int(a) for a in w_raw]
+                    sh_i = int(sh_raw)
+                    n_i = int(n_raw)
+                    s = E.small_u(eta(u + sh_i * I, *w_i), order=n_i)
+                    out_items.append("{" + ", ".join(api.to_mathematica(s.coefficient(k)) for k in range(n_i + 1)) + "}")
+                return {"ok": True, "output": "{" + ", ".join(out_items) + "}"}
+            if op in ("eta_canonical", "eta_shift", "eta_diff", "eta_sigma", "eta_analytic_split", "eta_half_shift_R"):
+                expr = api.from_mathematica(str(req["expr"]))
+                if op == "eta_canonical":
+                    res = E.canonical(expr)
+                elif op == "eta_shift":
+                    res = E.shift(expr, api.from_mathematica(str(req["delta"])))
+                elif op == "eta_diff":
+                    res = expr
+                    for _ in range(int(req.get("n", 1))):
+                        res = E.diff(res)
+                elif op == "eta_sigma":
+                    res = E.Sigma(expr)
+                elif op == "eta_analytic_split":
+                    line_im = api.from_mathematica(str(req.get("line_im", "0")))
+                    p, m = E.analytic_split(expr, line_im=line_im)
+                    return {"ok": True, "output": "{" + api.to_mathematica(p) + ", " + api.to_mathematica(m) + "}"}
+                else:
+                    line_im = api.from_mathematica(str(req.get("line_im", "0")))
+                    res = E.half_shift_R(expr, line_im=line_im)
+                return {"ok": True, "output": api.to_mathematica(res)}
             word = [int(a) for a in req["word"]]
             n = int(req["order"])
             if op == "eta_small":
@@ -238,7 +292,8 @@ class Session:
                 out = {"ok": False, "error": {"code": "E_UNKNOWN_FUNCTION", "message": ex.args[0]}}
         elif op == "names":
             out = {"ok": True, "output": wfunctions()}
-        elif op in ("eta_small", "eta_large", "zeta_reduce", "zeta_basis"):
+        elif op in ("eta_small", "eta_small_batch", "eta_large", "eta_eval", "eta_canonical", "eta_shift",
+                    "eta_diff", "eta_sigma", "eta_analytic_split", "eta_half_shift_R", "zeta_reduce", "zeta_basis"):
             out = self.eta_op(op, req)
         elif op == "ping":
             from . import __version__

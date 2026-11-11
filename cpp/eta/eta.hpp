@@ -75,6 +75,9 @@ Expr eta_value_at_lattice(Context* ctx, const EtaWord& w, long m);
 // exact asymptotic series, whose truncation error is estimated by the last
 // term (strong evidence, not a rigorous bound; ETA-1 §4).
 void eta_acb(acb_t out, const EtaWord& w, const acb_t u, slong prec);
+// Parallel batch evaluation of words.size() eta-words at n_pts points:
+// out[w_idx * n_pts + pt_idx] = eta_{words[w_idx]}(pts[pt_idx]).
+void eta_acb_batch(acb_ptr out, const std::vector<EtaWord>& words, const acb_ptr pts, size_t n_pts, slong prec);
 
 // ---------------------------------------------------------------- the algebra
 
@@ -108,6 +111,11 @@ public:
     Element shift(const Element& f, const Expr& delta) const;  // F(u + delta), delta a Gaussian rational
     Element diff(const Element& f) const;
     Element sigma(const Element& f) const;
+    // Analytic split f = f_+ + f_- relative to the horizontal line Im(u) = line_im:
+    // f_+ is analytic in Im(u) > line_im, f_- is rational and analytic in Im(u) < line_im (decaying at infinity).
+    std::pair<Element, Element> analytic_split(const Element& f, const Num& line_im = Num(0)) const;
+    // NA continuum shift-ladder operator (R f)(u) = f_+(u + i/2) + f_-(u - i/2).
+    Element half_shift_R(const Element& f, const Num& line_im = Num(0)) const;
 
 private:
     std::pair<Expr, long> base_point(const Expr& c) const;          // c = base + i m

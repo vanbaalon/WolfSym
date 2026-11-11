@@ -23,6 +23,7 @@
 #include "eta/eta.hpp"
 #include "io/lower.hpp"
 #include "mzv/reduce.hpp"
+#include "numeric/eval.hpp"
 #include "numeric/relation.hpp"
 #include "numeric/roots.hpp"
 #include "numeric/zero_test.hpp"
@@ -573,6 +574,24 @@ void bind_algebra(nb::module_& m) {
              }, Release())
         .def("diff", [](const EtaAlgebra& E, const Expr& e) { return E.to_expr(E.diff(E.from_expr(e))); }, Release())
         .def("sigma", [](const EtaAlgebra& E, const Expr& e) { return E.to_expr(E.sigma(E.from_expr(e))); }, Release())
+        .def("analytic_split",
+             [](const EtaAlgebra& E, const Expr& e, const Expr& line_im) {
+                 Num lim = order_num(line_im);
+                 std::pair<EtaAlgebra::Element, EtaAlgebra::Element> sp;
+                 {
+                     nb::gil_scoped_release release;
+                     InterruptScope interruptible;
+                     sp = E.analytic_split(E.from_expr(e), lim);
+                 }
+                 return nb::make_tuple(E.to_expr(sp.first), E.to_expr(sp.second));
+             })
+        .def("half_shift_R",
+             [](const EtaAlgebra& E, const Expr& e, const Expr& line_im) {
+                 Num lim = order_num(line_im);
+                 nb::gil_scoped_release release;
+                 InterruptScope interruptible;
+                 return E.to_expr(E.half_shift_R(E.from_expr(e), lim));
+             })
         .def("terms", [](const EtaAlgebra& E, const Expr& e) {
             EtaAlgebra::Element f;
             {
@@ -671,6 +690,22 @@ void bind_algebra(nb::module_& m) {
             nb::gil_scoped_release r;
             InterruptScope interruptible;
             return wrap(a, a.A->sigma(a.f));
+        })
+        .def("analytic_split", [=](const EtaElem& a, const Expr& line_im) {
+            Num lim = order_num(line_im);
+            std::pair<EtaAlgebra::Element, EtaAlgebra::Element> sp;
+            {
+                nb::gil_scoped_release r;
+                InterruptScope interruptible;
+                sp = a.A->analytic_split(a.f, lim);
+            }
+            return nb::make_tuple(wrap(a, std::move(sp.first)), wrap(a, std::move(sp.second)));
+        })
+        .def("half_shift_R", [=](const EtaElem& a, const Expr& line_im) {
+            Num lim = order_num(line_im);
+            nb::gil_scoped_release r;
+            InterruptScope interruptible;
+            return wrap(a, a.A->half_shift_R(a.f, lim));
         });
     m.def("eta_element", [](nb::object algebra, const Expr& e) {
         const EtaAlgebra& E = nb::cast<const EtaAlgebra&>(algebra);
@@ -696,6 +731,42 @@ void bind_algebra(nb::module_& m) {
     });
     m.def("eta_value_at_lattice", [](const std::vector<int>& w, long n, Context* ctx) {
         return eta_value_at_lattice(ctx, w, n);
+    });
+    m.def("eta_taylor_coeff", [](const std::vector<int>& w, const Expr& a0, long n) {
+        nb::gil_scoped_release release;
+        InterruptScope interruptible;
+        return eta_taylor_coeff(a0.ctx(), w, a0, n);
+    });
+    m.def("eta_eval_batch", [](const std::vector<std::vector<int>>& words, const std::vector<Expr>& pts, long digits) {
+        if (digits < 1 || digits > 100000) throw UnsupportedDomainError("eta_eval_batch: digits must be between 1 and 100000");
+        size_t nw = words.size(), np = pts.size(), total = nw * np;
+        slong prec = (slong)std::ceil(digits * 3.3219280948873623) + 16;
+        slong wp = prec + 32;
+        std::vector<std::vector<std::tuple<std::string, std::string, double>>> result(
+            nw, std::vector<std::tuple<std::string, std::string, double>>(np));
+        if (total == 0) return result;
+        {
+            nb::gil_scoped_release release;
+            InterruptScope interruptible;
+            acb_ptr u_vec = _acb_vec_init((slong)np);
+            acb_ptr out = _acb_vec_init((slong)total);
+            try {
+                for (size_t j = 0; j < np; ++j) evaluate_acb_at(pts[j], u_vec + j, wp);
+                eta_acb_batch(out, words, u_vec, np, prec);
+                for (size_t i = 0; i < nw; ++i)
+                    for (size_t j = 0; j < np; ++j) {
+                        BallResult b = ball_result(out + (i * np + j), digits);
+                        result[i][j] = {std::move(b.real), std::move(b.imag), b.radius};
+                    }
+            } catch (...) {
+                _acb_vec_clear(u_vec, (slong)np);
+                _acb_vec_clear(out, (slong)total);
+                throw;
+            }
+            _acb_vec_clear(u_vec, (slong)np);
+            _acb_vec_clear(out, (slong)total);
+        }
+        return result;
     });
 
     // ---------------------------------------------------------------- MZV reduction

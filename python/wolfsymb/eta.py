@@ -39,7 +39,7 @@ from . import _core
 from .api import I, eta, evaluate, oo, rational, series, substitute, zeta
 from ._core import Expr
 
-__all__ = ["EtaAlgebra", "eta", "zeta", "stuffle"]
+__all__ = ["EtaAlgebra", "eta", "zeta", "stuffle", "eval_words"]
 
 # Conventions by name. "QSCWeakCoupling" (the default) is that of the weak-coupling
 # QSC package QSCWeakCoupling2.m used for Konishi and the quark-antiquark potential
@@ -63,6 +63,15 @@ CONVENTIONS = {
 def stuffle(a, b) -> dict:
     """Quasi-shuffle product of two words: {word: multiplicity}."""
     return {tuple(w): n for w, n in _core.eta_stuffle(list(a), list(b))}
+
+
+def eval_words(words, points, digits: int = 30):
+    """Batch C++ Arb evaluation of multiple eta words [w_1, ...] at complex points [u_1, ...].
+    Returns a 2D list [[(real_str, imag_str, radius), ...] per word]."""
+    ctx = _core.default_context()
+    pts = [p if isinstance(p, Expr) else _core.number(p, ctx) for p in points]
+    wlist = [[int(x) for x in w] for w in words]
+    return _core.eta_eval_batch(wlist, pts, int(digits))
 
 
 class EtaAlgebra:
@@ -125,6 +134,27 @@ class EtaAlgebra:
         return s if self.convention == "C1" else -s
 
     sigma = Sigma
+
+    def analytic_split(self, f, line_im=0):
+        """Split f(u) = f_+(u) + f_-(u) relative to Im(u) = line_im:
+        f_+ is analytic in Im(u) > line_im, f_- is rational and analytic in Im(u) < line_im (decaying at oo)."""
+        lim = self._e(line_im)
+        if isinstance(f, _core.EtaElement):
+            return f.analytic_split(lim)
+        return self._core.analytic_split(self._e(f), lim)
+
+    def half_shift_R(self, f, line_im=0):
+        """Continuum NA shift-ladder operator (R f)(u) = f_+(u + I/2) + f_-(u - I/2) relative to Im(u) = line_im."""
+        lim = self._e(line_im)
+        if isinstance(f, _core.EtaElement):
+            return f.half_shift_R(lim)
+        return self._core.half_shift_R(self._e(f), lim)
+
+    def eval_words(self, words, points, digits: int = 30):
+        """Batch C++ Arb evaluation of multiple eta words at complex points."""
+        pts = [self._e(p) for p in points]
+        wlist = [[int(x) for x in w] for w in words]
+        return _core.eta_eval_batch(wlist, pts, int(digits))
 
     def terms(self, f):
         """[(coefficient, [(shift, word), ...]), ...] of the canonical form."""
