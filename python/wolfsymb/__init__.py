@@ -382,6 +382,10 @@ del _name, _obj
 from .reference import fill_docstrings as _fill_docstrings
 _fill_docstrings(globals(), __all__)
 
+# Presentation-only BTL port; independent of the symbolic evaluation extension.
+from .math_layout import layout_latex, line_break_latex
+__all__ += ["layout_latex", "line_break_latex"]
+
 # The first simplify of a process would otherwise pay for loading these modules (about 0.35 ms); they are small.
 from . import simplifyext as _simplifyext, simprules_index as _simprules_index
 del _simplifyext, _simprules_index

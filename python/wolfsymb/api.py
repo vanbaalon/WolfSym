@@ -743,8 +743,17 @@ def to_text(expr: Expr, projection: str = "surface") -> str:
     return _core.to_text(expr, projection)
 
 
-def latex(expr: Expr) -> str:
-    return _core.latex(expr)
+def latex(expr: Expr, *, page_width: float | None = None) -> str:
+    """LaTeX projection; optionally reflow to a width in math em units.
+
+    Omit ``page_width`` for the original canonical single-line projection.
+    For pagination use ``wolfsymb.math_layout.layout_latex`` on that projection.
+    """
+    text = _core.latex(expr)
+    if page_width is not None:
+        from .math_layout import line_break_latex
+        return line_break_latex(text, page_width)
+    return text
 
 
 def to_mathematica(expr: Expr, full_form: bool = False) -> str:

@@ -13,6 +13,9 @@ __pycache__/
 .pytest_cache/
 .hypothesis/
 compile_commands.json
+python/wolfsymb/_math_layout.dylib
+python/wolfsymb/_math_layout.so
+python/wolfsymb/_math_layout.dll
 
 # OS and editors
 .DS_Store
