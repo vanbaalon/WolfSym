@@ -16,6 +16,8 @@ s1 on the largest summation index; "output" holds Mathematica InputForm text, MZ
   {"op": "eta_large", "word": w, "order": n}               large-u series of eta(u, w) (Normal + O[1/u]^n)
   {"op": "zeta_reduce", "words": [w, ...]}                 Data Mine reduction of each zeta(w), as a list
   {"op": "zeta_basis", "weight": w}                        the irreducible MZVs of weight <= w, as a list of words
+  {"op": "eta_reflect", "word": w, "form": f}               eta(u, w) via eta(-u, .) (f "minus_u") or eta(-u + I, .)
+                                                           (f "minus_u_plus_i"), etaPeriodic[k, u] and MZVs
 Requests whose MZV weight (|w| + order for eta_small) needs reduction tables that are not on disk yet, or exceeds
 the supported maximum 18, answer E_ETA_WEIGHT (the first is overridden by "allow_slow": true).
 """
@@ -280,6 +282,26 @@ class Session:
         except Exception as ex:  # noqa: BLE001
             return {"ok": False, "error": {"code": "E_ETA", "message": f"{type(ex).__name__}: {ex}"}}
 
+    def eta_reflect_op(self, req: dict) -> dict:
+        """{"op": "eta_reflect", "word": [s1..sk], "form": "minus_u" | "minus_u_plus_i", "var": "u"}:
+        eta(u, word) through eta(-u, w) (or eta(-u + I, w)), etaPeriodic[k, u] and MZVs (wolfsymb.eta_reflect)."""
+        from . import api
+        from .eta_reflect import eta_reflect
+        try:
+            word = [int(a) for a in req["word"]]
+            weight = sum(word)
+            if weight > _MAX_MZV_WEIGHT:
+                return {"ok": False, "error": {"code": "E_ETA_WEIGHT", "message":
+                        f"MZV weight {weight} exceeds the supported maximum {_MAX_MZV_WEIGHT}"}}
+            if not _mzv_tables_cached(weight) and not req.get("allow_slow"):
+                return {"ok": False, "error": {"code": "E_ETA_WEIGHT", "message":
+                        f"the reduction tables for MZV weight {weight} are not cached; "
+                        'pass "allow_slow": true to build them (very slow, once per machine)'}}
+            res = eta_reflect(word, u=api.symbol(str(req.get("var", "u"))), form=str(req.get("form", "minus_u")))
+            return {"ok": True, "output": api.to_mathematica(res.to_expr())}
+        except Exception as ex:  # noqa: BLE001
+            return {"ok": False, "error": {"code": "E_ETA", "message": f"{type(ex).__name__}: {ex}"}}
+
     def handle(self, req: dict) -> dict:
         op = req.get("op", "eval")
         if op == "eval":
@@ -295,6 +317,8 @@ class Session:
         elif op in ("eta_small", "eta_small_batch", "eta_large", "eta_eval", "eta_canonical", "eta_shift",
                     "eta_diff", "eta_sigma", "eta_analytic_split", "eta_half_shift_R", "zeta_reduce", "zeta_basis"):
             out = self.eta_op(op, req)
+        elif op == "eta_reflect":
+            out = self.eta_reflect_op(req)
         elif op == "ping":
             from . import __version__
             out = {"ok": True, "output": __version__}

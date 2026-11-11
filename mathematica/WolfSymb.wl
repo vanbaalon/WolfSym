@@ -47,6 +47,7 @@ WolfSymbEtaAnalyticSplit::usage = "WolfSymbEtaAnalyticSplit[expr, lineIm:0, u:Gl
 WolfSymbEtaHalfShiftR::usage = "WolfSymbEtaHalfShiftR[expr, lineIm:0, u:Global`u] applies the continuum NA shift-ladder operator (R f)(u) = fPlus(u + I/2) + fMinus(u - I/2) in C++ EtaAlgebra.";
 WolfSymbZetaReduce::usage = "WolfSymbZetaReduce[{{s1,...},...}] reduces each multiple zeta value zeta(s1,...) (n1>...>nk>=1) to the Data Mine basis; a single word {s1,...} is also accepted.";
 WolfSymbZetaBasis::usage = "WolfSymbZetaBasis[w] is the list of irreducible multiple zeta values {s1,...,sk} of weight at most w (w <= 20) used by WolfSymbZetaReduce (Data Mine basis, s1 on the largest summation index).";
+WolfSymbEtaReflect::usage = "WolfSymbEtaReflect[{s1,...,sk}, form:\"minus_u\"] rewrites eta[u, s1,...,sk] = Sum_{n1>...>nk>=0} Prod (u + I n_j)^-s_j (WolfSymb order: s1 on the LARGEST index; the Konishi solver's KonishiEta[{a1..ak},u] is eta[u, ak..a1]) as a linear combination of eta[-u, w] (form \"minus_u\", with powers of 1/u) or eta[I - u, w] (form \"minus_u_plus_i\", no powers of 1/u), times etaPeriodic[k, u] (k >= 1, at most one factor per term) with MZV coefficients (Zeta, Pi, MZV[...], EulerGamma for the regularised Zeta[1]). etaPeriodic[k, u] = Sum_{n in Integers} (u + I n)^-k = ((-1)^(k-1)/(k-1)!) D[Pi Coth[Pi u], {u, k-1}] (principal value at k = 1) is an inert head; KonishiPeriodic[k, u] is the same function. Words starting with 1 use the eta regularisation (Log[N] dropped, eta[u, 1] = I PolyGamma[-I u]). Depth one: eta[u, k] + (-1)^k eta[-u, k] == etaPeriodic[k, u] + u^-k. Total weights whose MZV tables are not cached, or above 20, are refused with E_ETA_WEIGHT.";
 WolfSymbRun::usage = "WolfSymbRun[expr] evaluates expr (Series, Limit, Expand, Together, Cancel, Factor, D, N, Normal, SeriesCoefficient) in the WolfSymb C++ kernel through LibraryLink; WolfSymbRun[\"text\"] sends InputForm text.";
 WSSeries::usage = "WSSeries[f, {x, x0, n}] is Series computed by the WolfSymb C++ kernel (LibraryLink).";
 WSLimit::usage = "WSLimit[f, x -> x0] is Limit computed by the WolfSymb C++ kernel (LibraryLink).";
@@ -187,6 +188,8 @@ WolfSymbEtaHalfShiftR[expr_, lineIm_ : 0, u_Symbol : Global`u] :=
 WolfSymbZetaReduce[words : {__List}] := etaCall[<|"op" -> "zeta_reduce", "words" -> words|>];
 WolfSymbZetaReduce[word : {__Integer}] := First[WolfSymbZetaReduce[{word}]];
 WolfSymbZetaBasis[w_Integer] := etaCall[<|"op" -> "zeta_basis", "weight" -> w|>];
+WolfSymbEtaReflect[word : {__Integer}, form_String : "minus_u", u_Symbol : Global`u] :=
+  etaCall[<|"op" -> "eta_reflect", "word" -> word, "form" -> form, "var" -> SymbolName[u]|>];
 
 WolfSymbStop[] := (If[running[], Quiet@WriteLine[$proc, "{\"op\": \"quit\"}"]; Pause[0.1]; KillProcess[$proc]]; $proc = None;);
 
