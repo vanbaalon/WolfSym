@@ -139,10 +139,10 @@
     {
       "id": "audit-12",
       "source": "HarmonicNumber[5]",
-      "classification": "unsupported",
-      "expectation": "rejected",
+      "classification": "supported_subset",
+      "expectation": "computed",
       "expect": {
-        "error": "E_MMA_COMPAT"
+        "output": "137/60"
       },
       "followup_stage": 4,
       "dependencies": []
@@ -150,10 +150,10 @@
     {
       "id": "audit-13",
       "source": "HurwitzZeta[2,3]",
-      "classification": "unsupported",
-      "expectation": "rejected",
+      "classification": "supported_subset",
+      "expectation": "computed",
       "expect": {
-        "error": "E_MMA_COMPAT"
+        "output": "HurwitzZeta[2, 3]"
       },
       "followup_stage": 4,
       "dependencies": []
@@ -161,10 +161,10 @@
     {
       "id": "audit-14",
       "source": "BarnesG[5]",
-      "classification": "unsupported",
-      "expectation": "rejected",
+      "classification": "supported_subset",
+      "expectation": "computed",
       "expect": {
-        "error": "E_MMA_COMPAT"
+        "output": "12"
       },
       "followup_stage": 4,
       "dependencies": []
@@ -172,10 +172,10 @@
     {
       "id": "audit-15",
       "source": "EllipticTheta[3,0,1/10]",
-      "classification": "unsupported",
-      "expectation": "rejected",
+      "classification": "supported_subset",
+      "expectation": "computed",
       "expect": {
-        "error": "E_MMA_COMPAT"
+        "output": "EllipticTheta[3, 0, 1/10]"
       },
       "followup_stage": 4,
       "dependencies": []
@@ -183,10 +183,10 @@
     {
       "id": "audit-16",
       "source": "FunctionExpand[Gamma[z+1]/Gamma[z]]",
-      "classification": "unsupported",
-      "expectation": "rejected",
+      "classification": "supported_subset",
+      "expectation": "computed",
       "expect": {
-        "error": "E_MMA_COMPAT"
+        "output": "z"
       },
       "followup_stage": 4,
       "dependencies": []
@@ -218,10 +218,10 @@
     {
       "id": "audit-19",
       "source": "FindRoot[Cos[x]==x,{x,1}]",
-      "classification": "unsupported",
-      "expectation": "rejected",
+      "classification": "supported_subset",
+      "expectation": "computed",
       "expect": {
-        "error": "E_MMA_COMPAT"
+        "output": "{x -> 0.739085133215161`15}"
       },
       "followup_stage": 5,
       "dependencies": []
