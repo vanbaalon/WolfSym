@@ -27,6 +27,70 @@
     }
    ],
    "metadata": {}
+  },
+  {
+   "kind": 2,
+   "value": "arxFiles = Sort[FileNames[\"*.nb\", arxRoot, 2]];\narxProgress = 0;\narxSummary = Table[\n   Module[{r = TimeConstrained[MemoryConstrained[arxHeld[f], 4*10^9, <|\"file\" -> f, \"error\" -> \"memory\"|>], 180, <|\"file\" -> f, \"error\" -> \"timeout\"|>], name},\n    name = StringReplace[FileNameDrop[f, FileNameDepth[arxRoot]], {\"/\" -> \"__\", \".nb\" -> \".json\"}];\n    Export[FileNameJoin[{arxOut, name}], r, \"RawJSON\"];\n    arxProgress++;\n    <|\"file\" -> FileNameDrop[f, FileNameDepth[arxRoot]], \"error\" -> Lookup[r, \"error\", None], \"statements\" -> Lookup[r, \"statements\", 0],\n      \"parsed\" -> Lookup[r, \"parsed_statements\", 0], \"approximate\" -> Lookup[r, \"approximate_statements\", 0]|>],\n   {f, arxFiles}];\nExport[FileNameJoin[{arxOut, \"_summary.json\"}], <|\"schema\" -> \"arxiv-held-extraction/1\", \"method\" -> \"ToExpression[...,HoldComplete] + MakeExpression on cleaned input boxes; never evaluated\", \"wolfram_version\" -> $Version, \"notebooks\" -> arxSummary|>, \"RawJSON\"];\nGrid[Prepend[{Length[arxSummary], Count[arxSummary, KeyValuePattern[\"error\" -> None]], Total[arxSummary[[All, \"statements\"]]], Total[arxSummary[[All, \"parsed\"]]], Total[arxSummary[[All, \"approximate\"]]]}, {\"notebooks\", \"without error\", \"statements\", \"parsed exactly\", \"approximate\"}] // List // Apply[List] // Transpose // Transpose, Frame -> All]",
+   "languageId": "wolfram",
+   "outputs": [
+    {
+     "items": [
+      {
+       "data": "<details class=\"vscode-wolfram-message-output\" style=\"color:#f44;border-left:3px solid #f44;background:rgba(255,68,68,0.08);padding:2px 6px;margin:1px 0;border-radius:0 3px 3px 0;font-family:monospace;font-size:0.85em\"><summary style=\"cursor:pointer\">4 warnings</summary><div style=\"padding:2px 0 2px 4px;border-top:1px solid rgba(255,68,68,0.15)\">Context::ssle: Symbol or string expected at position 1 in Context[Symbol[x&lt;&gt;ToString[arxHeld`i]]].</div><div style=\"padding:2px 0 2px 4px;border-top:1px solid rgba(255,68,68,0.15)\">Context::ssle: Symbol or string expected at position 1 in Context[Symbol[x&lt;&gt;ToString[arxHeld`i]]].</div><div style=\"padding:2px 0 2px 4px;border-top:1px solid rgba(255,68,68,0.15)\">Context::ssle: Symbol or string expected at position 1 in Context[Symbol[x&lt;&gt;ToString[arxHeld`i]]].</div><div style=\"padding:2px 0 2px 4px;border-top:1px solid rgba(255,68,68,0.15)\">General::stop: Further output of Context::ssle will be suppressed during this calculation.</div></details>",
+       "mime": "x-application/wolfram-language-html"
+      },
+      {
+       "data": "Context::ssle: Symbol or string expected at position 1 in Context[Symbol[x<>ToString[arxHeld`i]]].\nContext::ssle: Symbol or string expected at position 1 in Context[Symbol[x<>ToString[arxHeld`i]]].\nContext::ssle: Symbol or string expected at position 1 in Context[Symbol[x<>ToString[arxHeld`i]]].\nGeneral::stop: Further output of Context::ssle will be suppressed during this calculation.",
+       "mime": "text/plain"
+      }
+     ],
+     "id": "ea0a21b2-2887-46a2-ae8d-e0426a33405d"
+    },
+    {
+     "items": [
+      {
+       "data": "<div class=\"vscode-wolfram-message-output\" style=\"color:#f44;border-left:3px solid #f44;background:rgba(255,68,68,0.08);padding:2px 6px;margin:1px 0;border-radius:0 3px 3px 0;font-family:monospace;font-size:0.85em;white-space:pre-wrap\">Export::jsonstrictencoding: Expression None cannot be exported as JSON.</div>",
+       "mime": "x-application/wolfram-language-html"
+      },
+      {
+       "data": "Export::jsonstrictencoding: Expression None cannot be exported as JSON.",
+       "mime": "text/plain"
+      }
+     ],
+     "id": "388aa95b-d18d-48da-b029-9f0921119afe"
+    },
+    {
+     "items": [
+      {
+       "data": "<div class=\"wl-output-block\"><div class=\"wl-output-header\" style=\"display:flex;align-items:center;gap:6px;width:100%;min-height:22px;\" data-session-epoch=\"453006\" data-output-id=\"3\" data-out-n=\"34\" data-sub-idx=\"4\" data-output-format=\"WLLatex\" data-output-is-graphics=\"0\" data-cell-idx=\"2\" data-sub-start=\"11\" data-sub-end=\"11\"><span style=\"font-size:10px;color:#888;margin-right:8px;\">Out[34]=</span></div><div class=\"wl-output-content\"><div class=\"vscode-wolfram-wllatex-prerendered\" data-page-width-em=\"80\" data-latex-b64=\"XGJlZ2lue2FycmF5fXt8Y3xjfGN8Y3xjfGN8fVxobGluZVxsZWZ0XHtcdGV4dHtub3RlYm9va3N9LFx0ZXh0e3dpdGhvdXQgZXJyb3J9LFx0ZXh0e3N0YXRlbWVudHN9LFx0ZXh0e3BhcnNlZCBleGFjdGx5fSxcdGV4dHthcHByb3hpbWF0ZX1ccmlnaHRcfSAmIDEwMCAmIDEwMCAmIDc1NTQgJiA0Nzc1ICYgMjYzMVxcXGhsaW5lXGVuZHthcnJheX0=\"><span class=\"katex-display\"><span class=\"katex\"><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:1.24em;vertical-align:-0.35em;\"></span><span class=\"mord\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.89em;\"><span style=\"top:-3em;\"><span class=\"pstrut\" style=\"height:3em;\"></span><span class=\"mtable\"><span class=\"vertical-separator\" style=\"height:1.2em;border-right-width:0.04em;border-right-style:solid;margin:0 -0.02em;vertical-align:-0.35em;\"></span><span class=\"arraycolsep\" style=\"width:0.5em;\"></span><span class=\"col-align-c\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.85em;\"><span style=\"top:-3.01em;\"><span class=\"pstrut\" style=\"height:3em;\"></span><span class=\"mord\"><span class=\"minner\"><span class=\"mopen delimcenter\" style=\"top:0em;\">{</span><span class=\"mord text\"><span class=\"mord\">notebooks</span></span><span class=\"mpunct\">,</span><span class=\"mspace\" style=\"margin-right:0.1667em;\"></span><span class=\"mord text\"><span class=\"mord\">without error</span></span><span class=\"mpunct\">,</span><span class=\"mspace\" style=\"margin-right:0.1667em;\"></span><span class=\"mord text\"><span class=\"mord\">statements</span></span><span class=\"mpunct\">,</span><span class=\"mspace\" style=\"margin-right:0.1667em;\"></span><span class=\"mord text\"><span class=\"mord\">parsed exactly</span></span><span class=\"mpunct\">,</span><span class=\"mspace\" style=\"margin-right:0.1667em;\"></span><span class=\"mord text\"><span class=\"mord\">approximate</span></span><span class=\"mclose delimcenter\" style=\"top:0em;\">}</span></span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.35em;\"><span></span></span></span></span></span><span class=\"arraycolsep\" style=\"width:0.5em;\"></span><span class=\"vertical-separator\" style=\"height:1.2em;border-right-width:0.04em;border-right-style:solid;margin:0 -0.02em;vertical-align:-0.35em;\"></span><span class=\"arraycolsep\" style=\"width:0.5em;\"></span><span class=\"col-align-c\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.85em;\"><span style=\"top:-3.01em;\"><span class=\"pstrut\" style=\"height:3em;\"></span><span class=\"mord\"><span class=\"mord\">100</span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.35em;\"><span></span></span></span></span></span><span class=\"arraycolsep\" style=\"width:0.5em;\"></span><span class=\"vertical-separator\" style=\"height:1.2em;border-right-width:0.04em;border-right-style:solid;margin:0 -0.02em;vertical-align:-0.35em;\"></span><span class=\"arraycolsep\" style=\"width:0.5em;\"></span><span class=\"col-align-c\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.85em;\"><span style=\"top:-3.01em;\"><span class=\"pstrut\" style=\"height:3em;\"></span><span class=\"mord\"><span class=\"mord\">100</span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.35em;\"><span></span></span></span></span></span><span class=\"arraycolsep\" style=\"width:0.5em;\"></span><span class=\"vertical-separator\" style=\"height:1.2em;border-right-width:0.04em;border-right-style:solid;margin:0 -0.02em;vertical-align:-0.35em;\"></span><span class=\"arraycolsep\" style=\"width:0.5em;\"></span><span class=\"col-align-c\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.85em;\"><span style=\"top:-3.01em;\"><span class=\"pstrut\" style=\"height:3em;\"></span><span class=\"mord\"><span class=\"mord\">7554</span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.35em;\"><span></span></span></span></span></span><span class=\"arraycolsep\" style=\"width:0.5em;\"></span><span class=\"vertical-separator\" style=\"height:1.2em;border-right-width:0.04em;border-right-style:solid;margin:0 -0.02em;vertical-align:-0.35em;\"></span><span class=\"arraycolsep\" style=\"width:0.5em;\"></span><span class=\"col-align-c\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.85em;\"><span style=\"top:-3.01em;\"><span class=\"pstrut\" style=\"height:3em;\"></span><span class=\"mord\"><span class=\"mord\">4775</span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.35em;\"><span></span></span></span></span></span><span class=\"arraycolsep\" style=\"width:0.5em;\"></span><span class=\"vertical-separator\" style=\"height:1.2em;border-right-width:0.04em;border-right-style:solid;margin:0 -0.02em;vertical-align:-0.35em;\"></span><span class=\"arraycolsep\" style=\"width:0.5em;\"></span><span class=\"col-align-c\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.85em;\"><span style=\"top:-3.01em;\"><span class=\"pstrut\" style=\"height:3em;\"></span><span class=\"mord\"><span class=\"mord\">2631</span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.35em;\"><span></span></span></span></span></span><span class=\"arraycolsep\" style=\"width:0.5em;\"></span><span class=\"vertical-separator\" style=\"height:1.2em;border-right-width:0.04em;border-right-style:solid;margin:0 -0.02em;vertical-align:-0.35em;\"></span></span></span><span style=\"top:-2.65em;\"><span class=\"pstrut\" style=\"height:3em;\"></span><span class=\"hline\" style=\"border-bottom-width:0.04em;\"></span></span><span style=\"top:-3.85em;\"><span class=\"pstrut\" style=\"height:3em;\"></span><span class=\"hline\" style=\"border-bottom-width:0.04em;\"></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.35em;\"><span></span></span></span></span></span></span></span></span></span></div></div></div>",
+       "mime": "x-application/wolfram-language-html"
+      },
+      {
+       "data": "Out[34]= \\begin{array}{|c|c|c|c|c|c|}\\hline\\left\\{\\text{notebooks},\\text{without error},\\text{statements},\\text{parsed exactly},\\text{approximate}\\right\\} & 100 & 100 & 7554 & 4775 & 2631\\\\\\hline\\end{array}",
+       "mime": "text/plain"
+      }
+     ],
+     "id": "42cb5502-aa26-4f81-a4d5-48286c9e5071"
+    },
+    {
+     "items": [
+      {
+       "data": "<span style=\"display:none\"></span>",
+       "mime": "x-application/wolfram-language-html"
+      },
+      {
+       "data": "Context::ssle: Symbol or string expected at position 1 in Context[Symbol[x<>ToString[arxHeld`i]]].\nContext::ssle: Symbol or string expected at position 1 in Context[Symbol[x<>ToString[arxHeld`i]]].\nContext::ssle: Symbol or string expected at position 1 in Context[Symbol[x<>ToString[arxHeld`i]]].\nGeneral::stop: Further output of Context::ssle will be suppressed during this calculation.\nExport::jsonstrictencoding: Expression None cannot be exported as JSON.",
+       "mime": "text/plain"
+      },
+      {
+       "data": "{\n\t\"name\": \"WolframKernelMessage\",\n\t\"message\": \"Context::ssle: Symbol or string expected at position 1 in Context[Symbol[x<>ToString[arxHeld`i]]].\\nContext::ssle: Symbol or string expected at position 1 in Context[Symbol[x<>ToString[arxHeld`i]]].\\nContext::ssle: Symbol or string expected at position 1 in Context[Symbol[x<>ToString[arxHeld`i]]].\\nGeneral::stop: Further output of Context::ssle will be suppressed during this calculation.\\nExport::jsonstrictencoding: Expression None cannot be exported as JSON.\",\n\t\"stack\": \"\"\n}",
+       "mime": "application/vnd.code.notebook.error"
+      }
+     ],
+     "id": "8f7906b4-b2dd-4ce7-aafd-f14d35871a5b"
+    }
+   ],
+   "metadata": {}
   }
  ],
  "metadata": {
