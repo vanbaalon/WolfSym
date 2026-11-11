@@ -43,6 +43,7 @@ mathematica-compatibility: Mathematica compatibility
 number-fields: Number fields and factoring over extensions
 number-theory: Integers and number theory
 numeric-bvp: Boundary-value collocation
+numeric-continuation: Boundary-value continuation
 numeric-fitting: Numerical fitting and least squares
 numeric-odes: Numerical ODEs, events and shooting
 numeric-quadrature: Numerical integration and observables

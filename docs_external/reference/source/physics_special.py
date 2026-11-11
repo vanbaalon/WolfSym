@@ -1,10 +1,10 @@
 """Roadmap Stage 4: scalar physics functions and controlled identities."""
 from build_reference import entry
 G=['physics-special-functions']
-GUIDE=dict(name=G[0],title='Physics special functions',summary='Harmonic sums, shifted zeta, Barnes G, Jacobi theta and bounded special-function identities.',sections=[('Native scalar functions',['harmonic_number','hurwitz_zeta','barnes_g','elliptic_theta','stieltjesGamma']),('Explicit reductions',['function_expand','whittaker_w','chebyshev_t','chebyshev_u','gegenbauer_c'])])
+GUIDE=dict(name=G[0],title='Physics special functions',summary='Harmonic sums, shifted zeta, Barnes G, Jacobi theta and bounded special-function identities.',sections=[('Native scalar functions',['harmonic_number','hurwitz_zeta','barnes_g','elliptic_theta','stieltjes_gamma']),('Explicit reductions',['function_expand','whittaker_w','chebyshev_t','chebyshev_u','gegenbauer_c'])])
 SETUP="from wolfsymb import *\nx,z,q = symbols('x z q')"
 SCRIPT_EXAMPLES={'harmonic_number':'harmonicNumber(5)', 'hurwitz_zeta':'functionExpand(hurwitzZeta(2,3))',
- 'barnes_g':'barnesG(5)', 'elliptic_theta':'ellipticTheta(3,0,1/5)',
+ 'barnes_g':'barnesG(5)', 'elliptic_theta':'ellipticTheta(3,0,1/5)', 'stieltjes_gamma':'stieltjesGamma(1)',
  'function_expand':'functionExpand(hurwitzZeta(2,3))', 'whittaker_w':'whittakerW(0,1/2,z)',
  'chebyshev_t':'chebyshevT(4,x)', 'chebyshev_u':'chebyshevU(4,x)', 'gegenbauer_c':'gegenbauerC(3,3/4,x)'}
 def page(name,signature,description,aliases,details,examples):
@@ -31,6 +31,10 @@ ENTRIES=[
   'z derivatives through order 64 evaluate with certified theta jets. The first q derivative is -theta_zz/(4*q); higher q derivatives may remain formal. The index is discrete.',
   'Series in q about zero are Fourier/Puiseux expansions; Taylor series in z are supported. Simultaneous z and q expansions are rejected. No continuation outside the unit nome disk.'
  ],['elliptic_theta(3,0), elliptic_theta(2,0)','series(elliptic_theta(2,z,x),x,0,3)','evaluate(elliptic_theta(3,rational(1,3),rational(999,1000)),backend="arb",digits=50)']),
+ page('stieltjes_gamma','stieltjes_gamma(n, a=None)','Stieltjes constant gamma_n(a): the regular Laurent coefficients of Hurwitz zeta at s=1.',['StieltjesGamma','stieltjesGamma'],[
+  'zeta(s,a) = 1/(s-1) + sum_n (-1)^n gamma_n(a) (s-1)^n/n!; the one-argument form is a=1, with gamma_0 = EulerGamma. Other values keep an exact head.',
+  'Numerical values through Arb. Laurent series of hurwitz_zeta at s=1 are written with these constants.'
+ ],['stieltjes_gamma(0), stieltjes_gamma(1)','evaluate(stieltjes_gamma(1),backend="arb",digits=30)','series(hurwitz_zeta(1+x,3),x,0,1)']),
  page('function_expand','function_expand(expr, assumptions=None, report=False)','Apply bounded, branch-aware special-function identities.',['FunctionExpand','functionExpand'],[
   'Expands harmonic and shifted-zeta identities, then calls the existing hypergeometric simplifier, core C3 Gamma/polygamma shift reduction and C4 special-values registry.',
   'report=True includes value, required_conditions, assumptions, source_domain and applied identities. Source cuts remain metadata. A default expression result carries the original domain implicitly; use the report when exporting conditions.',

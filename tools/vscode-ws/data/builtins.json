@@ -2255,10 +2255,15 @@
   },
   {
    "name": "cylindricalDecomposition",
-   "summary": "",
-   "usage": [],
-   "example": "",
-   "page": ""
+   "summary": "an equivalent formula in cylindrical form: x1 in intervals, then x2 between bounds that depend on x1, and so on.",
+   "usage": [
+    [
+     "cad.cylindrical_decomposition(formula, vars)",
+     "an equivalent formula in cylindrical form: x1 in intervals, then x2 between bounds that depend on x1, and so on."
+    ]
+   ],
+   "example": "cylindricalDecomposition({x^2 + y^2 = 1, x > 0}, {x, y})",
+   "page": "cad.cylindrical_decomposition.md"
   },
   {
    "name": "decompose",
@@ -2610,11 +2615,11 @@
   },
   {
    "name": "eigenvectors",
-   "summary": "Numerical normalized right eigenvectors as columns.",
+   "summary": "Exact eigenvectors of exact input, numerical normalized right eigenvectors otherwise; columns.",
    "usage": [
     [
-     "eigenvectors(matrix, b=None, *, digits=15, **options)",
-     "Numerical normalized right eigenvectors as columns."
+     "eigenvectors(matrix, b=None, *, digits=None, **options)",
+     "Exact eigenvectors of exact input, numerical normalized right eigenvectors otherwise; columns."
     ]
    ],
    "example": "numericEigenvectors({{2,1},{1,2}},30)",
@@ -3106,15 +3111,15 @@
   },
   {
    "name": "findInstance",
-   "summary": "Return exact witnesses with explicit exhaustion and budget status.",
+   "summary": "up to n exact real points satisfying the formula; [] proves there is none.",
    "usage": [
     [
-     "find_instance(condition, variables, *, domain=\"reals\", bounds=None, count=1, parameters=None, excluded=(), max_candidates=100000, time_limit=None)",
-     "Return exact witnesses with explicit exhaustion and budget status."
+     "cad.find_instance_real(formula, vars, n=1)",
+     "up to n exact real points satisfying the formula; [] proves there is none."
     ]
    ],
    "example": "",
-   "page": "find_instance.md"
+   "page": "cad.find_instance_real.md"
   },
   {
    "name": "findMaximum",
@@ -3370,10 +3375,15 @@
   },
   {
    "name": "galoisGroup",
-   "summary": "",
-   "usage": [],
-   "example": "",
-   "page": ""
+   "summary": "the Galois group of an irreducible polynomial over Q of degree 2 to 11, as `TransitiveGroup(n, k)`.",
+   "usage": [
+    [
+     "galois_group(poly, x=None)",
+     "the Galois group of an irreducible polynomial over Q of degree 2 to 11, as `TransitiveGroup(n, k)`."
+    ]
+   ],
+   "example": "galoisGroup(x^5 - 2)",
+   "page": "galois_group.md"
   },
   {
    "name": "gamma",
@@ -3382,6 +3392,14 @@
     [
      "gamma(z)",
      "Euler's Gamma function Γ(z) (FacetIR head `Gamma`)."
+    ],
+    [
+     "gamma(a, z)",
+     "the upper incomplete Gamma function Γ(a, z) = ∫_z^∞ t^(a−1) e^(−t) dt (Mathematica `Gamma[a, z]`)."
+    ],
+    [
+     "gamma(a, z0, z1)",
+     "the generalized form Γ(a, z0) − Γ(a, z1) = ∫_(z0)^(z1) …; the regularized Q(a, z) is `gammaRegularized`."
     ]
    ],
    "example": "diff(gamma(x), x)",
@@ -4280,7 +4298,7 @@
      "sqrt(|b|/(2 pi)^(1+a)) integral of F(k) exp(-i b k x) dk (Mathematica's InverseFourierTransform)."
     ]
    ],
-   "example": "",
+   "example": "inverseFourierTransform(exp(-k^2/4), k, x)",
    "page": "inverse_fourier_transform.md"
   },
   {
@@ -4292,7 +4310,7 @@
      "the inverse Laplace transform (Mathematica's InverseLaplaceTransform)."
     ]
    ],
-   "example": "inverse_laplace_transform(1/(s*(s + 1)), s, t)",
+   "example": "inverse_laplace_transform(1/(sqrt(s) + 1), s, t)",
    "page": "inverse_laplace_transform.md"
   },
   {
@@ -5925,11 +5943,11 @@
   },
   {
    "name": "numericEigenvectors",
-   "summary": "Numerical normalized right eigenvectors as columns.",
+   "summary": "Exact eigenvectors of exact input, numerical normalized right eigenvectors otherwise; columns.",
    "usage": [
     [
-     "eigenvectors(matrix, b=None, *, digits=15, **options)",
-     "Numerical normalized right eigenvectors as columns."
+     "eigenvectors(matrix, b=None, *, digits=None, **options)",
+     "Exact eigenvectors of exact input, numerical normalized right eigenvectors otherwise; columns."
     ]
    ],
    "example": "numericEigenvectors({{2,1},{1,2}},30)",
@@ -6765,10 +6783,15 @@
   },
   {
    "name": "resolve",
-   "summary": "",
-   "usage": [],
-   "example": "",
-   "page": ""
+   "summary": "eliminate the quantifier prefix [(\"exists\" or \"forAll\", variables), ...] (outermost first) over the reals.",
+   "usage": [
+    [
+     "cad.resolve_real(formula, prefix, free=None)",
+     "eliminate the quantifier prefix [(\"exists\" or \"forAll\", variables), ...] (outermost first) over the reals."
+    ]
+   ],
+   "example": "resolve(x^2 + a*x + 1 = 0, {{\"exists\", {x}}})",
+   "page": "cad.resolve_real.md"
   },
   {
    "name": "rest",
@@ -7428,10 +7451,15 @@
   },
   {
    "name": "solveAlways",
-   "summary": "",
-   "usage": [],
-   "example": "",
-   "page": ""
+   "summary": "the parameter values for which the equations hold identically in vars (all coefficients vanish).",
+   "usage": [
+    [
+     "cad.solve_always(equations, vars, params=None)",
+     "the parameter values for which the equations hold identically in vars (all coefficients vanish)."
+    ]
+   ],
+   "example": "solveAlways(a*x + b = 2*x + 3, {x})",
+   "page": "cad.solve_always.md"
   },
   {
    "name": "solveFor",
@@ -7886,7 +7914,7 @@
    "summary": "replace each root object by an exact expression in radicals when one is found.",
    "usage": [
     [
-     "to_radicals(expr, budget=4000)",
+     "to_radicals(expr, budget=4000, unity=\"power\")",
      "replace each root object by an exact expression in radicals when one is found."
     ]
    ],
@@ -7931,10 +7959,15 @@
   },
   {
    "name": "transitiveGroup",
-   "summary": "",
-   "usage": [],
-   "example": "",
-   "page": ""
+   "summary": "the transitive group TransitiveGroup(n, k) of degree n <= 11 (LMFDB numbering).",
+   "usage": [
+    [
+     "transitive_group(n, k)",
+     "the transitive group TransitiveGroup(n, k) of degree n <= 11 (LMFDB numbering)."
+    ]
+   ],
+   "example": "transitiveGroup(4, 3)",
+   "page": "transitive_group.md"
   },
   {
    "name": "transpose",

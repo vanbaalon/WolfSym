@@ -1,6 +1,6 @@
 # BVPBranch
 
-> `BVPBranch`
+> `BVPBranch`  
 > The bounded result of continue_bvp; obtain it from a trace.
 
 *Module:* `wolfsymb`
@@ -28,6 +28,12 @@ branch.callback_calls > 0, branch.stored_array_bytes > 0
 ```text
 = (True, True)
 ```
+
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `certified` | bool | `False` |  |
 
 ## Algorithms and credits
 

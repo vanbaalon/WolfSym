@@ -8,7 +8,7 @@ Harmonic sums, shifted zeta, Barnes G, Jacobi theta and bounded special-function
 - [`hurwitz_zeta`](hurwitz_zeta.md) — Shifted zeta with Mathematica argument order.
 - [`barnes_g`](barnes_g.md) — Entire Barnes G, G(1)=1 and G(z+1)=Gamma(z)G(z).
 - [`elliptic_theta`](elliptic_theta.md) — Jacobi theta_j(z,q); the two-argument form sets z=0.
-- [`stieltjesGamma`](stieltjesGamma.md) — the Stieltjes constant γ_n, the coefficients of the Laurent series ζ(s) = 1/(s − 1) + Σ (−1)^n γ_n (s − 1)^n / n!.
+- [`stieltjes_gamma`](stieltjes_gamma.md) — Stieltjes constant gamma_n(a): the regular Laurent coefficients of Hurwitz zeta at s=1.
 
 ## Explicit reductions
 

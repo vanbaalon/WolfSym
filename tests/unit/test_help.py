@@ -83,7 +83,7 @@ def test_cli_help_json():
 
 # ---------------------------------------------------------------- coverage and signatures (plan H1)
 
-_ELSEWHERE = set()           # the plotting functions are documented in reference/source/visualization.py
+_ELSEWHERE = {"layout_latex", "line_break_latex"}   # plotting: reference/source/visualization.py; layout: docs_external/math-layout-and-pagination.md
 
 
 def test_every_export_has_a_record():
