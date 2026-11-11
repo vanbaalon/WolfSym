@@ -3394,7 +3394,8 @@ def _cached(g: Expr, x: Expr, special: bool, budget: float, light: bool = False)
     """_run with a time budget (kernel calls are interrupted at the deadline), memoised."""
     from .api import time_limit
     from .errors import BudgetExceeded
-    key = (g, x, special)
+    from .assumptions import current_assumptions
+    key = (g, x, special, current_assumptions().fingerprint)
     hit = _CACHE.get(key)
     if hit is not None and (hit[0] is not None or hit[1] is not None or hit[2] >= budget):
         return hit[0], hit[1]
