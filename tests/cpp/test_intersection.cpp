@@ -60,3 +60,25 @@ TEST_CASE("intersection: connection matrix of the Beta family", "[intersection]"
             CHECK(degree(d, S("x")) <= 2);
         }
 }
+
+TEST_CASE("intersection: algebraic poles (sum over the roots as a trace)", "[intersection]") {
+    // u = z^a (z^2 - x)^b: poles at ±sqrt(x). Compare with x = y^2, where z^2 - y^2 splits into rational poles.
+    Expr wa = intersection::dlog_twist(S("z^a * (z^2 - x)^b"), S("z"));
+    Expr wr = intersection::dlog_twist(S("z^a * (z^2 - y^2)^b"), S("z"));
+    ExprMap<Expr> xy{{S("x"), S("y^2")}};
+    for (auto [l, r] : std::vector<std::pair<const char*, const char*>>{{"1/z", "1/z"}, {"1/(z^2 - x)", "1/z"},
+                                                                        {"z/(z^2 - x)", "1/(z^2 - x)"}, {"1/(z^2 - x)", "z/(z^2 - x)"}}) {
+        INFO(l << " | " << r);
+        Expr A = intersection::intersection_number(wa, S(l), S(r), S("z"));
+        Expr B = intersection::intersection_number(wr, substitute(S(l), xy), substitute(S(r), xy), S("z"));
+        CHECK(same(substitute(A, xy), B));
+        CHECK(!depends_on(A, S("y")));
+    }
+    // a cubic: z^3 - x = (z - y)(z^2 + y z + y^2) at x = y^3 (one rational pole and an algebraic pair)
+    Expr wc = intersection::dlog_twist(S("z^a * (z^3 - x)^b"), S("z"));
+    Expr wc2 = intersection::dlog_twist(S("z^a * (z^3 - y^3)^b"), S("z"));
+    ExprMap<Expr> xy3{{S("x"), S("y^3")}};
+    Expr A = intersection::intersection_number(wc, S("z/(z^3 - x)"), S("1/z"), S("z"));
+    Expr B = intersection::intersection_number(wc2, S("z/(z^3 - y^3)"), S("1/z"), S("z"));
+    CHECK(same(substitute(A, xy3), B));
+}

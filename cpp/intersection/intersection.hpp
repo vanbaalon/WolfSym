@@ -8,9 +8,11 @@
 //   <φ_L | φ_R> = Σ_{p ∈ poles of ω, ∞} Res_{z = p} (ψ_p φ_R),   ∇_ω ψ_p = φ_L near p,
 //
 // ψ_p the local Laurent solution: with ω̂ = Σ w_k t^k (t = z - p, or t = 1/z at ∞), (k + w_{-1}) c_k = f_{k-1} -
-// Σ_{j>=0} w_j c_{k-1-j}. Coefficients are rational functions of the parameters (exponents, kinematics, D);
-// poles must be rational in the parameters (factors of the denominators linear in z). The exponents at the poles
-// must not be integers (regulate them otherwise).
+// Σ_{j>=0} w_j c_{k-1-j}. Coefficients are rational functions of the parameters (exponents, kinematics, D). Poles
+// at the roots of an irreducible factor q(z) of degree n > 1 (algebraic poles) are summed without solving for the
+// roots: the local computation is done once in the field K[α]/(q(α)) and Σ_roots = Tr_{K[α]/K} (Newton power sums),
+// a global-residue treatment in the spirit of Weinzierl 2002.01930 and Fontana–Peraro 2304.14336. The exponents at
+// the poles must not be integers (regulate them otherwise).
 #pragma once
 
 #include <vector>

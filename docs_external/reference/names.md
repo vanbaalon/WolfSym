@@ -52,7 +52,7 @@ names('carlsonR?')
 names(pattern='*Series*')
 ```
 ```text
-= ['appell_series', 'canvasSeries', 'eta.EtaSeries', 'GradedSeries', 'hpl_algebra.series', 'hyper_parameter_series', 'hypergeom.horn_series', 'hypergeom.HornSeries', 'hypergeom.hyper_formal_series', 'inverse_series', 'linearSystemSeries', 'pfq_directional_series', 'QuotientRing.series', 'Series', 'series', 'Series.coefficient', 'Series.diff', 'Series.inverse', 'Series.map_coefficients', 'Series.terms', 'Series.to_text', 'Series.truncate', 'series_coefficient', 'series_weighted', 'seriesCoefficient', 'SeriesSum', 'viz.time_series']
+= ['appell_series', 'canvasSeries', 'eta.EtaSeries', 'GradedSeries', 'hpl_algebra.series', 'hyper_parameter_series', 'hypergeom.horn_series', 'hypergeom.HornSeries', 'hypergeom.hyper_formal_series', 'inverse_series', 'linearSystemSeries', 'pfq_directional_series', 'QuotientRing.series', 'series', 'Series', 'Series.coefficient', 'Series.diff', 'Series.inverse', 'Series.map_coefficients', 'Series.terms', 'Series.to_text', 'Series.truncate', 'series_coefficient', 'series_weighted', 'seriesCoefficient', 'SeriesSum', 'viz.time_series']
 ```
 
 ### Scripts
@@ -61,7 +61,7 @@ names(pattern='*Series*')
 names("series")
 ```
 ```text
-{series, Series}
+{Series, series}
 ```
 
 ## Options

@@ -8,7 +8,8 @@
 ## Details
 
 - Σ over the poles p of ω and ∞ of Res_p(ψ_p φ_R) with ∇_ω ψ_p = φ_L solved as a Laurent series ((k + Res ω) c_k = f_(k−1) − Σ_j w_j c_(k−1−j)); normalisation of Mastrolia–Mizera (no 2πi); the right form lives in the dual cohomology (twist 1/u).
-- Coefficients are rational functions of the parameters; poles must be rational in them (algebraic poles are refused), and the exponents at poles must not be integers (regulate them).
+- Coefficients are rational functions of the parameters, and the exponents at poles must not be integers (regulate them).
+- Algebraic poles (the roots of an irreducible factor q(z) of degree > 1, e.g. z² − x) are summed without solving for the roots: the local computation runs once in the field K[α]/(q(α)) and the sum over the roots is the trace, from Newton's power sums. This is a global-residue treatment, as in Weinzierl and Fontana–Peraro.
 
 ## Examples
 
@@ -33,6 +34,17 @@ intersection_number(w, 1/z**2, 1/z, z)
 ```
 ```text
 = b / (a * (a - 1))
+```
+
+### Scope
+
+```python
+# algebraic poles at ±sqrt(x): no square roots in the result
+wq = twisted_dlog(z**a * (z**2 - x)**b, z)
+intersection_number(wq, 1/(z**2 - x), 1/(z**2 - x), z), intersection_number(wq, 1/z, 1/z, z)
+```
+```text
+= (1 / (2 * b * x), 2 * b / (a * (a + 2 * b)))
 ```
 
 ## Algorithms and credits
