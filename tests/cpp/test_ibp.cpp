@@ -119,3 +119,49 @@ TEST_CASE("ibp: two-loop massless planar double box", "[ibp][slow]") {
          << ", integrals " << R.integrals << ", symmetry relations " << R.symmetry_relations);
     CHECK(R.masters.size() <= 8);
 }
+
+TEST_CASE("ibp: symbolic kinematics", "[ibp]") {
+    // massless bubble with p^2 = s symbolic: I(1,2) = -(d - 3)/s I(1,1)
+    ibp::FamilySpec b;
+    b.loop = {S("k")};
+    b.external = {S("p")};
+    b.propagators = {S("k^2"), S("(k + p)^2")};
+    b.kinematics = {{0, 0, S("s")}};
+    auto R = ibp::reduce(b, {{1, 2}, {2, 2}}, D());
+    REQUIRE(R.masters.size() == 1);
+    CHECK(same(R.coefficients[0][0], S("-(d - 3)/s")));
+    CHECK(same(R.coefficients[1][0], S("(d - 3)*(d - 6)/s^2")));
+    // massive tadpole with m^2 = msq: T(3) = (d - 2)(d - 4)/(8 msq^2) T(1)
+    ibp::FamilySpec t;
+    t.loop = {S("k")};
+    t.propagators = {S("k^2 - msq")};
+    auto T = ibp::reduce(t, {{3}}, D());
+    CHECK(same(T.coefficients[0][0], S("(d - 2)*(d - 4)/(8*msq^2)")));
+    // one-mass triangle, s symbolic: -2 (d - 3)/((d - 4) s) times the bubble
+    ibp::FamilySpec f;
+    f.loop = {S("k")};
+    f.external = {S("p1"), S("p2")};
+    f.propagators = {S("k^2"), S("(k + p1)^2"), S("(k + p1 + p2)^2")};
+    f.kinematics = {{0, 0, S("0")}, {1, 1, S("0")}, {0, 1, S("s/2")}};
+    auto Tr = ibp::reduce(f, {{1, 1, 1}}, D());
+    CHECK(same(Tr.coefficients[0][0], S("-2*(d - 3)/((d - 4)*s)")));
+}
+
+TEST_CASE("ibp: one-loop box with symbolic s, t", "[ibp]") {
+    ibp::FamilySpec f;
+    f.loop = {S("k")};
+    f.external = {S("p1"), S("p2"), S("p3")};
+    f.propagators = {S("k^2"), S("(k + p1)^2"), S("(k + p1 + p2)^2"), S("(k + p1 + p2 + p3)^2")};
+    f.kinematics = {{0, 0, S("0")}, {1, 1, S("0")}, {2, 2, S("0")}, {0, 1, S("s/2")}, {1, 2, S("t/2")}, {0, 2, S("-(s + t)/2")}};
+    auto R = ibp::reduce(f, {{1, 1, 1, 2}, {1, 1, 1, 0}}, D());
+    size_t box = R.masters.size(), sb = R.masters.size();
+    for (size_t m = 0; m < R.masters.size(); ++m) {
+        if (R.masters[m] == ibp::Index{1, 1, 1, 1}) box = m;
+        if (R.masters[m] == ibp::Index{1, 0, 1, 0}) sb = m;
+    }
+    REQUIRE(box < R.masters.size());
+    REQUIRE(sb < R.masters.size());
+    CHECK(same(R.coefficients[0][box], S("-(d - 5)/t")));
+    CHECK(same(R.coefficients[1][sb], S("-2*(d - 3)/((d - 4)*s)")));
+    WARN("box s,t: samples " << R.samples << ", primes " << R.primes);
+}

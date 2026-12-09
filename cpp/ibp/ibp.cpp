@@ -11,6 +11,7 @@
 #include <flint/fmpq.h>
 #include <flint/fmpq_mat.h>
 #include <flint/fmpz.h>
+#include <flint/nmod_mat.h>
 #include <flint/ulong_extras.h>
 
 #include "core/deadline.hpp"
@@ -54,15 +55,68 @@ Num num_value(const Expr& e, const char* what) {
     return num_of(e);
 }
 
+// A value linear in the kinematic symbols: c + Σ_k a_k s_k.
+struct Lin {
+    Num c;
+    std::map<int, Num> a;
+    Lin() = default;
+    Lin(const Num& v) : c(v) {}
+    bool is_zero() const {
+        if (!c.is_zero()) return false;
+        for (auto& [k, v] : a)
+            if (!v.is_zero()) return false;
+        return true;
+    }
+    Lin& operator+=(const Lin& o) {
+        c += o.c;
+        for (auto& [k, v] : o.a) a[k] += v;
+        return *this;
+    }
+    friend Lin operator*(const Num& f, const Lin& l) {
+        Lin r;
+        r.c = f * l.c;
+        for (auto& [k, v] : l.a) r.a[k] = f * v;
+        return r;
+    }
+    friend Lin operator+(Lin x, const Lin& y) { x += y; return x; }
+    friend Lin operator-(Lin x, const Lin& y) { x += Num(-1) * y; return x; }
+};
+
 struct Family {
     int L = 0, E = 0, N = 0, M = 0;
+    std::vector<Expr> syms;                        // kinematic symbols (masses, invariants)
     std::vector<std::vector<std::vector<Num>>> Q;  // Q[b][x][y], momenta 0..L-1 loop, L.. external
-    std::vector<Num> c;                            // constants of D_b
-    std::vector<std::vector<Num>> ee;              // p_e . p_f
+    std::vector<Lin> c;                            // constants of D_b
+    std::vector<std::vector<Lin>> ee;              // p_e . p_f
     // q_j . ∂_{k_i} D_b = Σ_a K[i][j][b][a] D_a + K0[i][j][b]
     std::vector<std::vector<std::vector<std::vector<Num>>>> K;
-    std::vector<std::vector<std::vector<Num>>> K0;
+    std::vector<std::vector<std::vector<Lin>>> K0;
+    Expr expr(Context* ctx, const Lin& l) const {
+        std::vector<Expr> parts{number(ctx, l.c)};
+        for (auto& [k, v] : l.a) parts.push_back(mul(number(ctx, v), syms[(size_t)k]));
+        return add(ctx, parts);
+    }
 };
+
+// A kinematic value: a rational number or a linear form in symbols.
+Lin lin_value(const Expr& e, std::vector<Expr>& syms, const char* what) {
+    if (e.kind() == Kind::Number) return Lin(num_value(e, what));
+    for (const Expr& n : postorder(e))
+        if (n.kind() == Kind::Symbol && std::find(syms.begin(), syms.end(), n) == syms.end()) syms.push_back(n);
+    Lin out;
+    for (auto& [ex, co] : coefficients(expand(e), syms)) {
+        long deg = 0;
+        int which = -1;
+        for (size_t k = 0; k < ex.size(); ++k)
+            if (ex[k]) { deg += ex[k]; which = (int)k; }
+        Num v = num_value(co, what);
+        if (deg == 0) out.c += v;
+        else if (deg == 1) out.a[which] += v;
+        else throw UnsupportedDomainError(std::string("ibp: ") + what + " must be linear in the symbols (got " +
+                                          print_text(e, "surface") + "; use a symbol for m^2)");
+    }
+    return out;
+}
 
 Family build_family(const FamilySpec& spec) {
     Family F;
@@ -78,11 +132,11 @@ Family build_family(const FamilySpec& spec) {
     if (F.N > 30) throw UnsupportedDomainError("ibp: at most 30 propagators");
     std::vector<Expr> mom = spec.loop;
     mom.insert(mom.end(), spec.external.begin(), spec.external.end());
-    F.ee.assign((size_t)F.E, std::vector<Num>((size_t)F.E));
+    F.ee.assign((size_t)F.E, std::vector<Lin>((size_t)F.E));
     std::vector<std::vector<bool>> have((size_t)F.E, std::vector<bool>((size_t)F.E, false));
     for (auto& [e, f, v] : spec.kinematics) {
         if (e < 0 || f < 0 || e >= F.E || f >= F.E) throw UnsupportedDomainError("ibp: kinematics index out of range");
-        F.ee[(size_t)e][(size_t)f] = F.ee[(size_t)f][(size_t)e] = num_value(v, "kinematic invariants");
+        F.ee[(size_t)e][(size_t)f] = F.ee[(size_t)f][(size_t)e] = lin_value(v, F.syms, "kinematic invariants");
         have[(size_t)e][(size_t)f] = have[(size_t)f][(size_t)e] = true;
     }
     for (int e = 0; e < F.E; ++e)
@@ -91,13 +145,13 @@ Family build_family(const FamilySpec& spec) {
                 throw UnsupportedDomainError("ibp: the product " + print_text(spec.external[(size_t)e], "surface") + "." +
                                              print_text(spec.external[(size_t)f], "surface") + " is not given");
     F.Q.assign((size_t)F.N, std::vector<std::vector<Num>>((size_t)F.M, std::vector<Num>((size_t)F.M)));
-    F.c.assign((size_t)F.N, Num(0));
+    F.c.assign((size_t)F.N, Lin(Num(0)));
     for (int b = 0; b < F.N; ++b) {
         for (auto& [ex, co] : coefficients(expand(spec.propagators[(size_t)b]), mom)) {
             long deg = 0;
             for (long v : ex) deg += v;
-            Num v = num_value(co, "propagator coefficients and masses");
-            if (deg == 0) { F.c[(size_t)b] = v; continue; }
+            if (deg == 0) { F.c[(size_t)b] = lin_value(co, F.syms, "masses"); continue; }
+            Num v = num_value(co, "propagator coefficients");
             if (deg != 2) throw UnsupportedDomainError("ibp: propagators must be quadratic in the momenta");
             int x = -1, y = -1;
             for (int t = 0; t < F.M; ++t)
@@ -118,7 +172,7 @@ Family build_family(const FamilySpec& spec) {
             sp.push_back({x, y});
         }
     // D_b = Σ_s Mm[b][s] SP_s + cst[b]
-    std::vector<Num> cst((size_t)F.N);
+    std::vector<Lin> cst((size_t)F.N);
     fmpq_mat_t Mm, Mi;
     fmpq_mat_init(Mm, F.N, F.N);
     fmpq_mat_init(Mi, F.N, F.N);
@@ -143,17 +197,17 @@ Family build_family(const FamilySpec& spec) {
     fmpq_init(zero);
     auto mi = [&](int s, int a) { return Num(fmpq_mat_entry(Mi, s, a), zero); };
     F.K.assign((size_t)F.L, std::vector<std::vector<std::vector<Num>>>((size_t)F.M));
-    F.K0.assign((size_t)F.L, std::vector<std::vector<Num>>((size_t)F.M));
+    F.K0.assign((size_t)F.L, std::vector<std::vector<Lin>>((size_t)F.M));
     for (int i = 0; i < F.L; ++i)
         for (int j = 0; j < F.M; ++j) {
             auto& K = F.K[(size_t)i][(size_t)j];
             auto& K0 = F.K0[(size_t)i][(size_t)j];
             K.assign((size_t)F.N, std::vector<Num>((size_t)F.N));
-            K0.assign((size_t)F.N, Num(0));
+            K0.assign((size_t)F.N, Lin(Num(0)));
             for (int b = 0; b < F.N; ++b) {
                 // q_j . ∂_{k_i} D_b = 2 Σ_y Q_b[i][y] (m_j . m_y)
                 std::vector<Num> spc((size_t)sp.size());
-                Num k0(0);
+                Lin k0(Num(0));
                 for (int y = 0; y < F.M; ++y) {
                     Num q = F.Q[(size_t)b][(size_t)i][(size_t)y] * Num(2);
                     if (q.is_zero()) continue;
@@ -200,10 +254,10 @@ std::pair<Expr, Expr> symanzik_of(const Family& F, const std::vector<Expr>& x) {
                 if (!q.is_zero()) beta[(size_t)l][(size_t)e] = add(beta[(size_t)l][(size_t)e], mul(number(ctx, q), xb));
             }
         }
-        Num cb = F.c[(size_t)b];
+        Lin cb = F.c[(size_t)b];
         for (int e = 0; e < F.E; ++e)
             for (int f = 0; f < F.E; ++f) cb += F.Q[(size_t)b][(size_t)(L + e)][(size_t)(L + f)] * F.ee[(size_t)e][(size_t)f];
-        if (!cb.is_zero()) Cparts.push_back(mul(number(ctx, cb), xb));
+        if (!cb.is_zero()) Cparts.push_back(mul(F.expr(ctx, cb), xb));
     }
     Expr C = add(ctx, Cparts);
     // determinant and adjugate by cofactors (L is small)
@@ -245,7 +299,7 @@ std::pair<Expr, Expr> symanzik_of(const Family& F, const std::vector<Expr>& x) {
             for (int e = 0; e < F.E; ++e)
                 for (int f = 0; f < F.E; ++f)
                     if (!F.ee[(size_t)e][(size_t)f].is_zero())
-                        jj.push_back(mul(ctx, {number(ctx, F.ee[(size_t)e][(size_t)f]), beta[(size_t)l][(size_t)e],
+                        jj.push_back(mul(ctx, {F.expr(ctx, F.ee[(size_t)e][(size_t)f]), beta[(size_t)l][(size_t)e],
                                                beta[(size_t)l2][(size_t)f]}));
             fparts.push_back(mul(adj, add(ctx, jj)));
         }
@@ -298,7 +352,7 @@ struct ZeroTester {
 // Sector symmetries (Pak 1111.0868; LiteRed): a bijection σ from the propagators of sector S to those of S' with
 // U_S'(σx) = U_S(x) and F_S'(σx) = F_S(x) gives I(a) = I(σa) for integrals without numerators.
 struct SymFinder {
-    using PolyMap = std::map<std::vector<long>, Num>;
+    using PolyMap = std::map<std::vector<long>, Expr>;
     PolyMap U, F;
     int N;
     std::map<unsigned, std::pair<PolyMap, PolyMap>> restricted;
@@ -321,8 +375,8 @@ struct SymFinder {
     std::string signature(unsigned mask) {
         auto& [u, f] = of(mask);
         std::vector<std::string> cu, cf;
-        for (auto& [e, c] : u) cu.push_back(c.to_string());
-        for (auto& [e, c] : f) cf.push_back(c.to_string());
+        for (auto& [e, c] : u) cu.push_back(print_text(c, "surface"));
+        for (auto& [e, c] : f) cf.push_back(print_text(c, "surface"));
         std::sort(cu.begin(), cu.end());
         std::sort(cf.begin(), cf.end());
         std::string sig = std::to_string(__builtin_popcount(mask)) + "|";
@@ -341,7 +395,7 @@ struct SymFinder {
                 std::fill(e2.begin(), e2.end(), 0);
                 for (size_t i = 0; i < from.size(); ++i) e2[(size_t)to[i]] = e[(size_t)from[i]];
                 auto it = b.find(e2);
-                if (it == b.end() || it->second != c) return false;
+                if (it == b.end() || !(it->second == c)) return false;
             }
             return true;
         };
@@ -418,7 +472,8 @@ bool simpler(const Index& x, const Index& y) {
 
 struct Term {
     uint32_t id;
-    Num alpha, beta;  // coefficient alpha + beta d
+    Lin alpha;   // coefficient alpha + beta d, alpha linear in the kinematic symbols
+    Num beta;
 };
 using Equation = std::vector<Term>;
 
@@ -432,10 +487,11 @@ struct Solve {
     std::vector<size_t> independent;  // equations that gave a pivot
 };
 
-Row row_of(const Zp& Z, const Equation& eq, const std::vector<uint32_t>& rank, ulong d) {
+Row row_of(const Zp& Z, const Equation& eq, const std::vector<uint32_t>& rank, ulong d, const std::vector<ulong>& kv) {
     std::map<uint32_t, ulong, std::greater<uint32_t>> acc;
     for (const Term& t : eq) {
-        ulong v = Z.add(Z.of(t.alpha), Z.mul(Z.of(t.beta), d));
+        ulong v = Z.add(Z.of(t.alpha.c), Z.mul(Z.of(t.beta), d));
+        for (auto& [k, a] : t.alpha.a) v = Z.add(v, Z.mul(Z.of(a), kv[(size_t)k]));
         if (!v) continue;
         ulong& s = acc[rank[t.id]];
         s = Z.add(s, v);
@@ -465,12 +521,12 @@ Row combine(const Zp& Z, const Row& a, const Row& b, ulong f) {  // a - f b
 }
 
 Solve eliminate(const Zp& Z, const std::vector<Equation>& eqs, const std::vector<size_t>& use,
-                const std::vector<uint32_t>& rank, size_t nranks, ulong d) {
+                const std::vector<uint32_t>& rank, size_t nranks, ulong d, const std::vector<ulong>& kv) {
     Solve S;
     S.pivot.assign(nranks, -1);
     for (size_t e : use) {
         check_deadline();
-        Row r = row_of(Z, eqs[e], rank, d);
+        Row r = row_of(Z, eqs[e], rank, d, kv);
         while (!r.empty()) {
             int pv = S.pivot[r[0].first];
             if (pv < 0) {
@@ -544,7 +600,7 @@ struct Thiele {
         as.push_back(t);
     }
     // numerator and denominator (low to high), the denominator monic
-    void rational(const Zp& Z, std::vector<ulong>& num, std::vector<ulong>& den) const {
+    void rational(const Zp& Z, std::vector<ulong>& num, std::vector<ulong>& den, bool by_constant = false) const {
         num = {as.back()};
         den = {1};
         for (size_t i = as.size() - 1; i-- > 0;) {
@@ -561,6 +617,13 @@ struct Thiele {
         auto trim = [](std::vector<ulong>& v) { while (v.size() > 1 && !v.back()) v.pop_back(); };
         trim(num);
         trim(den);
+        if (by_constant) {  // den(0) = 1 (false when den(0) = 0)
+            if (!den[0]) { num.clear(); return; }
+            ulong c0 = Z.inv(den[0]);
+            for (auto& v : num) v = Z.mul(v, c0);
+            for (auto& v : den) v = Z.mul(v, c0);
+            return;
+        }
         ulong lc = Z.inv(den.back());
         for (auto& v : num) v = Z.mul(v, lc);
         for (auto& v : den) v = Z.mul(v, lc);
@@ -601,11 +664,11 @@ Reduction reduce(const FamilySpec& spec, const std::vector<Index>& targets, cons
     SF.N = F.N;
     for (auto& [ex, co] : coefficients(U, x)) {
         ZT.monos.push_back(ex);
-        SF.U[ex] = num_value(co, "Symanzik coefficients");
+        SF.U[ex] = co;
     }
     for (auto& [ex, co] : coefficients(Fp, x)) {
         ZT.monos.push_back(ex);
-        SF.F[ex] = num_value(co, "Symanzik coefficients");
+        SF.F[ex] = co;
     }
     // seeds: every non-zero subsector of the targets' sectors, dots <= rmax, numerator powers <= smax
     int rmax = opts.max_dots, smax = opts.max_numerator;
@@ -634,7 +697,7 @@ Reduction reduce(const FamilySpec& spec, const std::vector<Index>& targets, cons
     auto add_equations = [&](const Index& a) {
         for (int i = 0; i < F.L; ++i)
             for (int j = 0; j < F.M; ++j) {
-                std::map<Index, std::pair<Num, Num>> acc;
+                std::map<Index, std::pair<Lin, Num>> acc;
                 for (int b = 0; b < F.N; ++b) {
                     if (a[(size_t)b] == 0) continue;
                     Num cb(-(long)a[(size_t)b]);
@@ -645,9 +708,9 @@ Reduction reduce(const FamilySpec& spec, const std::vector<Index>& targets, cons
                         if (Kb[(size_t)cc].is_zero()) continue;
                         Index t = up;
                         t[(size_t)cc] -= 1;
-                        acc[t].first += cb * Kb[(size_t)cc];
+                        acc[t].first += Lin(cb * Kb[(size_t)cc]);
                     }
-                    const Num& k0 = F.K0[(size_t)i][(size_t)j][(size_t)b];
+                    const Lin& k0 = F.K0[(size_t)i][(size_t)j][(size_t)b];
                     if (!k0.is_zero()) acc[up].first += cb * k0;
                 }
                 if (j == i) acc[a].second += Num(1);  // ∂_k . k = d
@@ -717,7 +780,7 @@ Reduction reduce(const FamilySpec& spec, const std::vector<Index>& targets, cons
                         Index b2((size_t)F.N, 0);
                         for (int q : pos) b2[(size_t)sigma[(size_t)q]] = a[(size_t)q];
                         if (b2 == a) continue;
-                        eqs.push_back({{store.get(a), Num(1), Num(0)}, {store.get(b2), Num(-1), Num(0)}});
+                        eqs.push_back({{store.get(a), Lin(Num(1)), Num(0)}, {store.get(b2), Lin(Num(-1)), Num(0)}});
                         ++R_symmetry_relations;
                     }
                     return;
@@ -766,7 +829,9 @@ Reduction reduce(const FamilySpec& spec, const std::vector<Index>& targets, cons
     std::vector<uint32_t> master_ranks;
     {
         Zp Z(p);
-        Solve S = eliminate(Z, eqs, use, rank, order.size(), 1000003);
+        std::vector<ulong> kv0;
+        for (size_t k = 0; k < F.syms.size(); ++k) kv0.push_back(1000033 + 7919 * k);
+        Solve S = eliminate(Z, eqs, use, rank, order.size(), 1000003, kv0);
         std::vector<size_t> sel = S.independent;
         std::sort(sel.begin(), sel.end(), [&](size_t a, size_t b) { return top_rank[a] < top_rank[b]; });
         use = sel;
@@ -782,6 +847,223 @@ Reduction reduce(const FamilySpec& spec, const std::vector<Index>& targets, cons
     const size_t nt = targets.size(), nm = master_ranks.size();
     std::map<uint32_t, size_t> mpos;
     for (size_t k = 0; k < nm; ++k) mpos[master_ranks[k]] = k;
+
+    if (!F.syms.empty()) {
+        // Symbolic kinematics (FiniteFlow / FireFly style): v = t z + s along random directions z through the fixed
+        // point s (the same for every prime); Thiele in t with den(t = 0) = 1; the coefficient of t^k is a
+        // homogeneous polynomial of degree k in z, found by dense interpolation mod p; CRT and rational
+        // reconstruction; f(v) = Σ_k N_k(v - s) / Σ_k D_k(v - s).
+        const size_t mv = F.syms.size() + 1;
+        std::vector<Expr> vars{d};
+        vars.insert(vars.end(), F.syms.begin(), F.syms.end());
+        std::vector<long> shift(mv);
+        for (size_t i = 0; i < mv; ++i) shift[i] = 1009 + 37 * (long)i;
+        int threads = opts.threads > 0 ? opts.threads : std::max(1, get_threads());
+        auto evaluate = [&](const Zp& Z, const std::vector<ulong>& v, std::vector<ulong>& out) -> bool {
+            std::vector<ulong> kv(v.begin() + 1, v.end());
+            Solve S = eliminate(Z, eqs, use, rank, order.size(), v[0], kv);
+            std::unordered_map<uint32_t, std::map<uint32_t, ulong>> memo;
+            out.assign(nt * nm, 0);
+            for (size_t t = 0; t < nt; ++t) {
+                if (target_zero[t]) continue;
+                for (auto& [m, c] : express(Z, S, target_rank[t], memo)) {
+                    auto it = mpos.find(m);
+                    if (it == mpos.end()) return false;
+                    out[t * nm + it->second] = c;
+                }
+            }
+            return true;
+        };
+        std::map<int, std::vector<std::vector<int>>> mono_memo;
+        std::function<const std::vector<std::vector<int>>&(int)> monos = [&](int k) -> const std::vector<std::vector<int>>& {
+            auto it = mono_memo.find(k);
+            if (it != mono_memo.end()) return it->second;
+            std::vector<std::vector<int>> out;
+            std::vector<int> e(mv, 0);
+            std::function<void(size_t, int)> rec = [&](size_t i, int left) {
+                if (i + 1 == mv) { e[i] = left; out.push_back(e); return; }
+                for (int a = left; a >= 0; --a) { e[i] = a; rec(i + 1, left - a); }
+            };
+            rec(0, k);
+            return mono_memo.emplace(k, std::move(out)).first->second;
+        };
+        std::vector<std::vector<fmpz>> res(nt * nm);
+        std::vector<std::vector<Num>> last(nt * nm);
+        std::vector<int> degn(nt * nm, -1), degd(nt * nm, -1);
+        fmpz_t modulus;
+        fmpz_init_set_ui(modulus, 1);
+        bool finished = false;
+        for (int prime_no = 0; prime_no < 40 && !finished; ++prime_no) {
+            p = n_nextprime(p, 1);
+            Zp Z(p);
+            ulong rs = p ^ 0x9e3779b97f4a7c15ULL;
+            auto rnd = [&]() { rs = rs * 6364136223846793005ULL + 1442695040888963407ULL; return (rs >> 3) % p; };
+            auto along = [&](const std::vector<ulong>& z, std::vector<std::vector<ulong>>& nums,
+                             std::vector<std::vector<ulong>>& dens) -> bool {
+                std::vector<Thiele> th(nt * nm);
+                int rounds = 0;
+                bool done = false;
+                while (!done) {
+                    check_deadline();
+                    if (++rounds > 300) throw Error("InternalError", "E_INTERNAL", "ibp: the reconstruction in t did not converge");
+                    std::vector<ulong> ts((size_t)threads);
+                    for (auto& t : ts) t = rnd();
+                    std::vector<std::vector<ulong>> vals((size_t)threads);
+                    std::vector<char> ok((size_t)threads, 1);
+                    std::atomic<int> next{0};
+                    parallel_for(threads, [&](int) {
+                        for (;;) {
+                            int k = next.fetch_add(1);
+                            if (k >= threads) break;
+                            std::vector<ulong> v(mv);
+                            for (size_t i = 0; i < mv; ++i) v[i] = Z.add(Z.mul(ts[(size_t)k], z[i]), Z.of_si(shift[i]));
+                            ok[(size_t)k] = evaluate(Z, v, vals[(size_t)k]);
+                        }
+                    });
+                    R.samples += threads;
+                    for (int k = 0; k < threads; ++k)
+                        if (ok[(size_t)k])
+                            for (size_t c = 0; c < th.size(); ++c) th[c].add(Z, ts[(size_t)k], vals[(size_t)k][c]);
+                    done = std::all_of(th.begin(), th.end(), [](const Thiele& t) { return t.done; });
+                }
+                nums.assign(th.size(), {});
+                dens.assign(th.size(), {});
+                for (size_t c = 0; c < th.size(); ++c) {
+                    th[c].rational(Z, nums[c], dens[c], true);
+                    if (nums[c].empty()) return false;
+                }
+                return true;
+            };
+            std::vector<std::vector<ulong>> zs;
+            std::vector<std::vector<std::vector<ulong>>> NV, DV;
+            {
+                std::vector<ulong> z0(mv);
+                for (auto& v : z0) v = rnd();
+                std::vector<std::vector<ulong>> n0, d0;
+                if (!along(z0, n0, d0)) continue;
+                bool consistent = true;
+                for (size_t c = 0; c < nt * nm; ++c) {
+                    int dn = (int)n0[c].size() - 1, dd = (int)d0[c].size() - 1;
+                    if (degn[c] < 0) { degn[c] = dn; degd[c] = dd; }
+                    else if (degn[c] != dn || degd[c] != dd) consistent = false;
+                }
+                if (!consistent) continue;
+                zs.push_back(z0);
+                NV.push_back(n0);
+                DV.push_back(d0);
+            }
+            int K = 0;
+            for (size_t c = 0; c < nt * nm; ++c) K = std::max({K, degn[c], degd[c]});
+            const size_t P = monos(K).size() + 1;  // the last point checks
+            while (zs.size() < P) {
+                std::vector<ulong> z(mv);
+                for (auto& v : z) v = rnd();
+                std::vector<std::vector<ulong>> n1, d1;
+                if (!along(z, n1, d1)) continue;
+                bool ok = true;
+                for (size_t c = 0; c < nt * nm && ok; ++c)
+                    ok = (int)n1[c].size() - 1 == degn[c] && (int)d1[c].size() - 1 == degd[c];
+                if (!ok) continue;
+                zs.push_back(z);
+                NV.push_back(n1);
+                DV.push_back(d1);
+            }
+            // interpolation: for each degree k, V x = values with V_jm = Π z_j^e_m (one matrix per k, all coefficients)
+            std::vector<std::vector<ulong>> flat(nt * nm);
+            bool check_ok = true;
+            for (int part = 0; part < 2 && check_ok; ++part)
+                for (int k = 0; k <= K && check_ok; ++k) {
+                    const auto& ms = monos(k);
+                    slong Mk = (slong)ms.size();
+                    std::vector<size_t> cols;
+                    for (size_t c = 0; c < nt * nm; ++c)
+                        if ((part ? degd[c] : degn[c]) >= k) cols.push_back(c);
+                    if (cols.empty()) continue;
+                    nmod_mat_t V, B, X;
+                    nmod_mat_init(V, Mk, Mk, p);
+                    nmod_mat_init(B, Mk, (slong)cols.size(), p);
+                    nmod_mat_init(X, Mk, (slong)cols.size(), p);
+                    auto mono_at = [&](const std::vector<ulong>& z, const std::vector<int>& e) {
+                        ulong v = 1;
+                        for (size_t i = 0; i < mv; ++i)
+                            for (int r = 0; r < e[i]; ++r) v = Z.mul(v, z[i]);
+                        return v;
+                    };
+                    for (slong j = 0; j < Mk; ++j) {
+                        for (slong m = 0; m < Mk; ++m) nmod_mat_entry(V, j, m) = mono_at(zs[(size_t)j], ms[(size_t)m]);
+                        for (size_t q = 0; q < cols.size(); ++q)
+                            nmod_mat_entry(B, j, (slong)q) = (part ? DV : NV)[(size_t)j][cols[q]][(size_t)k];
+                    }
+                    if (!nmod_mat_solve(X, V, B)) check_ok = false;
+                    for (size_t q = 0; q < cols.size() && check_ok; ++q) {
+                        // check at the last point
+                        ulong acc = 0;
+                        for (slong m = 0; m < Mk; ++m)
+                            acc = Z.add(acc, Z.mul(nmod_mat_entry(X, m, (slong)q), mono_at(zs.back(), ms[(size_t)m])));
+                        if (acc != (part ? DV : NV).back()[cols[q]][(size_t)k]) check_ok = false;
+                        for (slong m = 0; m < Mk; ++m) flat[cols[q]].push_back(nmod_mat_entry(X, m, (slong)q));
+                    }
+                    nmod_mat_clear(V);
+                    nmod_mat_clear(B);
+                    nmod_mat_clear(X);
+                }
+            if (!check_ok) continue;  // an unlucky prime or too few points
+            ++R.primes;
+            fmpz_t r;
+            fmpz_init(r);
+            for (size_t c = 0; c < nt * nm; ++c) {
+                if (res[c].empty()) {
+                    res[c].assign(flat[c].size(), fmpz());
+                    for (auto& z : res[c]) fmpz_init(&z);
+                }
+                for (size_t k = 0; k < flat[c].size(); ++k) {
+                    fmpz_CRT_ui(r, &res[c][k], modulus, flat[c][k], p, 0);
+                    fmpz_set(&res[c][k], r);
+                }
+            }
+            fmpz_clear(r);
+            fmpz_mul_ui(modulus, modulus, p);
+            bool all_ok = true, same = true;
+            fmpq_t q, zero;
+            fmpq_init(q);
+            fmpq_init(zero);
+            for (size_t c = 0; c < nt * nm && all_ok; ++c) {
+                std::vector<Num> rv;
+                for (auto& z : res[c]) {
+                    if (!fmpq_reconstruct_fmpz(q, &z, modulus)) { all_ok = false; break; }
+                    rv.push_back(Num(q, zero));
+                }
+                if (rv != last[c]) same = false;
+                last[c] = rv;
+            }
+            fmpq_clear(q);
+            fmpq_clear(zero);
+            if (all_ok && same && prime_no > 0) finished = true;
+        }
+        fmpz_clear(modulus);
+        for (auto& v : res)
+            for (auto& z : v) fmpz_clear(&z);
+        if (!finished) throw Error("InternalError", "E_INTERNAL", "ibp: the multivariate reconstruction did not stabilise");
+        std::vector<Expr> shifted;
+        for (size_t i = 0; i < mv; ++i) shifted.push_back(sub(vars[i], integer(ctx, shift[i])));
+        R.coefficients.assign(nt, std::vector<Expr>(nm));
+        for (size_t c = 0; c < nt * nm; ++c) {
+            std::vector<Expr> np, dp;
+            size_t pos = 0;
+            for (int part = 0; part < 2; ++part)
+                for (int k = 0; k <= (part ? degd[c] : degn[c]); ++k)
+                    for (auto& e : monos(k)) {
+                        const Num& v = last[c][pos++];
+                        if (v.is_zero()) continue;
+                        std::vector<Expr> f{number(ctx, v)};
+                        for (size_t i = 0; i < mv; ++i)
+                            if (e[i]) f.push_back(pow_si(shifted[i], e[i]));
+                        (part ? dp : np).push_back(mul(ctx, f));
+                    }
+            R.coefficients[c / nm][c % nm] = factor(together(div(add(ctx, np), add(ctx, dp))));
+        }
+        return R;
+    }
 
     // samples in d, prime by prime; Thiele per coefficient; CRT + rational reconstruction
     struct Coef {
@@ -814,7 +1096,7 @@ Reduction reduce(const FamilySpec& spec, const std::vector<Index>& targets, cons
                 for (;;) {
                     int k = next.fetch_add(1);
                     if (k >= threads) break;
-                    Solve S = eliminate(Z, eqs, use, rank, order.size(), ds[(size_t)k]);
+                    Solve S = eliminate(Z, eqs, use, rank, order.size(), ds[(size_t)k], {});
                     std::unordered_map<uint32_t, std::map<uint32_t, ulong>> memo;
                     std::vector<ulong> v(nt * nm, 0);
                     for (size_t t = 0; t < nt && ok[(size_t)k]; ++t)

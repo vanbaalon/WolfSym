@@ -3,7 +3,8 @@
     I(a_1, ..., a_N) = ∫ prod_l d^d k_l / prod_b D_b^(a_b)
 
 with the propagators D_b taken literally (D = q^2 - m^2 or q^2 + m^2: the identities do not depend on the
-signature). Kinematic invariants and masses are rational numbers in this version; the reduction is exact in d.
+signature). Kinematic invariants and masses are rational numbers or linear forms in symbols (s/2, -(s + t)/2, msq;
+use a symbol for m^2); the reduction is exact in d and in the symbols (multivariate reconstruction).
 
 >>> from wolfsymb import symbols
 >>> from wolfsymb.ibp import Family

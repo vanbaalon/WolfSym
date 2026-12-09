@@ -34,3 +34,12 @@ def test_triangle_and_sunrise_symmetry():
     assert sum(1 for m in r.masters if min(m[:3]) > 0) == 2
     assert sum(1 for m in r.masters if min(m[:3]) <= 0) == 1
     assert r.stats["symmetry_relations"] > 0
+
+
+def test_symbolic_kinematics():
+    k, p1, p2, p3 = symbols("k p1 p2 p3")
+    s, t = symbols("s t")
+    box = Family([k], [p1, p2, p3], [k**2, (k + p1)**2, (k + p1 + p2)**2, (k + p1 + p2 + p3)**2],
+                 {(p1, p1): 0, (p2, p2): 0, (p3, p3): 0, (p1, p2): s / 2, (p2, p3): t / 2, (p1, p3): -(s + t) / 2})
+    r = box.reduce([(1, 1, 1, 2)])
+    assert same(r.rule((1, 1, 1, 2))[(1, 1, 1, 1)], -(d - 5) / t)

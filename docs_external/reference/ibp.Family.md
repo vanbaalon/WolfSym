@@ -8,7 +8,8 @@
 ## Details
 
 - Propagators are taken literally (D = q² − m² or q² + m²); the IBP identities do not depend on the signature, but the normalisation of the results does.
-- Kinematic invariants and masses are rational numbers in this version; results are exact rational functions of d.
+- Kinematic invariants and masses are rational numbers or linear forms in symbols (s/2, −(s + t)/2, msq: use a symbol for m²); results are exact rational functions of d and the symbols.
+- With symbols, the coefficients are reconstructed along random lines v = t z + s (Thiele in t, dense interpolation of the homogeneous t-coefficients, CRT), as in FiniteFlow and FireFly.
 
 ## Examples
 
@@ -20,6 +21,17 @@ bubble.reduce([(1, 2)]).rules()
 ```
 ```text
 = {(1, 2): {(1, 1): -(d - 3) / 3}}
+```
+
+### Scope
+
+```python
+from wolfsymb import symbol
+s = symbol('s')
+Family([k], [p], [k**2, (k + p)**2], {(p, p): s}).reduce([(2, 2)]).rules()
+```
+```text
+= {(2, 2): {(1, 1): (d - 6) * (d - 3) / s^2}}
 ```
 
 ## Algorithms and credits

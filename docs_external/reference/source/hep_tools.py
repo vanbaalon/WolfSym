@@ -121,8 +121,10 @@ ENTRIES = [
     entry("ibp.Family", module="wolfsymb.ibp", setup=SETUP,
           usage=[("Family(loop, external, propagators, kinematics)", "an integral family I(a) = ∫ Π d^d k / Π D_b^(a_b): loop momenta, independent external momenta, the N = L(L+1)/2 + L E propagators (irreducible numerators included) and the values {(p_i, p_j): number} of all external scalar products.")],
           details=["Propagators are taken literally (D = q² − m² or q² + m²); the IBP identities do not depend on the signature, but the normalisation of the results does.",
-                   "Kinematic invariants and masses are rational numbers in this version; results are exact rational functions of d."],
-          examples={"Basic examples": ["bubble = Family([k], [p], [k**2, (k + p)**2], {(p, p): 3})\nbubble.reduce([(1, 2)]).rules()"]},
+                   "Kinematic invariants and masses are rational numbers or linear forms in symbols (s/2, −(s + t)/2, msq: use a symbol for m²); results are exact rational functions of d and the symbols.",
+                   "With symbols, the coefficients are reconstructed along random lines v = t z + s (Thiele in t, dense interpolation of the homogeneous t-coefficients, CRT), as in FiniteFlow and FireFly."],
+          examples={"Basic examples": ["bubble = Family([k], [p], [k**2, (k + p)**2], {(p, p): 3})\nbubble.reduce([(1, 2)]).rules()"],
+                    "Scope": ["from wolfsymb import symbol\ns = symbol('s')\nFamily([k], [p], [k**2, (k + p)**2], {(p, p): s}).reduce([(2, 2)]).rules()"]},
           algorithms=IBP_CREDITS,
           related=["ibp.Family.reduce"], guides=["multiloop"]),
 
