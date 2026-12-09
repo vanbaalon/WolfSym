@@ -36,6 +36,17 @@ WolfSymb::msg = "WolfSymb message `1`: `2`";
 WolfSymb::nostart = "The WolfSymb session could not start with `1`: `2`";
 
 MZV::usage = "MZV[s1,...,sk] (WolfSymb`MZV) is the multiple zeta value Sum_{n1>...>nk>=1} Prod n_j^-s_j: s1 on the LARGEST summation index (index order \"LargestFirst\"). It is the one head every WolfSymb eta/MZV function returns, reduced or not, single or batch; depth one is Zeta[k] and even zetas are powers of Pi. N[MZV[...], p] evaluates it with Arb. A solver whose first index is the smallest (KonishiMZV[a1,...,ak] = MZV[ak,...,a1]) passes \"IndexOrder\" -> \"SmallestFirst\" and \"MZVHead\" -> KonishiMZV.";
+ZetaSV::usage = "ZetaSV[s1,...,sk] (WolfSymb`ZetaSV) is the single-valued multiple zeta value sv(MZV[s1,...,sk]) (F. Brown): sv is a ring homomorphism with sv(Zeta[2]) = 0 and sv(Zeta[2n+1]) = 2 Zeta[2n+1]; s1 on the largest index (Brown's zeta_sv(3,5) is ZetaSV[5, 3]). WolfSymbFromZetaSV expands it, WolfSymbToZetaSV writes MZVs in it, WolfSymbZetaSVN and N evaluate it.";
+FWord::usage = "FWord[a1,...,an] (WolfSymb`FWord) is a word in Brown's f-alphabet (letters odd >= 3; non-commutative, products are shuffles); F2 is f2. WolfSymbFAlphabet and WolfSymbFromFAlphabet convert.";
+F2::usage = "F2 (WolfSymb`F2) is the letter f2 of Brown's f-alphabet, the image of Zeta[2].";
+WolfSymbToZetaSV::usage = "WolfSymbToZetaSV[expr] writes expr (a polynomial in MZVs; weight-0 symbols allowed as coefficients) in the single-valued basis: products of ZetaSV[g] for the odd-weight Data Mine generators g. Not single-valued (e.g. Pi^2 or MZV[5, 3] alone): E_NOT_SINGLE_VALUED.";
+WolfSymbFromZetaSV::usage = "WolfSymbFromZetaSV[expr] writes every ZetaSV[...] in expr in ordinary MZVs (Data Mine basis), expanded.";
+WolfSymbZetaSVN::usage = "WolfSymbZetaSVN[expr, digits:30] evaluates expr containing ZetaSV[...] and MZVs numerically (Arb). N[ZetaSV[...], p] works too.";
+WolfSymbSingleValuedQ::usage = "WolfSymbSingleValuedQ[expr] is True when expr lies in the algebra of single-valued MZVs.";
+WolfSymbZetaDerivative::usage = "WolfSymbZetaDerivative[expr, r] is Brown's derivation d_r (r odd >= 3), the derivative with respect to Zeta[r]: the Zeta[r] component of the infinitesimal coaction, of weight (weight - r). Canonical for r <= 9; from r = 11 on it uses the Data Mine generators as the basis of the Lie coalgebra.";
+WolfSymbZetaCoaction::usage = "WolfSymbZetaCoaction[expr, r] is the infinitesimal motivic coaction D_r(expr) (r odd >= 3) as Sum CircleTimes[h, X_h] over the weight-r Data Mine generators h (the left factor modulo products and Zeta[2]).";
+WolfSymbFAlphabet::usage = "WolfSymbFAlphabet[expr] is Brown's f-alphabet image of expr: Sum c F2^k FWord[a1, ..., an], with Zeta[2n+1] -> FWord[2n+1] and Zeta[2] -> F2.";
+WolfSymbFromFAlphabet::usage = "WolfSymbFromFAlphabet[f] maps an expression in F2 and FWord[...] back to MZVs (the inverse of WolfSymbFAlphabet).";
 WolfSymb::rej = "WolfSymb refused `1`: `2` (fix: `3`)";
 WolfSymb::zero = "WolfSymb: `1` refused request(s) replaced by zeros (\"OnReject\" -> \"Zero\"); WolfSymbStats[] counts them.";
 WolfSymbEtaSmallU::usage = "WolfSymbEtaSmallU[{s1,...,sk}, m, n] is the list of Taylor coefficients [u^0..u^n] of eta(u + I m, s1..sk) = Sum_{n1>...>nk>=0} Prod (u + I n_j + I m)^-s_j, m >= 1 (s1 on the largest index; words starting with 1 are regularised by dropping Log[N], i.e. stuffle with Zeta[1] = EulerGamma). MZVs are reduced to the Data Mine basis (Zeta[k], Pi^(2k), MZV[s1,...]). Options (all eta/MZV functions): \"Reduce\" -> False (unreduced MZVs, no tables), \"IndexOrder\" -> \"LargestFirst\" | \"SmallestFirst\" (how input words are read), \"MZVHead\" -> f (f @@ word replaces MZV[word], word in that order), \"MaxWeight\" -> c (drop terms of MZV weight > c in the engine), \"AllowSlow\" -> True (permit building a missing reduction table), \"OnReject\" -> \"Failure\" (default: a Failure object with the code, word, shift, depth, weight, reason and fix of every refused item) | \"Partial\" (Failure objects in the refused slots only) | \"Zero\" (zeros, with a message and a counter) | \"Message\" ($Failed). A request is never answered by a number when it was refused.";
@@ -69,7 +80,7 @@ WSCancel::usage = "WSCancel[e]: Cancel by the WolfSymb C++ kernel (LibraryLink).
 WSFactor::usage = "WSFactor[e]: Factor by the WolfSymb C++ kernel (over Q, or Q(i) for non-real coefficients).";
 WSExpand::usage = "WSExpand[e]: Expand by the WolfSymb C++ kernel (LibraryLink).";
 WSD::usage = "WSD[f, x] or WSD[f, {x, n}]: derivatives by the WolfSymb C++ kernel (LibraryLink).";
-WolfSymbVersion::usage = "WolfSymbVersion[] is the WolfSymb version (\"0.4.0\"): that of the LibraryLink library when it is built, else that of the WolfSymb session (Python bridge). WolfSymbVersion[\"All\"] gives both.";
+WolfSymbVersion::usage = "WolfSymbVersion[] is the WolfSymb version (\"0.5.0\"): that of the LibraryLink library when it is built, else that of the WolfSymb session (Python bridge). WolfSymbVersion[\"All\"] gives both.";
 $WolfSymbLibrary::usage = "Path of the WolfSymb LibraryLink library.";
 
 Begin["`Private`"];
@@ -273,6 +284,19 @@ WolfSymbZetaReduceAll[expr_, opts : OptionsPattern[]] := Module[{o = etaOpts[Wol
   red = etaCall[<|"op" -> "zeta_reduce", "words" -> words|>, Append[o, "IndexOrder" -> "LargestFirst"]];
   If[!ListQ[red], Return[red]];
   mzvMap[Expand[expr /. Dispatch[Thread[atoms -> red]]], o]];
+motivic[fn_String, expr_, extra_Association : <||>] :=
+  etaCall[Join[<|"op" -> "zeta_motivic", "fn" -> fn, "expr" -> exprText[expr]|>, extra]];
+WolfSymbToZetaSV[expr_] := motivic["to_sv", expr];
+WolfSymbFromZetaSV[expr_] := motivic["expand", expr];
+WolfSymbZetaSVN[expr_, digits_Integer : 30] := motivic["numeric", expr, <|"digits" -> digits|>];
+N[ZetaSV[s__Integer], {p_, _}] := With[{d = If[p === MachinePrecision, 20, Ceiling[p] + 5]},
+  With[{v = motivic["numeric", ZetaSV[s], <|"digits" -> d|>]}, If[NumberQ[v], N[v, p], $Failed]]];
+WolfSymbSingleValuedQ[expr_] := TrueQ[motivic["is_sv", expr]];
+WolfSymbZetaDerivative[expr_, r_Integer] := motivic["derivative", expr, <|"r" -> r|>];
+WolfSymbZetaCoaction[expr_, r_Integer] := Replace[motivic["coaction", expr, <|"r" -> r|>],
+  pairs_List :> Total[CircleTimes @@@ pairs]];
+WolfSymbFAlphabet[expr_] := motivic["f_alphabet", expr];
+WolfSymbFromFAlphabet[f_] := motivic["from_f", f];
 WolfSymbStats[] := Replace[etaCall[<|"op" -> "eta_stats"|>], a_Association :> Join[a, $etaStats]];
 WolfSymbStats["Reset"] := ($etaStats = <|"zero_substitutions" -> 0, "failures_returned" -> 0|>; etaCall[<|"op" -> "eta_stats_reset"|>]);
 WolfSymbSetMaxWeight[w_Integer] := etaCall[<|"op" -> "zeta_set_max_weight", "weight" -> w|>];
@@ -285,7 +309,9 @@ WolfSymbEtaN[word : {___Integer}, pts_List, digits_Integer : 30] :=
 WolfSymbEtaN[word : {___Integer}, pt : Except[_List], digits_Integer : 30] :=
   Module[{r = WolfSymbEtaN[{word}, {pt}, digits]}, If[ListQ[r], r[[1, 1]], r]];
 (* WolfSymb`MZV and a stale Global`MZV both travel as MZV[...] *)
-exprText[e_] := If[StringQ[e], e, StringReplace[ToString[e, InputForm], {"WolfSymb`MZV[" -> "MZV[", "Global`MZV[" -> "MZV["}]];
+exprText[e_] := If[StringQ[e], e, StringReplace[ToString[e, InputForm], {"WolfSymb`MZV[" -> "MZV[", "Global`MZV[" -> "MZV[",
+  RegularExpression["(?<![A-Za-z0-9`$])(WolfSymb`)?ZetaSV\\["] -> "zetaSV[", RegularExpression["(?<![A-Za-z0-9`$])(WolfSymb`)?FWord\\["] -> "fWord[",
+  RegularExpression["(?<![A-Za-z0-9`$])(WolfSymb`)?F2(?![A-Za-z0-9`$])"] -> "f2"}]];
 WolfSymbEtaCanonical[expr_, u_Symbol : Global`u] :=
   etaCall[<|"op" -> "eta_canonical", "expr" -> exprText[expr], "var" -> SymbolName[u]|>];
 WolfSymbEtaShift[expr_, delta_, u_Symbol : Global`u] :=

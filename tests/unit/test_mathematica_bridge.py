@@ -169,3 +169,22 @@ def test_laurent_plan_and_checks(session):
     assert not bad["ok"] and "unsupported function of u" in bad["error"]["message"]
     s = session.handle({"op": "eta_stats"})
     assert s["ok"] and '"fallbacks" -> 0' in s["output"] and '"max_weight" -> 20' in s["output"]
+
+
+def test_single_valued_and_motivic_ops(session):
+    r = session.handle({"op": "zeta_motivic", "fn": "expand", "expr": "zetaSV[5, 3]"})
+    assert r["ok"] and r["output"] == "-10*Zeta[3]*Zeta[5]"
+    r = session.handle({"op": "zeta_motivic", "fn": "to_sv", "expr": "4*Zeta[3]^2 + 6*Zeta[7]"})
+    assert r["ok"] and r["output"] == "WolfSymb`ZetaSV[3]^2 + 3*WolfSymb`ZetaSV[7]"
+    r = session.handle({"op": "zeta_motivic", "fn": "to_sv", "expr": "MZV[5, 3]"})
+    assert not r["ok"] and r["error"]["code"] == "E_NOT_SINGLE_VALUED"
+    r = session.handle({"op": "zeta_motivic", "fn": "derivative", "expr": "MZV[5, 3]", "r": 5})
+    assert r["ok"] and r["output"] == "-5*Zeta[3]"
+    r = session.handle({"op": "zeta_motivic", "fn": "f_alphabet", "expr": "MZV[5, 3]"})
+    assert r["ok"] and r["output"] == "-5*WolfSymb`FWord[5, 3]"
+    r = session.handle({"op": "zeta_motivic", "fn": "from_f", "expr": "-5*fWord[5, 3]"})
+    assert r["ok"] and r["output"] == "WolfSymb`MZV[5, 3]"
+    r = session.handle({"op": "zeta_motivic", "fn": "coaction", "expr": "Zeta[3]*Zeta[5]", "r": 3})
+    assert r["ok"] and r["output"] == "{{Zeta[3], Zeta[5]}}"
+    r = session.handle({"op": "zeta_motivic", "fn": "numeric", "expr": "zetaSV[3]", "digits": 20})
+    assert r["ok"] and r["output"].startswith("2.4041138063191885")

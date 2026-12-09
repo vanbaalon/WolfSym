@@ -43,6 +43,19 @@ integer-relation discovery with explicit trust levels.
 - [`eta.set_zeta_table_builds`](eta.set_zeta_table_builds.md) — a reduction that needs a table that is neither loaded nor on disk raises E_ETA_TABLES at once instead of starting a build (minutes to hours from weight 17).
 - [`eta.zeta_tables_cached`](eta.zeta_tables_cached.md) — whether every reduction table up to weight w is loaded or on disk, so no build is needed.
 
+## Single-valued and motivic MZVs
+
+- [`mzv_motivic.zeta_sv`](mzv_motivic.zeta_sv.md) — the single-valued MZV zetaSV(s1, …, sk) = sv(ζ(s1, …, sk)) as an expression.
+- [`mzv_motivic.zeta_sv_expand`](mzv_motivic.zeta_sv_expand.md) — every zetaSV(...) in e written in ordinary MZVs (Data Mine basis), expanded.
+- [`mzv_motivic.to_zeta_sv`](mzv_motivic.to_zeta_sv.md) — e (a polynomial in MZVs, weight-0 symbols as coefficients) in the single-valued basis: products of zetaSV(g), g the odd-weight Data Mine generators.
+- [`mzv_motivic.zeta_sv_numeric`](mzv_motivic.zeta_sv_numeric.md) — the value of e (zetaSV and MZVs), a certified Arb ball.
+- [`mzv_motivic.is_single_valued`](mzv_motivic.is_single_valued.md) — whether e lies in the algebra of single-valued MZVs.
+- [`mzv_motivic.zeta_sv_generators`](mzv_motivic.zeta_sv_generators.md) — the odd-weight Data Mine generators of weight ≤ w; zetaSV of them, and their products, span the single-valued MZVs.
+- [`mzv_motivic.zeta_derivative`](mzv_motivic.zeta_derivative.md) — Brown's derivation ∂_r (r odd ≥ 3), "the derivative with respect to ζ(r)": an MZV expression of weight (weight − r).
+- [`mzv_motivic.zeta_coaction`](mzv_motivic.zeta_coaction.md) — the infinitesimal motivic coaction D_r(e), r odd ≥ 3, as [(h, X_h)]: D_r(e) = Σ h ⊗ X_h over the weight-r Data Mine generators h.
+- [`mzv_motivic.zeta_f_alphabet`](mzv_motivic.zeta_f_alphabet.md) — Brown's f-alphabet image φ(e) = Σ c f2^k fWord(a1, …, an).
+- [`mzv_motivic.from_f_alphabet`](mzv_motivic.from_f_alphabet.md) — an expression in f2 and fWord(...) back to MZVs (the inverse of zeta_f_alphabet).
+
 ## Polylogarithms
 
 - [`hpl`](hpl.md) — the harmonic polylogarithm H(m₁,…,m_k; x) as an expression (letters −1, 0, 1).
@@ -84,6 +97,11 @@ s = E.laurent(eta(u, 2) * eta(u + I, 3) / (1 + u * eta(u + I, 2)), 4, max_weight
 s.coefficients()                                 # truncated products and quotients, weight <= 9
 zeta_reduce(zeta(3, 5))                          # zeta(3)*zeta(5) - pi^8/9450 - zeta(5, 3)
 zeta_reduce(zeta(1, 2), regularization="stuffle")   # EulerGamma*pi^2/6 - 2*zeta(3)
+from wolfsymb.mzv_motivic import *
+zeta_sv_expand(zeta_sv(5, 3))                    # -10*zeta(3)*zeta(5)   (Brown's zeta_sv(3,5))
+to_zeta_sv(4 * zeta(3)**2 + 6 * zeta(7))         # zetaSV(3)^2 + 3*zetaSV(7)
+zeta_derivative(zeta(5, 3), 5)                   # -5*zeta(3): Brown's derivation d_5
+zeta_f_alphabet(zeta(5, 3))                      # -5*fWord(5, 3)
 from wolfsymb.relations import identify
 identify(zeta(4, 2), [zeta(3)**2, pi**6], digits=60)   # candidate by LLL, proved by zeta_reduce
 ```

@@ -12,6 +12,7 @@
 #include "core/deadline.hpp"
 #include "eta/packet.hpp"
 #include "mzv/reduce.hpp"
+#include "mzv/svmzv.hpp"
 
 namespace nb = nanobind;
 using namespace wolfsymb;
@@ -183,6 +184,21 @@ void bind_eta_packet(nb::module_& m) {
         }
         return out;
     });
+    // ---------------------------------------------------------------- single-valued and motivic MZVs
+    m.def("zeta_sv_value", [](Context* ctx, const std::vector<int>& w, const std::string& even_basis) {
+        nb::gil_scoped_release release;
+        InterruptScope interruptible;
+        return zeta_sv_value(ctx, w, even_basis);
+    }, nb::arg("ctx"), nb::arg("word"), nb::arg("even_basis") = "pi");
+    m.def("zeta_sv_call", &zeta_sv_call);
+    m.def("zeta_sv_expand", &zeta_sv_expand, nb::arg("e"), nb::arg("even_basis") = "pi", Release());
+    m.def("to_zeta_sv", &to_zeta_sv, Release());
+    m.def("is_single_valued", &is_single_valued, Release());
+    m.def("zeta_sv_generators", &zeta_sv_generators, Release());
+    m.def("zeta_coaction", &zeta_coaction, Release());
+    m.def("zeta_derivative", &zeta_derivative, Release());
+    m.def("zeta_f_alphabet", &zeta_f_alphabet_expr, Release());
+    m.def("from_f_alphabet", &from_f_alphabet, Release());
     m.def("zeta_reduce_regularized", &zeta_reduce_regularized, nb::arg("e"), nb::arg("scheme"), nb::arg("T"),
           nb::arg("even_basis") = "pi", Release());
 }

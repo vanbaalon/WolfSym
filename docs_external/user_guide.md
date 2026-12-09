@@ -328,6 +328,11 @@ evaluate(zeta(5, 3), backend="arb", digits=30)
 zeta_reduce(zeta(3, 5))                  # zeta(3) * zeta(5) - pi^8 / 9450 - zeta(5, 3)  (Data Mine basis)
 zeta_reduce(mzv(-2, 1))                  # zeta(3) / 8  (Euler sums to weight 8; mzv(-1) = -log 2)
 zeta_reduce(zeta(1, 2), regularization="stuffle")   # EulerGamma*pi^2/6 - 2*zeta(3)
+from wolfsymb.mzv_motivic import *
+zeta_sv_expand(zeta_sv(5, 3))            # -10*zeta(3)*zeta(5): single-valued MZVs (Brown)
+to_zeta_sv(4 * zeta(3)**2)               # zetaSV(3)^2
+zeta_derivative(zeta(5, 3), 5)           # -5*zeta(3): the derivation d_5 of the motivic coaction
+zeta_f_alphabet(zeta(5, 3))              # -5*fWord(5, 3)
 from wolfsymb.relations import identify
 identify(zeta(4, 2), [zeta(3)**2, pi**6], digits=60)[0]   # zeta(3)^2 - 4 * pi^6 / 2835: LLL, then proved
 ```

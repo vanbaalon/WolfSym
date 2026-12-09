@@ -67,7 +67,12 @@ WolfSymbZetaReduceAll[expr]                             (* reduce a "Reduce" -> 
 WolfSymbZetaN[expr, 50]; N[MZV[5, 3], 50]               (* Arb values, MZVs in one batch *)
 WolfSymbEtaCheck[{3, 2}, 1, 6]                          (* exactness self-check against Arb *)
 WolfSymbStats[]                                         (* counters; "fallbacks" is always 0 *)
-WolfSymbVersion[]                                       (* "0.4.0" *)
+WolfSymbVersion[]                                       (* "0.5.0" *)
+WolfSymbToZetaSV[4 Zeta[3]^2 + 6 Zeta[7]]               (* ZetaSV[3]^2 + 3 ZetaSV[7] *)
+WolfSymbFromZetaSV[ZetaSV[5, 3]]                        (* -10 Zeta[3] Zeta[5]: single-valued MZVs *)
+WolfSymbZetaDerivative[MZV[5, 3], 5]                    (* -5 Zeta[3]: Brown's derivation *)
+WolfSymbZetaCoaction[Zeta[3] Zeta[5], 3]                (* CircleTimes[Zeta[3], Zeta[5]] *)
+WolfSymbFAlphabet[MZV[5, 3]]                            (* -5 FWord[5, 3] *)
 ```
 
 - Options of every η/MZV function: `"Reduce" -> False` (unreduced MZVs, no tables), `"IndexOrder" ->
@@ -80,6 +85,9 @@ WolfSymbVersion[]                                       (* "0.4.0" *)
   and puts `Failure` objects in the refused slots; `"Zero"` puts zeros there with a message and a counter;
   `"Message"` returns `$Failed` as before.
 - `WolfSymbSetMaxWeight[w]` sets the MZV weight cap of the session (20 by default, at most 30).
+- Single-valued and motivic MZVs: `ZetaSV[...]`, `WolfSymbToZetaSV`, `WolfSymbFromZetaSV`, `WolfSymbZetaSVN`,
+  `WolfSymbSingleValuedQ`, `WolfSymbZetaDerivative`, `WolfSymbZetaCoaction`, `WolfSymbFAlphabet`,
+  `WolfSymbFromFAlphabet` (see [η functions and MZVs](eta-conventions.md#single-valued-and-motivic-mzvs)).
 
 ## Figures and the kernel library
 

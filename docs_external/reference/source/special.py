@@ -22,6 +22,11 @@ integer-relation discovery with explicit trust levels.
         ("Multiple zeta values and Euler sums", ["zeta", "mzv", "zeta_reduce", "zeta_basis", "eta.zeta_reduce_check",
                                                  "eta.zeta_stats", "eta.zeta_max_weight", "eta.set_zeta_max_weight",
                                                  "eta.set_zeta_table_builds", "eta.zeta_tables_cached"]),
+        ("Single-valued and motivic MZVs", ["mzv_motivic.zeta_sv", "mzv_motivic.zeta_sv_expand", "mzv_motivic.to_zeta_sv",
+                                            "mzv_motivic.zeta_sv_numeric", "mzv_motivic.is_single_valued",
+                                            "mzv_motivic.zeta_sv_generators", "mzv_motivic.zeta_derivative",
+                                            "mzv_motivic.zeta_coaction", "mzv_motivic.zeta_f_alphabet",
+                                            "mzv_motivic.from_f_alphabet"]),
         ("Polylogarithms", ["hpl", "mpl", "polylog.mzv", "polylog.euler_sum", "polylog.mzv_batch",
                             "polylog.mzv_method", "polylog.hpl", "polylog.hpl_batch", "polylog.G",
                             "polylog.G_batch", "polylog.mzv_dual", "polylog.mzv_letters", "polylog.stuffle",
@@ -44,6 +49,11 @@ s = E.laurent(eta(u, 2) * eta(u + I, 3) / (1 + u * eta(u + I, 2)), 4, max_weight
 s.coefficients()                                 # truncated products and quotients, weight <= 9
 zeta_reduce(zeta(3, 5))                          # zeta(3)*zeta(5) - pi^8/9450 - zeta(5, 3)
 zeta_reduce(zeta(1, 2), regularization="stuffle")   # EulerGamma*pi^2/6 - 2*zeta(3)
+from wolfsymb.mzv_motivic import *
+zeta_sv_expand(zeta_sv(5, 3))                    # -10*zeta(3)*zeta(5)   (Brown's zeta_sv(3,5))
+to_zeta_sv(4 * zeta(3)**2 + 6 * zeta(7))         # zetaSV(3)^2 + 3*zetaSV(7)
+zeta_derivative(zeta(5, 3), 5)                   # -5*zeta(3): Brown's derivation d_5
+zeta_f_alphabet(zeta(5, 3))                      # -5*fWord(5, 3)
 from wolfsymb.relations import identify
 identify(zeta(4, 2), [zeta(3)**2, pi**6], digits=60)   # candidate by LLL, proved by zeta_reduce
 ```
@@ -62,6 +72,14 @@ without its last letter:
 
 $$\eta_w(u) = Z_w\,\eta_w(u+i) + Z_{w'}\,u^{-|s_k|}\,\eta_{w'}(u+i).$$
 """
+
+MOTSETUP = "from wolfsymb.mzv_motivic import *\n"
+SV_CREDITS = """F. Brown, *Single-valued motivic periods and multiple zeta values*, Forum Math. Sigma 2 (2014),
+[arXiv:1309.5309](https://arxiv.org/abs/1309.5309); O. Schnetz, *Graphical functions and single-valued multiple
+polylogarithms*, Commun. Number Theory Phys. 8 (2014), [arXiv:1302.6445](https://arxiv.org/abs/1302.6445)."""
+MOT_CREDITS = """F. Brown, *Mixed Tate motives over Z*, Ann. of Math. 175 (2012), [arXiv:1102.1312](https://arxiv.org/abs/1102.1312);
+F. Brown, *On the decomposition of motivic multiple zeta values* (2012), [arXiv:1102.1310](https://arxiv.org/abs/1102.1310);
+A. B. Goncharov, *Galois symmetries of fundamental groupoids and noncommutative geometry*, Duke Math. J. 128 (2005)."""
 
 ETA_CREDITS = """
 - η-functions in weak-coupling QSC: C. Marboe, D. Volin, *Quantum spectral curve as a tool for a
@@ -375,6 +393,74 @@ ENTRIES = [
     entry("eta.zeta_tables_cached", module="wolfsymb.eta", setup="from wolfsymb.eta import *\n", usage=[("eta.zeta_tables_cached(w)", "whether every reduction table up to weight w is loaded or on disk, so no build is needed.")],
           examples={"Basic examples": ["zeta_tables_cached(9)"]},
           related=["eta.set_zeta_table_builds"], guides=["eta-zeta"]),
+
+    entry("mzv_motivic.zeta_sv", module="wolfsymb.mzv_motivic", setup=MOTSETUP,
+          usage=[("zeta_sv(s1, ..., sk)", "the single-valued MZV zetaSV(s1, …, sk) = sv(ζ(s1, …, sk)) as an expression.")],
+          details=["Brown's single-valued map sv is a ring homomorphism with sv(ζ(2)) = 0 and sv(ζ(2n+1)) = 2ζ(2n+1); in the f-alphabet sv(w) = Σ_{uv=w} u ш ṽ, f2 ↦ 0.",
+                   "Index order: s1 on the largest summation index; Brown writes the reverse (his ζ_sv(3,5) is zeta_sv(5, 3)). Mathematica: `ZetaSV[s1, ...]`."],
+          examples={"Basic examples": ["zeta_sv(5, 3)", "zeta_sv_expand(zeta_sv(3, 5, 3))"]},
+          algorithms=SV_CREDITS,
+          related=["mzv_motivic.zeta_sv_expand", "mzv_motivic.to_zeta_sv", "mzv_motivic.zeta_sv_numeric"], guides=["eta-zeta"]),
+
+    entry("mzv_motivic.zeta_sv_expand", module="wolfsymb.mzv_motivic", setup=MOTSETUP,
+          usage=[("zeta_sv_expand(e)", "every zetaSV(...) in e written in ordinary MZVs (Data Mine basis), expanded."),
+                 ("zeta_sv_expand(e, even_basis=\"zeta\")", "writes ζ(2) instead of π²/6 where it occurs.")],
+          examples={"Basic examples": ["zeta_sv_expand(zeta_sv(5, 3))", "zeta_sv_expand(zeta_sv(3) * zeta_sv(5) - zeta_sv(4))"],
+                    "Options": ["zeta_sv_expand(zeta_sv(3, 3), even_basis='zeta')"]},
+          algorithms=SV_CREDITS,
+          related=["mzv_motivic.to_zeta_sv", "zeta_reduce"], guides=["eta-zeta"]),
+
+    entry("mzv_motivic.to_zeta_sv", module="wolfsymb.mzv_motivic", setup=MOTSETUP,
+          usage=[("to_zeta_sv(e)", "e (a polynomial in MZVs, weight-0 symbols as coefficients) in the single-valued basis: products of zetaSV(g), g the odd-weight Data Mine generators.")],
+          details=["An exact linear solve weight by weight; an expression outside the single-valued algebra (π², ζ(5,3) alone, …) raises E_NOT_SINGLE_VALUED."],
+          examples={"Basic examples": ["to_zeta_sv(4 * zeta(3)**2 + 6 * zeta(7))", "to_zeta_sv(zeta_sv_expand(zeta_sv(3, 5, 3)))"],
+                    "Scope": ["to_zeta_sv(symbol('x') * zeta(3))"],
+                    "Possible issues": ["# raises E_NOT_SINGLE_VALUED\nto_zeta_sv(zeta(5, 3))"]},
+          related=["mzv_motivic.is_single_valued", "mzv_motivic.zeta_sv_expand"], guides=["eta-zeta"]),
+
+    entry("mzv_motivic.zeta_sv_numeric", module="wolfsymb.mzv_motivic", setup=MOTSETUP,
+          usage=[("zeta_sv_numeric(e, digits=30)", "the value of e (zetaSV and MZVs), a certified Arb ball.")],
+          examples={"Basic examples": ["zeta_sv_numeric(zeta_sv(5, 3))", "zeta_sv_numeric(zeta_sv(3, 5, 3), digits=50)"]},
+          related=["mzv_motivic.zeta_sv_expand"], guides=["eta-zeta"]),
+
+    entry("mzv_motivic.is_single_valued", module="wolfsymb.mzv_motivic", setup=MOTSETUP,
+          usage=[("is_single_valued(e)", "whether e lies in the algebra of single-valued MZVs.")],
+          examples={"Basic examples": ["is_single_valued(zeta(3)**2)", "is_single_valued(zeta(5, 3))"]},
+          related=["mzv_motivic.to_zeta_sv"], guides=["eta-zeta"]),
+
+    entry("mzv_motivic.zeta_sv_generators", module="wolfsymb.mzv_motivic", setup=MOTSETUP,
+          usage=[("zeta_sv_generators(w)", "the odd-weight Data Mine generators of weight ≤ w; zetaSV of them, and their products, span the single-valued MZVs.")],
+          examples={"Basic examples": ["zeta_sv_generators(13)"]},
+          related=["mzv_motivic.to_zeta_sv", "zeta_basis"], guides=["eta-zeta"]),
+
+    entry("mzv_motivic.zeta_derivative", module="wolfsymb.mzv_motivic", setup=MOTSETUP,
+          usage=[("zeta_derivative(e, r)", "Brown's derivation ∂_r (r odd ≥ 3), \"the derivative with respect to ζ(r)\": an MZV expression of weight (weight − r).")],
+          details=["∂_r(e) is the ζ(r) component of the infinitesimal coaction D_r(e); in the f-alphabet it strips a leading f_r. It is a derivation, kills ζ(2) and satisfies ∂_r ζ(r) = 1.",
+                   "Canonical for r ≤ 9; from r = 11 on it depends on the basis of the Lie coalgebra L_r (here the Data Mine generators)."],
+          examples={"Basic examples": ["zeta_derivative(zeta(5, 3), 5)", "zeta_derivative(zeta(3) * zeta(5), 3)", "zeta_derivative(zeta(3, 5, 3), 3)"]},
+          algorithms=MOT_CREDITS,
+          related=["mzv_motivic.zeta_coaction", "mzv_motivic.zeta_f_alphabet"], guides=["eta-zeta"]),
+
+    entry("mzv_motivic.zeta_coaction", module="wolfsymb.mzv_motivic", setup=MOTSETUP,
+          usage=[("zeta_coaction(e, r)", "the infinitesimal motivic coaction D_r(e), r odd ≥ 3, as [(h, X_h)]: D_r(e) = Σ h ⊗ X_h over the weight-r Data Mine generators h.")],
+          details=["D_r I(a0; a1…aN; aN+1) = Σ_p I^L(a_p; a_{p+1}…a_{p+r}; a_{p+r+1}) ⊗ I(a0; a1…a_p, a_{p+r+1}…aN; aN+1) on iterated integrals (shuffle-regularised), extended to products by the Leibniz rule; the left factor is read modulo products and ζ(2).",
+                   "Mathematica: `WolfSymbZetaCoaction[e, r]` gives Σ CircleTimes[h, X_h]."],
+          examples={"Basic examples": ["zeta_coaction(zeta(3) * zeta(5), 3)", "zeta_coaction(zeta(3, 5, 3), 3)"]},
+          algorithms=MOT_CREDITS,
+          related=["mzv_motivic.zeta_derivative"], guides=["eta-zeta"]),
+
+    entry("mzv_motivic.zeta_f_alphabet", module="wolfsymb.mzv_motivic", setup=MOTSETUP,
+          usage=[("zeta_f_alphabet(e)", "Brown's f-alphabet image φ(e) = Σ c f2^k fWord(a1, …, an).")],
+          details=["φ(ζ(2n+1)) = fWord(2n+1), φ(ζ(2)) = f2, φ(ξ) = Σ_r f_r φ(∂_r ξ), multiplicative on the Data Mine generators (products of words are shuffles); the pure f2 term of even-weight generators is chosen 0.",
+                   "Mathematica: `FWord[a1, ...]` and `F2`."],
+          examples={"Basic examples": ["zeta_f_alphabet(zeta(5, 3))", "zeta_f_alphabet(zeta(3, 5, 3))"]},
+          algorithms=MOT_CREDITS,
+          related=["mzv_motivic.from_f_alphabet", "mzv_motivic.zeta_derivative"], guides=["eta-zeta"]),
+
+    entry("mzv_motivic.from_f_alphabet", module="wolfsymb.mzv_motivic", setup=MOTSETUP,
+          usage=[("from_f_alphabet(f)", "an expression in f2 and fWord(...) back to MZVs (the inverse of zeta_f_alphabet).")],
+          examples={"Basic examples": ["from_f_alphabet(zeta_f_alphabet(zeta(3, 5, 3)))", "from_f_alphabet(-5 * function('fWord', 2)(5, 3))"]},
+          related=["mzv_motivic.zeta_f_alphabet"], guides=["eta-zeta"]),
 
     entry("hpl", [("hpl(x, m1, ..., mk)", "the harmonic polylogarithm H(m₁,…,m_k; x) as an expression (letters −1, 0, 1).")],
           details=["L0 rules: empty word → 1; all-zero words → logᵏ x/k!; H(w; 0) = 0; H(−1; x) = log(1+x), H(1; x) = −log(1−x); at x = ±1 MZVs and Euler sums.",

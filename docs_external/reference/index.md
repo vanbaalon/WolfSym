@@ -555,6 +555,16 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`multistart_minimum`](multistart_minimum.md) — Run reproducible local searches and return labeled candidates.
 - [`MultistartResult`](MultistartResult.md) — A reproducible collection of local search results.
 - [`mzv`](mzv.md) — the multiple zeta value or Euler sum with indices s (negative = alternating slot); depth 1 keeps the alternating meaning.
+- [`mzv_motivic.from_f_alphabet`](mzv_motivic.from_f_alphabet.md) — an expression in f2 and fWord(...) back to MZVs (the inverse of zeta_f_alphabet).
+- [`mzv_motivic.is_single_valued`](mzv_motivic.is_single_valued.md) — whether e lies in the algebra of single-valued MZVs.
+- [`mzv_motivic.to_zeta_sv`](mzv_motivic.to_zeta_sv.md) — e (a polynomial in MZVs, weight-0 symbols as coefficients) in the single-valued basis: products of zetaSV(g), g the odd-weight Data Mine generators.
+- [`mzv_motivic.zeta_coaction`](mzv_motivic.zeta_coaction.md) — the infinitesimal motivic coaction D_r(e), r odd ≥ 3, as [(h, X_h)]: D_r(e) = Σ h ⊗ X_h over the weight-r Data Mine generators h.
+- [`mzv_motivic.zeta_derivative`](mzv_motivic.zeta_derivative.md) — Brown's derivation ∂_r (r odd ≥ 3), "the derivative with respect to ζ(r)": an MZV expression of weight (weight − r).
+- [`mzv_motivic.zeta_f_alphabet`](mzv_motivic.zeta_f_alphabet.md) — Brown's f-alphabet image φ(e) = Σ c f2^k fWord(a1, …, an).
+- [`mzv_motivic.zeta_sv`](mzv_motivic.zeta_sv.md) — the single-valued MZV zetaSV(s1, …, sk) = sv(ζ(s1, …, sk)) as an expression.
+- [`mzv_motivic.zeta_sv_expand`](mzv_motivic.zeta_sv_expand.md) — every zetaSV(...) in e written in ordinary MZVs (Data Mine basis), expanded.
+- [`mzv_motivic.zeta_sv_generators`](mzv_motivic.zeta_sv_generators.md) — the odd-weight Data Mine generators of weight ≤ w; zetaSV of them, and their products, span the single-valued MZVs.
+- [`mzv_motivic.zeta_sv_numeric`](mzv_motivic.zeta_sv_numeric.md) — the value of e (zetaSV and MZVs), a certified Arb ball.
 - [`N`](N.md) — e as a certified numerical enclosure with 20 digits (symbolic parts stay exact).
 - [`names`](names.md) — the function names matching a glob pattern (`*`, `?`), case-insensitive, aliases included.
 - [`NCElement`](NCElement.md) — an element of a noncommutative algebra: a sum of coefficient × word, always in normal form.

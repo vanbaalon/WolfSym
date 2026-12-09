@@ -52,6 +52,31 @@ integer power k it takes `n − (k − 1) v`. Valuations are exact for η: `eta(
 `−max{|s_j| : k − j ≤ −m}` for m ≤ 0 and 0 for m ≥ 1. Under a negative power of a sum that contains η, the
 plan reports `"Exact" -> False` (it used an estimate), but `laurent` still computes the valuation exactly.
 
+## Single-valued and motivic MZVs
+
+Brown's single-valued map sv is a ring homomorphism on MZVs with sv(ζ(2)) = 0 and sv(ζ(2n+1)) = 2ζ(2n+1).
+WolfSymb computes it exactly through the motivic coaction and the f-alphabet (`wolfsymb.mzv_motivic`, C++
+`cpp/mzv/svmzv.*`). Words keep the WolfSymb order, s1 on the largest index; Brown writes the reverse, so his
+ζ_sv(3,5) is `zeta_sv(5, 3)` here.
+
+| Python | Mathematica | What it does |
+|---|---|---|
+| `zeta_sv(5, 3)` | `ZetaSV[5, 3]` | the single-valued MZV, as an expression |
+| `zeta_sv_expand(e)` | `WolfSymbFromZetaSV[e]` | ζ_sv in ordinary MZVs: `zeta_sv(5, 3)` → −10 ζ(3) ζ(5) |
+| `to_zeta_sv(e)` | `WolfSymbToZetaSV[e]` | MZVs in the single-valued basis (products of ζ_sv of the odd-weight generators); E_NOT_SINGLE_VALUED otherwise |
+| `zeta_sv_numeric(e, d)` | `WolfSymbZetaSVN[e, d]`, `N[ZetaSV[...], d]` | numerical values with Arb |
+| `is_single_valued(e)` | `WolfSymbSingleValuedQ[e]` | membership in the single-valued algebra |
+| `zeta_derivative(e, r)` | `WolfSymbZetaDerivative[e, r]` | Brown's derivation ∂_r, "the derivative with respect to ζ(r)" (r odd ≥ 3) |
+| `zeta_coaction(e, r)` | `WolfSymbZetaCoaction[e, r]` | the infinitesimal coaction D_r(e) = Σ h ⊗ X_h over the weight-r generators |
+| `zeta_f_alphabet(e)`, `from_f_alphabet(f)` | `WolfSymbFAlphabet`, `WolfSymbFromFAlphabet` | Brown's f-alphabet: ζ(5,3) → −5 f5 f3 (`fWord(5, 3)`, Mathematica `FWord[5, 3]`, f2 as `F2`) |
+
+The derivations ∂_r for r ≤ 9 are canonical. From r = 11 on they depend on the basis chosen for the Lie
+coalgebra L_r; WolfSymb uses the Data Mine generators. The pure f2 term of an even-weight generator's
+f-alphabet image is a free choice, taken as 0. None of these choices affects sv. The results are checked
+against Brown's published values (ζ_sv(3,5) = −10 ζ(3)ζ(5), and ζ_sv(3,5,3)), and the coaction of a word agrees
+with that of its reduction. Through weight 18, a single-valued value takes at most a few tenths of a second
+cold and is memoised afterwards.
+
 ## Refusals and statistics
 
 A refused request is **never** answered by a number. In Python a refusal raises an exception carrying the code.
@@ -81,6 +106,7 @@ the following counters:
 | `E_ETA_TABLES` | The reduction table for a weight ≥ 10 is neither loaded nor on disk, and table builds are off (the default for the Mathematica bridge). | Run `wolfsymb zeta-tables build W` once, or pass `"AllowSlow" -> True`. |
 | `E_ETA_DIVERGENT` | You asked to reduce an MZV whose first index is 1. | Pass `"Regularization" -> "Stuffle"` or `"Shuffle"`. |
 | `E_ETA_POLE` | You called `WolfSymbEtaSmallU` with m ≤ 0, which has a pole and would have to drop it. | Use `WolfSymbEtaTaylorArray`, which returns Laurent coefficients with the valuation. |
+| `E_NOT_SINGLE_VALUED` | `to_zeta_sv` was given an expression outside the single-valued algebra. | Check the input with `is_single_valued`; π² and ζ(5,3) alone, for example, are not single-valued. |
 | `E_ETA_DEPTH` | A coefficient beyond the computed order was requested, or a denominator vanishes to every computed order. | Ask for a higher order, or check that the denominator is nonzero. |
 
 ## Reduction tables

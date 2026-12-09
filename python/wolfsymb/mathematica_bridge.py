@@ -29,6 +29,9 @@ s1 on the largest summation index; "output" holds Mathematica InputForm text, MZ
   {"op": "zeta_n", "exprs": [e, ...], "digits": d}         Arb values of MZV packets (MZVs evaluated in one batch)
   {"op": "eta_stats"} / {"op": "eta_stats_reset"}          counters of the MZV/eta layer and of this bridge
   {"op": "zeta_set_max_weight", "weight": w}               the runtime MZV weight cap (one source: the C++ kernel)
+  {"op": "zeta_motivic", "fn": f, "expr": e, ...}          single-valued and motivic MZVs (wolfsymb.mzv_motivic): f =
+                                                           "expand", "to_sv", "is_sv", "numeric" (digits),
+                                                           "derivative" (r), "coaction" (r), "f_alphabet", "from_f"
 Every eta/MZV request may carry "index_order": "LargestFirst" (default) or "SmallestFirst" (input words reversed;
 output MZVs are always WolfSymb`MZV[s1, ...] with s1 on the largest index), "reduce": false (unreduced MZVs, no
 tables needed), "max_weight": c (drop terms of MZV weight > c inside the engine) and "allow_slow": true (permit
@@ -52,7 +55,7 @@ _NOTHING = object()
 _ETA_OPS = ("eta_small", "eta_small_batch", "eta_large", "eta_eval", "eta_canonical", "eta_shift", "eta_diff",
             "eta_sigma", "eta_analytic_split", "eta_half_shift_R", "zeta_reduce", "zeta_basis", "eta_taylor_array",
             "eta_laurent", "eta_plan", "eta_zhukovsky", "eta_check", "zeta_check", "zeta_n", "eta_stats",
-            "eta_stats_reset", "zeta_set_max_weight")
+            "eta_stats_reset", "zeta_set_max_weight", "zeta_motivic")
 
 
 def _max_mzv_weight() -> int:
@@ -111,7 +114,12 @@ def _mma(e) -> str:
     """Mathematica text with the stable, context-qualified MZV head WolfSymb`MZV (s1 on the largest index)."""
     import re
     from . import api
-    return re.sub(r"(?<![`\w])MZV\[", "WolfSymb`MZV[", api.to_mathematica(e))
+    text = re.sub(r"(?<![`\w])MZV\[", "WolfSymb`MZV[", api.to_mathematica(e))
+    if "zetaSV[" in text or "fWord[" in text or "f2" in text:
+        text = re.sub(r"(?<![`\w])zetaSV\[", "WolfSymb`ZetaSV[", text)
+        text = re.sub(r"(?<![`\w])fWord\[", "WolfSymb`FWord[", text)
+        text = re.sub(r"(?<![`\w$])f2(?![\w$])", "WolfSymb`F2", text)
+    return text
 
 
 def to_mathematica_text(v, figure_dir=None) -> str:
@@ -346,6 +354,29 @@ class Session:
             T = api.from_mathematica(str(req["T"])) if req.get("T") is not None else None
             vals = [_mma(zeta_reduce(zeta(*w), regularization=reg, T=T)) for w in words]
             return {"ok": True, "output": "{" + ", ".join(vals) + "}"}
+        if op == "zeta_motivic":
+            # single-valued and motivic MZVs (wolfsymb.mzv_motivic; C++ cpp/mzv/svmzv.hpp)
+            from . import mzv_motivic as mm
+            fn = str(req["fn"])
+            expr = api.from_mathematica(str(req["expr"]))
+            if fn == "expand":
+                return {"ok": True, "output": _mma(mm.zeta_sv_expand(expr))}
+            if fn == "to_sv":
+                return {"ok": True, "output": _mma(mm.to_zeta_sv(expr))}
+            if fn == "is_sv":
+                return {"ok": True, "output": "True" if mm.is_single_valued(expr) else "False"}
+            if fn == "numeric":
+                return {"ok": True, "output": to_mathematica_text(mm.zeta_sv_numeric(expr, int(req.get("digits", 30))))}
+            if fn == "derivative":
+                return {"ok": True, "output": _mma(mm.zeta_derivative(expr, int(req["r"])))}
+            if fn == "coaction":
+                pairs = mm.zeta_coaction(expr, int(req["r"]))
+                return {"ok": True, "output": "{" + ", ".join("{" + _mma(h) + ", " + _mma(x) + "}" for h, x in pairs) + "}"}
+            if fn == "f_alphabet":
+                return {"ok": True, "output": _mma(mm.zeta_f_alphabet(expr))}
+            if fn == "from_f":
+                return {"ok": True, "output": _mma(mm.from_f_alphabet(expr))}
+            raise ValueError(f"unknown zeta_motivic function {fn!r}")
         if op == "zeta_check":
             return {"ok": True, "output": repr(_core.zeta_reduce_check(_words_in(req, req["words"]), int(req.get("digits", 30))))}
         if op == "zeta_n":

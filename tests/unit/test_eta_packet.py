@@ -89,4 +89,4 @@ def test_regularised_reduction():
 def test_one_version_everywhere():
     import wolfsymb
     from wolfsymb import _core
-    assert _core.version() == wolfsymb.__version__ == "0.4.0"
+    assert _core.version() == wolfsymb.__version__ == "0.5.0"
