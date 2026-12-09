@@ -239,26 +239,36 @@ def zeta(*s):
 
 
 @_accepts_budget
-def zeta_reduce(e, even_basis: str = "pi") -> Expr:
+def zeta_reduce(e, even_basis: str = "pi", regularization: str | None = None, T=None) -> Expr:
     """Reduce every multiple zeta value in e (an expression or a series) to the basis (FacetIR zetaReduce).
 
     Uses all double shuffle relations, Hoffman's relation and duality, weight by
-    weight (up to weight 14); the result is a polynomial in pi^2 (or zeta(2) with
+    weight (up to zeta_max_weight(), 20 by default); the result is a polynomial in pi^2 (or zeta(2) with
     even_basis="zeta") and the irreducibles zeta(3), zeta(5), zeta(5, 3), ...
     Alternating (Euler) sums such as mzv(-1) or zeta(-2, 1) are reduced up to
     weight 8 in a basis containing log(2); then every value in e uses that basis.
+
+    Divergent words (s1 = 1, the largest summation index) are refused (E_ETA_DIVERGENT) unless
+    `regularization` is "stuffle" (harmonic, zeta(1) = T; T = EulerGamma, the default, is the eta
+    convention of dropping log N) or "shuffle" (iterated integrals, zeta(1) = T; T = 0 by default).
     """
     if isinstance(e, _core.Series):
-        return e.map_coefficients(lambda c: _core.zeta_reduce(c, even_basis))
+        return e.map_coefficients(lambda c: zeta_reduce(c, even_basis, regularization, T))
     if isinstance(e, SeriesSum):
-        return SeriesSum([zeta_reduce(part, even_basis) for part in e.parts])
-    return _core.zeta_reduce(_as_expr(e), even_basis)
+        return SeriesSum([zeta_reduce(part, even_basis, regularization, T) for part in e.parts])
+    if regularization is None:
+        return _core.zeta_reduce(_as_expr(e), even_basis)
+    x = _as_expr(e)
+    if T is None:
+        T = _core.constant("EulerGamma", x.context) if regularization == "stuffle" else 0
+    return _core.zeta_reduce_regularized(x, regularization, _as_expr(T, x.context), even_basis)
 
 
 def zeta_basis(weight: int, alternating: bool = False) -> list:
     """The irreducible MZVs (as index tuples) of weight <= `weight` used by zeta_reduce;
     alternating=True gives the basis of Euler sums (negative index = alternating slot)."""
-    return [tuple(w) for w in _core.zeta_generators(weight, 2 if alternating else 1)]
+    gens = _core.zeta_generators(weight, 2 if alternating else 1)  # every generator loaded so far
+    return [tuple(w) for w in gens if sum(map(abs, w)) <= weight]
 
 
 def mzv(*s):

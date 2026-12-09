@@ -18,8 +18,24 @@ s1 on the largest summation index; "output" holds Mathematica InputForm text, MZ
   {"op": "zeta_basis", "weight": w}                        the irreducible MZVs of weight <= w, as a list of words
   {"op": "eta_reflect", "word": w, "form": f}               eta(u, w) via eta(-u, .) (f "minus_u") or eta(-u + I, .)
                                                            (f "minus_u_plus_i"), etaPeriodic[k, u] and MZVs
-Requests whose MZV weight (|w| + order for eta_small) needs reduction tables that are not on disk yet, or exceeds
-the supported maximum 18, answer E_ETA_WEIGHT (the first is overridden by "allow_slow": true).
+  {"op": "eta_taylor_array", "items": [[w, m, n], ...]}    Laurent coefficients of eta(u + I m, w) at u = 0 through
+                                                           u^n (poles included), one C++ packet per (w, m)
+  {"op": "eta_laurent", "expr": e, "order": n}             the Laurent series of e (rational in u, eta, exp, log)
+                                                           with the minimal depth per factor and truncated products
+  {"op": "eta_plan", "expr": e, "order": n}                that minimal depth per eta(u + I m, w), without computing
+  {"op": "eta_zhukovsky", "series": [[v, [c...]], ...], "kmax": K}   [h^k] sum_r h^r f_r(w + h/w)
+  {"op": "eta_check", "word": w, "shift": m, "order": n}   exactness self-check of a packet against Arb
+  {"op": "zeta_check", "words": [w, ...]}                  numeric check of the reductions
+  {"op": "zeta_n", "exprs": [e, ...], "digits": d}         Arb values of MZV packets (MZVs evaluated in one batch)
+  {"op": "eta_stats"} / {"op": "eta_stats_reset"}          counters of the MZV/eta layer and of this bridge
+  {"op": "zeta_set_max_weight", "weight": w}               the runtime MZV weight cap (one source: the C++ kernel)
+Every eta/MZV request may carry "index_order": "LargestFirst" (default) or "SmallestFirst" (input words reversed;
+output MZVs are always WolfSymb`MZV[s1, ...] with s1 on the largest index), "reduce": false (unreduced MZVs, no
+tables needed), "max_weight": c (drop terms of MZV weight > c inside the engine) and "allow_slow": true (permit
+building a missing reduction table, minutes to hours). Refusals are errors, never zeros: E_ETA_WEIGHT (above the
+cap), E_ETA_TABLES (table not cached and builds not allowed), E_ETA_DIVERGENT, E_ETA_POLE, E_ETA_DEPTH; the
+error's data lists every rejected item with its word, shift, depth, weight and the fix. Nothing falls back to
+another backend.
 """
 
 from __future__ import annotations
@@ -32,18 +48,70 @@ import tempfile
 __all__ = ["Session", "to_mathematica_text", "wfunctions", "main"]
 
 _NOTHING = object()
-_MAX_MZV_WEIGHT = 20  # kMaxZetaWeight of cpp/mzv/reduce.hpp
+
+_ETA_OPS = ("eta_small", "eta_small_batch", "eta_large", "eta_eval", "eta_canonical", "eta_shift", "eta_diff",
+            "eta_sigma", "eta_analytic_split", "eta_half_shift_R", "zeta_reduce", "zeta_basis", "eta_taylor_array",
+            "eta_laurent", "eta_plan", "eta_zhukovsky", "eta_check", "zeta_check", "zeta_n", "eta_stats",
+            "eta_stats_reset", "zeta_set_max_weight")
+
+
+def _max_mzv_weight() -> int:
+    """The MZV weight cap: read from the C++ kernel (zeta_max_weight), its only source."""
+    from . import _core
+    return _core.zeta_max_weight()
 
 
 def _mzv_tables_cached(weight: int) -> bool:
-    """Whether zeta_reduce can answer a weight-`weight` request without building tables (weights below 10 are
-    recomputed in milliseconds; weight w >= 10 is read from ~/.cache/wolfsymb/zeta-v1-L1-w<w>.txt, written once)."""
-    import os
-    from pathlib import Path
-    if os.environ.get("WOLFSYMB_NO_CACHE"):
-        return weight < 10
-    base = Path(os.environ.get("WOLFSYMB_CACHE_DIR") or Path.home() / ".cache" / "wolfsymb")
-    return all((base / f"zeta-v1-L1-w{w}.txt").exists() for w in range(10, weight + 1))
+    """Whether a weight-`weight` reduction needs no table build (the C++ kernel decides: loaded, on disk, or < 10)."""
+    from . import _core
+    return _core.zeta_tables_cached(int(weight))
+
+
+class _Rejected(Exception):
+    """One or more requests refused before any computation; payload has the per-item details."""
+
+    def __init__(self, payload):
+        super().__init__(payload["message"])
+        self.payload = payload
+
+
+def _weight_problem(weight: int, allow_slow: bool):
+    """(code, reason, fix) when a reduced result of MZV weight `weight` cannot be produced now, else None."""
+    cap = _max_mzv_weight()
+    if weight > cap:
+        return ("E_ETA_WEIGHT", f"MZV weight {weight} exceeds the cap {cap}",
+                f'raise the cap (WolfSymbSetMaxWeight[{weight}], then build the tables), pass "Reduce" -> False, '
+                f'or a "MaxWeight" <= {cap}')
+    if not allow_slow and not _mzv_tables_cached(weight):
+        return ("E_ETA_TABLES", f"the reduction tables up to weight {weight} are not cached",
+                f"build them once (`wolfsymb zeta-tables build {weight}`, or \"AllowSlow\" -> True), "
+                f'or pass "Reduce" -> False')
+    return None
+
+
+def _reject(items) -> dict:
+    """The error payload of rejected items [{index, word, shift, depth, weight, code, reason, fix}]."""
+    first = items[0]
+    codes = sorted({it["code"] for it in items})
+    msg = (f"{len(items)} request(s) refused ({', '.join(codes)}); first: word {first.get('word')}, shift "
+           f"{first.get('shift')}, depth {first.get('depth')}: {first['reason']}")
+    return {"code": first["code"], "message": msg, "hint": first["fix"], "data": {"rejected": items}}
+
+
+def _words_in(req: dict, words):
+    """Input words in the kernel's order (s1 on the largest index)."""
+    order = str(req.get("index_order", "LargestFirst"))
+    if order not in ("LargestFirst", "SmallestFirst"):
+        raise ValueError(f'index_order must be "LargestFirst" or "SmallestFirst", not {order!r}')
+    words = [[int(a) for a in w] for w in words]
+    return [w[::-1] for w in words] if order == "SmallestFirst" else words
+
+
+def _mma(e) -> str:
+    """Mathematica text with the stable, context-qualified MZV head WolfSymb`MZV (s1 on the largest index)."""
+    import re
+    from . import api
+    return re.sub(r"(?<![`\w])MZV\[", "WolfSymb`MZV[", api.to_mathematica(e))
 
 
 def to_mathematica_text(v, figure_dir=None) -> str:
@@ -191,96 +259,195 @@ class Session:
         """Messages of this request: the interpreter's per-statement ones and any raised outside it."""
         return self.it.warning_payloads[before:] + [m.to_dict() for m in seen]
 
+    def _count(self, key: str, by: float = 1.0) -> None:
+        from . import _core
+        _core.zeta_stats_count("bridge_" + key, by)
+
+    def _algebra(self, req: dict):
+        from .api import symbol
+        from .eta import EtaAlgebra
+        var_name = str(req.get("var", "u"))
+        u = symbol(var_name)
+        conv = str(req.get("convention", "QSCWeakCoupling"))
+        if var_name == "u" and conv == "QSCWeakCoupling":
+            E = self._eta_algebra = getattr(self, "_eta_algebra", None) or EtaAlgebra(u)
+        else:
+            E = EtaAlgebra(u, convention=conv)
+        return E, u
+
     def eta_op(self, op: str, req: dict) -> dict:
-        """The eta-algebra ops of the Mathematica package."""
-        from decimal import Decimal
-        from . import api
-        from .api import I, eta, symbol, zeta, zeta_reduce
-        from .eta import EtaAlgebra, eval_words
+        """The eta-algebra and MZV ops of the Mathematica package (every computation is in the C++ kernel)."""
+        import time
+        from . import _core
+        allow_slow = bool(req.get("allow_slow"))
+        t0 = time.perf_counter()
+        self._count("requests_" + op)
+        _core.set_zeta_table_builds(allow_slow)
         try:
-            # A request whose tables are not cached starts a build that takes very long (about 15 minutes at weight 16-17,
-            # longer above); weights above the supported maximum are refused. Both need "allow_slow" or are errors.
-            if op == "zeta_reduce":
-                weights = [sum(map(abs, map(int, w))) for w in req["words"]]
-            elif op == "eta_small":
-                weights = [sum(map(abs, map(int, req["word"]))) + int(req["order"])]
-            elif op == "eta_small_batch":
-                weights = [sum(map(abs, map(int, item[0]))) + int(item[2]) for item in req["items"]]
-            else:
-                weights = []
-            if weights and max(weights) > _MAX_MZV_WEIGHT:
-                return {"ok": False, "error": {"code": "E_ETA_WEIGHT", "message":
-                        f"MZV weight {max(weights)} exceeds the supported maximum {_MAX_MZV_WEIGHT}"}}
-            if weights and not _mzv_tables_cached(max(weights)) and not req.get("allow_slow"):
-                return {"ok": False, "error": {"code": "E_ETA_WEIGHT", "message":
-                        f"the reduction tables for MZV weight {max(weights)} are not cached; "
-                        'pass "allow_slow": true to build them (very slow, once per machine)'}}
-            if op == "zeta_basis":
-                from .api import zeta_basis
-                w = int(req["weight"])
-                if w > _MAX_MZV_WEIGHT:
-                    return {"ok": False, "error": {"code": "E_ETA_WEIGHT", "message": f"weight {w} exceeds {_MAX_MZV_WEIGHT}"}}
-                return {"ok": True, "output": "{" + ", ".join("{" + ", ".join(map(str, b)) + "}" for b in zeta_basis(w)) + "}"}
-            if op == "zeta_reduce":
-                vals = [api.to_mathematica(zeta_reduce(zeta(*map(int, w)))) for w in req["words"]]
-                return {"ok": True, "output": "{" + ", ".join(vals) + "}"}
-            if op == "eta_eval":
-                digits = int(req.get("digits", 30))
-                words = [[int(a) for a in w] for w in req["words"]]
-                pts = [api.from_mathematica(str(p)) for p in req["points"]]
-                mat = eval_words(words, pts, digits=digits)
-                def _fmt(s: str) -> str:
-                    parts = s.lower().split("e")
-                    return parts[0] + f"`{digits}" + ("*^" + parts[1] if len(parts) > 1 else "")
-                rows = []
-                for row in mat:
-                    cells = [_fmt(re) if Decimal(im) == 0 else f"({_fmt(re)} + {_fmt(im)}*I)" for re, im, _ in row]
-                    rows.append("{" + ", ".join(cells) + "}")
-                return {"ok": True, "output": "{" + ", ".join(rows) + "}"}
-            var_name = str(req.get("var", "u"))
-            u = symbol(var_name)
-            conv = str(req.get("convention", "QSCWeakCoupling"))
-            if var_name == "u" and conv == "QSCWeakCoupling":
-                E = self._eta_algebra = getattr(self, "_eta_algebra", None) or EtaAlgebra(u)
-            else:
-                E = EtaAlgebra(u, convention=conv)
-            if op == "eta_small_batch":
-                out_items = []
-                for w_raw, sh_raw, n_raw in req["items"]:
-                    w_i = [int(a) for a in w_raw]
-                    sh_i = int(sh_raw)
-                    n_i = int(n_raw)
-                    s = E.small_u(eta(u + sh_i * I, *w_i), order=n_i)
-                    out_items.append("{" + ", ".join(api.to_mathematica(s.coefficient(k)) for k in range(n_i + 1)) + "}")
-                return {"ok": True, "output": "{" + ", ".join(out_items) + "}"}
-            if op in ("eta_canonical", "eta_shift", "eta_diff", "eta_sigma", "eta_analytic_split", "eta_half_shift_R"):
-                expr = api.from_mathematica(str(req["expr"]))
-                if op == "eta_canonical":
-                    res = E.canonical(expr)
-                elif op == "eta_shift":
-                    res = E.shift(expr, api.from_mathematica(str(req["delta"])))
-                elif op == "eta_diff":
-                    res = expr
-                    for _ in range(int(req.get("n", 1))):
-                        res = E.diff(res)
-                elif op == "eta_sigma":
-                    res = E.Sigma(expr)
-                elif op == "eta_analytic_split":
-                    line_im = api.from_mathematica(str(req.get("line_im", "0")))
-                    p, m = E.analytic_split(expr, line_im=line_im)
-                    return {"ok": True, "output": "{" + api.to_mathematica(p) + ", " + api.to_mathematica(m) + "}"}
-                else:
-                    line_im = api.from_mathematica(str(req.get("line_im", "0")))
-                    res = E.half_shift_R(expr, line_im=line_im)
-                return {"ok": True, "output": api.to_mathematica(res)}
-            word = [int(a) for a in req["word"]]
-            n = int(req["order"])
-            if op == "eta_small":
-                s = E.small_u(eta(u + int(req.get("shift", 1)) * I, *word), order=n)
-                return {"ok": True, "output": "{" + ", ".join(api.to_mathematica(s.coefficient(k)) for k in range(n + 1)) + "}"}
-            return {"ok": True, "output": _series(E.large_u(eta(u, *word), order=n))}
+            out = self._eta_op(op, req, allow_slow)
+        except _Rejected as rej:
+            out = {"ok": False, "error": rej.payload}
         except Exception as ex:  # noqa: BLE001
-            return {"ok": False, "error": {"code": "E_ETA", "message": f"{type(ex).__name__}: {ex}"}}
+            code = getattr(ex, "code", None)
+            code = code if isinstance(code, str) and code.startswith("E_") and code != "E_PYTHON" else "E_ETA"
+            out = {"ok": False, "error": {"code": code, "message": f"{type(ex).__name__}: {ex}"}}
+        finally:
+            _core.set_zeta_table_builds(True)
+        if not out.get("ok"):
+            self._count("refused_" + out["error"]["code"])
+        self._count("seconds_" + op, time.perf_counter() - t0)
+        return out
+
+    def _eta_op(self, op: str, req: dict, allow_slow: bool) -> dict:
+        from decimal import Decimal
+        from . import _core, api
+        from .api import I, eta, zeta, zeta_reduce
+        from .eta import eval_words
+        reduce_eta = req.get("reduce", True) is not False
+        max_weight = req.get("max_weight")
+        mw = -1 if max_weight is None else int(max_weight)
+
+        def check_items(items):  # items: [(index, word, shift, depth, weight)]; reduced requests only
+            bad = []
+            for idx, w, m, n, weight in items:
+                if not reduce_eta:
+                    continue
+                need = weight if mw < 0 else min(weight, mw)
+                problem = _weight_problem(need, allow_slow)
+                if problem:
+                    bad.append({"index": idx, "word": w, "shift": m, "depth": n, "weight": need, "code": problem[0],
+                                "reason": problem[1], "fix": problem[2]})
+            if bad:
+                raise _Rejected(_reject(bad))
+
+        if op == "eta_stats":
+            stats = dict(_core.zeta_stats())
+            stats["fallbacks"] = 0  # no op changes backend: refusals are errors
+            stats["tables_cached_through"] = max((w for w in range(2, _max_mzv_weight() + 1) if _mzv_tables_cached(w)),
+                                                 default=0)
+            num = lambda v: str(int(v)) if float(v).is_integer() else f"{float(v):.6f}"
+            rules = ", ".join(f'"{k}" -> {num(v)}' for k, v in sorted(stats.items()))
+            return {"ok": True, "output": "<|" + rules + "|>"}
+        if op == "eta_stats_reset":
+            _core.zeta_stats_reset()
+            return {"ok": True, "output": "Null"}
+        if op == "zeta_set_max_weight":
+            _core.set_zeta_max_weight(int(req["weight"]))
+            return {"ok": True, "output": str(_core.zeta_max_weight())}
+        if op == "zeta_basis":
+            from .api import zeta_basis
+            w = int(req["weight"])
+            check_items([(None, None, None, None, w)])
+            return {"ok": True, "output": "{" + ", ".join("{" + ", ".join(map(str, b)) + "}" for b in zeta_basis(w)) + "}"}
+        if op == "zeta_reduce":
+            words = _words_in(req, req["words"])
+            reg = req.get("regularization")
+            check_items([(i, w, None, None, sum(map(abs, w))) for i, w in enumerate(words)])
+            T = api.from_mathematica(str(req["T"])) if req.get("T") is not None else None
+            vals = [_mma(zeta_reduce(zeta(*w), regularization=reg, T=T)) for w in words]
+            return {"ok": True, "output": "{" + ", ".join(vals) + "}"}
+        if op == "zeta_check":
+            return {"ok": True, "output": repr(_core.zeta_reduce_check(_words_in(req, req["words"]), int(req.get("digits", 30))))}
+        if op == "zeta_n":
+            digits = int(req.get("digits", 30))
+            vals = [api.evaluate(api.from_mathematica(str(x)), backend="arb", digits=digits) for x in req["exprs"]]
+            return {"ok": True, "output": "{" + ", ".join(to_mathematica_text(v) for v in vals) + "}"}
+        if op == "eta_eval":
+            digits = int(req.get("digits", 30))
+            words = _words_in(req, req["words"])
+            pts = [api.from_mathematica(str(p)) for p in req["points"]]
+            mat = eval_words(words, pts, digits=digits)
+            def _fmt(s: str) -> str:
+                parts = s.lower().split("e")
+                return parts[0] + f"`{digits}" + ("*^" + parts[1] if len(parts) > 1 else "")
+            rows = []
+            for row in mat:
+                cells = [_fmt(re) if Decimal(im) == 0 else f"({_fmt(re)} + {_fmt(im)}*I)" for re, im, _ in row]
+                rows.append("{" + ", ".join(cells) + "}")
+            return {"ok": True, "output": "{" + ", ".join(rows) + "}"}
+        E, u = self._algebra(req)
+        if op in ("eta_small", "eta_small_batch"):
+            # Taylor coefficients [u^0..u^n] of eta(u + I m, w), m >= 1, through the C++ packets.
+            raw = [[req["word"], req.get("shift", 1), req["order"]]] if op == "eta_small" else req["items"]
+            words = _words_in(req, [r[0] for r in raw])
+            items = [(i, w, int(r[1]), int(r[2]), sum(map(abs, w)) + int(r[2])) for i, (w, r) in enumerate(zip(words, raw))]
+            poles = [{"index": i, "word": w, "shift": m, "depth": n, "weight": wt, "code": "E_ETA_POLE",
+                      "reason": f"eta(u + I {m}, ...) has a pole at u = 0; this function returns [u^0..u^n] only",
+                      "fix": "use WolfSymbEtaTaylorArray (Laurent coefficients with the valuation)"}
+                     for i, w, m, n, wt in items if m < 1]
+            if poles:
+                raise _Rejected(_reject(poles))
+            check_items(items)
+            out = []
+            for _, w, m, n, _ in items:
+                s = E.taylor(w, m, n, reduce=reduce_eta, max_weight=max_weight)
+                out.append("{" + ", ".join(_mma(c) for c in s.coefficients()) + "}")
+            return {"ok": True, "output": out[0] if op == "eta_small" else "{" + ", ".join(out) + "}"}
+        if op == "eta_taylor_array":
+            raw = req["items"]
+            words = _words_in(req, [r[0] for r in raw])
+            items = [(i, w, int(r[1]), int(r[2]), sum(map(abs, w)) + int(r[2])) for i, (w, r) in enumerate(zip(words, raw))]
+            check_items(items)
+            deepest = {}
+            for _, w, m, n, _ in items:  # one packet per (word, shift), at the largest depth asked
+                deepest[(tuple(w), m)] = max(n, deepest.get((tuple(w), m), n))
+            packets = {k: E.taylor(list(k[0]), k[1], n, reduce=reduce_eta, max_weight=max_weight) for k, n in deepest.items()}
+            rows = []
+            for _, w, m, n, _ in items:
+                s = packets[(tuple(w), m)]
+                v = s.valuation
+                coeffs = [s.coefficient(k) for k in range(v, n + 1)]
+                rows.append("{" + str(v) + ", {" + ", ".join(_mma(c) for c in coeffs) + "}}")
+            return {"ok": True, "output": "{" + ", ".join(rows) + "}"}
+        if op in ("eta_laurent", "eta_plan"):
+            expr = api.from_mathematica(str(req["expr"]))
+            order = int(req["order"])
+            plan = E.depth_plan(expr, order, max_weight=max_weight)
+            if op == "eta_plan":
+                def word_text(w):
+                    w = list(w)[::-1] if req.get("index_order") == "SmallestFirst" else list(w)
+                    return "{" + ", ".join(map(str, w)) + "}"
+                ents = ["<|" + f'"Word" -> {word_text(e["word"])}, "Shift" -> {e["shift"]}, "Depth" -> {e["order"]}, '
+                        f'"Valuation" -> {e["valuation"]}, "Weight" -> {e["weight"]}, '
+                        f'"WeightCapped" -> {"True" if e["weight_capped"] else "False"}' + "|>" for e in plan["entries"]]
+                return {"ok": True, "output": "<|" + f'"Entries" -> {{{", ".join(ents)}}}, "Exact" -> '
+                        f'{"True" if plan["exact"] else "False"}, "MaxWeightNeeded" -> {plan["max_weight_needed"]}' + "|>"}
+            check_items([(i, list(e["word"]), e["shift"], e["order"], e["weight"]) for i, e in enumerate(plan["entries"])])
+            s = E.laurent(expr, order, reduce=reduce_eta, max_weight=max_weight)
+            return {"ok": True, "output": "{" + str(s.valuation) + ", {" + ", ".join(_mma(c) for c in s.coefficients()) + "}}"}
+        if op == "eta_zhukovsky":
+            series = [E.from_coefficients(int(v), [api.from_mathematica(str(c)) for c in cs]) for v, cs in req["series"]]
+            out = E.zhukovsky(series, int(req["kmax"]), max_weight=max_weight)
+            return {"ok": True, "output": "{" + ", ".join("{" + str(s.valuation) + ", {" + ", ".join(_mma(c) for c in s.coefficients()) + "}}" for s in out) + "}"}
+        if op == "eta_check":
+            w = _words_in(req, [req["word"]])[0]
+            m, n = int(req.get("shift", 1)), int(req["order"])
+            check_items([(0, w, m, n, sum(map(abs, w)) + n)])
+            s = E.taylor(w, m, n, reduce=reduce_eta)
+            return {"ok": True, "output": repr(s.check(w, m, int(req.get("digits", 30))))}
+        if op in ("eta_canonical", "eta_shift", "eta_diff", "eta_sigma", "eta_analytic_split", "eta_half_shift_R"):
+            expr = api.from_mathematica(str(req["expr"]))
+            if op == "eta_canonical":
+                res = E.canonical(expr)
+            elif op == "eta_shift":
+                res = E.shift(expr, api.from_mathematica(str(req["delta"])))
+            elif op == "eta_diff":
+                res = expr
+                for _ in range(int(req.get("n", 1))):
+                    res = E.diff(res)
+            elif op == "eta_sigma":
+                res = E.Sigma(expr)
+            elif op == "eta_analytic_split":
+                line_im = api.from_mathematica(str(req.get("line_im", "0")))
+                p, m = E.analytic_split(expr, line_im=line_im)
+                return {"ok": True, "output": "{" + _mma(p) + ", " + _mma(m) + "}"}
+            else:
+                line_im = api.from_mathematica(str(req.get("line_im", "0")))
+                res = E.half_shift_R(expr, line_im=line_im)
+            return {"ok": True, "output": _mma(res)}
+        word = _words_in(req, [req["word"]])[0]
+        n = int(req["order"])
+        return {"ok": True, "output": _series(E.large_u(eta(u, *word), order=n))}
 
     def eta_reflect_op(self, req: dict) -> dict:
         """{"op": "eta_reflect", "word": [s1..sk], "form": "minus_u" | "minus_u_plus_i", "var": "u"}:
@@ -288,19 +455,18 @@ class Session:
         from . import api
         from .eta_reflect import eta_reflect
         try:
-            word = [int(a) for a in req["word"]]
-            weight = sum(word)
-            if weight > _MAX_MZV_WEIGHT:
-                return {"ok": False, "error": {"code": "E_ETA_WEIGHT", "message":
-                        f"MZV weight {weight} exceeds the supported maximum {_MAX_MZV_WEIGHT}"}}
-            if not _mzv_tables_cached(weight) and not req.get("allow_slow"):
-                return {"ok": False, "error": {"code": "E_ETA_WEIGHT", "message":
-                        f"the reduction tables for MZV weight {weight} are not cached; "
-                        'pass "allow_slow": true to build them (very slow, once per machine)'}}
+            word = _words_in(req, [req["word"]])[0]
+            weight = sum(map(abs, word))
+            problem = _weight_problem(weight, bool(req.get("allow_slow")))
+            if problem:
+                return {"ok": False, "error": _reject([{"index": 0, "word": word, "shift": 0, "depth": 0,
+                        "weight": weight, "code": problem[0], "reason": problem[1], "fix": problem[2]}])}
             res = eta_reflect(word, u=api.symbol(str(req.get("var", "u"))), form=str(req.get("form", "minus_u")))
-            return {"ok": True, "output": api.to_mathematica(res.to_expr())}
+            return {"ok": True, "output": _mma(res.to_expr())}
         except Exception as ex:  # noqa: BLE001
-            return {"ok": False, "error": {"code": "E_ETA", "message": f"{type(ex).__name__}: {ex}"}}
+            code = getattr(ex, "code", None)
+            return {"ok": False, "error": {"code": code if isinstance(code, str) and code.startswith("E_ETA") else "E_ETA",
+                                           "message": f"{type(ex).__name__}: {ex}"}}
 
     def handle(self, req: dict) -> dict:
         op = req.get("op", "eval")
@@ -314,8 +480,7 @@ class Session:
                 out = {"ok": False, "error": {"code": "E_UNKNOWN_FUNCTION", "message": ex.args[0]}}
         elif op == "names":
             out = {"ok": True, "output": wfunctions()}
-        elif op in ("eta_small", "eta_small_batch", "eta_large", "eta_eval", "eta_canonical", "eta_shift",
-                    "eta_diff", "eta_sigma", "eta_analytic_split", "eta_half_shift_R", "zeta_reduce", "zeta_basis"):
+        elif op in _ETA_OPS:
             out = self.eta_op(op, req)
         elif op == "eta_reflect":
             out = self.eta_reflect_op(req)

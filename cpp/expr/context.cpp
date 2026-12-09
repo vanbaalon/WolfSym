@@ -4,7 +4,10 @@
 #include <new>
 #include <sstream>
 #include <stdexcept>
+#include <string_view>
 #include <thread>
+#include <unordered_map>
+#include <vector>
 
 #include "core/hash.hpp"
 #include "expr/expr.hpp"
@@ -116,10 +119,29 @@ const BuiltinInfo kBuiltins[] = {
     {Builtin::LegendreP4, "legendreP", "LegendreP", 4}, {Builtin::LegendreQ, "legendreQ", "LegendreQ", 2},
     {Builtin::LegendreQ3, "legendreQ", "LegendreQ", 3}, {Builtin::LegendreQ4, "legendreQ", "LegendreQ", 4},
 };
+// Hash indexes of the table, built once (the lookups were linear scans with string compares on every head
+// lookup by name: parsing, conversion and construction). Entries keep the table order, so the first match wins
+// as before.
+struct BuiltinIndex {
+    std::unordered_map<int, const BuiltinInfo*> by_builtin;
+    std::unordered_map<std::string_view, std::vector<const BuiltinInfo*>> by_native;
+    std::unordered_map<std::string_view, const BuiltinInfo*> by_mathematica;
+    BuiltinIndex() {
+        for (const auto& i : kBuiltins) {
+            by_builtin.try_emplace((int)i.b, &i);
+            by_native[i.native].push_back(&i);
+            by_mathematica.try_emplace(i.mathematica, &i);
+        }
+    }
+};
+const BuiltinIndex& builtin_index() {
+    static const BuiltinIndex& idx = *new BuiltinIndex;
+    return idx;
+}
 const BuiltinInfo* info(Builtin b) {
-    for (const auto& i : kBuiltins)
-        if (i.b == b) return &i;
-    return nullptr;
+    auto& m = builtin_index().by_builtin;
+    auto it = m.find((int)b);
+    return it == m.end() ? nullptr : it->second;
 }
 }  // namespace
 
@@ -128,25 +150,24 @@ const char* builtin_native_name(Builtin b) { return info(b) ? info(b)->native : 
 int builtin_arity(Builtin b) { return info(b) ? info(b)->arity : -1; }
 
 Builtin builtin_from_native(const std::string& name) {
-    for (const auto& i : kBuiltins)
-        if (name == i.native) return i.b;
-    return Builtin::None;
+    auto& m = builtin_index().by_native;
+    auto it = m.find(std::string_view(name));
+    return it == m.end() ? Builtin::None : it->second.front()->b;
 }
 
 Builtin builtin_from_native(const std::string& name, int arity) {
-    Builtin first = Builtin::None;
-    for (const auto& i : kBuiltins)
-        if (name == i.native) {
-            if (i.arity == arity) return i.b;
-            if (first == Builtin::None) first = i.b;
-        }
-    return first;
+    auto& m = builtin_index().by_native;
+    auto it = m.find(std::string_view(name));
+    if (it == m.end()) return Builtin::None;
+    for (const BuiltinInfo* i : it->second)
+        if (i->arity == arity) return i->b;
+    return it->second.front()->b;
 }
 
 Builtin builtin_from_mathematica(const std::string& name) {
-    for (const auto& i : kBuiltins)
-        if (name == i.mathematica) return i.b;
-    return Builtin::None;
+    auto& m = builtin_index().by_mathematica;
+    auto it = m.find(std::string_view(name));
+    return it == m.end() ? Builtin::None : it->second->b;
 }
 
 // ---------------------------------------------------------------- hashing
@@ -596,6 +617,17 @@ Special special_from_name(const std::string& name) {
 bool is_variadic_head_name(const std::string& name) { return special_from_name(name) != Special::None; }
 
 const Head* Context::function(const std::string& name, int arity) {
+    {
+        // Fast path: a head already declared passed every check below when it was created (built-in names are
+        // never stored under "fn:" keys, so this cannot shadow a built-in).
+        std::string slot;
+        slot.reserve(name.size() + 8);
+        slot.append("fn:").append(name).push_back('/');
+        slot.append(std::to_string(arity));
+        std::lock_guard<std::mutex> lock(heads_mu_);
+        auto it = heads_.find(slot);
+        if (it != heads_.end()) return it->second.get();
+    }
     Builtin b = builtin_from_native(name, arity);
     if (b != Builtin::None) {
         if (arity != builtin_arity(b))

@@ -8,6 +8,7 @@
 #include <flint/arith.h>
 
 #include <atomic>
+#include <shared_mutex>
 #include "core/deadline.hpp"
 #include "core/pool.hpp"
 #include "core/threads.hpp"
@@ -93,36 +94,55 @@ long eta_weight(const EtaWord& w) {
     return s;
 }
 
-std::vector<std::pair<EtaWord, long>> stuffle(const EtaWord& a, const EtaWord& b) {
-    // (a1 A) * (b1 B) = a1 (A * b) + b1 (a * B) + (a1 + b1)(A * B), memoised;
+namespace {
+using StuffleCache = std::map<std::pair<EtaWord, EtaWord>, std::vector<std::pair<EtaWord, long>>>;
+StuffleCache& stuffle_cache() {
+    static auto& cache = *new StuffleCache;  // immortal; map nodes are stable, so references stay valid
+    return cache;
+}
+std::shared_mutex& stuffle_mu() {
+    static auto& m = *new std::shared_mutex;
+    return m;
+}
+}  // namespace
+
+const std::vector<std::pair<EtaWord, long>>& stuffle_ref(const EtaWord& a, const EtaWord& b) {
+    // (a1 A) * (b1 B) = a1 (A * b) + b1 (a * B) + (a1 + b1)(A * B), memoised (readers share the lock);
     // for twisted letters the indices add and the twists multiply.
-    static auto& cache = *new std::map<std::pair<EtaWord, EtaWord>, std::vector<std::pair<EtaWord, long>>>;
-    if (a.empty()) return {{b, 1}};
-    if (b.empty()) return {{a, 1}};
     auto key = a < b ? std::make_pair(a, b) : std::make_pair(b, a);  // the product is commutative
     {
-        std::lock_guard<std::mutex> lock(words_mu());
-        auto it = cache.find(key);
-        if (it != cache.end()) return it->second;
+        std::shared_lock<std::shared_mutex> lock(stuffle_mu());
+        auto it = stuffle_cache().find(key);
+        if (it != stuffle_cache().end()) return it->second;
     }
-    std::map<EtaWord, long> acc;
-    EtaWord A(a.begin() + 1, a.end()), B(b.begin() + 1, b.end());
-    auto prepend = [&](int letter, const std::vector<std::pair<EtaWord, long>>& part) {
-        for (auto& [w, n] : part) {
-            EtaWord x;
-            x.reserve(w.size() + 1);
-            x.push_back(letter);
-            x.insert(x.end(), w.begin(), w.end());
-            acc[x] += n;
-        }
-    };
-    prepend(a[0], stuffle(A, b));
-    prepend(b[0], stuffle(a, B));
-    prepend(letter(eta_index(a[0]) + eta_index(b[0]), (a[0] < 0) == (b[0] < 0) ? 1 : -1), stuffle(A, B));
-    std::vector<std::pair<EtaWord, long>> out(acc.begin(), acc.end());
-    std::lock_guard<std::mutex> lock(words_mu());
-    cache.emplace(key, out);
-    return out;
+    std::vector<std::pair<EtaWord, long>> out;
+    if (a.empty() || b.empty()) {
+        out.push_back({a.empty() ? b : a, 1});
+    } else {
+        std::map<EtaWord, long> acc;
+        EtaWord A(a.begin() + 1, a.end()), B(b.begin() + 1, b.end());
+        auto prepend = [&](int letter, const std::vector<std::pair<EtaWord, long>>& part) {
+            for (auto& [w, n] : part) {
+                EtaWord x;
+                x.reserve(w.size() + 1);
+                x.push_back(letter);
+                x.insert(x.end(), w.begin(), w.end());
+                acc[x] += n;
+            }
+        };
+        prepend(a[0], stuffle_ref(A, b));
+        prepend(b[0], stuffle_ref(a, B));
+        prepend(letter(eta_index(a[0]) + eta_index(b[0]), (a[0] < 0) == (b[0] < 0) ? 1 : -1), stuffle_ref(A, B));
+        out.assign(acc.begin(), acc.end());
+    }
+    std::unique_lock<std::shared_mutex> lock(stuffle_mu());
+    return stuffle_cache().emplace(std::move(key), std::move(out)).first->second;
+}
+
+std::vector<std::pair<EtaWord, long>> stuffle(const EtaWord& a, const EtaWord& b) {
+    if (a.empty()) return {{b, 1}};
+    if (b.empty()) return {{a, 1}};
+    return stuffle_ref(a, b);
 }
 
 std::vector<std::map<EtaWord, Num>> eta_regularize(const EtaWord& w) {
@@ -480,8 +500,10 @@ bool contains_eta(const Expr& e, ExprMap<bool>& memo) {
 bool EtaAlgebra::MonoLess::operator()(const Mono& a, const Mono& b) const {
     size_t n = std::min(a.size(), b.size());
     for (size_t i = 0; i < n; ++i) {
-        int c = compare(a[i].first, b[i].first);
-        if (c) return c < 0;
+        if (a[i].first.get() != b[i].first.get()) {  // interned: the same base is the same node
+            int c = compare(a[i].first, b[i].first);
+            if (c) return c < 0;
+        }
         if (a[i].second != b[i].second) return a[i].second < b[i].second;
     }
     return a.size() < b.size();
@@ -501,11 +523,25 @@ struct Builder {
         if (it == parts.end()) parts.emplace(m, c);
         else it->second += c;
     }
+    void put(EtaAlgebra::Mono&& m, PF&& c) {  // no copies of the monomial or the coefficient
+        if (c.is_zero()) return;
+        auto it = parts.lower_bound(m);
+        if (it != parts.end() && !parts.key_comp()(m, it->first)) it->second += c;
+        else parts.emplace_hint(it, std::move(m), std::move(c));
+    }
     void put_all(const EtaAlgebra::Element& f, const PF& scale_by) {
         for (auto& [m, c] : f) put(m, c * scale_by);
     }
     void put_all(const EtaAlgebra::Element& f) {
         for (auto& [m, c] : f) put(m, c);
+    }
+    void merge(Builder&& o) {
+        if (parts.empty()) { parts = std::move(o.parts); return; }
+        for (auto& [m, c] : o.parts) {
+            auto it = parts.find(m);
+            if (it == parts.end()) parts.emplace(m, std::move(c));
+            else it->second += c;
+        }
     }
     EtaAlgebra::Element finish() {
         EtaAlgebra::Element out;
@@ -518,6 +554,30 @@ struct Builder {
 };
 
 Num lattice(long m) { return Num::imaginary_unit() * Num(m); }
+
+// body(monomial, coefficient, builder) over the entries of f, in parallel (one Builder per worker, merged) when
+// f is large enough; exact arithmetic and a canonical map: the result does not depend on the thread count.
+void build_over(const EtaAlgebra::Element& f, Builder& out, size_t min_parallel,
+                const std::function<void(const EtaAlgebra::Mono&, const PF&, Builder&)>& body) {
+    int nt = std::min<int>(std::max(1, get_threads()), (int)(f.size() / std::max<size_t>(1, min_parallel / 4) + 1));
+    if (f.size() < min_parallel || nt <= 1) {
+        for (auto& [m, c] : f) body(m, c, out);
+        return;
+    }
+    std::vector<const std::pair<const EtaAlgebra::Mono, PF>*> items;
+    items.reserve(f.size());
+    for (auto& e : f) items.push_back(&e);
+    std::vector<Builder> parts((size_t)nt);
+    std::atomic<size_t> next{0};
+    parallel_for(nt, [&](int w) {
+        for (;;) {
+            size_t i = next.fetch_add(1);
+            if (i >= items.size()) break;
+            body(items[i]->first, items[i]->second, parts[(size_t)w]);
+        }
+    });
+    for (auto& b : parts) out.merge(std::move(b));
+}
 }  // namespace
 
 EtaAlgebra::Element EtaAlgebra::scalar(const PF& c) const {
@@ -605,22 +665,26 @@ EtaAlgebra::Element EtaAlgebra::eta(const EtaWord& w, const Expr& shift) const {
     return shift_word(base, w, m);
 }
 
-EtaAlgebra::Element EtaAlgebra::mul(const Element& a, const Element& b) const {
+EtaAlgebra::Element EtaAlgebra::mul(const Element& a0, const Element& b0) const {
     Builder out;
-    for (auto& [ma, ca] : a)
+    // the larger factor is split between the workers
+    const Element& a = a0.size() >= b0.size() ? a0 : b0;
+    const Element& b = a0.size() >= b0.size() ? b0 : a0;
+    build_over(a, out, b.size() >= 4 ? 8 : 64, [&](const Mono& ma, const PF& ca, Builder& out) {
         for (auto& [mb, cb] : b) {
             check_deadline();
             // Merge the two sorted factor lists class by class.
             std::vector<std::pair<Mono, long>> partial{{Mono{}, 1}};
             size_t i = 0, j = 0;
             while (i < ma.size() || j < mb.size()) {
-                int c = i == ma.size() ? 1 : j == mb.size() ? -1 : compare(ma[i].first, mb[j].first);
+                int c = i == ma.size() ? 1 : j == mb.size() ? -1
+                        : ma[i].first.get() == mb[j].first.get() ? 0 : compare(ma[i].first, mb[j].first);
                 if (c != 0) {
                     const Factor& f = c < 0 ? ma[i++] : mb[j++];
                     for (auto& p : partial) p.first.push_back(f);
                     continue;
                 }
-                auto prod = stuffle(ma[i].second, mb[j].second);
+                const auto& prod = stuffle_ref(ma[i].second, mb[j].second);
                 std::vector<std::pair<Mono, long>> next;
                 for (auto& p : partial)
                     for (auto& [w, n] : prod) {
@@ -632,8 +696,13 @@ EtaAlgebra::Element EtaAlgebra::mul(const Element& a, const Element& b) const {
                 ++i, ++j;
             }
             PF c = ca * cb;
-            for (auto& [m, n] : partial) out.put(m, n == 1 ? c : c.scale(integer(ctx_, n)));
+            if (partial.size() == 1 && partial[0].second == 1) {
+                out.put(std::move(partial[0].first), std::move(c));
+                continue;
+            }
+            for (auto& [m, n] : partial) out.put(std::move(m), n == 1 ? PF(c) : c.scale(integer(ctx_, n)));
         }
+    });
     return out.finish();
 }
 
@@ -641,27 +710,27 @@ EtaAlgebra::Element EtaAlgebra::shift(const Element& f, const Expr& delta) const
     Expr d = together(delta);
     if (!is_number(d)) throw UnsupportedDomainError("eta: shifts must be Gaussian rational numbers");
     Builder out;
-    for (auto& [m, c] : f) {
+    build_over(f, out, 16, [&](const Mono& m, const PF& c, Builder& out) {
         PF cs = c.shift(num_of(d));
         if (m.empty()) {
             out.put(Mono{}, cs);
-            continue;
+            return;
         }
         if (m.size() == 1) {  // one factor: scale the cached shifted word
             auto [b2, mm] = base_point(number(ctx_, num_of(m[0].first) + num_of(d)));
             for (auto& [mono, q] : shift_word_ref(b2, m[0].second, mm)) out.put(mono, q * cs);
-            continue;
+            return;
         }
         Element t = scalar(cs);
         for (auto& [base, w] : m) t = mul(t, eta(w, wolfsymb::add(base, d)));
         out.put_all(t);
-    }
+    });
     return out.finish();
 }
 
 EtaAlgebra::Element EtaAlgebra::diff(const Element& f) const {
     Builder out;
-    for (auto& [m, c] : f) {
+    build_over(f, out, 64, [&](const Mono& m, const PF& c, Builder& out) {
         out.put(m, c.diff());
         for (size_t i = 0; i < m.size(); ++i)
             for (size_t j = 0; j < m[i].second.size(); ++j) {
@@ -670,7 +739,7 @@ EtaAlgebra::Element EtaAlgebra::diff(const Element& f) const {
                 n[i].second[j] = x < 0 ? x - 1 : x + 1;  // the index grows, the twist stays
                 out.put(n, c.scale(integer(ctx_, -eta_index(x))));
             }
-    }
+    });
     return out.finish();
 }
 
@@ -853,8 +922,8 @@ EtaAlgebra::Element EtaAlgebra::sigma0(const PF& r, const EtaWord& W) const {
 EtaAlgebra::Element EtaAlgebra::sigma(const Element& f) const {
     Builder out;
     const PF one = PF::constant(ctx_->one());
-    for (auto& [m, c] : f) {
-        if (m.empty()) { out.put_all(sigma_rational(c), one); continue; }
+    build_over(f, out, 4, [&](const Mono& m, const PF& c, Builder& out) {
+        if (m.empty()) { out.put_all(sigma_rational(c), one); return; }
         if (m.size() > 1) throw UnsupportedDomainError("Sigma: products of eta functions at different shift classes");
         const Expr& base = m[0].first;
         if (is_zero(base)) {
@@ -862,7 +931,7 @@ EtaAlgebra::Element EtaAlgebra::sigma(const Element& f) const {
         } else {  // Σ_u[r(u) η_w(u + b)] = G(u + b),  G = Σ_v[r(v - b) η_w(v)]
             out.put_all(shift(sigma0(c.shift(-num_of(base)), m[0].second), base), one);
         }
-    }
+    });
     Element r = out.finish();
     // Zero-mode: the purely rational part has no constant term at u = oo.
     auto it = r.find(Mono{});

@@ -21,12 +21,27 @@ integer-relation discovery with explicit trust levels.
 - [`EtaAlgebra.check_numeric`](EtaAlgebra.check_numeric.md) — the largest relative difference of lhs and rhs at random complex points (ball arithmetic).
 - [`eta.stuffle`](eta.stuffle.md) — the quasi-shuffle (stuffle) product of two words, as {word: multiplicity}.
 
+## Exact η-series packets
+
+- [`EtaAlgebra.taylor`](EtaAlgebra.taylor.md) — η_w(u + i m) at u = 0 through u^n as an exact EtaSeries, for any integer m (poles included for m ≤ 0).
+- [`EtaAlgebra.laurent`](EtaAlgebra.laurent.md) — the exact Laurent series of f at u = 0 through u^n; f is built from rational functions of u, eta(u + I m, ...), exp, log and integer powers.
+- [`EtaAlgebra.depth_plan`](EtaAlgebra.depth_plan.md) — how deep each eta(u + I m, w) in f must be expanded for the coefficient of u^n of f, without computing.
+- [`EtaAlgebra.from_coefficients`](EtaAlgebra.from_coefficients.md) — the EtaSeries c0 u^v + c1 u^(v+1) + … , exact modulo u^(v + len).
+- [`EtaAlgebra.zhukovsky`](EtaAlgebra.zhukovsky.md) — the series in w of [h^k] Σ_r h^r f_r(w + h/w) for k = 0..K, from the series f_r(w).
+- [`eta.EtaSeries`](eta.EtaSeries.md) — truncated arithmetic of exact Laurent series in u with MZV coefficients.
+
 ## Multiple zeta values and Euler sums
 
 - [`zeta`](zeta.md) — the Riemann zeta function ζ(s).
 - [`mzv`](mzv.md) — the multiple zeta value or Euler sum with indices s (negative = alternating slot); depth 1 keeps the alternating meaning.
 - [`zeta_reduce`](zeta_reduce.md) — rewrites every multiple zeta value in e (expression or series) in the Data Mine basis.
 - [`zeta_basis`](zeta_basis.md) — the irreducible MZVs of weight ≤ w used by zeta_reduce, as index tuples.
+- [`eta.zeta_reduce_check`](eta.zeta_reduce_check.md) — the largest |ζ(w) − reduction(w)| over the words, both evaluated with Arb: an exactness check.
+- [`eta.zeta_stats`](eta.zeta_stats.md) — the counters of the MZV/η layer: words reduced, table loads (lazy), builds and their seconds, refusals by code, η requests, self-checks, the weight cap and the build policy.
+- [`eta.zeta_max_weight`](eta.zeta_max_weight.md) — the MZV weight cap (20 by default, $WOLFSYMB_MAX_ZETA_WEIGHT); the C++ kernel is its only source.
+- [`eta.set_zeta_max_weight`](eta.set_zeta_max_weight.md) — raises or lowers the weight cap (2 ≤ w ≤ 30). Weights above the cached tables need a build: `wolfsymb zeta-tables build w`.
+- [`eta.set_zeta_table_builds`](eta.set_zeta_table_builds.md) — a reduction that needs a table that is neither loaded nor on disk raises E_ETA_TABLES at once instead of starting a build (minutes to hours from weight 17).
+- [`eta.zeta_tables_cached`](eta.zeta_tables_cached.md) — whether every reduction table up to weight w is loaded or on disk, so no build is needed.
 
 ## Polylogarithms
 
@@ -63,7 +78,12 @@ E.canonical(eta(u, 2) * eta(u, 3))               # quasi-shuffle: eta(u,2,3) + e
 E.Sigma(u**2 * eta(u, 3))                        # closed form, rational part without constant term
 E.large_u(eta(u, 2, 1), order=8)                 # asymptotic series in 1/u
 E.small_u(eta(u, 3, 2), order=2)                 # Laurent series, MZVs in the Data Mine basis
+E.taylor([3, 2], 1, 4)                           # exact packet of eta(u + I, 3, 2) through u^4 (C++)
+E.depth_plan(eta(u, 2) * eta(u + I, 3), 2)       # eta(u, 2) to u^2, eta(u + I, 3) to u^4
+s = E.laurent(eta(u, 2) * eta(u + I, 3) / (1 + u * eta(u + I, 2)), 4, max_weight=9)
+s.coefficients()                                 # truncated products and quotients, weight <= 9
 zeta_reduce(zeta(3, 5))                          # zeta(3)*zeta(5) - pi^8/9450 - zeta(5, 3)
+zeta_reduce(zeta(1, 2), regularization="stuffle")   # EulerGamma*pi^2/6 - 2*zeta(3)
 from wolfsymb.relations import identify
 identify(zeta(4, 2), [zeta(3)**2, pi**6], digits=60)   # candidate by LLL, proved by zeta_reduce
 ```

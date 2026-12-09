@@ -39,7 +39,135 @@ from . import _core
 from .api import I, eta, evaluate, oo, rational, series, substitute, zeta
 from ._core import Expr
 
-__all__ = ["EtaAlgebra", "eta", "zeta", "stuffle", "eval_words"]
+__all__ = ["EtaAlgebra", "EtaSeries", "eta", "zeta", "stuffle", "eval_words", "zeta_stats",
+           "zeta_stats_reset", "zeta_max_weight", "set_zeta_max_weight", "set_zeta_table_builds",
+           "zeta_tables_cached", "zeta_reduce_check"]
+
+
+# ---------------------------------------------------------------- MZV-layer controls (C++: cpp/mzv/reduce.hpp)
+
+def zeta_max_weight() -> int:
+    """The runtime cap on the MZV weight (20 by default, $WOLFSYMB_MAX_ZETA_WEIGHT): the only source of the cap."""
+    return _core.zeta_max_weight()
+
+
+def set_zeta_max_weight(w: int) -> None:
+    """Raise or lower the MZV weight cap (at most 30). Weights above those cached need their tables built once."""
+    _core.set_zeta_max_weight(int(w))
+
+
+def set_zeta_table_builds(allowed: bool) -> None:
+    """Allow or forbid building MZV reduction tables; forbidden, a missing table raises E_ETA_TABLES at once."""
+    _core.set_zeta_table_builds(bool(allowed))
+
+
+def zeta_tables_cached(weight: int) -> bool:
+    """Whether every reduction table up to `weight` is loaded or on disk (no build needed)."""
+    return _core.zeta_tables_cached(int(weight))
+
+
+def zeta_stats() -> dict:
+    """Counters of the MZV/eta layer: words reduced, table loads and builds (seconds per weight), refusals by
+    code (refused_E_ETA_WEIGHT, refused_E_ETA_TABLES), eta series and Laurent requests, self-checks,
+    the cap and the build policy."""
+    return dict(_core.zeta_stats())
+
+
+def zeta_stats_reset() -> None:
+    _core.zeta_stats_reset()
+
+
+def zeta_reduce_check(words, digits: int = 30) -> float:
+    """The largest |zeta(w) - zeta_reduce(zeta(w))| over the words, both evaluated with Arb (an exactness check)."""
+    return _core.zeta_reduce_check([[int(a) for a in w] for w in words], int(digits))
+
+
+class EtaSeries:
+    """An exact truncated Laurent series sum_k c_k u^k + O(u^end) at u = 0 with coefficients that are
+    polynomials in MZVs (cpp/eta/packet.hpp). Arithmetic stays in C++; ``coefficients()`` converts.
+    A max_weight >= 0 drops every term of MZV weight above it (zeta(w): |w|, pi and EulerGamma: 1)."""
+
+    __slots__ = ("_p", "max_weight")
+
+    def __init__(self, packet, max_weight: int = -1):
+        self._p = packet
+        self.max_weight = max_weight
+
+    @property
+    def valuation(self) -> int:
+        return self._p.valuation
+
+    @property
+    def end(self) -> int:
+        """The series is exact modulo u^end."""
+        return self._p.end
+
+    def coefficients(self) -> list:
+        """[c_valuation, ..., c_(end-1)]."""
+        return self._p.coefficients()
+
+    def coefficient(self, k: int):
+        return self._p.coefficient(k)
+
+    def max_term_weight(self) -> int:
+        return self._p.max_weight()
+
+    def terms(self) -> int:
+        return self._p.terms()
+
+    def _wrap(self, p):
+        return EtaSeries(p, self.max_weight)
+
+    def __add__(self, o):
+        return self._wrap(self._p.add(o._p, 1))
+
+    def __sub__(self, o):
+        return self._wrap(self._p.add(o._p, -1))
+
+    def __mul__(self, o):
+        if isinstance(o, EtaSeries):
+            return self._wrap(self._p.mul(o._p, self.max_weight))
+        return self._wrap(self._p.scale(o if isinstance(o, Expr) else _core.number(o, None), self.max_weight))
+
+    __rmul__ = __mul__
+
+    def __truediv__(self, o):
+        return self * o.inv()
+
+    def __pow__(self, n: int):
+        return self._wrap(self._p.pow(int(n), self.max_weight))
+
+    def inv(self):
+        return self._wrap(self._p.inv(self.max_weight))
+
+    def log(self):
+        return self._wrap(self._p.log(self.max_weight))
+
+    def exp(self):
+        return self._wrap(self._p.exp(self.max_weight))
+
+    def truncate(self, end: int):
+        return self._wrap(self._p.truncate(int(end)))
+
+    def times_power(self, k: int):
+        """The series times u^k."""
+        return self._wrap(self._p.shift_valuation(int(k)))
+
+    def weight_filter(self, max_weight: int):
+        return EtaSeries(self._p.weight_filter(int(max_weight)), self.max_weight)
+
+    def reduce(self):
+        """Every MZV in the Data Mine basis (for series built with reduce=False)."""
+        return self._wrap(self._p.reduce())
+
+    def check(self, word, shift: int, digits: int = 30) -> float:
+        """For the series of eta(u + I shift, word): the largest relative deviation of its coefficients from
+        the Cauchy integral of eta (Arb); exact series give about 10^-digits."""
+        return _core.eta_series_check(self._p, [int(a) for a in word], int(shift), int(digits))
+
+    def __repr__(self):
+        return f"EtaSeries(valuation={self.valuation}, end={self.end}, terms={self.terms()})"
+
 
 # Conventions by name. "QSCWeakCoupling" (the default) is that of the weak-coupling
 # QSC package QSCWeakCoupling2.m used for Konishi and the quark-antiquark potential
@@ -87,6 +215,48 @@ class EtaAlgebra:
         self.convention = convention
         self.conventions = dict(CONVENTIONS[convention])
         self._core = _core.EtaAlgebra(u)
+        self._ring = None
+
+    # ---------------------------------------------------------------- packets (exact Laurent series at u = 0)
+
+    def ring(self, even_basis: str = "pi"):
+        """The coefficient ring of this algebra's packets (atoms and caches are shared between its series)."""
+        if self._ring is None or self._ring[0] != even_basis:
+            self._ring = (even_basis, _core.ZetaRing(self.u.context, even_basis))
+        return self._ring[1]
+
+    def taylor(self, word, shift: int, order: int, reduce: bool = True, max_weight: int | None = None):
+        """eta(u + I shift, word) at u = 0 through u^order (poles included for shift <= 0) as an EtaSeries,
+        straight from the shift relation and the lattice values (no generic series expansion)."""
+        mw = -1 if max_weight is None else int(max_weight)
+        return EtaSeries(self.ring().eta([int(a) for a in word], int(shift), int(order), mw, bool(reduce)), mw)
+
+    def laurent(self, f, order: int, reduce: bool = True, max_weight: int | None = None):
+        """The Laurent series of f at u = 0 through u^order. f is built from rational functions of u,
+        eta(u + I m, ...), exp, log and integer powers; each eta factor is expanded only as deep as the
+        poles of its co-factors require (see depth_plan), and every product is truncated."""
+        mw = -1 if max_weight is None else int(max_weight)
+        return EtaSeries(self.ring().laurent(self._e(f), self.u, int(order), mw, bool(reduce)), mw)
+
+    def from_coefficients(self, valuation: int, coefficients):
+        """An EtaSeries sum_k coefficients[k] u^(valuation + k) + O(u^(valuation + len))."""
+        return EtaSeries(self.ring().from_coefficients(int(valuation), [self._e(c) for c in coefficients]))
+
+    def zhukovsky(self, series, kmax: int, max_weight: int | None = None) -> list:
+        """[h^k] sum_r h^r f_r(w + h/w), k = 0..kmax, from the series f_r (EtaSeries of this algebra)."""
+        mw = -1 if max_weight is None else int(max_weight)
+        return [EtaSeries(p, mw) for p in self.ring().zhukovsky([f._p for f in series], int(kmax), mw)]
+
+    def depth_plan(self, f, order: int, max_weight: int | None = None) -> dict:
+        """How deep each eta(u + I m, w) in f must be expanded for the coefficient of u^order of f:
+        {"entries": [{"word", "shift", "order", "valuation", "weight", "weight_capped"}, ...],
+         "exact": bool, "max_weight_needed": int}. "exact" is False when a negative power of a sum
+        containing eta was planned with an estimated valuation (laurent() still computes it exactly)."""
+        mw = -1 if max_weight is None else int(max_weight)
+        rows, exact, need = _core.eta_depth_plan(self._e(f), self.u, int(order), mw)
+        keys = ("word", "shift", "order", "valuation", "weight", "weight_capped")
+        return {"entries": [dict(zip(keys, (tuple(r[0]),) + tuple(r[1:]))) for r in rows], "exact": exact,
+                "max_weight_needed": need}
 
     def element(self, f):
         """The native element of f (EtaElement): products, sums, shifts, derivatives and Sigma

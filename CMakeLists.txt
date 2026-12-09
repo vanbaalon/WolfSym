@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-project(wolfsymb VERSION 0.1.0 LANGUAGES CXX)
+project(wolfsymb VERSION 0.4.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -20,6 +20,8 @@ find_package(FLINT REQUIRED)
 
 file(GLOB_RECURSE WOLFSYMB_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/cpp/*.cpp")
 add_library(wolfsymb_core STATIC ${WOLFSYMB_SOURCES})
+# The one version string of the kernel (LibraryLink wolfsymb_version, Python _core.version); keep pyproject.toml equal.
+target_compile_definitions(wolfsymb_core PUBLIC WOLFSYMB_VERSION="${PROJECT_VERSION}")
 target_include_directories(wolfsymb_core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/cpp")
 target_link_libraries(wolfsymb_core PUBLIC FLINT::FLINT)
 target_compile_options(wolfsymb_core PRIVATE -Wall -Wextra -Wno-unused-parameter)
@@ -79,6 +81,7 @@ if(WOLFSYMB_BUILD_PYTHON)
   nanobind_add_module(_core NB_STATIC bindings/module.cpp bindings/algebra.cpp bindings/polylog.cpp bindings/numbertheory.cpp bindings/polytools.cpp bindings/algebraic.cpp bindings/numberfield.cpp bindings/rewrite.cpp bindings/lambertw.cpp bindings/calcium.cpp bindings/numeric_interpolation.cpp bindings/numeric_roots.cpp bindings/numeric_linear.cpp bindings/numeric_spectra.cpp bindings/cad.cpp bindings/zerotest.cpp bindings/simplify_pipeline.cpp)
   target_sources(_core PRIVATE bindings/gruntz.cpp)  # W10-4: C++ Gruntz driver
   target_sources(_core PRIVATE bindings/risch.cpp)  # W10-3: C++ Risch core
+  target_sources(_core PRIVATE bindings/eta_packet.cpp)  # eta-series packets, MZV-layer controls
   target_link_libraries(_core PRIVATE wolfsymb_core)
   if(APPLE)
     target_link_libraries(_core PRIVATE "-framework Accelerate")

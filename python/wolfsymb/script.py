@@ -4426,6 +4426,9 @@ def main(argv=None) -> int:
             return 1
     if argv and argv[0] == "check":
         return check_main(argv[1:])
+    if argv and argv[0] == "zeta-tables":
+        from .zeta_tables import main as tables_main
+        return tables_main(argv[1:])
     if argv and argv[0] == "mathematica-server":
         from .mathematica_bridge import main as bridge_main
         return bridge_main(argv[1:])

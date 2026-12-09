@@ -319,13 +319,21 @@ E.canonical(eta(u + I, 2, 1))            # integer shifts removed
 E.Sigma(u**2 * eta(u, 3))                # inverts F(u + I) - F(u) (convention="C1": F(u) - F(u + I))
 E.large_u(eta(u, 2, 1), order=4)         # asymptotic series in 1/u
 E.small_u(eta(u, 3, 2), order=1)         # Laurent series with zeta(3), zeta(5), ...
+E.taylor([3, 2], 1, 6)                   # exact C++ packet of eta(u + I, 3, 2) through u^6 (EtaSeries)
+E.depth_plan(eta(u, 2) * eta(u + I, 3), 4)   # how deep each factor must go for [u^4]
+s = E.laurent(eta(u, 2) * eta(u + I, 3) / (1 + u * eta(u + I, 2)), 4, max_weight=11)
+s.coefficients()                         # truncated products/quotients/exp/log, weight filter in the engine
 eta(I, 3, 2)                             # -I * zeta(3, 2)
 evaluate(zeta(5, 3), backend="arb", digits=30)
 zeta_reduce(zeta(3, 5))                  # zeta(3) * zeta(5) - pi^8 / 9450 - zeta(5, 3)  (Data Mine basis)
 zeta_reduce(mzv(-2, 1))                  # zeta(3) / 8  (Euler sums to weight 8; mzv(-1) = -log 2)
+zeta_reduce(zeta(1, 2), regularization="stuffle")   # EulerGamma*pi^2/6 - 2*zeta(3)
 from wolfsymb.relations import identify
 identify(zeta(4, 2), [zeta(3)**2, pi**6], digits=60)[0]   # zeta(3)^2 - 4 * pi^6 / 2835: LLL, then proved
 ```
+
+Conventions, the packet API, error codes, reduction tables and a worked perturbative order:
+[η functions and MZVs](eta-conventions.md).
 
 ## Multiple zeta values and polylogarithms
 

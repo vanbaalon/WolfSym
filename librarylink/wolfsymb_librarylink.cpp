@@ -77,7 +77,7 @@ DLLEXPORT int wolfsymb_run(WolframLibraryData lib, mint argc, MArgument* args, M
 }
 
 DLLEXPORT int wolfsymb_version(WolframLibraryData, mint, MArgument*, MArgument res) {
-    g_result = "0.3";
+    g_result = WOLFSYMB_VERSION;
     MArgument_setUTF8String(res, const_cast<char*>(g_result.c_str()));
     return LIBRARY_NO_ERROR;
 }

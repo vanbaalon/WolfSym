@@ -17,7 +17,11 @@ integer-relation discovery with explicit trust levels.
         ("η-functions", ["eta", "EtaAlgebra", "EtaAlgebra.canonical", "EtaAlgebra.shift", "EtaAlgebra.product",
                          "EtaAlgebra.diff", "EtaAlgebra.Sigma", "EtaAlgebra.large_u", "EtaAlgebra.small_u",
                          "EtaAlgebra.terms", "EtaAlgebra.summary", "EtaAlgebra.check_numeric", "eta.stuffle"]),
-        ("Multiple zeta values and Euler sums", ["zeta", "mzv", "zeta_reduce", "zeta_basis"]),
+        ("Exact η-series packets", ["EtaAlgebra.taylor", "EtaAlgebra.laurent", "EtaAlgebra.depth_plan",
+                                    "EtaAlgebra.from_coefficients", "EtaAlgebra.zhukovsky", "eta.EtaSeries"]),
+        ("Multiple zeta values and Euler sums", ["zeta", "mzv", "zeta_reduce", "zeta_basis", "eta.zeta_reduce_check",
+                                                 "eta.zeta_stats", "eta.zeta_max_weight", "eta.set_zeta_max_weight",
+                                                 "eta.set_zeta_table_builds", "eta.zeta_tables_cached"]),
         ("Polylogarithms", ["hpl", "mpl", "polylog.mzv", "polylog.euler_sum", "polylog.mzv_batch",
                             "polylog.mzv_method", "polylog.hpl", "polylog.hpl_batch", "polylog.G",
                             "polylog.G_batch", "polylog.mzv_dual", "polylog.mzv_letters", "polylog.stuffle",
@@ -34,7 +38,12 @@ E.canonical(eta(u, 2) * eta(u, 3))               # quasi-shuffle: eta(u,2,3) + e
 E.Sigma(u**2 * eta(u, 3))                        # closed form, rational part without constant term
 E.large_u(eta(u, 2, 1), order=8)                 # asymptotic series in 1/u
 E.small_u(eta(u, 3, 2), order=2)                 # Laurent series, MZVs in the Data Mine basis
+E.taylor([3, 2], 1, 4)                           # exact packet of eta(u + I, 3, 2) through u^4 (C++)
+E.depth_plan(eta(u, 2) * eta(u + I, 3), 2)       # eta(u, 2) to u^2, eta(u + I, 3) to u^4
+s = E.laurent(eta(u, 2) * eta(u + I, 3) / (1 + u * eta(u + I, 2)), 4, max_weight=9)
+s.coefficients()                                 # truncated products and quotients, weight <= 9
 zeta_reduce(zeta(3, 5))                          # zeta(3)*zeta(5) - pi^8/9450 - zeta(5, 3)
+zeta_reduce(zeta(1, 2), regularization="stuffle")   # EulerGamma*pi^2/6 - 2*zeta(3)
 from wolfsymb.relations import identify
 identify(zeta(4, 2), [zeta(3)**2, pi**6], digits=60)   # candidate by LLL, proved by zeta_reduce
 ```
@@ -220,6 +229,59 @@ ENTRIES = [
                     "Scope": ["E.small_u(eta(u, -2, 1), order=1)"]},
           related=["EtaAlgebra.large_u", "zeta_reduce", "series"], guides=["eta-zeta"]),
 
+    entry("EtaAlgebra.taylor", [("E.taylor(w, m, n)", "η_w(u + i m) at u = 0 through u^n as an exact EtaSeries, for any integer m (poles included for m ≤ 0)."),
+                                ("E.taylor(w, m, n, reduce=False, max_weight=c)", "keeps unreduced MZVs, or drops terms of MZV weight > c.")],
+          details=["Computed in C++ from the shift relation and the lattice values η_w(i m): no generic series expansion. The coefficient of u^n of η_w(u + i) is homogeneous of MZV weight |w| + n.",
+                   "Reduced series are cached per algebra, so repeated requests are free."],
+          setup=SETUP,
+          examples={"Basic examples": ["E.taylor([3, 2], 1, 2).coefficients()", "s = E.taylor([2], 0, 2)\n(s.valuation, s.coefficients())"],
+                    "Options": ["E.taylor([3, 2], 1, 2, reduce=False).coefficients()", "E.taylor([3], 1, 4, max_weight=5).coefficients()"]},
+          related=["EtaAlgebra.laurent", "EtaAlgebra.small_u", "eta.EtaSeries"], guides=["eta-zeta"]),
+
+    entry("EtaAlgebra.laurent", [("E.laurent(f, n)", "the exact Laurent series of f at u = 0 through u^n; f is built from rational functions of u, eta(u + I m, ...), exp, log and integer powers."),
+                                 ("E.laurent(f, n, reduce=False, max_weight=c)", "keeps MZVs unreduced, or drops terms of weight > c after every product.")],
+          details=["Each η factor is expanded only as deep as the poles of its co-factors require (see depth_plan); products, quotients, exp and log are truncated series operations in C++, products in parallel.",
+                   "Reduce early: unreduced products cannot cancel through MZV relations and grow quickly.",
+                   "An unsupported function of u raises an error; it is never ignored."],
+          setup=SETUP,
+          examples={"Basic examples": ["E.laurent(eta(u, 2) * eta(u + I, 3), 1).coefficients()",
+                                       "E.laurent(1 / (1 + u * eta(u + I, 2)), 3).coefficients()"],
+                    "Options": ["E.laurent(eta(u, 2) * eta(u + I, 3), 2, max_weight=6).coefficient(2)",
+                                "E.laurent(eta(u, 2) * eta(u + I, 3, 2), 0, reduce=False).reduce().coefficients()"],
+                    "Scope": ["E.laurent(exp(u * eta(u + I, 3)), 3).coefficients()", "E.laurent(log(1 + u**2 * eta(u, 2)), 3).coefficients()"]},
+          related=["EtaAlgebra.depth_plan", "EtaAlgebra.taylor", "eta.EtaSeries"], guides=["eta-zeta"]),
+
+    entry("EtaAlgebra.depth_plan", [("E.depth_plan(f, n)", "how deep each eta(u + I m, w) in f must be expanded for the coefficient of u^n of f, without computing."),
+                                    ("E.depth_plan(f, n, max_weight=c)", "lowers the depth of η_w(u + i) to c − |w|.")],
+          details=["For a product each factor is needed through n minus the valuations of its co-factors; for an integer power k, through n − (k − 1) v. η_w(u + i m) has valuation −max{|s_j| : k − j ≤ −m} for m ≤ 0.",
+                   "\"exact\" is False when a negative power of a sum containing η was planned with an estimated valuation."],
+          setup=SETUP,
+          examples={"Basic examples": ["E.depth_plan(eta(u, 2) * eta(u + I, 3), 2)"],
+                    "Options": ["E.depth_plan(eta(u, 2) * eta(u + I, 3), 2, max_weight=5)['entries']"]},
+          related=["EtaAlgebra.laurent"], guides=["eta-zeta"]),
+
+    entry("EtaAlgebra.from_coefficients", [("E.from_coefficients(v, [c0, c1, ...])", "the EtaSeries c0 u^v + c1 u^(v+1) + … , exact modulo u^(v + len).")],
+          setup=SETUP,
+          examples={"Basic examples": ["s = E.from_coefficients(0, [1, zeta(3), 0])\n(s * s).coefficients()"]},
+          related=["eta.EtaSeries", "EtaAlgebra.zhukovsky"], guides=["eta-zeta"]),
+
+    entry("EtaAlgebra.zhukovsky", [("E.zhukovsky([f0, f1, ...], K)", "the series in w of [h^k] Σ_r h^r f_r(w + h/w) for k = 0..K, from the series f_r(w).")],
+          details=["[h^k w^m] = Σ_l binomial(m + 2l, l) [w^(m+2l)] f_(k−l), generalised binomials for negative powers; exact where every contributing f_r is known."],
+          setup=SETUP,
+          examples={"Basic examples": ["g = E.zhukovsky([E.from_coefficients(2, [1, 0, 0, 0, 0]), E.from_coefficients(0, [0] * 7)], 1)\ng[1].coefficient(0)"],
+                    "Options": ["f = [E.taylor([3], 1, 6), E.taylor([2], 1, 6)]\n[g.coefficients() for g in E.zhukovsky(f, 1, max_weight=4)]"]},
+          related=["EtaAlgebra.from_coefficients"], guides=["eta-zeta"]),
+
+    entry("eta.EtaSeries", module="wolfsymb.eta", usage=[("s * t, s + t, s - t, s / t, s ** k", "truncated arithmetic of exact Laurent series in u with MZV coefficients."),
+                            ("s.inv(), s.log(), s.exp(), s.reduce(), s.weight_filter(c), s.truncate(e), s.times_power(k)", "inverse, log, exp, reduction to the Data Mine basis, weight filter, truncation, multiplication by u^k."),
+                            ("s.valuation, s.end, s.coefficients(), s.coefficient(k), s.check(w, m)", "the known range, the coefficients, and the exactness self-check against Arb.")],
+          details=["Coefficients are polynomials over Q(i) in MZVs, γ_E and other u-free atoms, held in C++; the series is exact modulo u^end.",
+                   "check(w, m) compares with a Cauchy integral of η_w(u + i m) evaluated with Arb: about 10^-digits when exact."],
+          setup=SETUP,
+          examples={"Basic examples": ["s = E.taylor([2], 0, 3)\n(s * s).coefficients()", "E.taylor([3, 2], 1, 3).check([3, 2], 1)"],
+                    "Options": ["from wolfsymb.eta import EtaSeries\n# products of a series made with max_weight drop terms above it\ns = EtaSeries(E.taylor([3], 1, 4)._p, max_weight=5)\n(s * s).coefficients()"]},
+          related=["EtaAlgebra.taylor", "EtaAlgebra.laurent"], guides=["eta-zeta"]),
+
     entry("EtaAlgebra.terms", [("E.terms(f)", "the canonical form as a list of (coefficient, [(shift, word), …]).")],
           setup=SETUP,
           examples={"Basic examples": ["E.terms(eta(u, 2) * eta(u + I/2, 3) + u)"]},
@@ -266,15 +328,17 @@ ENTRIES = [
           related=["zeta", "zeta_reduce", "polylog.euler_sum"], guides=["eta-zeta"]),
 
     entry("zeta_reduce", [("zeta_reduce(e)", "rewrites every multiple zeta value in e (expression or series) in the Data Mine basis."),
-                          ("zeta_reduce(e, even_basis=\"zeta\")", "writes ζ(2) instead of π²/6.")],
-          details=["MZVs up to weight 18; Euler sums (alternating) up to weight 8. If an alternating sum occurs, every value in e uses the basis of Euler sums (which contains the MZV basis and log 2).",
+                          ("zeta_reduce(e, even_basis=\"zeta\")", "writes ζ(2) instead of π²/6."),
+                          ("zeta_reduce(e, regularization=\"stuffle\" | \"shuffle\", T=t)", "also reduces divergent words (s1 = 1) with ζ(1) = T (T = EulerGamma for stuffle, the η convention; 0 for shuffle).")],
+          details=["MZVs up to the weight cap (zeta_max_weight(), 20 by default); Euler sums (alternating) up to weight 8. A polynomial in MZVs is reduced monomial by monomial over a shared prefix tree, without a global expansion. If an alternating sum occurs, every value in e uses the basis of Euler sums (which contains the MZV basis and log 2).",
                    "Every relation used is a theorem, and each reduction is verified exactly over Q: the result is proved. Completeness (that the basis elements are independent) rests on the dimension conjecture; the basis size is checked against Zagier's (MZV) and Broadhurst–Deligne's (Euler sums) dimensions at each weight.",
                    "Weights ≥ 10 are cached on disk (`~/.cache/wolfsymb`, or `$WOLFSYMB_CACHE_DIR`; `WOLFSYMB_NO_CACHE=1` disables)."],
           examples={"Basic examples": ["zeta_reduce(zeta(3, 1))", "zeta_reduce(zeta(4, 2))", "zeta_reduce(zeta(3, 5))"],
                     "Options": ["zeta_reduce(zeta(2, 2), even_basis='zeta')"],
                     "Scope": ["zeta_reduce(zeta(3)*zeta(5) - zeta(5, 3) - zeta(3, 5))", "zeta_reduce(zeta(-2, 1) + mzv(-1)**2)",
                               "zeta_reduce(series(eta(symbol('u'), 3, 2), symbol('u'), 0, 1))"],
-                    "Possible issues": ["# raises: divergent words have no value\nzeta_reduce(zeta(1, 2))"]},
+                    "Regularization": ["zeta_reduce(zeta(1, 2), regularization='stuffle')", "zeta_reduce(zeta(1, 1), regularization='shuffle', T=symbol('T'))"],
+                    "Possible issues": ["# raises E_ETA_DIVERGENT: divergent words need a regularization\nzeta_reduce(zeta(1, 2))"]},
           algorithms=REDUCE_CREDITS,
           related=["zeta_basis", "zeta", "mzv", "relations.prove_relation"], guides=["eta-zeta"]),
 
@@ -283,6 +347,34 @@ ENTRIES = [
           examples={"Basic examples": ["zeta_basis(13)", "zeta_basis(6, alternating=True)"]},
           algorithms=REDUCE_CREDITS,
           related=["zeta_reduce"], guides=["eta-zeta"]),
+
+    entry("eta.zeta_reduce_check", module="wolfsymb.eta", setup="from wolfsymb.eta import *\n", usage=[("eta.zeta_reduce_check(words, digits=30)", "the largest |ζ(w) − reduction(w)| over the words, both evaluated with Arb: an exactness check.")],
+          examples={"Basic examples": ["zeta_reduce_check([(5, 3), (3, 3, 2)])"],
+                    "Options": ["zeta_reduce_check([(7, 3)], digits=60)"]},
+          related=["zeta_reduce"], guides=["eta-zeta"]),
+
+    entry("eta.zeta_stats", module="wolfsymb.eta", setup="from wolfsymb.eta import *\n", usage=[("eta.zeta_stats()", "the counters of the MZV/η layer: words reduced, table loads (lazy), builds and their seconds, refusals by code, η requests, self-checks, the weight cap and the build policy."),
+                             ("eta.zeta_stats_reset()", "clears the counters.")],
+          details=["Nothing falls back silently to another backend: a refusal is an error with a code (E_ETA_WEIGHT, E_ETA_TABLES, E_ETA_DIVERGENT, E_ETA_POLE, E_ETA_DEPTH) and is counted here."],
+          examples={"Basic examples": ["sorted(zeta_stats())[:4]"]},
+          related=["eta.zeta_max_weight", "eta.set_zeta_table_builds"], guides=["eta-zeta"]),
+
+    entry("eta.zeta_max_weight", module="wolfsymb.eta", setup="from wolfsymb.eta import *\n", usage=[("eta.zeta_max_weight()", "the MZV weight cap (20 by default, $WOLFSYMB_MAX_ZETA_WEIGHT); the C++ kernel is its only source.")],
+          examples={"Basic examples": ["zeta_max_weight()"]},
+          related=["eta.set_zeta_max_weight", "zeta_reduce"], guides=["eta-zeta"]),
+
+    entry("eta.set_zeta_max_weight", module="wolfsymb.eta", setup="from wolfsymb.eta import *\n", usage=[("eta.set_zeta_max_weight(w)", "raises or lowers the weight cap (2 ≤ w ≤ 30). Weights above the cached tables need a build: `wolfsymb zeta-tables build w`.")],
+          details=["Table sizes grow about 2.8× per weight: weight 18 is 100 MB of text, 19 about 280 MB and 20 about 780 MB (about 5× smaller with zstd). Tables are loaded lazily and memory-mapped."],
+          examples={"Basic examples": ["set_zeta_max_weight(20)\nzeta_max_weight()"]},
+          related=["eta.zeta_max_weight", "eta.zeta_tables_cached"], guides=["eta-zeta"]),
+
+    entry("eta.set_zeta_table_builds", module="wolfsymb.eta", setup="from wolfsymb.eta import *\n", usage=[("eta.set_zeta_table_builds(False)", "a reduction that needs a table that is neither loaded nor on disk raises E_ETA_TABLES at once instead of starting a build (minutes to hours from weight 17).")],
+          examples={"Basic examples": ["set_zeta_table_builds(True)"]},
+          related=["eta.zeta_tables_cached", "eta.set_zeta_max_weight"], guides=["eta-zeta"]),
+
+    entry("eta.zeta_tables_cached", module="wolfsymb.eta", setup="from wolfsymb.eta import *\n", usage=[("eta.zeta_tables_cached(w)", "whether every reduction table up to weight w is loaded or on disk, so no build is needed.")],
+          examples={"Basic examples": ["zeta_tables_cached(9)"]},
+          related=["eta.set_zeta_table_builds"], guides=["eta-zeta"]),
 
     entry("hpl", [("hpl(x, m1, ..., mk)", "the harmonic polylogarithm H(m₁,…,m_k; x) as an expression (letters −1, 0, 1).")],
           details=["L0 rules: empty word → 1; all-zero words → logᵏ x/k!; H(w; 0) = 0; H(−1; x) = log(1+x), H(1; x) = −log(1−x); at x = ±1 MZVs and Euler sums.",

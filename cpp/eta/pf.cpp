@@ -221,34 +221,51 @@ PF PF::operator*(const PF& o) const {
     };
     for (auto& [a, c] : o.poles_) poly_times_poles(poly_, a, c);
     for (auto& [a, c] : poles_) poly_times_poles(o.poly_, a, c);
-    // poles x poles
-    for (auto& [a, c] : poles_)
-        for (auto& [b, e] : o.poles_)
-            for (size_t j0 = 0; j0 < c.size(); ++j0) {
-                if (c[j0].is_zero()) continue;
-                for (size_t l0 = 0; l0 < e.size(); ++l0) {
-                    if (e[l0].is_zero()) continue;
-                    PFCoef t = c[j0] * e[l0];
-                    long j = (long)j0 + 1, l = (long)l0 + 1;
-                    if (a == b) {
-                        put(r.poles_[a], (size_t)(j + l - 1), t);
-                        continue;
-                    }
-                    // 1/((u-a)^j (u-b)^l) = sum_r A_r (u-a)^-r + sum_r B_r (u-b)^-r, d = a - b:
-                    //   A_r = (-1)^(j-r) C(j+l-r-1, l-1) d^-(j+l-r),  B_r = (-1)^(l-r) C(j+l-r-1, j-1) (-d)^-(j+l-r)
-                    Num d = a - b, md = -d;
-                    for (long rr = 1; rr <= j; ++rr) {
-                        Num A = binom(j + l - rr - 1, l - 1) * d.pow_si(-(j + l - rr));
-                        if ((j - rr) % 2) A = -A;
-                        put(r.poles_[a], (size_t)(rr - 1), t.scaled(A));
-                    }
-                    for (long rr = 1; rr <= l; ++rr) {
-                        Num B = binom(j + l - rr - 1, j - 1) * md.pow_si(-(j + l - rr));
-                        if ((l - rr) % 2) B = -B;
-                        put(r.poles_[b], (size_t)(rr - 1), t.scaled(B));
-                    }
-                }
+    // poles x poles. Same point: the orders add. Different points a != b: the principal part at a of
+    // (sum_j c_j t^-j) (sum_l e_l (t + d)^-l), t = u - a, d = a - b, from the Taylor coefficients at t = 0 of
+    // the second factor, g_k = sum_l e_l C(-l, k) d^(-l-k) (k < J): coefficient of t^-r is sum_j c_j g_(j-r).
+    // O(J L + J^2) per pair of points instead of O(J L (J + L)) for the termwise formula.
+    auto principal = [&](std::vector<PFCoef>& dst, const std::vector<PFCoef>& c, const std::vector<PFCoef>& e,
+                         const Num& d) {
+        size_t J = c.size(), L = e.size();
+        if (!J || !L) return;
+        Num dinv = Num(1) / d;
+        std::vector<Num> dp(J + L + 1);  // dinv^m
+        dp[0] = Num(1);
+        for (size_t m = 1; m < dp.size(); ++m) dp[m] = dp[m - 1] * dinv;
+        std::vector<PFCoef> g(J);
+        for (size_t l0 = 0; l0 < L; ++l0) {
+            if (e[l0].is_zero()) continue;
+            long l = (long)l0 + 1;
+            Num binom_lk(1);  // C(l + k - 1, k), C(-l, k) = (-1)^k C(l + k - 1, k)
+            for (size_t k = 0; k < J; ++k) {
+                if (k) binom_lk = binom_lk * Num(l + (long)k - 1) / Num((long)k);
+                Num f = binom_lk * dp[(size_t)l + k];
+                if (k % 2) f = -f;
+                g[k] = g[k] + e[l0].scaled(f);
             }
+        }
+        if (dst.size() < J) dst.resize(J);
+        for (size_t r0 = 0; r0 < J; ++r0) {  // t^-(r0+1)
+            PFCoef acc;
+            for (size_t j0 = r0; j0 < J; ++j0)
+                if (!c[j0].is_zero() && !g[j0 - r0].is_zero()) acc = acc + c[j0] * g[j0 - r0];
+            if (!acc.is_zero()) dst[r0] = dst[r0] + acc;
+        }
+    };
+    for (auto& [a, c] : poles_)
+        for (auto& [b, e] : o.poles_) {
+            if (a == b) {
+                for (size_t j0 = 0; j0 < c.size(); ++j0) {
+                    if (c[j0].is_zero()) continue;
+                    for (size_t l0 = 0; l0 < e.size(); ++l0)
+                        if (!e[l0].is_zero()) put(r.poles_[a], j0 + l0 + 1, c[j0] * e[l0]);
+                }
+                continue;
+            }
+            principal(r.poles_[a], c, e, a - b);
+            principal(r.poles_[b], e, c, b - a);
+        }
     r.trim();
     return r;
 }

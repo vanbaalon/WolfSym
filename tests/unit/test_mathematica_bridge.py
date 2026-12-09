@@ -87,11 +87,23 @@ def test_eta_small_u_ops(session):
     assert r["ok"] and r["output"] == "{Pi^2/12 - EulerGamma^2/2}"
 
 
+def test_unreduced_eta_taylor_skips_basis_weight_guard(session):
+    single = {"op": "eta_small", "word": [21], "shift": 1, "order": 1}
+    guarded = session.handle(single)
+    assert not guarded["ok"] and guarded["error"]["code"] == "E_ETA_WEIGHT"
+    raw = session.handle({**single, "reduce": False})
+    batch = session.handle({"op": "eta_small_batch", "items": [[[21], 1, 1]], "reduce": False})
+    assert raw["ok"] and batch["ok"]
+    assert "Zeta[21]" in raw["output"] and "Zeta[22]" in raw["output"]
+    assert batch["output"] == "{" + raw["output"] + "}"
+
+
 def test_eta_large_u_and_zeta_reduce_ops(session):
     r = session.handle({"op": "eta_large", "word": [2], "order": 4})
     assert r["ok"] and r["output"].startswith("1/(2*u^2) - I/u")
     r = session.handle({"op": "zeta_reduce", "words": [[5, 3], [3, 5], [2, 2]]})
-    assert r["ok"] and r["output"] == "{MZV[5, 3], Zeta[3]*Zeta[5] - Pi^8/9450 - MZV[5, 3], Pi^4/120}"
+    assert r["ok"] and r["output"] == ("{WolfSymb`MZV[5, 3], Zeta[3]*Zeta[5] - Pi^8/9450 - WolfSymb`MZV[5, 3], "
+                                       "Pi^4/120}")
     r = session.handle({"op": "eta_small", "word": [], "order": "x"})
     assert not r["ok"] and r["error"]["code"] == "E_ETA"
 
@@ -100,10 +112,11 @@ def test_eta_weight_guard(session, monkeypatch, tmp_path):
     # above the supported maximum: always refused
     r = session.handle({"op": "eta_small", "word": [3, 2], "shift": 1, "order": 16, "allow_slow": True})  # weight 21 > 20
     assert not r["ok"] and r["error"]["code"] == "E_ETA_WEIGHT"
-    # uncached tables (empty cache directory): refused without allow_slow
+    assert r["error"]["data"]["rejected"][0]["weight"] == 21
+    # a table neither loaded nor on disk (empty cache directory, weight 19): refused without allow_slow
     monkeypatch.setenv("WOLFSYMB_CACHE_DIR", str(tmp_path))
-    r = session.handle({"op": "zeta_reduce", "words": [[10, 8]]})
-    assert not r["ok"] and r["error"]["code"] == "E_ETA_WEIGHT"
+    r = session.handle({"op": "zeta_reduce", "words": [[10, 9]]})
+    assert not r["ok"] and r["error"]["code"] == "E_ETA_TABLES"
     monkeypatch.undo()
     r = session.handle({"op": "eta_small", "word": [3, 2], "shift": 1, "order": 5})
     assert r["ok"]
@@ -113,3 +126,46 @@ def test_zeta_basis_op(session):
     r = session.handle({"op": "zeta_basis", "weight": 11})
     assert r["ok"] and r["output"] == "{{2}, {3}, {5}, {7}, {5, 3}, {9}, {7, 3}, {11}, {5, 3, 3}}"
     assert not session.handle({"op": "zeta_basis", "weight": 21})["ok"]
+
+
+def test_batch_rejections_name_every_item(session):
+    r = session.handle({"op": "eta_small_batch", "items": [[[2], 1, 2], [[3, 2], 1, 16], [[2], 1, 30]]})
+    assert not r["ok"] and r["error"]["code"] == "E_ETA_WEIGHT"
+    rejected = r["error"]["data"]["rejected"]
+    assert [(x["index"], x["word"], x["shift"], x["depth"], x["weight"]) for x in rejected] == [
+        (1, [3, 2], 1, 16, 21), (2, [2], 1, 30, 32)]
+    assert all(x["fix"] for x in rejected)
+    # poles are refused, never dropped
+    r = session.handle({"op": "eta_small", "word": [2], "shift": 0, "order": 2})
+    assert not r["ok"] and r["error"]["code"] == "E_ETA_POLE"
+
+
+def test_index_order_and_taylor_array(session):
+    a = session.handle({"op": "eta_small", "word": [2, 3], "shift": 1, "order": 1})
+    b = session.handle({"op": "eta_small", "word": [3, 2], "shift": 1, "order": 1, "index_order": "SmallestFirst"})
+    assert a["ok"] and a["output"] == b["output"]
+    r = session.handle({"op": "eta_taylor_array", "items": [[[2], 0, 2], [[2], 0, 1], [[2, 3], 1, 1]]})
+    assert r["ok"]
+    assert r["output"].startswith("{{-2, {1, 0, -Pi^2/6, -2*I*Zeta[3], Pi^4/30}}, {-2, {1, 0, -Pi^2/6, -2*I*Zeta[3]}}")
+    assert r["output"].endswith("{0, " + a["output"] + "}}")
+
+
+def test_laurent_plan_and_checks(session):
+    p = session.handle({"op": "eta_plan", "expr": "eta[u, 2]*eta[u + I, 3]", "order": 2})
+    assert p["ok"] and '"Word" -> {3}, "Shift" -> 1, "Depth" -> 4' in p["output"] and '"Exact" -> True' in p["output"]
+    r = session.handle({"op": "eta_laurent", "expr": "eta[u, 2]*eta[u + I, 3]", "order": 0})
+    assert r["ok"] and r["output"].startswith("{-2, {")
+    capped = session.handle({"op": "eta_laurent", "expr": "eta[u, 2]*eta[u + I, 3]", "order": 2, "max_weight": 6})
+    assert capped["ok"] and capped["output"].endswith(", 0}}")
+    c = session.handle({"op": "eta_check", "word": [3, 2], "shift": 1, "order": 4})
+    assert c["ok"] and float(c["output"]) < 1e-25
+    z = session.handle({"op": "zeta_check", "words": [[5, 3], [3, 3, 2]]})
+    assert z["ok"] and float(z["output"]) < 1e-25
+    reg = session.handle({"op": "zeta_reduce", "words": [[1, 2]], "regularization": "stuffle"})
+    assert reg["ok"] and reg["output"] == "{Pi^2*EulerGamma/6 - 2*Zeta[3]}"
+    n = session.handle({"op": "zeta_n", "exprs": ["MZV[5, 3] + Zeta[3]"], "digits": 20})
+    assert n["ok"] and n["output"].startswith("{1.2397645761444418")
+    bad = session.handle({"op": "eta_plan", "expr": "Eta[u, 2]", "order": 0})
+    assert not bad["ok"] and "unsupported function of u" in bad["error"]["message"]
+    s = session.handle({"op": "eta_stats"})
+    assert s["ok"] and '"fallbacks" -> 0' in s["output"] and '"max_weight" -> 20' in s["output"]

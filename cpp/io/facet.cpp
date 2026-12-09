@@ -541,9 +541,31 @@ private:
             }
             // A lambda body extends over comparisons and logic (spec §5.4.1): x |-> x > 2 && x < 5.
             Ref right = expr(op == "|->" ? kLamBody : b.right ? b.prec : b.prec + 1);
+            if ((op == "+" || op == "-") && run_long(left)) {
+                // A long run of + and - becomes one n-ary sum (b - c as + neg(c)): a left-nested chain is as
+                // deep as the number of terms and overflowed the stack in later passes for 10^5+ terms.
+                std::vector<Ref> a;
+                if (left->is("+") && left->attrs.empty()) a = left->args; else a.push_back(left);
+                a.push_back(op == "-" ? compound("neg", {right}) : right);
+                left = compound("+", a);
+                continue;
+            }
             left = combine(op, b, left, right);
         }
         return left;
+    }
+
+    // Short sums keep the binary tree (a + b, a - b); from 64 nested terms on the run is flattened.
+    static bool run_long(const Ref& l) {
+        int depth = 0;
+        const Node* n = l.get();
+        while (n && (n->text == "+" || n->text == "-") && n->is_compound() && n->attrs.empty() && n->args.size() >= 2 &&
+               depth < 64) {
+            if (n->text == "+" && n->args.size() > 2) return true;  // already flattened
+            n = n->args[0].get();
+            ++depth;
+        }
+        return depth >= 64;
     }
 
     Ref combine(const std::string& op, const BinOp& b, const Ref& l, const Ref& r) {

@@ -44,6 +44,8 @@ using EtaWord = std::vector<int>;
 // ---------------------------------------------------------------- words
 
 std::vector<std::pair<EtaWord, long>> stuffle(const EtaWord& a, const EtaWord& b);
+// The memoised product itself (a reference into an immortal cache; no copy).
+const std::vector<std::pair<EtaWord, long>>& stuffle_ref(const EtaWord& a, const EtaWord& b);
 // Letters are nonzero integers: |s| is the index, a negative letter carries the
 // twist -1, i.e. a factor (-1)^n in that slot:
 //   η_w(u) = sum_{n1 > ... > nk >= 0} prod_j z_j^(n_j) (u + i n_j)^(-|s_j|).

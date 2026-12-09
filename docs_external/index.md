@@ -30,7 +30,7 @@ in Python, scripts, the REPL, the CLI, VS Code, the Mathematica package and the 
 | Linear systems, Gröbner bases, `solve` | [User guide](user_guide.md#polynomial-systems), [semantics §5.3, §5.6](semantics.md#53-commutative-quotient-rings) | [polynomials](reference/guide-polynomials.md) |
 | Quotient rings (Zhukovsky variables), noncommutative algebras | [User guide](user_guide.md#commutative-quotients-zhukovsky-variables), [semantics §5.3–§5.4](semantics.md#54-noncommutative-algebras) | [algebras](reference/guide-algebras.md) |
 | Indexed tensors, metrics and curvature | [User guide: tensors](user_guide.md#indexed-tensors) | [tensors](reference/guide-tensors.md), [geometry](reference/guide-geometry.md) |
-| η-functions, MZVs, Euler sums, HPLs, Goncharov G, integer relations | [User guide: η-functions](user_guide.md#η-functions-weak-coupling-qsc), [semantics: η and polylogs](semantics.md#η-functions-and-multiple-zeta-values-eta-1) | [η-functions and zeta values](reference/guide-eta-zeta.md) |
+| η-functions, MZVs, Euler sums, HPLs, Goncharov G, integer relations | [User guide: η-functions](user_guide.md#η-functions-weak-coupling-qsc), [η conventions, packets and error codes](eta-conventions.md), [semantics: η and polylogs](semantics.md#η-functions-and-multiple-zeta-values-eta-1) | [η-functions and zeta values](reference/guide-eta-zeta.md) |
 | Numerics (ball arithmetic), code generation | [User guide](user_guide.md#numerics-and-code-generation), [semantics §5.7](semantics.md#57-code-generation-and-batch-evaluation) | [calculus](reference/guide-calculus.md), [polynomials](reference/guide-polynomials.md) |
 | Search and learning tools (measures, actions, budgets) | [Search tools](search_tools.md) | [core](reference/guide-core.md) |
 

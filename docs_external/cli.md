@@ -121,6 +121,21 @@ to a `.ws` script and writes it to standard output. Statements that cannot be tr
 `# not converted (reason): ...` comments. With `--isolate` the converted definitions declare what they read
 (`@ uses(...)` or `@ isolated`), as `run --strict` requires. The name table is in [WolfSymb in Mathematica](mathematica.md#translation-table).
 
+## zeta-tables
+
+The MZV reduction tables, one file per weight in `~/.cache/wolfsymb` (`$WOLFSYMB_CACHE_DIR`), built once per
+machine and loaded lazily (memory-mapped, parsed per word):
+
+```
+wolfsymb zeta-tables status              # cached weights, files, sizes, the cap, the build policy
+wolfsymb zeta-tables build 19            # build up to weight 19; progress lines, every hardware thread
+wolfsymb zeta-tables manifest [FILE]     # SHA-256 manifest of the cached tables
+wolfsymb zeta-tables verify FILE         # check tables copied from another machine
+```
+
+Sizes grow about 2.8× per weight: weight 18 is 100 MB of text, 19 about 280 MB, 20 about 780 MB (about 5×
+smaller with zstd), so weights 19 and 20 are an optional add-on. See [η functions and MZVs](eta-conventions.md).
+
 ## mathematica-server
 
 ```sh

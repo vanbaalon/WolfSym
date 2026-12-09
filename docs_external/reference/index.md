@@ -235,18 +235,30 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`erfi`](erfi.md) — the imaginary error function erfi(z) = −i erf(iz) = 2/√π ∫₀ᶻ e^(t²) dt (entire).
 - [`errors`](errors.md) — the base class of every WolfSymb error; `.code` is a stable machine code.
 - [`eta`](eta.md) — the η-function η_{s1,…,sk}(u); a negative index is a twisted (alternating) slot.
+- [`eta.EtaSeries`](eta.EtaSeries.md) — truncated arithmetic of exact Laurent series in u with MZV coefficients.
+- [`eta.set_zeta_max_weight`](eta.set_zeta_max_weight.md) — raises or lowers the weight cap (2 ≤ w ≤ 30). Weights above the cached tables need a build: `wolfsymb zeta-tables build w`.
+- [`eta.set_zeta_table_builds`](eta.set_zeta_table_builds.md) — a reduction that needs a table that is neither loaded nor on disk raises E_ETA_TABLES at once instead of starting a build (minutes to hours from weight 17).
 - [`eta.stuffle`](eta.stuffle.md) — the quasi-shuffle (stuffle) product of two words, as {word: multiplicity}.
+- [`eta.zeta_max_weight`](eta.zeta_max_weight.md) — the MZV weight cap (20 by default, $WOLFSYMB_MAX_ZETA_WEIGHT); the C++ kernel is its only source.
+- [`eta.zeta_reduce_check`](eta.zeta_reduce_check.md) — the largest |ζ(w) − reduction(w)| over the words, both evaluated with Arb: an exactness check.
+- [`eta.zeta_stats`](eta.zeta_stats.md) — the counters of the MZV/η layer: words reduced, table loads (lazy), builds and their seconds, refusals by code, η requests, self-checks, the weight cap and the build policy.
+- [`eta.zeta_tables_cached`](eta.zeta_tables_cached.md) — whether every reduction table up to weight w is loaded or on disk, so no build is needed.
 - [`EtaAlgebra`](EtaAlgebra.md) — the algebra of rational functions of u times η-functions of u + c, with canonical forms, products, shifts, derivatives and Σ.
 - [`EtaAlgebra.canonical`](EtaAlgebra.canonical.md) — the canonical form of an expression built from rational functions of u and η-functions.
 - [`EtaAlgebra.check_numeric`](EtaAlgebra.check_numeric.md) — the largest relative difference of lhs and rhs at random complex points (ball arithmetic).
+- [`EtaAlgebra.depth_plan`](EtaAlgebra.depth_plan.md) — how deep each eta(u + I m, w) in f must be expanded for the coefficient of u^n of f, without computing.
 - [`EtaAlgebra.diff`](EtaAlgebra.diff.md) — the derivative dF/du in canonical form.
+- [`EtaAlgebra.from_coefficients`](EtaAlgebra.from_coefficients.md) — the EtaSeries c0 u^v + c1 u^(v+1) + … , exact modulo u^(v + len).
 - [`EtaAlgebra.large_u`](EtaAlgebra.large_u.md) — the asymptotic series of f at u → ∞ through u^(−n).
+- [`EtaAlgebra.laurent`](EtaAlgebra.laurent.md) — the exact Laurent series of f at u = 0 through u^n; f is built from rational functions of u, eta(u + I m, ...), exp, log and integer powers.
 - [`EtaAlgebra.product`](EtaAlgebra.product.md) — the canonical form of f·g (quasi-shuffle within each shift class).
 - [`EtaAlgebra.shift`](EtaAlgebra.shift.md) — F(u + d) in canonical form, for a Gaussian rational d.
 - [`EtaAlgebra.Sigma`](EtaAlgebra.Sigma.md) — Σ[F], the inverse of the difference operator: `Σ[F](u + i) − Σ[F](u) = F(u)` (default convention).
 - [`EtaAlgebra.small_u`](EtaAlgebra.small_u.md) — the Laurent series at u = 0 through u^n, with zeta values reduced to the Data Mine basis.
 - [`EtaAlgebra.summary`](EtaAlgebra.summary.md) — a size report: terms, distinct words, maximal weight and depth, shift classes.
+- [`EtaAlgebra.taylor`](EtaAlgebra.taylor.md) — η_w(u + i m) at u = 0 through u^n as an exact EtaSeries, for any integer m (poles included for m ≤ 0).
 - [`EtaAlgebra.terms`](EtaAlgebra.terms.md) — the canonical form as a list of (coefficient, [(shift, word), …]).
+- [`EtaAlgebra.zhukovsky`](EtaAlgebra.zhukovsky.md) — the series in w of [h^k] Σ_r h^r f_r(w + h/w) for k = 0..K, from the series f_r(w).
 - [`euler_lagrange`](euler_lagrange.md) — the Euler-Lagrange expression E_u = Σ (−D)^α ∂L/∂u_α (the field equation is E_u = 0).
 - [`euler_phi`](euler_phi.md) — Euler's totient of |n|.
 - [`EulerGamma`](EulerGamma.md) — the Euler–Mascheroni constant γ_E = 0.5772…

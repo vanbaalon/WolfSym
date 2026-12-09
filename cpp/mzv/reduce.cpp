@@ -11,8 +11,16 @@
 #include <fstream>
 #include <functional>
 #include <thread>
+#include <cstring>
 #include <map>
 #include <mutex>
+#include <string_view>
+#include <unordered_map>
+
+#include <fcntl.h>
+#include <sys/mman.h>
+#include <sys/stat.h>
+#include <unistd.h>
 
 #include <flint/fmpq.h>
 #include <flint/fmpz.h>
@@ -24,6 +32,7 @@
 #include "core/pool.hpp"
 #include "core/threads.hpp"
 #include "eta/eta.hpp"
+#include "eta/packet.hpp"
 #include "expr/ops.hpp"
 #include "poly/poly.hpp"
 
@@ -197,11 +206,24 @@ bool less_preferred(const ZetaWord& a, const ZetaWord& b) {
     return a < b;  // larger first entries are preferred: ζ(5,3) over ζ(3,5)
 }
 
+// A weight read from the disk cache lazily: the generators at once, the word index on the first lookup of that
+// weight, and the coefficients of a word when it is first reduced.
+struct LazyWeight {
+    std::string path;
+    size_t body = 0;                                // offset of the reduction count in the file
+    bool indexed = false;
+    const char* data = nullptr;                     // the file, memory-mapped once indexed (pages stay file-backed:
+    size_t size = 0;                                // a weight-20 table is ~0.8 GB of text)
+    std::string fallback;                           // read into memory where mmap is unavailable
+    std::unordered_map<std::string, size_t> where;  // word key -> offset of its term count in buf
+};
+
 struct State {
     int level = 1;                                  // 1: MZVs, 2: Euler sums
     int done = 0;                                   // weights computed
     std::vector<ZetaWord> gens;                     // generators in order of discovery
-    std::map<ZetaWord, std::vector<ZetaTerm>> red;  // reductions of every convergent word computed
+    std::map<ZetaWord, std::vector<ZetaTerm>> red;  // reductions of every convergent word computed or parsed
+    std::map<int, LazyWeight> lazy;                 // weights loaded from disk, parsed on demand
 };
 
 // The tables are immortal (never destroyed): threads that released the GIL may still reduce while exit() runs the
@@ -462,9 +484,54 @@ std::map<ZetaWord, long> word_product(const std::vector<ZetaWord>& factors) {
     return acc;
 }
 
+// ---- counters and progress (zeta_stats)
+std::mutex& stats_mu() {
+    static std::mutex& m = *new std::mutex;
+    return m;
+}
+std::map<std::string, double>& stats_map() {
+    static auto& m = *new std::map<std::string, double>;
+    return m;
+}
+void count(const std::string& key, double by = 1) {
+    std::lock_guard<std::mutex> lock(stats_mu());
+    stats_map()[key] += by;
+}
+void set_stat(const std::string& key, double v) {
+    std::lock_guard<std::mutex> lock(stats_mu());
+    stats_map()[key] = v;
+}
+
+// Table builds are rare, long and parallel: they use every hardware thread ($WOLFSYMB_TABLE_THREADS overrides),
+// whatever the general thread setting (which defaults to at most 8).
+int table_threads() {
+    if (const char* e = std::getenv("WOLFSYMB_TABLE_THREADS")) {
+        int n = std::atoi(e);
+        if (n >= 1) return n;
+    }
+    return std::max({1, get_threads(), (int)std::thread::hardware_concurrency()});
+}
+
+// Progress lines on stderr for builds of weight >= 12 ($WOLFSYMB_PROGRESS=0 silences them, =1 shows all weights).
+bool progress_on(int w) {
+    const char* e = std::getenv("WOLFSYMB_PROGRESS");
+    if (e && *e) return e[0] != '0' && (w >= 12 || e[0] == '1');
+    return w >= 12;
+}
+void progress(int level, int w, const char* phase, std::chrono::steady_clock::time_point t0, const std::string& extra = "") {
+    set_stat("build_in_progress_weight", w);
+    if (!progress_on(w)) return;
+    double s = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+    fprintf(stderr, "[wolfsymb] %s table weight %d: %s%s%s (%.1f s, %d threads)\n", level > 1 ? "Euler-sum" : "MZV", w,
+            phase, extra.empty() ? "" : ", ", extra.c_str(), s, table_threads());
+    fflush(stderr);
+}
+
 void compute_weight(State& S, int w) {
     // Columns: words (least preferred first), then products of lower generators.
     const int level = S.level;
+    const auto build_t0 = std::chrono::steady_clock::now();
+    progress(level, w, "relation generation", build_t0);
     std::vector<ZetaWord> words = compositions(w, true, level);
     if (words.empty()) { return; }
     std::sort(words.begin(), words.end(), less_preferred);
@@ -509,7 +576,7 @@ void compute_weight(State& S, int w) {
     const int nw = (int)col_word.size(), C = nw + (int)monos.size();
 
     // Relations as integer rows.
-    const int n_threads = std::max(1, get_threads());
+    const int n_threads = table_threads();
     std::vector<Row> rows;
     auto make_row = [&](const std::map<ZetaWord, long>& r) -> Row {
         Row row;
@@ -662,6 +729,8 @@ void compute_weight(State& S, int w) {
         return true;
     };
 
+    progress(level, w, "row reduction", build_t0,
+             std::to_string(rows.size()) + " rows so far, " + std::to_string(C) + " columns");
     // Row reduction modulo primes; CRT and rational reconstruction of the
     // pivot words as combinations of the free columns; exact check over Q.
     const long target_free = level > 1 ? fibonacci(w + 1) : zeta_dimension(w);
@@ -728,7 +797,8 @@ void compute_weight(State& S, int w) {
     };
     p = n_nextprime(p, 1);
     bool done = absorb(solve(p, true), p, true);
-    const int T = std::max(1, std::min(get_threads(), 8));
+    progress(level, w, "first prime done; reconstructing over further primes", build_t0);
+    const int T = std::max(1, std::min(table_threads(), 16));
     for (int batch = 0; !done && batch < 32; ++batch) {
         std::vector<ulong> primes;
         for (int t = 0; t < T; ++t) primes.push_back(p = n_nextprime(p, 1));
@@ -765,6 +835,8 @@ void compute_weight(State& S, int w) {
         throw UnsupportedDomainError("zeta reduction: weight " + std::to_string(w) + " has " +
                                      std::to_string(free_cols.size()) + " basis elements, the dimension conjecture says " +
                                      std::to_string(target_free) + " (missing relations)");
+    progress(level, w, "done", build_t0);
+    set_stat("build_in_progress_weight", 0);
     // New generators: the free word columns.
     std::map<int, int> gen_of_col;
     for (int c : free_cols)
@@ -847,62 +919,215 @@ void save_weight(const State& S, int w, size_t first_gen) {
     std::filesystem::rename(tmp, path, ec);
 }
 
-bool load_weight(State& S, int w) {
-    std::string path = cache_path(S.level, w);
-    if (path.empty()) return false;
-    std::ifstream in(path);
-    if (!in) return false;
-    std::string version;
-    int level = 0, weight = 0;
-    size_t first_gen = 0, ng = 0, nr = 0;
-    in >> version >> level >> weight >> first_gen;
-    if (version != kCacheVersion || level != S.level || weight != w || first_gen != S.gens.size()) return false;
-    in >> ng;
-    std::vector<ZetaWord> gens;
-    for (size_t g = 0; g < ng; ++g) gens.push_back(read_word(in));
-    in >> nr;
-    std::map<ZetaWord, std::vector<ZetaTerm>> red;
-    for (size_t k = 0; k < nr && in; ++k) {
-        ZetaWord word = read_word(in);
-        size_t nt = 0;
-        in >> nt;
-        std::vector<ZetaTerm> terms(nt);
-        for (auto& t : terms) {
-            std::string c;
-            size_t m = 0;
-            in >> c >> m;
-            fmpq_t q, zero;
-            fmpq_init(q);
-            fmpq_init(zero);
-            bool bad = fmpq_set_str(q, c.c_str(), 10) != 0;
-            t.coeff = Num(q, zero);
-            fmpq_clear(q);
-            fmpq_clear(zero);
-            if (bad) return false;
-            t.gens.resize(m);
-            for (auto& g : t.gens) in >> g;
-        }
-        red.emplace(std::move(word), std::move(terms));
+// ---- fast text parsing of the cache files (the iostream reader took 4 s for weights 10-18)
+struct Cursor {
+    const char* p;
+    const char* end;
+    void skip() { while (p < end && (*p == ' ' || *p == '\n' || *p == '\r' || *p == '\t')) ++p; }
+    bool integer(long& v) {
+        skip();
+        bool neg = p < end && *p == '-';
+        if (neg) ++p;
+        if (p >= end || *p < '0' || *p > '9') return false;
+        long x = 0;
+        while (p < end && *p >= '0' && *p <= '9') x = x * 10 + (*p++ - '0');
+        v = neg ? -x : x;
+        return true;
     }
-    if (!in || red.size() != nr) return false;
-    for (auto& g : gens) S.gens.push_back(g);
-    for (auto& [word, terms] : red) S.red[word] = std::move(terms);
+    std::string_view token() {
+        skip();
+        const char* s = p;
+        while (p < end && *p != ' ' && *p != '\n' && *p != '\r' && *p != '\t') ++p;
+        return {s, (size_t)(p - s)};
+    }
+    bool word(ZetaWord& w) {
+        long n = 0;
+        if (!integer(n) || n < 0 || n > 64) return false;
+        w.resize((size_t)n);
+        for (auto& x : w) {
+            long v = 0;
+            if (!integer(v)) return false;
+            x = (int)v;
+        }
+        return true;
+    }
+};
+
+std::string word_key(const ZetaWord& w) {
+    return std::string(reinterpret_cast<const char*>(w.data()), w.size() * sizeof(int));
+}
+
+bool parse_terms(Cursor& c, std::vector<ZetaTerm>& terms) {
+    long nt = 0;
+    if (!c.integer(nt) || nt < 0) return false;
+    terms.resize((size_t)nt);
+    std::string num;
+    for (auto& t : terms) {
+        std::string_view q = c.token();
+        num.assign(q.data(), q.size());
+        fmpq_t v, zero;
+        fmpq_init(v);
+        fmpq_init(zero);
+        bool bad = fmpq_set_str(v, num.c_str(), 10) != 0;
+        t.coeff = Num(v, zero);
+        fmpq_clear(v);
+        fmpq_clear(zero);
+        if (bad) return false;
+        long m = 0;
+        if (!c.integer(m) || m < 0) return false;
+        t.gens.resize((size_t)m);
+        for (auto& g : t.gens) {
+            long x = 0;
+            if (!c.integer(x)) return false;
+            g = (int)x;
+        }
+    }
     return true;
 }
 
+bool read_file(const std::string& path, std::string& out, size_t limit = SIZE_MAX) {
+    FILE* f = std::fopen(path.c_str(), "rb");
+    if (!f) return false;
+    std::fseek(f, 0, SEEK_END);
+    long size = std::ftell(f);
+    std::fseek(f, 0, SEEK_SET);
+    size_t n = std::min((size_t)std::max(0L, size), limit);
+    out.resize(n);
+    size_t got = n ? std::fread(out.data(), 1, n, f) : 0;
+    std::fclose(f);
+    return got == n;
+}
+
+// The whole file mapped read-only (never unmapped: the tables are immortal).
+bool map_file(const std::string& path, const char*& data, size_t& size) {
+    int fd = ::open(path.c_str(), O_RDONLY);
+    if (fd < 0) return false;
+    struct stat st;
+    if (::fstat(fd, &st) != 0 || st.st_size <= 0) { ::close(fd); return false; }
+    void* p = ::mmap(nullptr, (size_t)st.st_size, PROT_READ, MAP_PRIVATE, fd, 0);
+    ::close(fd);
+    if (p == MAP_FAILED) return false;
+    data = static_cast<const char*>(p);
+    size = (size_t)st.st_size;
+    return true;
+}
+
+// The header and the generators only (a few lines); the reductions are indexed on first use.
+bool load_weight(State& S, int w) {
+    std::string path = cache_path(S.level, w);
+    if (path.empty()) return false;
+    std::string head;
+    // the generators of one weight (a few dozen short words) are in the first few KiB
+    if (!read_file(path, head, 1 << 20)) return false;
+    Cursor c{head.data(), head.data() + head.size()};
+    std::string_view version = c.token();
+    long level = 0, weight = 0, first_gen = 0, ng = 0;
+    if (version != kCacheVersion || !c.integer(level) || !c.integer(weight) || !c.integer(first_gen)) return false;
+    if (level != S.level || weight != w || first_gen != (long)S.gens.size() || !c.integer(ng) || ng < 0) return false;
+    std::vector<ZetaWord> gens((size_t)ng);
+    for (auto& g : gens)
+        if (!c.word(g)) return false;
+    c.skip();
+    LazyWeight L;
+    L.path = path;
+    L.body = (size_t)(c.p - head.data());
+    for (auto& g : gens) S.gens.push_back(std::move(g));
+    S.lazy[w] = std::move(L);
+    count("table_loads_lazy");
+    return true;
+}
+
+// Read and index a lazily loaded weight (the words only; coefficients stay text).
+void index_weight(State& S, int w) {
+    LazyWeight& L = S.lazy.at(w);
+    if (L.indexed) return;
+    auto t0 = std::chrono::steady_clock::now();
+    if (!map_file(L.path, L.data, L.size)) {
+        if (!read_file(L.path, L.fallback))
+            throw Error("InternalError", "E_ETA_TABLES", "zeta reduction: cannot read " + L.path);
+        L.data = L.fallback.data();
+        L.size = L.fallback.size();
+    }
+    Cursor c{L.data + L.body, L.data + L.size};
+    long nr = 0;
+    if (!c.integer(nr) || nr < 0) throw Error("InternalError", "E_ETA_TABLES", "zeta reduction: corrupt table " + L.path);
+    L.where.reserve((size_t)nr);
+    ZetaWord word;
+    for (long k = 0; k < nr; ++k) {
+        if (!c.word(word)) throw Error("InternalError", "E_ETA_TABLES", "zeta reduction: corrupt table " + L.path);
+        L.where.emplace(word_key(word), (size_t)(c.p - L.data));
+        const char* nl = (const char*)std::memchr(c.p, '\n', (size_t)(c.end - c.p));
+        c.p = nl ? nl + 1 : c.end;
+    }
+    L.indexed = true;
+    count("table_index_seconds", std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count());
+}
+
+// The reduction of a word: computed, or parsed from its lazily loaded table.
+const std::vector<ZetaTerm>& reduction_of(State& S, const ZetaWord& w) {
+    auto it = S.red.find(w);
+    if (it != S.red.end()) return it->second;
+    int weight = (int)eta_weight(w);
+    auto lz = S.lazy.find(weight);
+    if (lz == S.lazy.end()) return S.red.at(w);  // throws: not a word of a loaded weight
+    index_weight(S, weight);
+    auto at = lz->second.where.find(word_key(w));
+    if (at == lz->second.where.end()) return S.red.at(w);
+    Cursor c{lz->second.data + at->second, lz->second.data + lz->second.size};
+    std::vector<ZetaTerm> terms;
+    if (!parse_terms(c, terms)) throw Error("InternalError", "E_ETA_TABLES", "zeta reduction: corrupt table " + lz->second.path);
+    return S.red.emplace(w, std::move(terms)).first->second;
+}
+
+std::atomic<int>& max_weight_slot() {
+    static std::atomic<int> v{[] {
+        int w = kMaxZetaWeight;
+        if (const char* e = std::getenv("WOLFSYMB_MAX_ZETA_WEIGHT")) {
+            int x = std::atoi(e);
+            if (x >= 2 && x <= kHardMaxZetaWeight) w = x;
+        }
+        return w;
+    }()};
+    return v;
+}
+std::atomic<bool>& builds_slot() {
+    static std::atomic<bool> v{true};
+    return v;
+}
+
 void ensure_weight(State& S, int w) {
-    int cap = S.level > 1 ? kMaxEulerWeight : kMaxZetaWeight;
-    if (w > cap)
-        throw UnsupportedDomainError("zeta reduction: weight " + std::to_string(w) + " is above the supported maximum " +
-                                     std::to_string(cap) + (S.level > 1 ? " for alternating sums" : ""));
+    int cap = S.level > 1 ? kMaxEulerWeight : zeta_max_weight();
+    if (w > cap) {
+        count("refused_E_ETA_WEIGHT");
+        throw Error("UnsupportedDomainError", "E_ETA_WEIGHT",
+                    "zeta reduction: weight " + std::to_string(w) + " is above the supported maximum " +
+                        std::to_string(cap) + (S.level > 1 ? " for alternating sums" : " (raise it with set_zeta_max_weight)"));
+    }
     while (S.done < w) {
         int next = S.done + 1;
         size_t first_gen = S.gens.size();
-        if (next < 10 || !load_weight(S, next)) {  // small weights are faster to recompute
+        bool loaded = next >= 10 && load_weight(S, next);  // small weights are faster to recompute
+        if (loaded) {
+            count("table_loads");
+        } else {
+            if (next >= 10 && !builds_slot().load()) {
+                count("refused_E_ETA_TABLES");
+                throw Error("UnsupportedDomainError", "E_ETA_TABLES",
+                            "zeta reduction: the weight-" + std::to_string(next) + " reduction table is not cached (" +
+                                cache_path(S.level, next) + ") and table builds are disabled; build it once with "
+                                "`wolfsymb zeta-tables build " + std::to_string(w) + "` (or allow builds)");
+            }
+            auto t0 = std::chrono::steady_clock::now();
             compute_weight(S, next);
-            if (next >= 10) save_weight(S, next, first_gen);
+            if (next >= 10) {
+                save_weight(S, next, first_gen);
+                count("table_builds");
+                count("table_build_seconds_w" + std::to_string(next),
+                      std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count());
+            }
         }
         S.done = next;
+        set_stat(S.level > 1 ? "euler_weight_loaded" : "mzv_weight_loaded", next);
     }
 }
 
@@ -914,6 +1139,127 @@ long zeta_dimension(int w) {
     return d[w];
 }
 
+int zeta_max_weight() { return max_weight_slot().load(); }
+
+void set_zeta_max_weight(int w) {
+    if (w < 2 || w > kHardMaxZetaWeight)
+        throw UnsupportedDomainError("set_zeta_max_weight: the cap must be between 2 and " +
+                                     std::to_string(kHardMaxZetaWeight));
+    max_weight_slot().store(w);
+}
+
+void set_zeta_table_builds(bool allowed) { builds_slot().store(allowed); }
+bool zeta_table_builds() { return builds_slot().load(); }
+
+std::string zeta_table_path(int w) { return cache_path(1, w); }
+
+bool zeta_tables_cached(int w) {
+    {
+        std::lock_guard<std::mutex> lock(reduce_mu());
+        if (state(1).done >= w) return true;
+    }
+    if (std::getenv("WOLFSYMB_NO_CACHE")) return w < 10;
+    for (int k = 10; k <= w; ++k) {
+        std::string path = cache_path(1, k);
+        std::error_code ec;
+        if (path.empty() || !std::filesystem::exists(path, ec)) return false;
+    }
+    return true;
+}
+
+std::vector<std::pair<std::string, double>> zeta_stats() {
+    std::lock_guard<std::mutex> lock(stats_mu());
+    std::vector<std::pair<std::string, double>> out(stats_map().begin(), stats_map().end());
+    out.push_back({"max_weight", (double)zeta_max_weight()});
+    out.push_back({"table_builds_allowed", builds_slot().load() ? 1.0 : 0.0});
+    return out;
+}
+
+void zeta_stats_reset() {
+    std::lock_guard<std::mutex> lock(stats_mu());
+    stats_map().clear();
+}
+
+void zeta_stats_count(const std::string& key, double by) { count(key, by); }
+
+std::vector<std::map<ZetaWord, Num>> zeta_regularize(const ZetaWord& w, const std::string& scheme) {
+    if (scheme == "stuffle") return eta_regularize(w);
+    if (scheme != "shuffle") throw UnsupportedDomainError("zeta_regularize: scheme must be 'stuffle' or 'shuffle'");
+    for (int s : w)
+        if (s < 0) throw UnsupportedDomainError("zeta_regularize: shuffle regularisation of alternating sums is not provided");
+    // (1) ш (1^(j-1) x) = j (1^j x) + (words with fewer leading 1s): with ζ(1) = T,
+    //   ζ(1^j x) = (T ζ(1^(j-1) x) - sum_{y != w} n_y ζ(y)) / j.
+    static auto& cache = *new std::map<ZetaWord, std::vector<std::map<ZetaWord, Num>>>;
+    static std::mutex& mu = *new std::mutex;
+    if (w.empty() || w[0] != 1) return {{{w, Num(1)}}};
+    {
+        std::lock_guard<std::mutex> lock(mu);
+        auto it = cache.find(w);
+        if (it != cache.end()) return it->second;
+    }
+    size_t j = 0;
+    while (j < w.size() && w[j] == 1) ++j;
+    ZetaWord x(w.begin() + 1, w.end());
+    auto px = zeta_regularize(x, scheme);
+    std::vector<std::map<ZetaWord, Num>> out(px.size() + 1);
+    for (size_t k = 0; k < px.size(); ++k)
+        for (auto& [y, v] : px[k]) out[k + 1][y] += v;
+    for (auto& [y, n] : shuffle_words(ZetaWord{1}, x)) {
+        if (y == w) continue;
+        auto py = zeta_regularize(y, scheme);
+        if (py.size() > out.size()) out.resize(py.size());
+        for (size_t k = 0; k < py.size(); ++k)
+            for (auto& [z, v] : py[k]) out[k][z] += -(Num(n) * v);
+    }
+    for (auto& m : out)
+        for (auto it = m.begin(); it != m.end();) {
+            it->second = it->second / Num((long)j);
+            it = it->second.is_zero() ? m.erase(it) : std::next(it);
+        }
+    while (out.size() > 1 && out.back().empty()) out.pop_back();
+    std::lock_guard<std::mutex> lock(mu);
+    cache.emplace(w, out);
+    return out;
+}
+
+Expr zeta_reduce_regularized(const Expr& e, const std::string& scheme, const Expr& T, const std::string& even_basis) {
+    if (scheme != "stuffle" && scheme != "shuffle")
+        throw UnsupportedDomainError("zeta_reduce: regularization must be 'stuffle' or 'shuffle'");
+    Context* ctx = e.ctx();
+    ExprMap<Expr> sub;
+    for (const Expr& n : postorder(e)) {
+        if (n.kind() != Kind::Call) continue;
+        auto& c = as<CallNode>(n);
+        ZetaWord w;
+        if (c.head->builtin == Builtin::Zeta) {
+            if (!is_integer_number(c.args[0]) || !num_of(c.args[0]).is_one()) continue;
+            w = {1};
+        } else if (c.head->special == Special::MZV && !c.head->is_derivative()) {
+            w = eta_indices(n, 0);
+            if (w.empty() || w[0] != 1) continue;
+        } else {
+            continue;
+        }
+        auto parts = zeta_regularize(w, scheme);
+        std::vector<Expr> terms;
+        for (size_t k = 0; k < parts.size(); ++k)
+            for (auto& [y, v] : parts[k]) terms.push_back(mul(ctx, {number(ctx, v), pow_si(T, (long)k), mzv_expr(ctx, y)}));
+        sub.emplace(n, add(ctx, terms));
+    }
+    count("regularized_words", (double)sub.size());
+    if (sub.empty()) return zeta_reduce(e, even_basis);
+    ExprMap<Expr> done;
+    for (const Expr& n : postorder(e)) {
+        auto it = sub.find(n);
+        if (it != sub.end()) { done.emplace(n, it->second); continue; }
+        std::vector<Expr> kids = children(n);
+        if (kids.empty()) { done.emplace(n, n); continue; }
+        for (auto& k : kids) k = done.at(k);
+        done.emplace(n, rebuild(n, kids));
+    }
+    return zeta_reduce(done.at(e), even_basis);
+}
+
 const std::vector<ZetaWord>& zeta_generators(int max_weight, int level) {
     if (level != 1 && level != 2) throw UnsupportedDomainError("zeta reduction: level must be 1 (MZVs) or 2 (Euler sums)");
     std::lock_guard<std::mutex> lock(reduce_mu());
@@ -923,17 +1269,25 @@ const std::vector<ZetaWord>& zeta_generators(int max_weight, int level) {
 }
 
 std::vector<ZetaTerm> zeta_reduce_word(const ZetaWord& w, int level) {
-    if (!convergent(w)) throw UnsupportedDomainError("zeta: the word must not start with the index 1");
+    if (!convergent(w))
+        throw Error("UnsupportedDomainError", "E_ETA_DIVERGENT",
+                    "zeta: the word starts with the index 1 (divergent); reduce it with a regularization "
+                    "('stuffle', zeta(1) = T, or 'shuffle')");
+    count("words_reduced");
     if (alternating(w)) level = 2;
     std::lock_guard<std::mutex> lock(reduce_mu());
     State& S = state(level);
     ensure_weight(S, (int)eta_weight(w));
-    return S.red.at(w);
+    return reduction_of(S, w);
 }
 
 Expr zeta_reduce(const Expr& e, const std::string& even_basis) {
     if (even_basis != "pi" && even_basis != "zeta")
         throw UnsupportedDomainError("zeta_reduce: even_basis must be 'pi' or 'zeta'");
+    {
+        Expr fast = zeta_reduce_ring(e, even_basis);
+        if (fast.get()) return fast;
+    }
     Context* ctx = e.ctx();
     std::vector<std::pair<Expr, ZetaWord>> found;
     int level = 1;  // a single alternating sum puts every value in the basis of Euler sums

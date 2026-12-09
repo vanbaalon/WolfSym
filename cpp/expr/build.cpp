@@ -397,8 +397,28 @@ struct AddAcc {
             if (!coefs[i].is_zero()) keep.push_back(i);
         if (keep.empty()) return number(ctx, constant);
         if (keep.size() == 1 && constant.is_zero()) return scale(coefs[keep[0]], rests[keep[0]]);
-        std::sort(keep.begin(), keep.end(),
-                  [&](size_t i, size_t j) { return compare_terms(rests[i], rests[j]) < 0; });
+        auto less = [&](size_t i, size_t j) { return compare_terms(rests[i], rests[j]) < 0; };
+        // Terms fed from existing sums arrive as sorted runs (insertion order keeps them, also when terms
+        // combine): a few runs are merged in O(n log runs) instead of sorting; unsorted input exits the scan
+        // after a few dozen comparisons and is sorted as before (the result is the same order either way).
+        std::vector<size_t> starts{0};
+        for (size_t i = 1; i < keep.size() && starts.size() <= 16; ++i)
+            if (less(keep[i], keep[i - 1])) starts.push_back(i);
+        if (starts.size() > 16) {
+            std::sort(keep.begin(), keep.end(), less);
+        } else {
+            starts.push_back(keep.size());
+            while (starts.size() > 2) {  // merge neighbouring runs pairwise
+                std::vector<size_t> next{0};
+                for (size_t r = 0; r + 2 < starts.size(); r += 2) {
+                    std::inplace_merge(keep.begin() + (long)starts[r], keep.begin() + (long)starts[r + 1],
+                                       keep.begin() + (long)starts[r + 2], less);
+                    next.push_back(starts[r + 2]);
+                }
+                if ((starts.size() - 1) % 2) next.push_back(starts.back());
+                starts = std::move(next);
+            }
+        }
         std::vector<Num> k;
         std::vector<Expr> t;
         k.reserve(keep.size());

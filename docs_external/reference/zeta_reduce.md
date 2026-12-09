@@ -5,12 +5,15 @@
 >
 > `zeta_reduce(e, even_basis="zeta")`  
 > writes ζ(2) instead of π²/6.
+>
+> `zeta_reduce(e, regularization="stuffle" | "shuffle", T=t)`  
+> also reduces divergent words (s1 = 1) with ζ(1) = T (T = EulerGamma for stuffle, the η convention; 0 for shuffle).
 
 *Module:* `wolfsymb`
 
 ## Details
 
-- MZVs up to weight 18; Euler sums (alternating) up to weight 8. If an alternating sum occurs, every value in e uses the basis of Euler sums (which contains the MZV basis and log 2).
+- MZVs up to the weight cap (zeta_max_weight(), 20 by default); Euler sums (alternating) up to weight 8. A polynomial in MZVs is reduced monomial by monomial over a shared prefix tree, without a global expansion. If an alternating sum occurs, every value in e uses the basis of Euler sums (which contains the MZV basis and log 2).
 - Every relation used is a theorem, and each reduction is verified exactly over Q: the result is proved. Completeness (that the basis elements are independent) rests on the dimension conjecture; the basis size is checked against Zagier's (MZV) and Broadhurst–Deligne's (Euler sums) dimensions at each weight.
 - Weights ≥ 10 are cached on disk (`~/.cache/wolfsymb`, or `$WOLFSYMB_CACHE_DIR`; `WOLFSYMB_NO_CACHE=1` disables).
 
@@ -74,18 +77,36 @@ zeta_reduce(zeta(2, 2), even_basis='zeta')
 ### Possible issues
 
 ```python
-# raises: divergent words have no value
+# raises E_ETA_DIVERGENT: divergent words need a regularization
 zeta_reduce(zeta(1, 2))
 ```
 ```text
-! UnsupportedDomainError: zeta: the word must not start with the index 1
+! UnsupportedDomainError: zeta: the word starts with the index 1 (divergent); reduce it with a regularization ('stuffle', zeta(1) = T, or 'shuffle')
+```
+
+### Regularization
+
+```python
+zeta_reduce(zeta(1, 2), regularization='stuffle')
+```
+```text
+= pi^2 * EulerGamma / 6 - 2 * zeta(3)
+```
+
+```python
+zeta_reduce(zeta(1, 1), regularization='shuffle', T=symbol('T'))
+```
+```text
+= T^2 / 2
 ```
 
 ## Options
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
-| `even_basis` | str | `'pi'` | Uses all double shuffle relations, Hoffman's relation and duality, weight by weight (up to weight 14); the result is a polynomial in pi^2 (or zeta(2) with even_basis="zeta") and the irreducibles zeta(3), zeta(5), zeta(5, 3), ... Alternating (Euler) sums such as mzv(-1) or zeta(-2, 1) are reduced up to weight 8 in a basis containing log(2); then every value in e uses that basis. |
+| `even_basis` | str | `'pi'` | Uses all double shuffle relations, Hoffman's relation and duality, weight by weight (up to zeta_max_weight(), 20 by default); the result is a polynomial in pi^2 (or zeta(2) with even_basis="zeta") and the irreducibles zeta(3), zeta(5), zeta(5, 3), ... Alternating (Euler) sums such as mzv(-1) or zeta(-2, 1) are reduced up to weight 8 in a basis containing log(2); then every value in e uses that basis. Divergent words (s1 = 1, the largest summation index) are refused (E_ETA_DIVERGENT) unless `regularization` is "stuffle" (harmonic, zeta(1) = T; T = EulerGamma, the default, is the eta convention of dropping log N) or "shuffle" (iterated integrals, zeta(1) = T; T = 0 by default). |
+| `regularization` | str \| None | `None` | Divergent words (s1 = 1, the largest summation index) are refused (E_ETA_DIVERGENT) unless `regularization` is "stuffle" (harmonic, zeta(1) = T; T = EulerGamma, the default, is the eta convention of dropping log N) or "shuffle" (iterated integrals, zeta(1) = T; T = 0 by default). |
+| `T` |  | `None` |  |
 
 ## Algorithms and credits
 

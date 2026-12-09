@@ -17,7 +17,9 @@
 // the conjecture). Results are cached per weight.
 #pragma once
 
+#include <map>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "expr/expr.hpp"
@@ -50,6 +52,36 @@ Expr zeta_reduce(const Expr& e, const std::string& even_basis = "pi");
 long zeta_dimension(int w);
 
 constexpr int kMaxEulerWeight = 8;
+// The default maximum MZV weight. The runtime cap (zeta_max_weight) starts here, or at
+// $WOLFSYMB_MAX_ZETA_WEIGHT, and can be raised up to kHardMaxZetaWeight; it is the only
+// source of the cap for the Python and Mathematica layers.
 constexpr int kMaxZetaWeight = 20;
+constexpr int kHardMaxZetaWeight = 30;
+int zeta_max_weight();
+void set_zeta_max_weight(int w);  // 2 <= w <= kHardMaxZetaWeight
+
+// Table builds. Weights >= 10 are read from the disk cache ($WOLFSYMB_CACHE_DIR, else ~/.cache/wolfsymb),
+// written once per machine. When builds are disallowed, a request that needs a table that is neither loaded
+// nor on disk throws E_ETA_TABLES instead of starting a build (minutes to hours from weight 17).
+void set_zeta_table_builds(bool allowed);
+bool zeta_table_builds();
+bool zeta_tables_cached(int w);  // every weight <= w is loaded, on disk, or below 10
+std::string zeta_table_path(int w);  // the cache file of weight w ("" when caching is off)
+
+// Counters of the MZV layer (reductions, table loads and builds with their seconds, refusals by code,
+// the build in progress); keys are stable. zeta_stats_reset() clears the counters.
+std::vector<std::pair<std::string, double>> zeta_stats();
+void zeta_stats_reset();
+void zeta_stats_count(const std::string& key, double by = 1);  // other layers add their own counters
+
+// Regularisation of a divergent word (s1 = 1, the largest summation index) as a polynomial in T:
+// result[k] = {convergent word: coefficient} multiplies T^k.
+//   "stuffle": the harmonic regularisation, ζ(1) = T, with T = γ_E equivalent to dropping log N from the
+//              truncated sums (the eta convention: η_1(i) = -i γ_E);
+//   "shuffle": the iterated-integral regularisation, ζ(1) = T (T = 0 is the usual choice).
+std::vector<std::map<ZetaWord, Num>> zeta_regularize(const ZetaWord& w, const std::string& scheme);
+// zeta_reduce in which divergent mzv(1, ...) and zeta(1) are regularised by `scheme` with ζ(1) = T.
+Expr zeta_reduce_regularized(const Expr& e, const std::string& scheme, const Expr& T,
+                             const std::string& even_basis = "pi");
 
 }  // namespace wolfsymb

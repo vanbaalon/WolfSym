@@ -1008,16 +1008,30 @@ private:
         return result ? result : l;
     }
 
+    // One flat n-ary sum (a - b is a + neg(b)): a left-nested binary chain would be as deep as the number of
+    // terms, and later recursive passes over a sum of 10^5+ terms overflowed the stack.
     F::Ref sum() {
         guard();
         F::Ref l = product();
+        if (!op("+") && !op("-")) {
+            --depth_;
+            return l;
+        }
+        std::vector<F::Ref> terms{l};
+        std::vector<char> minus{0};
         while (op("+") || op("-")) {
-            bool minus = toks_[p_++].s == "-";
-            F::Ref r = product();
-            l = F::compound(minus ? "-" : "+", {l, r});
+            minus.push_back(toks_[p_++].s == "-");
+            terms.push_back(product());
         }
         --depth_;
-        return l;
+        if (terms.size() < 64) {  // short sums keep the binary tree the converter expects
+            F::Ref acc = terms[0];
+            for (size_t i = 1; i < terms.size(); ++i) acc = F::compound(minus[i] ? "-" : "+", {acc, terms[i]});
+            return acc;
+        }
+        for (size_t i = 1; i < terms.size(); ++i)
+            if (minus[i]) terms[i] = F::compound("neg", {terms[i]});
+        return F::compound("+", terms);
     }
 
     bool starts_primary() const {

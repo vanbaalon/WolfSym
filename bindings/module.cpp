@@ -64,6 +64,7 @@ void bind_gruntz(nb::module_& m);  // bindings/gruntz.cpp
 void bind_risch(nb::module_& m);  // bindings/risch.cpp
 void bind_zerotest(nb::module_& m);  // bindings/zerotest.cpp
 void bind_simplify_pipeline(nb::module_& m);  // bindings/simplify_pipeline.cpp
+void bind_eta_packet(nb::module_& m);  // bindings/eta_packet.cpp
 int wolfsymb_display_mode();
 
 namespace {
@@ -247,6 +248,7 @@ NB_MODULE(_core, m) {
         set_threads((int)std::max(1u, std::min(hw ? hw : 1u, 8u)));
     }
     m.def("set_threads", &set_threads, nb::arg("n"));
+    m.def("version", [] { return std::string(WOLFSYMB_VERSION); });  // the C++ kernel version (CMake project)
     m.def("get_threads", &get_threads);
     m.def("term_count", [](const Expr& e) -> size_t {
         if (e.kind() != Kind::Add) return 1;
@@ -1001,6 +1003,7 @@ NB_MODULE(_core, m) {
     bind_risch(m);
     bind_zerotest(m);
     bind_simplify_pipeline(m);
+    bind_eta_packet(m);
 
     m.def("set_display_syntax", [](const std::string& s) {
         if (s == "facet") g_display = 0;
