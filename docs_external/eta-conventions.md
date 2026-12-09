@@ -185,3 +185,20 @@ ser  = WolfSymbEtaLaurent[eta[u, 2] eta[u + I, 3]/u^2 + eta[u - I, 2, 1], 4, "Re
 WolfSymbZetaReduceAll[ser["Coefficients"]]
 WolfSymbEtaTaylorArray[{{{3, 2}, 1, 6}, {{2}, 0, 4}}, "IndexOrder" -> "SmallestFirst", "MZVHead" -> KonishiMZV]
 ```
+
+## Credits
+
+- η functions in weak-coupling QSC perturbation theory: C. Marboe, D. Volin, *Quantum spectral curve as a tool for a
+  perturbative quantum field theory*, Nucl. Phys. B 899 (2015) 810, [arXiv:1411.4758](https://arxiv.org/abs/1411.4758);
+  *The full spectrum of AdS5/CFT4 I*, [arXiv:1701.03704](https://arxiv.org/abs/1701.03704); N. Gromov, F. Levkovich-Maslyuk,
+  G. Sizov, [arXiv:1504.06640](https://arxiv.org/abs/1504.06640).
+- The MZV Data Mine basis and reduction: J. Blümlein, D. J. Broadhurst, J. A. M. Vermaseren,
+  [arXiv:0907.2557](https://arxiv.org/abs/0907.2557); the dimension conjecture: D. Zagier; its upper bound: F. Brown,
+  [arXiv:1102.1312](https://arxiv.org/abs/1102.1312), T. Terasoma, A. B. Goncharov.
+- Quasi-shuffle algebra: M. E. Hoffman, [math/9907173](https://arxiv.org/abs/math/9907173); regularisation and double
+  shuffle relations: K. Ihara, M. Kaneko, D. Zagier, Compositio Math. 142 (2006) 307.
+- Single-valued MZVs, the motivic coaction and the f-alphabet: F. Brown, [arXiv:1309.5309](https://arxiv.org/abs/1309.5309),
+  [arXiv:1102.1310](https://arxiv.org/abs/1102.1310), [arXiv:1102.1312](https://arxiv.org/abs/1102.1312); A. B. Goncharov,
+  [math/0208144](https://arxiv.org/abs/math/0208144); O. Schnetz, [arXiv:1302.6445](https://arxiv.org/abs/1302.6445).
+- Numerics: Arb/FLINT (F. Johansson et al.); rigorous continuation in the style of M. Mezzarobba,
+  [arXiv:1607.01967](https://arxiv.org/abs/1607.01967).
