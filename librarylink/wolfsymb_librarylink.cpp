@@ -6,10 +6,11 @@
 // $Failed["WolfSymb", code, message]. wolfsymb_version() returns the version.
 #include <string>
 
-#include "WolframLibrary.h"
 #include "core/error.hpp"
 #include "io/kernel.hpp"
 #include "io/series_io.hpp"
+// Last: WolframLibrary.h defines True and False as macros, which would rename the kernel's Builtin::True/False.
+#include "WolframLibrary.h"
 
 using namespace wolfsymb;
 
