@@ -55,7 +55,7 @@ _NOTHING = object()
 _ETA_OPS = ("eta_small", "eta_small_batch", "eta_large", "eta_eval", "eta_canonical", "eta_shift", "eta_diff",
             "eta_sigma", "eta_analytic_split", "eta_half_shift_R", "zeta_reduce", "zeta_basis", "eta_taylor_array",
             "eta_laurent", "eta_plan", "eta_zhukovsky", "eta_check", "zeta_check", "zeta_n", "eta_stats",
-            "eta_stats_reset", "zeta_set_max_weight", "zeta_motivic")
+            "eta_stats_reset", "zeta_set_max_weight", "zeta_motivic", "hep")
 
 
 def _max_mzv_weight() -> int:
@@ -115,6 +115,8 @@ def _mma(e) -> str:
     import re
     from . import api
     text = re.sub(r"(?<![`\w])MZV\[", "WolfSymb`MZV[", api.to_mathematica(e))
+    if "SB[" in text:
+        text = re.sub(r"(?<![`\w])SB\[", "WolfSymb`SB[", text)
     if "zetaSV[" in text or "fWord[" in text or "f2" in text:
         text = re.sub(r"(?<![`\w])zetaSV\[", "WolfSymb`ZetaSV[", text)
         text = re.sub(r"(?<![`\w])fWord\[", "WolfSymb`FWord[", text)
@@ -377,6 +379,8 @@ class Session:
             if fn == "from_f":
                 return {"ok": True, "output": _mma(mm.from_f_alphabet(expr))}
             raise ValueError(f"unknown zeta_motivic function {fn!r}")
+        if op == "hep":
+            return {"ok": True, "output": self._hep(req)}
         if op == "zeta_check":
             return {"ok": True, "output": repr(_core.zeta_reduce_check(_words_in(req, req["words"]), int(req.get("digits", 30))))}
         if op == "zeta_n":
@@ -479,6 +483,82 @@ class Session:
         word = _words_in(req, [req["word"]])[0]
         n = int(req["order"])
         return {"ok": True, "output": _series(E.large_u(eta(u, *word), order=n))}
+
+    def _hep(self, req: dict) -> str:
+        """IBP, symbols, intersection numbers and Feynman DEs (C++: cpp/ibp, cpp/symbols, cpp/intersection, cpp/de).
+        Arguments travel as Mathematica text (lists as JSON arrays); the reply is Mathematica text."""
+        from . import _core, api
+        fn = str(req["fn"])
+        a = req.get("args", {})
+        E = lambda t: api.from_mathematica(str(t))
+        L = lambda xs: [E(t) for t in xs]
+        Mx = lambda rows: [[E(t) for t in r] for r in rows]
+        lst = lambda xs: "{" + ", ".join(xs) + "}"
+        mat = lambda m: lst([lst([_mma(e) for e in r]) for r in m])
+        boolean = lambda b: "True" if b else "False"
+        if fn in ("ibp_reduce", "ibp_sector_zero", "ibp_symanzik"):
+            fam = (L(a["loop"]), L(a["external"]), L(a["propagators"]),
+                   [(int(i), int(j), E(v)) for i, j, v in a["kinematics"]])
+            if fn == "ibp_sector_zero":
+                return boolean(_core.ibp_sector_is_zero(*fam, int(a["mask"])))
+            if fn == "ibp_symanzik":
+                U, F = _core.ibp_symanzik(*fam, L(a["x"]))
+                return lst([_mma(U), _mma(F)])
+            targets = [list(map(int, t)) for t in a["targets"]]
+            masters, coeffs, zeros, stats = _core.ibp_reduce(*fam, targets, E(a.get("d", "d")), int(a.get("max_dots", -1)),
+                                                             int(a.get("max_numerator", -1)), int(a.get("threads", 0)))
+            J = lambda idx: "WolfSymb`WSInt[" + ", ".join(map(str, idx)) + "]"
+            rules = []
+            for t, row in zip(targets, coeffs):
+                terms = [f"({_mma(c)})*{J(m)}" for m, c in zip(masters, row) if str(c) != "0"]
+                rules.append(J(t) + " -> " + (" + ".join(terms) if terms else "0"))
+            st = ", ".join(f'"{k}" -> {v}' for k, v in sorted(stats.items()))
+            return ('<|"Masters" -> ' + lst([J(m) for m in masters]) + ', "Rules" -> ' + lst(rules) +
+                    ', "ZeroSectors" -> ' + lst([lst([str((z >> b) & 1) for b in range(len(a["propagators"]))]) for z in zeros]) +
+                    ', "Stats" -> <|' + st + "|>|>")
+        if fn == "symbol":
+            return _mma(_core.symbol_of(E(a["expr"]), bool(a.get("keep_constants", False))))
+        if fn == "alphabet":
+            return lst([_mma(l) for l in _core.symbol_alphabet(E(a["expr"]))])
+        if fn == "integrability_failures":
+            return lst([str(p + 1) for p in _core.symbol_integrability_failures(E(a["expr"]))])
+        if fn == "symbol_derivative":
+            return _mma(_core.symbol_derivative(E(a["expr"]), E(a["x"])))
+        if fn == "last_entries":
+            return lst([lst([_mma(l), _mma(r)]) for l, r in _core.symbol_last_entries(E(a["expr"]))])
+        if fn == "symbol_shuffle":
+            return _mma(_core.symbol_shuffle(E(a["a"]), E(a["b"])))
+        if fn == "integrable_dimensions":
+            return lst([str(v) for v in _core.symbol_integrable_dimensions(L(a["letters"]), int(a["weight"]), L(a.get("first", [])))])
+        if fn == "twisted_dlog":
+            return _mma(_core.twisted_dlog(E(a["u"]), E(a["z"])))
+        if fn == "intersection_number":
+            return _mma(_core.intersection_number(E(a["omega"]), E(a["left"]), E(a["right"]), E(a["z"])))
+        if fn == "intersection_matrix":
+            return mat(_core.intersection_matrix(E(a["omega"]), L(a["left"]), L(a["right"]), E(a["z"])))
+        if fn == "decompose":
+            return lst([_mma(c) for c in _core.intersection_decompose(E(a["omega"]), E(a["phi"]), L(a["left"]), L(a["right"]), E(a["z"]))])
+        if fn == "connection_matrix":
+            return mat(_core.intersection_connection(E(a["u"]), L(a["left"]), L(a["right"]), E(a["z"]), E(a["x"])))
+        if fn == "count_masters":
+            return str(_core.intersection_critical_points(E(a["omega"]), E(a["z"])))
+        if fn == "gauge_transform":
+            return mat(_core.de_gauge_transform(Mx(a["A"]), Mx(a["T"]), E(a["x"])))
+        if fn == "singular_points":
+            out = []
+            for pt, rank, res in _core.de_singular_points(Mx(a["A"]), E(a["x"])):
+                where = "Infinity" if isinstance(pt, str) else _mma(pt)
+                out.append('<|"Point" -> ' + where + ', "Rank" -> ' + str(rank) + ', "Residue" -> ' + mat(res) + "|>")
+            return lst(out)
+        if fn == "is_fuchsian":
+            return boolean(_core.de_is_fuchsian(Mx(a["A"]), E(a["x"])))
+        if fn == "is_epsilon_form":
+            return boolean(_core.de_is_epsilon_form(Mx(a["A"]), E(a["eps"])))
+        if fn == "epsilon_factor":
+            return mat(_core.de_epsilon_factor(Mx(a["A"]), E(a["x"]), E(a["eps"])))
+        if fn == "solve_canonical":
+            return lst([_mma(c) for c in _core.de_solve_canonical(Mx(a["A"]), E(a["x"]), E(a["eps"]), Mx(a["boundary"]), int(a["order"]))])
+        raise ValueError(f"unknown hep function {fn!r}")
 
     def eta_reflect_op(self, req: dict) -> dict:
         """{"op": "eta_reflect", "word": [s1..sk], "form": "minus_u" | "minus_u_plus_i", "var": "u"}:

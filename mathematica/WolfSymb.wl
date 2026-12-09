@@ -47,6 +47,62 @@ WolfSymbZetaDerivative::usage = "WolfSymbZetaDerivative[expr, r] is Brown's deri
 WolfSymbZetaCoaction::usage = "WolfSymbZetaCoaction[expr, r] is the infinitesimal motivic coaction D_r(expr) (r odd >= 3) as Sum CircleTimes[h, X_h] over the weight-r Data Mine generators h (the left factor modulo products and Zeta[2]).";
 WolfSymbFAlphabet::usage = "WolfSymbFAlphabet[expr] is Brown's f-alphabet image of expr: Sum c F2^k FWord[a1, ..., an], with Zeta[2n+1] -> FWord[2n+1] and Zeta[2] -> F2.";
 WolfSymbFromFAlphabet::usage = "WolfSymbFromFAlphabet[f] maps an expression in F2 and FWord[...] back to MZVs (the inverse of WolfSymbFAlphabet).";
+SB::usage = "SB[l1, ..., ln] (WolfSymb`SB) is the symbol tensor l1 \[CircleTimes] ... \[CircleTimes] ln (Duhr's conventions: first entry = branch cuts, last entry = derivative).";
+WSInt::usage = "WSInt[a1, ..., aN] (WolfSymb`WSInt) is the Feynman integral \[Integral] Prod d^d k / Prod D_b^a_b of a family given to WSIBPReduce.";
+WSIBPReduce::usage = "WSIBPReduce[loop, external, propagators, kinematics, targets] reduces the integrals targets (index lists) of the family \[Integral] Prod d^d k / Prod D_b^a_b to master integrals: loop and external are lists of momentum symbols, propagators the N = L(L+1)/2 + L E denominators (irreducible numerators included, taken literally), kinematics rules such as p1^2 -> 0, p1 p2 -> 5/2 for every pair of external momenta (rational numbers). Result: <|\"Masters\" -> {WSInt[...], ...}, \"Rules\" -> {WSInt[target] -> ..., ...}, \"ZeroSectors\" -> ..., \"Stats\" -> ...|>, exact in d. Options \"Dimension\" -> d, \"MaxDots\", \"MaxNumerator\", \"Threads\". Laporta's algorithm over finite fields (Kira/FiniteFlow-style equation selection, Thiele reconstruction in d), Lee\[Dash]Pomeransky zero sectors, Pak symmetries.";
+WSSectorZeroQ::usage = "WSSectorZeroQ[loop, external, propagators, kinematics, sector] is True when the sector (an index list, positive entries = propagators present) is scaleless (Lee\[Dash]Pomeransky criterion).";
+WSSymanzik::usage = "WSSymanzik[loop, external, propagators, kinematics, {x1, ..., xN}] is {U, F}, the Symanzik polynomials of the family in the Feynman parameters.";
+WSSymbol::usage = "WSSymbol[expr] is the symbol of expr (Log, PolyLog, G[{a1, ...}, y], HPL[{...}, x], products, sums) as Sum c SB[l1, ..., ln]; letters are irreducible polynomials, torsion and rational constants dropped (\"KeepConstants\" -> True keeps constants as prime letters), MZVs and Pi have symbol 0.";
+WSAlphabet::usage = "WSAlphabet[s] is the list of letters of the symbol s.";
+WSIntegrableQ::usage = "WSIntegrableQ[s] is True when the symbol s satisfies the integrability condition on every pair of adjacent entries.";
+WSIntegrabilityFailures::usage = "WSIntegrabilityFailures[s] lists the positions p (1-based) where the integrability condition on entries p, p+1 fails.";
+WSSymbolD::usage = "WSSymbolD[s, x] is the symbol of the x-derivative: Sum c D[Log[l_n], x] SB[l1, ..., l_(n-1)].";
+WSLastEntries::usage = "WSLastEntries[s] is the {n-1, 1} coproduct {{last letter, symbol of weight n-1}, ...}.";
+WSSymbolShuffle::usage = "WSSymbolShuffle[a, b] is the shuffle product of two symbols (the symbol of a product).";
+WSIntegrableDimensions::usage = "WSIntegrableDimensions[letters, w] (or WSIntegrableDimensions[letters, w, firstEntries]) is the list of dimensions of the spaces of integrable symbols of weight 1..w over the letters (rational functions), with the first entries restricted; computed modulo 62-bit primes as in SymBuild.";
+WSTwistedDlog::usage = "WSTwistedDlog[u, z] is \[Omega] = D[Log[u], z] for a twist u = Prod P_i^\[Gamma]_i.";
+WSIntersectionNumber::usage = "WSIntersectionNumber[\[Omega], \[Phi]L, \[Phi]R, z] is the intersection number <\[Phi]L|\[Phi]R> of twisted cocycles (forms by their dz coefficient; Mastrolia\[Dash]Mizera normalisation, no 2 Pi I; poles rational in the parameters).";
+WSIntersectionMatrix::usage = "WSIntersectionMatrix[\[Omega], left, right, z] is the matrix C_ij = <e_i|h_j>.";
+WSDecompose::usage = "WSDecompose[\[Omega], \[Phi], left, right, z] is the list of coefficients c with \[Phi] = Sum c_i e_i in twisted cohomology (master decomposition).";
+WSConnectionMatrix::usage = "WSConnectionMatrix[u, left, right, z, x] is \[CapitalOmega] with D[e_i, x] = Sum \[CapitalOmega]_ij e_j for the twist u(z, x).";
+WSCountMasters::usage = "WSCountMasters[\[Omega], z] is the number of master integrals: the number of solutions of \[Omega] = 0.";
+WSGaugeTransform::usage = "WSGaugeTransform[A, T, x] is Inverse[T].A.T - Inverse[T].D[T, x], the matrix of the system for J = Inverse[T].I.";
+WSSingularPoints::usage = "WSSingularPoints[A, x] lists <|\"Point\", \"Rank\" (Poincar\[EAcute] rank), \"Residue\"|> for the finite singular points (rational in the parameters) and Infinity.";
+WSFuchsianQ::usage = "WSFuchsianQ[A, x] is True when every singular point of D[I, x] = A.I, Infinity included, is a simple pole.";
+WSEpsilonFormQ::usage = "WSEpsilonFormQ[A, eps] is True when A = eps S(x) with S free of eps.";
+WSEpsilonFactor::usage = "WSEpsilonFactor[A, x, eps] is a constant gauge T(eps) with Inverse[T].A.T = eps S(x) (Lee's step for a Fuchsian system with normalised eigenvalues).";
+WSSolveCanonical::usage = "WSSolveCanonical[A, x, eps, boundary, n] solves a canonical system D[I, x] = eps Sum M_i/(x - x_i) I through eps^n in Goncharov polylogarithms G[{...}, x] (HPLs when the letters are 0, \[PlusMinus]1); boundary[[k+1]] is the regularised value at x = 0 of the eps^k part.";
+WSEtaSmallU::usage = "WSEtaSmallU[...] is WolfSymbEtaSmallU[...].";
+WSEtaSmallUBatch::usage = "WSEtaSmallUBatch[...] is WolfSymbEtaSmallUBatch[...].";
+WSEtaTaylorArray::usage = "WSEtaTaylorArray[...] is WolfSymbEtaTaylorArray[...].";
+WSEtaLaurent::usage = "WSEtaLaurent[...] is WolfSymbEtaLaurent[...].";
+WSEtaDepthPlan::usage = "WSEtaDepthPlan[...] is WolfSymbEtaDepthPlan[...].";
+WSZhukovsky::usage = "WSZhukovsky[...] is WolfSymbZhukovsky[...].";
+WSEtaCheck::usage = "WSEtaCheck[...] is WolfSymbEtaCheck[...].";
+WSZetaCheck::usage = "WSZetaCheck[...] is WolfSymbZetaCheck[...].";
+WSZetaN::usage = "WSZetaN[...] is WolfSymbZetaN[...].";
+WSZetaReduceAll::usage = "WSZetaReduceAll[...] is WolfSymbZetaReduceAll[...].";
+WSStats::usage = "WSStats[...] is WolfSymbStats[...].";
+WSSetMaxWeight::usage = "WSSetMaxWeight[...] is WolfSymbSetMaxWeight[...].";
+WSEtaLargeU::usage = "WSEtaLargeU[...] is WolfSymbEtaLargeU[...].";
+WSEtaN::usage = "WSEtaN[...] is WolfSymbEtaN[...].";
+WSEtaCanonical::usage = "WSEtaCanonical[...] is WolfSymbEtaCanonical[...].";
+WSEtaShift::usage = "WSEtaShift[...] is WolfSymbEtaShift[...].";
+WSEtaDiff::usage = "WSEtaDiff[...] is WolfSymbEtaDiff[...].";
+WSEtaSigma::usage = "WSEtaSigma[...] is WolfSymbEtaSigma[...].";
+WSEtaAnalyticSplit::usage = "WSEtaAnalyticSplit[...] is WolfSymbEtaAnalyticSplit[...].";
+WSEtaHalfShiftR::usage = "WSEtaHalfShiftR[...] is WolfSymbEtaHalfShiftR[...].";
+WSZetaReduce::usage = "WSZetaReduce[...] is WolfSymbZetaReduce[...].";
+WSZetaBasis::usage = "WSZetaBasis[...] is WolfSymbZetaBasis[...].";
+WSEtaReflect::usage = "WSEtaReflect[...] is WolfSymbEtaReflect[...].";
+WSToZetaSV::usage = "WSToZetaSV[...] is WolfSymbToZetaSV[...].";
+WSFromZetaSV::usage = "WSFromZetaSV[...] is WolfSymbFromZetaSV[...].";
+WSZetaSVN::usage = "WSZetaSVN[...] is WolfSymbZetaSVN[...].";
+WSSingleValuedQ::usage = "WSSingleValuedQ[...] is WolfSymbSingleValuedQ[...].";
+WSZetaDerivative::usage = "WSZetaDerivative[...] is WolfSymbZetaDerivative[...].";
+WSZetaCoaction::usage = "WSZetaCoaction[...] is WolfSymbZetaCoaction[...].";
+WSFAlphabet::usage = "WSFAlphabet[...] is WolfSymbFAlphabet[...].";
+WSFromFAlphabet::usage = "WSFromFAlphabet[...] is WolfSymbFromFAlphabet[...].";
 WolfSymb::rej = "WolfSymb refused `1`: `2` (fix: `3`)";
 WolfSymb::zero = "WolfSymb: `1` refused request(s) replaced by zeros (\"OnReject\" -> \"Zero\"); WolfSymbStats[] counts them.";
 WolfSymbEtaSmallU::usage = "WolfSymbEtaSmallU[{s1,...,sk}, m, n] is the list of Taylor coefficients [u^0..u^n] of eta(u + I m, s1..sk) = Sum_{n1>...>nk>=0} Prod (u + I n_j + I m)^-s_j, m >= 1 (s1 on the largest index; words starting with 1 are regularised by dropping Log[N], i.e. stuffle with Zeta[1] = EulerGamma). MZVs are reduced to the Data Mine basis (Zeta[k], Pi^(2k), MZV[s1,...]). Options (all eta/MZV functions): \"Reduce\" -> False (unreduced MZVs, no tables), \"IndexOrder\" -> \"LargestFirst\" | \"SmallestFirst\" (how input words are read), \"MZVHead\" -> f (f @@ word replaces MZV[word], word in that order), \"MaxWeight\" -> c (drop terms of MZV weight > c in the engine), \"AllowSlow\" -> True (permit building a missing reduction table), \"OnReject\" -> \"Failure\" (default: a Failure object with the code, word, shift, depth, weight, reason and fix of every refused item) | \"Partial\" (Failure objects in the refused slots only) | \"Zero\" (zeros, with a message and a counter) | \"Message\" ($Failed). A request is never answered by a number when it was refused.";
@@ -185,6 +241,7 @@ WolfSymbStart[python_String : $WolfSymbPython] := Module[{p, pong},
 
 (* ---------------------------------------------------------------- eta / MZV (computed in the C++ kernel) *)
 
+$wsAliases = {"EtaSmallU", "EtaSmallUBatch", "EtaTaylorArray", "EtaLaurent", "EtaDepthPlan", "Zhukovsky", "EtaCheck", "ZetaCheck", "ZetaN", "ZetaReduceAll", "Stats", "SetMaxWeight", "EtaLargeU", "EtaN", "EtaCanonical", "EtaShift", "EtaDiff", "EtaSigma", "EtaAnalyticSplit", "EtaHalfShiftR", "ZetaReduce", "ZetaBasis", "EtaReflect", "ToZetaSV", "FromZetaSV", "ZetaSVN", "SingleValuedQ", "ZetaDerivative", "ZetaCoaction", "FAlphabet", "FromFAlphabet"};
 $etaOptions = {"Reduce" -> True, "IndexOrder" -> "LargestFirst", "MZVHead" -> Automatic, "MaxWeight" -> None,
   "AllowSlow" -> False, "OnReject" -> "Failure"};
 $etaStats = <|"zero_substitutions" -> 0, "failures_returned" -> 0|>;
@@ -297,6 +354,61 @@ WolfSymbZetaCoaction[expr_, r_Integer] := Replace[motivic["coaction", expr, <|"r
   pairs_List :> Total[CircleTimes @@@ pairs]];
 WolfSymbFAlphabet[expr_] := motivic["f_alphabet", expr];
 WolfSymbFromFAlphabet[f_] := motivic["from_f", f];
+(* ---------------------------------------------------------------- multiloop tools (C++: cpp/ibp, symbols, intersection, de) *)
+
+hep[fn_String, args_Association] := etaCall[<|"op" -> "hep", "fn" -> fn, "args" -> args|>];
+txt[l_List] := exprText /@ l;
+txtM[m_List] := Map[exprText, m, {2}];
+kinTriples[ext_List, kin_List] := Module[{pos = AssociationThread[ext -> Range[0, Length[ext] - 1]], pair},
+  pair[x_^2] := {pos[x], pos[x]};
+  pair[x_ y_] /; KeyExistsQ[pos, x] && KeyExistsQ[pos, y] := Sort[{pos[x], pos[y]}];
+  pair[{x_, y_}] := Sort[{pos[x], pos[y]}];
+  ({Sequence @@ pair[#[[1]]], exprText[#[[2]]]} &) /@ kin];
+family[loop_, ext_, props_, kin_] := <|"loop" -> txt[loop], "external" -> txt[ext], "propagators" -> txt[props],
+  "kinematics" -> kinTriples[ext, kin]|>;
+Options[WSIBPReduce] = {"Dimension" -> Global`d, "MaxDots" -> -1, "MaxNumerator" -> -1, "Threads" -> 0};
+WSIBPReduce[loop_List, ext_List, props_List, kin_List, targets : {{__Integer} ..}, OptionsPattern[]] :=
+  hep["ibp_reduce", Join[family[loop, ext, props, kin], <|"targets" -> targets, "d" -> exprText[OptionValue["Dimension"]],
+    "max_dots" -> OptionValue["MaxDots"], "max_numerator" -> OptionValue["MaxNumerator"], "threads" -> OptionValue["Threads"]|>]];
+WSIBPReduce[loop_List, ext_List, props_List, kin_List, target : {__Integer}, opts : OptionsPattern[]] :=
+  WSIBPReduce[loop, ext, props, kin, {target}, opts];
+WSSectorZeroQ[loop_List, ext_List, props_List, kin_List, sector : {__Integer}] :=
+  hep["ibp_sector_zero", Append[family[loop, ext, props, kin], "mask" -> Total[MapIndexed[If[#1 > 0, 2^(#2[[1]] - 1), 0] &, sector]]]];
+WSSymanzik[loop_List, ext_List, props_List, kin_List, x_List] := hep["ibp_symanzik", Append[family[loop, ext, props, kin], "x" -> txt[x]]];
+
+Options[WSSymbol] = {"KeepConstants" -> False};
+WSSymbol[e_, OptionsPattern[]] := hep["symbol", <|"expr" -> exprText[e], "keep_constants" -> TrueQ[OptionValue["KeepConstants"]]|>];
+WSAlphabet[s_] := hep["alphabet", <|"expr" -> exprText[s]|>];
+WSIntegrabilityFailures[s_] := hep["integrability_failures", <|"expr" -> exprText[s]|>];
+WSIntegrableQ[s_] := Replace[WSIntegrabilityFailures[s], {l_List :> l === {}}];
+WSSymbolD[s_, x_] := hep["symbol_derivative", <|"expr" -> exprText[s], "x" -> exprText[x]|>];
+WSLastEntries[s_] := hep["last_entries", <|"expr" -> exprText[s]|>];
+WSSymbolShuffle[a_, b_] := hep["symbol_shuffle", <|"a" -> exprText[a], "b" -> exprText[b]|>];
+WSIntegrableDimensions[letters_List, w_Integer, first_List : {}] :=
+  hep["integrable_dimensions", <|"letters" -> txt[letters], "weight" -> w, "first" -> txt[first]|>];
+
+WSTwistedDlog[u_, z_] := hep["twisted_dlog", <|"u" -> exprText[u], "z" -> exprText[z]|>];
+WSIntersectionNumber[w_, l_, r_, z_] := hep["intersection_number", <|"omega" -> exprText[w], "left" -> exprText[l], "right" -> exprText[r], "z" -> exprText[z]|>];
+WSIntersectionMatrix[w_, l_List, r_List, z_] := hep["intersection_matrix", <|"omega" -> exprText[w], "left" -> txt[l], "right" -> txt[r], "z" -> exprText[z]|>];
+WSDecompose[w_, phi_, l_List, r_List, z_] := hep["decompose", <|"omega" -> exprText[w], "phi" -> exprText[phi], "left" -> txt[l], "right" -> txt[r], "z" -> exprText[z]|>];
+WSConnectionMatrix[u_, l_List, r_List, z_, x_] := hep["connection_matrix", <|"u" -> exprText[u], "left" -> txt[l], "right" -> txt[r], "z" -> exprText[z], "x" -> exprText[x]|>];
+WSCountMasters[w_, z_] := hep["count_masters", <|"omega" -> exprText[w], "z" -> exprText[z]|>];
+
+WSGaugeTransform[A_List, T_List, x_] := hep["gauge_transform", <|"A" -> txtM[A], "T" -> txtM[T], "x" -> exprText[x]|>];
+WSSingularPoints[A_List, x_] := hep["singular_points", <|"A" -> txtM[A], "x" -> exprText[x]|>];
+WSFuchsianQ[A_List, x_] := TrueQ[hep["is_fuchsian", <|"A" -> txtM[A], "x" -> exprText[x]|>]];
+WSEpsilonFormQ[A_List, eps_] := TrueQ[hep["is_epsilon_form", <|"A" -> txtM[A], "eps" -> exprText[eps]|>]];
+WSEpsilonFactor[A_List, x_, eps_] := hep["epsilon_factor", <|"A" -> txtM[A], "x" -> exprText[x], "eps" -> exprText[eps]|>];
+WSSolveCanonical[A_List, x_, eps_, boundary_List, n_Integer] :=
+  hep["solve_canonical", <|"A" -> txtM[A], "x" -> exprText[x], "eps" -> exprText[eps], "boundary" -> txtM[boundary], "order" -> n|>];
+
+(* WS aliases of the eta/MZV functions: WSEtaSmallU = WolfSymbEtaSmallU, ... (same options) *)
+Scan[Function[name, With[{ws = Symbol["WolfSymb`WS" <> name], long = Symbol["WolfSymb`WolfSymb" <> name]},
+    ws[args___] := long[args];
+    Options[ws] = Options[long];
+    MessageName[ws, "usage"] = "WS" <> name <> "[...] is WolfSymb" <> name <> "[...]: " <> MessageName[long, "usage"]]],
+  $wsAliases];
+
 WolfSymbStats[] := Replace[etaCall[<|"op" -> "eta_stats"|>], a_Association :> Join[a, $etaStats]];
 WolfSymbStats["Reset"] := ($etaStats = <|"zero_substitutions" -> 0, "failures_returned" -> 0|>; etaCall[<|"op" -> "eta_stats_reset"|>]);
 WolfSymbSetMaxWeight[w_Integer] := etaCall[<|"op" -> "zeta_set_max_weight", "weight" -> w|>];
@@ -311,7 +423,8 @@ WolfSymbEtaN[word : {___Integer}, pt : Except[_List], digits_Integer : 30] :=
 (* WolfSymb`MZV and a stale Global`MZV both travel as MZV[...] *)
 exprText[e_] := If[StringQ[e], e, StringReplace[ToString[e, InputForm], {"WolfSymb`MZV[" -> "MZV[", "Global`MZV[" -> "MZV[",
   RegularExpression["(?<![A-Za-z0-9`$])(WolfSymb`)?ZetaSV\\["] -> "zetaSV[", RegularExpression["(?<![A-Za-z0-9`$])(WolfSymb`)?FWord\\["] -> "fWord[",
-  RegularExpression["(?<![A-Za-z0-9`$])(WolfSymb`)?F2(?![A-Za-z0-9`$])"] -> "f2"}]];
+  RegularExpression["(?<![A-Za-z0-9`$])(WolfSymb`)?F2(?![A-Za-z0-9`$])"] -> "f2",
+  RegularExpression["(?<![A-Za-z0-9`$])(WolfSymb`)?SB\\["] -> "SB["}]];
 WolfSymbEtaCanonical[expr_, u_Symbol : Global`u] :=
   etaCall[<|"op" -> "eta_canonical", "expr" -> exprText[expr], "var" -> SymbolName[u]|>];
 WolfSymbEtaShift[expr_, delta_, u_Symbol : Global`u] :=

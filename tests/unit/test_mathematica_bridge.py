@@ -188,3 +188,21 @@ def test_single_valued_and_motivic_ops(session):
     assert r["ok"] and r["output"] == "{{Zeta[3], Zeta[5]}}"
     r = session.handle({"op": "zeta_motivic", "fn": "numeric", "expr": "zetaSV[3]", "digits": 20})
     assert r["ok"] and r["output"].startswith("2.4041138063191885")
+
+
+def test_multiloop_ops(session):
+    r = session.handle({"op": "hep", "fn": "ibp_reduce", "args": {"loop": ["k"], "external": ["p"],
+                        "propagators": ["k^2", "(k+p)^2"], "kinematics": [[0, 0, "3"]], "targets": [[1, 2]]}})
+    assert r["ok"] and '"Masters" -> {WolfSymb`WSInt[1, 1]}' in r["output"]
+    assert "WolfSymb`WSInt[1, 2] -> (-(d - 3)/3)*WolfSymb`WSInt[1, 1]" in r["output"]
+    r = session.handle({"op": "hep", "fn": "symbol", "args": {"expr": "PolyLog[2, 1 - x]"}})
+    assert r["ok"] and r["output"] == "-WolfSymb`SB[x, 1 - x]"
+    r = session.handle({"op": "hep", "fn": "integrability_failures", "args": {"expr": "SB[x, y]"}})
+    assert r["ok"] and r["output"] == "{1}"
+    r = session.handle({"op": "hep", "fn": "intersection_number", "args": {"omega": "a/z + b/(z - 1)", "left": "1/z", "right": "1/z", "z": "z"}})
+    assert r["ok"] and r["output"] == "b/(a*(a + b))"
+    r = session.handle({"op": "hep", "fn": "solve_canonical", "args": {"A": [["eps/(x - 1)"]], "x": "x", "eps": "eps",
+                        "boundary": [["1"], ["0"]], "order": 1}})
+    assert r["ok"] and r["output"] == "{eps*Log[1 - x] + 1}"
+    r = session.handle({"op": "hep", "fn": "is_fuchsian", "args": {"A": [["eps/x", "0"], ["-1/x^2", "eps/(x + 1)"]], "x": "x"}})
+    assert r["ok"] and r["output"] == "False"
