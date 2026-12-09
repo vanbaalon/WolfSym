@@ -46,6 +46,9 @@ public:
         ZetaWord word;  // Zeta: the convergent word (s1 != 1)
         Expr expr;      // Other: the factor
         int weight;
+        int inverse = -1;   // the atom 1/expr, when created (products cancel the pair)
+        long alg_q = 0;     // algebraic number b^(p/q) (q >= 2): atom^q = alg_power = b^p
+        Num alg_power;
     };
     using Mono = std::vector<int>;     // sorted atom ids, with repetition
     using Poly = std::map<Mono, Num>;  // nonzero coefficients only
@@ -72,6 +75,9 @@ public:
     Poly mul(const Poly& a, const Poly& b, int max_weight = -1) const;
     Poly weight_filter(const Poly& p, int max_weight) const;
     static bool numeric(const Poly& p, Num* value = nullptr);  // a pure number (zero included)
+    // 1/c for a nonzero coefficient: exact within the ring for a monomial (algebraic atoms b^(p/q) by
+    // b^-p atom^(q-1), other atoms by a linked inverse atom); otherwise the atom 1/c.
+    Poly inverse(const Poly& c);
 
     struct EtaCaches;  // lattice values and eta series of this ring (packet.cpp)
     EtaCaches& eta_caches() { return *eta_caches_; }
@@ -85,7 +91,10 @@ private:
     ExprMap<int> expr_ids_;
     int gamma_id_ = -1;
     std::map<int, Poly> reduced_;           // per ζ atom
-    std::map<Mono, Poly> reduced_mono_;     // per monomial (prefixes of sorted monomials are shared)
+    std::map<Mono, Poly> reduced_mono_;
+    bool special_ = false;  // some atom is algebraic or has an inverse: products normalise
+    void normalize(Mono& m, Num& c) const;
+    int inverse_atom(int a);     // per monomial (prefixes of sorted monomials are shared)
     const Poly& reduce_atom(int a);
     const Poly& reduce_mono(const Mono& m);
 };
@@ -103,8 +112,8 @@ ZSeries monomial(const Num& c, long power, long order);  // c u^power through u^
 ZSeries add(const ZSeries& a, const ZSeries& b, const Num& cb = Num(1));
 ZSeries scale(const ZetaRing& R, const ZSeries& a, const ZetaRing::Poly& c, int max_weight = -1);
 ZSeries mul(const ZetaRing& R, const ZSeries& a, const ZSeries& b, int max_weight = -1);
-ZSeries inv(const ZetaRing& R, const ZSeries& a, int max_weight = -1);  // leading coefficient numeric
-ZSeries pow(const ZetaRing& R, const ZSeries& a, long n, int max_weight = -1);
+ZSeries inv(ZetaRing& R, const ZSeries& a, int max_weight = -1);  // any nonzero leading coefficient
+ZSeries pow(ZetaRing& R, const ZSeries& a, long n, int max_weight = -1);
 ZSeries log(ZetaRing& R, const ZSeries& a, int max_weight = -1);        // val 0, numeric c[0] != 0
 ZSeries exp(ZetaRing& R, const ZSeries& a, int max_weight = -1);        // val >= 0, numeric c[0]
 ZSeries strip(const ZSeries& a);                       // leading zero coefficients removed

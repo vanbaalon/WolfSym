@@ -175,3 +175,23 @@ TEST_CASE("eta packets: the self-checks", "[eta][packet]") {
     }
     CHECK(zeta_reduce_check({{5, 3}, {3, 5}, {2, 2, 2, 2}, {4, 3, 3}}, 40) < 1e-35);
 }
+
+TEST_CASE("eta packets: non-rational leading coefficients (Bethe-root poles)", "[eta][packet]") {
+    NoBuilds guard;
+    ZetaRing R(C());
+    Expr u0 = S("1/40 + I/97");
+    for (const char* text : {"eta(u + I, 2) / (u - sqrt(3))", "eta(u + I, 2, 1) / (u - sqrt(3))^2 / (u + sqrt(2)/3)",
+                             "eta(u, 3) / (u * (1 + sqrt(3)) - 2)", "eta(u + I, 2) / (u - g)", "log(sqrt(3) + u * eta(u + I, 2))",
+                             "exp(sqrt(2) + u * eta(u + I, 3))", "eta(u + I, 2) / (u - 2^(1/3))"}) {
+        INFO(text);
+        Expr f = S(text);
+        // order 16: the nearest pole (-sqrt(2)/3) is at |u| = 0.47, so the truncation error is ~(0.027/0.47)^17
+        ZSeries s = eta_laurent(R, f, U(), 16, -1, false);
+        CHECK(s.end() == 17);
+        if (std::string(text).find('g') == std::string::npos) CHECK(mismatch(R, s, f, u0) < 1e-18);
+    }
+    // the exact inverse cancels: (u - sqrt(3)) / (u - sqrt(3)) = 1
+    ZSeries one = eta_laurent(R, S("(u - sqrt(3)) / (u - sqrt(3)) * (u + g) / (u + g)"), U(), 4);
+    CHECK(R.to_expr(one.at(0)) == S("1"));
+    for (long k = 1; k < one.end(); ++k) CHECK(one.at(k).empty());
+}

@@ -90,9 +90,95 @@ int ZetaRing::expr_atom(const Expr& e, int weight) {
     auto it = expr_ids_.find(e);
     if (it != expr_ids_.end()) return it->second;
     int id = (int)atoms_.size();
-    atoms_.push_back({AtomKind::Other, {}, e, weight});
+    Atom at{AtomKind::Other, {}, e, weight};
+    // an algebraic number b^(p/q), b and p/q rational: atom^q = b^p
+    if (e.kind() == Kind::Pow && as<PowNode>(e).base.kind() == Kind::Number && as<PowNode>(e).exp.kind() == Kind::Number) {
+        const Num& b = num_of(as<PowNode>(e).base);
+        const Num& x = num_of(as<PowNode>(e).exp);
+        if (x.is_real() && !x.is_integer() && fmpz_fits_si(fmpq_denref(x.re())) && fmpz_fits_si(fmpq_numref(x.re()))) {
+            long p = fmpz_get_si(fmpq_numref(x.re())), q = fmpz_get_si(fmpq_denref(x.re()));
+            if (q >= 2 && q <= 64 && std::labs(p) <= 64) {
+                at.alg_q = q;
+                at.alg_power = b.pow_si(p);
+                special_ = true;
+            }
+        }
+    }
+    atoms_.push_back(std::move(at));
     expr_ids_.emplace(e, id);
     return id;
+}
+
+int ZetaRing::inverse_atom(int a) {
+    if (atoms_[a].inverse >= 0) return atoms_[a].inverse;
+    Expr e = atoms_[a].kind == AtomKind::Zeta ? mzv_expr(ctx_, atoms_[a].word) : atoms_[a].expr;
+    int w = atoms_[a].weight == 0 ? 0 : kUnknownWeight;
+    int b = expr_atom(pow_si(e, -1), w);
+    if (b == a) throw Error("InternalError", "E_INTERNAL", "eta series: an atom equal to its inverse");
+    atoms_[a].inverse = b;
+    atoms_[b].inverse = a;
+    special_ = true;
+    return b;
+}
+
+// atom^q of an algebraic atom becomes the rational b^p; an atom times its inverse becomes 1.
+void ZetaRing::normalize(Mono& m, Num& c) const {
+    bool changed = false;
+    for (size_t i = 0; i < m.size();) {
+        size_t j = i;
+        while (j < m.size() && m[j] == m[i]) ++j;
+        const Atom& at = atoms_[m[i]];
+        size_t n = j - i;
+        if (at.alg_q && (long)n >= at.alg_q) {
+            long k = (long)n / at.alg_q;
+            c = c * at.alg_power.pow_si(k);
+            m.erase(m.begin() + (long)i, m.begin() + (long)i + k * at.alg_q);
+            changed = true;
+            continue;
+        }
+        i = j;
+    }
+    for (size_t i = 0; i < m.size(); ++i) {
+        int inv = atoms_[m[i]].inverse;
+        if (inv < 0) continue;
+        auto it = std::find(m.begin(), m.end(), inv);
+        if (it == m.end()) continue;
+        size_t pos = (size_t)(it - m.begin());
+        m.erase(m.begin() + (long)std::max(i, pos));
+        m.erase(m.begin() + (long)std::min(i, pos));
+        changed = true;
+        i = (size_t)-1;  // restart
+    }
+    (void)changed;
+}
+
+ZetaRing::Poly ZetaRing::inverse(const Poly& c) {
+    Num v;
+    if (numeric(c, &v)) {
+        if (v.is_zero()) throw DivisionByZeroError("eta series: division by zero");
+        return Poly{{Mono{}, Num(1) / v}};
+    }
+    if (c.size() == 1) {  // a monomial: exact
+        const auto& [m, k] = *c.begin();
+        Num coef = Num(1) / k;
+        Mono inv;
+        for (int a : m) {
+            if (atoms_[a].alg_q) {  // a^-1 = b^-p a^(q-1)
+                coef = coef / atoms_[a].alg_power;
+                inv.insert(inv.end(), (size_t)(atoms_[a].alg_q - 1), a);
+            } else {
+                inv.push_back(inverse_atom(a));
+            }
+        }
+        std::sort(inv.begin(), inv.end());
+        normalize(inv, coef);
+        return Poly{{inv, coef}};
+    }
+    // a sum: the atom 1/c (exact, not simplified against c)
+    bool trans = false;
+    for (auto& [m, k] : c)
+        for (int a : m) trans |= atoms_[a].weight != 0;
+    return Poly{{Mono{expr_atom(pow_si(to_expr(c), -1), trans ? kUnknownWeight : 0)}, Num(1)}};
 }
 
 int ZetaRing::mono_weight(const Mono& m) const {
@@ -156,6 +242,7 @@ ZetaRing::Poly ZetaRing::mul(const Poly& a, const Poly& b, int max_weight) const
             merged.clear();
             std::merge(ma.begin(), ma.end(), mb.begin(), mb.end(), std::back_inserter(merged));
             Num v = ca * cb;
+            if (special_) normalize(merged, v);
             auto [it, fresh] = out.try_emplace(merged, v);
             if (!fresh) {
                 it->second += v;
@@ -492,32 +579,30 @@ ZSeries truncate(const ZSeries& a, long end) {
     return s;
 }
 
-ZSeries inv(const ZetaRing& R, const ZSeries& a0, int max_weight) {
+ZSeries inv(ZetaRing& R, const ZSeries& a0, int max_weight) {
     ZSeries a = strip(a0);
     if (a.c.empty())
         throw Error("UnsupportedDomainError", "E_ETA_DEPTH",
                     "eta series: cannot invert a series with no nonzero coefficient below u^" + std::to_string(a.end()));
-    Num c0;
-    if (!ZetaRing::numeric(a.c[0], &c0))
-        throw UnsupportedDomainError("eta series: the leading coefficient of a denominator must be a number (it is " +
-                                     print_text(R.to_expr(a.c[0]), "surface") + ")");
-    Num r0 = Num(1) / c0;
+    // 1/c0: a number, or exact in the ring (algebraic numbers such as sqrt(3), symbols, MZVs)
+    ZetaRing::Poly r0 = R.inverse(a.c[0]);
     ZSeries s;
     s.val = -a.val;
     size_t n = a.c.size();
     s.c.resize(n);
-    s.c[0] = num_poly(r0);
+    s.c[0] = r0;
     for (size_t k = 1; k < n; ++k) {
         check_deadline();
         ZetaRing::Poly acc;
         for (size_t j = 1; j <= k; ++j)
             if (!a.c[j].empty() && !s.c[k - j].empty()) ZetaRing::add_to(acc, R.mul(a.c[j], s.c[k - j], max_weight), Num(1));
-        ZetaRing::add_to(s.c[k], acc, -r0);
+        s.c[k] = R.mul(acc, r0, max_weight);
+        for (auto& [m, v] : s.c[k]) v = -v;
     }
     return s;
 }
 
-ZSeries pow(const ZetaRing& R, const ZSeries& a, long n, int max_weight) {
+ZSeries pow(ZetaRing& R, const ZSeries& a, long n, int max_weight) {
     if (n < 0) return pow(R, inv(R, a, max_weight), -n, max_weight);
     if (n == 0) return constant(num_poly(Num(1)), std::max(0L, (long)a.c.size() - 1));
     ZSeries result, base = a;
@@ -539,18 +624,17 @@ ZSeries log(ZetaRing& R, const ZSeries& a0, int max_weight) {
         throw UnsupportedDomainError("eta series: log needs a series with a nonzero value at u = 0 (valuation " +
                                      std::to_string(a.c.empty() ? a.end() : a.val) + ")");
     Num c0;
-    if (!ZetaRing::numeric(a.c[0], &c0))
-        throw UnsupportedDomainError("eta series: log needs a numeric constant term");
-    Num r0 = Num(1) / c0;
+    bool num0 = ZetaRing::numeric(a.c[0], &c0);
+    ZetaRing::Poly r0 = R.inverse(a.c[0]);  // b = a / c0 has constant term 1
     size_t n = a.c.size();
     std::vector<ZetaRing::Poly> b(n);
-    for (size_t k = 0; k < n; ++k) ZetaRing::add_to(b[k], a.c[k], r0);
+    for (size_t k = 0; k < n; ++k) b[k] = R.mul(a.c[k], r0);
     ZSeries s;
     s.val = 0;
     s.c.resize(n);
-    if (!c0.is_one()) {
-        Expr lc = call(R.ctx()->builtin(Builtin::Log), {number(R.ctx(), c0)}, R.ctx());
-        s.c[0] = ZetaRing::Poly{{ZetaRing::Mono{R.expr_atom(lc, 1)}, Num(1)}};
+    if (!num0 || !c0.is_one()) {  // log c0 (weight 1 for a number, no MZV weight otherwise)
+        Expr lc = call(R.ctx()->builtin(Builtin::Log), {num0 ? number(R.ctx(), c0) : R.to_expr(a.c[0])}, R.ctx());
+        s.c[0] = ZetaRing::Poly{{ZetaRing::Mono{R.expr_atom(lc, num0 ? 1 : kUnknownWeight)}, Num(1)}};
     }
     // k b_k = sum_{j=1..k} j l_j b_(k-j):  l_k = b_k - (1/k) sum_{j=1..k-1} j l_j b_(k-j)
     for (size_t k = 1; k < n; ++k) {
@@ -575,11 +659,11 @@ ZSeries exp(ZetaRing& R, const ZSeries& a0, int max_weight) {
     s.val = 0;
     s.c.resize((size_t)e);
     Num v0;
-    if (!ZetaRing::numeric(c[0], &v0)) throw UnsupportedDomainError("eta series: exp needs a numeric constant term");
-    if (v0.is_zero()) s.c[0] = num_poly(Num(1));
-    else {
-        Expr ec = call(R.ctx()->builtin(Builtin::Exp), {number(R.ctx(), v0)}, R.ctx());
-        s.c[0] = ZetaRing::Poly{{ZetaRing::Mono{R.expr_atom(ec, 0)}, Num(1)}};
+    bool num0 = ZetaRing::numeric(c[0], &v0);
+    if (num0 && v0.is_zero()) s.c[0] = num_poly(Num(1));
+    else {  // exp c0 as an atom
+        Expr ec = call(R.ctx()->builtin(Builtin::Exp), {num0 ? number(R.ctx(), v0) : R.to_expr(c[0])}, R.ctx());
+        s.c[0] = ZetaRing::Poly{{ZetaRing::Mono{R.expr_atom(ec, num0 ? 0 : kUnknownWeight)}, Num(1)}};
     }
     // k e_k = sum_{j=1..k} j a_j e_(k-j)
     for (long k = 1; k < e; ++k) {
