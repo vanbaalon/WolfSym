@@ -827,6 +827,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`summation.closed_sum`](summation.closed_sum.md) — Σ_{k=a}^{b} f in closed form, with symbolic a, b or b = oo.
 - [`symbol`](symbol.md) — the scalar symbol called `name` in the default context.
 - [`symbol_calculus.alphabet`](symbol_calculus.alphabet.md) — the distinct letters of a symbol.
+- [`symbol_calculus.coaction`](symbol_calculus.coaction.md) — Goncharov's coaction Δ(f) = Σ c CT(f1, f2) of a polynomial in multiple polylogarithms.
 - [`symbol_calculus.integrability_failures`](symbol_calculus.integrability_failures.md) — the positions p where Σ c dlog l_p ∧ dlog l_(p+1) ⊗ (rest) ≠ 0; empty when s is integrable.
 - [`symbol_calculus.integrable_basis`](symbol_calculus.integrable_basis.md) — an exact basis of the integrable symbols of weight w, as sums c SB(...) with rational c.
 - [`symbol_calculus.integrable_dimensions`](symbol_calculus.integrable_dimensions.md) — dimensions of the spaces of integrable symbols of weights 1…w over the letters.

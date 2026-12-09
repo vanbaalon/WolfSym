@@ -42,6 +42,11 @@ SYMBOL_CREDITS = """
   F. Dulat, M. von Hippel, A. J. McLeod, G. Papathanasiou, [arXiv:1906.07116](https://arxiv.org/abs/1906.07116).
 - Integrable spaces modulo primes: V. Mitev, Y. Zhang, *SymBuild*, [arXiv:1809.05101](https://arxiv.org/abs/1809.05101)
   ([code](https://github.com/vladimirmitev/SymbolBuilding-development)).
+- Coaction on multiple polylogarithms: A. B. Goncharov, [math/0208144](https://arxiv.org/abs/math/0208144) (the
+  polygon formula); F. Brown, *On the decomposition of motivic multiple zeta values*,
+  [arXiv:1102.1310](https://arxiv.org/abs/1102.1310); C. Duhr, *Hopf algebras, coproducts and symbols*,
+  [arXiv:1203.0454](https://arxiv.org/abs/1203.0454); S. Abreu, R. Britto, C. Duhr, E. Gardi,
+  [arXiv:1703.05064](https://arxiv.org/abs/1703.05064).
 - Lifting symbols to functions in a fibration basis: the FiberSymbol algorithm of *PolyLogTools*
   (Duhr, Dulat, [arXiv:1904.07279](https://arxiv.org/abs/1904.07279), §8.5); linear reducibility and fibration bases:
   F. Brown, [arXiv:0804.1660](https://arxiv.org/abs/0804.1660); E. Panzer, *HyperInt*,
@@ -128,7 +133,7 @@ checks, the constant ε-factorising gauge, canonical solutions in multiple polyl
                              "symbol_calculus.integrability_failures", "symbol_calculus.is_integrable",
                              "symbol_calculus.symbol_derivative", "symbol_calculus.last_entries",
                              "symbol_calculus.symbol_shuffle", "symbol_calculus.integrable_dimensions",
-                             "symbol_calculus.integrable_basis", "symbol_calculus.lift_symbol"]),
+                             "symbol_calculus.integrable_basis", "symbol_calculus.lift_symbol", "symbol_calculus.coaction"]),
         ("Intersection numbers", ["intersection.twisted_dlog", "intersection.intersection_number",
                                   "intersection.intersection_matrix", "intersection.decompose",
                                   "intersection.connection_matrix", "intersection.count_masters"]),
@@ -271,6 +276,16 @@ ENTRIES += [
                               "# lift a bootstrap basis\nB = integrable_basis([x, 1 - x, y, 1 - y, x + y, 1 - x - y], 2)\nlift_symbol(B[0], [x, y])"]},
           algorithms=SYMBOL_CREDITS,
           related=["symbol_calculus.symbol_of", "symbol_calculus.integrable_basis"], guides=["multiloop"]),
+    entry("symbol_calculus.coaction", module="wolfsymb.symbol_calculus", setup=SYMSETUP + "from wolfsymb import pi\na, b = symbols('a b')\n",
+          usage=[("coaction(f)", "Goncharov's coaction Δ(f) = Σ c CT(f1, f2) of a polynomial in multiple polylogarithms."),
+                 ("coaction(f, k)", "the component Δ_(n−k, k): second entries of weight k (k = 1 gives the last entries as functions, k = 0 gives f ⊗ 1).")],
+          details=["Δ I(a0; a1…an; a(n+1)) = Σ over subsets {i1 < … < ik} of I(a0; a_i1…a_ik; a(n+1)) ⊗ Π_p I(a_ip; a_(ip+1)…; a_i(p+1)). The iterated integrals are rewritten as G functions by path composition through 0 and path reversal.",
+                   "The second entry is taken modulo iπ: π and even zeta values there vanish. Δ(log z) = log z ⊗ 1 + 1 ⊗ log z, Δ(π) = π ⊗ 1, Δ(ζ(2k+1)) = ζ ⊗ 1 + 1 ⊗ ζ.",
+                   "Endpoint divergences are shuffle-regularised (G(z; z) = 0, G(w; 0) = 0), consistent with the symbol: applying symbol_of to both entries of any component gives back the symbol of f."],
+          examples={"Basic examples": ["coaction(polyLog(3, x), 1)", "coaction(polyLog(3, x), 2)", "coaction(mpl(x, a, b))"],
+                    "Scope": ["# beyond the symbol: the π² term survives in the first entry\ncoaction(pi**2 * log(x) + polyLog(3, x), 1)"]},
+          algorithms=SYMBOL_CREDITS,
+          related=["symbol_calculus.symbol_of", "symbol_calculus.last_entries", "symbol_calculus.lift_symbol"], guides=["multiloop"]),
     entry("intersection.twisted_dlog", module="wolfsymb.intersection", setup=INTSETUP,
           usage=[("twisted_dlog(u, z)", "ω = ∂_z log u for a twist u = Π P_i^γ_i.")],
           examples={"Basic examples": ["twisted_dlog(z**a * (z - 1)**b * (z - x)**c, z)"]},

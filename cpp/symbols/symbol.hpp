@@ -71,6 +71,13 @@ std::vector<Expr> integrable_basis(const std::vector<Expr>& letters, int weight,
 // independent of x and is lifted in the next variable. Throws when the symbol is not integrable or a letter is not
 // linear in the current variable (the alphabet is not linearly reducible in that order).
 Expr lift_symbol(const Expr& sym, const std::vector<Expr>& vars);
+// The coaction Δ(F) = Σ c CT(F1, F2) on multiple polylogarithms (Goncharov's formula for I(a0; a1..an; a(n+1)),
+// Duhr 1203.0454): the first entry is the full function, the second is taken modulo iπ (π and even zetas there
+// vanish); Δ(log z) = log z ⊗ 1 + 1 ⊗ log z, Δ(π) = π ⊗ 1, Δ(ζ(2k+1)) = ζ ⊗ 1 + 1 ⊗ ζ. Endpoint divergences are
+// shuffle-regularised (G(z; z) = 0, G(w; 0) = 0). right_weight >= 0 keeps the component Δ_(n-k, k) with second
+// entries of weight k (k = 1: the last entries as functions). Inputs: log, polyLog, mpl, hpl, zeta(n), π, products
+// and sums with rational-function coefficients.
+Expr coaction(const Expr& F, int right_weight = -1);
 // SB(l1, ..., ln) as an expression.
 Expr sb(Context* ctx, const std::vector<Expr>& letters);
 

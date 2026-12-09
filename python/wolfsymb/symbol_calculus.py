@@ -19,7 +19,7 @@ from .api import _as_expr
 
 __all__ = ["SB", "symbol_of", "alphabet", "integrability_failures", "is_integrable", "symbol_derivative",
            "last_entries", "symbol_shuffle", "integrable_dimensions", "integrable_basis",
-           "lift_symbol"]
+           "lift_symbol", "coaction", "CT"]
 
 
 def SB(*letters):
@@ -101,3 +101,15 @@ def lift_symbol(sym, variables) -> object:
     FiberSymbol). The alphabet must be linearly reducible in that order."""
     vs = [variables] if not isinstance(variables, (list, tuple)) else variables
     return _core.symbol_lift(_as_expr(sym), [_as_expr(v) for v in vs])
+
+
+def CT(left, right):
+    """The coaction tensor CT(F1, F2) = F1 ⊗ F2 (bilinear, as returned by coaction)."""
+    return _core.function("CT", 2, _as_expr(left).context)(_as_expr(left), _as_expr(right))
+
+
+def coaction(f, right_weight=None):
+    """Goncharov's coaction Δ(f) = Σ c CT(f1, f2) on multiple polylogarithms: f1 is the full function, f2 is taken
+    modulo iπ (π and even zetas there vanish). right_weight=k keeps the component Δ_(n−k, k) (k = 1: last entries
+    as functions; k = 0: f ⊗ 1). Inputs: log, polyLog, mpl, hpl, zeta(n), π, products and sums."""
+    return _core.mpl_coaction(_as_expr(f), -1 if right_weight is None else int(right_weight))

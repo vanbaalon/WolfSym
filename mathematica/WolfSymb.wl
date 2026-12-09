@@ -47,6 +47,7 @@ WolfSymbZetaDerivative::usage = "WolfSymbZetaDerivative[expr, r] is Brown's deri
 WolfSymbZetaCoaction::usage = "WolfSymbZetaCoaction[expr, r] is the infinitesimal motivic coaction D_r(expr) (r odd >= 3) as Sum CircleTimes[h, X_h] over the weight-r Data Mine generators h (the left factor modulo products and Zeta[2]).";
 WolfSymbFAlphabet::usage = "WolfSymbFAlphabet[expr] is Brown's f-alphabet image of expr: Sum c F2^k FWord[a1, ..., an], with Zeta[2n+1] -> FWord[2n+1] and Zeta[2] -> F2.";
 WolfSymbFromFAlphabet::usage = "WolfSymbFromFAlphabet[f] maps an expression in F2 and FWord[...] back to MZVs (the inverse of WolfSymbFAlphabet).";
+CT::usage = "CT[f1, f2] (WolfSymb`CT) is the coaction tensor f1 \[CircleTimes] f2 returned by WSCoaction (bilinear; f2 modulo I \[Pi]).";
 SB::usage = "SB[l1, ..., ln] (WolfSymb`SB) is the symbol tensor l1 \[CircleTimes] ... \[CircleTimes] ln (Duhr's conventions: first entry = branch cuts, last entry = derivative).";
 WSInt::usage = "WSInt[a1, ..., aN] (WolfSymb`WSInt) is the Feynman integral \[Integral] Prod d^d k / Prod D_b^a_b of a family given to WSIBPReduce.";
 WSIBPReduce::usage = "WSIBPReduce[loop, external, propagators, kinematics, targets] reduces the integrals targets (index lists) of the family \[Integral] Prod d^d k / Prod D_b^a_b to master integrals: loop and external are lists of momentum symbols, propagators the N = L(L+1)/2 + L E denominators (irreducible numerators included, taken literally), kinematics rules such as p1^2 -> 0, p1 p2 -> s/2 for every pair of external momenta (rational numbers or linear forms in symbols; use a symbol for m^2). Result: <|\"Masters\" -> {WSInt[...], ...}, \"Rules\" -> {WSInt[target] -> ..., ...}, \"ZeroSectors\" -> ..., \"Stats\" -> ...|>, exact in d. Options \"Dimension\" -> d, \"MaxDots\", \"MaxNumerator\", \"Threads\". Laporta's algorithm over finite fields (Kira/FiniteFlow-style equation selection, Thiele reconstruction in d), Lee\[Dash]Pomeransky zero sectors, Pak symmetries.";
@@ -59,6 +60,7 @@ WSIntegrabilityFailures::usage = "WSIntegrabilityFailures[s] lists the positions
 WSSymbolD::usage = "WSSymbolD[s, x] is the symbol of the x-derivative: Sum c D[Log[l_n], x] SB[l1, ..., l_(n-1)].";
 WSLastEntries::usage = "WSLastEntries[s] is the {n-1, 1} coproduct {{last letter, symbol of weight n-1}, ...}.";
 WSSymbolShuffle::usage = "WSSymbolShuffle[a, b] is the shuffle product of two symbols (the symbol of a product).";
+WSCoaction::usage = "WSCoaction[f] is Goncharov's coaction of multiple polylogarithms as Sum c CT[f1, f2] (f2 modulo I \[Pi]); WSCoaction[f, k] keeps the component with second entries of weight k (k = 1: last entries as functions).";
 WSLiftSymbol::usage = "WSLiftSymbol[symbol, {x1, x2, ...}] is a function whose symbol is the given one (modulo MZVs and \[Pi] times lower-weight functions), as multiple polylogarithms G[{a1, ..., an}, x1] ... in the fibration basis of the variable order (as PolyLogTools' FiberSymbol); the alphabet must be linearly reducible.";
 WSIntegrableBasis::usage = "WSIntegrableBasis[letters, w] (or WSIntegrableBasis[letters, w, firstEntries]) is an exact basis of the integrable symbols of weight w, as sums of c SB[...]; options \"LastEntries\", \"Steinmann\" (pairs {a, b} never the first two entries) and \"Adjacency\" (pairs {a, b} never adjacent).";
 WSIntegrableDimensions::usage = "WSIntegrableDimensions[letters, w] (or WSIntegrableDimensions[letters, w, firstEntries]) is the list of dimensions of the spaces of integrable symbols of weight 1..w over the letters (rational functions), with the first entries restricted; options \"LastEntries\", \"Steinmann\" (pairs {a, b} never the first two entries) and \"Adjacency\" (pairs {a, b} never adjacent anywhere); computed modulo 62-bit primes as in SymBuild.";
@@ -404,6 +406,8 @@ symbolSpace[letters_, w_, first_, opts_] := <|"letters" -> txt[letters], "weight
   "adjacency" -> txtM[OptionValue[WSIntegrableDimensions, opts, "Adjacency"]]|>;
 WSIntegrableDimensions[letters_List, w_Integer, first_List : {}, opts : OptionsPattern[]] :=
   hep["integrable_dimensions", symbolSpace[letters, w, first, {opts}]];
+WSCoaction[f_] := hep["coaction", <|"expr" -> exprText[f]|>];
+WSCoaction[f_, k_Integer] := hep["coaction", <|"expr" -> exprText[f], "right_weight" -> k|>];
 WSLiftSymbol[s_, vars_List] := hep["lift_symbol", <|"expr" -> exprText[s], "vars" -> txt[vars]|>];
 WSLiftSymbol[s_, x_Symbol] := WSLiftSymbol[s, {x}];
 WSIntegrableBasis[letters_List, w_Integer, first_List : {}, opts : OptionsPattern[]] :=

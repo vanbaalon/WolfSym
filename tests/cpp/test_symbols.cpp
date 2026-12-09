@@ -163,3 +163,77 @@ TEST_CASE("symbols: lifting symbols to multiple polylogarithms", "[symbols]") {
     // not linearly reducible in x: 1 - x^2 y is fine (x is not linear) -> refused
     CHECK_THROWS(symbols::lift_symbol(S("SB(1 + x^2 + y)"), {S("x"), S("y")}));
 }
+
+namespace {
+// (S ⊗ S)(Σ c CT(L, R)) = Σ c S(L) concatenated with S(R)
+Expr ct_symbol(const Expr& D) {
+    std::vector<Expr> terms;
+    auto one = [&](const Expr& c0, const Expr& t) {
+        Expr c = c0;
+        const CallNode* ct = nullptr;
+        std::vector<Expr> fs = t.kind() == Kind::Mul ? as<MulNode>(t).factors : std::vector<Expr>{t};
+        if (t.kind() == Kind::Mul) c = mul(c, number(C(), as<MulNode>(t).coeff));
+        for (auto& f : fs)
+            if (f.kind() == Kind::Call && as<CallNode>(f).head->name == "CT") ct = &as<CallNode>(f);
+            else c = mul(c, f);
+        REQUIRE(ct);
+        Expr SL = symbols::symbol_of(ct->args[0]), SR = symbols::symbol_of(ct->args[1]);
+        // concatenate: bilinear over the SB terms
+        auto split = [](const Expr& s) {
+            std::vector<std::pair<Expr, std::vector<Expr>>> out;
+            auto add1 = [&](const Expr& k, const Expr& u) {
+                Expr kk = k;
+                std::vector<Expr> letters;
+                std::vector<Expr> fs = u.kind() == Kind::Mul ? as<MulNode>(u).factors : std::vector<Expr>{u};
+                if (u.kind() == Kind::Mul) kk = mul(kk, number(C(), as<MulNode>(u).coeff));
+                for (auto& f : fs)
+                    if (f.kind() == Kind::Call && as<CallNode>(f).head->name == "SB") letters = as<CallNode>(f).args;
+                    else kk = mul(kk, f);
+                out.emplace_back(kk, letters);
+            };
+            if (s.kind() == Kind::Add) {
+                auto& A = as<AddNode>(s);
+                if (!A.constant.is_zero()) out.emplace_back(number(C(), A.constant), std::vector<Expr>{});
+                for (size_t i = 0; i < A.terms.size(); ++i) add1(number(C(), A.coeffs[i]), A.terms[i]);
+            } else if (!is_zero(s)) add1(C()->one(), s);
+            return out;
+        };
+        for (auto& [a, la] : split(SL))
+            for (auto& [b, lb] : split(SR)) {
+                std::vector<Expr> l(la);
+                l.insert(l.end(), lb.begin(), lb.end());
+                terms.push_back(mul(C(), {c, a, b, symbols::sb(C(), l)}));
+            }
+    };
+    Expr e = expand(D);
+    if (e.kind() == Kind::Add)
+        for (size_t i = 0; i < as<AddNode>(e).terms.size(); ++i) one(number(C(), as<AddNode>(e).coeffs[i]), as<AddNode>(e).terms[i]);
+    else if (!is_zero(e)) one(C()->one(), e);
+    return add(C(), terms);
+}
+}  // namespace
+
+TEST_CASE("symbols: coaction of multiple polylogarithms", "[symbols]") {
+    // Δ_(1,1) Li2(x) = -log(1 - x) ⊗ log(x)
+    CHECK(same(symbols::coaction(S("polyLog(2, x)"), 1), S("-CT(log(1 - x), log(x))")));
+    // Δ_(n,0) F = F ⊗ 1 and the symbol of every component is the symbol of F
+    for (const char* f : {"polyLog(3, x)", "mpl(x, 1, 0, a)", "hpl(x, -1, 0, 1)", "mpl(x, a, b, c)", "mpl(x, a, a, 1)",
+                          "mpl(x, 0, a, 0, b)", "polyLog(2, x)*log(y) + mpl(y, x, 1, 0)", "mpl(x, 1, 0, 0, 1, a)"}) {
+        INFO(f);
+        Expr F = S(f);
+        Expr sF = symbols::symbol_of(F);
+        for (int k = 0; k <= 5; ++k) {
+            Expr D = symbols::coaction(F, k);
+            if (is_zero(D)) continue;
+            INFO("k = " << k << ": " << print_text(D, "surface"));
+            CHECK(same(ct_symbol(D), sF));
+        }
+    }
+    // ζ3 on both sides, π only on the left
+    CHECK(same(symbols::coaction(S("zeta(3)"), 3), S("CT(1, zeta(3))")));
+    CHECK(is_zero(symbols::coaction(S("pi^2 * log(x)"), 2)));
+    CHECK(same(symbols::coaction(S("pi^2 * log(x)"), 1), S("CT(pi^2, log(x))")));
+    // Δ_(2,1) Li3(x) = Li2(x) ⊗ log x;  Δ_(1,2) Li3(x) = -log(1 - x) ⊗ log²x/2
+    CHECK(same(symbols::coaction(S("polyLog(3, x)"), 1), S("CT(hpl(x, 0, 1), log(x))")));
+    CHECK(same(symbols::coaction(S("polyLog(3, x)"), 2), S("-CT(log(1 - x), log(x)^2)/2")));
+}

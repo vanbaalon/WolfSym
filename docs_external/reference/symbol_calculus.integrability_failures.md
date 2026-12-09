@@ -40,6 +40,11 @@ integrability_failures(SB(x, y) + SB(y, x))
   F. Dulat, M. von Hippel, A. J. McLeod, G. Papathanasiou, [arXiv:1906.07116](https://arxiv.org/abs/1906.07116).
 - Integrable spaces modulo primes: V. Mitev, Y. Zhang, *SymBuild*, [arXiv:1809.05101](https://arxiv.org/abs/1809.05101)
   ([code](https://github.com/vladimirmitev/SymbolBuilding-development)).
+- Coaction on multiple polylogarithms: A. B. Goncharov, [math/0208144](https://arxiv.org/abs/math/0208144) (the
+  polygon formula); F. Brown, *On the decomposition of motivic multiple zeta values*,
+  [arXiv:1102.1310](https://arxiv.org/abs/1102.1310); C. Duhr, *Hopf algebras, coproducts and symbols*,
+  [arXiv:1203.0454](https://arxiv.org/abs/1203.0454); S. Abreu, R. Britto, C. Duhr, E. Gardi,
+  [arXiv:1703.05064](https://arxiv.org/abs/1703.05064).
 - Lifting symbols to functions in a fibration basis: the FiberSymbol algorithm of *PolyLogTools*
   (Duhr, Dulat, [arXiv:1904.07279](https://arxiv.org/abs/1904.07279), §8.5); linear reducibility and fibration bases:
   F. Brown, [arXiv:0804.1660](https://arxiv.org/abs/0804.1660); E. Panzer, *HyperInt*,

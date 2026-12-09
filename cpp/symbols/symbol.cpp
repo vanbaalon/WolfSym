@@ -1013,5 +1013,250 @@ Expr lift_symbol(const Expr& sym, const std::vector<Expr>& vars) {
     return add(ctx, terms);
 }
 
+// ---------------------------------------------------------------- the coaction on multiple polylogarithms
+
+namespace {
+
+bool same_point(const Expr& a, const Expr& b) { return a == b || is_zero(together(sub(a, b))); }
+
+// G(w; z), shuffle-regularised: G(w; 0) = 0 for |w| >= 1, and a leading run of letters equal to z (divergent at the
+// upper endpoint) is removed with the shuffle identity and G(z; z) = 0; trailing zeros are left to mpl.
+Expr g_reg(Context* ctx, const std::vector<Expr>& w, const Expr& z) {
+    if (w.empty()) return ctx->one();
+    if (is_zero(z)) return ctx->zero();
+    if (!same_point(w[0], z)) {
+        std::vector<Expr> a{z};
+        a.insert(a.end(), w.begin(), w.end());
+        return call(ctx->function("mpl", -1), a, ctx);
+    }
+    // w = z^k r: G(z) G(z^(k-1) r) = k G(z^k r) + Σ (z inserted later), so G(z^k r) = -(1/k) Σ_later
+    std::vector<Expr> rest(w.begin() + 1, w.end());
+    size_t k = 1;
+    while (k < w.size() && same_point(w[k], z)) ++k;
+    std::vector<Expr> terms;
+    for (size_t pos = k; pos <= rest.size(); ++pos) {
+        std::vector<Expr> s(rest.begin(), rest.begin() + (long)pos);
+        s.push_back(z);
+        s.insert(s.end(), rest.begin() + (long)pos, rest.end());
+        terms.push_back(g_reg(ctx, s, z));
+    }
+    return mul(number(ctx, Num(-1, (ulong)k)), add(ctx, terms));
+}
+
+// I(a; w; b) = Σ_j (-1)^j G(w1..wj; a) G(wn..w(j+1); b) (path composition through 0 and path reversal)
+Expr i_reg(Context* ctx, const Expr& a, const std::vector<Expr>& w, const Expr& b) {
+    if (w.empty()) return ctx->one();
+    if (same_point(a, b)) return ctx->zero();
+    std::vector<Expr> rv(w.rbegin(), w.rend());
+    if (is_zero(a)) return g_reg(ctx, rv, b);
+    std::vector<Expr> terms;
+    for (size_t j = 0; j <= w.size(); ++j) {
+        std::vector<Expr> u(w.begin(), w.begin() + (long)j), v(w.rbegin(), w.rend() - (long)j);
+        Expr t = mul(g_reg(ctx, u, a), g_reg(ctx, v, b));
+        terms.push_back(j % 2 ? neg(t) : t);
+    }
+    return add(ctx, terms);
+}
+
+struct Key {
+    Expr left, right;
+    int wr;
+};
+bool key_less(const Key& a, const Key& b) {
+    if (a.wr != b.wr) return a.wr < b.wr;
+    int c = compare(a.left, b.left);
+    if (c) return c < 0;
+    return compare(a.right, b.right) < 0;
+}
+using Tensor = std::map<Key, Expr, bool (*)(const Key&, const Key&)>;
+
+// split an expanded expression into (numeric-or-rational coefficient, transcendental monomial)
+std::vector<std::pair<Expr, Expr>> monomials(Context* ctx, const Expr& e0) {
+    Expr e = expand(e0);
+    std::vector<std::pair<Expr, Expr>> out;
+    auto one = [&](const Expr& c0, const Expr& t) {
+        Expr c = c0;
+        std::vector<Expr> keep;
+        std::vector<Expr> fs = t.kind() == Kind::Mul ? as<MulNode>(t).factors : std::vector<Expr>{t};
+        if (t.kind() == Kind::Mul) c = mul(c, number(ctx, as<MulNode>(t).coeff));
+        for (auto& f : fs) {
+            if (transcendental(f)) keep.push_back(f);
+            else c = mul(c, f);
+        }
+        out.emplace_back(c, keep.empty() ? ctx->one() : mul(ctx, keep));
+    };
+    if (e.kind() == Kind::Add) {
+        auto& A = as<AddNode>(e);
+        if (!A.constant.is_zero()) out.emplace_back(number(ctx, A.constant), ctx->one());
+        for (size_t i = 0; i < A.terms.size(); ++i) one(number(ctx, A.coeffs[i]), A.terms[i]);
+    } else if (!is_zero(e)) {
+        one(ctx->one(), e);
+    }
+    return out;
+}
+
+// de Rham right factors: π and even zeta values vanish (the second entry is taken modulo iπ)
+bool de_rham_zero(const Expr& m) {
+    for (const Expr& n : postorder(m)) {
+        if (n.kind() == Kind::Constant && as<ConstantNode>(n).id == ConstantId::Pi) return true;
+        if (n.kind() == Kind::Call && as<CallNode>(n).head->builtin == Builtin::Zeta && is_integer_number(as<CallNode>(n).args[0]) &&
+            num_of(as<CallNode>(n).args[0]).get_si() % 2 == 0)
+            return true;
+    }
+    return false;
+}
+
+struct Coaction {
+    Context* ctx;
+    int right_weight;  // -1: all
+
+    void put(Tensor& T, const Expr& L, const Expr& R, int wr, const Expr& c) const {
+        if (is_zero(c)) return;
+        if (right_weight >= 0 && wr > right_weight) return;  // weights only grow under products
+        for (auto& [cl, ml] : monomials(ctx, L))
+            for (auto& [cr, mr] : monomials(ctx, R)) {
+                if (wr > 0 && de_rham_zero(mr)) continue;
+                Expr cc = mul(ctx, {c, cl, cr});
+                Key k{ml, mr, wr};
+                auto it = T.find(k);
+                if (it == T.end()) T.emplace(k, cc);
+                else {
+                    it->second = add(it->second, cc);
+                    if (is_zero(expand(it->second))) T.erase(it);
+                }
+            }
+    }
+    Tensor unit(const Expr& c) const {
+        Tensor T(key_less);
+        put(T, ctx->one(), ctx->one(), 0, c);
+        return T;
+    }
+    Tensor product(const Tensor& A, const Tensor& B) const {
+        Tensor T(key_less);
+        for (auto& [ka, ca] : A)
+            for (auto& [kb, cb] : B) put(T, mul(ka.left, kb.left), mul(ka.right, kb.right), ka.wr + kb.wr, mul(ca, cb));
+        return T;
+    }
+    // Goncharov: Δ I(a0; a1..an; a(n+1)) = Σ_(subsets) I(a0; a_S; a(n+1)) ⊗ Π_p I(a_(i_p); ..; a_(i_(p+1)))
+    Tensor iterated(const std::vector<Expr>& a) const {
+        const size_t n = a.size() - 2;
+        if (n > 20) throw UnsupportedDomainError("coaction: weight above 20");
+        Tensor T(key_less);
+        for (unsigned long mask = 0; mask < (1UL << n); ++mask) {
+            std::vector<size_t> S{0};
+            std::vector<Expr> sel;
+            for (size_t i = 1; i <= n; ++i)
+                if (mask >> (i - 1) & 1) { S.push_back(i); sel.push_back(a[i]); }
+            S.push_back(n + 1);
+            int wr = (int)(n - sel.size());
+            Expr L = i_reg(ctx, a[0], sel, a[n + 1]);
+            if (is_zero(L)) continue;
+            std::vector<Expr> rs;
+            bool zero = false;
+            for (size_t p = 0; p + 1 < S.size() && !zero; ++p) {
+                std::vector<Expr> seg(a.begin() + (long)S[p] + 1, a.begin() + (long)S[p + 1]);
+                Expr f = i_reg(ctx, a[S[p]], seg, a[S[p + 1]]);
+                if (is_zero(f)) zero = true;
+                rs.push_back(f);
+            }
+            if (zero) continue;
+            put(T, L, mul(ctx, rs), wr, ctx->one());
+        }
+        return T;
+    }
+    Tensor of(const Expr& e) const {
+        check_deadline();
+        if (!transcendental(e)) return unit(e);
+        switch (e.kind()) {
+            case Kind::Constant: {
+                Tensor T(key_less);
+                put(T, e, ctx->one(), 0, ctx->one());  // Δ(π) = π ⊗ 1
+                return T;
+            }
+            case Kind::Add: {
+                auto& A = as<AddNode>(e);
+                Tensor T = unit(number(ctx, A.constant));
+                for (size_t i = 0; i < A.terms.size(); ++i)
+                    for (auto& [k, c] : of(A.terms[i])) put(T, k.left, k.right, k.wr, mul(number(ctx, A.coeffs[i]), c));
+                return T;
+            }
+            case Kind::Mul: {
+                auto& M = as<MulNode>(e);
+                Tensor T = unit(number(ctx, M.coeff));
+                for (auto& f : M.factors) T = product(T, of(f));
+                return T;
+            }
+            case Kind::Pow: {
+                auto& P = as<PowNode>(e);
+                if (is_integer_number(P.exp) && num_of(P.exp).fits_si() && num_of(P.exp).get_si() > 0) {
+                    Tensor b = of(P.base), T = unit(ctx->one());
+                    for (long k = 0; k < num_of(P.exp).get_si(); ++k) T = product(T, b);
+                    return T;
+                }
+                break;
+            }
+            case Kind::Call: {
+                auto& c = as<CallNode>(e);
+                if (c.head->builtin == Builtin::Log) {
+                    Tensor T(key_less);
+                    put(T, e, ctx->one(), 0, ctx->one());
+                    put(T, ctx->one(), e, 1, ctx->one());
+                    return T;
+                }
+                if (c.head->builtin == Builtin::Zeta && c.args.size() == 1 && is_integer_number(c.args[0])) {
+                    Tensor T(key_less);
+                    put(T, e, ctx->one(), 0, ctx->one());
+                    long n = num_of(c.args[0]).get_si();
+                    if (n % 2) put(T, ctx->one(), e, (int)n, ctx->one());
+                    return T;
+                }
+                if (c.head->builtin == Builtin::PolyLog && is_integer_number(c.args[0]) && num_of(c.args[0]).get_si() >= 1) {
+                    long n = num_of(c.args[0]).get_si();  // Li_n(z) = -G(0^(n-1), 1; z) = -I(0; 1, 0^(n-1); z)
+                    std::vector<Expr> a{ctx->zero(), ctx->one()};
+                    for (long k = 1; k < n; ++k) a.push_back(ctx->zero());
+                    a.push_back(c.args[1]);
+                    Tensor T(key_less);
+                    for (auto& [k, v] : iterated(a)) put(T, k.left, k.right, k.wr, neg(v));
+                    return T;
+                }
+                if (c.head->special == Special::MPL || c.head->special == Special::HPL) {
+                    std::vector<Expr> a{ctx->zero()};
+                    long ones = 0;
+                    for (size_t i = c.args.size(); i-- > 1;) {
+                        a.push_back(c.args[i]);
+                        if (c.head->special == Special::HPL && is_one(c.args[i])) ++ones;
+                    }
+                    a.push_back(c.args[0]);
+                    Tensor T = iterated(a);
+                    if (ones % 2)
+                        for (auto& [k, v] : T) v = neg(v);
+                    return T;
+                }
+                break;
+            }
+            default:
+                break;
+        }
+        throw UnsupportedDomainError("coaction: unsupported function " + print_text(e, "surface") +
+                                     " (log, polyLog, mpl, hpl, zeta(n), π, their products and sums)");
+    }
+};
+
+}  // namespace
+
+Expr coaction(const Expr& F, int right_weight) {
+    Context* ctx = F.ctx();
+    Coaction C{ctx, right_weight};
+    const Head* ct = ctx->function("CT", 2);
+    std::vector<Expr> terms;
+    for (auto& [k, c] : C.of(F)) {
+        if (right_weight >= 0 && k.wr != right_weight) continue;
+        Expr cc = together(c);
+        if (is_zero(cc)) continue;
+        terms.push_back(mul(cc, call(ct, {k.left, k.right}, ctx)));
+    }
+    return add(ctx, terms);
+}
+
 }  // namespace symbols
 }  // namespace wolfsymb

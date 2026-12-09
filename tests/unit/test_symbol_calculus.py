@@ -2,7 +2,7 @@
 
 from wolfsymb import api, symbols
 from wolfsymb.symbol_calculus import (SB, alphabet, integrability_failures, integrable_basis, integrable_dimensions,
-                                      is_integrable, lift_symbol,
+                                      is_integrable, lift_symbol, coaction, CT,
                                       symbol_derivative, symbol_of, symbol_shuffle)
 
 x, y, z = symbols("x y z")
@@ -45,3 +45,9 @@ def test_lift_symbol():
     s = symbol_of(polyLog(2, x / (1 - y)) * log(y) + polyLog(3, 1 - x - y))
     assert symbol_of(lift_symbol(s, [x, y])) == s
     assert str(lift_symbol(symbol_of(polyLog(2, x * y)), [x, y])) == "-mpl(x, 0, 1 / y)"
+
+
+def test_coaction():
+    from wolfsymb import polyLog, log
+    assert coaction(polyLog(2, x), 1) == -CT(log(1 - x), log(x))
+    assert str(coaction(polyLog(3, x), 0)) == "CT(hpl(x, 0, 0, 1), 1)"

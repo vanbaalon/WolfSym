@@ -117,6 +117,8 @@ def _mma(e) -> str:
     text = re.sub(r"(?<![`\w])MZV\[", "WolfSymb`MZV[", api.to_mathematica(e))
     if "SB[" in text:
         text = re.sub(r"(?<![`\w])SB\[", "WolfSymb`SB[", text)
+    if "CT[" in text:
+        text = re.sub(r"(?<![`\w])CT\[", "WolfSymb`CT[", text)
     if "zetaSV[" in text or "fWord[" in text or "f2" in text:
         text = re.sub(r"(?<![`\w])zetaSV\[", "WolfSymb`ZetaSV[", text)
         text = re.sub(r"(?<![`\w])fWord\[", "WolfSymb`FWord[", text)
@@ -528,6 +530,8 @@ class Session:
             return lst([lst([_mma(l), _mma(r)]) for l, r in _core.symbol_last_entries(E(a["expr"]))])
         if fn == "symbol_shuffle":
             return _mma(_core.symbol_shuffle(E(a["a"]), E(a["b"])))
+        if fn == "coaction":
+            return _mma(_core.mpl_coaction(E(a["expr"]), int(a.get("right_weight", -1))))
         if fn == "lift_symbol":
             return _mma(_core.symbol_lift(E(a["expr"]), L(a["vars"])))
         if fn in ("integrable_dimensions", "integrable_basis"):
