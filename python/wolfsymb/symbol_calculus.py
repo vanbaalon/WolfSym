@@ -18,7 +18,7 @@ from . import _core
 from .api import _as_expr
 
 __all__ = ["SB", "symbol_of", "alphabet", "integrability_failures", "is_integrable", "symbol_derivative",
-           "last_entries", "symbol_shuffle", "integrable_dimensions"]
+           "last_entries", "symbol_shuffle", "integrable_dimensions", "integrable_basis"]
 
 
 def SB(*letters):
@@ -63,9 +63,31 @@ def symbol_shuffle(a, b):
     return _core.symbol_shuffle(_as_expr(a), _as_expr(b))
 
 
-def integrable_dimensions(letters, max_weight: int, first_entries=None) -> list:
+def _constraint_args(letters, first_entries, last_entries, steinmann, adjacency):
+    E = lambda xs: [_as_expr(l) for l in (xs or [])]
+    P = lambda ps: [(_as_expr(a), _as_expr(b)) for a, b in (ps or [])]
+    return [_as_expr(l) for l in letters], E(first_entries), E(last_entries), P(steinmann), P(adjacency)
+
+
+def integrable_dimensions(letters, max_weight: int, first_entries=None, *, last_entries=None, steinmann=None,
+                          adjacency=None) -> list:
     """Dimensions of the spaces of integrable symbols of weight 1..max_weight over the letters (rational functions,
-    multiplicatively independent), with the first entries restricted to `first_entries` (all letters by default).
-    The integrability tensor is sampled modulo 62-bit primes (as SymBuild); two primes must agree."""
-    return list(_core.symbol_integrable_dimensions([_as_expr(l) for l in letters], int(max_weight),
-                                                   [_as_expr(l) for l in (first_entries or [])]))
+    multiplicatively independent).
+
+    first_entries: allowed first entries (all letters by default); last_entries: allowed final entries (applied at
+    each weight); steinmann: pairs (a, b) never the first two entries a ⊗ b; adjacency: pairs (a, b) never adjacent
+    as ... ⊗ a ⊗ b ⊗ ... anywhere (extended Steinmann, cluster adjacency). The integrability tensor is sampled
+    modulo 62-bit primes (as SymBuild); two primes must agree."""
+    L, F, La, St, Ad = _constraint_args(letters, first_entries, last_entries, steinmann, adjacency)
+    if not (La or St or Ad):
+        return list(_core.symbol_integrable_dimensions(L, int(max_weight), F))
+    return list(_core.symbol_constrained_dimensions(L, int(max_weight), F, La, St, Ad))
+
+
+def integrable_basis(letters, weight: int, first_entries=None, *, last_entries=None, steinmann=None,
+                     adjacency=None, max_terms: int = 2000000) -> list:
+    """An exact basis of the integrable symbols of the given weight (same constraints as integrable_dimensions), as
+    sums c SB(...) with rational c: the canonical row-reduced basis, built modulo primes weight by weight and lifted
+    to Q by Chinese remaindering and rational reconstruction."""
+    L, F, La, St, Ad = _constraint_args(letters, first_entries, last_entries, steinmann, adjacency)
+    return list(_core.symbol_integrable_basis(L, int(weight), F, La, St, Ad, int(max_terms)))

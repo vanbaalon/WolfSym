@@ -59,8 +59,29 @@ void bind_hep(nb::module_& m) {
     m.def("symbol_derivative", &symbols::symbol_derivative, Release());
     m.def("symbol_last_entries", &symbols::last_entries, Release());
     m.def("symbol_shuffle", &symbols::symbol_shuffle, Release());
-    m.def("symbol_integrable_dimensions", &symbols::integrable_dimensions, nb::arg("letters"), nb::arg("max_weight"),
+    m.def("symbol_integrable_dimensions",
+          static_cast<std::vector<long> (*)(const std::vector<Expr>&, int, const std::vector<Expr>&)>(&symbols::integrable_dimensions), nb::arg("letters"), nb::arg("max_weight"),
           nb::arg("first_entries") = std::vector<Expr>{}, Release());
+    using Pairs = std::vector<std::pair<Expr, Expr>>;
+    auto constraints = [](const std::vector<Expr>& first, const std::vector<Expr>& last, const Pairs& initial,
+                          const Pairs& adjacent) {
+        symbols::SymbolConstraints c;
+        c.first_entries = first;
+        c.last_entries = last;
+        c.initial_forbidden = initial;
+        c.adjacent_forbidden = adjacent;
+        return c;
+    };
+    m.def("symbol_constrained_dimensions",
+          [constraints](const std::vector<Expr>& letters, int w, const std::vector<Expr>& first,
+                        const std::vector<Expr>& last, const Pairs& initial, const Pairs& adjacent) {
+              return symbols::integrable_dimensions(letters, w, constraints(first, last, initial, adjacent));
+          }, Release());
+    m.def("symbol_integrable_basis",
+          [constraints](const std::vector<Expr>& letters, int w, const std::vector<Expr>& first,
+                        const std::vector<Expr>& last, const Pairs& initial, const Pairs& adjacent, size_t max_terms) {
+              return symbols::integrable_basis(letters, w, constraints(first, last, initial, adjacent), max_terms);
+          }, Release());
 
     // ---------------------------------------------------------------- intersection numbers
     m.def("twisted_dlog", &intersection::dlog_twist, Release());

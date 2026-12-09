@@ -1,7 +1,8 @@
 """Symbol calculus (wolfsymb.symbol_calculus; C++ cpp/symbols)."""
 
 from wolfsymb import api, symbols
-from wolfsymb.symbol_calculus import (SB, alphabet, integrability_failures, integrable_dimensions, is_integrable,
+from wolfsymb.symbol_calculus import (SB, alphabet, integrability_failures, integrable_basis, integrable_dimensions,
+                                      is_integrable,
                                       symbol_derivative, symbol_of, symbol_shuffle)
 
 x, y, z = symbols("x y z")
@@ -25,3 +26,15 @@ def test_integrability_and_dimensions():
     assert same(symbol_derivative(-SB(x, 1 - x), x), SB(x) / (1 - x))
     assert same(symbol_shuffle(SB(x), SB(y)), SB(x, y) + SB(y, x))
     assert integrable_dimensions([x, 1 - x, y, 1 - y, x + y, 1 - x - y], 3) == [6, 27, 109]
+
+
+def test_constrained_spaces_and_bases():
+    assert integrable_dimensions([x, 1 - x], 3, last_entries=[x]) == [1, 2, 4]
+    # no x ⊗ y / y ⊗ x anywhere: only pure powers survive
+    assert integrable_dimensions([x, y], 3, adjacency=[(x, y), (y, x)]) == [2, 2, 2]
+    assert integrable_dimensions([x, y], 3, steinmann=[(x, y), (y, x)]) == [2, 2, 2]  # x⊗y needs y⊗x (integrability)
+    assert integrable_dimensions([x, 1 - x], 3, steinmann=[(x, 1 - x)]) == [2, 3, 6]
+    B = integrable_basis([x, y, 1 - x - y], 2)
+    assert len(B) == integrable_dimensions([x, y, 1 - x - y], 2)[1]
+    assert all(is_integrable(b) for b in B)
+    assert integrable_basis([x, 1 - x], 2, last_entries=[x]) == [SB(x, x), SB(1 - x, x)]

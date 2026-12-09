@@ -528,8 +528,13 @@ class Session:
             return lst([lst([_mma(l), _mma(r)]) for l, r in _core.symbol_last_entries(E(a["expr"]))])
         if fn == "symbol_shuffle":
             return _mma(_core.symbol_shuffle(E(a["a"]), E(a["b"])))
-        if fn == "integrable_dimensions":
-            return lst([str(v) for v in _core.symbol_integrable_dimensions(L(a["letters"]), int(a["weight"]), L(a.get("first", [])))])
+        if fn in ("integrable_dimensions", "integrable_basis"):
+            pairs = lambda k: [(E(x), E(y)) for x, y in a.get(k, [])]
+            args = (L(a["letters"]), int(a["weight"]), L(a.get("first", [])), L(a.get("last", [])), pairs("steinmann"),
+                    pairs("adjacency"))
+            if fn == "integrable_dimensions":
+                return lst([str(v) for v in _core.symbol_constrained_dimensions(*args)])
+            return lst([_mma(b) for b in _core.symbol_integrable_basis(*args, int(a.get("max_terms", 2000000)))])
         if fn == "twisted_dlog":
             return _mma(_core.twisted_dlog(E(a["u"]), E(a["z"])))
         if fn == "intersection_number":

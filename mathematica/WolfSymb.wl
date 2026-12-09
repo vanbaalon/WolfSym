@@ -59,7 +59,8 @@ WSIntegrabilityFailures::usage = "WSIntegrabilityFailures[s] lists the positions
 WSSymbolD::usage = "WSSymbolD[s, x] is the symbol of the x-derivative: Sum c D[Log[l_n], x] SB[l1, ..., l_(n-1)].";
 WSLastEntries::usage = "WSLastEntries[s] is the {n-1, 1} coproduct {{last letter, symbol of weight n-1}, ...}.";
 WSSymbolShuffle::usage = "WSSymbolShuffle[a, b] is the shuffle product of two symbols (the symbol of a product).";
-WSIntegrableDimensions::usage = "WSIntegrableDimensions[letters, w] (or WSIntegrableDimensions[letters, w, firstEntries]) is the list of dimensions of the spaces of integrable symbols of weight 1..w over the letters (rational functions), with the first entries restricted; computed modulo 62-bit primes as in SymBuild.";
+WSIntegrableBasis::usage = "WSIntegrableBasis[letters, w] (or WSIntegrableBasis[letters, w, firstEntries]) is an exact basis of the integrable symbols of weight w, as sums of c SB[...]; options \"LastEntries\", \"Steinmann\" (pairs {a, b} never the first two entries) and \"Adjacency\" (pairs {a, b} never adjacent).";
+WSIntegrableDimensions::usage = "WSIntegrableDimensions[letters, w] (or WSIntegrableDimensions[letters, w, firstEntries]) is the list of dimensions of the spaces of integrable symbols of weight 1..w over the letters (rational functions), with the first entries restricted; options \"LastEntries\", \"Steinmann\" (pairs {a, b} never the first two entries) and \"Adjacency\" (pairs {a, b} never adjacent anywhere); computed modulo 62-bit primes as in SymBuild.";
 WSTwistedDlog::usage = "WSTwistedDlog[u, z] is \[Omega] = D[Log[u], z] for a twist u = Prod P_i^\[Gamma]_i.";
 WSIntersectionNumber::usage = "WSIntersectionNumber[\[Omega], \[Phi]L, \[Phi]R, z] is the intersection number <\[Phi]L|\[Phi]R> of twisted cocycles (forms by their dz coefficient; Mastrolia\[Dash]Mizera normalisation, no 2 Pi I; poles rational in the parameters).";
 WSIntersectionMatrix::usage = "WSIntersectionMatrix[\[Omega], left, right, z] is the matrix C_ij = <e_i|h_j>.";
@@ -395,8 +396,15 @@ WSIntegrableQ[s_] := Replace[WSIntegrabilityFailures[s], {l_List :> l === {}}];
 WSSymbolD[s_, x_] := hep["symbol_derivative", <|"expr" -> exprText[s], "x" -> exprText[x]|>];
 WSLastEntries[s_] := hep["last_entries", <|"expr" -> exprText[s]|>];
 WSSymbolShuffle[a_, b_] := hep["symbol_shuffle", <|"a" -> exprText[a], "b" -> exprText[b]|>];
-WSIntegrableDimensions[letters_List, w_Integer, first_List : {}] :=
-  hep["integrable_dimensions", <|"letters" -> txt[letters], "weight" -> w, "first" -> txt[first]|>];
+Options[WSIntegrableDimensions] = Options[WSIntegrableBasis] = {"LastEntries" -> {}, "Steinmann" -> {}, "Adjacency" -> {}};
+symbolSpace[letters_, w_, first_, opts_] := <|"letters" -> txt[letters], "weight" -> w, "first" -> txt[first],
+  "last" -> txt[OptionValue[WSIntegrableDimensions, opts, "LastEntries"]],
+  "steinmann" -> txtM[OptionValue[WSIntegrableDimensions, opts, "Steinmann"]],
+  "adjacency" -> txtM[OptionValue[WSIntegrableDimensions, opts, "Adjacency"]]|>;
+WSIntegrableDimensions[letters_List, w_Integer, first_List : {}, opts : OptionsPattern[]] :=
+  hep["integrable_dimensions", symbolSpace[letters, w, first, {opts}]];
+WSIntegrableBasis[letters_List, w_Integer, first_List : {}, opts : OptionsPattern[]] :=
+  hep["integrable_basis", symbolSpace[letters, w, first, {opts}]];
 
 WSTwistedDlog[u_, z_] := hep["twisted_dlog", <|"u" -> exprText[u], "z" -> exprText[z]|>];
 WSIntersectionNumber[w_, l_, r_, z_] := hep["intersection_number", <|"omega" -> exprText[w], "left" -> exprText[l], "right" -> exprText[r], "z" -> exprText[z]|>];

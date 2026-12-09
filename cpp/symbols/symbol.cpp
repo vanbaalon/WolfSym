@@ -3,9 +3,12 @@
 #include <algorithm>
 #include <functional>
 #include <map>
+#include <memory>
 #include <set>
 
+#include <flint/fmpq_mat.h>
 #include <flint/fmpz_factor.h>
+#include <flint/fmpz_mat.h>
 #include <flint/nmod_mat.h>
 #include <flint/ulong_extras.h>
 
@@ -321,63 +324,217 @@ Sym parse(Table& T, const Expr& e) {
     return sym_clean(out);
 }
 
-// ---------------------------------------------------------------- sampling dlogs mod p
+// ---------------------------------------------------------------- sampling dlogs (exact), reduced mod p on demand
 
 struct Sampler {
-    ulong p, pinv;
     std::vector<Expr> vars;
-    // dl[a][pt][v] = ∂_v log(letter a) at point pt, mod p
-    std::vector<std::vector<std::vector<ulong>>> dl;
+    // dl[a][pt][v] = ∂_v log(letter a) at point pt (exact rationals)
+    std::vector<std::vector<std::vector<Num>>> dl;
     size_t points = 0;
-    ulong of(const Num& q) const {
-        ulong n = fmpz_fdiv_ui(fmpq_numref(q.re()), p), d = fmpz_fdiv_ui(fmpq_denref(q.re()), p);
-        return n_mulmod2_preinv(n, n_invmod(d, p), p, pinv);
-    }
-    Sampler(const std::vector<Expr>& letters, size_t npts, ulong prime, ulong seed) : p(prime), pinv(n_preinvert_limb(prime)) {
+    Sampler(const std::vector<Expr>& letters, ulong seed) {
         auto all = free_symbols_set();
         for (auto& l : letters)
             for (auto& v : letter_symbols(l)) all.insert(v);
         vars.assign(all.begin(), all.end());
-        std::vector<std::vector<Expr>> der(letters.size());
-        for (size_t a = 0; a < letters.size(); ++a)
+        const size_t A = letters.size(), comps = m() * (m() - 1) / 2;
+        const size_t npts = comps ? (A * A) / comps + 3 : 0;
+        std::vector<std::vector<Expr>> der(A);
+        for (size_t a = 0; a < A; ++a)
             for (auto& v : vars) der[a].push_back(together(div(diff(letters[a], v), letters[a])));
-        dl.assign(letters.size(), {});
+        dl.assign(A, {});
         ulong state = seed;
         auto rnd = [&]() { state = state * 6364136223846793005ULL + 1442695040888963407ULL; return (long)((state >> 33) % 2003) - 1001; };
         Context* ctx = letters.empty() ? Context::default_context() : letters[0].ctx();
         for (size_t tries = 0; points < npts && tries < npts * 20; ++tries) {
             ExprMap<Expr> at;
             for (auto& v : vars) at.emplace(v, number(ctx, Num(rnd(), 97 + (ulong)(rnd() + 1001) % 89)));
-            std::vector<std::vector<ulong>> vals(letters.size());
+            std::vector<std::vector<Num>> vals(A);
             bool ok = true;
-            for (size_t a = 0; a < letters.size() && ok; ++a)
+            for (size_t a = 0; a < A && ok; ++a)
                 for (auto& D : der[a]) {
                     Expr v;
                     try { v = substitute(D, at); } catch (const Error&) { ok = false; break; }
                     if (v.kind() != Kind::Number || !num_of(v).is_real()) { ok = false; break; }
-                    if (fmpz_fdiv_ui(fmpq_denref(num_of(v).re()), p) == 0) { ok = false; break; }
-                    vals[a].push_back(of(num_of(v)));
+                    vals[a].push_back(num_of(v));
                 }
             if (!ok) continue;
-            for (size_t a = 0; a < letters.size(); ++a) dl[a].push_back(vals[a]);
+            for (size_t a = 0; a < A; ++a) dl[a].push_back(std::move(vals[a]));
             ++points;
         }
         if (points < npts) throw UnsupportedDomainError("symbol: could not sample the letters (poles everywhere?)");
     }
     size_t m() const { return vars.size(); }
-    // the 2-form dlog a ∧ dlog b sampled: components (point, i < j)
-    std::vector<ulong> wedge(size_t a, size_t b) const {
-        std::vector<ulong> out;
-        for (size_t pt = 0; pt < points; ++pt)
-            for (size_t i = 0; i < m(); ++i)
-                for (size_t j = i + 1; j < m(); ++j) {
-                    ulong x = n_mulmod2_preinv(dl[a][pt][i], dl[b][pt][j], p, pinv);
-                    ulong y = n_mulmod2_preinv(dl[a][pt][j], dl[b][pt][i], p, pinv);
-                    out.push_back(n_submod(x, y, p));
+};
+
+// a rational mod p; false when p divides the denominator
+bool reduce_mod(const fmpq_t q, ulong p, ulong pinv, ulong& out) {
+    ulong d = fmpz_fdiv_ui(fmpq_denref(q), p);
+    if (!d) return false;
+    out = n_mulmod2_preinv(fmpz_fdiv_ui(fmpq_numref(q), p), n_invmod(d, p), p, pinv);
+    return true;
+}
+
+// The integrability data mod p: W[b*A + a] = dlog b ∧ dlog a sampled, and the independent components `cols`.
+struct ModWedge {
+    ulong p = 0, pinv = 0;
+    std::vector<std::vector<ulong>> W;
+    std::vector<size_t> cols;
+    bool ok = true;
+    ModWedge(const Sampler& S, size_t A, ulong prime) : p(prime), pinv(n_preinvert_limb(prime)) {
+        const size_t m = S.m();
+        std::vector<std::vector<std::vector<ulong>>> d(A);
+        for (size_t a = 0; a < A && ok; ++a)
+            for (size_t pt = 0; pt < S.points && ok; ++pt) {
+                d[a].emplace_back();
+                for (size_t v = 0; v < m && ok; ++v) {
+                    ulong x;
+                    ok = reduce_mod(S.dl[a][pt][v].re(), p, pinv, x);
+                    d[a].back().push_back(x);
                 }
-        return out;
+            }
+        if (!ok) return;
+        const size_t R = S.points * (m * (m - 1) / 2);
+        W.assign(A * A, {});
+        for (size_t b = 0; b < A; ++b)
+            for (size_t a = 0; a < A; ++a) {
+                auto& out = W[b * A + a];
+                for (size_t pt = 0; pt < S.points; ++pt)
+                    for (size_t i = 0; i < m; ++i)
+                        for (size_t j = i + 1; j < m; ++j)
+                            out.push_back(n_submod(n_mulmod2_preinv(d[b][pt][i], d[a][pt][j], p, pinv),
+                                                   n_mulmod2_preinv(d[b][pt][j], d[a][pt][i], p, pinv), p));
+            }
+        if (!R) return;
+        nmod_mat_t Wm;
+        nmod_mat_init(Wm, (slong)(A * A), (slong)R, p);
+        for (size_t ba = 0; ba < A * A; ++ba)
+            for (size_t r = 0; r < R; ++r) nmod_mat_entry(Wm, ba, r) = W[ba][r];
+        nmod_mat_rref(Wm);
+        for (slong i = 0, j = 0; i < (slong)(A * A) && j < (slong)R; ++j)
+            if (nmod_mat_entry(Wm, i, j)) { cols.push_back((size_t)j); ++i; }
+        nmod_mat_clear(Wm);
     }
 };
+
+using Rows = std::vector<std::vector<ulong>>;
+
+// rank of the rows restricted to the given columns
+long rank_on(const Rows& M, const std::vector<size_t>& cols, ulong p) {
+    if (M.empty() || cols.empty()) return 0;
+    nmod_mat_t X;
+    nmod_mat_init(X, (slong)M.size(), (slong)cols.size(), p);
+    for (size_t i = 0; i < M.size(); ++i)
+        for (size_t c = 0; c < cols.size(); ++c) nmod_mat_entry(X, i, c) = M[i][cols[c]];
+    long r = nmod_mat_rank(X);
+    nmod_mat_clear(X);
+    return r;
+}
+
+// Constraint indices resolved against the letters.
+struct Spec {
+    size_t A = 0;
+    std::vector<size_t> first;                              // sorted
+    std::vector<char> last_ok;                              // per letter
+    std::vector<std::pair<size_t, size_t>> initial, adjacent;  // forbidden (b, a): b then a
+};
+
+size_t letter_index(const std::vector<Expr>& letters, const Expr& f, const char* what) {
+    for (size_t k = 0; k < letters.size(); ++k)
+        if (letters[k] == f || is_zero(together(sub(letters[k], f)))) return k;
+    throw UnsupportedDomainError(std::string("integrable symbols: ") + what + " is not among the letters");
+}
+
+Spec make_spec(const std::vector<Expr>& letters, const SymbolConstraints& c) {
+    Spec s;
+    s.A = letters.size();
+    if (c.first_entries.empty())
+        for (size_t a = 0; a < s.A; ++a) s.first.push_back(a);
+    else
+        for (auto& f : c.first_entries) s.first.push_back(letter_index(letters, f, "a first entry"));
+    std::sort(s.first.begin(), s.first.end());
+    s.first.erase(std::unique(s.first.begin(), s.first.end()), s.first.end());
+    s.last_ok.assign(s.A, c.last_entries.empty() ? 1 : 0);
+    for (auto& f : c.last_entries) s.last_ok[letter_index(letters, f, "a last entry")] = 1;
+    for (auto& pr : c.initial_forbidden)
+        s.initial.emplace_back(letter_index(letters, pr.first, "a Steinmann letter"),
+                               letter_index(letters, pr.second, "a Steinmann letter"));
+    for (auto& pr : c.adjacent_forbidden)
+        s.adjacent.emplace_back(letter_index(letters, pr.first, "an adjacency letter"),
+                                letter_index(letters, pr.second, "an adjacency letter"));
+    return s;
+}
+
+// H_1 in letter coordinates.
+Rows weight_one(const Spec& s, ulong) {
+    Rows M;
+    for (size_t f : s.first) {
+        std::vector<ulong> v(s.A, 0);
+        v[f] = 1;
+        M.push_back(std::move(v));
+    }
+    return M;
+}
+
+// H_k (k >= 2) as the RREF rows of its basis in H_(k-1) ⊗ A coordinates, from Mprev = H_(k-1) in H_(k-2) ⊗ A
+// coordinates (dprev2 = dim H_(k-2), 1 for k = 2).
+Rows next_space(const ModWedge& Wd, const Spec& s, const Rows& Mprev, size_t dprev2, int k) {
+    const size_t A = s.A, dprev = Mprev.size(), n = dprev * A, nc = Wd.cols.size();
+    const ulong p = Wd.p;
+    if (n == 0) return {};
+    std::vector<std::pair<size_t, size_t>> forb = s.adjacent;
+    if (k == 2) forb.insert(forb.end(), s.initial.begin(), s.initial.end());
+    const size_t rows = dprev2 * nc + dprev2 * forb.size();
+    nmod_mat_t C, X;
+    nmod_mat_init(C, (slong)std::max<size_t>(rows, 1), (slong)n, p);
+    // integrability of the last two entries: Σ_{i,a} c_(i,a) Σ_b Mprev[i][(j,b)] W[(b,a)][col] = 0
+    for (size_t i = 0; i < dprev; ++i)
+        for (size_t j = 0; j < dprev2; ++j)
+            for (size_t b = 0; b < A; ++b) {
+                ulong mij = Mprev[i][j * A + b];
+                if (!mij) continue;
+                for (size_t a = 0; a < A; ++a)
+                    for (size_t ci = 0; ci < nc; ++ci) {
+                        ulong w = Wd.W[b * A + a][Wd.cols[ci]];
+                        if (!w) continue;
+                        ulong& e = nmod_mat_entry(C, j * nc + ci, i * A + a);
+                        e = n_addmod(e, n_mulmod2_preinv(mij, w, p, Wd.pinv), p);
+                    }
+                // forbidden pairs (b, a): the coefficient of (basis_j of H_(k-2)) ⊗ b ⊗ a vanishes
+                for (size_t f = 0; f < forb.size(); ++f)
+                    if (forb[f].first == b) {
+                        ulong& e = nmod_mat_entry(C, dprev2 * nc + j * forb.size() + f, i * A + forb[f].second);
+                        e = n_addmod(e, mij, p);
+                    }
+            }
+    nmod_mat_init(X, (slong)n, (slong)n, p);
+    slong nullity = nmod_mat_nullspace(X, C);
+    Rows out;
+    if (nullity > 0) {
+        nmod_mat_t Y;
+        nmod_mat_init(Y, nullity, (slong)n, p);
+        for (slong c = 0; c < nullity; ++c)
+            for (size_t r = 0; r < n; ++r) nmod_mat_entry(Y, c, r) = nmod_mat_entry(X, r, c);
+        nmod_mat_rref(Y);
+        out.assign((size_t)nullity, std::vector<ulong>(n));
+        for (slong c = 0; c < nullity; ++c)
+            for (size_t r = 0; r < n; ++r) out[(size_t)c][r] = nmod_mat_entry(Y, c, r);
+        nmod_mat_clear(Y);
+    }
+    nmod_mat_clear(C);
+    nmod_mat_clear(X);
+    return out;
+}
+
+// dimension of the weight-k space (rows in H_(k-1) ⊗ A coordinates, or letters for k = 1) with allowed last entries
+long last_restricted(const Spec& s, const Rows& M, size_t dprev, ulong p) {
+    std::vector<size_t> bad;
+    for (size_t i = 0; i < dprev; ++i)
+        for (size_t a = 0; a < s.A; ++a)
+            if (!s.last_ok[a]) bad.push_back(i * s.A + a);
+    return (long)M.size() - rank_on(M, bad, p);
+}
+
+ulong nth_prime(int t) { return n_nextprime((UWORD(1) << 61) + (ulong)t * 1000003, 1); }
 
 }  // namespace
 
@@ -439,9 +596,15 @@ std::vector<int> integrability_failures(const Expr& sym) {
     size_t maxlen = 0;
     for (auto& [w, c] : s) maxlen = std::max(maxlen, w.size());
     if (maxlen < 2) return {};
-    ulong p = n_nextprime(UWORD(1) << 61, 1);
-    size_t npts = std::max<size_t>(4, T.letters.size() * T.letters.size() / 2 + 2);
-    Sampler S(T.letters, std::min<size_t>(npts, 64), p, 12345);
+    const size_t A = T.letters.size();
+    Sampler S(T.letters, 12345);
+    int t = 0;
+    for (; t < 8; ++t) {
+        ModWedge probe(S, A, nth_prime(t));
+        if (probe.ok) break;
+    }
+    ModWedge Wd(S, A, nth_prime(t));
+    const ulong p = Wd.p;
     std::vector<int> bad;
     for (size_t pos = 0; pos + 1 < maxlen; ++pos) {
         std::map<Word, std::vector<ulong>> acc;
@@ -449,13 +612,14 @@ std::vector<int> integrability_failures(const Expr& sym) {
             if (w.size() < pos + 2) continue;
             if (c.kind() != Kind::Number || !num_of(c).is_real())
                 throw UnsupportedDomainError("symbol: integrability needs numeric coefficients");
-            ulong cv = S.of(num_of(c));
+            ulong cv;
+            if (!reduce_mod(num_of(c).re(), p, Wd.pinv, cv)) throw Error("InternalError", "E_INTERNAL", "symbol: unlucky prime");
             Word rest(w);
             rest.erase(rest.begin() + (long)pos, rest.begin() + (long)pos + 2);
-            auto v = S.wedge((size_t)w[pos], (size_t)w[pos + 1]);
+            const auto& v = Wd.W[(size_t)w[pos] * A + (size_t)w[pos + 1]];
             auto& a = acc[rest];
             if (a.empty()) a.assign(v.size(), 0);
-            for (size_t k = 0; k < v.size(); ++k) a[k] = n_addmod(a[k], n_mulmod2_preinv(cv, v[k], p, S.pinv), p);
+            for (size_t k = 0; k < v.size(); ++k) a[k] = n_addmod(a[k], n_mulmod2_preinv(cv, v[k], p, Wd.pinv), p);
         }
         bool ok = true;
         for (auto& [r, v] : acc)
@@ -466,105 +630,269 @@ std::vector<int> integrability_failures(const Expr& sym) {
     return bad;
 }
 
-std::vector<long> integrable_dimensions(const std::vector<Expr>& letters, int max_weight, const std::vector<Expr>& first) {
+std::vector<long> integrable_dimensions(const std::vector<Expr>& letters, int max_weight, const SymbolConstraints& c) {
     const size_t A = letters.size();
     if (A == 0 || max_weight < 1) return {};
-    std::vector<size_t> first_idx;
-    if (first.empty()) {
-        for (size_t a = 0; a < A; ++a) first_idx.push_back(a);
-    } else {
-        for (auto& f : first) {
-            size_t k = 0;
-            while (k < A && !is_zero(expand(sub(letters[k], f)))) ++k;
-            if (k == A) throw UnsupportedDomainError("integrable_dimensions: a first entry is not among the letters");
-            first_idx.push_back(k);
-        }
-    }
+    Spec spec = make_spec(letters, c);
+    Sampler S(letters, 99991);
     std::vector<long> result;
-    for (int run = 0; run < 2; ++run) {  // two primes and point sets must agree
-        ulong p = n_nextprime((UWORD(1) << 61) + (ulong)run * 1000003, 1);
-        Context* ctx = letters[0].ctx();
-        (void)ctx;
-        size_t probe_pts = 1;
-        {
-            Sampler tmp(letters, 1, p, 7);
-            size_t m = tmp.m();
-            size_t comps = m * (m - 1) / 2;
-            probe_pts = comps ? (A * A) / comps + 3 : 1;
-        }
-        Sampler S(letters, probe_pts, p, 99991 + (ulong)run * 7919);
-        // W: (A*A) x R, reduced to independent columns
-        size_t R = S.points * (S.m() * (S.m() - 1) / 2);
-        std::vector<std::vector<ulong>> W(A * A);
-        for (size_t b = 0; b < A; ++b)
-            for (size_t a = 0; a < A; ++a) W[b * A + a] = R ? S.wedge(b, a) : std::vector<ulong>{};
-        std::vector<size_t> cols;
-        if (R) {
-            nmod_mat_t Wt;
-            nmod_mat_init(Wt, (slong)R, (slong)(A * A), p);  // transpose: pivots = independent components
-            for (size_t r = 0; r < R; ++r)
-                for (size_t ba = 0; ba < A * A; ++ba) nmod_mat_entry(Wt, r, ba) = W[ba][r];
-            // independent rows of Wt = independent components; use rref of Wt^T-equivalent by checking rank greedily
-            nmod_mat_t Wm;
-            nmod_mat_init(Wm, (slong)(A * A), (slong)R, p);
-            for (size_t ba = 0; ba < A * A; ++ba)
-                for (size_t r = 0; r < R; ++r) nmod_mat_entry(Wm, ba, r) = W[ba][r];
-            nmod_mat_rref(Wm);
-            for (slong i = 0, j = 0; i < (slong)(A * A) && j < (slong)R; ++j)
-                if (nmod_mat_entry(Wm, i, j)) { cols.push_back((size_t)j); ++i; }
-            nmod_mat_clear(Wm);
-            nmod_mat_clear(Wt);
-        }
-        // weight 1
-        std::vector<std::vector<ulong>> Mprev;  // H_(k-1) basis in H_(k-2) x A coordinates
+    int runs = 0;
+    for (int t = 0; t < 8 && runs < 2; ++t) {  // two primes must agree
+        ModWedge Wd(S, A, nth_prime(t));
+        if (!Wd.ok) continue;
+        Rows M = weight_one(spec, Wd.p);
+        std::vector<long> dims{last_restricted(spec, M, 1, Wd.p)};
         size_t dprev2 = 1;
-        std::vector<std::vector<ulong>> M1;
-        for (size_t l = 0; l < first_idx.size(); ++l) {
-            std::vector<ulong> v(A, 0);
-            v[first_idx[l]] = 1;
-            M1.push_back(v);
-        }
-        std::vector<long> dims{(long)M1.size()};
-        Mprev = M1;
         for (int k = 2; k <= max_weight; ++k) {
             check_deadline();
-            size_t dprev = Mprev.size();
-            size_t n = dprev * A;
-            size_t rows = dprev2 * cols.size();
-            if (n == 0) { dims.push_back(0); continue; }
-            nmod_mat_t C, X;
-            nmod_mat_init(C, (slong)std::max<size_t>(rows, 1), (slong)n, p);
-            // condition: Σ_{i,a} c_(i,a) Σ_b Mprev[i][(j,b)] W[(b,a)][col] = 0 for every j, col
-            for (size_t i = 0; i < dprev; ++i)
-                for (size_t j = 0; j < dprev2; ++j)
-                    for (size_t b = 0; b < A; ++b) {
-                        ulong mij = Mprev[i][j * A + b];
-                        if (!mij) continue;
-                        for (size_t a = 0; a < A; ++a)
-                            for (size_t ci = 0; ci < cols.size(); ++ci) {
-                                ulong w = W[b * A + a][cols[ci]];
-                                if (!w) continue;
-                                ulong& e = nmod_mat_entry(C, j * cols.size() + ci, i * A + a);
-                                e = n_addmod(e, n_mulmod2_preinv(mij, w, p, S.pinv), p);
-                            }
-                    }
-            nmod_mat_init(X, (slong)n, (slong)n, p);
-            slong nullity = nmod_mat_nullspace(X, C);
-            std::vector<std::vector<ulong>> Mk((size_t)nullity, std::vector<ulong>(n));
-            for (slong c = 0; c < nullity; ++c)
-                for (size_t r = 0; r < n; ++r) Mk[(size_t)c][r] = nmod_mat_entry(X, r, c);
-            nmod_mat_clear(C);
-            nmod_mat_clear(X);
-            dims.push_back((long)nullity);
+            size_t dprev = M.size();
+            Rows Mk = next_space(Wd, spec, M, dprev2, k);
+            dims.push_back(last_restricted(spec, Mk, dprev, Wd.p));
             dprev2 = dprev;
-            Mprev = std::move(Mk);
+            M = std::move(Mk);
         }
-        if (run == 0) result = dims;
+        if (runs++ == 0) result = dims;
         else if (result != dims)
             throw Error("InternalError", "E_INTERNAL", "integrable_dimensions: two primes disagree (resample)");
     }
+    if (runs < 2) throw Error("InternalError", "E_INTERNAL", "integrable_dimensions: no good prime");
     return result;
 }
 
+std::vector<long> integrable_dimensions(const std::vector<Expr>& letters, int max_weight,
+                                        const std::vector<Expr>& first_entries) {
+    SymbolConstraints c;
+    c.first_entries = first_entries;
+    return integrable_dimensions(letters, max_weight, c);
+}
+
+namespace {
+
+// A rational matrix (rows) reconstructed from its RREF images modulo several primes.
+using QRows = std::vector<std::vector<Num>>;
+
+ulong red_num(const Num& q, ulong p, ulong pinv) {
+    ulong x;
+    if (!reduce_mod(q.re(), p, pinv, x)) throw Error("InternalError", "E_INTERNAL", "symbols: unlucky prime");
+    return x;
+}
+
+bool reducible(const QRows& Q, ulong p) {
+    for (auto& r : Q)
+        for (auto& q : r)
+            if (fmpz_fdiv_ui(fmpq_denref(q.re()), p) == 0) return false;
+    return true;
+}
+
+Rows reduce_rows(const QRows& Q, ulong p) {
+    ulong pinv = n_preinvert_limb(p);
+    Rows M(Q.size());
+    for (size_t i = 0; i < Q.size(); ++i)
+        for (auto& q : Q[i]) M[i].push_back(red_num(q, p, pinv));
+    return M;
+}
+
+std::vector<size_t> pivots(const Rows& M) {
+    std::vector<size_t> piv;
+    for (auto& r : M) {
+        size_t j = 0;
+        while (j < r.size() && !r[j]) ++j;
+        piv.push_back(j);
+    }
+    return piv;
+}
+
+// H_1, ..., H_w over Q (each in RREF, in H_(k-1) ⊗ A coordinates; H_1 in letter coordinates).
+std::vector<QRows> exact_spaces(const std::vector<Expr>& letters, int w, const Spec& spec) {
+    const size_t A = letters.size();
+    Sampler S(letters, 99991);
+    std::vector<QRows> H;
+    {
+        QRows H1;
+        for (size_t f : spec.first) {
+            std::vector<Num> v(A, Num(0));
+            v[f] = Num(1);
+            H1.push_back(std::move(v));
+        }
+        H.push_back(std::move(H1));
+    }
+    std::map<int, std::unique_ptr<ModWedge>> wedges;
+    auto wedge = [&](int t) -> ModWedge& {
+        auto& u = wedges[t];
+        if (!u) u = std::make_unique<ModWedge>(S, A, nth_prime(t));
+        return *u;
+    };
+    for (int k = 2; k <= w; ++k) {
+        check_deadline();
+        const size_t dprev2 = k == 2 ? 1 : H[(size_t)k - 3].size();
+        // CRT over primes until the rational reconstruction is stable
+        fmpz_t mod;
+        fmpz_init_set_ui(mod, 1);
+        std::vector<std::vector<fmpz>> acc;  // flint fmpz as plain slongs (initialised to 0)
+        std::vector<size_t> piv;
+        size_t best = SIZE_MAX;
+        QRows last;
+        bool have_last = false, done = false;
+        for (int t = 0; t < 60 && !done; ++t) {
+            ModWedge& Wd = wedge(t);
+            if (!Wd.ok || !reducible(H.back(), Wd.p) || (k > 2 && !reducible(H[(size_t)k - 3], Wd.p))) continue;
+            Rows Mk = next_space(Wd, spec, reduce_rows(H.back(), Wd.p), dprev2, k);
+            auto pv = pivots(Mk);
+            if (Mk.size() > best) continue;  // unlucky prime: the nullity jumped
+            if (Mk.size() < best || pv != piv) {
+                if (Mk.size() == best && pv > piv) continue;
+                for (auto& r : acc)
+                    for (auto& z : r) fmpz_clear(&z);
+                acc.assign(Mk.size(), std::vector<fmpz>(Mk.empty() ? 0 : Mk[0].size()));
+                for (auto& r : acc)
+                    for (auto& z : r) fmpz_init(&z);
+                fmpz_one(mod);
+                best = Mk.size();
+                piv = pv;
+                have_last = false;
+            }
+            for (size_t i = 0; i < Mk.size(); ++i)
+                for (size_t j = 0; j < Mk[i].size(); ++j) fmpz_CRT_ui(&acc[i][j], &acc[i][j], mod, Mk[i][j], Wd.p, 0);
+            fmpz_mul_ui(mod, mod, Wd.p);
+            QRows Q(acc.size());
+            bool ok = true;
+            fmpq_t q;
+            fmpq_init(q);
+            for (size_t i = 0; i < acc.size() && ok; ++i)
+                for (size_t j = 0; j < acc[i].size() && ok; ++j) {
+                    ok = fmpq_reconstruct_fmpz(q, &acc[i][j], mod);
+                    Q[i].push_back(Num::rational(fmpq_numref(q), fmpq_denref(q)));
+                }
+            fmpq_clear(q);
+            if (ok && have_last && Q.size() == last.size()) {
+                done = true;
+                for (size_t i = 0; i < Q.size() && done; ++i)
+                    for (size_t j = 0; j < Q[i].size() && done; ++j)
+                        if (fmpq_equal(Q[i][j].re(), last[i][j].re()) == 0) done = false;
+            }
+            if (ok) { last = std::move(Q); have_last = true; }
+        }
+        for (auto& r : acc)
+            for (auto& z : r) fmpz_clear(&z);
+        fmpz_clear(mod);
+        if (!done) throw Error("InternalError", "E_INTERNAL", "integrable_basis: rational reconstruction did not stabilise");
+        H.push_back(std::move(last));
+    }
+    return H;
+}
+
+}  // namespace
+
+std::vector<Expr> integrable_basis(const std::vector<Expr>& letters, int weight, const SymbolConstraints& c,
+                                   size_t max_terms) {
+    if (letters.empty() || weight < 1) return {};
+    Context* ctx = letters[0].ctx();
+    Spec spec = make_spec(letters, c);
+    auto H = exact_spaces(letters, weight, spec);
+    const size_t A = letters.size();
+    // expand to words, weight by weight
+    using Lin = std::map<Word, Num>;
+    std::vector<Lin> E;
+    for (auto& r : H[0]) {
+        Lin l;
+        for (size_t a = 0; a < A; ++a)
+            if (!r[a].is_zero()) l[Word{(int)a}] = r[a];
+        E.push_back(std::move(l));
+    }
+    for (int k = 2; k <= weight; ++k) {
+        std::vector<Lin> Ek;
+        size_t total = 0;
+        for (auto& r : H[(size_t)k - 1]) {
+            Lin l;
+            for (size_t j = 0; j < r.size(); ++j) {
+                if (r[j].is_zero()) continue;
+                size_t i = j / A;
+                int a = (int)(j % A);
+                for (auto& [wd, cf] : E[i]) {
+                    Word nw(wd);
+                    nw.push_back(a);
+                    auto it = l.find(nw);
+                    Num add = cf * r[j];
+                    if (it == l.end()) l.emplace(std::move(nw), add);
+                    else {
+                        it->second = it->second + add;
+                        if (it->second.is_zero()) l.erase(it);
+                    }
+                }
+            }
+            total += l.size();
+            if (total > max_terms) throw UnsupportedDomainError("integrable_basis: the expanded basis exceeds max_terms");
+            Ek.push_back(std::move(l));
+        }
+        E = std::move(Ek);
+    }
+    // keep the elements with allowed last entries: the subspace of span(E) with no forbidden last letter
+    std::vector<Expr> out;
+    bool restricted = false;
+    for (char ok : spec.last_ok) restricted |= !ok;
+    if (restricted) {
+        // solve over Q: combinations Σ x_i E_i whose forbidden-last-entry words cancel
+        std::map<Word, size_t> badw;
+        for (auto& l : E)
+            for (auto& [wd, cf] : l)
+                if (!spec.last_ok[(size_t)wd.back()] && !badw.count(wd)) badw.emplace(wd, badw.size());
+        fmpq_mat_t B;
+        fmpq_mat_init(B, (slong)std::max<size_t>(badw.size(), 1), (slong)E.size());
+        for (size_t i = 0; i < E.size(); ++i)
+            for (auto& [wd, cf] : E[i]) {
+                auto it = badw.find(wd);
+                if (it != badw.end()) fmpq_set(fmpq_mat_entry(B, it->second, i), cf.re());
+            }
+        fmpz_mat_t N;
+        // nullspace over Q via the row-scaled integer form
+        fmpz_mat_init(N, fmpq_mat_nrows(B), fmpq_mat_ncols(B));
+        std::vector<fmpz> den((size_t)fmpq_mat_nrows(B));
+        for (auto& z : den) fmpz_init(&z);
+        fmpq_mat_get_fmpz_mat_rowwise(N, den.data(), B);
+        for (auto& z : den) fmpz_clear(&z);
+        fmpz_mat_t K;
+        fmpz_mat_init(K, (slong)E.size(), (slong)E.size());
+        slong nul = fmpz_mat_nullspace(K, N);
+        // canonical form: the RREF of the kernel vectors (as rows) over Q
+        fmpq_mat_t Kr;
+        fmpq_mat_init(Kr, std::max<slong>(nul, 1), (slong)E.size());
+        for (slong cidx = 0; cidx < nul; ++cidx)
+            for (size_t i = 0; i < E.size(); ++i) fmpz_set(fmpq_mat_entry_num(Kr, cidx, i), fmpz_mat_entry(K, i, cidx));
+        if (nul > 0) fmpq_mat_rref(Kr, Kr);
+        std::vector<Lin> R;
+        for (slong cidx = 0; cidx < nul; ++cidx) {
+            Lin l;
+            for (size_t i = 0; i < E.size(); ++i) {
+                if (fmpq_is_zero(fmpq_mat_entry(Kr, cidx, i))) continue;
+                Num xi = Num::rational(fmpq_numref(fmpq_mat_entry(Kr, cidx, i)), fmpq_denref(fmpq_mat_entry(Kr, cidx, i)));
+                for (auto& [wd, cf] : E[i]) {
+                    auto it = l.find(wd);
+                    Num add = xi * cf;
+                    if (it == l.end()) l.emplace(wd, add);
+                    else {
+                        it->second = it->second + add;
+                        if (it->second.is_zero()) l.erase(it);
+                    }
+                }
+            }
+            R.push_back(std::move(l));
+        }
+        fmpq_mat_clear(Kr);
+        fmpz_mat_clear(K);
+        fmpz_mat_clear(N);
+        fmpq_mat_clear(B);
+        E = std::move(R);
+    }
+    for (auto& l : E) {
+        std::vector<Expr> terms;
+        for (auto& [wd, cf] : l) {
+            std::vector<Expr> ls;
+            for (int a : wd) ls.push_back(letters[(size_t)a]);
+            terms.push_back(mul(number(ctx, cf), sb(ctx, ls)));
+        }
+        out.push_back(add(ctx, terms));
+    }
+    return out;
+}
 }  // namespace symbols
 }  // namespace wolfsymb

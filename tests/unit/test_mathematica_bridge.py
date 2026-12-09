@@ -199,6 +199,12 @@ def test_multiloop_ops(session):
     assert r["ok"] and r["output"] == "-WolfSymb`SB[x, 1 - x]"
     r = session.handle({"op": "hep", "fn": "integrability_failures", "args": {"expr": "SB[x, y]"}})
     assert r["ok"] and r["output"] == "{1}"
+    r = session.handle({"op": "hep", "fn": "integrable_dimensions", "args": {"letters": ["x", "1 - x"], "weight": 3,
+                        "last": ["x"]}})
+    assert r["ok"] and r["output"] == "{1, 2, 4}", r
+    r = session.handle({"op": "hep", "fn": "integrable_basis", "args": {"letters": ["x", "y"], "weight": 2,
+                        "steinmann": [["x", "y"], ["y", "x"]]}})
+    assert r["ok"] and r["output"] == "{WolfSymb`SB[x, x], WolfSymb`SB[y, y]}", r
     r = session.handle({"op": "hep", "fn": "intersection_number", "args": {"omega": "a/z + b/(z - 1)", "left": "1/z", "right": "1/z", "z": "z"}})
     assert r["ok"] and r["output"] == "b/(a*(a + b))"
     r = session.handle({"op": "hep", "fn": "solve_canonical", "args": {"A": [["eps/(x - 1)"]], "x": "x", "eps": "eps",

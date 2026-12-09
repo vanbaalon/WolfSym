@@ -25,6 +25,7 @@ checks, the constant ε-factorising gauge, canonical solutions in multiple polyl
 - [`symbol_calculus.last_entries`](symbol_calculus.last_entries.md) — the {n−1, 1} coproduct: [(last letter, symbol of weight n − 1)].
 - [`symbol_calculus.symbol_shuffle`](symbol_calculus.symbol_shuffle.md) — the shuffle product of two symbols (the symbol of a product).
 - [`symbol_calculus.integrable_dimensions`](symbol_calculus.integrable_dimensions.md) — dimensions of the spaces of integrable symbols of weights 1…w over the letters.
+- [`symbol_calculus.integrable_basis`](symbol_calculus.integrable_basis.md) — an exact basis of the integrable symbols of weight w, as sums c SB(...) with rational c.
 
 ## Intersection numbers
 

@@ -71,3 +71,70 @@ TEST_CASE("symbols: hexagon alphabet to weight 6", "[symbols][slow]") {
                         S("yu"), S("yv"), S("yw")};
     CHECK(symbols::integrable_dimensions(A, 6, {u, v, w}) == std::vector<long>{3, 9, 26, 75, 218, 643});
 }
+
+namespace {
+// hexagon letters in Caron-Huot–Dixon–McLeod–von Hippel's basis: a = u/(vw), m_u = (1 - u)/u, y_u (cyclic)
+std::vector<Expr> hexagon_abc() {
+    Expr u = S("yu*(1 - yv)*(1 - yw)/((1 - yu*yv)*(1 - yu*yw))");
+    Expr v = S("yv*(1 - yw)*(1 - yu)/((1 - yv*yw)*(1 - yv*yu))");
+    Expr w = S("yw*(1 - yu)*(1 - yv)/((1 - yw*yu)*(1 - yw*yv))");
+    auto one = C()->one();
+    auto q = [](const Expr& n, const Expr& d) { return together(div(n, d)); };
+    return {q(u, mul(v, w)), q(v, mul(w, u)), q(w, mul(u, v)),
+            q(sub(one, u), u), q(sub(one, v), v), q(sub(one, w), w), S("yu"), S("yv"), S("yw")};
+}
+symbols::SymbolConstraints steinmann(const std::vector<Expr>& L, bool extended) {
+    symbols::SymbolConstraints c;
+    c.first_entries = {L[0], L[1], L[2]};
+    std::vector<std::pair<Expr, Expr>> pairs;
+    for (int i = 0; i < 3; ++i)
+        for (int j = 0; j < 3; ++j)
+            if (i != j) pairs.emplace_back(L[(size_t)i], L[(size_t)j]);
+    (extended ? c.adjacent_forbidden : c.initial_forbidden) = pairs;
+    return c;
+}
+}  // namespace
+
+TEST_CASE("symbols: Steinmann, adjacency and final-entry constraints", "[symbols]") {
+    auto L = hexagon_abc();
+    symbols::SymbolConstraints plain;
+    plain.first_entries = {L[0], L[1], L[2]};
+    CHECK(symbols::integrable_dimensions(L, 4, plain) == std::vector<long>{3, 9, 26, 75});
+    // Steinmann 3, 6, 13, 29; extended Steinmann 3, 6, 13, 26 (Caron-Huot, Dixon, et al. 1906.07116, Table 1)
+    CHECK(symbols::integrable_dimensions(L, 4, steinmann(L, false)) == std::vector<long>{3, 6, 13, 29});
+    CHECK(symbols::integrable_dimensions(L, 4, steinmann(L, true)) == std::vector<long>{3, 6, 13, 26});
+    // final entries: one-variable HPLs ending in x only = shuffle-regularised words ending in x: 1, 2, 4
+    symbols::SymbolConstraints fin;
+    fin.last_entries = {S("x")};
+    CHECK(symbols::integrable_dimensions({S("x"), S("1 - x")}, 3, fin) == std::vector<long>{1, 2, 4});
+}
+
+TEST_CASE("symbols: exact bases of integrable symbols", "[symbols]") {
+    // two variables: weight-2 integrable symbols over {x, y, 1 - x - y}... spanned by products and Li2-type symbols
+    std::vector<Expr> L{S("x"), S("y"), S("1 - x - y")};
+    auto B = symbols::integrable_basis(L, 2);
+    CHECK(B.size() == (size_t)symbols::integrable_dimensions(L, 2)[1]);
+    for (auto& b : B) CHECK(symbols::integrability_failures(b).empty());
+    // the symbol of Li2(x/(1 - y)) - log stuff lies in the span over {x, y, 1-y, 1-x-y}? use a 2dHPL-type check:
+    std::vector<Expr> L2{S("x"), S("1 - x"), S("y"), S("1 - y"), S("x + y"), S("1 - x - y")};
+    auto B2 = symbols::integrable_basis(L2, 2);
+    CHECK(B2.size() == 27);
+    for (auto& b : B2) CHECK(symbols::integrability_failures(b).empty());
+    // hexagon Steinmann weight 3: 13 exact integrable symbols obeying the constraint
+    auto H = hexagon_abc();
+    auto B3 = symbols::integrable_basis(H, 3, steinmann(H, false));
+    CHECK(B3.size() == 13);
+    // final-entry restricted basis for {x, 1 - x}: weight 2 ending in x: SB(x,x), SB(1-x,x)
+    symbols::SymbolConstraints fin;
+    fin.last_entries = {S("x")};
+    auto B4 = symbols::integrable_basis({S("x"), S("1 - x")}, 2, fin);
+    CHECK(B4.size() == 2);
+    for (auto& b : B4)
+        for (auto& [l, r] : symbols::last_entries(b)) CHECK(same(l, S("x")));
+}
+
+TEST_CASE("symbols: hexagon Steinmann spaces to weight 6", "[symbols][slow]") {
+    auto L = hexagon_abc();
+    CHECK(symbols::integrable_dimensions(L, 6, steinmann(L, false)) == std::vector<long>{3, 6, 13, 29, 63, 134});
+    CHECK(symbols::integrable_dimensions(L, 6, steinmann(L, true)) == std::vector<long>{3, 6, 13, 26, 51, 98});
+}

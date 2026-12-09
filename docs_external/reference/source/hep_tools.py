@@ -42,6 +42,11 @@ SYMBOL_CREDITS = """
   F. Dulat, M. von Hippel, A. J. McLeod, G. Papathanasiou, [arXiv:1906.07116](https://arxiv.org/abs/1906.07116).
 - Integrable spaces modulo primes: V. Mitev, Y. Zhang, *SymBuild*, [arXiv:1809.05101](https://arxiv.org/abs/1809.05101)
   ([code](https://github.com/vladimirmitev/SymbolBuilding-development)).
+- Steinmann relations for symbols: S. Caron-Huot, L. J. Dixon, A. McLeod, M. von Hippel, *Bootstrapping a five-loop
+  amplitude using Steinmann relations*, [arXiv:1609.00669](https://arxiv.org/abs/1609.00669); cluster adjacency:
+  J. Drummond, J. Foster, Ö. Gürdoğan, [arXiv:1710.10953](https://arxiv.org/abs/1710.10953).
+- Exact bases by modular reconstruction: P. S. Wang, M. J. T. Guy, J. H. Davenport (rational reconstruction, 1982);
+  the FLINT library ([flintlib.org](https://flintlib.org)).
 - Related public code: *PolyLogTools*, C. Duhr, F. Dulat, [arXiv:1904.07279](https://arxiv.org/abs/1904.07279);
   *HyperInt*, E. Panzer, [arXiv:1403.3385](https://arxiv.org/abs/1403.3385).
 """
@@ -118,7 +123,8 @@ checks, the constant ε-factorising gauge, canonical solutions in multiple polyl
         ("Symbol calculus", ["symbol_calculus.symbol_of", "symbol_calculus.SB", "symbol_calculus.alphabet",
                              "symbol_calculus.integrability_failures", "symbol_calculus.is_integrable",
                              "symbol_calculus.symbol_derivative", "symbol_calculus.last_entries",
-                             "symbol_calculus.symbol_shuffle", "symbol_calculus.integrable_dimensions"]),
+                             "symbol_calculus.symbol_shuffle", "symbol_calculus.integrable_dimensions",
+                             "symbol_calculus.integrable_basis"]),
         ("Intersection numbers", ["intersection.twisted_dlog", "intersection.intersection_number",
                                   "intersection.intersection_matrix", "intersection.decompose",
                                   "intersection.connection_matrix", "intersection.count_masters"]),
@@ -226,16 +232,29 @@ ENTRIES += [
           related=["symbol_calculus.symbol_of"], guides=["multiloop"]),
     entry("symbol_calculus.integrable_dimensions", module="wolfsymb.symbol_calculus", setup=SYMSETUP,
           usage=[("integrable_dimensions(letters, w)", "dimensions of the spaces of integrable symbols of weights 1…w over the letters."),
-                 ("integrable_dimensions(letters, w, first_entries)", "with the first entries restricted (e.g. physical thresholds).")],
+                 ("integrable_dimensions(letters, w, first_entries)", "with the first entries restricted (e.g. physical thresholds)."),
+                 ("integrable_dimensions(letters, w, ..., last_entries=L, steinmann=P, adjacency=Q)", "with final entries in L, no first two entries a ⊗ b for (a, b) in P, and no adjacent pair a ⊗ b anywhere for (a, b) in Q.")],
           details=["H_1 is spanned by the allowed first entries; H_k is the kernel of the integrability condition on the last two entries of H_(k−1) ⊗ A (as in SymBuild), computed modulo 62-bit primes with FLINT; two primes and point sets must agree.",
+                   "Steinmann and adjacency pairs set coefficients to zero in the given letter basis, so they depend on that basis (for the hexagon, use a = u/(vw) rather than u). Because H_k ⊂ H_(k−1) ⊗ A, a Steinmann condition on the first two entries holds for every coproduct component. The final-entry condition applies at each reported weight and is not inherited by lower weights.",
                    "Letters may be any multiplicatively independent rational functions (e.g. the hexagon alphabet in y variables)."],
           examples={"Basic examples": ["integrable_dimensions([x, 1 - x, y, 1 - y, x + y, 1 - x - y], 3)"],
-                    "Scope": ["yu, yv, yw = symbols('yu yv yw')\nu = yu*(1 - yv)*(1 - yw)/((1 - yu*yv)*(1 - yu*yw))\nv = yv*(1 - yw)*(1 - yu)/((1 - yv*yw)*(1 - yv*yu))\nw = yw*(1 - yu)*(1 - yv)/((1 - yw*yu)*(1 - yw*yv))\n# the hexagon alphabet: 3, 9, 26 (Dixon et al.)\nintegrable_dimensions([u, v, w, 1 - u, 1 - v, 1 - w, yu, yv, yw], 3, [u, v, w])"]},
+                    "Scope": ["yu, yv, yw = symbols('yu yv yw')\nu = yu*(1 - yv)*(1 - yw)/((1 - yu*yv)*(1 - yu*yw))\nv = yv*(1 - yw)*(1 - yu)/((1 - yv*yw)*(1 - yv*yu))\nw = yw*(1 - yu)*(1 - yv)/((1 - yw*yu)*(1 - yw*yv))\n# the hexagon alphabet: 3, 9, 26 (Dixon et al.)\nintegrable_dimensions([u, v, w, 1 - u, 1 - v, 1 - w, yu, yv, yw], 3, [u, v, w])",
+                              "# Steinmann and extended Steinmann in the letters a = u/(vw), m_u = (1 - u)/u, y_u (cyclic)\na, b, c = u/(v*w), v/(w*u), w/(u*v)\nL = [a, b, c, (1 - u)/u, (1 - v)/v, (1 - w)/w, yu, yv, yw]\nP = [(p, q) for p in (a, b, c) for q in (a, b, c) if p is not q]\nintegrable_dimensions(L, 4, [a, b, c], steinmann=P), integrable_dimensions(L, 4, [a, b, c], adjacency=P)",
+                              "# final-entry condition: one-variable words ending in x\nintegrable_dimensions([x, 1 - x], 3, last_entries=[x])"]},
           algorithms=SYMBOL_CREDITS,
-          related=["symbol_calculus.integrability_failures"], guides=["multiloop"]),
+          related=["symbol_calculus.integrability_failures", "symbol_calculus.integrable_basis"], guides=["multiloop"]),
 ]
 
 ENTRIES += [
+    entry("symbol_calculus.integrable_basis", module="wolfsymb.symbol_calculus", setup=SYMSETUP,
+          usage=[("integrable_basis(letters, w)", "an exact basis of the integrable symbols of weight w, as sums c SB(...) with rational c."),
+                 ("integrable_basis(letters, w, first_entries, last_entries=L, steinmann=P, adjacency=Q)", "with the same constraints as integrable_dimensions.")],
+          details=["Each weight is built modulo 62-bit primes in the coproduct-tensor representation (H_k in RREF over H_(k−1) ⊗ A), then lifted to Q by Chinese remaindering and rational reconstruction until two successive lifts agree; the result is the canonical row-reduced basis, expanded to words.",
+                   "The expansion is refused beyond max_terms words (default 2·10⁶); the dimensions alone come from integrable_dimensions at any weight."],
+          examples={"Basic examples": ["integrable_basis([x, 1 - x], 2, last_entries=[x])",
+                                       "B = integrable_basis([x, y, 1 - x - y], 2)\nlen(B), all(is_integrable(b) for b in B)"]},
+          algorithms=SYMBOL_CREDITS,
+          related=["symbol_calculus.integrable_dimensions", "symbol_calculus.is_integrable"], guides=["multiloop"]),
     entry("intersection.twisted_dlog", module="wolfsymb.intersection", setup=INTSETUP,
           usage=[("twisted_dlog(u, z)", "ω = ∂_z log u for a twist u = Π P_i^γ_i.")],
           examples={"Basic examples": ["twisted_dlog(z**a * (z - 1)**b * (z - x)**c, z)"]},

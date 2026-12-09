@@ -102,6 +102,7 @@ WSSectorZeroQ[{k}, {p}, {k^2, (k + p)^2}, {p^2 -> 3}, {0, 1}]          (* True: 
 WSSymbol[PolyLog[2, 1 - x]]                                         (* -SB[x, 1 - x] *)
 WSIntegrableQ[SB[x, y] + SB[y, x]]                                  (* True *)
 WSIntegrableDimensions[{x, 1 - x, y, 1 - y, x + y, 1 - x - y}, 3]   (* {6, 27, 109} *)
+WSIntegrableBasis[{x, 1 - x}, 2, "LastEntries" -> {x}]             (* {SB[x, x], SB[1 - x, x]} *)
 WSIntersectionNumber[a/z + b/(z - 1), 1/z, 1/z, z]                   (* b/(a (a + b)) *)
 WSDecompose[WSTwistedDlog[z^a (z - 1)^b, z], 1/z^2, {1/z}, {1/z}, z]  (* {(a + b)/(a - 1)} *)
 WSSolveCanonical[{{eps/(x - 1)}}, x, eps, {{1}, {0}, {0}}, 2]       (* {1 + eps Log[1 - x] + ...} *)
@@ -113,7 +114,8 @@ WSSVHPL[{0, 1}, z]          (* HPL[{0, 1}, z] + HPL[{1, 0}, Conjugate[z]] + Log[
 - IBP: `WSIBPReduce`, `WSSectorZeroQ`, `WSSymanzik` (options `"Dimension"`, `"MaxDots"`, `"MaxNumerator"`,
   `"Threads"`); kinematics as rules `p1^2 -> 0`, `p1 p2 -> 5/2` for every pair of external momenta.
 - Symbols: `WSSymbol` (`"KeepConstants"`), `WSAlphabet`, `WSIntegrableQ`, `WSIntegrabilityFailures`, `WSSymbolD`,
-  `WSLastEntries`, `WSSymbolShuffle`, `WSIntegrableDimensions`; tensors are `SB[l1, ..., ln]`.
+  `WSLastEntries`, `WSSymbolShuffle`, `WSIntegrableDimensions`, `WSIntegrableBasis` (options
+  `"LastEntries"`, `"Steinmann"`, `"Adjacency"`); tensors are `SB[l1, ..., ln]`.
 - Intersection numbers: `WSTwistedDlog`, `WSIntersectionNumber`, `WSIntersectionMatrix`, `WSDecompose`,
   `WSConnectionMatrix`, `WSCountMasters`.
 - Differential equations: `WSGaugeTransform`, `WSSingularPoints`, `WSFuchsianQ`, `WSEpsilonFormQ`, `WSEpsilonFactor`,

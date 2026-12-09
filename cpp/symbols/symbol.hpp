@@ -38,10 +38,31 @@ Expr symbol_derivative(const Expr& sym, const Expr& x);
 std::vector<std::pair<Expr, Expr>> last_entries(const Expr& sym);
 // The shuffle product of two symbols.
 Expr symbol_shuffle(const Expr& a, const Expr& b);
+// Constraints on spaces of integrable symbols (letters given as expressions among the alphabet):
+//  first_entries       allowed first entries (branch cuts; all letters when empty);
+//  last_entries        allowed final entries (applied at each reported weight, not inherited by lower weights);
+//  initial_forbidden   pairs (a, b) never the first two entries a ⊗ b (Steinmann relations: vanishing double
+//                      discontinuities in overlapping channels; Caron-Huot, Dixon, McLeod, von Hippel 1609.00669);
+//  adjacent_forbidden  pairs (a, b) never adjacent as ... ⊗ a ⊗ b ⊗ ... anywhere (extended Steinmann / cluster
+//                      adjacency: Drummond, Foster, Gürdoğan 1710.10953).
+// Forbidding a pair sets its coefficient to zero in the given letter basis, so the constraint depends on that basis.
+struct SymbolConstraints {
+    std::vector<Expr> first_entries, last_entries;
+    std::vector<std::pair<Expr, Expr>> initial_forbidden, adjacent_forbidden;
+};
+
 // Dimensions of the spaces of integrable symbols of weight 1..max_weight with letters `letters` (rational functions,
 // multiplicatively independent) and first entries restricted to `first_entries` (all letters when empty).
 std::vector<long> integrable_dimensions(const std::vector<Expr>& letters, int max_weight,
                                         const std::vector<Expr>& first_entries = {});
+std::vector<long> integrable_dimensions(const std::vector<Expr>& letters, int max_weight, const SymbolConstraints& c);
+// An exact basis of the integrable symbols of the given weight subject to the constraints, as Σ c SB(...) with
+// rational c. The spaces are built mod 62-bit primes in the coproduct-tensor representation (each weight in RREF
+// over the previous one, as in SymBuild) and lifted to Q by Chinese remaindering and rational reconstruction until
+// stable; the result is the canonical (RREF) basis, expanded to words. Throws when the expansion has more than
+// max_terms words.
+std::vector<Expr> integrable_basis(const std::vector<Expr>& letters, int weight, const SymbolConstraints& c = {},
+                                   size_t max_terms = 2000000);
 // SB(l1, ..., ln) as an expression.
 Expr sb(Context* ctx, const std::vector<Expr>& letters);
 
