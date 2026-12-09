@@ -10,6 +10,7 @@
 #include "ibp/ibp.hpp"
 #include "symbols/symbol.hpp"
 #include "intersection/intersection.hpp"
+#include "de/de.hpp"
 
 namespace nb = nanobind;
 using namespace wolfsymb;
@@ -67,4 +68,23 @@ void bind_hep(nb::module_& m) {
     m.def("intersection_decompose", &intersection::decompose, Release());
     m.def("intersection_connection", &intersection::connection_matrix, Release());
     m.def("intersection_critical_points", &intersection::critical_points, Release());
+
+    // ---------------------------------------------------------------- Feynman-integral differential equations
+    m.def("de_gauge_transform", &de::gauge_transform, Release());
+    m.def("de_singular_points", [](const de::Mat& A, const Expr& x) {
+        std::vector<de::SingularPoint> sps;
+        {
+            nb::gil_scoped_release release;
+            InterruptScope interruptible;
+            sps = de::singular_points(A, x);
+        }
+        nb::list out;
+        for (auto& sp : sps) out.append(nb::make_tuple(sp.infinity ? nb::object(nb::str("infinity")) : nb::cast(sp.point),
+                                                       sp.rank, sp.residue));
+        return out;
+    });
+    m.def("de_is_fuchsian", &de::is_fuchsian, Release());
+    m.def("de_is_epsilon_form", &de::is_epsilon_form, Release());
+    m.def("de_epsilon_factor", &de::epsilon_factor, Release());
+    m.def("de_solve_canonical", &de::solve_canonical, Release());
 }

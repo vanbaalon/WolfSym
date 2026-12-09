@@ -62,6 +62,24 @@ INTERSECTION_CREDITS = """
   [arXiv:1308.6676](https://arxiv.org/abs/1308.6676).
 """
 
+DESETUP = ("from wolfsymb import symbols\nfrom wolfsymb.feynman_de import *\nx, eps = symbols('x eps')\n"
+           "box = [[-eps/x, 0, 0], [0, 0, 0], [-2*eps/x + 2*eps/(1 + x), 2*eps/(1 + x), -eps/x + eps/(1 + x)]]\n")
+
+DE_CREDITS = """
+- Canonical (ε-form) differential equations: J. M. Henn, *Multiloop integrals in dimensional regularization made
+  simple*, [arXiv:1304.1806](https://arxiv.org/abs/1304.1806); *Lectures on differential equations for Feynman
+  integrals*, [arXiv:1412.2296](https://arxiv.org/abs/1412.2296) (the one-loop box example).
+- Reduction to ε-form: R. N. Lee, *Reducing differential equations for multiloop master integrals*,
+  [arXiv:1411.0911](https://arxiv.org/abs/1411.0911) (the constant ε-factorising gauge implemented here);
+  *Libra*, [arXiv:2012.00279](https://arxiv.org/abs/2012.00279); R. N. Lee, A. A. Pomeransky,
+  [arXiv:1707.07856](https://arxiv.org/abs/1707.07856); *Fuchsia*, O. Gituliar, V. Magerya,
+  [arXiv:1701.04269](https://arxiv.org/abs/1701.04269); *epsilon*, M. Prausa, [arXiv:1701.00725](https://arxiv.org/abs/1701.00725);
+  *CANONICA*, C. Meyer, [arXiv:1611.01087](https://arxiv.org/abs/1611.01087), [arXiv:1705.06252](https://arxiv.org/abs/1705.06252).
+- Numerical solution (not yet here): F. Moriello, [arXiv:1907.13234](https://arxiv.org/abs/1907.13234); *DiffExp*,
+  M. Hidding, [arXiv:2006.05510](https://arxiv.org/abs/2006.05510); *AMFlow*, X. Liu, Y.-Q. Ma,
+  [arXiv:2201.11669](https://arxiv.org/abs/2201.11669); M. Mezzarobba, [arXiv:1607.01967](https://arxiv.org/abs/1607.01967).
+"""
+
 GUIDE = dict(
     name="multiloop",
     title="Multiloop Feynman integrals",
@@ -69,7 +87,8 @@ GUIDE = dict(
 Tools for multiloop computations in quantum field theory: integration-by-parts reduction of Feynman integrals to
 master integrals, Symanzik polynomials and scaleless sectors; symbol calculus for multiple polylogarithms and the
 dimensions of integrable function spaces; intersection numbers of twisted cohomology (decomposition into masters,
-differential equations). Canonical differential equations are being added.
+differential equations); differential equations for Feynman integrals (gauge transformations, Fuchsian and ε-form
+checks, the constant ε-factorising gauge, canonical solutions in multiple polylogarithms).
 """,
     sections=[
         ("IBP reduction", ["ibp.Family", "ibp.Family.reduce", "ibp.Family.sector_is_zero", "ibp.Family.symanzik"]),
@@ -80,6 +99,9 @@ differential equations). Canonical differential equations are being added.
         ("Intersection numbers", ["intersection.twisted_dlog", "intersection.intersection_number",
                                   "intersection.intersection_matrix", "intersection.decompose",
                                   "intersection.connection_matrix", "intersection.count_masters"]),
+        ("Differential equations", ["feynman_de.gauge_transform", "feynman_de.singular_points", "feynman_de.is_fuchsian",
+                                    "feynman_de.is_epsilon_form", "feynman_de.epsilon_factor",
+                                    "feynman_de.solve_canonical"]),
     ],
     tutorial="""
 ```python
@@ -217,4 +239,38 @@ ENTRIES += [
           examples={"Basic examples": ["count_masters(w, z)", "count_masters(twisted_dlog(z**a * (z - 1)**b * (z - x)**c, z), z)"]},
           algorithms=INTERSECTION_CREDITS,
           related=["intersection.intersection_number"], guides=["multiloop"]),
+]
+
+ENTRIES += [
+    entry("feynman_de.gauge_transform", module="wolfsymb.feynman_de", setup=DESETUP,
+          usage=[("gauge_transform(A, T, x)", "A' = T^(−1) A T − T^(−1) ∂_x T, the matrix of the system for J = T^(−1) I.")],
+          examples={"Basic examples": ["A = [[eps/x, 0], [-1/x**2, eps/(x + 1)]]\n# Henn's spurious-pole example\ngauge_transform(A, [[1, 0], [1/((1 - eps)*x), 1/(1 - eps)]], x)"]},
+          algorithms=DE_CREDITS,
+          related=["feynman_de.epsilon_factor"], guides=["multiloop"]),
+    entry("feynman_de.singular_points", module="wolfsymb.feynman_de", setup=DESETUP,
+          usage=[("singular_points(A, x)", "[(point or 'infinity', Poincaré rank, residue matrix)] for the finite poles (rational in the parameters) and infinity.")],
+          examples={"Basic examples": ["singular_points(box, x)"]},
+          related=["feynman_de.is_fuchsian"], guides=["multiloop"]),
+    entry("feynman_de.is_fuchsian", module="wolfsymb.feynman_de", setup=DESETUP,
+          usage=[("is_fuchsian(A, x)", "whether every singular point, infinity included, is a simple pole.")],
+          examples={"Basic examples": ["is_fuchsian(box, x)", "is_fuchsian([[eps/x, 0], [-1/x**2, eps/(x + 1)]], x)"]},
+          related=["feynman_de.singular_points"], guides=["multiloop"]),
+    entry("feynman_de.is_epsilon_form", module="wolfsymb.feynman_de", setup=DESETUP,
+          usage=[("is_epsilon_form(A, eps)", "whether A = ε S(x) with S free of ε.")],
+          examples={"Basic examples": ["is_epsilon_form(box, eps)"]},
+          related=["feynman_de.epsilon_factor"], guides=["multiloop"]),
+    entry("feynman_de.epsilon_factor", module="wolfsymb.feynman_de", setup=DESETUP,
+          usage=[("epsilon_factor(A, x, eps)", "a constant gauge T(ε) with T^(−1) A T = ε S(x), for a Fuchsian system with normalised eigenvalues; raises when none exists.")],
+          details=["Lee's step: with residues A_k(ε), solve A_k(ε) T = (ε/μ) T A_k(μ) for all k as a linear system over Q(ε) and pick an invertible solution.",
+                   "Making a system Fuchsian and normalising its eigenvalues (Lee's balances, as in Fuchsia and Libra) is not implemented yet."],
+          examples={"Basic examples": ["A = gauge_transform(box, [[1, eps, 0], [0, 1 + eps, 0], [1, 0, 2]], x)\nT = epsilon_factor(A, x, eps)\nis_epsilon_form(gauge_transform(A, T, x), eps)"]},
+          algorithms=DE_CREDITS,
+          related=["feynman_de.gauge_transform", "feynman_de.solve_canonical"], guides=["multiloop"]),
+    entry("feynman_de.solve_canonical", module="wolfsymb.feynman_de", setup=DESETUP,
+          usage=[("solve_canonical(A, x, eps, boundary, n)", "the solution of a canonical system ∂_x I = ε Σ M_i/(x − x_i) I through ε^n as Goncharov polylogarithms; boundary[k] is the regularised value of the ε^k part at x = 0.")],
+          details=["I^(k)(x) = Σ_{j≤k} Σ_{|w|=j} M_(w1)…M_(wj) G(x_(w1), …, x_(wj); x) c_(k−j) (the path-ordered exponential), with G(…; x) = mpl(x, …); words in the letters 0 and −1 become HPLs."],
+          examples={"Basic examples": ["solve_canonical([[eps/(x - 1)]], x, eps, [[1], [0], [0]], 2)",
+                                       "solve_canonical(box, x, eps, [[1, 1, 1], [0, 0, 0], [0, 0, 0]], 2)[2]"]},
+          algorithms=DE_CREDITS,
+          related=["feynman_de.epsilon_factor"], guides=["multiloop"]),
 ]

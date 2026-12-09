@@ -3,7 +3,8 @@
 Tools for multiloop computations in quantum field theory: integration-by-parts reduction of Feynman integrals to
 master integrals, Symanzik polynomials and scaleless sectors; symbol calculus for multiple polylogarithms and the
 dimensions of integrable function spaces; intersection numbers of twisted cohomology (decomposition into masters,
-differential equations). Canonical differential equations are being added.
+differential equations); differential equations for Feynman integrals (gauge transformations, Fuchsian and ε-form
+checks, the constant ε-factorising gauge, canonical solutions in multiple polylogarithms).
 
 ## IBP reduction
 
@@ -32,6 +33,15 @@ differential equations). Canonical differential equations are being added.
 - [`intersection.decompose`](intersection.decompose.md) — the coefficients c with φ = Σ c_i e_i in twisted cohomology: c = ⟨φ|h⟩ C^(−1) (the master decomposition).
 - [`intersection.connection_matrix`](intersection.connection_matrix.md) — Ω with ∂_x e_i = Σ_j Ω_ij e_j for the twist u(z, x): Ω = ⟨(∂_x + ω_x) e|h⟩ C^(−1), the differential equation of the integrals.
 - [`intersection.count_masters`](intersection.count_masters.md) — the dimension of the twisted cohomology: the number of solutions of ω = 0 (Lee–Pomeransky).
+
+## Differential equations
+
+- [`feynman_de.gauge_transform`](feynman_de.gauge_transform.md) — A' = T^(−1) A T − T^(−1) ∂_x T, the matrix of the system for J = T^(−1) I.
+- [`feynman_de.singular_points`](feynman_de.singular_points.md) — [(point or 'infinity', Poincaré rank, residue matrix)] for the finite poles (rational in the parameters) and infinity.
+- [`feynman_de.is_fuchsian`](feynman_de.is_fuchsian.md) — whether every singular point, infinity included, is a simple pole.
+- [`feynman_de.is_epsilon_form`](feynman_de.is_epsilon_form.md) — whether A = ε S(x) with S free of ε.
+- [`feynman_de.epsilon_factor`](feynman_de.epsilon_factor.md) — a constant gauge T(ε) with T^(−1) A T = ε S(x), for a Fuchsian system with normalised eigenvalues; raises when none exists.
+- [`feynman_de.solve_canonical`](feynman_de.solve_canonical.md) — the solution of a canonical system ∂_x I = ε Σ M_i/(x − x_i) I through ε^n as Goncharov polylogarithms; boundary[k] is the regularised value of the ε^k part at x = 0.
 
 ## Tutorial
 
