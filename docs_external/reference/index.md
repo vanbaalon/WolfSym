@@ -13,6 +13,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [Radicals and Gamma ratios in simplify](guide-simplification-radicals-gamma.md) — Exact denesting of square and cube roots, canonical rationalisation of numeric algebraic denominators (with opt-in symbolic conjugates), and reduction of Gamma, factorial, binomial, pochhammer and beta ratios. All three run inside simplify (options denest, rationalize, gamma) and are available as functions; Mathematica's Simplify does none of them.
 - [Integration, differential equations and variational calculus](guide-derivations.md) — The calculus used in derivations: antiderivatives and definite integrals, ordinary differential equations
 - [Metrics in components](guide-geometry.md) — Riemannian and Lorentzian geometry from a metric given as a matrix of expressions in coordinates: inverse,
+- [Multiloop Feynman integrals](guide-multiloop.md) — Tools for multiloop computations in quantum field theory: integration-by-parts reduction of Feynman integrals to
 - [Hypergeometric continuation, monodromy and asymptotics](guide-hypergeometric-continuation.md) — The branch of a hypergeometric value is part of the value. A germ is (ODE, point, certified jet, path class):
 - [Multivariate hypergeometric functions (Appell, Lauricella, Horn)](guide-hypergeometric-multivariate.md) — A Horn series sum c_n z^n is given by its rational coefficient ratios c_{n+e_i}/c_n. From them WolfSymb builds
 - [Hypergeometric shifts, poles and limits](guide-hypergeometric-symbolic.md) — The exact layer under the hypergeometric heads: one declaration of a family (its term ratio) generates the
@@ -441,6 +442,10 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`hyperint.iteratedIntegral`](hyperint.iteratedIntegral.md) — the multiple integral, innermost variable first (each range a pair of numbers or oo).
 - [`hyperint.toHyperlogs`](hyperint.toHyperlogs.md) — f on (0, 1) as {word: rational coefficient} meaning Σ R(x) G(word; x).
 - [`I`](I.md) — the imaginary unit i, an exact number with I**2 = −1.
+- [`ibp.Family`](ibp.Family.md) — an integral family I(a) = ∫ Π d^d k / Π D_b^(a_b): loop momenta, independent external momenta, the N = L(L+1)/2 + L E propagators (irreducible numerators included) and the values {(p_i, p_j): number} of all external scalar products.
+- [`ibp.Family.reduce`](ibp.Family.reduce.md) — the reduction of each target index tuple to master integrals, exact in d.
+- [`ibp.Family.sector_is_zero`](ibp.Family.sector_is_zero.md) — whether a sector (an index tuple, or a bit mask with bit b set when a_b > 0) is scaleless.
+- [`ibp.Family.symanzik`](ibp.Family.symanzik.md) — (U, F), the Symanzik polynomials in the Feynman parameters x1, …, xN.
 - [`ideal_dimension`](ideal_dimension.md) — (dimension, independent generators): the dimension of the solution set and a maximal independent set.
 - [`identity`](identity.md) — the n x n identity matrix as a list of rows.
 - [`if`](if.md) — a when the condition c is true, b when false.

@@ -65,6 +65,7 @@ void bind_risch(nb::module_& m);  // bindings/risch.cpp
 void bind_zerotest(nb::module_& m);  // bindings/zerotest.cpp
 void bind_simplify_pipeline(nb::module_& m);  // bindings/simplify_pipeline.cpp
 void bind_eta_packet(nb::module_& m);  // bindings/eta_packet.cpp
+void bind_hep(nb::module_& m);  // bindings/hep.cpp
 int wolfsymb_display_mode();
 
 namespace {
@@ -1004,6 +1005,7 @@ NB_MODULE(_core, m) {
     bind_zerotest(m);
     bind_simplify_pipeline(m);
     bind_eta_packet(m);
+    bind_hep(m);
 
     m.def("set_display_syntax", [](const std::string& s) {
         if (s == "facet") g_display = 0;

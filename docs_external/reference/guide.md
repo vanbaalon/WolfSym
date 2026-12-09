@@ -40,6 +40,7 @@ integration: Integration, summation and elliptic integrals
 legendre: Legendre functions
 live-output: Live calculation output
 mathematica-compatibility: Mathematica compatibility
+multiloop: Multiloop Feynman integrals
 number-fields: Number fields and factoring over extensions
 number-theory: Integers and number theory
 numeric-bvp: Boundary-value collocation

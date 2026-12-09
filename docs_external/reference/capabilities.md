@@ -19,7 +19,7 @@ c = capabilities()
 c['version'], c['digest_scheme'], c['serialization_schema']
 ```
 ```text
-= ('0.4.0', 'wolfsymb-digest-v1', 1)
+= ('0.5.0', 'wolfsymb-digest-v1', 1)
 ```
 
 ```python
