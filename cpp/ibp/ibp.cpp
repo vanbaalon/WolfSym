@@ -685,6 +685,84 @@ void monomials_upto(int N, int D, std::vector<Mono>& out) {
     rec(0, D);
 }
 
+// The canonical reduced kernel basis of a sparse matrix over Z/p (columns in order; leftmost pivots, full back
+// substitution): one vector per free column f with x_f = 1 and the other free columns 0. Rows: (column, value).
+using SRow = std::vector<std::pair<size_t, ulong>>;
+std::vector<SRow> sparse_kernel(std::vector<SRow> rows, size_t C, ulong p) {
+    const ulong pinv = n_preinvert_limb(p);
+    auto axpy = [&](const SRow& a, const SRow& b, ulong f) {  // a - f b
+        SRow out;
+        out.reserve(a.size() + b.size());
+        size_t i = 0, j = 0;
+        while (i < a.size() || j < b.size()) {
+            if (j == b.size() || (i < a.size() && a[i].first < b[j].first)) out.push_back(a[i++]);
+            else if (i == a.size() || b[j].first < a[i].first) {
+                out.push_back({b[j].first, n_negmod(n_mulmod2_preinv(f, b[j].second, p, pinv), p)});
+                ++j;
+            } else {
+                ulong v = n_submod(a[i].second, n_mulmod2_preinv(f, b[j].second, p, pinv), p);
+                if (v) out.push_back({a[i].first, v});
+                ++i;
+                ++j;
+            }
+        }
+        return out;
+    };
+    std::vector<long> piv_row(C, -1);
+    std::vector<SRow> piv;
+    // shortest rows first limits fill-in
+    std::sort(rows.begin(), rows.end(), [](const SRow& a, const SRow& b) { return a.size() < b.size(); });
+    for (auto& r0 : rows) {
+        check_deadline();
+        SRow r = r0;
+        std::sort(r.begin(), r.end());
+        // reduce by existing pivots, leftmost first
+        size_t k = 0;
+        while (k < r.size()) {
+            long pr = piv_row[r[k].first];
+            if (pr < 0) { ++k; continue; }
+            r = axpy(r, piv[(size_t)pr], r[k].second);
+        }
+        if (r.empty()) continue;
+        // pivot: the leftmost column
+        ulong inv = n_invmod(r[0].second, p);
+        for (auto& [c, v] : r) v = n_mulmod2_preinv(v, inv, p, pinv);
+        piv_row[r[0].first] = (long)piv.size();
+        piv.push_back(std::move(r));
+    }
+    // back substitution, pivots by decreasing column
+    std::vector<size_t> order;
+    for (size_t c = 0; c < C; ++c)
+        if (piv_row[c] >= 0) order.push_back(c);
+    for (size_t t = order.size(); t-- > 0;) {
+        SRow& r = piv[(size_t)piv_row[order[t]]];
+        size_t k = 1;
+        while (k < r.size()) {
+            long pr = piv_row[r[k].first];
+            if (pr < 0) { ++k; continue; }
+            ulong f = r[k].second;
+            r = axpy(r, piv[(size_t)pr], f);
+        }
+    }
+    std::vector<SRow> K;
+    std::vector<long> free_index(C, -1);
+    for (size_t c = 0; c < C; ++c)
+        if (piv_row[c] < 0) {
+            free_index[c] = (long)K.size();
+            K.emplace_back();
+        }
+    // column order within each kernel vector: increasing (pivot columns c ascending, the free column itself)
+    for (size_t c = 0; c < C; ++c) {
+        if (piv_row[c] < 0) {
+            K[(size_t)free_index[c]].push_back({c, 1});
+            continue;
+        }
+        for (auto& [col, v] : piv[(size_t)piv_row[c]])
+            if (col != c) K[(size_t)free_index[col]].push_back({c, n_negmod(v, p)});
+    }
+    return K;
+}
+
 struct Syzygy {
     std::vector<Poly> a;  // a_i, divisible by z_i on the lines of the sector
     Poly b;               // Σ a_i ∂_i P = b P
@@ -700,7 +778,12 @@ std::vector<Syzygy> sector_syzygies(const Poly& P, int N, unsigned S, int D) {
     for (int i = 0; i < N; ++i)
         for (auto& m : mons)
             if (!(S >> i & 1u) || m[(size_t)i] >= 1) cols.push_back({i, m});
-    for (auto& m : mons) cols.push_back({N, m});
+    // deg(b P) = deg b + deg P <= D + deg P - 1: b has degree <= D - 1
+    for (auto& m : mons) {
+        int deg = 0;
+        for (int e : m) deg += e;
+        if (deg < D) cols.push_back({N, m});
+    }
     std::vector<Poly> dP((size_t)N);
     for (auto& [m, c] : P)
         for (int i = 0; i < N; ++i)
@@ -728,7 +811,7 @@ std::vector<Syzygy> sector_syzygies(const Poly& P, int N, unsigned S, int D) {
     std::vector<std::vector<fmpz>> acc;
     fmpz_t mod;
     fmpz_init_set_ui(mod, 1);
-    std::vector<size_t> piv;
+    std::vector<std::vector<size_t>> pattern;
     std::vector<std::vector<Num>> last;
     bool have_last = false, done = false;
     size_t best = SIZE_MAX;
@@ -741,57 +824,54 @@ std::vector<Syzygy> sector_syzygies(const Poly& P, int N, unsigned S, int D) {
             if (!dn) { ok = false; return 0; }
             return n_mulmod2_preinv(fmpz_fdiv_ui(fmpq_numref(q.re()), p), n_invmod(dn, p), p, pinv);
         };
-        nmod_mat_t A, X;
-        nmod_mat_init(A, (slong)R, (slong)C, p);
+        std::vector<SRow> rows(R);
         bool ok = true;
         for (size_t c = 0; c < C && ok; ++c)
-            for (auto& [r, v] : colv[c]) nmod_mat_entry(A, r, c) = n_addmod(nmod_mat_entry(A, r, c), red(v, ok), p);
-        if (!ok) { nmod_mat_clear(A); continue; }
-        nmod_mat_init(X, (slong)C, (slong)C, p);
-        slong nul = nmod_mat_nullspace(X, A);
-        std::vector<std::vector<ulong>> K;
-        if (nul > 0) {
-            nmod_mat_t Y;
-            nmod_mat_init(Y, nul, (slong)C, p);
-            for (slong k = 0; k < nul; ++k)
-                for (size_t r = 0; r < C; ++r) nmod_mat_entry(Y, k, r) = nmod_mat_entry(X, r, k);
-            nmod_mat_rref(Y);
-            K.assign((size_t)nul, std::vector<ulong>(C));
-            for (slong k = 0; k < nul; ++k)
-                for (size_t r = 0; r < C; ++r) K[(size_t)k][r] = nmod_mat_entry(Y, k, r);
-            nmod_mat_clear(Y);
+            for (auto& [r, v] : colv[c]) {
+                ulong x = red(v, ok);
+                if (x) rows[r].push_back({c, x});
+            }
+        if (!ok) continue;
+        // merge duplicate columns within a row (one column per (unknown, P-term) pair can hit a row twice)
+        for (auto& row : rows) {
+            std::sort(row.begin(), row.end());
+            std::vector<std::pair<size_t, ulong>> m;
+            for (auto& e : row) {
+                if (!m.empty() && m.back().first == e.first) m.back().second = n_addmod(m.back().second, e.second, p);
+                else m.push_back(e);
+            }
+            m.erase(std::remove_if(m.begin(), m.end(), [](auto& e) { return e.second == 0; }), m.end());
+            row = std::move(m);
         }
-        nmod_mat_clear(A);
-        nmod_mat_clear(X);
-        std::vector<size_t> pv;
-        for (auto& r : K) {
-            size_t j = 0;
-            while (j < C && !r[j]) ++j;
-            pv.push_back(j);
-        }
-        if (K.size() > best) continue;
-        if (K.size() < best || pv != piv) {
-            if (K.size() == best && pv > piv) continue;
+        std::vector<SRow> K = sparse_kernel(std::move(rows), C, p);
+        std::vector<std::vector<size_t>> pat(K.size());
+        for (size_t i = 0; i < K.size(); ++i)
+            for (auto& e : K[i]) pat[i].push_back(e.first);
+        if (K.size() > best) continue;  // unlucky prime: the kernel grew
+        if (K.size() < best || pat != pattern) {
+            if (K.size() == best && pat > pattern) continue;
             for (auto& r : acc)
                 for (auto& z : r) fmpz_clear(&z);
-            acc.assign(K.size(), std::vector<fmpz>(C));
-            for (auto& r : acc)
-                for (auto& z : r) fmpz_init(&z);
+            acc.assign(K.size(), {});
+            for (size_t i = 0; i < K.size(); ++i) {
+                acc[i].resize(K[i].size());
+                for (auto& z : acc[i]) fmpz_init(&z);
+            }
             fmpz_one(mod);
             best = K.size();
-            piv = pv;
+            pattern = pat;
             have_last = false;
         }
         if (K.empty()) { done = true; last.clear(); break; }
         for (size_t i = 0; i < K.size(); ++i)
-            for (size_t j = 0; j < C; ++j) fmpz_CRT_ui(&acc[i][j], &acc[i][j], mod, K[i][j], p, 0);
+            for (size_t j = 0; j < K[i].size(); ++j) fmpz_CRT_ui(&acc[i][j], &acc[i][j], mod, K[i][j].second, p, 0);
         fmpz_mul_ui(mod, mod, p);
         std::vector<std::vector<Num>> Q(acc.size());
         bool rec = true;
         fmpq_t q;
         fmpq_init(q);
         for (size_t i = 0; i < acc.size() && rec; ++i)
-            for (size_t j = 0; j < C && rec; ++j) {
+            for (size_t j = 0; j < acc[i].size() && rec; ++j) {
                 rec = fmpq_reconstruct_fmpz(q, &acc[i][j], mod);
                 Q[i].push_back(Num::rational(fmpq_numref(q), fmpq_denref(q)));
             }
@@ -799,7 +879,7 @@ std::vector<Syzygy> sector_syzygies(const Poly& P, int N, unsigned S, int D) {
         if (rec && have_last) {
             done = true;
             for (size_t i = 0; i < Q.size() && done; ++i)
-                for (size_t j = 0; j < C && done; ++j)
+                for (size_t j = 0; j < Q[i].size() && done; ++j)
                     if (!(Q[i][j] == last[i][j])) done = false;
         }
         if (rec) { last = std::move(Q); have_last = true; }
@@ -809,13 +889,12 @@ std::vector<Syzygy> sector_syzygies(const Poly& P, int N, unsigned S, int D) {
     fmpz_clear(mod);
     if (!done) throw Error("InternalError", "E_INTERNAL", "ibp: syzygy reconstruction did not stabilise");
     std::vector<Syzygy> out;
-    for (auto& row : last) {
+    for (size_t r = 0; r < last.size(); ++r) {
         Syzygy z;
         z.a.assign((size_t)N, {});
-        for (size_t c = 0; c < C; ++c) {
-            if (row[c].is_zero()) continue;
-            auto& [i, m] = cols[c];
-            poly_add(i < N ? z.a[(size_t)i] : z.b, m, row[c]);
+        for (size_t j = 0; j < last[r].size(); ++j) {
+            auto& [i, m] = cols[pattern[r][j]];
+            poly_add(i < N ? z.a[(size_t)i] : z.b, m, last[r][j]);
         }
         out.push_back(std::move(z));
     }
@@ -1149,8 +1228,23 @@ Reduction reduce(const FamilySpec& spec, const std::vector<Index>& targets, cons
     if (opts.syzygy_degree > 0) {
         Poly P = baikov_polynomial(F);
         const Num g0 = Num(-(long)(F.L + F.E + 1), 2UL), g1 = Num(1, 2UL);
-        for (unsigned S : sectors) {
-            auto syz = sector_syzygies(P, F.N, S, opts.syzygy_degree);
+        // the syzygies of each sector, in parallel
+        std::vector<unsigned> secs(sectors.begin(), sectors.end());
+        std::vector<std::vector<Syzygy>> all_syz(secs.size());
+        {
+            std::atomic<size_t> next{0};
+            int nthr = std::max(1, std::min<int>(opts.threads > 0 ? opts.threads : pool_width(), (int)secs.size()));
+            parallel_for(nthr, [&](int) {
+                for (;;) {
+                    size_t k = next.fetch_add(1);
+                    if (k >= secs.size()) break;
+                    all_syz[k] = sector_syzygies(P, F.N, secs[k], opts.syzygy_degree);
+                }
+            });
+        }
+        for (size_t si = 0; si < secs.size(); ++si) {
+            unsigned S = secs[si];
+            const auto& syz = all_syz[si];
             std::vector<int> pos, negs;
             for (int b = 0; b < F.N; ++b) (S >> b & 1u ? pos : negs).push_back(b);
             Index nu((size_t)F.N, 0);
