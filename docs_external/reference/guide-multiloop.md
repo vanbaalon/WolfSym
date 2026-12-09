@@ -4,7 +4,8 @@ Tools for multiloop computations in quantum field theory: integration-by-parts r
 master integrals, Symanzik polynomials and scaleless sectors; symbol calculus for multiple polylogarithms and the
 dimensions of integrable function spaces; intersection numbers of twisted cohomology (decomposition into masters,
 differential equations); differential equations for Feynman integrals (gauge transformations, Fuchsian and ε-form
-checks, the constant ε-factorising gauge, canonical solutions in multiple polylogarithms).
+checks, the constant ε-factorising gauge, canonical solutions in multiple polylogarithms); harmonic polylogarithms
+(shuffle algebra, values at 1, argument transformations, series) and Brown's single-valued HPLs.
 
 ## IBP reduction
 
@@ -42,6 +43,14 @@ checks, the constant ε-factorising gauge, canonical solutions in multiple polyl
 - [`feynman_de.is_epsilon_form`](feynman_de.is_epsilon_form.md) — whether A = ε S(x) with S free of ε.
 - [`feynman_de.epsilon_factor`](feynman_de.epsilon_factor.md) — a constant gauge T(ε) with T^(−1) A T = ε S(x), for a Fuchsian system with normalised eigenvalues; raises when none exists.
 - [`feynman_de.solve_canonical`](feynman_de.solve_canonical.md) — the solution of a canonical system ∂_x I = ε Σ M_i/(x − x_i) I through ε^n as Goncharov polylogarithms; boundary[k] is the regularised value of the ε^k part at x = 0.
+
+## Harmonic polylogarithms
+
+- [`hpl_algebra.shuffle_expand`](hpl_algebra.shuffle_expand.md) — products of HPLs with the same argument written as sums of HPLs: H(u; x) H(v; x) = Σ_(w ∈ u ш v) H(w; x).
+- [`hpl_algebra.at_one`](hpl_algebra.at_one.md) — H(word; 1) in multiple zeta values and alternating Euler sums, shuffle-regularised with H(0; 1) = H(1; 1) = 0.
+- [`hpl_algebra.transform`](hpl_algebra.transform.md) — H(word; f(x)) as HPLs of x with MZV constants, for kind "1-x" (letters 0, 1), "-x" or "(1-x)/(1+x)".
+- [`hpl_algebra.series`](hpl_algebra.series.md) — the expansion of H(word; x) at x = 0 through x^n, with powers of log x and exact rational coefficients.
+- [`hpl_algebra.svhpl`](hpl_algebra.svhpl.md) — Brown's single-valued HPL L(word; z) (letters 0, 1) as Σ c hpl(z, u) hpl(conjugate(z), v) with MZV coefficients.
 
 ## Tutorial
 

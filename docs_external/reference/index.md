@@ -349,6 +349,11 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`help`](help.md) — prints the usage card: the call forms, the main options, one example.
 - [`hessian`](hessian.md) — the symmetric matrix of second derivatives ∂²f/∂xᵢ∂xⱼ.
 - [`hpl`](hpl.md) — the harmonic polylogarithm H(m₁,…,m_k; x) as an expression (letters −1, 0, 1).
+- [`hpl_algebra.at_one`](hpl_algebra.at_one.md) — H(word; 1) in multiple zeta values and alternating Euler sums, shuffle-regularised with H(0; 1) = H(1; 1) = 0.
+- [`hpl_algebra.series`](hpl_algebra.series.md) — the expansion of H(word; x) at x = 0 through x^n, with powers of log x and exact rational coefficients.
+- [`hpl_algebra.shuffle_expand`](hpl_algebra.shuffle_expand.md) — products of HPLs with the same argument written as sums of HPLs: H(u; x) H(v; x) = Σ_(w ∈ u ш v) H(w; x).
+- [`hpl_algebra.svhpl`](hpl_algebra.svhpl.md) — Brown's single-valued HPL L(word; z) (letters 0, 1) as Σ c hpl(z, u) hpl(conjugate(z), v) with MZV coefficients.
+- [`hpl_algebra.transform`](hpl_algebra.transform.md) — H(word; f(x)) as HPLs of x with MZV constants, for kind "1-x" (letters 0, 1), "-x" or "(1-x)/(1+x)".
 - [`hurwitz_zeta`](hurwitz_zeta.md) — Shifted zeta with Mathematica argument order.
 - [`hyper`](hyper.md) — the hypergeometric function pFq(a; b; z) as a head (0F1, 1F1, 2F1 or hypergeometricPFQ).
 - [`hyper_eval`](hyper_eval.md) — a HyperResult: the value (a certified ball, or the exact number), its trust label, the plan.

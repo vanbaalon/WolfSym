@@ -11,6 +11,7 @@
 #include "symbols/symbol.hpp"
 #include "intersection/intersection.hpp"
 #include "de/de.hpp"
+#include "polylog/hplalg.hpp"
 
 namespace nb = nanobind;
 using namespace wolfsymb;
@@ -87,4 +88,10 @@ void bind_hep(nb::module_& m) {
     m.def("de_is_epsilon_form", &de::is_epsilon_form, Release());
     m.def("de_epsilon_factor", &de::epsilon_factor, Release());
     m.def("de_solve_canonical", &de::solve_canonical, Release());
+
+    m.def("hpl_shuffle_expand", &hpl_shuffle_expand, Release());
+    m.def("hpl_at_one", &hpl_at_one, Release());
+    m.def("hpl_transform", &hpl_transform, Release());
+    m.def("hpl_series", &hpl_series, Release());
+    m.def("svhpl", &svhpl, Release());
 }

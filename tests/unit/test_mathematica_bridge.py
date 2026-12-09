@@ -206,3 +206,7 @@ def test_multiloop_ops(session):
     assert r["ok"] and r["output"] == "{eps*Log[1 - x] + 1}"
     r = session.handle({"op": "hep", "fn": "is_fuchsian", "args": {"A": [["eps/x", "0"], ["-1/x^2", "eps/(x + 1)"]], "x": "x"}})
     assert r["ok"] and r["output"] == "False"
+    r = session.handle({"op": "hep", "fn": "hpl_transform", "args": {"word": [1, 0], "x": "x", "kind": "1-x"}})
+    assert r["ok"] and r["output"] == "HPL[{0, 1}, x] - Pi^2/6", r
+    r = session.handle({"op": "hep", "fn": "svhpl", "args": {"word": [1], "z": "z"}})
+    assert r["ok"] and "Conjugate[z]" in r["output"], r

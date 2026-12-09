@@ -80,6 +80,24 @@ DE_CREDITS = """
   [arXiv:2201.11669](https://arxiv.org/abs/2201.11669); M. Mezzarobba, [arXiv:1607.01967](https://arxiv.org/abs/1607.01967).
 """
 
+HPLSETUP = "from wolfsymb import symbols, parse\nfrom wolfsymb.hpl_algebra import *\nx, z = symbols('x z')\n"
+
+HPL_CREDITS = """
+- Harmonic polylogarithms, shuffle algebra, values at 1 and argument transformations: E. Remiddi, J. A. M. Vermaseren,
+  *Harmonic polylogarithms*, [arXiv:hep-ph/9905237](https://arxiv.org/abs/hep-ph/9905237); T. Gehrmann, E. Remiddi,
+  [arXiv:hep-ph/0107173](https://arxiv.org/abs/hep-ph/0107173) (numerical evaluation and transformations);
+  D. Maître, *HPL, a Mathematica implementation*, [arXiv:hep-ph/0507152](https://arxiv.org/abs/hep-ph/0507152),
+  [arXiv:hep-ph/0703052](https://arxiv.org/abs/hep-ph/0703052); J. Vollinga, S. Weinzierl, *GiNaC*,
+  [arXiv:hep-ph/0410259](https://arxiv.org/abs/hep-ph/0410259); J. Ablinger, *HarmonicSums*,
+  [arXiv:1011.1176](https://arxiv.org/abs/1011.1176); C. Duhr, F. Dulat, *PolyLogTools*,
+  [arXiv:1904.07279](https://arxiv.org/abs/1904.07279).
+- Single-valued HPLs: F. Brown, *Single-valued multiple polylogarithms in one variable*, C. R. Acad. Sci. Paris
+  338 (2004) 527; L. J. Dixon, C. Duhr, J. Pennington, *Single-valued harmonic polylogarithms and the multi-Regge
+  limit*, [arXiv:1207.0186](https://arxiv.org/abs/1207.0186) (conventions and test values here); O. Schnetz,
+  *Graphical functions and single-valued multiple polylogarithms*, [arXiv:1302.6445](https://arxiv.org/abs/1302.6445)
+  (*HyperlogProcedures*).
+"""
+
 GUIDE = dict(
     name="multiloop",
     title="Multiloop Feynman integrals",
@@ -88,7 +106,8 @@ Tools for multiloop computations in quantum field theory: integration-by-parts r
 master integrals, Symanzik polynomials and scaleless sectors; symbol calculus for multiple polylogarithms and the
 dimensions of integrable function spaces; intersection numbers of twisted cohomology (decomposition into masters,
 differential equations); differential equations for Feynman integrals (gauge transformations, Fuchsian and ε-form
-checks, the constant ε-factorising gauge, canonical solutions in multiple polylogarithms).
+checks, the constant ε-factorising gauge, canonical solutions in multiple polylogarithms); harmonic polylogarithms
+(shuffle algebra, values at 1, argument transformations, series) and Brown's single-valued HPLs.
 """,
     sections=[
         ("IBP reduction", ["ibp.Family", "ibp.Family.reduce", "ibp.Family.sector_is_zero", "ibp.Family.symanzik"]),
@@ -102,6 +121,8 @@ checks, the constant ε-factorising gauge, canonical solutions in multiple polyl
         ("Differential equations", ["feynman_de.gauge_transform", "feynman_de.singular_points", "feynman_de.is_fuchsian",
                                     "feynman_de.is_epsilon_form", "feynman_de.epsilon_factor",
                                     "feynman_de.solve_canonical"]),
+        ("Harmonic polylogarithms", ["hpl_algebra.shuffle_expand", "hpl_algebra.at_one", "hpl_algebra.transform",
+                                     "hpl_algebra.series", "hpl_algebra.svhpl"]),
     ],
     tutorial="""
 ```python
@@ -275,4 +296,36 @@ ENTRIES += [
                                        "solve_canonical(box, x, eps, [[1, 1, 1], [0, 0, 0], [0, 0, 0]], 2)[2]"]},
           algorithms=DE_CREDITS,
           related=["feynman_de.epsilon_factor"], guides=["multiloop"]),
+
+    entry("hpl_algebra.shuffle_expand", module="wolfsymb.hpl_algebra", setup=HPLSETUP,
+          usage=[("shuffle_expand(expr)", "products of HPLs with the same argument written as sums of HPLs: H(u; x) H(v; x) = Σ_(w ∈ u ш v) H(w; x).")],
+          details=["Weight-1 HPLs evaluate to logarithms on construction; log x, log(1 − x) and log(1 + x) are read as H(0), −H(1) and H(−1) when they multiply an HPL of the same argument."],
+          examples={"Basic examples": ["shuffle_expand(parse('hpl(x, 0)*hpl(x, 0, 1)'))", "shuffle_expand(parse('hpl(x, 1, 0)^2'))"]},
+          algorithms=HPL_CREDITS,
+          related=["hpl_algebra.at_one"], guides=["multiloop"]),
+    entry("hpl_algebra.at_one", module="wolfsymb.hpl_algebra", setup=HPLSETUP,
+          usage=[("at_one(word)", "H(word; 1) in multiple zeta values and alternating Euler sums, shuffle-regularised with H(0; 1) = H(1; 1) = 0.")],
+          examples={"Basic examples": ["at_one([0, 1, 0])", "at_one([1, 0])", "at_one([0, -1])"]},
+          algorithms=HPL_CREDITS,
+          related=["hpl_algebra.transform"], guides=["multiloop"]),
+    entry("hpl_algebra.transform", module="wolfsymb.hpl_algebra", setup=HPLSETUP,
+          usage=[("transform(word, x, kind)", "H(word; f(x)) as HPLs of x with MZV constants, for kind \"1-x\" (letters 0, 1), \"-x\" or \"(1-x)/(1+x)\".")],
+          details=["Recursive on the first letter: d H(a w; f(x)) = f_a(f) f′ dx H(w; f(x)) is a combination of the kernels 1/x, 1/(1 ∓ x), and the constant is the regularised value at x = 0.",
+                   "For (1 − x)/(1 + x) the base point is tangential with 1 − f ≈ 2x, so the constants use H(1; 1) = −log 2.",
+                   "x → 1/x needs a branch prescription and is not provided."],
+          examples={"Basic examples": ["transform([1, 0], x, '1-x')", "transform([0, 1], x, '-x')", "transform([0], x, '(1-x)/(1+x)')"]},
+          algorithms=HPL_CREDITS,
+          related=["hpl_algebra.at_one", "hpl_algebra.series"], guides=["multiloop"]),
+    entry("hpl_algebra.series", module="wolfsymb.hpl_algebra", setup=HPLSETUP,
+          usage=[("series(word, x, n)", "the expansion of H(word; x) at x = 0 through x^n, with powers of log x and exact rational coefficients.")],
+          examples={"Basic examples": ["series([0, 1], x, 4)", "series([1, 0], x, 3)"]},
+          algorithms=HPL_CREDITS,
+          related=["hpl_algebra.transform"], guides=["multiloop"]),
+    entry("hpl_algebra.svhpl", module="wolfsymb.hpl_algebra", setup=HPLSETUP,
+          usage=[("svhpl(word, z)", "Brown's single-valued HPL L(word; z) (letters 0, 1) as Σ c hpl(z, u) hpl(conjugate(z), v) with MZV coefficients.")],
+          details=["L(z) = L_X(z) L̃_Y(z̄), where y_0 = x_0 and y_1 solves Z̃(x_0, y_1)^(−1) y_1 Z̃(x_0, y_1) = Z^(−1) x_1 Z with Z the Drinfeld associator (regularised HPLs at 1); y_1 is computed once per weight and cached.",
+                   "L is real analytic and single-valued on C ∖ {0, 1}, with ∂_z L(a w; z) = f_a(z) L(w; z); L01 − L10 = 4 i D(z), with D the Bloch–Wigner dilogarithm."],
+          examples={"Basic examples": ["svhpl([0, 1], z)", "svhpl([0, 0, 1, 1], z)"]},
+          algorithms=HPL_CREDITS,
+          related=["hpl_algebra.at_one"], guides=["multiloop"]),
 ]

@@ -72,6 +72,11 @@ WSFuchsianQ::usage = "WSFuchsianQ[A, x] is True when every singular point of D[I
 WSEpsilonFormQ::usage = "WSEpsilonFormQ[A, eps] is True when A = eps S(x) with S free of eps.";
 WSEpsilonFactor::usage = "WSEpsilonFactor[A, x, eps] is a constant gauge T(eps) with Inverse[T].A.T = eps S(x) (Lee's step for a Fuchsian system with normalised eigenvalues).";
 WSSolveCanonical::usage = "WSSolveCanonical[A, x, eps, boundary, n] solves a canonical system D[I, x] = eps Sum M_i/(x - x_i) I through eps^n in Goncharov polylogarithms G[{...}, x] (HPLs when the letters are 0, \[PlusMinus]1); boundary[[k+1]] is the regularised value at x = 0 of the eps^k part.";
+WSHPLShuffle::usage = "WSHPLShuffle[expr] writes products of HPLs with the same argument (and the Log[x], Log[1 \[PlusMinus] x] they multiply) as sums of HPLs by the shuffle product.";
+WSHPLAtOne::usage = "WSHPLAtOne[{a1, ..., an}] is HPL[{a1, ..., an}, 1] in MZVs and alternating Euler sums, shuffle-regularised (H[0; 1] = H[1; 1] = 0).";
+WSHPLTransform::usage = "WSHPLTransform[{a1, ..., an}, x, kind] is HPL[{a1, ..., an}, f[x]] as HPLs of x with MZV constants, for kind \"1-x\" (letters 0, 1), \"-x\" or \"(1-x)/(1+x)\".";
+WSHPLSeries::usage = "WSHPLSeries[{a1, ..., an}, x, n] is the expansion of HPL[{a1, ..., an}, x] at x = 0 through x^n, with powers of Log[x].";
+WSSVHPL::usage = "WSSVHPL[{a1, ..., an}, z] is Brown's single-valued HPL (letters 0, 1) as a sum of HPL[u, z] HPL[v, Conjugate[z]] with MZV coefficients (Dixon-Duhr-Pennington conventions).";
 WSEtaSmallU::usage = "WSEtaSmallU[...] is WolfSymbEtaSmallU[...].";
 WSEtaSmallUBatch::usage = "WSEtaSmallUBatch[...] is WolfSymbEtaSmallUBatch[...].";
 WSEtaTaylorArray::usage = "WSEtaTaylorArray[...] is WolfSymbEtaTaylorArray[...].";
@@ -401,6 +406,12 @@ WSEpsilonFormQ[A_List, eps_] := TrueQ[hep["is_epsilon_form", <|"A" -> txtM[A], "
 WSEpsilonFactor[A_List, x_, eps_] := hep["epsilon_factor", <|"A" -> txtM[A], "x" -> exprText[x], "eps" -> exprText[eps]|>];
 WSSolveCanonical[A_List, x_, eps_, boundary_List, n_Integer] :=
   hep["solve_canonical", <|"A" -> txtM[A], "x" -> exprText[x], "eps" -> exprText[eps], "boundary" -> txtM[boundary], "order" -> n|>];
+
+WSHPLShuffle[e_] := hep["hpl_shuffle", <|"expr" -> exprText[e]|>];
+WSHPLAtOne[w : {___Integer}] := hep["hpl_at_one", <|"word" -> w|>];
+WSHPLTransform[w : {___Integer}, x_, kind_String] := hep["hpl_transform", <|"word" -> w, "x" -> exprText[x], "kind" -> kind|>];
+WSHPLSeries[w : {___Integer}, x_, n_Integer] := hep["hpl_series", <|"word" -> w, "x" -> exprText[x], "order" -> n|>];
+WSSVHPL[w : {___Integer}, z_] := hep["svhpl", <|"word" -> w, "z" -> exprText[z]|>];
 
 (* WS aliases of the eta/MZV functions: WSEtaSmallU = WolfSymbEtaSmallU, ... (same options) *)
 Scan[Function[name, With[{ws = Symbol["WolfSymb`WS" <> name], long = Symbol["WolfSymb`WolfSymb" <> name]},

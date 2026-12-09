@@ -556,6 +556,16 @@ class Session:
             return boolean(_core.de_is_epsilon_form(Mx(a["A"]), E(a["eps"])))
         if fn == "epsilon_factor":
             return mat(_core.de_epsilon_factor(Mx(a["A"]), E(a["x"]), E(a["eps"])))
+        if fn == "hpl_shuffle":
+            return _mma(_core.hpl_shuffle_expand(E(a["expr"])))
+        if fn == "hpl_at_one":
+            return _mma(_core.hpl_at_one([int(l) for l in a["word"]]))
+        if fn == "hpl_transform":
+            return _mma(_core.hpl_transform([int(l) for l in a["word"]], E(a["x"]), str(a["kind"])))
+        if fn == "hpl_series":
+            return _mma(_core.hpl_series([int(l) for l in a["word"]], E(a["x"]), int(a["order"])))
+        if fn == "svhpl":
+            return _mma(_core.svhpl([int(l) for l in a["word"]], E(a["z"])))
         if fn == "solve_canonical":
             return lst([_mma(c) for c in _core.de_solve_canonical(Mx(a["A"]), E(a["x"]), E(a["eps"]), Mx(a["boundary"]), int(a["order"]))])
         raise ValueError(f"unknown hep function {fn!r}")

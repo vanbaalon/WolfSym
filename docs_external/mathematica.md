@@ -105,6 +105,8 @@ WSIntegrableDimensions[{x, 1 - x, y, 1 - y, x + y, 1 - x - y}, 3]   (* {6, 27, 1
 WSIntersectionNumber[a/z + b/(z - 1), 1/z, 1/z, z]                   (* b/(a (a + b)) *)
 WSDecompose[WSTwistedDlog[z^a (z - 1)^b, z], 1/z^2, {1/z}, {1/z}, z]  (* {(a + b)/(a - 1)} *)
 WSSolveCanonical[{{eps/(x - 1)}}, x, eps, {{1}, {0}, {0}}, 2]       (* {1 + eps Log[1 - x] + ...} *)
+WSHPLTransform[{1, 0}, x, "1-x"]                                  (* HPL[{0, 1}, x] - Zeta[2] *)
+WSSVHPL[{0, 1}, z]          (* HPL[{0, 1}, z] + HPL[{1, 0}, Conjugate[z]] + Log[z] HPL[{1}, Conjugate[z]] *)
 ```
 
 - IBP: `WSIBPReduce`, `WSSectorZeroQ`, `WSSymanzik` (options `"Dimension"`, `"MaxDots"`, `"MaxNumerator"`,
@@ -115,6 +117,7 @@ WSSolveCanonical[{{eps/(x - 1)}}, x, eps, {{1}, {0}, {0}}, 2]       (* {1 + eps 
   `WSConnectionMatrix`, `WSCountMasters`.
 - Differential equations: `WSGaugeTransform`, `WSSingularPoints`, `WSFuchsianQ`, `WSEpsilonFormQ`, `WSEpsilonFactor`,
   `WSSolveCanonical`.
+- HPLs: `WSHPLShuffle`, `WSHPLAtOne`, `WSHPLTransform`, `WSHPLSeries`; single-valued HPLs `WSSVHPL`.
 
 ## Figures and the kernel library
 
