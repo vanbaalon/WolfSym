@@ -359,5 +359,325 @@ std::vector<Expr> solve_canonical(const Mat& A, const Expr& x, const Expr& eps, 
     return out;
 }
 
+
+// ---------------------------------------------------------------- Lee's balances (after Fuchsia, arXiv:1701.04269)
+
+namespace {
+
+struct Pt {
+    Expr p;
+    bool inf = false;
+};
+
+bool same_pt(const Pt& a, const Pt& b) { return a.inf == b.inf && (a.inf || is_zero(together(sub(a.p, b.p)))); }
+
+Mat identity(size_t n, Context* ctx) {
+    Mat I(n, std::vector<Expr>(n, ctx->zero()));
+    for (size_t i = 0; i < n; ++i) I[i][i] = ctx->one();
+    return I;
+}
+
+// A in the local coordinate t at a point (x = p + t, or x = 1/t with dx = -dt/t^2)
+Mat local(const Mat& A, const Expr& x, const Pt& pt, const Expr& t) {
+    size_t n = A.size();
+    Mat B(n, std::vector<Expr>(n));
+    ExprMap<Expr> at{{x, pt.inf ? pow_si(t, -1) : add(pt.p, t)}};
+    for (size_t i = 0; i < n; ++i)
+        for (size_t j = 0; j < n; ++j) {
+            Expr e = substitute(A[i][j], at);
+            B[i][j] = together(pt.inf ? neg(mul(pow_si(t, -2), e)) : e);
+        }
+    return B;
+}
+
+// the coefficient of t^-(rank+1) (the residue for rank 0)
+Mat leading(const Mat& A, const Expr& x, const Pt& pt, long rank) {
+    Expr t = symbol(x.ctx(), "deLocalT");
+    Mat B = local(A, x, pt, t);
+    for (auto& r : B)
+        for (auto& e : r) e = together(laurent_coeff(e, t, -rank - 1));
+    return B;
+}
+
+Mat transpose(const Mat& A) {
+    Mat T(A[0].size(), std::vector<Expr>(A.size()));
+    for (size_t i = 0; i < A.size(); ++i)
+        for (size_t j = 0; j < A[0].size(); ++j) T[j][i] = A[i][j];
+    return T;
+}
+
+std::vector<std::vector<Expr>> kernel(const Mat& A, Context* ctx) { return nullspace(A, A[0].size(), ctx); }
+
+struct Eig {
+    Expr lam;
+    std::vector<std::vector<Expr>> right, left;
+};
+
+// eigenvalues rational in the parameters (linear factors of the characteristic polynomial) with eigenvectors
+std::vector<Eig> eigen(const Mat& R, Context* ctx) {
+    size_t n = R.size();
+    Expr L = symbol(ctx, "deLambda");
+    std::vector<Expr> flat;
+    for (size_t i = 0; i < n; ++i)
+        for (size_t j = 0; j < n; ++j) flat.push_back(i == j ? sub(R[i][j], L) : R[i][j]);
+    auto det = symbolic_det(flat, n);
+    std::vector<Expr> lams;
+    if (det) {
+        Expr num = fraction(together(*det)).first;
+        std::function<void(const Expr&)> walk = [&](const Expr& f) {
+            if (f.kind() == Kind::Mul) { for (auto& g : as<MulNode>(f).factors) walk(g); return; }
+            if (f.kind() == Kind::Pow && is_integer_number(as<PowNode>(f).exp)) { walk(as<PowNode>(f).base); return; }
+            if (degree(f, L) != 1) return;
+            std::map<long, Expr> cs;
+            for (auto& [ex, co] : coefficients(expand(f), {L})) cs[ex[0]] = co;
+            Expr lam = together(neg(div(cs.count(0) ? cs[0] : ctx->zero(), cs[1])));
+            for (auto& q : lams)
+                if (is_zero(together(sub(q, lam)))) return;
+            lams.push_back(lam);
+        };
+        walk(factor(num));
+    }
+    std::vector<Eig> out;
+    for (auto& lam : lams) {
+        Mat S = R;
+        for (size_t i = 0; i < n; ++i) S[i][i] = together(sub(S[i][i], lam));
+        out.push_back({lam, kernel(S, ctx), kernel(transpose(S), ctx)});
+    }
+    return out;
+}
+
+Expr dot(const std::vector<Expr>& v, const std::vector<Expr>& u, Context* ctx) {
+    std::vector<Expr> parts;
+    for (size_t i = 0; i < v.size(); ++i)
+        if (!is_zero(v[i]) && !is_zero(u[i])) parts.push_back(mul(v[i], u[i]));
+    return together(add(ctx, parts));
+}
+
+// B = (1 - P) + k P: k = (x - x2)/(x - x1); -(x - x2) for x1 = ∞; -1/(x - x1) for x2 = ∞
+Expr balance_k(const Pt& a, const Pt& b, const Expr& x) {
+    if (a.inf) return neg(sub(x, b.p));
+    if (b.inf) return neg(pow_si(sub(x, a.p), -1));
+    return div(sub(x, b.p), sub(x, a.p));
+}
+
+Mat balance_matrix(const Mat& P, const Pt& a, const Pt& b, const Expr& x) {
+    Context* ctx = x.ctx();
+    Expr k = balance_k(a, b, x);
+    size_t n = P.size();
+    Mat B(n, std::vector<Expr>(n));
+    for (size_t i = 0; i < n; ++i)
+        for (size_t j = 0; j < n; ++j)
+            B[i][j] = together(add(i == j ? ctx->one() : ctx->zero(), mul(sub(k, ctx->one()), P[i][j])));
+    return B;
+}
+
+// M' = B^-1 (M B - B') = (coP + P/k) M (coP + k P) - (k'/k) P
+Mat balance_apply(const Mat& M, const Mat& P, const Pt& a, const Pt& b, const Expr& x) {
+    Context* ctx = x.ctx();
+    size_t n = M.size();
+    Expr k = balance_k(a, b, x), dk = diff(k, x);
+    Mat L(n, std::vector<Expr>(n)), R(n, std::vector<Expr>(n));
+    for (size_t i = 0; i < n; ++i)
+        for (size_t j = 0; j < n; ++j) {
+            Expr id = i == j ? ctx->one() : ctx->zero();
+            L[i][j] = together(add(id, mul(sub(pow_si(k, -1), ctx->one()), P[i][j])));
+            R[i][j] = together(add(id, mul(sub(k, ctx->one()), P[i][j])));
+        }
+    Mat out = mat_mul(mat_mul(L, M), R);
+    Expr c = together(div(dk, k));
+    for (size_t i = 0; i < n; ++i)
+        for (size_t j = 0; j < n; ++j) out[i][j] = factor(together(sub(out[i][j], mul(c, P[i][j]))));
+    return out;
+}
+
+Mat projector(const std::vector<Expr>& u, const std::vector<Expr>& v, const Expr& s) {
+    size_t n = u.size();
+    Mat P(n, std::vector<Expr>(n));
+    for (size_t i = 0; i < n; ++i)
+        for (size_t j = 0; j < n; ++j) P[i][j] = together(div(mul(u[i], v[j]), s));
+    return P;
+}
+
+std::vector<std::vector<Expr>> units(size_t n, Context* ctx) {
+    std::vector<std::vector<Expr>> out;
+    for (size_t i = 0; i < n; ++i) {
+        std::vector<Expr> e(n, ctx->zero());
+        e[i] = ctx->one();
+        out.push_back(e);
+    }
+    return out;
+}
+
+// Σ over points of positive Poincaré rank of rank (n + 1) + rank of the leading matrix
+long irregularity(const Mat& M, const Expr& x) {
+    size_t n = M.size();
+    long m = 0;
+    for (auto& sp : singular_points(M, x)) {
+        if (sp.rank <= 0) continue;
+        Mat A0 = leading(M, x, {sp.point, sp.infinity}, sp.rank);
+        m += sp.rank * (long)(n + 1) + (long)(n - kernel(A0, x.ctx()).size());
+    }
+    return m;
+}
+
+// regular points 1, -1, 2, -2, ... that are not singular
+std::vector<Pt> fresh_points(const std::vector<SingularPoint>& sps, Context* ctx, size_t count) {
+    std::vector<Pt> out;
+    for (long c = 1; out.size() < count && c < 1000; ++c)
+        for (long s : {c, -c}) {
+            Pt q{integer(ctx, s), false};
+            bool hit = false;
+            for (auto& sp : sps) hit = hit || same_pt(q, {sp.point, sp.infinity});
+            if (!hit && out.size() < count) out.push_back(q);
+        }
+    return out;
+}
+
+}  // namespace
+
+Mat balance(const Mat& P, const Expr& x1, bool x1_inf, const Expr& x2, bool x2_inf, const Expr& x) {
+    return balance_matrix(P, {x1, x1_inf}, {x2, x2_inf}, x);
+}
+
+std::pair<Mat, Mat> fuchsify(const Mat& A, const Expr& x) {
+    check_square(A, "fuchsify");
+    Context* ctx = x.ctx();
+    size_t n = A.size();
+    Mat M = A, T = identity(n, ctx);
+    long cur = irregularity(M, x);
+    for (int iter = 0; cur > 0; ++iter) {
+        check_deadline();
+        if (iter > 64 * (int)n) throw UnsupportedDomainError("fuchsify: no progress after many balances");
+        auto sps = singular_points(M, x);
+        const SingularPoint* bad = nullptr;
+        for (auto& sp : sps)
+            if (sp.rank > 0 && (!bad || sp.rank > bad->rank)) bad = &sp;
+        Pt here{bad->point, bad->infinity};
+        Mat A0 = leading(M, x, here, bad->rank);
+        auto rker = kernel(A0, ctx), lker = kernel(transpose(A0), ctx);
+        if (rker.empty())
+            throw UnsupportedDomainError("fuchsify: the leading matrix at " +
+                                         (here.inf ? std::string("infinity") : print_text(here.p, "surface")) +
+                                         " is invertible (an irregular singularity; the system cannot be made Fuchsian)");
+        // candidate partners: the other singular points (and infinity), then regular points
+        std::vector<std::pair<Pt, long>> partners;  // point, rank (-1: regular)
+        bool inf_seen = false;
+        for (auto& sp : sps) {
+            Pt q{sp.point, sp.infinity};
+            inf_seen = inf_seen || sp.infinity;
+            if (!same_pt(q, here)) partners.push_back({q, sp.rank});
+        }
+        if (!inf_seen && !here.inf) partners.push_back({Pt{ctx->zero(), true}, -1});
+        for (auto& q : fresh_points(sps, ctx, 2)) partners.push_back({q, -1});
+        long best = cur;
+        Mat bestM, bestB;
+        for (int pass = 0; pass < 2 && bestM.empty(); ++pass)
+            for (auto& [q, rank] : partners) {
+                if ((rank < 0) != (pass == 1)) continue;
+                std::vector<std::vector<Expr>> qr, ql;  // invariant vectors at the partner
+                if (rank < 0) qr = ql = units(n, ctx);
+                else
+                    for (auto& e : eigen(leading(M, x, q, rank), ctx)) {
+                        qr.insert(qr.end(), e.right.begin(), e.right.end());
+                        ql.insert(ql.end(), e.left.begin(), e.left.end());
+                    }
+                auto consider = [&](const std::vector<Expr>& u, const std::vector<Expr>& v, const Pt& a, const Pt& b) {
+                    Expr s = dot(v, u, ctx);
+                    if (is_zero(s)) return;
+                    Mat P = projector(u, v, s);
+                    Mat M2 = balance_apply(M, P, a, b, x);
+                    long m2 = irregularity(M2, x);
+                    if (m2 < best) { best = m2; bestM = M2; bestB = balance_matrix(P, a, b, x); }
+                };
+                for (auto& u : rker)
+                    for (auto& v : ql) consider(u, v, here, q);  // lowers the order at `here` (A0 u = 0)
+                for (auto& v : lker)
+                    for (auto& u : qr) consider(u, v, q, here);  // v A0 = 0
+            }
+        if (bestM.empty())
+            throw UnsupportedDomainError("fuchsify: no rank-one balance lowers the Poincaré rank at " +
+                                         (here.inf ? std::string("infinity") : print_text(here.p, "surface")) +
+                                         " (Moser-irreducible here, or a higher-rank projector is needed)");
+        M = bestM;
+        T = mat_mul(T, bestB);
+        cur = best;
+    }
+    for (auto& r : T)
+        for (auto& e : r) e = factor(together(e));
+    return {M, T};
+}
+
+std::pair<Mat, Mat> normalize(const Mat& A, const Expr& x, const Expr& eps) {
+    check_square(A, "normalize");
+    Context* ctx = x.ctx();
+    size_t n = A.size();
+    Mat M = A, T = identity(n, ctx);
+    ExprMap<Expr> at0{{eps, ctx->zero()}};
+    Num half(1, 2), mhalf(-1, 2);
+    for (int iter = 0;; ++iter) {
+        check_deadline();
+        if (iter > 64 * (int)n) throw UnsupportedDomainError("normalize: no progress after many balances");
+        auto sps = singular_points(M, x);
+        struct Side { Pt pt; std::vector<Expr> vec; };
+        std::vector<Side> low, high;  // right eigenvectors with λ(0) < -1/2, left ones with λ(0) >= 1/2
+        for (auto& sp : sps) {
+            if (sp.rank > 0) throw UnsupportedDomainError("normalize: the system is not Fuchsian (use fuchsify first)");
+            for (auto& e : eigen(sp.residue, ctx)) {
+                Expr l0 = together(substitute(e.lam, at0));
+                if (!is_number(l0))
+                    throw UnsupportedDomainError("normalize: the residue eigenvalue " + print_text(e.lam, "surface") +
+                                                 " is not a rational number at eps = 0");
+                if (num_of(l0).compare(mhalf) < 0)
+                    for (auto& u : e.right) low.push_back({{sp.point, sp.infinity}, u});
+                if (num_of(l0).compare(half) >= 0)
+                    for (auto& v : e.left) high.push_back({{sp.point, sp.infinity}, v});
+            }
+        }
+        if (low.empty() && high.empty()) break;
+        bool done = false;
+        for (auto& lo : low) {
+            for (auto& hi : high) {
+                if (same_pt(lo.pt, hi.pt)) continue;
+                Expr s = dot(hi.vec, lo.vec, ctx);
+                if (is_zero(s)) continue;
+                Mat P = projector(lo.vec, hi.vec, s);
+                M = balance_apply(M, P, lo.pt, hi.pt, x);
+                T = mat_mul(T, balance_matrix(P, lo.pt, hi.pt, x));
+                done = true;
+                break;
+            }
+            if (done) break;
+        }
+        if (done) continue;
+        // no compatible pair: move one unit through a regular point (Fuchsia's fallback)
+        Pt r = fresh_points(sps, ctx, 1)[0];
+        bool inf_singular = false;
+        for (auto& sp : sps) inf_singular = inf_singular || sp.infinity;
+        if (!inf_singular) r = Pt{ctx->zero(), true};
+        const Side& sd = !low.empty() ? low[0] : high[0];
+        std::vector<Expr> w;
+        for (auto& e : units(n, ctx))
+            if (!is_zero(dot(e, sd.vec, ctx))) { w = e; break; }
+        Mat P = !low.empty() ? projector(sd.vec, w, dot(w, sd.vec, ctx)) : projector(w, sd.vec, dot(sd.vec, w, ctx));
+        Pt a = !low.empty() ? sd.pt : r, b = !low.empty() ? r : sd.pt;
+        M = balance_apply(M, P, a, b, x);
+        T = mat_mul(T, balance_matrix(P, a, b, x));
+    }
+    for (auto& r : T)
+        for (auto& e : r) e = factor(together(e));
+    return {M, T};
+}
+
+std::pair<Mat, Mat> epsilon_form(const Mat& A, const Expr& x, const Expr& eps) {
+    auto [M1, T1] = fuchsify(A, x);
+    auto [M2, T2] = normalize(M1, x, eps);
+    Mat X = epsilon_factor(M2, x, eps);
+    Mat M3 = gauge_transform(M2, X, x);
+    Mat T = mat_mul(mat_mul(T1, T2), X);
+    for (auto& r : T)
+        for (auto& e : r) e = factor(together(e));
+    return {M3, T};
+}
+
 }  // namespace de
 }  // namespace wolfsymb

@@ -291,10 +291,14 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`factor_terms`](factor_terms.md) — pulls the rational content and the common monomial out of a sum: 6x² + 4x → 2x(3x + 2).
 - [`factorial`](factorial.md) — n! for a non-negative integer n; Gamma(n + 1) for a rational n.
 - [`fderiv`](fderiv.md) — the derivative of u of orders k1, k2, ... at the point (a1, a2, ...).
+- [`feynman_de.balance`](feynman_de.balance.md) — the balance (1 − P) + k(x) P, k = (x − x2)/(x − x1), for a projector P; x1 or x2 may be "infinity".
 - [`feynman_de.epsilon_factor`](feynman_de.epsilon_factor.md) — a constant gauge T(ε) with T^(−1) A T = ε S(x), for a Fuchsian system with normalised eigenvalues; raises when none exists.
+- [`feynman_de.epsilon_form`](feynman_de.epsilon_form.md) — (A′, T) with A′ = gauge_transform(A, T, x) = ε S(x) in d log form: fuchsify, normalize, then the constant ε-factorising gauge.
+- [`feynman_de.fuchsify`](feynman_de.fuchsify.md) — (A′, T) with A′ = gauge_transform(A, T, x) Fuchsian at every point, infinity included.
 - [`feynman_de.gauge_transform`](feynman_de.gauge_transform.md) — A' = T^(−1) A T − T^(−1) ∂_x T, the matrix of the system for J = T^(−1) I.
 - [`feynman_de.is_epsilon_form`](feynman_de.is_epsilon_form.md) — whether A = ε S(x) with S free of ε.
 - [`feynman_de.is_fuchsian`](feynman_de.is_fuchsian.md) — whether every singular point, infinity included, is a simple pole.
+- [`feynman_de.normalize`](feynman_de.normalize.md) — (A′, T) for a Fuchsian A, with every residue eigenvalue in [−1/2, 1/2) at eps = 0.
 - [`feynman_de.singular_points`](feynman_de.singular_points.md) — [(point or 'infinity', Poincaré rank, residue matrix)] for the finite poles (rational in the parameters) and infinity.
 - [`feynman_de.solve_canonical`](feynman_de.solve_canonical.md) — the solution of a canonical system ∂_x I = ε Σ M_i/(x − x_i) I through ε^n as Goncharov polylogarithms; boundary[k] is the regularised value of the ε^k part at x = 0.
 - [`fields`](fields.md) — the fields of the object as a list of rules a -> value.

@@ -556,6 +556,14 @@ class Session:
             return boolean(_core.de_is_epsilon_form(Mx(a["A"]), E(a["eps"])))
         if fn == "epsilon_factor":
             return mat(_core.de_epsilon_factor(Mx(a["A"]), E(a["x"]), E(a["eps"])))
+        if fn in ("fuchsify", "normalize", "epsilon_form"):
+            args = [Mx(a["A"]), E(a["x"])] + ([E(a["eps"])] if fn != "fuchsify" else [])
+            A2, T = getattr(_core, "de_" + fn)(*args)
+            return lst([mat(A2), mat(T)])
+        if fn == "balance":
+            pt = lambda t: (E("0"), True) if str(t) in ("Infinity", "DirectedInfinity[1]", "oo") else (E(t), False)
+            (p1, i1), (p2, i2) = pt(a["x1"]), pt(a["x2"])
+            return mat(_core.de_balance(Mx(a["P"]), p1, i1, p2, i2, E(a["x"])))
         if fn == "hpl_shuffle":
             return _mma(_core.hpl_shuffle_expand(E(a["expr"])))
         if fn == "hpl_at_one":

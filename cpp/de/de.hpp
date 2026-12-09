@@ -9,10 +9,16 @@
 //  - canonical systems ∂_x I = ε Σ_i M_i/(x - x_i) I solved order by order in ε as Goncharov polylogarithms:
 //    I^(k)(x) = Σ_{j<=k} Σ_{|w|=j} M_{w1} ... M_{wj} G(x_{w1}, ..., x_{wj}; x) c_(k-j), the base point x = 0
 //    (shuffle-regularised there, so c_k are the regularised boundary values at 0; Henn, arXiv:1304.1806).
-// Not yet: the balance transformations of Lee's algorithm that make a system Fuchsian and normalise its
-// eigenvalues (Fuchsia, Libra), several variables, numerical transport.
+//  - Lee's balances B = (1 - P) + k(x) P (P a projector, k = (x - x2)/(x - x1)): fuchsify lowers Poincaré ranks by
+//    rank-one balances P = u v^T/(v.u) with A0 u = 0 at the bad point and v invariant at the partner (or v A0 = 0, u
+//    invariant), chosen greedily; normalize moves residue eigenvalues into [-1/2, 1/2) at eps = 0 by balances
+//    between a right eigenvector (λ < -1/2) and a left one (λ >= 1/2) at two points (Lee, arXiv:1411.0911; Fuchsia,
+//    Gituliar-Magerya, arXiv:1701.04269); epsilon_form = fuchsify, normalize, epsilon_factor.
+// Not yet: the block-triangular reduction (needed when the constant factorisation fails for the whole matrix),
+// several variables, numerical transport.
 #pragma once
 
+#include <utility>
 #include <vector>
 
 #include "expr/expr.hpp"
@@ -39,6 +45,13 @@ Mat epsilon_factor(const Mat& A, const Expr& x, const Expr& eps);
 // The solution of ∂_x I = A I (A in ε-form, Fuchsian, poles at points rational in the parameters) through ε^order,
 // boundary[k] = the regularised value of I^(k) at x = 0. Result: one expression per component, Σ_k ε^k I^(k)(x).
 std::vector<Expr> solve_canonical(const Mat& A, const Expr& x, const Expr& eps, const Mat& boundary, int order);
+
+// The balance (1 - P) + k(x) P between x1 and x2 (either may be infinity).
+Mat balance(const Mat& P, const Expr& x1, bool x1_inf, const Expr& x2, bool x2_inf, const Expr& x);
+// (A', T) with A' = gauge_transform(A, T): A' Fuchsian; residue eigenvalues in [-1/2, 1/2) at eps = 0; ε-form.
+std::pair<Mat, Mat> fuchsify(const Mat& A, const Expr& x);
+std::pair<Mat, Mat> normalize(const Mat& A, const Expr& x, const Expr& eps);
+std::pair<Mat, Mat> epsilon_form(const Mat& A, const Expr& x, const Expr& eps);
 
 }  // namespace de
 }  // namespace wolfsymb

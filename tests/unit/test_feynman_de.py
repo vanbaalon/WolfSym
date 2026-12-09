@@ -23,3 +23,15 @@ def test_epsilon_factor_and_solution():
     assert is_epsilon_form(gauge_transform(A, epsilon_factor(A, x, eps), x), eps)
     sol = solve_canonical([[eps / (x - 1)]], x, eps, [[1], [0], [0]], 2)
     assert api.expand(sol[0] - (1 + eps * api.mpl(x, 1) + eps**2 * api.mpl(x, 1, 1))) == 0
+
+
+def test_lee_algorithm():
+    from wolfsymb.feynman_de import epsilon_form, fuchsify, normalize
+    A = [[eps / x, 0], [-1 / x**2, eps / (x + 1)]]
+    F, T = fuchsify(A, x)
+    assert is_fuchsian(F, x)
+    G = gauge_transform(BOX, [[x, 0, 0], [1 / (x + 1)**2, 1, 0], [0, 1 / x**2, 1 / (x - 3)]], x)
+    S, T = epsilon_form(G, x, eps)
+    assert is_epsilon_form(S, eps) and is_fuchsian(S, x)
+    N, _ = normalize([[(1 + eps) / x - (1 + eps) / (x - 1)]], x, eps)
+    assert api.expand(api.together(N[0][0] - (eps / x - eps / (x - 1)))) == 0

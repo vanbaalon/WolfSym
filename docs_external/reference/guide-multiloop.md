@@ -43,6 +43,10 @@ checks, the constant ε-factorising gauge, canonical solutions in multiple polyl
 - [`feynman_de.is_epsilon_form`](feynman_de.is_epsilon_form.md) — whether A = ε S(x) with S free of ε.
 - [`feynman_de.epsilon_factor`](feynman_de.epsilon_factor.md) — a constant gauge T(ε) with T^(−1) A T = ε S(x), for a Fuchsian system with normalised eigenvalues; raises when none exists.
 - [`feynman_de.solve_canonical`](feynman_de.solve_canonical.md) — the solution of a canonical system ∂_x I = ε Σ M_i/(x − x_i) I through ε^n as Goncharov polylogarithms; boundary[k] is the regularised value of the ε^k part at x = 0.
+- [`feynman_de.balance`](feynman_de.balance.md) — the balance (1 − P) + k(x) P, k = (x − x2)/(x − x1), for a projector P; x1 or x2 may be "infinity".
+- [`feynman_de.fuchsify`](feynman_de.fuchsify.md) — (A′, T) with A′ = gauge_transform(A, T, x) Fuchsian at every point, infinity included.
+- [`feynman_de.normalize`](feynman_de.normalize.md) — (A′, T) for a Fuchsian A, with every residue eigenvalue in [−1/2, 1/2) at eps = 0.
+- [`feynman_de.epsilon_form`](feynman_de.epsilon_form.md) — (A′, T) with A′ = gauge_transform(A, T, x) = ε S(x) in d log form: fuchsify, normalize, then the constant ε-factorising gauge.
 
 ## Harmonic polylogarithms
 

@@ -9,10 +9,12 @@ Matrices are lists of rows of expressions.
 >>> is_fuchsian(A, x), is_epsilon_form(A, eps)        # (True, True)
 >>> solve_canonical([[eps/(x - 1)]], x, eps, [[1], [0], [0]], 2)   # [1 + eps G(1; x) + eps^2 G(1, 1; x)]
 
-Methods: gauge transformations; singular points with Poincare rank and residues; the constant eps-factorising gauge
-of Lee's algorithm (arXiv:1411.0911); canonical solutions as Goncharov polylogarithms order by order in eps (Henn,
-arXiv:1304.1806). Lee's balance transformations (making a system Fuchsian, normalising eigenvalues) are not yet
-implemented.
+Methods: gauge transformations; singular points with Poincare rank and residues; Lee's algorithm (arXiv:1411.0911,
+as in Fuchsia, arXiv:1701.04269): balances that make a system Fuchsian and normalise its residue eigenvalues, and the
+constant eps-factorising gauge; canonical solutions as Goncharov polylogarithms order by order in eps (Henn,
+arXiv:1304.1806).
+
+>>> A2, T = epsilon_form(gauge_transform(A, [[x, 0, 0], [1/x, 1, 0], [0, 0, 1]], x), x, eps)   # back to eps-form
 """
 
 from __future__ import annotations
@@ -20,7 +22,8 @@ from __future__ import annotations
 from . import _core
 from .api import _as_expr
 
-__all__ = ["gauge_transform", "singular_points", "is_fuchsian", "is_epsilon_form", "epsilon_factor", "solve_canonical"]
+__all__ = ["gauge_transform", "singular_points", "is_fuchsian", "is_epsilon_form", "epsilon_factor", "solve_canonical",
+           "balance", "fuchsify", "normalize", "epsilon_form"]
 
 
 def _mat(A):
@@ -58,3 +61,31 @@ def solve_canonical(A, x, eps, boundary, order: int) -> list:
     """The solution of a canonical (eps-form, d log) system through eps^order as Goncharov polylogarithms
     G(x_w1, ..., x_wj; x) = mpl(x, ...); boundary[k] is the regularised value of the eps^k component at x = 0."""
     return list(_core.de_solve_canonical(_mat(A), _as_expr(x), _as_expr(eps), _mat(boundary), int(order)))
+
+
+def _point(p):
+    if p is None or (isinstance(p, str) and p.lower() in ("oo", "inf", "infinity")):
+        return _as_expr(0), True
+    return _as_expr(p), False
+
+
+def balance(P, x1, x2, x):
+    """The balance (1 - P) + k(x) P, k = (x - x2)/(x - x1), for a projector P (x1 or x2 may be "infinity"); it shifts
+    the residue eigenvalue of Im P by +1 at x1 and of the dual direction by -1 at x2."""
+    a, b = _point(x1), _point(x2)
+    return _core.de_balance(_mat(P), a[0], a[1], b[0], b[1], _as_expr(x))
+
+
+def fuchsify(A, x):
+    """(A', T) with A' = gauge_transform(A, T, x) Fuchsian at every point, by Lee's rank-one balances."""
+    return tuple(_core.de_fuchsify(_mat(A), _as_expr(x)))
+
+
+def normalize(A, x, eps):
+    """(A', T) for a Fuchsian A: every residue eigenvalue in [-1/2, 1/2) at eps = 0 (balances between points)."""
+    return tuple(_core.de_normalize(_mat(A), _as_expr(x), _as_expr(eps)))
+
+
+def epsilon_form(A, x, eps):
+    """(A', T) with A' = eps S(x) in d log form: fuchsify, normalize, then the constant eps-factorising gauge."""
+    return tuple(_core.de_epsilon_form(_mat(A), _as_expr(x), _as_expr(eps)))

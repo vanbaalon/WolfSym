@@ -210,3 +210,8 @@ def test_multiloop_ops(session):
     assert r["ok"] and r["output"] == "HPL[{0, 1}, x] - Pi^2/6", r
     r = session.handle({"op": "hep", "fn": "svhpl", "args": {"word": [1], "z": "z"}})
     assert r["ok"] and "Conjugate[z]" in r["output"], r
+
+
+def test_epsilon_form_op(session):
+    r = session.handle({"op": "hep", "fn": "epsilon_form", "args": {"A": [["eps/x", "0"], ["-1/x^2", "eps/(x + 1)"]], "x": "x", "eps": "eps"}})
+    assert r["ok"] and r["output"].startswith("{{{"), r

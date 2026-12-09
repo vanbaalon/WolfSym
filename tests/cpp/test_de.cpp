@@ -84,3 +84,50 @@ TEST_CASE("de: canonical solutions in G-functions", "[de]") {
     }
 }
 
+
+namespace {
+bool same_mat(const de::Mat& a, const de::Mat& b) {
+    for (size_t i = 0; i < a.size(); ++i)
+        for (size_t j = 0; j < a.size(); ++j)
+            if (!same(a[i][j], b[i][j])) return false;
+    return true;
+}
+}  // namespace
+
+TEST_CASE("de: balances make a system Fuchsian and normalised", "[de][balance]") {
+    // Henn's spurious-pole example: rank 1 at x = 0
+    auto A = M({{"eps/x", "0"}, {"-1/x^2", "eps/(x + 1)"}});
+    auto [F, T] = de::fuchsify(A, X());
+    CHECK(de::is_fuchsian(F, X()));
+    CHECK(same_mat(de::gauge_transform(A, T, X()), F));
+    auto [E2, T2] = de::epsilon_form(A, X(), E());
+    CHECK(de::is_epsilon_form(E2, E()));
+    CHECK(same_mat(de::gauge_transform(A, T2, X()), E2));
+    // a scalar equation with eigenvalues 1 + eps at 0 and -1 - eps at 1
+    auto s = M({{"(1 + eps)/x - (1 + eps)/(x - 1)"}});
+    auto [N, Tn] = de::normalize(s, X(), E());
+    CHECK(same(N[0][0], S("eps/x - eps/(x - 1)")));
+    CHECK(same_mat(de::gauge_transform(s, Tn, X()), N));
+    // irregular: exp(-1/x)
+    CHECK_THROWS(de::fuchsify(M({{"1/x^2"}}), X()));
+}
+
+TEST_CASE("de: epsilon_form recovers the disguised one-loop box", "[de][balance]") {
+    auto G = M({{"1", "0", "0"}, {"1/x", "1", "0"}, {"0", "x/(1 + x)", "x"}});
+    auto A = de::gauge_transform(box(), G, X());
+    CHECK_FALSE(de::is_fuchsian(A, X()));
+    auto [E3, T] = de::epsilon_form(A, X(), E());
+    CHECK(de::is_epsilon_form(E3, E()));
+    CHECK(de::is_fuchsian(E3, X()));
+    CHECK(same_mat(de::gauge_transform(A, T, X()), E3));
+}
+
+TEST_CASE("de: epsilon_form through double poles and a spurious singular point", "[de][balance]") {
+    auto G = M({{"x", "0", "0"}, {"1/(x + 1)^2", "1", "0"}, {"0", "1/x^2", "1/(x - 3)"}});
+    auto A = de::gauge_transform(box(), G, X());
+    CHECK_FALSE(de::is_fuchsian(A, X()));
+    auto [E3, T] = de::epsilon_form(A, X(), E());
+    CHECK(de::is_epsilon_form(E3, E()));
+    CHECK(de::is_fuchsian(E3, X()));
+    CHECK(same_mat(de::gauge_transform(A, T, X()), E3));
+}

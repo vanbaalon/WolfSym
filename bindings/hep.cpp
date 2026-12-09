@@ -88,6 +88,10 @@ void bind_hep(nb::module_& m) {
     m.def("de_is_epsilon_form", &de::is_epsilon_form, Release());
     m.def("de_epsilon_factor", &de::epsilon_factor, Release());
     m.def("de_solve_canonical", &de::solve_canonical, Release());
+    m.def("de_balance", &de::balance, Release());
+    m.def("de_fuchsify", &de::fuchsify, Release());
+    m.def("de_normalize", &de::normalize, Release());
+    m.def("de_epsilon_form", &de::epsilon_form, Release());
 
     m.def("hpl_shuffle_expand", &hpl_shuffle_expand, Release());
     m.def("hpl_at_one", &hpl_at_one, Release());
