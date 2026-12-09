@@ -302,6 +302,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`feynman_de.normalize`](feynman_de.normalize.md) — (A′, T) for a Fuchsian A, with every residue eigenvalue in [−1/2, 1/2) at eps = 0.
 - [`feynman_de.singular_points`](feynman_de.singular_points.md) — [(point or 'infinity', Poincaré rank, residue matrix)] for the finite poles (rational in the parameters) and infinity.
 - [`feynman_de.solve_canonical`](feynman_de.solve_canonical.md) — the solution of a canonical system ∂_x I = ε Σ M_i/(x − x_i) I through ε^n as Goncharov polylogarithms; boundary[k] is the regularised value of the ε^k part at x = 0.
+- [`feynman_de.transport`](feynman_de.transport.md) — the certified transport matrix T with I(end) = T I(start) along a polygonal path, as rows of complex balls.
 - [`fields`](fields.md) — the fields of the object as a list of rules a -> value.
 - [`find_fit`](find_fit.md) — Fit a real scalar model to (x,y) samples.
 - [`find_instance`](find_instance.md) — Return exact witnesses with explicit exhaustion and budget status.

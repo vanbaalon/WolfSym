@@ -5,6 +5,8 @@
 #include <map>
 
 #include "core/deadline.hpp"
+#include "holonomic/pfaffian.hpp"
+#include "holonomic/sources.hpp"
 #include "core/error.hpp"
 #include "expr/ops.hpp"
 #include "io/lower.hpp"
@@ -819,6 +821,83 @@ std::pair<Mat, Mat> epsilon_form(const Mat& A, const Expr& x, const Expr& eps) {
     for (auto& r : T)
         for (auto& e : r) e = factor(together(e));
     return {M, T};
+}
+
+Transport transport(const std::vector<Mat>& A, const std::vector<Expr>& vars, const std::vector<std::vector<Expr>>& path,
+                    const Mat& initial, long digits) {
+    namespace H = holo;
+    if (A.empty() || A.size() != vars.size())
+        throw UnsupportedDomainError("transport: one matrix per variable is needed");
+    for (auto& m : A) check_square(m, "transport");
+    Context* ctx = vars[0].ctx();
+    size_t n = A[0].size(), d = vars.size();
+    for (auto& m : A)
+        if (m.size() != n) throw UnsupportedDomainError("transport: the matrices have different sizes");
+    if (path.size() < 2) throw UnsupportedDomainError("transport: a path of at least two points is needed");
+    for (auto& pt : path)
+        if (pt.size() != d) throw UnsupportedDomainError("transport: each path point needs one coordinate per variable");
+    // common denominator
+    Expr D = ctx->one();
+    for (auto& m : A)
+        for (auto& r : m)
+            for (auto& e : r) {
+                if (is_zero(e)) continue;
+                Expr den = fraction(together(e)).second;
+                Expr g = gcd_poly(D, den);
+                D = expand(cancel(div(mul(D, den), g)));
+            }
+    auto mpoly = [&](const Expr& p) {
+        H::MPoly out;
+        for (auto& [ex, co] : coefficients(expand(p), vars)) {
+            if (!free_symbols(co).empty())
+                throw UnsupportedDomainError("transport: the coefficient " + print_text(co, "surface") +
+                                             " is not numeric (substitute values for eps and the parameters)");
+            std::vector<int> e2;
+            for (long k : ex) e2.push_back((int)k);
+            out.exps.push_back(e2);
+            out.coef.push_back(H::expr_source(co));
+        }
+        return out;
+    };
+    H::PfaffianSystem sys;
+    sys.nvars = (int)d;
+    sys.rank = (int)n;
+    sys.den = mpoly(D);
+    for (auto& m : A) {
+        std::vector<H::MPoly> entries;
+        for (auto& r : m)
+            for (auto& e : r) {
+                Expr num = is_zero(e) ? ctx->zero() : cancel(mul(e, D));
+                if (!is_zero(num) && !is_number(fraction(together(num)).second))
+                    throw UnsupportedDomainError("transport: internal error (entry not polynomial over the denominator)");
+                entries.push_back(mpoly(num));
+            }
+        sys.num.push_back(entries);
+    }
+    std::vector<std::vector<H::Source>> pts;
+    for (auto& pt : path) {
+        std::vector<H::Source> v;
+        for (auto& c : pt) v.push_back(H::expr_source(c));
+        pts.push_back(v);
+    }
+    std::vector<std::vector<H::Source>> right;
+    for (auto& r : initial) {
+        std::vector<H::Source> v;
+        for (auto& c : r) v.push_back(H::expr_source(c));
+        right.push_back(v);
+    }
+    if (!initial.empty() && initial.size() != n) throw UnsupportedDomainError("transport: initial data needs one row per component");
+    H::ConnectOptions opt;
+    opt.digits = digits;
+    auto R = H::pfaffian_transport(sys, pts, initial.empty() ? nullptr : &right, opt);
+    Transport out;
+    out.rows = R.matrix.rows;
+    out.cols = R.matrix.cols;
+    out.display = R.matrix.display;
+    out.dump = R.matrix.dump;
+    out.min_distance = R.min_distance;
+    out.prec = R.matrix.prec;
+    return out;
 }
 
 }  // namespace de

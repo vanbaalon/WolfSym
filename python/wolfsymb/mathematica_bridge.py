@@ -560,6 +560,22 @@ class Session:
             args = [Mx(a["A"]), E(a["x"])] + ([E(a["eps"])] if fn != "fuchsify" else [])
             A2, T = getattr(_core, "de_" + fn)(*args)
             return lst([mat(A2), mat(T)])
+        if fn == "transport":
+            mats = [Mx(m) for m in a["A"]]
+            r = _core.de_transport(mats, L(a["vars"]), [L(p) for p in a["path"]], Mx(a.get("initial", [])), int(a.get("digits", 30)))
+            import re
+
+            def num(t):  # "[m +/- r] + [m +/- r]*I" -> Mathematica numbers at the shown precision
+                parts = re.findall(r"\[([^\]]*)\]", t) or [t]
+                mids = []
+                for q in parts:
+                    m = q.split("+/-")[0].strip()
+                    mids.append("0" if m == "" else m.replace("e", "*^") + ("`" + str(len(m.replace("-", "").replace(".", ""))) if "." in m else ""))
+                if "*I" not in t:
+                    return mids[0]
+                return mids[0] + " + (" + mids[-1] + ")*I" if len(mids) > 1 else "(" + mids[0] + ")*I"
+            rows, cols = r["rows"], r["cols"]
+            return lst([lst([num(r["display"][i * cols + j]) for j in range(cols)]) for i in range(rows)])
         if fn == "block_triangular":
             P, sizes = _core.de_block_triangular(Mx(a["A"]))
             return lst([mat(P), lst([str(k) for k in sizes])])

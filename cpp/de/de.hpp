@@ -17,9 +17,13 @@
 //    For a block-triangular A (after the permutation of block_triangular) the diagonal blocks are reduced first,
 //    then the off-diagonal blocks made Fuchsian by I + d/(x - x0)^p with d + (ε/p)(a0 d - d c0) + b0/p = 0
 //    (Fuchsia), then ε is factored out of the whole matrix.
-// Not yet: several variables, numerical transport.
+//  - certified numerical transport of dI/dz_i = A_i(z) I (one or several variables, numeric parameters) along a
+//    polygonal path, through the Pfaffian kernel of cpp/holonomic (Taylor steps with rigorous tail bounds after
+//    Mezzarobba, arXiv:1607.01967).
+// Not yet: the symbolic reduction of systems in several variables.
 #pragma once
 
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -54,6 +58,16 @@ Mat balance(const Mat& P, const Expr& x1, bool x1_inf, const Expr& x2, bool x2_i
 std::pair<Mat, Mat> fuchsify(const Mat& A, const Expr& x);
 std::pair<Mat, Mat> normalize(const Mat& A, const Expr& x, const Expr& eps);
 std::pair<Mat, Mat> epsilon_form(const Mat& A, const Expr& x, const Expr& eps);
+struct Transport {
+    long rows = 0, cols = 0;
+    std::vector<std::string> display, dump;  // entries row by row ("re + im*I"; exact ball dumps)
+    std::vector<double> min_distance;        // per segment: a lower bound of the distance to the singular locus
+    long prec = 0;
+};
+// Y(end) = T Y(start) along path[0] -> path[1] -> ... (points of C^d); A[i] = A_i(vars), rational with numeric
+// coefficients; initial (rank x c, optional: empty) multiplies on the right.
+Transport transport(const std::vector<Mat>& A, const std::vector<Expr>& vars, const std::vector<std::vector<Expr>>& path,
+                    const Mat& initial, long digits);
 // (P, block sizes): a permutation P with P^-1 A P block-lower-triangular, the finest by the dependency graph.
 std::pair<Mat, std::vector<size_t>> block_triangular(const Mat& A);
 

@@ -215,3 +215,9 @@ def test_multiloop_ops(session):
 def test_epsilon_form_op(session):
     r = session.handle({"op": "hep", "fn": "epsilon_form", "args": {"A": [["eps/x", "0"], ["-1/x^2", "eps/(x + 1)"]], "x": "x", "eps": "eps"}})
     assert r["ok"] and r["output"].startswith("{{{"), r
+
+
+def test_transport_op(session):
+    r = session.handle({"op": "hep", "fn": "transport", "args": {"A": [[["0", "0"], ["1/x", "0"]]], "vars": ["x"],
+                        "path": [["1"], ["3"]], "digits": 20}})
+    assert r["ok"] and "1.09861228866810969" in r["output"], r

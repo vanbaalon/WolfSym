@@ -48,6 +48,7 @@ checks, the constant ε-factorising gauge, canonical solutions in multiple polyl
 - [`feynman_de.normalize`](feynman_de.normalize.md) — (A′, T) for a Fuchsian A, with every residue eigenvalue in [−1/2, 1/2) at eps = 0.
 - [`feynman_de.epsilon_form`](feynman_de.epsilon_form.md) — (A′, T) with A′ = gauge_transform(A, T, x) = ε S(x) in d log form: fuchsify, normalize, then the constant ε-factorising gauge.
 - [`feynman_de.block_triangular`](feynman_de.block_triangular.md) — (P, sizes): a permutation matrix with gauge_transform(A, P, x) block-lower-triangular, the finest blocks by the dependency graph (strongly connected components, Tarjan), and their sizes.
+- [`feynman_de.transport`](feynman_de.transport.md) — the certified transport matrix T with I(end) = T I(start) along a polygonal path, as rows of complex balls.
 
 ## Harmonic polylogarithms
 

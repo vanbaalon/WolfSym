@@ -23,7 +23,7 @@ from . import _core
 from .api import _as_expr
 
 __all__ = ["gauge_transform", "singular_points", "is_fuchsian", "is_epsilon_form", "epsilon_factor", "solve_canonical",
-           "balance", "fuchsify", "normalize", "epsilon_form", "block_triangular"]
+           "balance", "fuchsify", "normalize", "epsilon_form", "block_triangular", "transport"]
 
 
 def _mat(A):
@@ -97,3 +97,21 @@ def block_triangular(A):
     blocks, from the dependency graph), and the block sizes in order."""
     P, sizes = _core.de_block_triangular(_mat(A))
     return P, list(sizes)
+
+
+def transport(A, x, path, initial=None, digits: int = 30, values=None):
+    """Certified numerical transport of dI/dx = A(x) I along a polygonal path (a list of points; with several
+    variables, A and x are lists and each point a list of coordinates). values: substitutions for eps and other
+    parameters (they must be numeric). Returns T (or T @ initial) as a list of rows of CBall."""
+    from .api import substitute
+    from .hypergeom.continuation import CBall
+    multi = isinstance(x, (list, tuple))
+    mats = list(A) if multi else [A]
+    xs = list(x) if multi else [x]
+    if values:
+        mats = [[[substitute(_as_expr(e), values) for e in row] for row in m] for m in mats]
+    pts = [[_as_expr(c) for c in (p if multi else [p])] for p in path]
+    init = [] if initial is None else _mat(initial)
+    r = _core.de_transport([_mat(m) for m in mats], [_as_expr(v) for v in xs], pts, init, int(digits))
+    rows, cols = r["rows"], r["cols"]
+    return [[CBall.from_dump(r["dump"][i * cols + j]) for j in range(cols)] for i in range(rows)]

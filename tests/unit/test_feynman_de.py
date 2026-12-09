@@ -41,3 +41,12 @@ def test_block_triangular():
     from wolfsymb.feynman_de import block_triangular
     P, sizes = block_triangular(BOX)
     assert sizes == [1, 1, 1]
+
+
+def test_transport():
+    from wolfsymb.feynman_de import transport
+    T = transport([[0, 0], [1 / x, 0]], x, [1, 3], digits=20)
+    assert abs(complex(T[1][0]) - 1.0986122886681098) < 1e-14
+    # x^eps at eps = 1/3 around the origin through the upper half plane
+    U = transport([[eps / x]], x, [1, api.parse("I"), -1], digits=20, values={eps: api.parse("1/3")})
+    assert abs(complex(U[0][0]) - complex(0.5, 0.8660254037844386)) < 1e-14

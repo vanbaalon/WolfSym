@@ -62,7 +62,7 @@ INTERSECTION_CREDITS = """
   [arXiv:1308.6676](https://arxiv.org/abs/1308.6676).
 """
 
-DESETUP = ("from wolfsymb import symbols\nfrom wolfsymb.feynman_de import *\nx, eps = symbols('x eps')\n"
+DESETUP = ("from wolfsymb import symbols, rational, I\nfrom wolfsymb.feynman_de import *\nx, eps = symbols('x eps')\n"
            "box = [[-eps/x, 0, 0], [0, 0, 0], [-2*eps/x + 2*eps/(1 + x), 2*eps/(1 + x), -eps/x + eps/(1 + x)]]\n")
 
 DE_CREDITS = """
@@ -76,7 +76,10 @@ DE_CREDITS = """
   [arXiv:1701.04269](https://arxiv.org/abs/1701.04269) (the balances, Fuchsification and normalisation follow Fuchsia's
   algorithm); *epsilon*, M. Prausa, [arXiv:1701.00725](https://arxiv.org/abs/1701.00725);
   *CANONICA*, C. Meyer, [arXiv:1611.01087](https://arxiv.org/abs/1611.01087), [arXiv:1705.06252](https://arxiv.org/abs/1705.06252).
-- Numerical solution (not yet here): F. Moriello, [arXiv:1907.13234](https://arxiv.org/abs/1907.13234); *DiffExp*,
+- Certified numerical transport (implemented here on the Pfaffian kernel of the hypergeometric engine): M. Mezzarobba,
+  *Rigorous multiple-precision evaluation of D-finite functions*, [arXiv:1607.01967](https://arxiv.org/abs/1607.01967),
+  and *NumGfun*, [arXiv:1002.3077](https://arxiv.org/abs/1002.3077); FLINT/Arb ball arithmetic (F. Johansson).
+- Other numerical approaches to Feynman DEs: F. Moriello, [arXiv:1907.13234](https://arxiv.org/abs/1907.13234); *DiffExp*,
   M. Hidding, [arXiv:2006.05510](https://arxiv.org/abs/2006.05510); *AMFlow*, X. Liu, Y.-Q. Ma,
   [arXiv:2201.11669](https://arxiv.org/abs/2201.11669); M. Mezzarobba, [arXiv:1607.01967](https://arxiv.org/abs/1607.01967).
 """
@@ -123,7 +126,7 @@ checks, the constant ε-factorising gauge, canonical solutions in multiple polyl
                                     "feynman_de.is_epsilon_form", "feynman_de.epsilon_factor",
                                     "feynman_de.solve_canonical", "feynman_de.balance", "feynman_de.fuchsify",
                                     "feynman_de.normalize", "feynman_de.epsilon_form",
-                                    "feynman_de.block_triangular"]),
+                                    "feynman_de.block_triangular", "feynman_de.transport"]),
         ("Harmonic polylogarithms", ["hpl_algebra.shuffle_expand", "hpl_algebra.at_one", "hpl_algebra.transform",
                                      "hpl_algebra.series", "hpl_algebra.svhpl"]),
     ],
@@ -365,4 +368,14 @@ ENTRIES += [
           examples={"Basic examples": ["P, sizes = block_triangular(box)\nsizes"]},
           algorithms=DE_CREDITS,
           related=["feynman_de.epsilon_form"], guides=["multiloop"]),
+    entry("feynman_de.transport", module="wolfsymb.feynman_de", setup=DESETUP,
+          usage=[("transport(A, x, path, initial=None, digits=30, values=None)", "the certified transport matrix T with I(end) = T I(start) along a polygonal path, as rows of complex balls."),
+                 ("transport([A1, A2, ...], [x, y, ...], [[x0, y0], [x1, y1], ...])", "the same for a Pfaffian system ∂I/∂x_i = A_i I in several variables.")],
+          details=["The system is put over a common denominator and integrated by Taylor steps inside the discs of convergence, with a rigorous tail bound from the residual (Cauchy majorants), in ball arithmetic with precision raised until `digits` digits are certified.",
+                   "Parameters such as ε must be given numeric values (values={eps: rational(1, 3)}); for the ε-expansion transport the ε-form solution order by order, or transport at several ε values.",
+                   "Paths fix the branch: going around a singular point gives the monodromy. A segment through a singular point is refused."],
+          examples={"Basic examples": ["transport([[0, 0], [1/x, 0]], x, [1, 3], digits=20)",
+                                       "# x^ε around the origin through the upper half plane\ntransport([[eps/x]], x, [1, I, -1], digits=20, values={eps: rational(1, 3)})"]},
+          algorithms=DE_CREDITS,
+          related=["feynman_de.solve_canonical"], guides=["multiloop"]),
 ]

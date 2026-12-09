@@ -77,6 +77,7 @@ WSNormalize::usage = "WSNormalize[A, x, eps] is {A', T} for a Fuchsian A with ev
 WSEpsilonForm::usage = "WSEpsilonForm[A, x, eps] is {A', T} with A' = eps S(x) in dlog form (Lee's algorithm: WSFuchsify, WSNormalize, WSEpsilonFactor).";
 WSBalance::usage = "WSBalance[P, x1, x2, x] is the balance (1 - P) + (x - x2)/(x - x1) P for a projector P (x1 or x2 may be Infinity).";
 WSBlockTriangular::usage = "WSBlockTriangular[A] is {P, sizes}: a permutation matrix P with WSGaugeTransform[A, P, x] block-lower-triangular and the block sizes.";
+WSTransport::usage = "WSTransport[A, x, path, opts] is the certified transport matrix T with I(end) = T I(start) of D[I, x] = A I along the polygonal path {x0, x1, ...}; for several variables A = {A1, A2, ...}, x = {x, y, ...} and points {x0, y0}. Options: \"Digits\" (30), \"Initial\" (a matrix multiplied on the right). eps and other parameters must have numeric values.";
 WSHPLShuffle::usage = "WSHPLShuffle[expr] writes products of HPLs with the same argument (and the Log[x], Log[1 \[PlusMinus] x] they multiply) as sums of HPLs by the shuffle product.";
 WSHPLAtOne::usage = "WSHPLAtOne[{a1, ..., an}] is HPL[{a1, ..., an}, 1] in MZVs and alternating Euler sums, shuffle-regularised (H[0; 1] = H[1; 1] = 0).";
 WSHPLTransform::usage = "WSHPLTransform[{a1, ..., an}, x, kind] is HPL[{a1, ..., an}, f[x]] as HPLs of x with MZV constants, for kind \"1-x\" (letters 0, 1), \"-x\" or \"(1-x)/(1+x)\".";
@@ -416,6 +417,11 @@ WSFuchsify[A_List, x_] := hep["fuchsify", <|"A" -> txtM[A], "x" -> exprText[x]|>
 WSNormalize[A_List, x_, eps_] := hep["normalize", <|"A" -> txtM[A], "x" -> exprText[x], "eps" -> exprText[eps]|>];
 WSEpsilonForm[A_List, x_, eps_] := hep["epsilon_form", <|"A" -> txtM[A], "x" -> exprText[x], "eps" -> exprText[eps]|>];
 WSBalance[P_List, x1_, x2_, x_] := hep["balance", <|"P" -> txtM[P], "x1" -> exprText[x1], "x2" -> exprText[x2], "x" -> exprText[x]|>];
+
+Options[WSTransport] = {"Digits" -> 30, "Initial" -> {}};
+WSTransport[A_List, x_List, path_List, OptionsPattern[]] :=
+  hep["transport", <|"A" -> (txtM /@ A), "vars" -> txt[x], "path" -> (txt /@ path), "initial" -> txtM[OptionValue["Initial"]], "digits" -> OptionValue["Digits"]|>];
+WSTransport[A_List, x_, path_List, opts : OptionsPattern[]] := WSTransport[{A}, {x}, List /@ path, opts];
 
 WSBlockTriangular[A_List] := hep["block_triangular", <|"A" -> txtM[A]|>];
 

@@ -154,3 +154,20 @@ TEST_CASE("de: block-triangular reduction", "[de][balance]") {
     CHECK(de::is_fuchsian(E4, X()));
     CHECK(same_mat(de::gauge_transform(A2, T, X()), E4));
 }
+
+TEST_CASE("de: certified transport", "[de][transport]") {
+    // dI/dx = [[0, 0], [1/x, 0]] I: T(1 -> 3) = [[1, 0], [log 3, 1]]
+    auto T = de::transport({M({{"0", "0"}, {"1/x", "0"}})}, {X()}, {{S("1")}, {S("3")}}, {}, 25);
+    REQUIRE(T.rows == 2);
+    CHECK(T.display[2].rfind("[1.098612288668109691395245", 0) == 0);
+    // x^eps with eps = 1/3, around the pole at 0 through the upper half plane: 1 -> I -> -1 gives e^(i pi/3)
+    auto U = de::transport({M({{"(1/3)/x"}})}, {X()}, {{S("1")}, {S("I")}, {S("-1")}}, {}, 20);
+    CHECK(U.display[0].rfind("[0.5000000000000000000", 0) == 0);
+    CHECK(U.display[0].find("0.8660254037844386467") != std::string::npos);
+    // two variables: d/dx = a/x, d/dy = b/y (I = x^a y^b), a = 1/2, b = 1
+    auto V = de::transport({M({{"(1/2)/x"}}), M({{"1/y"}})}, {X(), S("y")}, {{S("1"), S("1")}, {S("4"), S("3")}},
+                           {{S("2")}}, 20);
+    CHECK(V.display[0].rfind("[12.000000000000000000", 0) == 0);
+    // parameters must be numeric
+    CHECK_THROWS(de::transport({M({{"eps/x"}})}, {X()}, {{S("1")}, {S("2")}}, {}, 20));
+}

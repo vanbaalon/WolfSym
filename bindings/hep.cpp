@@ -93,6 +93,22 @@ void bind_hep(nb::module_& m) {
     m.def("de_normalize", &de::normalize, Release());
     m.def("de_epsilon_form", &de::epsilon_form, Release());
     m.def("de_block_triangular", &de::block_triangular, Release());
+    m.def("de_transport", [](const std::vector<de::Mat>& A, const std::vector<Expr>& vars,
+                             const std::vector<std::vector<Expr>>& path, const de::Mat& initial, long digits) {
+        de::Transport t;
+        {
+            nb::gil_scoped_release r;
+            t = de::transport(A, vars, path, initial, digits);
+        }
+        nb::dict d;
+        d["rows"] = t.rows;
+        d["cols"] = t.cols;
+        d["display"] = t.display;
+        d["dump"] = t.dump;
+        d["min_distance"] = t.min_distance;
+        d["prec"] = t.prec;
+        return d;
+    });
 
     m.def("hpl_shuffle_expand", &hpl_shuffle_expand, Release());
     m.def("hpl_at_one", &hpl_at_one, Release());
