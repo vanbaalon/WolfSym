@@ -9,6 +9,7 @@
 #include "core/deadline.hpp"
 #include "ibp/ibp.hpp"
 #include "symbols/symbol.hpp"
+#include "intersection/intersection.hpp"
 
 namespace nb = nanobind;
 using namespace wolfsymb;
@@ -58,4 +59,12 @@ void bind_hep(nb::module_& m) {
     m.def("symbol_shuffle", &symbols::symbol_shuffle, Release());
     m.def("symbol_integrable_dimensions", &symbols::integrable_dimensions, nb::arg("letters"), nb::arg("max_weight"),
           nb::arg("first_entries") = std::vector<Expr>{}, Release());
+
+    // ---------------------------------------------------------------- intersection numbers
+    m.def("twisted_dlog", &intersection::dlog_twist, Release());
+    m.def("intersection_number", &intersection::intersection_number, Release());
+    m.def("intersection_matrix", &intersection::intersection_matrix, Release());
+    m.def("intersection_decompose", &intersection::decompose, Release());
+    m.def("intersection_connection", &intersection::connection_matrix, Release());
+    m.def("intersection_critical_points", &intersection::critical_points, Release());
 }

@@ -46,14 +46,30 @@ SYMBOL_CREDITS = """
   *HyperInt*, E. Panzer, [arXiv:1403.3385](https://arxiv.org/abs/1403.3385).
 """
 
+INTSETUP = "from wolfsymb import symbols\nfrom wolfsymb.intersection import *\nz, a, b, c, x = symbols('z a b c x')\nw = twisted_dlog(z**a * (z - 1)**b, z)\n"
+
+INTERSECTION_CREDITS = """
+- Intersection numbers of twisted cocycles: K. Cho, K. Matsumoto, *Intersection theory for twisted cohomologies and
+  twisted Riemann's period relations I*, Nagoya Math. J. 139 (1995) 67; K. Matsumoto, Osaka J. Math. 35 (1998) 873.
+- Feynman integrals: P. Mastrolia, S. Mizera, *Feynman integrals and intersection theory*,
+  [arXiv:1810.03818](https://arxiv.org/abs/1810.03818) (normalisation used here, without 2πi);
+  H. Frellesvig, F. Gasparotto, S. Laporta, M. K. Mandal, P. Mastrolia, L. Mattiazzi, S. Mizera,
+  [arXiv:1901.11510](https://arxiv.org/abs/1901.11510), [arXiv:1907.02000](https://arxiv.org/abs/1907.02000),
+  [arXiv:2008.04823](https://arxiv.org/abs/2008.04823); S. Weinzierl, [arXiv:2002.01930](https://arxiv.org/abs/2002.01930);
+  G. Fontana, T. Peraro, [arXiv:2304.14336](https://arxiv.org/abs/2304.14336); G. Brunello, V. Chestnov, G. Crisanti,
+  H. Frellesvig, M. K. Mandal, P. Mastrolia, [arXiv:2401.01897](https://arxiv.org/abs/2401.01897).
+- Number of master integrals from critical points: R. N. Lee, A. A. Pomeransky,
+  [arXiv:1308.6676](https://arxiv.org/abs/1308.6676).
+"""
+
 GUIDE = dict(
     name="multiloop",
     title="Multiloop Feynman integrals",
     summary="""
 Tools for multiloop computations in quantum field theory: integration-by-parts reduction of Feynman integrals to
 master integrals, Symanzik polynomials and scaleless sectors; symbol calculus for multiple polylogarithms and the
-dimensions of integrable function spaces. Intersection numbers of twisted cohomology and canonical differential
-equations are being added.
+dimensions of integrable function spaces; intersection numbers of twisted cohomology (decomposition into masters,
+differential equations). Canonical differential equations are being added.
 """,
     sections=[
         ("IBP reduction", ["ibp.Family", "ibp.Family.reduce", "ibp.Family.sector_is_zero", "ibp.Family.symanzik"]),
@@ -61,6 +77,9 @@ equations are being added.
                              "symbol_calculus.integrability_failures", "symbol_calculus.is_integrable",
                              "symbol_calculus.symbol_derivative", "symbol_calculus.last_entries",
                              "symbol_calculus.symbol_shuffle", "symbol_calculus.integrable_dimensions"]),
+        ("Intersection numbers", ["intersection.twisted_dlog", "intersection.intersection_number",
+                                  "intersection.intersection_matrix", "intersection.decompose",
+                                  "intersection.connection_matrix", "intersection.count_masters"]),
     ],
     tutorial="""
 ```python
@@ -163,4 +182,39 @@ ENTRIES += [
                     "Scope": ["yu, yv, yw = symbols('yu yv yw')\nu = yu*(1 - yv)*(1 - yw)/((1 - yu*yv)*(1 - yu*yw))\nv = yv*(1 - yw)*(1 - yu)/((1 - yv*yw)*(1 - yv*yu))\nw = yw*(1 - yu)*(1 - yv)/((1 - yw*yu)*(1 - yw*yv))\n# the hexagon alphabet: 3, 9, 26 (Dixon et al.)\nintegrable_dimensions([u, v, w, 1 - u, 1 - v, 1 - w, yu, yv, yw], 3, [u, v, w])"]},
           algorithms=SYMBOL_CREDITS,
           related=["symbol_calculus.integrability_failures"], guides=["multiloop"]),
+]
+
+ENTRIES += [
+    entry("intersection.twisted_dlog", module="wolfsymb.intersection", setup=INTSETUP,
+          usage=[("twisted_dlog(u, z)", "ω = ∂_z log u for a twist u = Π P_i^γ_i.")],
+          examples={"Basic examples": ["twisted_dlog(z**a * (z - 1)**b * (z - x)**c, z)"]},
+          related=["intersection.intersection_number"], guides=["multiloop"]),
+    entry("intersection.intersection_number", module="wolfsymb.intersection", setup=INTSETUP,
+          usage=[("intersection_number(omega, phi_L, phi_R, z)", "⟨φ_L|φ_R⟩ for the twist with d log u = ω dz; forms by their coefficient of dz.")],
+          details=["Σ over the poles p of ω and ∞ of Res_p(ψ_p φ_R) with ∇_ω ψ_p = φ_L solved as a Laurent series ((k + Res ω) c_k = f_(k−1) − Σ_j w_j c_(k−1−j)); normalisation of Mastrolia–Mizera (no 2πi); the right form lives in the dual cohomology (twist 1/u).",
+                   "Coefficients are rational functions of the parameters; poles must be rational in them (algebraic poles are refused), and the exponents at poles must not be integers (regulate them)."],
+          examples={"Basic examples": ["intersection_number(w, 1/z, 1/z, z)", "intersection_number(w, 1/z, 1/(z - 1), z)",
+                                       "intersection_number(w, 1/z**2, 1/z, z)"]},
+          algorithms=INTERSECTION_CREDITS,
+          related=["intersection.intersection_matrix", "intersection.decompose"], guides=["multiloop"]),
+    entry("intersection.intersection_matrix", module="wolfsymb.intersection", setup=INTSETUP,
+          usage=[("intersection_matrix(omega, left, right, z)", "the matrix C_ij = ⟨e_i|h_j⟩.")],
+          examples={"Basic examples": ["D, s, r = symbols('D s r')\nW = (D - 5)*z*(2*z**2 - s**2 - r**2)/((z**2 - s**2)*(z**2 - r**2))\nphi = [1/(z + r) - 1/(z + s), 1/(z + s) - 1/(z - s), 1/(z - s) - 1/(z - r)]\n# Mastrolia–Mizera: 2/(D - 5) [[2,-1,0],[-1,2,-1],[0,-1,2]]\nintersection_matrix(W, phi, phi, z)"]},
+          algorithms=INTERSECTION_CREDITS,
+          related=["intersection.intersection_number"], guides=["multiloop"]),
+    entry("intersection.decompose", module="wolfsymb.intersection", setup=INTSETUP,
+          usage=[("decompose(omega, phi, left, right, z)", "the coefficients c with φ = Σ c_i e_i in twisted cohomology: c = ⟨φ|h⟩ C^(−1) (the master decomposition).")],
+          examples={"Basic examples": ["decompose(w, 1/(z - 1), [1/z], [1/z], z)", "decompose(w, 1/z**2, [1/z], [1/z], z)"]},
+          algorithms=INTERSECTION_CREDITS,
+          related=["intersection.intersection_matrix"], guides=["multiloop"]),
+    entry("intersection.connection_matrix", module="wolfsymb.intersection", setup=INTSETUP,
+          usage=[("connection_matrix(u, left, right, z, x)", "Ω with ∂_x e_i = Σ_j Ω_ij e_j for the twist u(z, x): Ω = ⟨(∂_x + ω_x) e|h⟩ C^(−1), the differential equation of the integrals.")],
+          examples={"Basic examples": ["connection_matrix(z**a * (z - 1)**b * (z - x)**c, [1/z, 1/(z - 1)], [1/z, 1/(z - 1)], z, x)"]},
+          algorithms=INTERSECTION_CREDITS,
+          related=["intersection.decompose"], guides=["multiloop"]),
+    entry("intersection.count_masters", module="wolfsymb.intersection", setup=INTSETUP,
+          usage=[("count_masters(omega, z)", "the dimension of the twisted cohomology: the number of solutions of ω = 0 (Lee–Pomeransky).")],
+          examples={"Basic examples": ["count_masters(w, z)", "count_masters(twisted_dlog(z**a * (z - 1)**b * (z - x)**c, z), z)"]},
+          algorithms=INTERSECTION_CREDITS,
+          related=["intersection.intersection_number"], guides=["multiloop"]),
 ]

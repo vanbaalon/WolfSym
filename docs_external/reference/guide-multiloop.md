@@ -2,8 +2,8 @@
 
 Tools for multiloop computations in quantum field theory: integration-by-parts reduction of Feynman integrals to
 master integrals, Symanzik polynomials and scaleless sectors; symbol calculus for multiple polylogarithms and the
-dimensions of integrable function spaces. Intersection numbers of twisted cohomology and canonical differential
-equations are being added.
+dimensions of integrable function spaces; intersection numbers of twisted cohomology (decomposition into masters,
+differential equations). Canonical differential equations are being added.
 
 ## IBP reduction
 
@@ -23,6 +23,15 @@ equations are being added.
 - [`symbol_calculus.last_entries`](symbol_calculus.last_entries.md) — the {n−1, 1} coproduct: [(last letter, symbol of weight n − 1)].
 - [`symbol_calculus.symbol_shuffle`](symbol_calculus.symbol_shuffle.md) — the shuffle product of two symbols (the symbol of a product).
 - [`symbol_calculus.integrable_dimensions`](symbol_calculus.integrable_dimensions.md) — dimensions of the spaces of integrable symbols of weights 1…w over the letters.
+
+## Intersection numbers
+
+- [`intersection.twisted_dlog`](intersection.twisted_dlog.md) — ω = ∂_z log u for a twist u = Π P_i^γ_i.
+- [`intersection.intersection_number`](intersection.intersection_number.md) — ⟨φ_L|φ_R⟩ for the twist with d log u = ω dz; forms by their coefficient of dz.
+- [`intersection.intersection_matrix`](intersection.intersection_matrix.md) — the matrix C_ij = ⟨e_i|h_j⟩.
+- [`intersection.decompose`](intersection.decompose.md) — the coefficients c with φ = Σ c_i e_i in twisted cohomology: c = ⟨φ|h⟩ C^(−1) (the master decomposition).
+- [`intersection.connection_matrix`](intersection.connection_matrix.md) — Ω with ∂_x e_i = Σ_j Ω_ij e_j for the twist u(z, x): Ω = ⟨(∂_x + ω_x) e|h⟩ C^(−1), the differential equation of the integrals.
+- [`intersection.count_masters`](intersection.count_masters.md) — the dimension of the twisted cohomology: the number of solutions of ω = 0 (Lee–Pomeransky).
 
 ## Tutorial
 

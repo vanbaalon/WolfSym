@@ -466,6 +466,12 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`interpolation`](interpolation.md) — Construct a one-dimensional interpolant with a declared polynomial method.
 - [`interrupt_all`](interrupt_all.md) — makes every running kernel operation, in any thread, stop at its next check.
 - [`intersection`](intersection.md) — the sorted distinct elements common to all the lists.
+- [`intersection.connection_matrix`](intersection.connection_matrix.md) — Ω with ∂_x e_i = Σ_j Ω_ij e_j for the twist u(z, x): Ω = ⟨(∂_x + ω_x) e|h⟩ C^(−1), the differential equation of the integrals.
+- [`intersection.count_masters`](intersection.count_masters.md) — the dimension of the twisted cohomology: the number of solutions of ω = 0 (Lee–Pomeransky).
+- [`intersection.decompose`](intersection.decompose.md) — the coefficients c with φ = Σ c_i e_i in twisted cohomology: c = ⟨φ|h⟩ C^(−1) (the master decomposition).
+- [`intersection.intersection_matrix`](intersection.intersection_matrix.md) — the matrix C_ij = ⟨e_i|h_j⟩.
+- [`intersection.intersection_number`](intersection.intersection_number.md) — ⟨φ_L|φ_R⟩ for the twist with d log u = ω dz; forms by their coefficient of dz.
+- [`intersection.twisted_dlog`](intersection.twisted_dlog.md) — ω = ∂_z log u for a twist u = Π P_i^γ_i.
 - [`inverse`](inverse.md) — the inverse of a square matrix of expressions (a list of rows).
 - [`inverse_branch`](inverse_branch.md) — Prepare a scalar inverse on a declared smooth real monotone branch, with implicit derivatives.
 - [`inverse_fourier_transform`](inverse_fourier_transform.md) — sqrt(|b|/(2 pi)^(1+a)) integral of F(k) exp(-i b k x) dk (Mathematica's InverseFourierTransform).

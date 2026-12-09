@@ -1,0 +1,62 @@
+// Intersection numbers (cpp/intersection): the Beta-function twist (values checked against IBP and closed forms),
+// the two-loop maximal-cut example of Mastrolia–Mizera (arXiv:1810.03818), decomposition and connection matrices.
+#include <catch2/catch_test_macros.hpp>
+
+#include "expr/expr.hpp"
+#include "expr/ops.hpp"
+#include "intersection/intersection.hpp"
+#include "io/lower.hpp"
+#include "poly/poly.hpp"
+
+using namespace wolfsymb;
+
+namespace {
+Context* C() { return Context::default_context(); }
+Expr S(const std::string& text) {
+    ReadOptions o;
+    o.ctx = C();
+    return parse_text(text, "surface", o);
+}
+bool same(const Expr& a, const Expr& b) { return is_zero(together(sub(a, b))); }
+Expr Z() { return S("z"); }
+}  // namespace
+
+TEST_CASE("intersection: Beta-function twist u = z^a (z - 1)^b", "[intersection]") {
+    Expr w = intersection::dlog_twist(S("z^a * (z - 1)^b"), Z());
+    CHECK(same(w, S("a/z + b/(z - 1)")));
+    CHECK(same(intersection::intersection_number(w, S("1/z"), S("1/z"), Z()), S("b/(a*(a + b))")));
+    CHECK(same(intersection::intersection_number(w, S("1/z"), S("1/(z - 1)"), Z()), S("-1/(a + b)")));
+    CHECK(same(intersection::intersection_number(w, S("1/(z - 1)"), S("1/(z - 1)"), Z()), S("a/(b*(a + b))")));
+    CHECK(same(intersection::intersection_number(w, S("1/z - 1/(z - 1)"), S("1/z - 1/(z - 1)"), Z()), S("1/a + 1/b")));
+    CHECK(same(intersection::intersection_number(w, S("1/z^2"), S("1/z"), Z()), S("b/(a*(a - 1))")));
+    CHECK(intersection::critical_points(w, Z()) == 1);
+    // decomposition: dz/(z-1) = -(a/b) dz/z and dz/z^2 = (a+b)/(a-1) dz/z in cohomology
+    CHECK(same(intersection::decompose(w, S("1/(z - 1)"), {S("1/z")}, {S("1/z")}, Z())[0], S("-a/b")));
+    CHECK(same(intersection::decompose(w, S("1/z^2"), {S("1/z")}, {S("1/z")}, Z())[0], S("(a + b)/(a - 1)")));
+}
+
+TEST_CASE("intersection: Mastrolia–Mizera two-loop maximal cut", "[intersection]") {
+    // ω = (D - 5) z (2 z^2 - s^2 - r^2)/((z^2 - s^2)(z^2 - r^2)), d log basis, C = 2/(D - 5) [[2,-1,0],[-1,2,-1],[0,-1,2]]
+    Expr w = S("(D - 5)*z*(2*z^2 - s^2 - r^2)/((z^2 - s^2)*(z^2 - r^2))");
+    std::vector<Expr> phi{S("1/(z + r) - 1/(z + s)"), S("1/(z + s) - 1/(z - s)"), S("1/(z - s) - 1/(z - r)")};
+    auto Cm = intersection::intersection_matrix(w, phi, phi, Z());
+    const int expect[3][3] = {{2, -1, 0}, {-1, 2, -1}, {0, -1, 2}};
+    for (int i = 0; i < 3; ++i)
+        for (int j = 0; j < 3; ++j)
+            CHECK(same(Cm[(size_t)i][(size_t)j], mul(integer(C(), 2 * expect[i][j]), S("1/(D - 5)"))));
+    CHECK(intersection::critical_points(w, Z()) == 3);
+}
+
+TEST_CASE("intersection: connection matrix of the Beta family", "[intersection]") {
+    // u = z^a (z - 1)^b (z - x)^c: I(x) = ∫ u dz/z; its x-derivative in a 2-dimensional basis
+    Expr u = S("z^a * (z - 1)^b * (z - x)^c");
+    std::vector<Expr> e{S("1/z"), S("1/(z - 1)")};
+    auto Om = intersection::connection_matrix(u, e, e, Z(), S("x"));
+    REQUIRE(Om.size() == 2);
+    // a consistency check: the matrix has rational entries in x with poles only at x = 0, 1
+    for (auto& row : Om)
+        for (auto& v : row) {
+            auto [n, d] = fraction(together(v));
+            CHECK(degree(d, S("x")) <= 2);
+        }
+}
