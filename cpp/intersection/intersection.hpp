@@ -35,6 +35,17 @@ std::vector<Expr> decompose(const Expr& omega, const Expr& phi, const std::vecto
 // The connection matrix Ω for ∂_x e_i = Σ_j Ω_ij e_j: Ω = <(∂_x + ω_x) e | h> C^-1, with ω_x = ∂_x log u.
 std::vector<std::vector<Expr>> connection_matrix(const Expr& u, const std::vector<Expr>& left,
                                                  const std::vector<Expr>& right, const Expr& z, const Expr& x);
+// Two variables by recursive fibration (Mizera 1711.00469; Frellesvig, Gasparotto, Laporta, Mandal, Mastrolia,
+// Mattiazzi, Mizera 1910.11852): forms φ(z1, z2) dz1 ∧ dz2, inner bases e_i, h_j in z2 (z1 a parameter) with
+// C = <e|h>, connection Ω in z1; φ_L = Σ φ_i e_i, v_j = <e_j|φ_R>, and <φ_L|φ_R> = Σ_p Res_(z1 = p) ψ·v with
+// ∂ψ + ψ Ω = φ (Laurent ansatz at each pole of Ω, φ, v and at ∞; higher-order poles of Ω allowed when the
+// leading matrix is invertible). Outer poles must be rational in the parameters.
+Expr intersection_number_2(const Expr& u, const Expr& phi_left, const Expr& phi_right, const Expr& z1, const Expr& z2,
+                           const std::vector<Expr>& inner_left, const std::vector<Expr>& inner_right);
+// φ = Σ c_i e_i for two-variable bases e (left), h (right): c = <φ|h> C^-1.
+std::vector<Expr> decompose_2(const Expr& u, const Expr& phi, const std::vector<Expr>& left, const std::vector<Expr>& right,
+                              const Expr& z1, const Expr& z2, const std::vector<Expr>& inner_left,
+                              const std::vector<Expr>& inner_right);
 // The number of master integrals: the number of solutions of ω̂ = 0 (critical points of log u; Lee–Pomeransky).
 long critical_points(const Expr& omega, const Expr& z);
 

@@ -77,7 +77,9 @@ INTERSECTION_CREDITS = """
   [arXiv:1810.03818](https://arxiv.org/abs/1810.03818) (normalisation used here, without 2πi);
   H. Frellesvig, F. Gasparotto, S. Laporta, M. K. Mandal, P. Mastrolia, L. Mattiazzi, S. Mizera,
   [arXiv:1901.11510](https://arxiv.org/abs/1901.11510), [arXiv:1907.02000](https://arxiv.org/abs/1907.02000),
-  [arXiv:2008.04823](https://arxiv.org/abs/2008.04823); S. Weinzierl, [arXiv:2002.01930](https://arxiv.org/abs/2002.01930);
+  [arXiv:2008.04823](https://arxiv.org/abs/2008.04823); recursive (fibration) intersection numbers: S. Mizera,
+  [arXiv:1711.00469](https://arxiv.org/abs/1711.00469), Frellesvig et al.
+  [arXiv:1910.11852](https://arxiv.org/abs/1910.11852); S. Weinzierl, [arXiv:2002.01930](https://arxiv.org/abs/2002.01930);
   G. Fontana, T. Peraro, [arXiv:2304.14336](https://arxiv.org/abs/2304.14336); G. Brunello, V. Chestnov, G. Crisanti,
   H. Frellesvig, M. K. Mandal, P. Mastrolia, [arXiv:2401.01897](https://arxiv.org/abs/2401.01897).
 - Number of master integrals from critical points: R. N. Lee, A. A. Pomeransky,
@@ -144,7 +146,8 @@ checks, the constant ε-factorising gauge, canonical solutions in multiple polyl
                              "symbol_calculus.integrable_basis", "symbol_calculus.lift_symbol", "symbol_calculus.coaction"]),
         ("Intersection numbers", ["intersection.twisted_dlog", "intersection.intersection_number",
                                   "intersection.intersection_matrix", "intersection.decompose",
-                                  "intersection.connection_matrix", "intersection.count_masters"]),
+                                  "intersection.connection_matrix", "intersection.count_masters",
+                                  "intersection.intersection_number_2", "intersection.decompose_2"]),
         ("Differential equations", ["feynman_de.gauge_transform", "feynman_de.singular_points", "feynman_de.is_fuchsian",
                                     "feynman_de.is_epsilon_form", "feynman_de.epsilon_factor",
                                     "feynman_de.solve_canonical", "feynman_de.balance", "feynman_de.fuchsify",
@@ -327,6 +330,21 @@ ENTRIES += [
           examples={"Basic examples": ["connection_matrix(z**a * (z - 1)**b * (z - x)**c, [1/z, 1/(z - 1)], [1/z, 1/(z - 1)], z, x)"]},
           algorithms=INTERSECTION_CREDITS,
           related=["intersection.decompose"], guides=["multiloop"]),
+    entry("intersection.intersection_number_2", module="wolfsymb.intersection", setup=INTSETUP + "z1, z2, d, e = symbols('z1 z2 d e')\n",
+          usage=[("intersection_number_2(u, phi_L, phi_R, z1, z2, inner_left, inner_right)", "⟨φ_L|φ_R⟩ of two-variable forms (coefficients of dz1 ∧ dz2) for the twist u, by recursive fibration.")],
+          details=["Inner layer: bases e_i (left) and h_j (right) of the z2-cohomology with z1 a parameter, C = ⟨e|h⟩ and the connection Ω in z1. Then φ_L = Σ φ_i e_i, v_j = ⟨e_j|φ_R⟩, and ⟨φ_L|φ_R⟩ = Σ_p Res_(z1 = p) ψ·v, where ∂ψ + ψ Ω = φ is solved as a Laurent series at every pole of Ω, φ and v, and at ∞.",
+                   "Ω may have higher-order poles when the leading matrix is invertible. Outer poles must be rational in the parameters; algebraic poles are handled in the inner variable.",
+                   "The result does not depend on the inner bases or on the order of fibration; the tests check both."],
+          examples={"Basic examples": ["# a product twist: the numbers factorise\nintersection_number_2(z1**a*(1 - z1)**b*z2**c*(1 - z2)**d, 1/(z1*z2), 1/(z1*z2), z1, z2, [1/z2], [1/z2])"],
+                    "Scope": ["v = z1**a*(1 - z1)**b*z2**c*(1 - z2)**d*(z2 - z1)**e\nintersection_number_2(v, 1/(z1*z2), 1/(z1*z2), z1, z2, [1/z2, 1/(z2 - 1)], [1/z2, 1/(z2 - 1)])"]},
+          algorithms=INTERSECTION_CREDITS,
+          related=["intersection.intersection_number", "intersection.decompose_2"], guides=["multiloop"]),
+    entry("intersection.decompose_2", module="wolfsymb.intersection", setup=INTSETUP + "z1, z2, d, e = symbols('z1 z2 d e')\n",
+          usage=[("decompose_2(u, phi, left, right, z1, z2, inner_left, inner_right)", "the coefficients c with φ = Σ c_i e_i for two-variable master forms e (left) and h (right).")],
+          details=["c = ⟨φ|h⟩ C⁻¹, with every intersection number computed by intersection_number_2."],
+          examples={"Basic examples": ["v = z1**a*(1 - z1)**b*z2**c*(1 - z2)**d*(z2 - z1)**e\ndecompose_2(v, 2/(z1*z2) - 3/(z1*(z2 - 1)), [1/(z1*z2), 1/(z1*(z2 - 1))], [1/(z1*z2), 1/((z1 - 1)*(z2 - z1))], z1, z2, [1/z2, 1/(z2 - 1)], [1/z2, 1/(z2 - 1)])"]},
+          algorithms=INTERSECTION_CREDITS,
+          related=["intersection.intersection_number_2", "intersection.decompose"], guides=["multiloop"]),
     entry("intersection.count_masters", module="wolfsymb.intersection", setup=INTSETUP,
           usage=[("count_masters(omega, z)", "the dimension of the twisted cohomology: the number of solutions of ω = 0 (Lee–Pomeransky).")],
           examples={"Basic examples": ["count_masters(w, z)", "count_masters(twisted_dlog(z**a * (z - 1)**b * (z - x)**c, z), z)"]},

@@ -67,6 +67,8 @@ WSIntegrableDimensions::usage = "WSIntegrableDimensions[letters, w] (or WSIntegr
 WSTwistedDlog::usage = "WSTwistedDlog[u, z] is \[Omega] = D[Log[u], z] for a twist u = Prod P_i^\[Gamma]_i.";
 WSIntersectionNumber::usage = "WSIntersectionNumber[\[Omega], \[Phi]L, \[Phi]R, z] is the intersection number <\[Phi]L|\[Phi]R> of twisted cocycles (forms by their dz coefficient; Mastrolia\[Dash]Mizera normalisation, no 2 Pi I; poles rational in the parameters).";
 WSIntersectionMatrix::usage = "WSIntersectionMatrix[\[Omega], left, right, z] is the matrix C_ij = <e_i|h_j>.";
+WSIntersectionNumber2::usage = "WSIntersectionNumber2[u, \[Phi]L, \[Phi]R, {z1, z2}, {innerLeft, innerRight}] is the intersection number of two-variable forms (coefficients of dz1 \[Wedge] dz2) for the twist u, by recursive fibration with inner bases in z2.";
+WSDecompose2::usage = "WSDecompose2[u, \[Phi], left, right, {z1, z2}, {innerLeft, innerRight}] is the decomposition of a two-variable form into the master forms left (dual basis right).";
 WSDecompose::usage = "WSDecompose[\[Omega], \[Phi], left, right, z] is the list of coefficients c with \[Phi] = Sum c_i e_i in twisted cohomology (master decomposition).";
 WSConnectionMatrix::usage = "WSConnectionMatrix[u, left, right, z, x] is \[CapitalOmega] with D[e_i, x] = Sum \[CapitalOmega]_ij e_j for the twist u(z, x).";
 WSCountMasters::usage = "WSCountMasters[\[Omega], z] is the number of master integrals: the number of solutions of \[Omega] = 0.";
@@ -418,6 +420,10 @@ WSIntegrableBasis[letters_List, w_Integer, first_List : {}, opts : OptionsPatter
 WSTwistedDlog[u_, z_] := hep["twisted_dlog", <|"u" -> exprText[u], "z" -> exprText[z]|>];
 WSIntersectionNumber[w_, l_, r_, z_] := hep["intersection_number", <|"omega" -> exprText[w], "left" -> exprText[l], "right" -> exprText[r], "z" -> exprText[z]|>];
 WSIntersectionMatrix[w_, l_List, r_List, z_] := hep["intersection_matrix", <|"omega" -> exprText[w], "left" -> txt[l], "right" -> txt[r], "z" -> exprText[z]|>];
+WSIntersectionNumber2[u_, l_, r_, {z1_, z2_}, {il_List, ir_List}] := hep["intersection_number_2", <|"u" -> exprText[u],
+  "left" -> exprText[l], "right" -> exprText[r], "z1" -> exprText[z1], "z2" -> exprText[z2], "inner_left" -> txt[il], "inner_right" -> txt[ir]|>];
+WSDecompose2[u_, phi_, l_List, r_List, {z1_, z2_}, {il_List, ir_List}] := hep["decompose_2", <|"u" -> exprText[u],
+  "phi" -> exprText[phi], "left" -> txt[l], "right" -> txt[r], "z1" -> exprText[z1], "z2" -> exprText[z2], "inner_left" -> txt[il], "inner_right" -> txt[ir]|>];
 WSDecompose[w_, phi_, l_List, r_List, z_] := hep["decompose", <|"omega" -> exprText[w], "phi" -> exprText[phi], "left" -> txt[l], "right" -> txt[r], "z" -> exprText[z]|>];
 WSConnectionMatrix[u_, l_List, r_List, z_, x_] := hep["connection_matrix", <|"u" -> exprText[u], "left" -> txt[l], "right" -> txt[r], "z" -> exprText[z], "x" -> exprText[x]|>];
 WSCountMasters[w_, z_] := hep["count_masters", <|"omega" -> exprText[w], "z" -> exprText[z]|>];

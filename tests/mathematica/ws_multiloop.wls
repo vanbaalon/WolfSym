@@ -29,6 +29,8 @@ check["transport log", Abs[num[WSTransport[{{1/(x + 1)}}, x, {0, 2}, "Digits" ->
 check["transport monodromy", Abs[num[WSTransport[{{(1/3)/x}}, x, {1, I, -1, -I, 1}, "Digits" -> 20]] - Exp[2 Pi I/3]] < 10^-15, True];
 check["IBP", WSIBPReduce[{k}, {p}, {k^2, (k + p)^2}, {p^2 -> 3}, {{1, 2}}]["Masters"], {WSInt[1, 1]}];
 check["intersection", WSIntersectionNumber[a/z + b/(z - 1), 1/z, 1/z, z], b/(a (a + b))];
+check["intersection 2 variables", WSIntersectionNumber2[z1^a (1 - z1)^b z2^c (1 - z2)^d, 1/(z1 z2), 1/(z1 z2), {z1, z2}, {{1/z2}, {1/z2}}],
+  b d/(a c (a + b) (c + d))];
 check["intersection algebraic", WSIntersectionNumber[a/z + 2 b z/(z^2 - x), 1/(z^2 - x), 1/(z^2 - x), z], 1/(2 b x)];
 WolfSymbStop[];
 Print[If[$fails == 0, "all passed", ToString[$fails] <> " failed"]];

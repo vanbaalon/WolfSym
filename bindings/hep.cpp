@@ -94,6 +94,8 @@ void bind_hep(nb::module_& m) {
     // ---------------------------------------------------------------- intersection numbers
     m.def("twisted_dlog", &intersection::dlog_twist, Release());
     m.def("intersection_number", &intersection::intersection_number, Release());
+    m.def("intersection_number_2", &intersection::intersection_number_2, Release());
+    m.def("intersection_decompose_2", &intersection::decompose_2, Release());
     m.def("intersection_matrix", &intersection::intersection_matrix, Release());
     m.def("intersection_decompose", &intersection::decompose, Release());
     m.def("intersection_connection", &intersection::connection_matrix, Release());

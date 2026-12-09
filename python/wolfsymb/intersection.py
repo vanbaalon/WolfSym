@@ -19,7 +19,7 @@ from . import _core
 from .api import _as_expr
 
 __all__ = ["twisted_dlog", "intersection_number", "intersection_matrix", "decompose", "connection_matrix",
-           "count_masters"]
+           "count_masters", "intersection_number_2", "decompose_2"]
 
 
 def twisted_dlog(u, z):
@@ -53,3 +53,19 @@ def connection_matrix(u, left, right, z, x) -> list:
 def count_masters(omega, z) -> int:
     """The number of master integrals (dimension of the twisted cohomology): solutions of omega = 0."""
     return _core.intersection_critical_points(_as_expr(omega), _as_expr(z))
+
+
+def intersection_number_2(u, phi_left, phi_right, z1, z2, inner_left, inner_right):
+    """<φ_L|φ_R> of two-variable forms φ(z1, z2) dz1 ∧ dz2 for the twist u, by recursive fibration: inner bases
+    e_i (left) and h_j (right) of the z2-cohomology (z1 a parameter), then a matrix-valued univariate computation in
+    z1 with the inner connection Ω (Mizera; Frellesvig et al.)."""
+    E = _as_expr
+    return _core.intersection_number_2(E(u), E(phi_left), E(phi_right), E(z1), E(z2), [E(e) for e in inner_left],
+                                       [E(h) for h in inner_right])
+
+
+def decompose_2(u, phi, left, right, z1, z2, inner_left, inner_right) -> list:
+    """The coefficients c with φ = Σ c_i e_i for two-variable bases e (left) and h (right): c = <φ|h> C^-1."""
+    E = _as_expr
+    return list(_core.intersection_decompose_2(E(u), E(phi), [E(e) for e in left], [E(h) for h in right], E(z1),
+                                               E(z2), [E(e) for e in inner_left], [E(h) for h in inner_right]))

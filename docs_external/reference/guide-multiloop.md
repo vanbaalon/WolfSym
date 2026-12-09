@@ -37,6 +37,8 @@ checks, the constant ε-factorising gauge, canonical solutions in multiple polyl
 - [`intersection.decompose`](intersection.decompose.md) — the coefficients c with φ = Σ c_i e_i in twisted cohomology: c = ⟨φ|h⟩ C^(−1) (the master decomposition).
 - [`intersection.connection_matrix`](intersection.connection_matrix.md) — Ω with ∂_x e_i = Σ_j Ω_ij e_j for the twist u(z, x): Ω = ⟨(∂_x + ω_x) e|h⟩ C^(−1), the differential equation of the integrals.
 - [`intersection.count_masters`](intersection.count_masters.md) — the dimension of the twisted cohomology: the number of solutions of ω = 0 (Lee–Pomeransky).
+- [`intersection.intersection_number_2`](intersection.intersection_number_2.md) — ⟨φ_L|φ_R⟩ of two-variable forms (coefficients of dz1 ∧ dz2) for the twist u, by recursive fibration.
+- [`intersection.decompose_2`](intersection.decompose_2.md) — the coefficients c with φ = Σ c_i e_i for two-variable master forms e (left) and h (right).
 
 ## Differential equations
 

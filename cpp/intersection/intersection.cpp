@@ -398,6 +398,158 @@ std::vector<std::vector<Expr>> connection_matrix(const Expr& u, const std::vecto
     return Om;
 }
 
+// ---------------------------------------------------------------- two variables by fibration
+
+namespace {
+
+using EMat = std::vector<std::vector<Expr>>;
+
+// Σ_p Res_(t=0) ψ·v, with ∂_t ψ + ψ Ω = φ (row vectors, Ω a matrix), all in the local coordinate t.
+Expr vector_contribution(const EMat& Om, const std::vector<Expr>& phi, const std::vector<Expr>& v, const Expr& t) {
+    Context* ctx = t.ctx();
+    const size_t n = phi.size();
+    auto val_of = [&](const std::vector<Expr>& xs) {
+        long m = 1000000;
+        for (auto& x : xs)
+            if (!is_zero(together(x))) m = std::min(m, expand_at_zero(x, t, -1000000).val);
+        return m;
+    };
+    long mL = val_of(phi), mV = val_of(v), vO = 1000000;
+    for (auto& row : Om) vO = std::min(vO, val_of(row));
+    const long m = std::max(1L, -vO);
+    long kmin = mL + m, kmax = -1 - mV;
+    if (mL >= 1000000 || mV >= 1000000 || kmin > kmax) return ctx->zero();
+    // series
+    std::vector<std::vector<Laurent>> O(n, std::vector<Laurent>(n));
+    for (size_t i = 0; i < n; ++i)
+        for (size_t j = 0; j < n; ++j) O[i][j] = expand_at_zero(Om[i][j], t, kmax - kmin);
+    std::vector<Laurent> P(n), V(n);
+    for (size_t i = 0; i < n; ++i) {
+        P[i] = expand_at_zero(phi[i], t, kmax - m);
+        V[i] = expand_at_zero(v[i], t, -1 - kmin);
+    }
+    auto Oj = [&](long j) {
+        EMat M(n, std::vector<Expr>(n));
+        for (size_t a = 0; a < n; ++a)
+            for (size_t b = 0; b < n; ++b) M[a][b] = O[a][b].at(ctx, j);
+        return M;
+    };
+    std::map<long, std::vector<Expr>> c;
+    auto cget = [&](long k) { auto it = c.find(k); return it == c.end() ? std::vector<Expr>(n, ctx->zero()) : it->second; };
+    for (long s = mL; s + m <= kmax; ++s) {
+        check_deadline();
+        std::vector<std::vector<Expr>> rhs(n);
+        for (size_t b = 0; b < n; ++b) rhs[b].push_back(P[b].at(ctx, s));
+        if (m >= 2) {
+            auto c1 = cget(s + 1);
+            for (size_t b = 0; b < n; ++b) rhs[b].push_back(neg(mul(integer(ctx, s + 1), c1[b])));
+        }
+        for (long j = -m + 1; s - j >= kmin; ++j) {
+            auto ck = cget(s - j);
+            EMat M = Oj(j);
+            for (size_t b = 0; b < n; ++b)
+                for (size_t a = 0; a < n; ++a)
+                    if (!is_zero(ck[a]) && !is_zero(M[a][b])) rhs[b].push_back(neg(mul(ck[a], M[a][b])));
+        }
+        // c_(s+m) L = rhs, L = Ω_(-m) + [m = 1] (s + 1) I
+        EMat Lm = Oj(-m);
+        std::vector<Expr> flat(n * n);
+        for (size_t a = 0; a < n; ++a)
+            for (size_t b = 0; b < n; ++b)
+                flat[a * n + b] = together(m == 1 && a == b ? add(Lm[a][b], integer(ctx, s + 1)) : Lm[a][b]);
+        auto inv = symbolic_inverse(flat, n);
+        if (!inv) throw UnsupportedDomainError("intersection: a singular leading matrix at a pole (regulate the twist)");
+        std::vector<Expr> r(n), cn(n);
+        for (size_t b = 0; b < n; ++b) r[b] = together(add(ctx, rhs[b]));
+        for (size_t b = 0; b < n; ++b) {
+            std::vector<Expr> parts;
+            for (size_t a = 0; a < n; ++a)
+                if (!is_zero(r[a])) parts.push_back(mul(r[a], inv->values[a * n + b]));
+            cn[b] = together(add(ctx, parts));
+        }
+        c[s + m] = cn;
+    }
+    std::vector<Expr> res;
+    for (auto& [k, ck] : c)
+        for (size_t a = 0; a < n; ++a) {
+            Expr r = V[a].at(ctx, -1 - k);
+            if (!is_zero(r) && !is_zero(ck[a])) res.push_back(mul(ck[a], r));
+        }
+    return together(add(ctx, res));
+}
+
+void add_poles(const Expr& e, const Expr& z, std::vector<Expr>& poles) {
+    std::vector<Expr> alg;
+    for (auto& p : finite_poles(e, z, &alg)) {
+        bool known = false;
+        for (auto& q : poles) known |= is_zero(together(sub(p, q)));
+        if (!known) poles.push_back(p);
+    }
+    if (!alg.empty())
+        throw UnsupportedDomainError("intersection: algebraic poles in the outer variable are not supported yet");
+}
+
+}  // namespace
+
+Expr intersection_number_2(const Expr& u, const Expr& fl, const Expr& fr, const Expr& z1, const Expr& z2,
+                           const std::vector<Expr>& inner_left, const std::vector<Expr>& inner_right) {
+    Context* ctx = z1.ctx();
+    const size_t n = inner_left.size();
+    if (n == 0 || inner_right.size() != n) throw UnsupportedDomainError("intersection: square inner bases needed");
+    Expr w2 = dlog_twist(u, z2);
+    auto Ci = inverse_of(intersection_matrix(w2, inner_left, inner_right, z2));
+    EMat Om = connection_matrix(u, inner_left, inner_right, z2, z1);
+    // projections: φ_L = Σ_i φ_i e_i, v_j = <e_j | φ_R> (inner, z1 a parameter)
+    std::vector<Expr> proj, phi(n), v(n);
+    for (auto& h : inner_right) proj.push_back(intersection_number(w2, fl, h, z2));
+    for (size_t i = 0; i < n; ++i) {
+        std::vector<Expr> parts;
+        for (size_t j = 0; j < n; ++j) parts.push_back(mul(proj[j], Ci[j * n + i]));
+        phi[i] = together(add(ctx, parts));
+        v[i] = together(intersection_number(w2, inner_left[i], fr, z2));
+    }
+    std::vector<Expr> poles;
+    for (auto& row : Om)
+        for (auto& x : row) add_poles(x, z1, poles);
+    for (auto& x : phi) add_poles(x, z1, poles);
+    for (auto& x : v) add_poles(x, z1, poles);
+    Expr t = local_symbol(ctx);
+    std::vector<Expr> parts;
+    auto local = [&](const ExprMap<Expr>& at, const Expr& jac) {
+        EMat O2(n, std::vector<Expr>(n));
+        std::vector<Expr> p2(n), v2(n);
+        for (size_t a = 0; a < n; ++a) {
+            for (size_t b = 0; b < n; ++b) O2[a][b] = together(mul(jac, substitute(Om[a][b], at)));
+            p2[a] = together(mul(jac, substitute(phi[a], at)));
+            v2[a] = together(mul(jac, substitute(v[a], at)));
+        }
+        parts.push_back(vector_contribution(O2, p2, v2, t));
+    };
+    for (auto& p : poles) local(ExprMap<Expr>{{z1, add(p, t)}}, ctx->one());
+    local(ExprMap<Expr>{{z1, pow_si(t, -1)}}, neg(pow_si(t, -2)));
+    return factor(together(add(ctx, parts)));
+}
+
+std::vector<Expr> decompose_2(const Expr& u, const Expr& phi, const std::vector<Expr>& left, const std::vector<Expr>& right,
+                              const Expr& z1, const Expr& z2, const std::vector<Expr>& inner_left,
+                              const std::vector<Expr>& inner_right) {
+    const size_t n = left.size();
+    if (n == 0 || right.size() != n) throw UnsupportedDomainError("decompose: square bases needed");
+    std::vector<std::vector<Expr>> C(n, std::vector<Expr>(n));
+    for (size_t i = 0; i < n; ++i)
+        for (size_t j = 0; j < n; ++j) C[i][j] = intersection_number_2(u, left[i], right[j], z1, z2, inner_left, inner_right);
+    auto Ci = inverse_of(C);
+    std::vector<Expr> proj;
+    for (auto& h : right) proj.push_back(intersection_number_2(u, phi, h, z1, z2, inner_left, inner_right));
+    std::vector<Expr> c(n);
+    for (size_t i = 0; i < n; ++i) {
+        std::vector<Expr> parts;
+        for (size_t j = 0; j < n; ++j) parts.push_back(mul(proj[j], Ci[j * n + i]));
+        c[i] = factor(together(add(z1.ctx(), parts)));
+    }
+    return c;
+}
+
 long critical_points(const Expr& omega, const Expr& z) {
     auto [num, den] = fraction(together(omega));
     return std::max(0L, degree(num, z));

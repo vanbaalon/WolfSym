@@ -82,3 +82,39 @@ TEST_CASE("intersection: algebraic poles (sum over the roots as a trace)", "[int
     Expr B = intersection::intersection_number(wc2, S("z/(z^3 - y^3)"), S("1/z"), S("z"));
     CHECK(same(substitute(A, xy3), B));
 }
+
+TEST_CASE("intersection: two variables by fibration", "[intersection]") {
+    // product twist: the intersection numbers factorise
+    Expr u = S("z1^a * (1 - z1)^b * z2^c * (1 - z2)^d");
+    Expr x = intersection::intersection_number_2(u, S("1/(z1*z2)"), S("1/(z1*z2)"), S("z1"), S("z2"), {S("1/z2")}, {S("1/z2")});
+    CHECK(same(x, S("b/(a*(a + b)) * d/(c*(c + d))")));
+    Expr y = intersection::intersection_number_2(u, S("1/(z1*(z2 - 1))"), S("1/((z1 - 1)*z2)"), S("z1"), S("z2"),
+                                                 {S("1/(z2 - 1)")}, {S("1/z2")});
+    CHECK(same(y, S("(-1/(a + b)) * (-1/(c + d))")));
+    // a genuinely two-variable twist with two inner masters (poles of the z2-twist at 0, 1, z1)
+    Expr v = S("z1^a * (1 - z1)^b * z2^c * (1 - z2)^d * (z2 - z1)^e");
+    auto I = [&](const char* l, const char* r, std::vector<Expr> el, std::vector<Expr> hr) {
+        return intersection::intersection_number_2(v, S(l), S(r), S("z1"), S("z2"), el, hr);
+    };
+    Expr A = I("1/(z1*z2)", "1/(z1*z2)", {S("1/z2"), S("1/(z2 - 1)")}, {S("1/z2"), S("1/(z2 - 1)")});
+    Expr B = I("1/(z1*z2)", "1/(z1*z2)", {S("1/(z2 - z1)"), S("1/z2 + 1/(z2 - 1)")}, {S("1/(z2 - 1)"), S("1/(z2 - z1)")});
+    CHECK(same(A, B));  // independent of the inner bases
+    // and of the fibration order
+    Expr C = intersection::intersection_number_2(v, S("1/(z1*z2)"), S("1/(z1*z2)"), S("z2"), S("z1"),
+                                                 {S("1/z1"), S("1/(z1 - 1)")}, {S("1/z1"), S("1/(z1 - 1)")});
+    CHECK(same(A, C));
+    Expr D = I("1/((z2 - z1)*(z1 - 1))", "1/(z1*(z2 - 1))", {S("1/z2"), S("1/(z2 - 1)")}, {S("1/z2"), S("1/(z2 - 1)")});
+    Expr E = intersection::intersection_number_2(v, S("1/((z2 - z1)*(z1 - 1))"), S("1/(z1*(z2 - 1))"), S("z2"), S("z1"),
+                                                 {S("1/z1"), S("1/(z1 - z2)")}, {S("1/(z1 - 1)"), S("1/z1")});
+    CHECK(same(D, E));
+}
+
+TEST_CASE("intersection: two-variable decomposition", "[intersection]") {
+    Expr v = S("z1^a * (1 - z1)^b * z2^c * (1 - z2)^d * (z2 - z1)^e");
+    std::vector<Expr> L{S("1/(z1*z2)"), S("1/(z1*(z2 - 1))")}, R{S("1/(z1*z2)"), S("1/((z1 - 1)*(z2 - z1))")};
+    auto c = intersection::decompose_2(v, S("2/(z1*z2) - 3/(z1*(z2 - 1))"), L, R, S("z1"), S("z2"),
+                                       {S("1/z2"), S("1/(z2 - 1)")}, {S("1/z2"), S("1/(z2 - 1)")});
+    REQUIRE(c.size() == 2);
+    CHECK(same(c[0], S("2")));
+    CHECK(same(c[1], S("-3")));
+}

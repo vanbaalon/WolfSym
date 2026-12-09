@@ -24,3 +24,13 @@ def test_mastrolia_mizera_matrix():
     C = intersection_matrix(w, phi, phi, z)
     assert same(C[0][0], 4 / (D - 5)) and same(C[0][1], -2 / (D - 5)) and same(C[0][2], 0 * D)
     assert count_masters(w, z) == 3
+
+
+def test_two_variables_by_fibration():
+    from wolfsymb import symbols
+    from wolfsymb.intersection import intersection_number_2
+    z1, z2, a, b, c, d = symbols("z1 z2 a b c d")
+    u = z1**a * (1 - z1)**b * z2**c * (1 - z2)**d
+    r = intersection_number_2(u, 1 / (z1 * z2), 1 / (z1 * z2), z1, z2, [1 / z2], [1 / z2])
+    from wolfsymb import api
+    assert api.simplify(r - b * d / (a * c * (a + b) * (c + d))) == 0

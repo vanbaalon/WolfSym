@@ -549,6 +549,12 @@ class Session:
             return _mma(_core.intersection_number(E(a["omega"]), E(a["left"]), E(a["right"]), E(a["z"])))
         if fn == "intersection_matrix":
             return mat(_core.intersection_matrix(E(a["omega"]), L(a["left"]), L(a["right"]), E(a["z"])))
+        if fn == "intersection_number_2":
+            return _mma(_core.intersection_number_2(E(a["u"]), E(a["left"]), E(a["right"]), E(a["z1"]), E(a["z2"]),
+                                                    L(a["inner_left"]), L(a["inner_right"])))
+        if fn == "decompose_2":
+            return lst([_mma(c) for c in _core.intersection_decompose_2(E(a["u"]), E(a["phi"]), L(a["left"]), L(a["right"]),
+                        E(a["z1"]), E(a["z2"]), L(a["inner_left"]), L(a["inner_right"]))])
         if fn == "decompose":
             return lst([_mma(c) for c in _core.intersection_decompose(E(a["omega"]), E(a["phi"]), L(a["left"]), L(a["right"]), E(a["z"]))])
         if fn == "connection_matrix":
