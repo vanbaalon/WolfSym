@@ -165,3 +165,28 @@ TEST_CASE("ibp: one-loop box with symbolic s, t", "[ibp]") {
     CHECK(same(R.coefficients[1][sb], S("-2*(d - 3)/((d - 4)*s)")));
     WARN("box s,t: samples " << R.samples << ", primes " << R.primes);
 }
+
+TEST_CASE("ibp: sector symmetries with numerators (loop-momentum maps)", "[ibp]") {
+    // equal-mass sunrise: the automorphisms of the sunrise sector move the numerators D4, D5 into each other
+    ibp::FamilySpec f;
+    f.loop = {S("k1"), S("k2")};
+    f.external = {S("p")};
+    f.propagators = {S("k1^2 - 1"), S("k2^2 - 1"), S("(k1 + k2 + p)^2 - 1"), S("(k1 + p)^2"), S("(k2 + p)^2")};
+    f.kinematics = {{0, 0, S("3")}};
+    std::vector<ibp::Index> targets{{1, 1, 1, -1, 0}, {1, 1, 1, 0, -1}, {1, 1, 1, -2, 0}, {1, 1, 1, -1, -1}, {2, 1, 1, 0, -1}};
+    for (int dots : {0, 1}) {
+        ibp::Options o1, o2;
+        o1.symmetries = 1;
+        o2.symmetries = 2;
+        o1.max_dots = o2.max_dots = dots;
+        auto R1 = ibp::reduce(f, targets, D(), o1);
+        auto R2 = ibp::reduce(f, targets, D(), o2);
+        WARN("dots " << dots << ": masters " << R1.masters.size() << " -> " << R2.masters.size() << ", symmetry relations "
+             << R1.symmetry_relations << " -> " << R2.symmetry_relations);
+        CHECK(R2.symmetry_relations > R1.symmetry_relations);
+        CHECK(R2.masters.size() <= R1.masters.size());
+        if (R1.masters == R2.masters)
+            for (size_t t = 0; t < targets.size(); ++t)
+                for (size_t m = 0; m < R1.masters.size(); ++m) CHECK(same(R1.coefficients[t][m], R2.coefficients[t][m]));
+    }
+}

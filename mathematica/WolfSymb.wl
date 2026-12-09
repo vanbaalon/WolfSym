@@ -381,10 +381,11 @@ kinTriples[ext_List, kin_List] := Module[{pos = AssociationThread[ext -> Range[0
   ({Sequence @@ pair[#[[1]]], exprText[#[[2]]]} &) /@ kin];
 family[loop_, ext_, props_, kin_] := <|"loop" -> txt[loop], "external" -> txt[ext], "propagators" -> txt[props],
   "kinematics" -> kinTriples[ext, kin]|>;
-Options[WSIBPReduce] = {"Dimension" -> Global`d, "MaxDots" -> -1, "MaxNumerator" -> -1, "Threads" -> 0};
+Options[WSIBPReduce] = {"Dimension" -> Global`d, "MaxDots" -> -1, "MaxNumerator" -> -1, "Threads" -> 0, "Symmetries" -> 2};
 WSIBPReduce[loop_List, ext_List, props_List, kin_List, targets : {{__Integer} ..}, OptionsPattern[]] :=
   hep["ibp_reduce", Join[family[loop, ext, props, kin], <|"targets" -> targets, "d" -> exprText[OptionValue["Dimension"]],
-    "max_dots" -> OptionValue["MaxDots"], "max_numerator" -> OptionValue["MaxNumerator"], "threads" -> OptionValue["Threads"]|>]];
+    "max_dots" -> OptionValue["MaxDots"], "max_numerator" -> OptionValue["MaxNumerator"], "threads" -> OptionValue["Threads"],
+    "symmetries" -> OptionValue["Symmetries"]|>]];
 WSIBPReduce[loop_List, ext_List, props_List, kin_List, target : {__Integer}, opts : OptionsPattern[]] :=
   WSIBPReduce[loop, ext, props, kin, {target}, opts];
 WSSectorZeroQ[loop_List, ext_List, props_List, kin_List, sector : {__Integer}] :=

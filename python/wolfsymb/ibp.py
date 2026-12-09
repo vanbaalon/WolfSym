@@ -68,13 +68,15 @@ class Family:
     def _args(self):
         return self.loop, self.external, self.propagators, self._kin
 
-    def reduce(self, targets, d=None, max_dots: int = -1, max_numerator: int = -1, threads: int = 0) -> Reduction:
+    def reduce(self, targets, d=None, max_dots: int = -1, max_numerator: int = -1, threads: int = 0,
+               symmetries: int = 2) -> Reduction:
         """Reduce the target integrals (index tuples) to masters. Seeds: every non-zero subsector of the targets'
-        sectors with at most max_dots extra powers and max_numerator numerator powers (default: as the targets)."""
+        sectors with at most max_dots extra powers and max_numerator numerator powers (default: as the targets).
+        symmetries: 0 none, 1 sector maps for numerator-free integrals, 2 also with numerators (loop-momentum maps)."""
         d = d if d is not None else symbol("d")
         targets = [list(map(int, t)) for t in targets]
         masters, coeffs, zeros, stats = _core.ibp_reduce(*self._args(), targets, d, int(max_dots), int(max_numerator),
-                                                         int(threads))
+                                                         int(threads), int(symmetries))
         return Reduction(targets, masters, coeffs, zeros, stats)
 
     def sector_is_zero(self, sector) -> bool:

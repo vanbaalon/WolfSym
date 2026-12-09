@@ -19,9 +19,10 @@ using namespace wolfsymb;
 void bind_hep(nb::module_& m) {
     m.def("ibp_reduce", [](const std::vector<Expr>& loop, const std::vector<Expr>& external, const std::vector<Expr>& props,
                            const std::vector<std::tuple<int, int, Expr>>& kin, const std::vector<std::vector<int>>& targets,
-                           const Expr& d, int max_dots, int max_numerator, int threads) {
+                           const Expr& d, int max_dots, int max_numerator, int threads, int symmetries) {
         ibp::FamilySpec f{loop, external, props, kin};
         ibp::Options o;
+        o.symmetries = symmetries;
         o.max_dots = max_dots;
         o.max_numerator = max_numerator;
         o.threads = threads;
@@ -40,7 +41,8 @@ void bind_hep(nb::module_& m) {
         stats["symmetry_relations"] = r.symmetry_relations;
         return nb::make_tuple(r.masters, r.coefficients, r.zero_sectors, stats);
     }, nb::arg("loop"), nb::arg("external"), nb::arg("propagators"), nb::arg("kinematics"), nb::arg("targets"),
-       nb::arg("d"), nb::arg("max_dots") = -1, nb::arg("max_numerator") = -1, nb::arg("threads") = 0);
+       nb::arg("d"), nb::arg("max_dots") = -1, nb::arg("max_numerator") = -1, nb::arg("threads") = 0,
+       nb::arg("symmetries") = 2);
     m.def("ibp_sector_is_zero", [](const std::vector<Expr>& loop, const std::vector<Expr>& external,
                                    const std::vector<Expr>& props, const std::vector<std::tuple<int, int, Expr>>& kin,
                                    unsigned mask) {

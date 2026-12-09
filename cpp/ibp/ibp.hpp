@@ -20,7 +20,9 @@
 //    interpolation in d, CRT and rational reconstruction, checked on an extra prime.
 // The masters are the integrals left without a pivot. Sector symmetries (Pak 1111.0868, as in LiteRed): sectors
 // whose Symanzik polynomials U, F agree up to relabelling of the Feynman parameters are mapped to one
-// representative, and I(a) = I(σ a) is added for numerator-free integrals (numerators are not mapped yet).
+// representative, and I(a) = I(σ a) is added for numerator-free integrals. With numerators, a loop-momentum map
+// k -> A k + B p (det A = ±1) realising σ on the lines of the sector is solved for (line momenta matched up to sign,
+// as in LiteRed / Kira) and the numerators are rewritten in the target's propagators.
 #pragma once
 
 #include <string>
@@ -45,6 +47,7 @@ struct Options {
     int max_dots = -1;        // seeds: extra powers above 1 on positive indices (default: from the targets)
     int max_numerator = -1;   // seeds: total negative power (default: from the targets)
     int threads = 0;          // samples in parallel (0: the thread setting)
+    int symmetries = 2;       // sector symmetries: 0 none, 1 numerator-free I(a) = I(σa), 2 also with numerators
 };
 
 struct Reduction {

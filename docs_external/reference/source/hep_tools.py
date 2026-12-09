@@ -21,7 +21,9 @@ IBP_CREDITS = """
 - Zero sectors: R. N. Lee, A. A. Pomeransky, *Critical points and number of master integrals*,
   [arXiv:1308.6676](https://arxiv.org/abs/1308.6676); R. N. Lee, *LiteRed*, [arXiv:1212.2685](https://arxiv.org/abs/1212.2685),
   [arXiv:1310.1145](https://arxiv.org/abs/1310.1145).
-- Sector symmetries from the Symanzik polynomials: A. Pak, [arXiv:1111.0868](https://arxiv.org/abs/1111.0868).
+- Sector symmetries from the Symanzik polynomials: A. Pak, [arXiv:1111.0868](https://arxiv.org/abs/1111.0868); loop-momentum
+  maps for integrals with numerators as in *LiteRed* (Lee, arXiv:1212.2685) and *Kira* (Maierhöfer, Usovitsch, Uwer,
+  [arXiv:1705.05610](https://arxiv.org/abs/1705.05610)).
 - Related public reducers: FIRE (A. V. Smirnov, F. S. Chuharev, M. Zeng, [arXiv:1901.07808](https://arxiv.org/abs/1901.07808),
   [arXiv:2311.02370](https://arxiv.org/abs/2311.02370)), Reduze 2 (A. von Manteuffel, C. Studerus,
   [arXiv:1201.4330](https://arxiv.org/abs/1201.4330)), NeatIBP ([arXiv:2305.08783](https://arxiv.org/abs/2305.08783)),
@@ -172,10 +174,12 @@ ENTRIES = [
 
     entry("ibp.Family.reduce", module="wolfsymb.ibp", setup=SETUP + "bubble = Family([k], [p], [k**2, (k + p)**2], {(p, p): 3})\n",
           usage=[("family.reduce(targets)", "the reduction of each target index tuple to master integrals, exact in d."),
-                 ("family.reduce(targets, d=symbol('D'), max_dots=r, max_numerator=s, threads=n)", "another symbol for the dimension, the seed limits, the parallel samples.")],
+                 ("family.reduce(targets, d=symbol('D'), max_dots=r, max_numerator=s, threads=n)", "another symbol for the dimension, the seed limits, the parallel samples."),
+                 ("family.reduce(targets, symmetries=k)", "sector symmetries: 0 none, 1 numerator-free integrals only, 2 (default) also integrals with numerators.")],
           details=["Laporta's algorithm: IBP identities on seeds in every non-zero subsector of the targets (extra powers ≤ max_dots, numerator powers ≤ max_numerator, by default those of the targets), integrals ordered by lines, sector, dots and numerators, elimination from the most complex integral down.",
                    "Over finite fields: a numeric probe selects the independent equations; samples in d over several 62-bit primes; Thiele interpolation in d, Chinese remaindering and rational reconstruction, confirmed on an extra prime.",
-                   "Zero (scaleless) sectors by the Lee–Pomeransky criterion; sectors whose Symanzik polynomials agree up to relabelling are identified (integrals without numerators).",
+                   "Zero (scaleless) sectors by the Lee–Pomeransky criterion; sectors whose Symanzik polynomials agree up to relabelling are identified (Pak's algorithm).",
+                   "With numerators, the loop-momentum map k → A k + B p (det A = ±1) realising the relabelling on the lines of the sector is solved for by matching line momenta up to sign, as in LiteRed and Kira. The remaining propagators and ISPs are rewritten in the target sector. Relations whose coefficients would be non-linear in symbolic kinematics are skipped.",
                    "Masters are reported as far as the targets need them. The result has `masters`, `rule(t)`, `rules()`, `zero_sectors` and `stats`."],
           examples={"Basic examples": ["r = bubble.reduce([(1, 2), (2, 2)])\n(r.masters, r.rules())"],
                     "Options": ["from wolfsymb import symbol\nbubble.reduce([(1, 2)], d=symbol('D'), max_dots=2, max_numerator=1, threads=2).rules()"],

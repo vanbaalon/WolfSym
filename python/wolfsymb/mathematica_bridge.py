@@ -508,7 +508,8 @@ class Session:
                 return lst([_mma(U), _mma(F)])
             targets = [list(map(int, t)) for t in a["targets"]]
             masters, coeffs, zeros, stats = _core.ibp_reduce(*fam, targets, E(a.get("d", "d")), int(a.get("max_dots", -1)),
-                                                             int(a.get("max_numerator", -1)), int(a.get("threads", 0)))
+                                                             int(a.get("max_numerator", -1)), int(a.get("threads", 0)),
+                                                             int(a.get("symmetries", 2)))
             J = lambda idx: "WolfSymb`WSInt[" + ", ".join(map(str, idx)) + "]"
             rules = []
             for t, row in zip(targets, coeffs):

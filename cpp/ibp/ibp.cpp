@@ -91,6 +91,11 @@ struct Family {
     // q_j . ∂_{k_i} D_b = Σ_a K[i][j][b][a] D_a + K0[i][j][b]
     std::vector<std::vector<std::vector<std::vector<Num>>>> K;
     std::vector<std::vector<std::vector<Lin>>> K0;
+    // scalar products (x, y) with a loop momentum, and SP_s = Σ_a Mi[s][a] (D_a - cst_a)
+    std::vector<std::pair<int, int>> sp;
+    std::vector<std::vector<int>> spi;
+    std::vector<std::vector<Num>> Mi;
+    std::vector<Lin> cst;
     Expr expr(Context* ctx, const Lin& l) const {
         std::vector<Expr> parts{number(ctx, l.c)};
         for (auto& [k, v] : l.a) parts.push_back(mul(number(ctx, v), syms[(size_t)k]));
@@ -227,6 +232,12 @@ Family build_family(const FamilySpec& spec) {
                 K0[(size_t)b] = k0;
             }
         }
+    F.sp = sp;
+    F.spi = spi;
+    F.cst = cst;
+    F.Mi.assign(sp.size(), std::vector<Num>((size_t)F.N));
+    for (size_t s2 = 0; s2 < sp.size(); ++s2)
+        for (int a = 0; a < F.N; ++a) F.Mi[s2][(size_t)a] = mi((int)s2, a);
     fmpq_clear(zero);
     fmpq_mat_clear(Mm);
     fmpq_mat_clear(Mi);
@@ -423,6 +434,176 @@ struct SymFinder {
         return out;
     }
 };
+
+// ---------------------------------------------------------------- loop-momentum maps for sector symmetries
+
+using QMat = std::vector<std::vector<Num>>;
+
+// A quadratic form q (M x M) plus a constant written back in the propagators: Σ_a W[a] D_a + w.
+void decompose(const Family& F, const QMat& Q, const Lin& c, std::vector<Num>& W, Lin& w) {
+    std::vector<Num> spc(F.sp.size());
+    w = c;
+    for (int x = 0; x < F.M; ++x)
+        for (int y = 0; y < F.M; ++y) {
+            const Num& q = Q[(size_t)x][(size_t)y];
+            if (q.is_zero()) continue;
+            if (x >= F.L && y >= F.L) w += q * F.ee[(size_t)(x - F.L)][(size_t)(y - F.L)];
+            else spc[(size_t)F.spi[(size_t)x][(size_t)y]] += q;
+        }
+    W.assign((size_t)F.N, Num(0));
+    for (size_t s = 0; s < F.sp.size(); ++s) {
+        if (spc[s].is_zero()) continue;
+        for (int a = 0; a < F.N; ++a) {
+            Num v = spc[s] * F.Mi[s][(size_t)a];
+            if (v.is_zero()) continue;
+            W[(size_t)a] += v;
+            w = w - v * F.cst[(size_t)a];
+        }
+    }
+}
+
+// T^t Q T
+QMat transform(const QMat& Q, const QMat& T) {
+    size_t M = Q.size();
+    QMat QT(M, std::vector<Num>(M)), R(M, std::vector<Num>(M));
+    for (size_t x = 0; x < M; ++x)
+        for (size_t z = 0; z < M; ++z)
+            for (size_t y = 0; y < M; ++y)
+                if (!Q[x][y].is_zero() && !T[y][z].is_zero()) QT[x][z] += Q[x][y] * T[y][z];
+    for (size_t x = 0; x < M; ++x)
+        for (size_t z = 0; z < M; ++z)
+            for (size_t w = 0; w < M; ++w)
+                if (!T[x][w].is_zero() && !QT[x][z].is_zero()) R[w][z] += T[x][w] * QT[x][z];
+    return R;
+}
+
+// D = s (v.m)^2 + c: the line momentum v (first non-zero entry 1); false when Q is not of rank one
+bool line_of(const QMat& Q, Num& s, std::vector<Num>& v) {
+    size_t M = Q.size(), x = 0;
+    while (x < M && Q[x][x].is_zero()) ++x;
+    if (x == M) return false;
+    v.assign(M, Num(0));
+    for (size_t y = 0; y < M; ++y) v[y] = Q[x][y] / Q[x][x];
+    size_t f = 0;
+    while (v[f].is_zero()) ++f;
+    Num lead = v[f];
+    for (auto& e : v) e = e / lead;
+    s = Q[x][x] / (v[x] * v[x]);
+    for (size_t a = 0; a < M; ++a)
+        for (size_t b = 0; b < M; ++b)
+            if (!(Q[a][b] == s * v[a] * v[b])) return false;
+    return true;
+}
+
+// T (momenta m -> T m: loop rows A k + B p, external rows identity) with D_b(T m) = D_sigma(b)(m) for the lines b of
+// S, det A = ±1; empty when there is none (or it is not unique).
+QMat momentum_map(const Family& F, unsigned S, const std::vector<int>& sigma) {
+    const int L = F.L, M = F.M, nU = L * M;
+    std::vector<int> lines;
+    for (int b = 0; b < F.N; ++b)
+        if (S >> b & 1u) lines.push_back(b);
+    std::vector<Num> sb, st;
+    std::vector<std::vector<Num>> vb, vt;
+    for (int b : lines) {
+        Num s1, s2;
+        std::vector<Num> v1, v2;
+        if (!line_of(F.Q[(size_t)b], s1, v1) || !line_of(F.Q[(size_t)sigma[(size_t)b]], s2, v2) || !(s1 == s2)) return {};
+        bool loop1 = false, loop2 = false;
+        for (int i = 0; i < L; ++i) { loop1 |= !v1[(size_t)i].is_zero(); loop2 |= !v2[(size_t)i].is_zero(); }
+        if (!loop1 || !loop2) return {};
+        vb.push_back(v1);
+        vt.push_back(v2);
+    }
+    // rows: Σ_i vb[i] T[i][j] = ε vt[j] - (j >= L) vb[j], unknown T[i][j] at column i*M + j
+    QMat found;
+    std::vector<std::vector<Num>> rows;
+    std::function<void(size_t)> dfs = [&](size_t k) {
+        if (!found.empty()) return;
+        check_deadline();
+        // consistency and (at the end) uniqueness of the system so far
+        fmpq_mat_t A;
+        fmpq_mat_init(A, (slong)std::max<size_t>(rows.size(), 1), nU + 1);
+        for (size_t r = 0; r < rows.size(); ++r)
+            for (int c = 0; c <= nU; ++c) fmpq_set(fmpq_mat_entry(A, r, c), rows[r][(size_t)c].re());
+        slong rank = rows.empty() ? 0 : fmpq_mat_rref(A, A);
+        bool ok = true;
+        for (slong r = 0; r < rank && ok; ++r) {
+            bool lead_aug = true;
+            for (int c = 0; c < nU; ++c)
+                if (!fmpq_is_zero(fmpq_mat_entry(A, r, c))) { lead_aug = false; break; }
+            if (lead_aug) ok = false;
+        }
+        if (ok && k == lines.size()) {
+            if (rank == nU) {
+                QMat T((size_t)M, std::vector<Num>((size_t)M));
+                for (int x = L; x < M; ++x) T[(size_t)x][(size_t)x] = Num(1);
+                for (slong r = 0; r < rank; ++r) {
+                    int lead = 0;
+                    while (fmpq_is_zero(fmpq_mat_entry(A, r, lead))) ++lead;
+                    fmpq_t z;
+                    fmpq_init(z);
+                    T[(size_t)(lead / M)][(size_t)(lead % M)] = Num(fmpq_mat_entry(A, r, nU), z);
+                    fmpq_clear(z);
+                }
+                // det A = ±1
+                fmpq_mat_t Am;
+                fmpq_mat_init(Am, L, L);
+                for (int i = 0; i < L; ++i)
+                    for (int j = 0; j < L; ++j) fmpq_set(fmpq_mat_entry(Am, i, j), T[(size_t)i][(size_t)j].re());
+                fmpq_t det;
+                fmpq_init(det);
+                fmpq_mat_det(det, Am);
+                bool unimodular = fmpq_is_one(det) || (fmpz_equal_si(fmpq_numref(det), -1) && fmpz_is_one(fmpq_denref(det)));
+                fmpq_clear(det);
+                fmpq_mat_clear(Am);
+                bool exact = unimodular;
+                for (size_t i = 0; i < lines.size() && exact; ++i) {
+                    std::vector<Num> W;
+                    Lin w;
+                    decompose(F, transform(F.Q[(size_t)lines[i]], T), F.c[(size_t)lines[i]], W, w);
+                    for (int a = 0; a < F.N && exact; ++a)
+                        if (!(W[(size_t)a] == Num(a == sigma[(size_t)lines[i]] ? 1 : 0))) exact = false;
+                    if (!w.is_zero()) exact = false;
+                }
+                if (exact) found = std::move(T);
+            }
+        }
+        fmpq_mat_clear(A);
+        if (!ok || k == lines.size() || !found.empty()) return;
+        for (int eps : {1, -1}) {
+            size_t before = rows.size();
+            for (int j = 0; j < M; ++j) {
+                std::vector<Num> row((size_t)nU + 1);
+                for (int i = 0; i < L; ++i) row[(size_t)(i * M + j)] = vb[k][(size_t)i];
+                Num rhs = Num(eps) * vt[k][(size_t)j];
+                if (j >= L) rhs = rhs - vb[k][(size_t)j];
+                row[(size_t)nU] = rhs;
+                rows.push_back(std::move(row));
+            }
+            dfs(k + 1);
+            rows.resize(before);
+            if (!found.empty()) return;
+        }
+    };
+    dfs(0);
+    return found;
+}
+
+// A coefficient linear in the kinematic symbols, or "not representable" (a product of two symbolic factors).
+struct LinCoef {
+    Lin v;
+    bool ok = true;
+};
+LinCoef lin_mul(const LinCoef& a, const Lin& b) {
+    if (!a.ok) return a;
+    bool asym = !a.v.a.empty(), bsym = false;
+    for (auto& [k, x] : b.a) bsym |= !x.is_zero();
+    for (auto& [k, x] : a.v.a) asym |= !x.is_zero();
+    if (asym && bsym) return {Lin(), false};
+    if (!bsym) return {b.c * a.v, true};
+    return {a.v.c * b, true};
+}
+
 
 // ---------------------------------------------------------------- integrals
 
@@ -747,7 +928,7 @@ Reduction reduce(const FamilySpec& spec, const std::vector<Index>& targets, cons
     }
     // symmetry relations I(a) = I(σ a) for numerator-free seeds: each sector to the representative of its class
     // (the smallest mask with the same U and F up to relabelling), and the automorphisms of the representative
-    {
+    if (opts.symmetries >= 1) {
         std::map<std::string, std::vector<unsigned>> classes;
         for (unsigned S : sectors) classes[SF.signature(S)].push_back(S);
         std::map<unsigned, std::vector<std::vector<int>>> to_rep;  // sector -> maps to its representative
@@ -791,6 +972,82 @@ Reduction reduce(const FamilySpec& spec, const std::vector<Index>& targets, cons
                 }
             };
             gen(0, rmax + 1);
+        }
+        // with numerators: a loop-momentum map T realising σ (D_b(T k) = D_σ(b)(k) on the lines of S) turns the
+        // numerators D_c, c not in S, into Σ_e W_ce D_e + w_c in the target sector (LiteRed, Kira)
+        if (opts.symmetries >= 2 && smax > 0) {
+            for (unsigned S : sectors) {
+                auto it = to_rep.find(S);
+                if (it == to_rep.end()) continue;
+                std::vector<int> pos, negs;
+                for (int b = 0; b < F.N; ++b) (S >> b & 1u ? pos : negs).push_back(b);
+                for (auto& sigma : it->second) {
+                    bool identity = true;
+                    for (int q : pos) identity &= sigma[(size_t)q] == q;
+                    if (identity) continue;
+                    QMat T = momentum_map(F, S, sigma);
+                    if (T.empty()) continue;
+                    std::vector<std::vector<Num>> W((size_t)F.N);
+                    std::vector<Lin> w((size_t)F.N);
+                    for (int c : negs) decompose(F, transform(F.Q[(size_t)c], T), F.c[(size_t)c], W[(size_t)c], w[(size_t)c]);
+                    Index a((size_t)F.N, 0);
+                    auto relation = [&]() {
+                        int s0 = 0;
+                        for (int c : negs) s0 -= a[(size_t)c];
+                        if (s0 == 0) return;  // numerator-free: done above
+                        // expand Π_c (Σ_e W_ce D_e + w_c)^(-a_c) as Σ_n coef Π_e D_e^(n_e)
+                        std::map<Index, LinCoef> poly{{Index((size_t)F.N, 0), {Lin(Num(1)), true}}};
+                        for (int c : negs)
+                            for (int r = 0; r < -a[(size_t)c]; ++r) {
+                                std::map<Index, LinCoef> next;
+                                auto acc = [&](const Index& n, const LinCoef& v) {
+                                    auto jt = next.find(n);
+                                    if (jt == next.end()) next.emplace(n, v);
+                                    else if (!v.ok || !jt->second.ok) jt->second.ok = false;
+                                    else jt->second.v += v.v;
+                                };
+                                for (auto& [n, v] : poly) {
+                                    if (!w[(size_t)c].is_zero()) acc(n, lin_mul(v, w[(size_t)c]));
+                                    for (int e = 0; e < F.N; ++e) {
+                                        if (W[(size_t)c][(size_t)e].is_zero()) continue;
+                                        Index n2 = n;
+                                        n2[(size_t)e] += 1;
+                                        acc(n2, {W[(size_t)c][(size_t)e] * v.v, v.ok});
+                                    }
+                                }
+                                poly = std::move(next);
+                            }
+                        Equation eq{{store.get(a), Lin(Num(1)), Num(0)}};
+                        for (auto& [n, v] : poly) {
+                            if (!v.ok) return;  // a coefficient non-linear in the kinematic symbols: skip
+                            if (v.v.is_zero()) continue;
+                            Index a2((size_t)F.N, 0);
+                            for (int q : pos) a2[(size_t)sigma[(size_t)q]] = a[(size_t)q];
+                            for (int e = 0; e < F.N; ++e) a2[(size_t)e] -= n[(size_t)e];
+                            unsigned m = sector_of(a2);
+                            if (m == 0 || ZT.zero(m, F.N)) continue;
+                            eq.push_back({store.get(a2), Num(-1) * v.v, Num(0)});
+                        }
+                        eqs.push_back(std::move(eq));
+                        ++R_symmetry_relations;
+                    };
+                    std::function<void(size_t, int)> gen_neg = [&](size_t k, int left) {
+                        if (k == negs.size()) { relation(); return; }
+                        for (int t = 0; t <= left; ++t) {
+                            a[(size_t)negs[k]] = -t;
+                            gen_neg(k + 1, left - t);
+                        }
+                    };
+                    std::function<void(size_t, int)> gen_pos = [&](size_t k, int left) {
+                        if (k == pos.size()) { gen_neg(0, smax); return; }
+                        for (int r = 0; r <= left; ++r) {
+                            a[(size_t)pos[k]] = 1 + r;
+                            gen_pos(k + 1, left - r);
+                        }
+                    };
+                    gen_pos(0, rmax);
+                }
+            }
         }
     }
     for (auto& t : targets) store.get(t);
