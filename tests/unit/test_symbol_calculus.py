@@ -1,0 +1,27 @@
+"""Symbol calculus (wolfsymb.symbol_calculus; C++ cpp/symbols)."""
+
+from wolfsymb import api, symbols
+from wolfsymb.symbol_calculus import (SB, alphabet, integrability_failures, integrable_dimensions, is_integrable,
+                                      symbol_derivative, symbol_of, symbol_shuffle)
+
+x, y, z = symbols("x y z")
+
+
+def same(a, b):
+    return api.together(api.expand(a - b)) == 0
+
+
+def test_symbols_of_polylogs():
+    assert same(symbol_of(api.polyLog(2, 1 - x)), -SB(x, 1 - x))
+    assert same(symbol_of(api.log(x) * api.log(1 - x)), SB(x, 1 - x) + SB(1 - x, x))
+    assert same(symbol_of(api.mpl(z, 0, 1)), SB(1 - z, z))
+    assert symbol_of(api.zeta(3) * api.log(x)) == 0
+    assert set(map(str, alphabet(symbol_of(api.polyLog(3, x * y))))) == {"x", "y", "-x * y + 1"} or len(alphabet(symbol_of(api.polyLog(3, x * y)))) == 3
+
+
+def test_integrability_and_dimensions():
+    assert integrability_failures(SB(x, y)) == [0]
+    assert is_integrable(SB(x, y) + SB(y, x))
+    assert same(symbol_derivative(-SB(x, 1 - x), x), SB(x) / (1 - x))
+    assert same(symbol_shuffle(SB(x), SB(y)), SB(x, y) + SB(y, x))
+    assert integrable_dimensions([x, 1 - x, y, 1 - y, x + y, 1 - x - y], 3) == [6, 27, 109]

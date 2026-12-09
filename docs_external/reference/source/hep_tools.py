@@ -28,16 +28,39 @@ IBP_CREDITS = """
   Blade ([arXiv:2405.14621](https://arxiv.org/abs/2405.14621)).
 """
 
+SYMSETUP = "from wolfsymb import symbols, polyLog, log, mpl\nfrom wolfsymb.symbol_calculus import *\nx, y, z = symbols('x y z')\n"
+
+SYMBOL_CREDITS = """
+- Symbols of polylogarithms: A. B. Goncharov, *Galois symmetries of fundamental groupoids and noncommutative
+  geometry*, Duke Math. J. 128 (2005) 209, [math/0208144](https://arxiv.org/abs/math/0208144); A. B. Goncharov,
+  M. Spradlin, C. Vergu, A. Volovich, *Classical polylogarithms for amplitudes and Wilson loops*,
+  [arXiv:1006.5703](https://arxiv.org/abs/1006.5703); C. Duhr, H. Gangl, J. R. Rhodes, *From polygons and symbols to
+  polylogarithmic functions*, [arXiv:1110.0458](https://arxiv.org/abs/1110.0458); conventions of C. Duhr,
+  *Mathematical aspects of scattering amplitudes*, [arXiv:1411.7538](https://arxiv.org/abs/1411.7538).
+- Total-differential recursion and the hexagon alphabet: L. J. Dixon, J. M. Drummond, J. M. Henn,
+  [arXiv:1108.4461](https://arxiv.org/abs/1108.4461); dimensions of integrable spaces: S. Caron-Huot, L. J. Dixon,
+  F. Dulat, M. von Hippel, A. J. McLeod, G. Papathanasiou, [arXiv:1906.07116](https://arxiv.org/abs/1906.07116).
+- Integrable spaces modulo primes: V. Mitev, Y. Zhang, *SymBuild*, [arXiv:1809.05101](https://arxiv.org/abs/1809.05101)
+  ([code](https://github.com/vladimirmitev/SymbolBuilding-development)).
+- Related public code: *PolyLogTools*, C. Duhr, F. Dulat, [arXiv:1904.07279](https://arxiv.org/abs/1904.07279);
+  *HyperInt*, E. Panzer, [arXiv:1403.3385](https://arxiv.org/abs/1403.3385).
+"""
+
 GUIDE = dict(
     name="multiloop",
     title="Multiloop Feynman integrals",
     summary="""
 Tools for multiloop computations in quantum field theory: integration-by-parts reduction of Feynman integrals to
-master integrals, Symanzik polynomials and scaleless sectors. Symbol calculus, intersection numbers of twisted
-cohomology and canonical differential equations are being added.
+master integrals, Symanzik polynomials and scaleless sectors; symbol calculus for multiple polylogarithms and the
+dimensions of integrable function spaces. Intersection numbers of twisted cohomology and canonical differential
+equations are being added.
 """,
     sections=[
         ("IBP reduction", ["ibp.Family", "ibp.Family.reduce", "ibp.Family.sector_is_zero", "ibp.Family.symanzik"]),
+        ("Symbol calculus", ["symbol_calculus.symbol_of", "symbol_calculus.SB", "symbol_calculus.alphabet",
+                             "symbol_calculus.integrability_failures", "symbol_calculus.is_integrable",
+                             "symbol_calculus.symbol_derivative", "symbol_calculus.last_entries",
+                             "symbol_calculus.symbol_shuffle", "symbol_calculus.integrable_dimensions"]),
     ],
     tutorial="""
 ```python
@@ -88,4 +111,56 @@ ENTRIES = [
           details=["Σ x_b D_b = k^T A k + 2 B·k + C: U = det A, F = Σ adj(A)_{ll'} B_l·B_l' − C U (the sign convention of the propagators as given)."],
           examples={"Basic examples": ["bubble.symanzik()"]},
           related=["ibp.Family.sector_is_zero"], guides=["multiloop"]),
+]
+
+ENTRIES += [
+    entry("symbol_calculus.symbol_of", module="wolfsymb.symbol_calculus", setup=SYMSETUP,
+          usage=[("symbol_of(e)", "the symbol of e as Σ c SB(l1, …, ln): log, polyLog(n, x), mpl(y, a1, …) = G(a1, …; y), hpl(x, a1, …), their products and sums."),
+                 ("symbol_of(e, keep_constants=True)", "keeps rational constants as prime letters (as PolyLogTools does).")],
+          details=["Conventions of Duhr: the first entry carries branch cuts, the last the derivative (dF = Σ F_a dlog a gives S(F) = Σ S(F_a) ⊗ a). Entries are factored into irreducible letters with a normalised sign; torsion (±1) and, by default, rational constants are dropped; the symbol of an MZV or π is 0.",
+                   "Goncharov's G via dI(a0; a1…an; a_{n+1}) = Σ_i I(…â_i…)[dlog(a_{i+1} − a_i) − dlog(a_{i−1} − a_i)], dlog 0 dropped (shuffle regularisation)."],
+          examples={"Basic examples": ["symbol_of(polyLog(2, 1 - x))", "symbol_of(log(x) * log(1 - x))", "symbol_of(mpl(z, 0, 1, x))"],
+                    "Options": ["symbol_of(log(2) * log(x), keep_constants=True)"],
+                    "Scope": ["# Abel's identity has zero symbol\nsymbol_of(polyLog(2, x/(1 - y)) + polyLog(2, y/(1 - x)) - polyLog(2, x*y/((1 - x)*(1 - y))) - polyLog(2, x) - polyLog(2, y) - log(1 - x)*log(1 - y))"]},
+          algorithms=SYMBOL_CREDITS,
+          related=["symbol_calculus.integrability_failures", "symbol_calculus.symbol_derivative"], guides=["multiloop"]),
+    entry("symbol_calculus.SB", module="wolfsymb.symbol_calculus", setup=SYMSETUP,
+          usage=[("SB(l1, ..., ln)", "the tensor l1 ⊗ … ⊗ ln as an expression (entries are re-factored into letters by the other functions).")],
+          examples={"Basic examples": ["SB(x, 1 - x) - 2 * SB(y, x)"]},
+          related=["symbol_calculus.symbol_of"], guides=["multiloop"]),
+    entry("symbol_calculus.alphabet", module="wolfsymb.symbol_calculus", setup=SYMSETUP,
+          usage=[("alphabet(s)", "the distinct letters of a symbol.")],
+          examples={"Basic examples": ["alphabet(symbol_of(polyLog(3, x*y) + log(1 - x)**3))"]},
+          related=["symbol_calculus.symbol_of"], guides=["multiloop"]),
+    entry("symbol_calculus.integrability_failures", module="wolfsymb.symbol_calculus", setup=SYMSETUP,
+          usage=[("integrability_failures(s)", "the positions p where Σ c dlog l_p ∧ dlog l_(p+1) ⊗ (rest) ≠ 0; empty when s is integrable.")],
+          details=["The 2-forms are sampled at random points modulo a 62-bit prime (numeric coefficients)."],
+          examples={"Basic examples": ["integrability_failures(SB(x, y))", "integrability_failures(SB(x, y) + SB(y, x))"]},
+          algorithms=SYMBOL_CREDITS,
+          related=["symbol_calculus.is_integrable", "symbol_calculus.integrable_dimensions"], guides=["multiloop"]),
+    entry("symbol_calculus.is_integrable", module="wolfsymb.symbol_calculus", setup=SYMSETUP,
+          usage=[("is_integrable(s)", "whether the symbol satisfies the integrability condition at every adjacent pair.")],
+          examples={"Basic examples": ["is_integrable(symbol_of(polyLog(2, x*y) * log(1 - y)))"]},
+          related=["symbol_calculus.integrability_failures"], guides=["multiloop"]),
+    entry("symbol_calculus.symbol_derivative", module="wolfsymb.symbol_calculus", setup=SYMSETUP,
+          usage=[("symbol_derivative(s, x)", "the symbol of ∂F/∂x: Σ c (∂_x log l_n) SB(l1, …, l_(n−1)).")],
+          examples={"Basic examples": ["symbol_derivative(symbol_of(polyLog(2, 1 - x)), x)"]},
+          related=["symbol_calculus.last_entries"], guides=["multiloop"]),
+    entry("symbol_calculus.last_entries", module="wolfsymb.symbol_calculus", setup=SYMSETUP,
+          usage=[("last_entries(s)", "the {n−1, 1} coproduct: [(last letter, symbol of weight n − 1)].")],
+          examples={"Basic examples": ["last_entries(symbol_of(polyLog(3, x) * log(y)))"]},
+          related=["symbol_calculus.symbol_derivative"], guides=["multiloop"]),
+    entry("symbol_calculus.symbol_shuffle", module="wolfsymb.symbol_calculus", setup=SYMSETUP,
+          usage=[("symbol_shuffle(a, b)", "the shuffle product of two symbols (the symbol of a product).")],
+          examples={"Basic examples": ["symbol_shuffle(SB(x), SB(y, z))"]},
+          related=["symbol_calculus.symbol_of"], guides=["multiloop"]),
+    entry("symbol_calculus.integrable_dimensions", module="wolfsymb.symbol_calculus", setup=SYMSETUP,
+          usage=[("integrable_dimensions(letters, w)", "dimensions of the spaces of integrable symbols of weights 1…w over the letters."),
+                 ("integrable_dimensions(letters, w, first_entries)", "with the first entries restricted (e.g. physical thresholds).")],
+          details=["H_1 is spanned by the allowed first entries; H_k is the kernel of the integrability condition on the last two entries of H_(k−1) ⊗ A (as in SymBuild), computed modulo 62-bit primes with FLINT; two primes and point sets must agree.",
+                   "Letters may be any multiplicatively independent rational functions (e.g. the hexagon alphabet in y variables)."],
+          examples={"Basic examples": ["integrable_dimensions([x, 1 - x, y, 1 - y, x + y, 1 - x - y], 3)"],
+                    "Scope": ["yu, yv, yw = symbols('yu yv yw')\nu = yu*(1 - yv)*(1 - yw)/((1 - yu*yv)*(1 - yu*yw))\nv = yv*(1 - yw)*(1 - yu)/((1 - yv*yw)*(1 - yv*yu))\nw = yw*(1 - yu)*(1 - yv)/((1 - yw*yu)*(1 - yw*yv))\n# the hexagon alphabet: 3, 9, 26 (Dixon et al.)\nintegrable_dimensions([u, v, w, 1 - u, 1 - v, 1 - w, yu, yv, yw], 3, [u, v, w])"]},
+          algorithms=SYMBOL_CREDITS,
+          related=["symbol_calculus.integrability_failures"], guides=["multiloop"]),
 ]

@@ -8,6 +8,7 @@
 
 #include "core/deadline.hpp"
 #include "ibp/ibp.hpp"
+#include "symbols/symbol.hpp"
 
 namespace nb = nanobind;
 using namespace wolfsymb;
@@ -46,4 +47,15 @@ void bind_hep(nb::module_& m) {
                              const std::vector<std::tuple<int, int, Expr>>& kin, const std::vector<Expr>& x) {
         return ibp::symanzik(ibp::FamilySpec{loop, external, props, kin}, x);
     });
+
+    // ---------------------------------------------------------------- symbols
+    using Release = nb::call_guard<InterruptScope, nb::gil_scoped_release>;
+    m.def("symbol_of", &symbols::symbol_of, nb::arg("e"), nb::arg("keep_constants") = false, Release());
+    m.def("symbol_alphabet", &symbols::alphabet, Release());
+    m.def("symbol_integrability_failures", &symbols::integrability_failures, Release());
+    m.def("symbol_derivative", &symbols::symbol_derivative, Release());
+    m.def("symbol_last_entries", &symbols::last_entries, Release());
+    m.def("symbol_shuffle", &symbols::symbol_shuffle, Release());
+    m.def("symbol_integrable_dimensions", &symbols::integrable_dimensions, nb::arg("letters"), nb::arg("max_weight"),
+          nb::arg("first_entries") = std::vector<Expr>{}, Release());
 }

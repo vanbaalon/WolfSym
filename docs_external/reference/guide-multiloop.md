@@ -1,8 +1,9 @@
 # Multiloop Feynman integrals
 
 Tools for multiloop computations in quantum field theory: integration-by-parts reduction of Feynman integrals to
-master integrals, Symanzik polynomials and scaleless sectors. Symbol calculus, intersection numbers of twisted
-cohomology and canonical differential equations are being added.
+master integrals, Symanzik polynomials and scaleless sectors; symbol calculus for multiple polylogarithms and the
+dimensions of integrable function spaces. Intersection numbers of twisted cohomology and canonical differential
+equations are being added.
 
 ## IBP reduction
 
@@ -10,6 +11,18 @@ cohomology and canonical differential equations are being added.
 - [`ibp.Family.reduce`](ibp.Family.reduce.md) — the reduction of each target index tuple to master integrals, exact in d.
 - [`ibp.Family.sector_is_zero`](ibp.Family.sector_is_zero.md) — whether a sector (an index tuple, or a bit mask with bit b set when a_b > 0) is scaleless.
 - [`ibp.Family.symanzik`](ibp.Family.symanzik.md) — (U, F), the Symanzik polynomials in the Feynman parameters x1, …, xN.
+
+## Symbol calculus
+
+- [`symbol_calculus.symbol_of`](symbol_calculus.symbol_of.md) — the symbol of e as Σ c SB(l1, …, ln): log, polyLog(n, x), mpl(y, a1, …) = G(a1, …; y), hpl(x, a1, …), their products and sums.
+- [`symbol_calculus.SB`](symbol_calculus.SB.md) — the tensor l1 ⊗ … ⊗ ln as an expression (entries are re-factored into letters by the other functions).
+- [`symbol_calculus.alphabet`](symbol_calculus.alphabet.md) — the distinct letters of a symbol.
+- [`symbol_calculus.integrability_failures`](symbol_calculus.integrability_failures.md) — the positions p where Σ c dlog l_p ∧ dlog l_(p+1) ⊗ (rest) ≠ 0; empty when s is integrable.
+- [`symbol_calculus.is_integrable`](symbol_calculus.is_integrable.md) — whether the symbol satisfies the integrability condition at every adjacent pair.
+- [`symbol_calculus.symbol_derivative`](symbol_calculus.symbol_derivative.md) — the symbol of ∂F/∂x: Σ c (∂_x log l_n) SB(l1, …, l_(n−1)).
+- [`symbol_calculus.last_entries`](symbol_calculus.last_entries.md) — the {n−1, 1} coproduct: [(last letter, symbol of weight n − 1)].
+- [`symbol_calculus.symbol_shuffle`](symbol_calculus.symbol_shuffle.md) — the shuffle product of two symbols (the symbol of a product).
+- [`symbol_calculus.integrable_dimensions`](symbol_calculus.integrable_dimensions.md) — dimensions of the spaces of integrable symbols of weights 1…w over the letters.
 
 ## Tutorial
 
