@@ -8,6 +8,9 @@
 >
 > `family.reduce(targets, symmetries=k)`  
 > sector symmetries: 0 none, 1 numerator-free integrals only, 2 (default) also integrals with numerators.
+>
+> `family.reduce(targets, syzygy_degree=D, laporta=False)`  
+> IBP relations without dots from Baikov syzygies of degree ≤ D (opt-in; numeric kinematics), alone or added to the standard seeds.
 
 *Module:* `wolfsymb.ibp`
 
@@ -17,6 +20,7 @@
 - Over finite fields: a numeric probe selects the independent equations; samples in d over several 62-bit primes; Thiele interpolation in d, Chinese remaindering and rational reconstruction, confirmed on an extra prime.
 - Zero (scaleless) sectors by the Lee–Pomeransky criterion; sectors whose Symanzik polynomials agree up to relabelling are identified (Pak's algorithm).
 - With numerators, the loop-momentum map k → A k + B p (det A = ±1) realising the relabelling on the lines of the sector is solved for by matching line momenta up to sign, as in LiteRed and Kira. The remaining propagators and ISPs are rewritten in the target sector. Relations whose coefficients would be non-linear in symbolic kinematics are skipped.
+- Syzygy seeding: in the Baikov representation (z_b = D_b, P the Gram determinant, exponent γ = (d − L − E − 1)/2), the vectors with Σ a_i ∂_i P = b P and z_i | a_i on the lines of the sector give IBP relations Σ ∂_i a_i + γ b − Σ ν_i a_i / z_i without raised powers. The syzygies are found by a degree-D ansatz, solved modulo primes and lifted to Q. On the one-loop box, degree 2 alone reproduces the Laporta reduction. On the planar double box, degree 2 leaves one numerator integral of the top sector; degree 3 gives the 8 masters but in about 2 minutes (the Laporta seeds take a fraction of a second): the dense ansatz in all N variables is the bottleneck. Solving on cuts or reducing the module, as NeatIBP does, is the remedy and is not implemented yet.
 - Masters are reported as far as the targets need them. The result has `masters`, `rule(t)`, `rules()`, `zero_sectors` and `stats`.
 
 ## Examples
@@ -69,6 +73,8 @@ bubble.reduce([(1, 2)], d=symbol('D'), max_dots=2, max_numerator=1, threads=2).r
 | `max_numerator` | int | `-1` |  |
 | `threads` | int | `0` |  |
 | `symmetries` | int | `2` |  |
+| `syzygy_degree` | int | `0` |  |
+| `laporta` | bool | `True` | Seeds: every non-zero subsector of the targets' sectors with at most max_dots extra powers and max_numerator numerator powers (default: as the targets). symmetries: 0 none, 1 sector maps for numerator-free integrals, 2 also with numerators (loop-momentum maps). syzygy_degree > 0 adds IBP relations without dots from Baikov syzygies of that degree in every sector; laporta=False drops the standard seeds (numeric kinematics only for syzygies). |
 
 ## Algorithms and credits
 
@@ -90,6 +96,12 @@ bubble.reduce([(1, 2)], d=symbol('D'), max_dots=2, max_numerator=1, threads=2).r
 - Sector symmetries from the Symanzik polynomials: A. Pak, [arXiv:1111.0868](https://arxiv.org/abs/1111.0868); loop-momentum
   maps for integrals with numerators as in *LiteRed* (Lee, arXiv:1212.2685) and *Kira* (Maierhöfer, Usovitsch, Uwer,
   [arXiv:1705.05610](https://arxiv.org/abs/1705.05610)).
+- IBP relations without doubled propagators from syzygies: J. Gluza, K. Kajda, D. A. Kosower,
+  [arXiv:1009.0472](https://arxiv.org/abs/1009.0472); R. M. Schabinger, [arXiv:1111.4220](https://arxiv.org/abs/1111.4220)
+  (linear-algebra ansatz); H. Ita, [arXiv:1510.05626](https://arxiv.org/abs/1510.05626); K. J. Larsen, Y. Zhang,
+  [arXiv:1511.01071](https://arxiv.org/abs/1511.01071); *NeatIBP*, Z. Wu, J. Boehm, R. Ma, H. Xu, Y. Zhang,
+  [arXiv:2305.08783](https://arxiv.org/abs/2305.08783); Baikov representation: P. A. Baikov,
+  [hep-ph/9603267](https://arxiv.org/abs/hep-ph/9603267).
 - Related public reducers: FIRE (A. V. Smirnov, F. S. Chuharev, M. Zeng, [arXiv:1901.07808](https://arxiv.org/abs/1901.07808),
   [arXiv:2311.02370](https://arxiv.org/abs/2311.02370)), Reduze 2 (A. von Manteuffel, C. Studerus,
   [arXiv:1201.4330](https://arxiv.org/abs/1201.4330)), NeatIBP ([arXiv:2305.08783](https://arxiv.org/abs/2305.08783)),

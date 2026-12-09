@@ -605,6 +605,223 @@ LinCoef lin_mul(const LinCoef& a, const Lin& b) {
 }
 
 
+// ---------------------------------------------------------------- Baikov syzygies (IBP vectors without dots)
+
+using Mono = std::vector<int>;
+using Poly = std::map<Mono, Num>;
+
+void poly_add(Poly& p, const Mono& m, const Num& c) {
+    if (c.is_zero()) return;
+    auto it = p.find(m);
+    if (it == p.end()) p.emplace(m, c);
+    else {
+        it->second += c;
+        if (it->second.is_zero()) p.erase(it);
+    }
+}
+Poly poly_mul(const Poly& a, const Poly& b) {
+    Poly r;
+    for (auto& [ma, ca] : a)
+        for (auto& [mb, cb] : b) {
+            Mono m(ma);
+            for (size_t i = 0; i < m.size(); ++i) m[i] += mb[i];
+            poly_add(r, m, ca * cb);
+        }
+    return r;
+}
+
+// The Baikov polynomial: the Gram determinant of (k_1..k_L, p_1..p_E) with the scalar products written in z_b = D_b.
+Poly baikov_polynomial(const Family& F) {
+    const int M = F.M, N = F.N;
+    for (auto& l : F.cst)
+        for (auto& [k, v] : l.a)
+            if (!v.is_zero()) throw UnsupportedDomainError("ibp: syzygy seeding needs numeric kinematics and masses");
+    for (auto& r : F.ee)
+        for (auto& l : r)
+            for (auto& [k, v] : l.a)
+                if (!v.is_zero()) throw UnsupportedDomainError("ibp: syzygy seeding needs numeric kinematics and masses");
+    std::vector<std::vector<Poly>> G((size_t)M, std::vector<Poly>((size_t)M));
+    for (int x = 0; x < M; ++x)
+        for (int y = 0; y < M; ++y) {
+            Poly& g = G[(size_t)x][(size_t)y];
+            if (x >= F.L && y >= F.L) { poly_add(g, Mono((size_t)N, 0), F.ee[(size_t)(x - F.L)][(size_t)(y - F.L)].c); continue; }
+            int s = F.spi[(size_t)x][(size_t)y];
+            for (int a = 0; a < N; ++a) {
+                const Num& w = F.Mi[(size_t)s][(size_t)a];
+                if (w.is_zero()) continue;
+                Mono m((size_t)N, 0);
+                m[(size_t)a] = 1;
+                poly_add(g, m, w);
+                poly_add(g, Mono((size_t)N, 0), Num(-1) * w * F.cst[(size_t)a].c);
+            }
+        }
+    // Leibniz expansion (M <= 6 or so)
+    std::vector<int> perm((size_t)M);
+    for (int i = 0; i < M; ++i) perm[(size_t)i] = i;
+    Poly P;
+    do {
+        int inv = 0;
+        for (int i = 0; i < M; ++i)
+            for (int j = i + 1; j < M; ++j)
+                if (perm[(size_t)i] > perm[(size_t)j]) ++inv;
+        Poly t{{Mono((size_t)N, 0), Num(inv % 2 ? -1 : 1)}};
+        for (int i = 0; i < M && !t.empty(); ++i) t = poly_mul(t, G[(size_t)i][(size_t)perm[(size_t)i]]);
+        for (auto& [m, c] : t) poly_add(P, m, c);
+    } while (std::next_permutation(perm.begin(), perm.end()));
+    return P;
+}
+
+// monomials of total degree <= D in N variables
+void monomials_upto(int N, int D, std::vector<Mono>& out) {
+    Mono m((size_t)N, 0);
+    std::function<void(int, int)> rec = [&](int i, int left) {
+        if (i == N) { out.push_back(m); return; }
+        for (int e = 0; e <= left; ++e) {
+            m[(size_t)i] = e;
+            rec(i + 1, left - e);
+        }
+        m[(size_t)i] = 0;
+    };
+    rec(0, D);
+}
+
+struct Syzygy {
+    std::vector<Poly> a;  // a_i, divisible by z_i on the lines of the sector
+    Poly b;               // Σ a_i ∂_i P = b P
+};
+
+// An exact basis of the syzygies (a, b) of degree <= D with z_i | a_i for the lines of S: the kernel of a linear map,
+// row-reduced modulo 62-bit primes and lifted to Q by CRT and rational reconstruction until stable.
+std::vector<Syzygy> sector_syzygies(const Poly& P, int N, unsigned S, int D) {
+    std::vector<Mono> mons;
+    monomials_upto(N, D, mons);
+    // unknowns: (i, monomial) for a_i, then (N, monomial) for b
+    std::vector<std::pair<int, Mono>> cols;
+    for (int i = 0; i < N; ++i)
+        for (auto& m : mons)
+            if (!(S >> i & 1u) || m[(size_t)i] >= 1) cols.push_back({i, m});
+    for (auto& m : mons) cols.push_back({N, m});
+    std::vector<Poly> dP((size_t)N);
+    for (auto& [m, c] : P)
+        for (int i = 0; i < N; ++i)
+            if (m[(size_t)i] > 0) {
+                Mono m2(m);
+                m2[(size_t)i] -= 1;
+                poly_add(dP[(size_t)i], m2, c * Num((long)m[(size_t)i]));
+            }
+    // columns as sparse vectors over the result monomials
+    std::map<Mono, size_t> rowid;
+    std::vector<std::vector<std::pair<size_t, Num>>> colv(cols.size());
+    for (size_t c = 0; c < cols.size(); ++c) {
+        auto& [i, m] = cols[c];
+        const Poly& f = i < N ? dP[(size_t)i] : P;
+        Num sign(i < N ? 1 : -1);
+        for (auto& [mm, cc] : f) {
+            Mono r(m);
+            for (int t = 0; t < N; ++t) r[(size_t)t] += mm[(size_t)t];
+            auto it = rowid.emplace(r, rowid.size()).first;
+            colv[c].push_back({it->second, sign * cc});
+        }
+    }
+    const size_t R = std::max<size_t>(rowid.size(), 1), C = cols.size();
+    // modular kernels
+    std::vector<std::vector<fmpz>> acc;
+    fmpz_t mod;
+    fmpz_init_set_ui(mod, 1);
+    std::vector<size_t> piv;
+    std::vector<std::vector<Num>> last;
+    bool have_last = false, done = false;
+    size_t best = SIZE_MAX;
+    for (int t = 0; t < 40 && !done; ++t) {
+        check_deadline();
+        ulong p = n_nextprime((UWORD(1) << 61) + (ulong)t * 999983, 1);
+        ulong pinv = n_preinvert_limb(p);
+        auto red = [&](const Num& q, bool& ok) -> ulong {
+            ulong dn = fmpz_fdiv_ui(fmpq_denref(q.re()), p);
+            if (!dn) { ok = false; return 0; }
+            return n_mulmod2_preinv(fmpz_fdiv_ui(fmpq_numref(q.re()), p), n_invmod(dn, p), p, pinv);
+        };
+        nmod_mat_t A, X;
+        nmod_mat_init(A, (slong)R, (slong)C, p);
+        bool ok = true;
+        for (size_t c = 0; c < C && ok; ++c)
+            for (auto& [r, v] : colv[c]) nmod_mat_entry(A, r, c) = n_addmod(nmod_mat_entry(A, r, c), red(v, ok), p);
+        if (!ok) { nmod_mat_clear(A); continue; }
+        nmod_mat_init(X, (slong)C, (slong)C, p);
+        slong nul = nmod_mat_nullspace(X, A);
+        std::vector<std::vector<ulong>> K;
+        if (nul > 0) {
+            nmod_mat_t Y;
+            nmod_mat_init(Y, nul, (slong)C, p);
+            for (slong k = 0; k < nul; ++k)
+                for (size_t r = 0; r < C; ++r) nmod_mat_entry(Y, k, r) = nmod_mat_entry(X, r, k);
+            nmod_mat_rref(Y);
+            K.assign((size_t)nul, std::vector<ulong>(C));
+            for (slong k = 0; k < nul; ++k)
+                for (size_t r = 0; r < C; ++r) K[(size_t)k][r] = nmod_mat_entry(Y, k, r);
+            nmod_mat_clear(Y);
+        }
+        nmod_mat_clear(A);
+        nmod_mat_clear(X);
+        std::vector<size_t> pv;
+        for (auto& r : K) {
+            size_t j = 0;
+            while (j < C && !r[j]) ++j;
+            pv.push_back(j);
+        }
+        if (K.size() > best) continue;
+        if (K.size() < best || pv != piv) {
+            if (K.size() == best && pv > piv) continue;
+            for (auto& r : acc)
+                for (auto& z : r) fmpz_clear(&z);
+            acc.assign(K.size(), std::vector<fmpz>(C));
+            for (auto& r : acc)
+                for (auto& z : r) fmpz_init(&z);
+            fmpz_one(mod);
+            best = K.size();
+            piv = pv;
+            have_last = false;
+        }
+        if (K.empty()) { done = true; last.clear(); break; }
+        for (size_t i = 0; i < K.size(); ++i)
+            for (size_t j = 0; j < C; ++j) fmpz_CRT_ui(&acc[i][j], &acc[i][j], mod, K[i][j], p, 0);
+        fmpz_mul_ui(mod, mod, p);
+        std::vector<std::vector<Num>> Q(acc.size());
+        bool rec = true;
+        fmpq_t q;
+        fmpq_init(q);
+        for (size_t i = 0; i < acc.size() && rec; ++i)
+            for (size_t j = 0; j < C && rec; ++j) {
+                rec = fmpq_reconstruct_fmpz(q, &acc[i][j], mod);
+                Q[i].push_back(Num::rational(fmpq_numref(q), fmpq_denref(q)));
+            }
+        fmpq_clear(q);
+        if (rec && have_last) {
+            done = true;
+            for (size_t i = 0; i < Q.size() && done; ++i)
+                for (size_t j = 0; j < C && done; ++j)
+                    if (!(Q[i][j] == last[i][j])) done = false;
+        }
+        if (rec) { last = std::move(Q); have_last = true; }
+    }
+    for (auto& r : acc)
+        for (auto& z : r) fmpz_clear(&z);
+    fmpz_clear(mod);
+    if (!done) throw Error("InternalError", "E_INTERNAL", "ibp: syzygy reconstruction did not stabilise");
+    std::vector<Syzygy> out;
+    for (auto& row : last) {
+        Syzygy z;
+        z.a.assign((size_t)N, {});
+        for (size_t c = 0; c < C; ++c) {
+            if (row[c].is_zero()) continue;
+            auto& [i, m] = cols[c];
+            poly_add(i < N ? z.a[(size_t)i] : z.b, m, row[c]);
+        }
+        out.push_back(std::move(z));
+    }
+    return out;
+}
+
 // ---------------------------------------------------------------- integrals
 
 struct Store {
@@ -874,7 +1091,7 @@ Reduction reduce(const FamilySpec& spec, const std::vector<Index>& targets, cons
         }
     Store store(F.N);
     std::vector<Equation> eqs;
-    long R_symmetry_relations = 0;
+    long R_symmetry_relations = 0, R_syzygy_relations = 0;
     auto add_equations = [&](const Index& a) {
         for (int i = 0; i < F.L; ++i)
             for (int j = 0; j < F.M; ++j) {
@@ -924,7 +1141,60 @@ Reduction reduce(const FamilySpec& spec, const std::vector<Index>& targets, cons
                 dist_neg(k + 1, left - s);
             }
         };
-        dist_pos(0, rmax, [&] { dist_neg(0, smax); });
+        if (opts.laporta) dist_pos(0, rmax, [&] { dist_neg(0, smax); });
+    }
+    // dot-free IBP relations from Baikov syzygies (Gluza–Kajda–Kosower; Larsen–Zhang; NeatIBP): for z^(-ν) with ν = 1
+    // on the lines of S and numerators elsewhere, 0 = ∫ Σ_i ∂_i (a_i P^γ z^(-ν)) = ∫ [Σ ∂_i a_i + γ b - Σ_i ν_i a_i / z_i]
+    // P^γ z^(-ν), γ = (d - L - E - 1)/2
+    if (opts.syzygy_degree > 0) {
+        Poly P = baikov_polynomial(F);
+        const Num g0 = Num(-(long)(F.L + F.E + 1), 2UL), g1 = Num(1, 2UL);
+        for (unsigned S : sectors) {
+            auto syz = sector_syzygies(P, F.N, S, opts.syzygy_degree);
+            std::vector<int> pos, negs;
+            for (int b = 0; b < F.N; ++b) (S >> b & 1u ? pos : negs).push_back(b);
+            Index nu((size_t)F.N, 0);
+            for (int b : pos) nu[(size_t)b] = 1;
+            auto emit = [&]() {
+                for (auto& z : syz) {
+                    std::map<Index, std::pair<Lin, Num>> acc;
+                    auto put = [&](const Mono& mu, int shift_i, const Num& alpha, const Num& beta) {
+                        Index t((size_t)F.N);
+                        for (int b = 0; b < F.N; ++b) t[(size_t)b] = nu[(size_t)b] - mu[(size_t)b] + (b == shift_i ? 1 : 0);
+                        auto& e = acc[t];
+                        e.first += Lin(alpha);
+                        e.second += beta;
+                    };
+                    for (int i = 0; i < F.N; ++i)
+                        for (auto& [mu, c] : z.a[(size_t)i]) {
+                            if (mu[(size_t)i] > 0) {
+                                Mono m2(mu);
+                                m2[(size_t)i] -= 1;
+                                put(m2, -1, c * Num((long)mu[(size_t)i]), Num(0));
+                            }
+                            if (nu[(size_t)i] != 0) put(mu, i, Num(-(long)nu[(size_t)i]) * c, Num(0));
+                        }
+                    for (auto& [mu, c] : z.b) put(mu, -1, c * g0, c * g1);
+                    Equation eq;
+                    for (auto& [t, ab] : acc) {
+                        if (ab.first.is_zero() && ab.second.is_zero()) continue;
+                        unsigned m = sector_of(t);
+                        if (m == 0 || ZT.zero(m, F.N)) continue;
+                        eq.push_back({store.get(t), ab.first, ab.second});
+                    }
+                    if (!eq.empty()) { eqs.push_back(std::move(eq)); ++R_syzygy_relations; }
+                }
+            };
+            std::function<void(size_t, int)> gen = [&](size_t k, int left) {
+                if (k == negs.size()) { emit(); return; }
+                for (int t = 0; t <= left; ++t) {
+                    nu[(size_t)negs[k]] = -t;
+                    gen(k + 1, left - t);
+                }
+                nu[(size_t)negs[k]] = 0;
+            };
+            gen(0, smax);
+        }
     }
     // symmetry relations I(a) = I(σ a) for numerator-free seeds: each sector to the representative of its class
     // (the smallest mask with the same U and F up to relabelling), and the automorphisms of the representative
@@ -1069,6 +1339,7 @@ Reduction reduce(const FamilySpec& spec, const std::vector<Index>& targets, cons
     Reduction R;
     R.targets = targets;
     R.symmetry_relations = R_symmetry_relations;
+    R.syzygy_relations = R_syzygy_relations;
     for (unsigned z = 1; z < (1u << std::min(F.N, 20)); ++z)
         if (ZT.memo.count(z) && ZT.memo[z]) R.zero_sectors.push_back(z);
     R.equations = (long)eqs.size();

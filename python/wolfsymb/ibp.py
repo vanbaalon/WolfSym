@@ -69,14 +69,17 @@ class Family:
         return self.loop, self.external, self.propagators, self._kin
 
     def reduce(self, targets, d=None, max_dots: int = -1, max_numerator: int = -1, threads: int = 0,
-               symmetries: int = 2) -> Reduction:
+               symmetries: int = 2, syzygy_degree: int = 0, laporta: bool = True) -> Reduction:
         """Reduce the target integrals (index tuples) to masters. Seeds: every non-zero subsector of the targets'
         sectors with at most max_dots extra powers and max_numerator numerator powers (default: as the targets).
-        symmetries: 0 none, 1 sector maps for numerator-free integrals, 2 also with numerators (loop-momentum maps)."""
+        symmetries: 0 none, 1 sector maps for numerator-free integrals, 2 also with numerators (loop-momentum maps).
+        syzygy_degree > 0 adds IBP relations without dots from Baikov syzygies of that degree in every sector;
+        laporta=False drops the standard seeds (numeric kinematics only for syzygies)."""
         d = d if d is not None else symbol("d")
         targets = [list(map(int, t)) for t in targets]
         masters, coeffs, zeros, stats = _core.ibp_reduce(*self._args(), targets, d, int(max_dots), int(max_numerator),
-                                                         int(threads), int(symmetries))
+                                                         int(threads), int(symmetries),
+                                                         int(syzygy_degree), bool(laporta))
         return Reduction(targets, masters, coeffs, zeros, stats)
 
     def sector_is_zero(self, sector) -> bool:

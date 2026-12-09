@@ -23,6 +23,9 @@
 // representative, and I(a) = I(σ a) is added for numerator-free integrals. With numerators, a loop-momentum map
 // k -> A k + B p (det A = ±1) realising σ on the lines of the sector is solved for (line momenta matched up to sign,
 // as in LiteRed / Kira) and the numerators are rewritten in the target's propagators.
+// Optional syzygy seeding (Gluza–Kajda–Kosower 1009.0472, Larsen–Zhang 1511.01071, NeatIBP 2305.08783): in the Baikov
+// representation, vectors a with Σ a_i ∂_i P = b P and z_i | a_i on the sector's lines give IBP relations without
+// dots; the syzygies come from a degree-bounded linear ansatz (Schabinger 1111.4220), solved mod p and lifted to Q.
 #pragma once
 
 #include <string>
@@ -48,6 +51,8 @@ struct Options {
     int max_numerator = -1;   // seeds: total negative power (default: from the targets)
     int threads = 0;          // samples in parallel (0: the thread setting)
     int symmetries = 2;       // sector symmetries: 0 none, 1 numerator-free I(a) = I(σa), 2 also with numerators
+    int syzygy_degree = 0;    // > 0: add dot-free IBP relations from Baikov syzygies of this degree in every sector
+    bool laporta = true;      // the standard seeds (false: syzygy relations and symmetries only)
 };
 
 struct Reduction {
@@ -55,7 +60,7 @@ struct Reduction {
     std::vector<Index> masters;                 // sorted from the most complex
     std::vector<std::vector<Expr>> coefficients;  // coefficients[t][m], rational functions of d
     std::vector<unsigned> zero_sectors;         // bit masks found scaleless
-    long equations = 0, selected = 0, integrals = 0, samples = 0, primes = 0, symmetry_relations = 0;
+    long equations = 0, selected = 0, integrals = 0, samples = 0, primes = 0, symmetry_relations = 0, syzygy_relations = 0;
 };
 
 // The reduction of each target to masters; d is the symbol for the dimension in the result.

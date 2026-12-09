@@ -43,3 +43,12 @@ def test_symbolic_kinematics():
                  {(p1, p1): 0, (p2, p2): 0, (p3, p3): 0, (p1, p2): s / 2, (p2, p3): t / 2, (p1, p3): -(s + t) / 2})
     r = box.reduce([(1, 1, 1, 2)])
     assert same(r.rule((1, 1, 1, 2))[(1, 1, 1, 1)], -(d - 5) / t)
+
+
+def test_syzygy_seeding_matches_laporta():
+    k, p1, p2 = symbols("k p1 p2")
+    tri = Family([k], [p1, p2], [k**2, (k + p1)**2, (k + p1 + p2)**2], {(p1, p1): 0, (p2, p2): 0, (p1, p2): api.rational(5, 2)})
+    r0 = tri.reduce([(1, 1, 1), (1, 1, 0)])
+    r1 = tri.reduce([(1, 1, 1), (1, 1, 0)], syzygy_degree=2, laporta=False)
+    assert r1.masters == r0.masters and r1.stats["syzygy_relations"] > 0
+    assert same(r1.rule((1, 1, 1))[(1, 0, 1)], r0.rule((1, 1, 1))[(1, 0, 1)])

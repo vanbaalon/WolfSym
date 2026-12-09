@@ -190,3 +190,26 @@ TEST_CASE("ibp: sector symmetries with numerators (loop-momentum maps)", "[ibp]"
                 for (size_t m = 0; m < R1.masters.size(); ++m) CHECK(same(R1.coefficients[t][m], R2.coefficients[t][m]));
     }
 }
+
+TEST_CASE("ibp: dot-free relations from Baikov syzygies", "[ibp]") {
+    // one-loop massless box (s = 3, t = 2): targets with numerators only
+    ibp::FamilySpec f;
+    f.loop = {S("k")};
+    f.external = {S("p1"), S("p2"), S("p3")};
+    f.propagators = {S("k^2"), S("(k + p1)^2"), S("(k + p1 + p2)^2"), S("(k + p1 + p2 + p3)^2")};
+    f.kinematics = {{0, 0, S("0")}, {1, 1, S("0")}, {2, 2, S("0")}, {0, 1, S("3/2")}, {1, 2, S("1")}, {0, 2, S("-5/2")}};
+    std::vector<ibp::Index> targets{{1, 1, 1, 1}, {1, 1, 1, 0}, {1, 1, 1, -1}, {1, 1, 0, 1}, {1, 1, 1, -2}};
+    ibp::Options lap;
+    auto R0 = ibp::reduce(f, targets, D(), lap);
+    ibp::Options syz;
+    syz.syzygy_degree = 2;
+    syz.laporta = false;
+    syz.max_numerator = 2;
+    auto R1 = ibp::reduce(f, targets, D(), syz);
+    WARN("box: Laporta " << R0.masters.size() << " masters, " << R0.equations << " equations; syzygies "
+         << R1.masters.size() << " masters, " << R1.equations << " equations (" << R1.syzygy_relations << " syzygy)");
+    CHECK(R1.syzygy_relations > 0);
+    REQUIRE(R1.masters == R0.masters);
+    for (size_t t = 0; t < targets.size(); ++t)
+        for (size_t m = 0; m < R0.masters.size(); ++m) CHECK(same(R0.coefficients[t][m], R1.coefficients[t][m]));
+}

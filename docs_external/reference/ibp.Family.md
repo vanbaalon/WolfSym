@@ -54,6 +54,12 @@ Family([k], [p], [k**2, (k + p)**2], {(p, p): s}).reduce([(2, 2)]).rules()
 - Sector symmetries from the Symanzik polynomials: A. Pak, [arXiv:1111.0868](https://arxiv.org/abs/1111.0868); loop-momentum
   maps for integrals with numerators as in *LiteRed* (Lee, arXiv:1212.2685) and *Kira* (Maierhöfer, Usovitsch, Uwer,
   [arXiv:1705.05610](https://arxiv.org/abs/1705.05610)).
+- IBP relations without doubled propagators from syzygies: J. Gluza, K. Kajda, D. A. Kosower,
+  [arXiv:1009.0472](https://arxiv.org/abs/1009.0472); R. M. Schabinger, [arXiv:1111.4220](https://arxiv.org/abs/1111.4220)
+  (linear-algebra ansatz); H. Ita, [arXiv:1510.05626](https://arxiv.org/abs/1510.05626); K. J. Larsen, Y. Zhang,
+  [arXiv:1511.01071](https://arxiv.org/abs/1511.01071); *NeatIBP*, Z. Wu, J. Boehm, R. Ma, H. Xu, Y. Zhang,
+  [arXiv:2305.08783](https://arxiv.org/abs/2305.08783); Baikov representation: P. A. Baikov,
+  [hep-ph/9603267](https://arxiv.org/abs/hep-ph/9603267).
 - Related public reducers: FIRE (A. V. Smirnov, F. S. Chuharev, M. Zeng, [arXiv:1901.07808](https://arxiv.org/abs/1901.07808),
   [arXiv:2311.02370](https://arxiv.org/abs/2311.02370)), Reduze 2 (A. von Manteuffel, C. Studerus,
   [arXiv:1201.4330](https://arxiv.org/abs/1201.4330)), NeatIBP ([arXiv:2305.08783](https://arxiv.org/abs/2305.08783)),
