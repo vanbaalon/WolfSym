@@ -26,6 +26,7 @@ checks, the constant ε-factorising gauge, canonical solutions in multiple polyl
 - [`symbol_calculus.symbol_shuffle`](symbol_calculus.symbol_shuffle.md) — the shuffle product of two symbols (the symbol of a product).
 - [`symbol_calculus.integrable_dimensions`](symbol_calculus.integrable_dimensions.md) — dimensions of the spaces of integrable symbols of weights 1…w over the letters.
 - [`symbol_calculus.integrable_basis`](symbol_calculus.integrable_basis.md) — an exact basis of the integrable symbols of weight w, as sums c SB(...) with rational c.
+- [`symbol_calculus.lift_symbol`](symbol_calculus.lift_symbol.md) — a function whose symbol is s, as a polynomial in mpl(x, a1, …, an) = G(a1, …, an; x) in the fibration basis of the variable order.
 
 ## Intersection numbers
 

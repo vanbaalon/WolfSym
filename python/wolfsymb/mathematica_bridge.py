@@ -528,6 +528,8 @@ class Session:
             return lst([lst([_mma(l), _mma(r)]) for l, r in _core.symbol_last_entries(E(a["expr"]))])
         if fn == "symbol_shuffle":
             return _mma(_core.symbol_shuffle(E(a["a"]), E(a["b"])))
+        if fn == "lift_symbol":
+            return _mma(_core.symbol_lift(E(a["expr"]), L(a["vars"])))
         if fn in ("integrable_dimensions", "integrable_basis"):
             pairs = lambda k: [(E(x), E(y)) for x, y in a.get(k, [])]
             args = (L(a["letters"]), int(a["weight"]), L(a.get("first", [])), L(a.get("last", [])), pairs("steinmann"),

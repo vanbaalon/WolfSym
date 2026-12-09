@@ -2,7 +2,7 @@
 
 from wolfsymb import api, symbols
 from wolfsymb.symbol_calculus import (SB, alphabet, integrability_failures, integrable_basis, integrable_dimensions,
-                                      is_integrable,
+                                      is_integrable, lift_symbol,
                                       symbol_derivative, symbol_of, symbol_shuffle)
 
 x, y, z = symbols("x y z")
@@ -38,3 +38,10 @@ def test_constrained_spaces_and_bases():
     assert len(B) == integrable_dimensions([x, y, 1 - x - y], 2)[1]
     assert all(is_integrable(b) for b in B)
     assert integrable_basis([x, 1 - x], 2, last_entries=[x]) == [SB(x, x), SB(1 - x, x)]
+
+
+def test_lift_symbol():
+    from wolfsymb import polyLog, log
+    s = symbol_of(polyLog(2, x / (1 - y)) * log(y) + polyLog(3, 1 - x - y))
+    assert symbol_of(lift_symbol(s, [x, y])) == s
+    assert str(lift_symbol(symbol_of(polyLog(2, x * y)), [x, y])) == "-mpl(x, 0, 1 / y)"

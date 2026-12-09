@@ -77,6 +77,7 @@ void bind_hep(nb::module_& m) {
                         const std::vector<Expr>& last, const Pairs& initial, const Pairs& adjacent) {
               return symbols::integrable_dimensions(letters, w, constraints(first, last, initial, adjacent));
           }, Release());
+    m.def("symbol_lift", &symbols::lift_symbol, Release());
     m.def("symbol_integrable_basis",
           [constraints](const std::vector<Expr>& letters, int w, const std::vector<Expr>& first,
                         const std::vector<Expr>& last, const Pairs& initial, const Pairs& adjacent, size_t max_terms) {

@@ -832,6 +832,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`symbol_calculus.integrable_dimensions`](symbol_calculus.integrable_dimensions.md) — dimensions of the spaces of integrable symbols of weights 1…w over the letters.
 - [`symbol_calculus.is_integrable`](symbol_calculus.is_integrable.md) — whether the symbol satisfies the integrability condition at every adjacent pair.
 - [`symbol_calculus.last_entries`](symbol_calculus.last_entries.md) — the {n−1, 1} coproduct: [(last letter, symbol of weight n − 1)].
+- [`symbol_calculus.lift_symbol`](symbol_calculus.lift_symbol.md) — a function whose symbol is s, as a polynomial in mpl(x, a1, …, an) = G(a1, …, an; x) in the fibration basis of the variable order.
 - [`symbol_calculus.SB`](symbol_calculus.SB.md) — the tensor l1 ⊗ … ⊗ ln as an expression (entries are re-factored into letters by the other functions).
 - [`symbol_calculus.symbol_derivative`](symbol_calculus.symbol_derivative.md) — the symbol of ∂F/∂x: Σ c (∂_x log l_n) SB(l1, …, l_(n−1)).
 - [`symbol_calculus.symbol_of`](symbol_calculus.symbol_of.md) — the symbol of e as Σ c SB(l1, …, ln): log, polyLog(n, x), mpl(y, a1, …) = G(a1, …; y), hpl(x, a1, …), their products and sums.

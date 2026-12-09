@@ -18,7 +18,8 @@ from . import _core
 from .api import _as_expr
 
 __all__ = ["SB", "symbol_of", "alphabet", "integrability_failures", "is_integrable", "symbol_derivative",
-           "last_entries", "symbol_shuffle", "integrable_dimensions", "integrable_basis"]
+           "last_entries", "symbol_shuffle", "integrable_dimensions", "integrable_basis",
+           "lift_symbol"]
 
 
 def SB(*letters):
@@ -91,3 +92,12 @@ def integrable_basis(letters, weight: int, first_entries=None, *, last_entries=N
     to Q by Chinese remaindering and rational reconstruction."""
     L, F, La, St, Ad = _constraint_args(letters, first_entries, last_entries, steinmann, adjacency)
     return list(_core.symbol_integrable_basis(L, int(weight), F, La, St, Ad, int(max_terms)))
+
+
+def lift_symbol(sym, variables) -> object:
+    """A function whose symbol is `sym` (modulo functions with vanishing symbol: MZVs, π, rational constants), as a
+    polynomial in mpl(x, a1, ..., an) = G(a1, ..., an; x) in the fibration basis of the variable order: G's in the
+    first variable with arguments depending on the later ones, then G's in the second, and so on (as PolyLogTools'
+    FiberSymbol). The alphabet must be linearly reducible in that order."""
+    vs = [variables] if not isinstance(variables, (list, tuple)) else variables
+    return _core.symbol_lift(_as_expr(sym), [_as_expr(v) for v in vs])

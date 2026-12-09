@@ -59,6 +59,7 @@ WSIntegrabilityFailures::usage = "WSIntegrabilityFailures[s] lists the positions
 WSSymbolD::usage = "WSSymbolD[s, x] is the symbol of the x-derivative: Sum c D[Log[l_n], x] SB[l1, ..., l_(n-1)].";
 WSLastEntries::usage = "WSLastEntries[s] is the {n-1, 1} coproduct {{last letter, symbol of weight n-1}, ...}.";
 WSSymbolShuffle::usage = "WSSymbolShuffle[a, b] is the shuffle product of two symbols (the symbol of a product).";
+WSLiftSymbol::usage = "WSLiftSymbol[symbol, {x1, x2, ...}] is a function whose symbol is the given one (modulo MZVs and \[Pi] times lower-weight functions), as multiple polylogarithms G[{a1, ..., an}, x1] ... in the fibration basis of the variable order (as PolyLogTools' FiberSymbol); the alphabet must be linearly reducible.";
 WSIntegrableBasis::usage = "WSIntegrableBasis[letters, w] (or WSIntegrableBasis[letters, w, firstEntries]) is an exact basis of the integrable symbols of weight w, as sums of c SB[...]; options \"LastEntries\", \"Steinmann\" (pairs {a, b} never the first two entries) and \"Adjacency\" (pairs {a, b} never adjacent).";
 WSIntegrableDimensions::usage = "WSIntegrableDimensions[letters, w] (or WSIntegrableDimensions[letters, w, firstEntries]) is the list of dimensions of the spaces of integrable symbols of weight 1..w over the letters (rational functions), with the first entries restricted; options \"LastEntries\", \"Steinmann\" (pairs {a, b} never the first two entries) and \"Adjacency\" (pairs {a, b} never adjacent anywhere); computed modulo 62-bit primes as in SymBuild.";
 WSTwistedDlog::usage = "WSTwistedDlog[u, z] is \[Omega] = D[Log[u], z] for a twist u = Prod P_i^\[Gamma]_i.";
@@ -403,6 +404,8 @@ symbolSpace[letters_, w_, first_, opts_] := <|"letters" -> txt[letters], "weight
   "adjacency" -> txtM[OptionValue[WSIntegrableDimensions, opts, "Adjacency"]]|>;
 WSIntegrableDimensions[letters_List, w_Integer, first_List : {}, opts : OptionsPattern[]] :=
   hep["integrable_dimensions", symbolSpace[letters, w, first, {opts}]];
+WSLiftSymbol[s_, vars_List] := hep["lift_symbol", <|"expr" -> exprText[s], "vars" -> txt[vars]|>];
+WSLiftSymbol[s_, x_Symbol] := WSLiftSymbol[s, {x}];
 WSIntegrableBasis[letters_List, w_Integer, first_List : {}, opts : OptionsPattern[]] :=
   hep["integrable_basis", symbolSpace[letters, w, first, {opts}]];
 

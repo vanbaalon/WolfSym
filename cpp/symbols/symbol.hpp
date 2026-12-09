@@ -63,6 +63,14 @@ std::vector<long> integrable_dimensions(const std::vector<Expr>& letters, int ma
 // max_terms words.
 std::vector<Expr> integrable_basis(const std::vector<Expr>& letters, int weight, const SymbolConstraints& c = {},
                                    size_t max_terms = 2000000);
+// A function whose symbol is `sym` (modulo functions with vanishing symbol: MZVs, π, rational constants), as a
+// polynomial in multiple polylogarithms mpl(x, a1, ..., an) = G(a1, ..., an; x) in the fibration basis of the
+// variable order vars = {x1, x2, ...}: G's in x1 with arguments depending on x2, ..., then G's in x2, and so on
+// (PolyLogTools' FiberSymbol, Duhr–Dulat 1904.07279 §8.5; HyperInt, Panzer 1403.3385). Recursively, the part of the
+// symbol with last entry l = p (x - a) lifts to ∫_0^x F_l dt/(t - a), which appends a to the G word; what is left is
+// independent of x and is lifted in the next variable. Throws when the symbol is not integrable or a letter is not
+// linear in the current variable (the alphabet is not linearly reducible in that order).
+Expr lift_symbol(const Expr& sym, const std::vector<Expr>& vars);
 // SB(l1, ..., ln) as an expression.
 Expr sb(Context* ctx, const std::vector<Expr>& letters);
 

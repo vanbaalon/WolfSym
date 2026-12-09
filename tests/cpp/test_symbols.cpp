@@ -138,3 +138,28 @@ TEST_CASE("symbols: hexagon Steinmann spaces to weight 6", "[symbols][slow]") {
     CHECK(symbols::integrable_dimensions(L, 6, steinmann(L, false)) == std::vector<long>{3, 6, 13, 29, 63, 134});
     CHECK(symbols::integrable_dimensions(L, 6, steinmann(L, true)) == std::vector<long>{3, 6, 13, 26, 51, 98});
 }
+
+TEST_CASE("symbols: lifting symbols to multiple polylogarithms", "[symbols]") {
+    auto roundtrip = [](const std::string& f, const std::vector<std::string>& vars) {
+        Expr s = symbols::symbol_of(S(f));
+        std::vector<Expr> v;
+        for (auto& n : vars) v.push_back(S(n));
+        Expr F = symbols::lift_symbol(s, v);
+        INFO(f << " -> " << print_text(F, "surface"));
+        CHECK(same(symbols::symbol_of(F), s));
+        return F;
+    };
+    roundtrip("polyLog(2, x)", {"x"});
+    roundtrip("polyLog(3, 1 - x) + log(x)^2*log(1 - x)", {"x"});
+    roundtrip("hpl(x, -1, 0, 1)", {"x"});
+    roundtrip("polyLog(2, x*y)", {"x", "y"});
+    roundtrip("polyLog(2, x*y)", {"y", "x"});
+    roundtrip("polyLog(2, x/(1 - y)) * log(y) + polyLog(3, 1 - x - y)", {"x", "y"});
+    // the 27 integrable weight-2 symbols of the 2dHPL alphabet all lift
+    std::vector<Expr> L2{S("x"), S("1 - x"), S("y"), S("1 - y"), S("x + y"), S("1 - x - y")};
+    for (auto& b : symbols::integrable_basis(L2, 2)) CHECK(same(symbols::symbol_of(symbols::lift_symbol(b, {S("x"), S("y")})), b));
+    // not integrable
+    CHECK_THROWS(symbols::lift_symbol(S("SB(x, y)"), {S("x"), S("y")}));
+    // not linearly reducible in x: 1 - x^2 y is fine (x is not linear) -> refused
+    CHECK_THROWS(symbols::lift_symbol(S("SB(1 + x^2 + y)"), {S("x"), S("y")}));
+}

@@ -894,5 +894,124 @@ std::vector<Expr> integrable_basis(const std::vector<Expr>& letters, int weight,
     }
     return out;
 }
+// ---------------------------------------------------------------- lifting symbols to functions (fibration basis)
+
+namespace {
+
+// A lifted function: Σ c Π_j G(w_j; x_j), one word per variable (empty = 1).
+using Words = std::vector<std::vector<Expr>>;
+bool words_less(const Words& a, const Words& b) {
+    if (a.size() != b.size()) return a.size() < b.size();
+    for (size_t j = 0; j < a.size(); ++j) {
+        if (a[j].size() != b[j].size()) return a[j].size() < b[j].size();
+        for (size_t i = 0; i < a[j].size(); ++i) {
+            int c = compare(a[j][i], b[j][i]);
+            if (c) return c < 0;
+        }
+    }
+    return false;
+}
+using Lin = std::map<Words, Expr, bool (*)(const Words&, const Words&)>;
+
+struct Lifter {
+    Context* ctx;
+    std::vector<Expr> vars;
+
+    Sym symbol(Table& T, const Lin& F) const {
+        std::map<std::string, Sym> memo;
+        Sym out;
+        for (auto& [ws, c] : F) {
+            Sym t{{Word{}, c}};
+            for (size_t j = 0; j < ws.size(); ++j) {
+                if (ws[j].empty()) continue;
+                std::vector<Expr> a{ctx->zero()};  // G(a1..an; x) = I(0; an..a1; x)
+                for (size_t i = ws[j].size(); i-- > 0;) a.push_back(ws[j][i]);
+                a.push_back(vars[j]);
+                t = sym_shuffle(ctx, t, sym_I(T, a, memo));
+                if (t.empty()) break;
+            }
+            for (auto& [w, v] : t) sym_add(out, w, v);
+        }
+        return sym_clean(out);
+    }
+
+    static void acc(Lin& F, const Words& w, const Expr& c) {
+        auto it = F.find(w);
+        if (it == F.end()) F.emplace(w, c);
+        else it->second = add(it->second, c);
+    }
+
+    // a function of vars[k..] whose symbol is `sym` (modulo functions with vanishing symbol)
+    Lin lift(const Expr& sym, size_t k) {
+        check_deadline();
+        Lin res(words_less);
+        Table T{ctx};
+        Sym s = parse(T, sym);
+        if (s.empty()) return res;
+        if (k == vars.size()) {
+            if (s.size() == 1 && s.begin()->first.empty()) {
+                res.emplace(Words(vars.size()), s.begin()->second);
+                return res;
+            }
+            throw UnsupportedDomainError("lift_symbol: the symbol is not integrable or depends on variables not listed (" +
+                                         print_text(sym_expr(T, s), "surface").substr(0, 200) + ")");
+        }
+        const Expr& x = vars[k];
+        // group by the last letter: ∂_x F = Σ_l F_l ∂_x log l, with l = p (x - a) linear in x
+        std::map<int, Sym> by;
+        for (auto& [w, c] : s)
+            if (!w.empty() && depends_on(T.letters[(size_t)w.back()], x)) sym_add(by[w.back()], Word(w.begin(), w.end() - 1), c);
+        for (auto& [l, part] : by) {
+            const Expr& L = T.letters[(size_t)l];
+            Expr p = together(diff(L, x));
+            if (depends_on(p, x))
+                throw UnsupportedDomainError("lift_symbol: the letter " + print_text(L, "surface") + " is not linear in " +
+                                             print_text(x, "surface") + " (the alphabet is not linearly reducible in this order)");
+            ExprMap<Expr> at0{{x, ctx->zero()}};
+            Expr a = together(neg(div(substitute(L, at0), p)));
+            // ∫_0^x F_l(t) dt/(t - a): G(w; t) -> G(a, w; x)
+            for (auto& [ws, c] : lift(sym_expr(T, sym_clean(part)), k)) {
+                Words nw(ws);
+                nw[k].insert(nw[k].begin(), a);
+                acc(res, nw, c);
+            }
+        }
+        Sym rem = s;
+        for (auto& [w, c] : symbol(T, res)) sym_add(rem, w, neg(c));
+        rem = sym_clean(rem);
+        for (auto& [w, c] : rem)
+            for (int l : w)
+                if (depends_on(T.letters[(size_t)l], x))
+                    throw UnsupportedDomainError("lift_symbol: the symbol is not integrable (the remainder still depends on " +
+                                                 print_text(x, "surface") + ")");
+        if (!rem.empty())
+            for (auto& [ws, c] : lift(sym_expr(T, rem), k + 1)) acc(res, ws, c);
+        return res;
+    }
+};
+
+}  // namespace
+
+Expr lift_symbol(const Expr& sym, const std::vector<Expr>& vars) {
+    Context* ctx = sym.ctx();
+    for (auto& v : vars)
+        if (v.kind() != Kind::Symbol) throw UnsupportedDomainError("lift_symbol: the variables must be symbols");
+    Lifter L{ctx, vars};
+    const Head* mplh = ctx->function("mpl", -1);
+    std::vector<Expr> terms;
+    for (auto& [ws, c] : L.lift(sym, 0)) {
+        if (is_zero(c)) continue;
+        std::vector<Expr> fs{c};
+        for (size_t j = 0; j < ws.size(); ++j) {
+            if (ws[j].empty()) continue;
+            std::vector<Expr> args{vars[j]};
+            args.insert(args.end(), ws[j].begin(), ws[j].end());
+            fs.push_back(call(mplh, args, ctx));
+        }
+        terms.push_back(mul(ctx, fs));
+    }
+    return add(ctx, terms);
+}
+
 }  // namespace symbols
 }  // namespace wolfsymb

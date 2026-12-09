@@ -42,6 +42,10 @@ SYMBOL_CREDITS = """
   F. Dulat, M. von Hippel, A. J. McLeod, G. Papathanasiou, [arXiv:1906.07116](https://arxiv.org/abs/1906.07116).
 - Integrable spaces modulo primes: V. Mitev, Y. Zhang, *SymBuild*, [arXiv:1809.05101](https://arxiv.org/abs/1809.05101)
   ([code](https://github.com/vladimirmitev/SymbolBuilding-development)).
+- Lifting symbols to functions in a fibration basis: the FiberSymbol algorithm of *PolyLogTools*
+  (Duhr, Dulat, [arXiv:1904.07279](https://arxiv.org/abs/1904.07279), §8.5); linear reducibility and fibration bases:
+  F. Brown, [arXiv:0804.1660](https://arxiv.org/abs/0804.1660); E. Panzer, *HyperInt*,
+  [arXiv:1403.3385](https://arxiv.org/abs/1403.3385).
 - Steinmann relations for symbols: S. Caron-Huot, L. J. Dixon, A. McLeod, M. von Hippel, *Bootstrapping a five-loop
   amplitude using Steinmann relations*, [arXiv:1609.00669](https://arxiv.org/abs/1609.00669); cluster adjacency:
   J. Drummond, J. Foster, Ö. Gürdoğan, [arXiv:1710.10953](https://arxiv.org/abs/1710.10953).
@@ -124,7 +128,7 @@ checks, the constant ε-factorising gauge, canonical solutions in multiple polyl
                              "symbol_calculus.integrability_failures", "symbol_calculus.is_integrable",
                              "symbol_calculus.symbol_derivative", "symbol_calculus.last_entries",
                              "symbol_calculus.symbol_shuffle", "symbol_calculus.integrable_dimensions",
-                             "symbol_calculus.integrable_basis"]),
+                             "symbol_calculus.integrable_basis", "symbol_calculus.lift_symbol"]),
         ("Intersection numbers", ["intersection.twisted_dlog", "intersection.intersection_number",
                                   "intersection.intersection_matrix", "intersection.decompose",
                                   "intersection.connection_matrix", "intersection.count_masters"]),
@@ -255,6 +259,18 @@ ENTRIES += [
                                        "B = integrable_basis([x, y, 1 - x - y], 2)\nlen(B), all(is_integrable(b) for b in B)"]},
           algorithms=SYMBOL_CREDITS,
           related=["symbol_calculus.integrable_dimensions", "symbol_calculus.is_integrable"], guides=["multiloop"]),
+    entry("symbol_calculus.lift_symbol", module="wolfsymb.symbol_calculus", setup=SYMSETUP,
+          usage=[("lift_symbol(s, [x1, x2, ...])", "a function whose symbol is s, as a polynomial in mpl(x, a1, …, an) = G(a1, …, an; x) in the fibration basis of the variable order.")],
+          details=["The part of the symbol with last entry l = p·(x1 − a) lifts to ∫_0^x1 F_l dt/(t − a), which prepends a to the G word of F_l (lifted recursively); the remainder must be independent of x1 and is lifted in x2, and so on. This is the FiberSymbol algorithm of PolyLogTools.",
+                   "Every letter must be linear in the current variable once the others are fixed (a linearly reducible alphabet); otherwise the call is refused, and another variable order may work.",
+                   "The lift is unique only modulo functions with vanishing symbol: MZVs and π times lower-weight functions (for Li3(1 − x) the difference is ζ3 + ζ2 log(1 − x)). Fix these from the coproduct or from boundary values.",
+                   "G words with letters 0, ±1 in a single variable come back as hpl."],
+          examples={"Basic examples": ["lift_symbol(symbol_of(polyLog(2, x)), [x])",
+                                       "lift_symbol(symbol_of(polyLog(2, x*y)), [x, y])"],
+                    "Scope": ["s = symbol_of(polyLog(2, x/(1 - y)) * log(y) + polyLog(3, 1 - x - y))\nF = lift_symbol(s, [x, y])\nF, symbol_of(F) == s",
+                              "# lift a bootstrap basis\nB = integrable_basis([x, 1 - x, y, 1 - y, x + y, 1 - x - y], 2)\nlift_symbol(B[0], [x, y])"]},
+          algorithms=SYMBOL_CREDITS,
+          related=["symbol_calculus.symbol_of", "symbol_calculus.integrable_basis"], guides=["multiloop"]),
     entry("intersection.twisted_dlog", module="wolfsymb.intersection", setup=INTSETUP,
           usage=[("twisted_dlog(u, z)", "ω = ∂_z log u for a twist u = Π P_i^γ_i.")],
           examples={"Basic examples": ["twisted_dlog(z**a * (z - 1)**b * (z - x)**c, z)"]},
