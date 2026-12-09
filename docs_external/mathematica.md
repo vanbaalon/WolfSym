@@ -117,7 +117,7 @@ WSSVHPL[{0, 1}, z]          (* HPL[{0, 1}, z] + HPL[{1, 0}, Conjugate[z]] + Log[
 - Intersection numbers: `WSTwistedDlog`, `WSIntersectionNumber`, `WSIntersectionMatrix`, `WSDecompose`,
   `WSConnectionMatrix`, `WSCountMasters`.
 - Differential equations: `WSGaugeTransform`, `WSSingularPoints`, `WSFuchsianQ`, `WSEpsilonFormQ`, `WSEpsilonFactor`,
-  `WSSolveCanonical`; Lee's algorithm `WSFuchsify`, `WSNormalize`, `WSEpsilonForm`, `WSBalance`.
+  `WSSolveCanonical`; Lee's algorithm `WSFuchsify`, `WSNormalize`, `WSEpsilonForm`, `WSBalance`, `WSBlockTriangular`.
 - HPLs: `WSHPLShuffle`, `WSHPLAtOne`, `WSHPLTransform`, `WSHPLSeries`; single-valued HPLs `WSSVHPL`.
 
 ## Figures and the kernel library

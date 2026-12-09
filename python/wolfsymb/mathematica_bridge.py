@@ -560,6 +560,9 @@ class Session:
             args = [Mx(a["A"]), E(a["x"])] + ([E(a["eps"])] if fn != "fuchsify" else [])
             A2, T = getattr(_core, "de_" + fn)(*args)
             return lst([mat(A2), mat(T)])
+        if fn == "block_triangular":
+            P, sizes = _core.de_block_triangular(Mx(a["A"]))
+            return lst([mat(P), lst([str(k) for k in sizes])])
         if fn == "balance":
             pt = lambda t: (E("0"), True) if str(t) in ("Infinity", "DirectedInfinity[1]", "oo") else (E(t), False)
             (p1, i1), (p2, i2) = pt(a["x1"]), pt(a["x2"])

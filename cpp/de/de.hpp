@@ -14,8 +14,10 @@
 //    invariant), chosen greedily; normalize moves residue eigenvalues into [-1/2, 1/2) at eps = 0 by balances
 //    between a right eigenvector (λ < -1/2) and a left one (λ >= 1/2) at two points (Lee, arXiv:1411.0911; Fuchsia,
 //    Gituliar-Magerya, arXiv:1701.04269); epsilon_form = fuchsify, normalize, epsilon_factor.
-// Not yet: the block-triangular reduction (needed when the constant factorisation fails for the whole matrix),
-// several variables, numerical transport.
+//    For a block-triangular A (after the permutation of block_triangular) the diagonal blocks are reduced first,
+//    then the off-diagonal blocks made Fuchsian by I + d/(x - x0)^p with d + (ε/p)(a0 d - d c0) + b0/p = 0
+//    (Fuchsia), then ε is factored out of the whole matrix.
+// Not yet: several variables, numerical transport.
 #pragma once
 
 #include <utility>
@@ -52,6 +54,8 @@ Mat balance(const Mat& P, const Expr& x1, bool x1_inf, const Expr& x2, bool x2_i
 std::pair<Mat, Mat> fuchsify(const Mat& A, const Expr& x);
 std::pair<Mat, Mat> normalize(const Mat& A, const Expr& x, const Expr& eps);
 std::pair<Mat, Mat> epsilon_form(const Mat& A, const Expr& x, const Expr& eps);
+// (P, block sizes): a permutation P with P^-1 A P block-lower-triangular, the finest by the dependency graph.
+std::pair<Mat, std::vector<size_t>> block_triangular(const Mat& A);
 
 }  // namespace de
 }  // namespace wolfsymb

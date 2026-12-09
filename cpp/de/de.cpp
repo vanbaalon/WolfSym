@@ -260,7 +260,8 @@ Mat epsilon_factor(const Mat& A, const Expr& x, const Expr& eps) {
             }
     }
     auto basis = nullspace(rows, n * n, ctx);
-    if (basis.empty()) throw UnsupportedDomainError("epsilon_factor: no constant gauge factorises ε (normalise the eigenvalues first)");
+    if (basis.empty()) throw UnsupportedDomainError("epsilon_factor: no constant gauge factorises ε (normalise the eigenvalues first, or the system has no ε-form by a "
+                                             "rational transformation)");
     // a generic invertible combination
     const long coef[] = {1, 2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31};
     for (int attempt = 0; attempt < 6; ++attempt) {
@@ -668,15 +669,156 @@ std::pair<Mat, Mat> normalize(const Mat& A, const Expr& x, const Expr& eps) {
     return {M, T};
 }
 
-std::pair<Mat, Mat> epsilon_form(const Mat& A, const Expr& x, const Expr& eps) {
+namespace {
+
+std::pair<Mat, Mat> epsilon_form_whole(const Mat& A, const Expr& x, const Expr& eps) {
     auto [M1, T1] = fuchsify(A, x);
     auto [M2, T2] = normalize(M1, x, eps);
     Mat X = epsilon_factor(M2, x, eps);
-    Mat M3 = gauge_transform(M2, X, x);
-    Mat T = mat_mul(mat_mul(T1, T2), X);
+    return {gauge_transform(M2, X, x), mat_mul(mat_mul(T1, T2), X)};
+}
+
+Mat sub_block(const Mat& A, size_t r0, size_t r1, size_t c0, size_t c1) {
+    Mat B(r1 - r0, std::vector<Expr>(c1 - c0));
+    for (size_t i = r0; i < r1; ++i)
+        for (size_t j = c0; j < c1; ++j) B[i - r0][j - c0] = A[i][j];
+    return B;
+}
+
+// Solve d + (eps/p)(a0 d - d c0) + b0/p = 0 for the ni x nj matrix d.
+Mat solve_offdiag(const Mat& a0, const Mat& c0, const Mat& b0, long p, const Expr& eps, Context* ctx) {
+    size_t ni = a0.size(), nj = c0.size(), N = ni * nj;
+    Expr f = div(eps, integer(ctx, p));
+    std::vector<std::vector<Expr>> rows;
+    for (size_t i = 0; i < ni; ++i)
+        for (size_t j = 0; j < nj; ++j) {
+            std::vector<Expr> row(N + 1, ctx->zero());
+            row[i * nj + j] = ctx->one();
+            for (size_t l = 0; l < ni; ++l) row[l * nj + j] = add(row[l * nj + j], mul(f, a0[i][l]));
+            for (size_t l = 0; l < nj; ++l) row[i * nj + l] = sub(row[i * nj + l], mul(f, c0[l][j]));
+            row[N] = div(b0[i][j], integer(ctx, p));
+            rows.push_back(row);
+        }
+    for (auto& v : nullspace(rows, N + 1, ctx)) {
+        Expr last = together(v[N]);
+        if (is_zero(last)) continue;
+        Mat d(ni, std::vector<Expr>(nj));
+        for (size_t i = 0; i < ni; ++i)
+            for (size_t j = 0; j < nj; ++j) d[i][j] = together(div(v[i * nj + j], last));
+        return d;
+    }
+    throw UnsupportedDomainError("epsilon_form: an off-diagonal block cannot be made Fuchsian");
+}
+
+}  // namespace
+
+std::pair<Mat, std::vector<size_t>> block_triangular(const Mat& A) {
+    check_square(A, "block_triangular");
+    size_t n = A.size();
+    // Tarjan: i -> j when A[i][j] != 0; components come out dependencies first
+    std::vector<long> index(n, -1), low(n, 0);
+    std::vector<char> on(n, 0);
+    std::vector<size_t> stack, order, sizes;
+    long counter = 0;
+    std::function<void(size_t)> visit = [&](size_t v) {
+        index[v] = low[v] = counter++;
+        stack.push_back(v);
+        on[v] = 1;
+        for (size_t w = 0; w < n; ++w) {
+            if (w == v || is_zero(A[v][w])) continue;
+            if (index[w] < 0) { visit(w); low[v] = std::min(low[v], low[w]); }
+            else if (on[w]) low[v] = std::min(low[v], index[w]);
+        }
+        if (low[v] == index[v]) {
+            std::vector<size_t> comp;
+            size_t w;
+            do { w = stack.back(); stack.pop_back(); on[w] = 0; comp.push_back(w); } while (w != v);
+            std::sort(comp.begin(), comp.end());
+            order.insert(order.end(), comp.begin(), comp.end());
+            sizes.push_back(comp.size());
+        }
+    };
+    for (size_t v = 0; v < n; ++v)
+        if (index[v] < 0) visit(v);
+    Context* ctx = ctx_of(A);
+    Mat T(n, std::vector<Expr>(n, ctx->zero()));
+    for (size_t k = 0; k < n; ++k) T[order[k]][k] = ctx->one();
+    return {T, sizes};
+}
+
+std::pair<Mat, Mat> epsilon_form(const Mat& A, const Expr& x, const Expr& eps) {
+    check_square(A, "epsilon_form");
+    Context* ctx = x.ctx();
+    size_t n = A.size();
+    auto [P, sizes] = block_triangular(A);
+    if (sizes.size() == 1) return epsilon_form_whole(A, x, eps);
+    Mat M = gauge_transform(A, P, x), T = P;
+    std::vector<size_t> start{0};
+    for (size_t s : sizes) start.push_back(start.back() + s);
+    size_t nb = sizes.size();
+    // 1. each diagonal block to ε-form
+    {
+        Mat D = identity(n, ctx);
+        for (size_t b = 0; b < nb; ++b) {
+            Mat blk = sub_block(M, start[b], start[b + 1], start[b], start[b + 1]);
+            Mat Tb = epsilon_form_whole(blk, x, eps).second;
+            for (size_t i = 0; i < sizes[b]; ++i)
+                for (size_t j = 0; j < sizes[b]; ++j) D[start[b] + i][start[b] + j] = Tb[i][j];
+        }
+        M = gauge_transform(M, D, x);
+        T = mat_mul(T, D);
+    }
+    // 2. off-diagonal blocks Fuchsian: I + (d/(x - x0)^p in block (i, j)), d x^p at infinity
+    Expr t = symbol(ctx, "deLocalT");
+    for (int sweep = 0;; ++sweep) {
+        check_deadline();
+        if (sweep > 64 * (int)n) throw UnsupportedDomainError("epsilon_form: no progress on the off-diagonal blocks");
+        bool changed = false;
+        for (size_t bi = 1; bi < nb && !changed; ++bi)
+            for (size_t bj = 0; bj < bi && !changed; ++bj) {
+                Mat off = sub_block(M, start[bi], start[bi + 1], start[bj], start[bj + 1]);
+                bool zero = true;
+                for (auto& r : off)
+                    for (auto& e : r) zero = zero && is_zero(e);
+                if (zero) continue;
+                // ranks of the off-diagonal block, at the singular points of the whole matrix
+                for (auto& sp : singular_points(M, x)) {
+                    Pt pt{sp.point, sp.infinity};
+                    Mat loc = local(off, x, pt, t);
+                    long v = LONG_MAX / 4;
+                    for (auto& r : loc)
+                        for (auto& e : r) v = std::min(v, valuation(e, t));
+                    long p = -v - 1;
+                    if (p < 1) continue;
+                    Mat b0(loc.size(), std::vector<Expr>(loc[0].size()));
+                    for (size_t i = 0; i < loc.size(); ++i)
+                        for (size_t j = 0; j < loc[0].size(); ++j) b0[i][j] = together(laurent_coeff(loc[i][j], t, -p - 1));
+                    auto res = [&](size_t b) {
+                        Mat r = leading(sub_block(M, start[b], start[b + 1], start[b], start[b + 1]), x, pt, 0);
+                        for (auto& row : r)
+                            for (auto& e : row) e = together(div(e, eps));
+                        return r;
+                    };
+                    Mat d = solve_offdiag(res(bi), res(bj), b0, p, eps, ctx);
+                    Expr shape = pt.inf ? pow_si(x, p) : pow_si(sub(x, pt.p), -p);
+                    Mat G = identity(n, ctx);
+                    for (size_t i = 0; i < sizes[bi]; ++i)
+                        for (size_t j = 0; j < sizes[bj]; ++j) G[start[bi] + i][start[bj] + j] = together(mul(d[i][j], shape));
+                    M = gauge_transform(M, G, x);
+                    T = mat_mul(T, G);
+                    changed = true;
+                    break;
+                }
+            }
+        if (!changed) break;
+    }
+    // 3. a constant ε-factorising gauge for the whole matrix
+    Mat X = epsilon_factor(M, x, eps);
+    M = gauge_transform(M, X, x);
+    T = mat_mul(T, X);
     for (auto& r : T)
         for (auto& e : r) e = factor(together(e));
-    return {M3, T};
+    return {M, T};
 }
 
 }  // namespace de

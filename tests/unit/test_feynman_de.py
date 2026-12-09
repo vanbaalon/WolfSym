@@ -35,3 +35,9 @@ def test_lee_algorithm():
     assert is_epsilon_form(S, eps) and is_fuchsian(S, x)
     N, _ = normalize([[(1 + eps) / x - (1 + eps) / (x - 1)]], x, eps)
     assert api.expand(api.together(N[0][0] - (eps / x - eps / (x - 1)))) == 0
+
+
+def test_block_triangular():
+    from wolfsymb.feynman_de import block_triangular
+    P, sizes = block_triangular(BOX)
+    assert sizes == [1, 1, 1]

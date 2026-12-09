@@ -205,7 +205,7 @@ def translation_page() -> str:
         "- Intersection numbers: `WSTwistedDlog`, `WSIntersectionNumber`, `WSIntersectionMatrix`, `WSDecompose`,",
         "  `WSConnectionMatrix`, `WSCountMasters`.",
         "- Differential equations: `WSGaugeTransform`, `WSSingularPoints`, `WSFuchsianQ`, `WSEpsilonFormQ`, `WSEpsilonFactor`,",
-        "  `WSSolveCanonical`; Lee's algorithm `WSFuchsify`, `WSNormalize`, `WSEpsilonForm`, `WSBalance`.",
+        "  `WSSolveCanonical`; Lee's algorithm `WSFuchsify`, `WSNormalize`, `WSEpsilonForm`, `WSBalance`, `WSBlockTriangular`.",
         "- HPLs: `WSHPLShuffle`, `WSHPLAtOne`, `WSHPLTransform`, `WSHPLSeries`; single-valued HPLs `WSSVHPL`.",
         "",
         "## Figures and the kernel library",

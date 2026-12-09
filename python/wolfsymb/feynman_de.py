@@ -23,7 +23,7 @@ from . import _core
 from .api import _as_expr
 
 __all__ = ["gauge_transform", "singular_points", "is_fuchsian", "is_epsilon_form", "epsilon_factor", "solve_canonical",
-           "balance", "fuchsify", "normalize", "epsilon_form"]
+           "balance", "fuchsify", "normalize", "epsilon_form", "block_triangular"]
 
 
 def _mat(A):
@@ -87,5 +87,13 @@ def normalize(A, x, eps):
 
 
 def epsilon_form(A, x, eps):
-    """(A', T) with A' = eps S(x) in d log form: fuchsify, normalize, then the constant eps-factorising gauge."""
+    """(A', T) with A' = eps S(x) in d log form: fuchsify, normalize, then the constant eps-factorising gauge. A
+    block-triangular system is reduced block by block (diagonal blocks, then off-diagonal blocks Fuchsian)."""
     return tuple(_core.de_epsilon_form(_mat(A), _as_expr(x), _as_expr(eps)))
+
+
+def block_triangular(A):
+    """(P, sizes): a permutation matrix P with gauge_transform(A, P, x) block-lower-triangular (the finest such
+    blocks, from the dependency graph), and the block sizes in order."""
+    P, sizes = _core.de_block_triangular(_mat(A))
+    return P, list(sizes)

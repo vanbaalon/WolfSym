@@ -7,7 +7,8 @@
 
 ## Details
 
-- The block-triangular reduction of Lee and Fuchsia (for systems whose whole matrix admits no constant ε-factorisation) is not implemented yet.
+- A system that is block-lower-triangular after a permutation (block_triangular) is reduced as in Lee's algorithm and Fuchsia: each diagonal block to ε-form, then each off-diagonal block Fuchsian by I + d/(x − x₀)^p with d + (ε/p)(a₀d − dc₀) + b₀/p = 0, then a constant ε-factorising gauge for the whole matrix.
+- Not every system has an ε-form by rational transformations (e.g. elliptic sectors, or ε⁰ couplings that are not removable); an error is raised then.
 
 ## Examples
 

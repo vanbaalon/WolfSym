@@ -292,6 +292,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`factorial`](factorial.md) — n! for a non-negative integer n; Gamma(n + 1) for a rational n.
 - [`fderiv`](fderiv.md) — the derivative of u of orders k1, k2, ... at the point (a1, a2, ...).
 - [`feynman_de.balance`](feynman_de.balance.md) — the balance (1 − P) + k(x) P, k = (x − x2)/(x − x1), for a projector P; x1 or x2 may be "infinity".
+- [`feynman_de.block_triangular`](feynman_de.block_triangular.md) — (P, sizes): a permutation matrix with gauge_transform(A, P, x) block-lower-triangular, the finest blocks by the dependency graph (strongly connected components, Tarjan), and their sizes.
 - [`feynman_de.epsilon_factor`](feynman_de.epsilon_factor.md) — a constant gauge T(ε) with T^(−1) A T = ε S(x), for a Fuchsian system with normalised eigenvalues; raises when none exists.
 - [`feynman_de.epsilon_form`](feynman_de.epsilon_form.md) — (A′, T) with A′ = gauge_transform(A, T, x) = ε S(x) in d log form: fuchsify, normalize, then the constant ε-factorising gauge.
 - [`feynman_de.fuchsify`](feynman_de.fuchsify.md) — (A′, T) with A′ = gauge_transform(A, T, x) Fuchsian at every point, infinity included.

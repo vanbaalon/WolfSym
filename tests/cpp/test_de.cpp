@@ -131,3 +131,26 @@ TEST_CASE("de: epsilon_form through double poles and a spurious singular point",
     CHECK(de::is_fuchsian(E3, X()));
     CHECK(same_mat(de::gauge_transform(A, T, X()), E3));
 }
+
+TEST_CASE("de: block-triangular reduction", "[de][balance]") {
+    // components scrambled: 2 depends on 0, 0 on nothing, 1 on 0 and 2
+    auto A0 = M({{"eps/x", "0", "0"}, {"1/x^2", "eps/(x - 1)", "1/(x*(x - 1))"}, {"1/x", "0", "2*eps/(x + 1)"}});
+    auto [P, sizes] = de::block_triangular(A0);
+    CHECK(sizes == std::vector<size_t>{1, 1, 1});
+    auto B = de::gauge_transform(A0, P, X());
+    CHECK(is_zero(B[0][1]));
+    CHECK(is_zero(B[0][2]));
+    CHECK(is_zero(B[1][2]));
+    // an ε-form system: the box and a coupled 1x1 block, disguised by an x-dependent block-lower gauge (double
+    // poles, ε^0 couplings, shifted eigenvalues)
+    auto A = M({{"-eps/x", "0", "0", "0"},
+                {"0", "0", "0", "0"},
+                {"-2*eps/x + 2*eps/(1 + x)", "2*eps/(1 + x)", "-eps/x + eps/(1 + x)", "0"},
+                {"eps/(x - 2)", "eps/x - eps/(x - 2)", "3*eps/x", "eps/(x - 2)"}});
+    auto G = M({{"1", "0", "0", "0"}, {"0", "x", "0", "0"}, {"1/x", "0", "1", "0"}, {"0", "1/(x + 1)^2", "0", "1/(x - 2)"}});
+    auto A2 = de::gauge_transform(A, G, X());
+    auto [E4, T] = de::epsilon_form(A2, X(), E());
+    CHECK(de::is_epsilon_form(E4, E()));
+    CHECK(de::is_fuchsian(E4, X()));
+    CHECK(same_mat(de::gauge_transform(A2, T, X()), E4));
+}
