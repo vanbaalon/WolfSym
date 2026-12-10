@@ -790,6 +790,8 @@ void bind_algebra(nb::module_& m) {
     m.def("hnf_modular", &hnf_modular, nb::arg("rows"), nb::arg("modulus"), Release());
     m.def("lattice_reduce_params", &lattice_reduce_params, nb::arg("rows"), nb::arg("delta"), nb::arg("eta"),
           nb::arg("removal_bound_sq"), Release());
+    m.def("bkz_reduce", &bkz_reduce, nb::arg("rows"), nb::arg("block_size"), nb::arg("delta"), nb::arg("max_tours"),
+          nb::arg("max_nodes"), Release());
     m.def("enumerate_lattice", [](const Rows& basis, std::optional<std::vector<Expr>> target, const Expr& radius_sq,
                                   long max_count, long max_nodes) {
               return enumerate_lattice(basis, target ? &*target : nullptr, radius_sq, max_count, max_nodes);

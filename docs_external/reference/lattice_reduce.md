@@ -11,6 +11,9 @@
 >
 > `lattice_reduce(A, delta=d, eta=e, column_weights=w, removal_bound=b)`  
 > FLINT's LLL with parameters: coordinate j weighted by w_j while reducing (vectors returned unweighted), and only the leading vectors of Gram-Schmidt norm at most b kept.
+>
+> `lattice_reduce(A, bkz=beta, bkz_tours=t, bkz_max_nodes=N)`  
+> BKZ with block size beta after LLL: shorter vectors than LLL, at a cost exponential in beta.
 
 *Module:* `wolfsymb`
 
@@ -19,6 +22,7 @@
 - Requires 1..1024 rows, 1..4096 columns and at most 65536 bits per exact integer entry; the textbook method is Cohen's integral LLL (Algorithm 2.6.7, exact integers throughout): on integer-relation lattices about 0.5 s at 79 rows and 15-30 s at 150-250 rows, roughly 2-3 times the default method. Dependent rows are allowed and may produce zero rows. With the default method the basis ordering/sign need not match Mathematica; method="textbook" (script `latticeReduce(A, "textbook")`, written by the converter for `LatticeReduce[A]`) runs the classical exact LLL with delta 3/4 (Cohen, Algorithm 2.6.3, ties rounded to even) and agreed with Mathematica 15 on 44 of 47 random lattices (FLINT's exact classical and Storjohann LLL: 43; FLINT's L2 at delta 3/4: 34). Mathematica now uses a floating-point L2 (Nguyen-Stehle) implementation, so exact agreement in every case is not expected.
 - Uses the installed FLINT fmpz_lll default context. The native adapter verifies B=U.A and det(U)=±1 exactly before returning. Tests independently verify Gram-Schmidt size reduction and the Lovasz inequality.
 - A single foreign FLINT call is not cooperatively interruptible. Input limits bound the supported problem size; fixture workers additionally enforce wall/CPU/memory limits.
+- bkz=beta: BKZ (Schnorr-Euchner) on top of FLINT's LLL. Each tour visits the blocks of beta consecutive vectors; a shortest vector of the block's projected lattice is found by Schnorr-Euchner enumeration (doubles, from an exact Gram matrix), and when it is shorter than sqrt(delta) times the block's first Gram-Schmidt vector (delta default 0.99) it is inserted by unimodular gcd row operations followed by LLL. Tours run until one changes nothing, or bkz_tours of them; a block search past bkz_max_nodes nodes (default 10^6) keeps its best vector so far. B = U.A is checked exactly. With beta equal to the dimension the first vector is a shortest vector. column_weights combine with bkz; removal_bound and eta do not. There is no pruning and no BKZ 2.0 preprocessing, so block sizes above about 30-40 are slow; fplll (through fpylll) remains faster for large blocks.
 
 ## Examples
 
@@ -72,6 +76,14 @@ lattice_reduce(L, delta=0.75, eta=0.51)
 = [[1, 2, -2, -12], [11, -9, 2, -7], [-9, -9, 11, 0]]
 ```
 
+```python
+K = [[1, 0, 0, 0, 0, 1123], [0, 1, 0, 0, 0, 7219], [0, 0, 1, 0, 0, 3361], [0, 0, 0, 1, 0, 9001], [0, 0, 0, 0, 1, 4096]]
+lattice_reduce(K, bkz=5, bkz_tours=4, bkz_max_nodes=10**5)
+```
+```text
+= [[1, 1, -2, -2, 4, 2], [2, 1, 4, -3, 1, 2], [-2, 1, -1, -2, 4, -6], [5, 3, -3, -1, -2, -4], [-6, 3, -2, 0, -2, 5]]
+```
+
 ## Options
 
 | Option | Type | Default | Meaning |
@@ -82,6 +94,9 @@ lattice_reduce(L, delta=0.75, eta=0.51)
 | `eta` |  | `None` |  |
 | `column_weights` |  | `None` |  |
 | `removal_bound` |  | `None` |  |
+| `bkz` |  | `None` | bkz=beta (block size, at least 2) runs BKZ after LLL: tours over blocks of beta consecutive vectors, each replacing the block's first Gram-Schmidt vector by a shortest vector of the projected block (Schnorr-Euchner enumeration) when that is shorter by the factor sqrt(delta) (default 0.99), until a tour changes nothing or after bkz_tours tours. |
+| `bkz_tours` |  | `None` |  |
+| `bkz_max_nodes` |  | `1000000` |  |
 
 ## Related functions
 

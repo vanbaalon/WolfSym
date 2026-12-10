@@ -1,5 +1,6 @@
 """Stage 3 contracts: exact residuals, generic domains, sparse bounds and lattices."""
 from fractions import Fraction
+import math
 import random
 
 import pytest
@@ -568,6 +569,42 @@ def test_short_and_closest_vectors_against_brute_force():
         target = [Fraction(rng.randint(-20, 20), rng.randint(1, 3)) for _ in range(n)]
         _, dist = w.closest_vector(lat, target)
         assert dist == min(sum((Fraction(a) - b) ** 2 for a, b in zip(v, target)) for v in points(red, 12))
+
+
+def test_bkz_reduce():
+    rng = random.Random(7)
+    norm = lambda v: sum(int(x) ** 2 for x in v)
+    for dim in (6, 12, 24):
+        lat = [[int(i == j) for j in range(dim)] + [rng.randrange(2 ** (3 * dim))] for i in range(dim)]
+        lll = w.lattice_reduce(lat)
+        basis, u = w.lattice_reduce(lat, bkz=dim if dim <= 12 else 10, transformation=True)
+        assert w.matrix_dot(u, lat) == basis and abs(int(w.matrix_det(u))) == 1
+        assert w.hermite_normal_form(basis) == w.hermite_normal_form(lat)
+        assert norm(basis[0]) <= norm(lll[0])
+        if dim <= 12:                                         # full-dimensional block: b_1 is a shortest vector
+            assert norm(basis[0]) == norm(w.short_vectors(lat, math.isqrt(norm(lll[0])) + 1, max_count=1)[0])
+    # dependent rows come out as zero rows first, as in LLL; weights and tours pass through
+    dep = [[1, 2, 3], [2, 4, 6], [1, 0, 1]]
+    out = w.lattice_reduce(dep, bkz=2)
+    assert out[0] == [0, 0, 0] and w.hermite_normal_form(out[1:]) == w.hermite_normal_form(dep)[:2]
+    heavy = w.lattice_reduce([[1, 0, 0, 1000], [0, 1, 0, 1717], [0, 0, 1, 2223]], bkz=3, bkz_tours=1,
+                             column_weights=[1, 1, 1, 10 ** 6])
+    assert heavy[0][3] == 0 and heavy[1][3] == 0
+    for bad in (dict(bkz=1), dict(bkz=3, removal_bound=5), dict(bkz=3, method="textbook"), dict(bkz=3, bkz_tours=0)):
+        with pytest.raises(UnsupportedDomainError):
+            w.lattice_reduce(dep, **bad)
+
+
+def test_enumeration_on_huge_lattices():
+    # squared Gram-Schmidt norms of 4000 bits would overflow doubles without scaling
+    rng = random.Random(11)
+    norm = lambda v: sum(int(x) ** 2 for x in v)
+    lat = [[rng.randint(-2 ** 2000, 2 ** 2000) for _ in range(6)] for _ in range(2)]
+    b = w.lattice_reduce(lat, bkz=2)
+    assert norm(w.short_vectors(lat, math.isqrt(norm(b[0])) + 1, max_count=1)[0]) == norm(b[0])
+    target = [Fraction(int(x)) + Fraction(1, 3) for x in b[1]]
+    v, d = w.closest_vector(lat, target)
+    assert v == b[1] and d == Fraction(2, 3)
 
 
 def test_affine_integer_points_toy():

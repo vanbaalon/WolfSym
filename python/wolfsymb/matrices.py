@@ -993,7 +993,7 @@ def matrix_det(matrix, *, assumptions=None, report=False):
 
 
 def lattice_reduce(matrix, *, transformation=False, method="flint", delta=None, eta=None, column_weights=None,
-                   removal_bound=None):
+                   removal_bound=None, bkz=None, bkz_tours=None, bkz_max_nodes=10**6):
     """FLINT LLL of an integer row lattice; optionally return (basis, U), basis=U*A.
 
     method="textbook": exact LLL with delta 3/4 (Cohen 2.6.3), the basis Mathematica's LatticeReduce gives in most
@@ -1004,13 +1004,31 @@ def lattice_reduce(matrix, *, transformation=False, method="flint", delta=None, 
     fmpz_lll_with_removal: only the leading vectors whose Gram-Schmidt norm, in weighted coordinates, is at most the
     bound are returned, with the matching rows of U), FLINT's LLL runs with those parameters.
 
+    bkz=beta (block size, at least 2) runs BKZ after LLL: tours over blocks of beta consecutive vectors, each
+    replacing the block's first Gram-Schmidt vector by a shortest vector of the projected block (Schnorr-Euchner
+    enumeration) when that is shorter by the factor sqrt(delta) (default 0.99), until a tour changes nothing or after
+    bkz_tours tours. A block search past bkz_max_nodes nodes keeps its best vector so far. Larger beta gives shorter
+    vectors at exponential cost: 10-20 is quick, 30-40 slow in high dimension. column_weights apply as for LLL;
+    removal_bound does not combine with bkz.
+
     At most 1024 rows, 4096 columns and 65536 bits per entry. Exact verification checks
     U*A and det(U)=+-1. A foreign FLINT call is not cooperatively interruptible.
     """
-    if any(v is not None for v in (delta, eta, column_weights, removal_bound)):
+    if any(v is not None for v in (delta, eta, column_weights, removal_bound, bkz)):
         if method != "flint":
-            raise UnsupportedDomainError("lattice_reduce: delta, eta, column_weights and removal_bound use method='flint'")
-        return _lattice_reduce_params(matrix, transformation, delta, eta, column_weights, removal_bound)
+            raise UnsupportedDomainError(
+                "lattice_reduce: delta, eta, column_weights, removal_bound and bkz use method='flint'")
+        bkz_options = None
+        if bkz is not None:
+            if removal_bound is not None or eta is not None:
+                raise UnsupportedDomainError("lattice_reduce: bkz does not combine with removal_bound or eta")
+            if isinstance(bkz, bool) or not isinstance(bkz, int) or bkz < 2:
+                raise UnsupportedDomainError("lattice_reduce: bkz is a block size, an integer >= 2")
+            tours = 0 if bkz_tours is None else int(bkz_tours)
+            if tours < 1 and bkz_tours is not None:
+                raise UnsupportedDomainError("lattice_reduce: bkz_tours must be positive")
+            bkz_options = (int(bkz), tours, int(bkz_max_nodes))
+        return _lattice_reduce_params(matrix, transformation, delta, eta, column_weights, removal_bound, bkz_options)
     # Native LLL already validates shape, integer domain, bit limits and its
     # exact lattice certificate. Dense inputs need no sparse round trip.
     if isinstance(matrix, (list, tuple)) and all(isinstance(row, (list, tuple)) for row in matrix):
@@ -1041,7 +1059,7 @@ def _exact_rational(x, what):
     return Fraction(q)
 
 
-def _lattice_reduce_params(matrix, transformation, delta, eta, column_weights, removal_bound):
+def _lattice_reduce_params(matrix, transformation, delta, eta, column_weights, removal_bound, bkz_options=None):
     rows = _integer_rows(matrix, "LatticeReduce")
     n = len(rows[0])
     scale = [1] * n
@@ -1060,8 +1078,12 @@ def _lattice_reduce_params(matrix, transformation, delta, eta, column_weights, r
         if b <= 0:
             raise UnsupportedDomainError("lattice_reduce: removal_bound must be positive")
         bound_sq = api.number(b * b * lcm * lcm)
-    basis, u = api._core.lattice_reduce_params(scaled, 0.99 if delta is None else float(delta),
-                                               0.51 if eta is None else float(eta), bound_sq)
+    if bkz_options is not None:
+        beta, tours, nodes = bkz_options
+        basis, u = api._core.bkz_reduce(scaled, beta, 0.99 if delta is None else float(delta), tours, nodes)
+    else:
+        basis, u = api._core.lattice_reduce_params(scaled, 0.99 if delta is None else float(delta),
+                                                   0.51 if eta is None else float(eta), bound_sq)
     if scaled is not rows:
         basis = matrix_dot(u, rows) if u else []
     return (basis, u) if transformation else basis
@@ -1140,14 +1162,16 @@ def closest_vector(lattice, target, *, radius=None, max_nodes=10**8, coefficient
     return (v, d, cs[0]) if coefficients else (v, d)
 
 
-def affine_integer_points(generators, x0, *, weights=None, t_weight=1, method="flint", delta=None, eta=None):
+def affine_integer_points(generators, x0, *, weights=None, t_weight=1, method="flint", delta=None, eta=None,
+                          bkz=None):
     """The integer points x = t x0 + sum_k z_k B_k (t, z_k integers) of an affine family, reduced.
 
     generators: the rows B_k (rational); x0: the rational particular point. Returns a dict:
     - "basis": a Z-basis (Hermite form) of the lattice of (x, t) with x integral, x in span(B, x0) and t an
       integer (saturate of [B | 0; x0 | 1]);
     - "reduced": its LLL-reduced basis, with coordinates multiplied by weights (one per coordinate of x) and t by
-      t_weight while reducing, returned unscaled; the last entry of each row is t;
+      t_weight while reducing, returned unscaled; the last entry of each row is t (bkz=beta: BKZ with that block
+      size instead of LLL, see lattice_reduce);
     - "coefficients": for each reduced vector, its rational coefficients (z_1, ..., z_r, t) on the generators;
     - "candidates": the reduced vectors with t != 0, as (x, t, factor_integer(|t|)).
     This is the two-stage LLL of the A3 bootstrap (saturation, then reduction) without the large embedding.
@@ -1165,10 +1189,10 @@ def affine_integer_points(generators, x0, *, weights=None, t_weight=1, method="f
         if len(w) != n:
             raise UnsupportedDomainError("affine_integer_points: one weight per coordinate of x0")
         w = w + [t_weight]
-    if w is None and delta is None and eta is None:
+    if w is None and delta is None and eta is None and bkz is None:
         reduced = lattice_reduce(basis, method=method)
     else:
-        reduced = lattice_reduce(basis, column_weights=w, delta=delta, eta=eta)
+        reduced = lattice_reduce(basis, column_weights=w, delta=delta, eta=eta, bkz=bkz)
     # coefficients: solve against the generators on independent columns of [B | 0; x0 | 1]
     cols = independent_rows(matrix_transpose(rows))
     square = [[r[j] for j in cols] for r in rows]

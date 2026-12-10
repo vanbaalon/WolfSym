@@ -320,9 +320,22 @@ std::vector<Rows> enumerate_lattice(const Rows& basis, const std::vector<Expr>* 
             else fmpq_set(&bq[i], s);
         }
     }
+    // squared norms (B, the radius) in doubles scaled by 2^-escale, so that huge lattices do not overflow; the
+    // centers and mu are scale-free
+    slong escale = 0;
+    for (slong i = 0; i < k; ++i)
+        escale = std::max(escale, (slong)fmpz_bits(fmpq_numref(&bq[i])) - (slong)fmpz_bits(fmpq_denref(&bq[i])));
+    auto scaled = [&](const fmpq_t q) {
+        fmpq_t w;
+        fmpq_init(w);
+        fmpq_div_2exp(w, q, (ulong)escale);
+        double d = fmpq_get_d(w);
+        fmpq_clear(w);
+        return d;
+    };
     std::vector<double> B(k), M(k * k, 0.0), center(k, 0.0);
     for (slong i = 0; i < k; ++i) {
-        B[i] = fmpq_to_double(&bq[i]);
+        B[i] = scaled(&bq[i]);
         for (slong j = 0; j < i; ++j) M[i * k + j] = fmpq_to_double(fmpq_mat_entry(mu.m, i, j));
     }
     // target: coordinates c_i = <t, b_i*>/B_i, and the squared distance of t to the span (exact)
@@ -386,7 +399,9 @@ std::vector<Rows> enumerate_lattice(const Rows& basis, const std::vector<Expr>* 
     auto clear_bud = scope_exit([&] { fmpq_clear(budget_q); });
     fmpq_sub(budget_q, rq, off);                            // the part of the radius left for the span
     if (fmpq_sgn(budget_q) < 0) return {{}, {}};
-    double R = fmpq_to_double(budget_q) * (1 + 1e-9) + 1e-12;
+    // slack: relative 1e-9, plus 1e-12 of the largest |b_i*|^2 (about 1 after scaling) for rounding in the centers
+    // when the target lies almost on the lattice; the exact check below removes anything outside the radius
+    double R = scaled(budget_q) * (1 + 1e-9) + 1e-12;
     // depth-first Schnorr-Euchner zig-zag over coefficient vectors x (in the LLL basis)
     std::vector<double> partial(k + 1, 0.0), ctr(k, 0.0), sigma(k * (k + 1), 0.0);
     std::vector<long> x(k, 0), step(k, 0), dir(k, 0);
@@ -514,6 +529,233 @@ std::vector<Rows> enumerate_lattice(const Rows& basis, const std::vector<Expr>* 
         cs.push_back(std::move(c));
     }
     return {vs, cs};
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// BKZ: block enumeration and insertion on top of FLINT's LLL.
+
+namespace {
+
+// Gram-Schmidt data of the leading h x h block of the exact Gram matrix g, in doubles: r[i] = |b_i*|^2 and
+// mu[i*h+l], after scaling by a common power of two (so huge entries do not overflow).
+void gso_doubles(const fmpz_mat_t g, slong h, std::vector<double>& r, std::vector<double>& mu) {
+    slong emax = 0;
+    for (slong i = 0; i < h; ++i) emax = std::max(emax, (slong)fmpz_bits(fmpz_mat_entry(g, i, i)));
+    r.assign(h, 0.0);
+    mu.assign(h * h, 0.0);
+    std::vector<double> rr(h * h, 0.0);
+    for (slong i = 0; i < h; ++i)
+        for (slong j = 0; j <= i; ++j) {
+            slong e;
+            double d = fmpz_get_d_2exp(&e, fmpz_mat_entry(g, i, j));
+            double v = std::ldexp(d, (int)(e - emax));
+            for (slong l = 0; l < j; ++l) v -= mu[j * h + l] * rr[i * h + l];
+            rr[i * h + j] = v;
+            if (j < i) mu[i * h + j] = v / r[j];
+            else r[i] = v;
+        }
+}
+
+// Shortest nonzero vector of the projected block lattice (levels 0..m-1 with r, mu local), Schnorr-Euchner with
+// the +-v symmetry removed; only vectors with squared norm below R count. Returns false when none was found.
+bool block_svp(slong m, const double* r, const double* mu, slong ld, double R, long max_nodes,
+               std::vector<long>& best, long& nodes) {
+    std::vector<double> part(m + 1, 0.0), ctr(m, 0.0);
+    std::vector<long> x(m, 0), step(m, 0), dir(m, 1);
+    std::vector<char> top(m, 0);   // top[i]: every x_l with l > i is zero (then x_i >= 0 only, increasing)
+    bool found = false;
+    slong i = m - 1;
+    top[i] = 1;
+    auto enter = [&](slong lvl) {
+        if (top[lvl]) {
+            ctr[lvl] = 0;
+            x[lvl] = 0;
+        } else {
+            double c = 0;
+            for (slong l = lvl + 1; l < m; ++l) c -= mu[l * ld + lvl] * x[l];
+            ctr[lvl] = c;
+            x[lvl] = std::lround(c);
+            dir[lvl] = (c - x[lvl] >= 0) ? 1 : -1;
+        }
+        step[lvl] = 0;
+    };
+    enter(i);
+    long local = 0;
+    while (true) {
+        if (++local > max_nodes) break;
+        if ((local & 0xffff) == 0) check_deadline();
+        const double diff = x[i] - ctr[i];
+        const double val = part[i + 1] + diff * diff * r[i];
+        if (val < R) {
+            if (i == 0) {
+                if (!(top[0] && x[0] == 0)) {
+                    R = val;
+                    best.assign(x.begin(), x.end());
+                    found = true;
+                }
+            } else {
+                part[i] = val;
+                --i;
+                top[i] = top[i + 1] && x[i + 1] == 0;
+                enter(i);
+                continue;
+            }
+        } else {
+            ++i;
+            if (i >= m) break;
+        }
+        if (top[i]) {
+            ++x[i];
+        } else {
+            ++step[i];
+            const long sgn = (step[i] % 2 == 1) ? dir[i] : -dir[i];
+            x[i] = std::lround(ctr[i]) + sgn * ((step[i] + 1) / 2);
+        }
+    }
+    nodes += local;
+    return found;
+}
+
+// rows p, q of b: (b_p, b_q) <- (a b_p + c b_q, d b_p + e b_q); with cols, the same on columns p, q
+void combine(fmpz_mat_t b, slong p, slong q, const fmpz_t a, const fmpz_t c, const fmpz_t d, const fmpz_t e,
+             bool cols) {
+    fmpz_t x, y;
+    fmpz_init(x); fmpz_init(y);
+    const slong len = cols ? b->r : b->c;
+    for (slong l = 0; l < len; ++l) {
+        fmpz* bp = cols ? fmpz_mat_entry(b, l, p) : fmpz_mat_entry(b, p, l);
+        fmpz* bq = cols ? fmpz_mat_entry(b, l, q) : fmpz_mat_entry(b, q, l);
+        fmpz_mul(x, a, bp); fmpz_addmul(x, c, bq);
+        fmpz_mul(y, d, bp); fmpz_addmul(y, e, bq);
+        fmpz_swap(bp, x); fmpz_swap(bq, y);
+    }
+    fmpz_clear(x); fmpz_clear(y);
+}
+
+// LLL (FLINT, Gram representation) of the lattice of the first h basis vectors, given by the Gram matrix g
+// (k x k): g <- V g V^T and t <- V t with V = diag(W, I), W the h x h transform.
+void lll_gram(fmpz_mat_t g, fmpz_mat_t t, slong h, const fmpz_lll_t fl) {
+    const slong k = g->r;
+    ZMat gh(h, h), w(h, h);
+    for (slong i = 0; i < h; ++i)
+        for (slong j = 0; j < h; ++j) fmpz_set(fmpz_mat_entry(gh.m, i, j), fmpz_mat_entry(g, i, j));
+    fmpz_mat_one(w.m);
+    fmpz_lll(gh.m, w.m, fl);
+    if (fmpz_mat_is_one(w.m)) return;
+    // t rows and the off-diagonal block g[0:h, h:k]
+    ZMat tr(h, t->c), tp(h, t->c);
+    for (slong i = 0; i < h; ++i)
+        for (slong c = 0; c < t->c; ++c) fmpz_swap(fmpz_mat_entry(tr.m, i, c), fmpz_mat_entry(t, i, c));
+    fmpz_mat_mul(tp.m, w.m, tr.m);
+    for (slong i = 0; i < h; ++i)
+        for (slong c = 0; c < t->c; ++c) fmpz_swap(fmpz_mat_entry(tp.m, i, c), fmpz_mat_entry(t, i, c));
+    if (h < k) {
+        ZMat off(h, k - h), op(h, k - h);
+        for (slong i = 0; i < h; ++i)
+            for (slong c = h; c < k; ++c) fmpz_set(fmpz_mat_entry(off.m, i, c - h), fmpz_mat_entry(g, i, c));
+        fmpz_mat_mul(op.m, w.m, off.m);
+        for (slong i = 0; i < h; ++i)
+            for (slong c = h; c < k; ++c) {
+                fmpz_set(fmpz_mat_entry(g, i, c), fmpz_mat_entry(op.m, i, c - h));
+                fmpz_set(fmpz_mat_entry(g, c, i), fmpz_mat_entry(op.m, i, c - h));
+            }
+    }
+    for (slong i = 0; i < h; ++i)
+        for (slong j = 0; j < h; ++j) fmpz_set(fmpz_mat_entry(g, i, j), fmpz_mat_entry(gh.m, i, j));
+}
+
+}  // namespace
+
+std::vector<Rows> bkz_reduce(const Rows& a, long block_size, double delta, long max_tours, long max_nodes) {
+    const slong k0 = a.size(), n = columns(a, "BKZ");
+    if (block_size < 2) throw UnsupportedDomainError("BKZ: the block size must be at least 2");
+    if (!(delta > 0.25 && delta < 1.0)) throw UnsupportedDomainError("BKZ: need 1/4 < delta < 1");
+    if (max_tours < 0 || max_nodes < 1) throw UnsupportedDomainError("BKZ: bad max_tours or max_nodes");
+    ZMat b(k0, n), u(k0, k0), a0(k0, n), prod(k0, n);
+    to_fmpz(b.m, a, "BKZ");
+    fmpz_mat_set(a0.m, b.m);
+    fmpz_mat_one(u.m);
+    fmpz_lll_t fl, flg;
+    fmpz_lll_context_init(fl, delta, 0.51, Z_BASIS, APPROX);
+    fmpz_lll_context_init(flg, delta, 0.51, GRAM, APPROX);
+    fmpz_lll(b.m, u.m, fl);
+    slong first = 0;
+    while (first < k0 && zero_row(b.m, first, 0, n)) ++first;
+    const slong k = k0 - first;
+    if (k >= 2) {
+        // the nonzero rows' Gram matrix g and the transform t (k x k) relative to them: BKZ never touches b itself
+        ZMat bn(k, n), bt(n, k), g(k, k), t(k, k);
+        for (slong i = 0; i < k; ++i)
+            for (slong c = 0; c < n; ++c) fmpz_set(fmpz_mat_entry(bn.m, i, c), fmpz_mat_entry(b.m, first + i, c));
+        fmpz_mat_transpose(bt.m, bn.m);
+        fmpz_mat_mul(g.m, bn.m, bt.m);
+        fmpz_mat_one(t.m);
+        fmpz_t gc, s, tt, p, q, mq;
+        fmpz_init(gc); fmpz_init(s); fmpz_init(tt); fmpz_init(p); fmpz_init(q); fmpz_init(mq);
+        auto clear = scope_exit([&] {
+            fmpz_clear(gc); fmpz_clear(s); fmpz_clear(tt); fmpz_clear(p); fmpz_clear(q); fmpz_clear(mq);
+        });
+        std::vector<double> r, mu;
+        std::vector<long> best;
+        std::vector<fmpz> cf;
+        auto clear_cf = scope_exit([&] { for (auto& z : cf) fmpz_clear(&z); });
+        for (long tour = 0; max_tours == 0 || tour < max_tours; ++tour) {
+            bool changed = false;
+            for (slong j = 0; j + 1 < k; ++j) {
+                check_deadline();
+                const slong h = std::min<slong>(j + block_size, k);
+                gso_doubles(g.m, h, r, mu);
+                if (!(r[j] > 0) || !std::isfinite(r[j])) continue;
+                long nodes = 0;
+                const double R = delta * r[j] * (1 - 1e-9);
+                if (!block_svp(h - j, r.data() + j, mu.data() + j * h + j, h, R, max_nodes, best, nodes)) continue;
+                // insert v = sum best[i] b_{j+i}: gcd row operations make it a basis vector, then move it to j
+                const slong m = h - j;
+                for (auto& z : cf) fmpz_clear(&z);
+                cf.assign(m, fmpz{});
+                for (slong i = 0; i < m; ++i) { fmpz_init(&cf[i]); fmpz_set_si(&cf[i], best[i]); }
+                slong piv = -1;
+                for (slong i = 0; i < m; ++i) {
+                    if (fmpz_is_zero(&cf[i])) continue;
+                    if (piv < 0) { piv = i; continue; }
+                    // (c_p, c_q) -> (g, 0): (b_p, b_q) <- (p' b_p + q' b_q, -t b_p + s b_q), s c_p + t c_q = g
+                    fmpz_xgcd(gc, s, tt, &cf[piv], &cf[i]);
+                    fmpz_divexact(p, &cf[piv], gc);
+                    fmpz_divexact(q, &cf[i], gc);
+                    fmpz_neg(mq, tt);
+                    combine(t.m, j + piv, j + i, p, q, mq, s, false);
+                    combine(g.m, j + piv, j + i, p, q, mq, s, false);
+                    combine(g.m, j + piv, j + i, p, q, mq, s, true);
+                    fmpz_set(&cf[piv], gc);
+                    fmpz_zero(&cf[i]);
+                }
+                if (piv < 0) continue;
+                for (slong i = j + piv; i > j; --i) {          // rotate row j+piv to j
+                    fmpz_mat_swap_rows(t.m, nullptr, i, i - 1);
+                    fmpz_mat_swap_rows(g.m, nullptr, i, i - 1);
+                    for (slong l = 0; l < k; ++l) fmpz_swap(fmpz_mat_entry(g.m, l, i), fmpz_mat_entry(g.m, l, i - 1));
+                }
+                lll_gram(g.m, t.m, h, flg);
+                changed = true;
+            }
+            if (!changed) break;
+        }
+        // b[first:] = t.bn, u[first:] = t.u[first:]
+        ZMat un(k, k0), nb(k, n), nu(k, k0);
+        for (slong i = 0; i < k; ++i)
+            for (slong c = 0; c < k0; ++c) fmpz_set(fmpz_mat_entry(un.m, i, c), fmpz_mat_entry(u.m, first + i, c));
+        fmpz_mat_mul(nb.m, t.m, bn.m);
+        fmpz_mat_mul(nu.m, t.m, un.m);
+        for (slong i = 0; i < k; ++i) {
+            for (slong c = 0; c < n; ++c) fmpz_swap(fmpz_mat_entry(b.m, first + i, c), fmpz_mat_entry(nb.m, i, c));
+            for (slong c = 0; c < k0; ++c) fmpz_swap(fmpz_mat_entry(u.m, first + i, c), fmpz_mat_entry(nu.m, i, c));
+        }
+    }
+    check_deadline();
+    fmpz_mat_mul(prod.m, u.m, a0.m);
+    if (!fmpz_mat_equal(prod.m, b.m)) throw UnsupportedDomainError("BKZ: internal check failed (U.A != B)");
+    Context* ctx = a[0][0].ctx();
+    return {from_fmpz(b.m, k0, ctx), from_fmpz(u.m, k0, ctx)};
 }
 
 }  // namespace wolfsymb

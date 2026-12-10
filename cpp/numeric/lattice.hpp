@@ -38,6 +38,14 @@ Rows integer_kernel(const Rows& a);
 // kept, and B, U have that many rows).
 std::vector<Rows> lattice_reduce_params(const Rows& a, double delta, double eta, const Expr& removal_bound_sq);
 
+// BKZ (C. P. Schnorr, M. Euchner, Math. Programming 66 (1994)): LLL (FLINT, delta), then tours over
+// blocks [j, j+block_size): a shortest vector of the block's projected lattice is found by Schnorr-Euchner
+// enumeration (doubles, from an exact Gram matrix) and, when it is shorter than sqrt(delta) |b_j*|, inserted at j by
+// unimodular gcd row operations and LLL of the leading rows. Tours stop when one changes nothing, or after
+// max_tours (0: no limit). A block search past max_nodes keeps its best vector so far. Returns {B, U} with B = U.A,
+// zero rows (dependent input rows) first as in LLL.
+std::vector<Rows> bkz_reduce(const Rows& a, long block_size, double delta, long max_tours, long max_nodes);
+
 // Schnorr-Euchner enumeration on the row lattice of the integer basis L (reduced first by LLL). short: all nonzero
 // lattice vectors v with |v|^2 <= radius_sq, one of each pair +-v. close: the lattice vectors v with
 // |v - target|^2 <= radius_sq (target rational, length n). Returns {vectors, coefficients} with v = coefficients.L,
