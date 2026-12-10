@@ -34,6 +34,13 @@ matrix_rank([[a,0],[0,1]], assumptions='a=0')
 = 1
 ```
 
+```python
+matrix_rank(SparseArray({(0,0):1,(1,1):2}, (2,2)), max_bytes=10**6)
+```
+```text
+= 2
+```
+
 ```ws
 matrixRank({{a,0},{0,1}})
 assuming(a=0, matrixRank({{a,0},{0,1}}))

@@ -92,6 +92,7 @@ ENTRIES = [
           aliases=["MatrixRank", "matrixRank"], guides=G, setup=SETUP, details=CONDITIONS,
           examples={"Basic examples":["matrix_rank([[a,0],[0,1]], assumptions=None, report=True, method='auto')",
                                       "matrix_rank([[a,0],[0,1]], assumptions='a=0')",
+                                      "matrix_rank(SparseArray({(0,0):1,(1,1):2}, (2,2)), max_bytes=10**6)",
                                       "%ws\nmatrixRank({{a,0},{0,1}})\nassuming(a=0, matrixRank({{a,0},{0,1}}))"]},
           related=["null_space", "row_reduce", "Assumptions"]),
     entry("null_space", [("null_space(matrix, assumptions=None, report=False, method='auto', max_nnz=None, max_bytes=None)", "rows forming a deterministic exact right-nullspace basis.")],
