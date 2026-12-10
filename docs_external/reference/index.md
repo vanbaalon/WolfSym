@@ -483,6 +483,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`im`](im.md) — the imaginary part of z.
 - [`import`](import.md) — binds the names T and E from the module here.
 - [`import_`](import_.md) — the same expression in another context (symbols, functions and constants are re-created there).
+- [`independent_rows`](independent_rows.md) — zero-based indices of the first maximal set of independent rows, by elimination modulo a prime.
 - [`Indeterminate`](Indeterminate.md) — the limit does not exist (one-sided limits differ, or an oscillation persists).
 - [`index_space`](index_space.md) — an index space with a dimension and a symmetric metric (`metric=None`: no metric).
 - [`indexRange`](indexRange.md) — the named indices run over 0 .. n-1 in Einstein sums.

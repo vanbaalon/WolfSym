@@ -3,6 +3,9 @@
 > `SparseArray(entries, shape)`  
 > an immutable zero-default exact sparse array.
 >
+> `SparseArray(entries, shape, max_entries=n)`  
+> allows at most n input entries (default MAX_SPARSE_ENTRIES = 50000000).
+>
 > `s.normal(max_elements=100000)`  
 > bounded conversion to nested lists.
 >
@@ -37,6 +40,13 @@ SparseArray.from_json(s.to_json()).normal()
 = [[0, 3, 0], [0, 0, 0]]
 ```
 
+```python
+SparseArray({(0,1):3}, (2,3), max_entries=10).normal()
+```
+```text
+= [[0, 3, 0], [0, 0, 0]]
+```
+
 ```ws
 s := sparseArray({{1,2}->3, {1,2}->9}, {2,3})
 normal(s)
@@ -48,6 +58,12 @@ part(s,1,2)
 {2, 3}
 3
 ```
+
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `max_entries` |  | `None` | ``max_entries`` (default MAX_SPARSE_ENTRIES) bounds the number of input entries. |
 
 ## Errors
 

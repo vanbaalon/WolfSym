@@ -219,10 +219,16 @@ def test_lattice_exact_certificate_and_reduction_quality():
     assert abs(int(w.matrix_det(U).to_python())) == 1
 
 
-@pytest.mark.parametrize("A", [[[Fraction(1,2)]], [[x]], [[1<<4097]], [[0]*129], [[0]]*65])
+@pytest.mark.parametrize("A", [[[Fraction(1,2)]], [[x]], [[1<<65537]], [[0]*4097], [[0]]*1025])
 def test_lattice_boundaries(A):
-    with pytest.raises(UnsupportedDomainError):
-        w.lattice_reduce(A)
+    import sys
+    old = sys.get_int_max_str_digits()
+    sys.set_int_max_str_digits(0)   # the 65537-bit entry
+    try:
+        with pytest.raises(UnsupportedDomainError):
+            w.lattice_reduce(A)
+    finally:
+        sys.set_int_max_str_digits(old)
 
 
 @pytest.mark.parametrize("code,output", [
@@ -288,3 +294,72 @@ def test_physics_ibp_coefficient_system_and_symmetry_sector():
     assert len(basis) == 2
     for v in basis:
         assert_equal(w.matrix_dot(swap, v), v)
+
+
+# --- size limits and the native sparse rational path ---------------------------------------------------------
+
+def test_sparse_native_path_matches_generic_elimination():
+    import random
+    from fractions import Fraction
+    from wolfsymb import matrices as M
+    rng = random.Random(11)
+    for _ in range(25):
+        m, n = rng.randint(1, 7), rng.randint(1, 7)
+        ent = {(i, j): rng.choice([rng.randint(-9, 9), Fraction(rng.randint(-5, 5), rng.randint(1, 4))])
+               for i in range(m) for j in rng.sample(range(n), rng.randint(1, n))}
+        s = M.SparseArray(ent, (m, n))
+        for f in (M.null_space, M.row_reduce):
+            assert f(s).normal() == f(s, method="elimination").normal()
+        assert M.matrix_rank(s) == M.matrix_rank(s, method="elimination")
+        b = M.SparseArray({(i,): 1 for i in range(m)}, (m,))
+        try:
+            fast = M.linear_solve(s, b).normal()
+        except Exception as e:
+            fast = type(e)
+        try:
+            slow = M.linear_solve(s, b, method="elimination").normal()
+        except Exception as e:
+            slow = type(e)
+        assert fast == slow
+
+
+def test_sparse_native_path_reports_method_and_solves_wide_dense_lists():
+    from wolfsymb import matrices as M
+    s = M.SparseArray({(0, 0): 1, (0, 1): 2}, (1, 2))
+    r = M.null_space(s, report=True)
+    assert r["method"] == "flint_rational_sparse" and r["nullity"] == 1
+    assert r["value"].normal() == [[-2, 1]]
+    # a wide system: the dense fast path only solves square ones; free unknowns are zero
+    assert M.linear_solve([[1, 2, 3], [0, 1, 1]], [1, 1]) == [-1, 1, 0]
+
+
+def test_result_budget_is_a_keyword_and_checked_before_eliminating():
+    from wolfsymb import matrices as M
+    from wolfsymb.errors import UnsupportedDomainError
+    s = M.SparseArray({(0, j): j + 1 for j in range(40)}, (1, 40))   # nullity 39
+    with pytest.raises(UnsupportedDomainError, match="max_nnz"):
+        M.null_space(s, max_nnz=10)
+    assert M.null_space(s, max_nnz=100).shape == (39, 40)
+    with pytest.raises(UnsupportedDomainError, match="max_entries"):
+        M.SparseArray({(0, j): 1 for j in range(5)}, (1, 5), max_entries=3)
+
+
+def test_independent_rows_from_lists_sparse_and_triplets():
+    from wolfsymb import matrices as M
+    rows = [[1, 2, 3], [2, 4, 6], [0, 1, 1], [1, 3, 4]]
+    assert M.independent_rows(rows) == [0, 2]
+    s = M.SparseArray({(i, j): v for i, r in enumerate(rows) for j, v in enumerate(r) if v}, (4, 3))
+    assert M.independent_rows(s) == [0, 2]
+    trip = ([0, 1, 2, 2], [0, 0, 0, 1], [10**40, 2 * 10**40, 1, 1], (3, 2))
+    assert M.independent_rows(trip) == [0, 2]
+    assert M.independent_rows(rows, modulus=101) == [0, 2]
+
+
+def test_lattice_reduce_accepts_bootstrap_size():
+    from wolfsymb import matrices as M
+    import random
+    rng = random.Random(2)
+    m = 70
+    a = [[int(i == j) for j in range(m)] + [rng.randint(0, 2**120)] for i in range(m)]
+    b = M.lattice_reduce(a)
+    assert len(b) == m and max(abs(int(x)).bit_length() for r in b for x in r) < 20

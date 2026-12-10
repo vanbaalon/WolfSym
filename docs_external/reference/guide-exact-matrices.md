@@ -15,6 +15,7 @@ Exact Q(i)(parameters) matrix adapters with direct FLINT rational matrix operati
 - [`row_reduce`](row_reduce.md) — exact reduced row-echelon form with generic domain information.
 - [`matrix_rank`](matrix_rank.md) — exact generic rank, with sufficient exceptional-parameter exclusions.
 - [`null_space`](null_space.md) — rows forming a deterministic exact right-nullspace basis.
+- [`independent_rows`](independent_rows.md) — zero-based indices of the first maximal set of independent rows, by elimination modulo a prime.
 
 ## Operations
 

@@ -21,12 +21,18 @@ from .errors import UnsupportedDomainError
 
 __all__ = ["PackedMatrix", "packed_matrix", "normal", "SparseArray", "linear_solve", "LinearSolveFunction", "row_reduce", "matrix_rank",
            "null_space", "coefficient_arrays", "matrix_power", "matrix_dot", "matrix_transpose",
-           "matrix_det", "matrix_inverse", "lattice_reduce", "exact_eigensystem", "exact_eigenvectors"]
+           "matrix_det", "matrix_inverse", "lattice_reduce", "exact_eigensystem", "exact_eigenvectors",
+           "independent_rows"]
 
 MAX_DENSE = 100000
 MAX_AXIS = 100000
-MAX_NNZ = 200000
-MAX_SPARSE_ENTRIES = 5000000   # explicit SparseArray input (bootstrap-size systems); MAX_NNZ bounds fill
+MAX_NNZ = 200000                 # fill of the generic symbolic eliminations (Dot, Det)
+# Defaults of the max_nnz / max_entries keywords. Entry counts are not memory: an entry is 1 bit or thousands. A
+# bootstrap kernel of 322 x 1552 has 3e5 nonzeros (35 MB of digits); its input system had 8.7e6 entries.
+MAX_RESULT_NNZ = 10_000_000      # nonzeros of a NullSpace / RowReduce / LinearSolve result
+MAX_SPARSE_ENTRIES = 50_000_000  # explicit SparseArray input
+MAX_NATIVE_SLOTS = 25_000_000    # dense working matrix (rows x (cols + rhs)) of the native sparse rational path
+CHECK_PRIME = 2305843009213693951   # 2^61 - 1: modular rank and row selection
 # Timing crossover is smaller; retain explicit, readable outputs below 16x16.
 COMPACT_MATRIX_ENTRIES = 256
 
@@ -146,7 +152,8 @@ class SparseArray:
 
     ``SparseArray(entries, shape)`` accepts a mapping or ordered (index, value)
     pairs, using zero-based index tuples. First duplicate wins, including zeros.
-    ``normal(max_elements=100000)`` explicitly bounds dense allocation.
+    ``normal(max_elements=100000)`` explicitly bounds dense allocation. ``max_entries`` (default
+    MAX_SPARSE_ENTRIES) bounds the number of input entries.
     """
     __slots__ = ("shape", "entries")
 
@@ -155,7 +162,8 @@ class SparseArray:
             raise AttributeError("SparseArray is immutable")
         object.__setattr__(self, key, value)
 
-    def __init__(self, entries, shape):
+    def __init__(self, entries, shape, *, max_entries=None):
+        limit = MAX_SPARSE_ENTRIES if max_entries is None else _integer(max_entries)
         self.shape = tuple(_integer(n) for n in shape)
         if not self.shape or len(self.shape) > 32 or any(n < 0 or n > MAX_AXIS for n in self.shape):
             raise UnsupportedDomainError("sparse shape requires 1..32 axes, each 0..100000")
@@ -167,8 +175,8 @@ class SparseArray:
             if k in seen:
                 continue
             seen.add(k)
-            if len(seen) > MAX_SPARSE_ENTRIES:
-                raise UnsupportedDomainError("sparse entry budget exceeded")
+            if len(seen) > limit:
+                raise UnsupportedDomainError(f"sparse entry budget exceeded ({limit} entries; pass max_entries=)")
             e = _scalar(v)
             if e != 0:
                 data[k] = e
@@ -361,12 +369,105 @@ def _homogeneous(a, method, conditions):
     return xs, sol, sol.free, sol.rank, sol.method
 
 
-def row_reduce(matrix, *, assumptions=None, report=False, method="auto"):
+def _from_entries(entries, shape):
+    """A SparseArray from native nonzero exact values, without re-validating them."""
+    value = object.__new__(SparseArray)
+    object.__setattr__(value, "shape", tuple(shape))
+    object.__setattr__(value, "entries", MappingProxyType(entries))
+    return value
+
+
+def _from_triplets(triplets, shape):
+    rows, cols, values = triplets
+    return _from_entries(dict(zip(zip(rows, cols), values)), shape)
+
+
+def _triplets(a):
+    items = list(a.entries.items())
+    return [k[0] for k, _ in items], [k[1] for k, _ in items], [v for _, v in items]
+
+
+def _result_budget(max_nnz):
+    return MAX_RESULT_NNZ if max_nnz is None else _integer(max_nnz)
+
+
+def _rational_entries(a):
+    return all(v.kind == "number" and api.im(v) == 0 for v in a.entries.values())
+
+
+def _native_sparse(op, a, budget, rhs=None):
+    """Exact FLINT rank/rref/null/solve of a rational SparseArray (any shape); None outside its domain."""
+    if len(a.shape) != 2 or not a.shape[0] or not a.shape[1] or not _rational_entries(a):
+        return None
+    packed_rhs = None
+    if rhs is not None:
+        if not _rational_entries(rhs):
+            return None
+        packed_rhs = (rhs.shape[1], *_triplets(rhs))
+    return api._core.rational_matrix_sparse(op, a.shape[0], a.shape[1], *_triplets(a), packed_rhs,
+                                            MAX_NATIVE_SLOTS, budget)
+
+
+def _check_result_budget(op, a, budget):
+    """Refuse before eliminating when the result cannot fit: rank modulo 2^61-1 bounds the nullity from above.
+
+    A kernel basis has nullity rows of at most rank+1 nonzeros; an RREF has rank rows of at most cols-rank+1."""
+    m, n = a.shape
+    small = min(m, n)
+    if (n if op == "null" else small) * (small + 1) <= budget or not _rational_entries(a):
+        return
+    try:
+        r = api._core.mod_matrix("rank", _triplets(a), m, n, str(CHECK_PRIME))
+    except UnsupportedDomainError:   # a denominator divisible by the prime
+        return
+    bound = (n - r) * (small + 1) if op == "null" else small * (n - r + 1)
+    if bound > budget:
+        raise UnsupportedDomainError(
+            f"{'NullSpace' if op == 'null' else 'RowReduce'}: the result can have up to {bound} nonzeros (rank "
+            f"{r} modulo a prime), over max_nnz = {budget}; pass a larger max_nnz= to compute it")
+
+
+def independent_rows(matrix, *, modulus=None):
+    """Zero-based indices of the first maximal set of linearly independent rows, by elimination modulo a prime.
+
+    ``matrix`` is a list of rows, a SparseArray or zero-based triplets ``(rows, cols, values, (m, n))`` with Python
+    ints or exact rationals as values (no per-entry objects needed). Rows independent modulo p are independent over
+    Q, so the selected rows are always independent; they span all rows unless p divides a minor of the rank (for the
+    default p = 2^61-1 this is very unlikely; pass another prime to check). Use it to cut an overdetermined system
+    to a square-ish one before exact elimination.
+    """
+    p = str(CHECK_PRIME if modulus is None else _integer(modulus))
+    if isinstance(matrix, tuple) and len(matrix) == 4:
+        rows, cols, values, shape = matrix
+        m, n = (_integer(k) for k in shape)
+        return api._core.mod_matrix("rows", (rows, cols, values), m, n, p)
+    if isinstance(matrix, PackedMatrix):
+        matrix = matrix.normal()
+    if isinstance(matrix, SparseArray):
+        if len(matrix.shape) != 2:
+            raise UnsupportedDomainError("independent_rows: expected a matrix")
+        return api._core.mod_matrix("rows", _triplets(matrix), *matrix.shape, p)
+    if not isinstance(matrix, (list, tuple)) or not matrix or not all(isinstance(r, (list, tuple)) for r in matrix):
+        raise UnsupportedDomainError("independent_rows: expected a list of rows, a SparseArray or triplets")
+    n = len(matrix[0])
+    if any(len(r) != n for r in matrix):
+        raise UnsupportedDomainError("independent_rows: ragged matrix")
+    return api._core.mod_matrix("rows", [list(r) for r in matrix], len(matrix), n, p)
+
+
+def row_reduce(matrix, *, assumptions=None, report=False, method="auto", max_nnz=None):
     """Exact RREF over Q(i)(parameters), preserving sparse output for sparse input."""
     fast = _rational("rref", matrix, assumptions=assumptions, report=report) if method == "auto" else None
     if fast is not None:
         return fast["result"]
     a, facts, conditions = _prepare(matrix, assumptions)
+    budget = _result_budget(max_nnz)
+    _check_result_budget("rref", a, budget)
+    native = _native_sparse("rref", a, budget) if method == "auto" else None
+    if native is not None:
+        value = _from_triplets(native["value"], a.shape)
+        return _finish(value if isinstance(matrix, SparseArray) else value.normal(max_elements=a.shape[0]*(a.shape[1]+1)),
+                       facts, conditions, report, rank=native["rank"], pivots=native["pivots"], method=native["method"])
     xs, sol, free, rank, used = _homogeneous(a, method, conditions)
     entries = {}
     pivots = [j for j, x in enumerate(xs) if x not in free]
@@ -376,11 +477,11 @@ def row_reduce(matrix, *, assumptions=None, report=False, method="auto"):
         entries[i, j] = api.number(1)
         for x in set(api.free_symbols(sol[xs[j]])) & free_set:
             entries[i, columns[x]] = -api.coeff(sol[xs[j]], x, 1)
-        if len(entries) > MAX_NNZ:
-            raise UnsupportedDomainError("RowReduce sparse fill budget exceeded")
+        if len(entries) > budget:
+            raise UnsupportedDomainError(f"RowReduce: the result exceeds max_nnz = {budget} nonzeros")
     value = SparseArray(entries, a.shape)
-    return _finish(value if isinstance(matrix, SparseArray) else value.normal(), facts, conditions, report,
-                   rank=rank, pivots=pivots, method=used)
+    return _finish(value if isinstance(matrix, SparseArray) else value.normal(max_elements=a.shape[0]*(a.shape[1]+1)),
+                   facts, conditions, report, rank=rank, pivots=pivots, method=used)
 
 
 def matrix_rank(matrix, *, assumptions=None, report=False, method="auto"):
@@ -389,30 +490,44 @@ def matrix_rank(matrix, *, assumptions=None, report=False, method="auto"):
     if fast is not None:
         return fast["result"]
     a, facts, conditions = _prepare(matrix, assumptions)
+    native = _native_sparse("rank", a, MAX_RESULT_NNZ) if method == "auto" else None
+    if native is not None:
+        return _finish(native["value"], facts, conditions, report, method=native["method"])
     _, _, _, rank, used = _homogeneous(a, method, conditions)
     return _finish(rank, facts, conditions, report, method=used)
 
 
-def null_space(matrix, *, assumptions=None, report=False, method="auto"):
-    """Rows forming a deterministic right-nullspace basis; A times each row vector is zero."""
+def null_space(matrix, *, assumptions=None, report=False, method="auto", max_nnz=None):
+    """Rows forming a deterministic right-nullspace basis; A times each row vector is zero.
+
+    ``max_nnz`` (default MAX_RESULT_NNZ) bounds the nonzeros of the result; for rational input a bound from the
+    rank modulo a prime is checked before eliminating.
+    """
     fast = _rational("null", matrix, assumptions=assumptions, report=report) if method == "auto" else None
     if fast is not None:
         return fast["result"]
     a, facts, conditions = _prepare(matrix, assumptions)
+    budget = _result_budget(max_nnz)
+    _check_result_budget("null", a, budget)
+    native = _native_sparse("null", a, budget) if method == "auto" else None
+    if native is not None:
+        value = _from_triplets(native["value"], (native["nullity"], a.shape[1]))
+        return _finish(value if isinstance(matrix, SparseArray) else value.normal(max_elements=(native["nullity"]+1)*a.shape[1]),
+                       facts, conditions, report, rank=native["rank"], nullity=native["nullity"], method=native["method"])
     xs, sol, free, rank, used = _homogeneous(a, method, conditions)
     columns, free_rows = {x: j for j, x in enumerate(xs)}, {f: i for i, f in enumerate(free)}
     entries = {(i, columns[f]): api.number(1) for f, i in free_rows.items()}
     for x, value in sol.items():
         for f in set(api.free_symbols(value)) & set(free_rows):
             entries[free_rows[f], columns[x]] = api.coeff(value, f, 1)
-        if len(entries) > MAX_NNZ:
-            raise UnsupportedDomainError("NullSpace sparse fill budget exceeded")
+        if len(entries) > budget:
+            raise UnsupportedDomainError(f"NullSpace: the result exceeds max_nnz = {budget} nonzeros")
     value = SparseArray(entries, (len(free), a.shape[1]))
-    return _finish(value if isinstance(matrix, SparseArray) else value.normal(), facts, conditions, report,
+    return _finish(value if isinstance(matrix, SparseArray) else value.normal(max_elements=(len(free)+1)*a.shape[1]), facts, conditions, report,
                    rank=rank, nullity=len(free), method=used)
 
 
-def linear_solve(matrix, rhs=None, *, assumptions=None, report=False, method="auto"):
+def linear_solve(matrix, rhs=None, *, assumptions=None, report=False, method="auto", max_nnz=None):
     """Solve A X=B exactly, choosing zero free coordinates; vector or multiple RHS.
 
     Inconsistent systems raise E_UNSUPPORTED_DOMAIN. With no RHS, build a bounded
@@ -446,6 +561,17 @@ def linear_solve(matrix, rhs=None, *, assumptions=None, report=False, method="au
     bm = b if len(b.shape) == 2 else SparseArray((((i, 0), v) for (i,), v in b.entries.items()), (b.shape[0], 1))
     bm, _, bc = _prepare(bm, assumptions)
     conditions.extend(bc)
+    native = _native_sparse("solve", a, _result_budget(max_nnz), bm) if method == "auto" and bm.shape[1] else None
+    if native is not None:
+        if native["value"] is None:
+            raise UnsupportedDomainError("LinearSolve: inconsistent system on the generic coefficient domain")
+        rows, cols, values = native["value"]
+        if len(b.shape) == 1:
+            value = _from_entries(dict(zip(((i,) for i in rows), values)), (a.shape[1],))
+        else:
+            value = _from_triplets((rows, cols, values), (a.shape[1], bm.shape[1]))
+        return _finish(value if isinstance(rhs, SparseArray) else value.normal(max_elements=(a.shape[1]+1)*bm.shape[1]),
+                       facts, conditions, report, rank=native["rank"], methods=[native["method"]] * bm.shape[1])
     xs = _unknowns(a, bm.entries.values())
     eqs = _equations(a, xs)
     if not xs:
@@ -742,7 +868,7 @@ def lattice_reduce(matrix, *, transformation=False, method="flint"):
     method="textbook": exact LLL with delta 3/4 (Cohen 2.6.3), the basis Mathematica's LatticeReduce gives in most
     cases; the default "flint" is FLINT's fmpz_lll (delta 0.99, a stronger reduction).
 
-    At most 64 rows, 128 columns and 4096 bits per entry. Exact verification checks
+    At most 1024 rows, 4096 columns and 65536 bits per entry. Exact verification checks
     U*A and det(U)=+-1. A foreign FLINT call is not cooperatively interruptible.
     """
     # Native LLL already validates shape, integer domain, bit limits and its
@@ -754,11 +880,11 @@ def lattice_reduce(matrix, *, transformation=False, method="flint"):
         basis, u = api._core.lattice_reduce(rows, _lll_textbook(method))
         return (basis, u) if transformation else basis
     a = _matrix(matrix)
-    if not 0 < a.shape[0] <= 64 or not 0 < a.shape[1] <= 128:
-        raise UnsupportedDomainError("LatticeReduce supports 1..64 rows and 1..128 columns")
+    if not 0 < a.shape[0] <= 1024 or not 0 < a.shape[1] <= 4096:
+        raise UnsupportedDomainError("LatticeReduce supports 1..1024 rows and 1..4096 columns")
     for x in a.entries.values():
-        if abs(_integer(x)).bit_length() > 4096:
-            raise UnsupportedDomainError("LatticeReduce entry exceeds 4096 bits")
+        if abs(_integer(x)).bit_length() > 65536:
+            raise UnsupportedDomainError("LatticeReduce entry exceeds 65536 bits")
     basis, u = api._core.lattice_reduce(a.normal(), _lll_textbook(method))
     return (basis, u) if transformation else basis
 

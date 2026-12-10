@@ -33,38 +33,55 @@ inline bool shape(nb::handle h, Shape& s, bool allow_vector) {
     }
     return true;
 }
+// One rational entry (an exact real WolfSymb number, a Python int or a Fraction); false for anything else.
+inline bool pack_entry(fmpq* dst, nb::handle v, Context*& ctx) {
+    if (nb::isinstance<Expr>(v)) {
+        const Expr& e = nb::cast<const Expr&>(v);
+        if (!is_number(e) || !num_of(e).is_real() || e.ctx()->settings().characteristic) return false;
+        if (!num_of(e).is_zero()) {
+            if (ctx && ctx != e.ctx()) return false;
+            ctx = e.ctx();
+        }
+        fmpq_set(dst, num_of(e).re());
+        return true;
+    }
+    if (PyLong_Check(v.ptr()) && !PyBool_Check(v.ptr())) {
+        int overflow = 0;
+        long x = PyLong_AsLongAndOverflow(v.ptr(), &overflow);
+        if (!overflow) {
+            if (x) {
+                if (ctx && ctx != Context::default_context()) return false;
+                ctx = Context::default_context();
+            }
+            fmpq_set_si(dst, x, 1);
+            return true;
+        }
+    }
+    std::optional<Expr> e;
+    if (PyLong_Check(v.ptr())) e = scalar_of(v, Context::default_context());
+    else {
+        auto Fr = nb::module_::import_("fractions").attr("Fraction");
+        if (!nb::isinstance(v, Fr)) return false;
+        auto p = scalar_of(nb::borrow<nb::object>(v.attr("numerator")), Context::default_context());
+        auto q = scalar_of(nb::borrow<nb::object>(v.attr("denominator")), Context::default_context());
+        e = div(*p, *q);
+    }
+    if (!e || !is_number(*e) || !num_of(*e).is_real() || e->ctx()->settings().characteristic) return false;
+    if (!num_of(*e).is_zero()) {
+        if (ctx && ctx != e->ctx()) return false;
+        ctx = e->ctx();
+    }
+    fmpq_set(dst, num_of(*e).re());
+    return true;
+}
 inline bool pack(Matrix& a, nb::handle h, Shape s, Context*& ctx) {
     nb::sequence rows = nb::borrow<nb::sequence>(h);
+    auto item = [](nb::handle seq, slong k) { return nb::handle(PyList_Check(seq.ptr()) ? PyList_GET_ITEM(seq.ptr(), k) : PyTuple_GET_ITEM(seq.ptr(), k)); };
     for (slong i = 0; i < s.m; ++i) {
         check_deadline();
         for (slong j = 0; j < s.n; ++j) {
-            auto item = [](nb::handle seq, slong k) { return nb::handle(PyList_Check(seq.ptr()) ? PyList_GET_ITEM(seq.ptr(), k) : PyTuple_GET_ITEM(seq.ptr(), k)); };
             nb::handle v = s.vector ? item(rows, i) : item(item(rows, i), j);
-            if (nb::isinstance<Expr>(v)) {
-                const Expr& e = nb::cast<const Expr&>(v);
-                if (!is_number(e) || !num_of(e).is_real() || e.ctx()->settings().characteristic) return false;
-                if (!num_of(e).is_zero()) {
-                    if (ctx && ctx != e.ctx()) return false;
-                    ctx = e.ctx();
-                }
-                fmpq_set(fmpq_mat_entry(a.q, i, j), num_of(e).re());
-                continue;
-            }
-            std::optional<Expr> e;
-            if (nb::isinstance<Expr>(v) || PyLong_Check(v.ptr())) e = scalar_of(v, Context::default_context());
-            else {
-                auto Fr = nb::module_::import_("fractions").attr("Fraction");
-                if (!nb::isinstance(v, Fr)) return false;
-                auto p = scalar_of(nb::borrow<nb::object>(v.attr("numerator")), Context::default_context());
-                auto q = scalar_of(nb::borrow<nb::object>(v.attr("denominator")), Context::default_context());
-                e = div(*p, *q);
-            }
-            if (!e || !is_number(*e) || !num_of(*e).is_real() || e->ctx()->settings().characteristic) return false;
-            if (!num_of(*e).is_zero()) {
-                if (ctx && ctx != e->ctx()) return false;
-                ctx = e->ctx();
-            }
-            fmpq_set(fmpq_mat_entry(a.q, i, j), num_of(*e).re());
+            if (!pack_entry(fmpq_mat_entry(a.q, i, j), v, ctx)) return false;
         }
     }
     return true;
@@ -224,6 +241,148 @@ inline nb::object dispatch(const std::string& op, nb::handle left, nb::handle ri
           check_deadline(); }
         result["value"] = unpack(R, ctx);
     } else return nb::none();
+    return result;
+}
+
+// Sparse rational input as 0-based triplets (rows, cols, values) of an m x n matrix; rhs is None or
+// (k, rows, cols, values) for an m x k right-hand side. op: rank, rref, null or solve (any shape: the RREF of
+// [A|B], free unknowns 0). Results are triplets (rows, cols, values) of their nonzero entries. Returns None when an
+// entry is not an exact real rational (the caller keeps its generic path); throws when the dense working matrix
+// would exceed max_slots entries or the result would exceed max_nnz nonzeros.
+inline void pack_triplets(Matrix& a, nb::handle rows, nb::handle cols, nb::handle values, slong m, slong n,
+                          Context*& ctx, bool& ok) {
+    nb::sequence is = nb::borrow<nb::sequence>(rows), js = nb::borrow<nb::sequence>(cols),
+                 vs = nb::borrow<nb::sequence>(values);
+    size_t count = nb::len(vs);
+    if (nb::len(is) != count || nb::len(js) != count) throw UnsupportedDomainError("sparse matrix: ragged triplets");
+    fmpq_t v; fmpq_init(v);
+    auto clear = scope_exit([&] { fmpq_clear(v); });
+    for (size_t e = 0; e < count; ++e) {
+        if ((e & 0xffff) == 0) check_deadline();
+        slong i = nb::cast<slong>(is[e]), j = nb::cast<slong>(js[e]);
+        if (i < 0 || i >= m || j < 0 || j >= n) throw UnsupportedDomainError("sparse matrix: index out of range");
+        if (!pack_entry(v, vs[e], ctx)) { ok = false; return; }
+        fmpq_add(fmpq_mat_entry(a.q, i, j), fmpq_mat_entry(a.q, i, j), v);
+    }
+}
+inline nb::tuple triplets(const fmpq_mat_t a, slong rows, slong col0, slong cols, Context* ctx, bool transpose,
+                          slong max_nnz) {
+    slong count = 0;
+    for (slong i = 0; i < rows; ++i)
+        for (slong j = 0; j < cols; ++j) count += !fmpq_is_zero(fmpq_mat_entry(a, i, col0 + j));
+    if (count > max_nnz)
+        throw UnsupportedDomainError("sparse result has " + std::to_string(count) + " nonzeros, over max_nnz = " +
+                                     std::to_string(max_nnz));
+    nb::list is, js, vs;
+    fmpq_t zero; fmpq_init(zero);
+    auto clear = scope_exit([&] { fmpq_clear(zero); });
+    for (slong i = 0; i < rows; ++i) {
+        check_deadline();
+        for (slong j = 0; j < cols; ++j) {
+            const fmpq* q = fmpq_mat_entry(a, i, col0 + j);
+            if (fmpq_is_zero(q)) continue;
+            is.append(nb::int_(transpose ? j : i));
+            js.append(nb::int_(transpose ? i : j));
+            vs.append(nb::cast(number(ctx, Num(q, zero))));
+        }
+    }
+    return nb::make_tuple(is, js, vs);
+}
+inline nb::object sparse_dispatch(const std::string& op, slong m, slong n, nb::handle rows, nb::handle cols,
+                                  nb::handle values, nb::handle rhs, slong max_slots, slong max_nnz) {
+    InterruptScope interrupt;
+    check_deadline();
+    if (op != "rank" && op != "rref" && op != "null" && op != "solve") return nb::none();
+    slong k = 0;
+    if (op == "solve") {
+        if (rhs.is_none()) throw UnsupportedDomainError("LinearSolve: a right-hand side is required");
+        k = nb::cast<slong>(nb::borrow<nb::sequence>(rhs)[0]);
+    }
+    if (m <= 0 || n <= 0 || k < 0 || m > max_slots / (n + k + 1)) return nb::none();
+    Matrix A(m, n + k);
+    Context* ctx = nullptr;
+    bool ok = true;
+    pack_triplets(A, rows, cols, values, m, n + k, ctx, ok);
+    if (ok && k) {
+        nb::sequence b = nb::borrow<nb::sequence>(rhs);
+        // the RHS triplets index columns 0..k-1; shift them into the augmented block
+        Matrix Bm(m, k);
+        pack_triplets(Bm, b[1], b[2], b[3], m, k, ctx, ok);
+        for (slong i = 0; ok && i < m; ++i)
+            for (slong j = 0; j < k; ++j) fmpq_set(fmpq_mat_entry(A.q, i, n + j), fmpq_mat_entry(Bm.q, i, j));
+    }
+    if (!ok) return nb::none();
+    if (!ctx) ctx = Context::default_context();
+    nb::dict result;
+    result["method"] = "flint_rational_sparse";
+    if (op == "rank") {
+        fmpz_mat_t Z; fmpz_mat_init(Z, m, n);
+        auto cleanup = scope_exit([&] { fmpz_mat_clear(Z); });
+        slong rank;
+        { nb::gil_scoped_release release;
+          fmpq_mat_get_fmpz_mat_rowwise(Z, nullptr, A.q);
+          nmod_mat_t modular; nmod_mat_init(modular, m, n, 2147483647UL);
+          auto clear_modular = scope_exit([&] { nmod_mat_clear(modular); });
+          fmpz_mat_get_nmod_mat(modular, Z);
+          rank = nmod_mat_rank(modular);
+          if (rank != std::min(m, n)) rank = fmpz_mat_rank(Z);
+          check_deadline(); }
+        result["value"] = rank;
+        return result;
+    }
+    const slong cols_all = n + k;
+    Matrix R(m, cols_all);
+    slong rank;
+    { nb::gil_scoped_release release; rank = fmpq_mat_rref(R.q, A.q); check_deadline(); }
+    std::vector<slong> pivots, free;
+    for (slong j = 0, r = 0; j < cols_all; ++j) {
+        if (r < rank && !fmpq_is_zero(fmpq_mat_entry(R.q, r, j))) { pivots.push_back(j); ++r; }
+        else if (j < n) free.push_back(j);
+    }
+    result["rank"] = rank;
+    if (op == "rref") {
+        result["pivots"] = pivots;
+        result["value"] = triplets(R.q, rank, 0, n, ctx, false, max_nnz);
+        return result;
+    }
+    if (op == "solve") {
+        if (!pivots.empty() && pivots.back() >= n) { result["value"] = nb::none(); return result; }  // inconsistent
+        // X (n x k): row pivots[r] is row r of the RHS block; free rows are zero.
+        Matrix X(n, k);
+        for (slong r = 0; r < rank; ++r)
+            for (slong c = 0; c < k; ++c) fmpq_set(fmpq_mat_entry(X.q, pivots[r], c), fmpq_mat_entry(R.q, r, n + c));
+        result["value"] = triplets(X.q, n, 0, k, ctx, false, max_nnz);
+        return result;
+    }
+    // null space: one row per free column, in increasing order, like the dense path
+    slong nnz = 0;
+    for (slong f : free) {
+        ++nnz;
+        for (slong r = 0; r < rank; ++r) nnz += !fmpq_is_zero(fmpq_mat_entry(R.q, r, f));
+    }
+    if (nnz > max_nnz)
+        throw UnsupportedDomainError("NullSpace result has " + std::to_string(nnz) + " nonzeros, over max_nnz = " +
+                                     std::to_string(max_nnz));
+    nb::list is, js, vs;
+    fmpq_t zero, t; fmpq_init(zero); fmpq_init(t);
+    auto clear = scope_exit([&] { fmpq_clear(zero); fmpq_clear(t); });
+    Expr one = number(ctx, Num(1L));
+    for (slong i = 0; i < slong(free.size()); ++i) {
+        check_deadline();
+        slong f = free[i];
+        std::vector<std::pair<slong, nb::object>> row;
+        row.emplace_back(f, nb::cast(one));
+        for (slong r = 0; r < rank; ++r) {
+            const fmpq* q = fmpq_mat_entry(R.q, r, f);
+            if (fmpq_is_zero(q)) continue;
+            fmpq_neg(t, q);
+            row.emplace_back(pivots[r], nb::cast(number(ctx, Num(t, zero))));
+        }
+        std::sort(row.begin(), row.end(), [](const auto& a, const auto& b) { return a.first < b.first; });
+        for (auto& [j, v] : row) { is.append(nb::int_(i)); js.append(nb::int_(j)); vs.append(v); }
+    }
+    result["nullity"] = slong(free.size());
+    result["value"] = nb::make_tuple(is, js, vs);
     return result;
 }
 } // namespace rational_matrices

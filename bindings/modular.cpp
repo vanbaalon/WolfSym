@@ -132,7 +132,7 @@ nb::object mod_matrix(const std::string& op, nb::object data, slong m, slong n, 
         nb::handle b = *rhs;
         k = rhs_vector ? 1 : (nb::len(b) ? slong(nb::len(nb::handle(b[0]))) : 0);
         if (slong(nb::len(b)) != m) throw UnsupportedDomainError("LinearSolve: the right-hand side has the wrong length");
-    } else if (op != "rank" && op != "rref" && op != "null") {
+    } else if (op != "rank" && op != "rref" && op != "null" && op != "rows") {
         throw UnsupportedDomainError("mod_matrix: unknown operation " + op);
     }
     check_shape(m, n + k);
@@ -163,6 +163,20 @@ nb::object mod_matrix(const std::string& op, nb::object data, slong m, slong n, 
         }
     }
     const slong cols = n + k;
+    if (op == "rows") {   // the first maximal set of independent rows: the pivot columns of the transpose's RREF
+        std::vector<slong> rows;
+        {
+            nb::gil_scoped_release release;
+            ModMatrix T(cols, m, p);
+            nmod_mat_transpose(T.a, A.a);
+            slong r = nmod_mat_rref(T.a);
+            rows = pivots(T.a, r, m);
+            check_deadline();
+        }
+        nb::list out;
+        for (slong i : rows) out.append(nb::int_(i));
+        return out;
+    }
     if (op == "rank") {
         slong rank;
         {
@@ -284,7 +298,8 @@ Expr bernoulli_b(slong n, std::optional<Expr> x) {
 void bind_modular(nb::module_& m) {
     m.def("mod_matrix", &mod_matrix, nb::arg("op"), nb::arg("data"), nb::arg("rows"), nb::arg("cols"),
           nb::arg("modulus"), nb::arg("rhs") = nb::none(), nb::arg("rhs_vector") = true,
-          "Exact linear algebra modulo a prime p < 2^63: op is rank, rref, null (rows, Mathematica's order) or "
+          "Exact linear algebra modulo a prime p < 2^63: op is rank, rows (indices of the first independent rows), "
+          "rref, null (rows, Mathematica's order) or "
           "solve (None when inconsistent); data is dense rows or (rows, cols, values) 0-based triplets.");
     m.def("bernoulli_b", &bernoulli_b, nb::arg("n"), nb::arg("x") = nb::none(),
           "BernoulliB[n] (B_1 = -1/2), or the Bernoulli polynomial B_n(x) expanded in powers of x.");

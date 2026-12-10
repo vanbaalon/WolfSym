@@ -4966,7 +4966,7 @@
    "summary": "solves A X=B over the exact coefficient field.",
    "usage": [
     [
-     "linear_solve(matrix, rhs=None, assumptions=None, report=False, method='auto')",
+     "linear_solve(matrix, rhs=None, assumptions=None, report=False, method='auto', max_nnz=None)",
      "solves A X=B over the exact coefficient field."
     ],
     [
@@ -6170,7 +6170,7 @@
    "summary": "rows forming a deterministic exact right-nullspace basis.",
    "usage": [
     [
-     "null_space(matrix, assumptions=None, report=False, method='auto')",
+     "null_space(matrix, assumptions=None, report=False, method='auto', max_nnz=None)",
      "rows forming a deterministic exact right-nullspace basis."
     ]
    ],
@@ -7422,7 +7422,7 @@
    "summary": "exact reduced row-echelon form with generic domain information.",
    "usage": [
     [
-     "row_reduce(matrix, assumptions=None, report=False, method='auto')",
+     "row_reduce(matrix, assumptions=None, report=False, method='auto', max_nnz=None)",
      "exact reduced row-echelon form with generic domain information."
     ]
    ],
@@ -7936,6 +7936,10 @@
     [
      "SparseArray(entries, shape)",
      "an immutable zero-default exact sparse array."
+    ],
+    [
+     "SparseArray(entries, shape, max_entries=n)",
+     "allows at most n input entries (default MAX_SPARSE_ENTRIES = 50000000)."
     ],
     [
      "s.normal(max_elements=100000)",

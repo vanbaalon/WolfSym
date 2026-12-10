@@ -219,16 +219,17 @@ void textbook_lll(fmpz_mat_t b, fmpz_mat_t u) {
 
 std::vector<std::vector<std::vector<Expr>>> lattice_reduce(const std::vector<std::vector<Expr>>& rows, bool textbook) {
     const slong m = rows.size(), n = m ? rows[0].size() : 0;
-    if (!m || !n || m > 64 || n > 128)
-        throw UnsupportedDomainError("lattice_reduce: requires 1..64 rows and 1..128 columns");
+    // Bootstrap lattices reach ~10^2 rows; the bound only stops accidental huge inputs (LLL is ~m^4 n log B).
+    if (!m || !n || m > 1024 || n > 4096)
+        throw UnsupportedDomainError("lattice_reduce: requires 1..1024 rows and 1..4096 columns");
     Context* ctx = rows[0][0].ctx();
     for (const auto& row : rows) {
         if ((slong)row.size() != n) throw UnsupportedDomainError("lattice_reduce: ragged matrix");
         for (const auto& x : row) {
             if (!is_integer_number(x) || x.ctx()->settings().characteristic != 0)
                 throw UnsupportedDomainError("lattice_reduce: entries must be characteristic-zero integers");
-            if (fmpz_bits(fmpq_numref(num_of(x).re())) > 4096)
-                throw UnsupportedDomainError("lattice_reduce: entry exceeds 4096 bits");
+            if (fmpz_bits(fmpq_numref(num_of(x).re())) > 65536)
+                throw UnsupportedDomainError("lattice_reduce: entry exceeds 65536 bits");
         }
     }
     check_deadline();
