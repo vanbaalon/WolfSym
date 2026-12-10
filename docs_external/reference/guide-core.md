@@ -81,6 +81,8 @@ interchange with SymPy and FORM.
 - [`budget`](budget.md) — an immutable `Budget` (None means unlimited).
 - [`Budget`](Budget-class.md) — an immutable resource budget for one operation.
 - [`time_limit`](time_limit.md) — kernel calls in the block raise `TimeBudgetExceeded` once `seconds` have passed.
+- [`memory_limit`](memory_limit.md) — stops the enclosed calculation with MemoryBudgetExceeded when this process's resident memory exceeds max_bytes.
+- [`resident_memory`](resident_memory.md) — the current resident memory of this process in bytes, or -1 where the platform does not report it.
 - [`interrupt_all`](interrupt_all.md) — makes every running kernel operation, in any thread, stop at its next check.
 - [`abort`](abort.md) — requests a stop of the scope of `controller`, or without one of the innermost running scope; True when a request was made.
 - [`set_threads`](set_threads.md) — the number of worker threads used by the parallel kernels (1 ≤ n ≤ 1024).

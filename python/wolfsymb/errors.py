@@ -159,6 +159,12 @@ class TimeBudgetExceeded(BudgetExceeded):
     code = "E_BUDGET_TIME"
 
 
+class MemoryBudgetExceeded(BudgetExceeded):
+    """A memory budget ran out: a predicted size over ``max_bytes``, or resident memory over ``memory_limit``."""
+
+    code = "E_BUDGET_MEMORY"
+
+
 class NodeBudgetExceeded(BudgetExceeded):
     """The result has more distinct DAG nodes than ``Budget.nodes``; ``.partial`` is that result."""
 

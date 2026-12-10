@@ -28,7 +28,7 @@ interchange with SymPy and FORM.
                                       "terms", "term_count", "leaf_count", "describe", "stats", "subexpr"]),
         ("Substitution and rewriting", ["substitute", "replace", "replace_at", "rebuild"]),
         ("Equality and equivalence", ["equivalent", "Unknown"]),
-        ("Budgets, interrupts and threads", ["budget", "Budget", "time_limit", "interrupt_all", "abort", "set_threads",
+        ("Budgets, interrupts and threads", ["budget", "Budget", "time_limit", "memory_limit", "resident_memory", "interrupt_all", "abort", "set_threads",
                                              "get_threads", "capabilities"]),
         ("Errors", ["errors"]),
         ("Help and documentation", ["help", "info", "names", "search", "options", "guide", "explain"]),
@@ -1171,6 +1171,27 @@ ENTRIES = [
           related=["interrupt_all", "budget", "Budget", "errors", "set_threads"],
           guides=G),
 
+    entry("memory_limit", [("with memory_limit(max_bytes): ...", "stops the enclosed calculation with MemoryBudgetExceeded when this process's resident memory exceeds max_bytes."),
+                           ("memory_limit(max_bytes, interval=0.01)", "sets how often (seconds) the watchdog reads the resident memory.")],
+          details=[
+              "A soft guard: a watchdog thread reads the resident memory and, above the limit, aborts the calculation "
+              "as `abort()` would. The calculation stops at its next cooperative check and the scope raises "
+              "`errors.MemoryBudgetExceeded` (E_BUDGET_MEMORY, with `data` resident_bytes and max_bytes), instead of "
+              "the operating system killing the process.",
+              "The limit is on the whole process, including data held before the scope; set it relative to "
+              "`resident_memory()`. Memory can overshoot by what is allocated within one interval.",
+              "A single FLINT call (one large elimination) finishes before it can stop, so size such calls in advance: "
+              "the exact matrix routines check a `max_bytes=` estimate before eliminating.",
+              "Raises E_UNSUPPORTED_DOMAIN where the platform does not report resident memory (macOS and Linux do).",
+          ],
+          setup=SETUP,
+          examples={"Basic examples": ["with memory_limit(resident_memory() + 2**30):\n    r = matrix_rank([[1, 2], [3, 4]])\nr",
+                                       "with memory_limit(resident_memory() + 2**30, interval=0.05):\n    r = expand((x + y)**5)\nr"]},
+          related=["resident_memory", "time_limit", "abort", "errors"]),
+    entry("resident_memory", [("resident_memory()", "the current resident memory of this process in bytes, or -1 where the platform does not report it.")],
+          details=["Current, not peak (the peak is `resource.getrusage(resource.RUSAGE_SELF).ru_maxrss`). Read from the "
+                   "kernel's task information on macOS and /proc/self/statm on Linux."],
+          setup=SETUP, examples={"Basic examples": ["resident_memory() > 0"]}, related=["memory_limit"]),
     entry("interrupt_all", [("interrupt_all()", "makes every running kernel operation, in any thread, stop at its next check.")],
           details=[
               "Running operations raise `TimeBudgetExceeded(\"operation interrupted\")`; operations started "

@@ -29,6 +29,7 @@ Every WolfSymb error has a stable `.code` and a payload (`err.to_dict()`; `wolfs
 | [E_BUDGET](E_BUDGET.md) | The base code of the budget errors; not raised directly. |
 | [E_BUDGET_EXPANSION](E_BUDGET_EXPANSION.md) | An expansion would exceed its term budget; it stops before allocating. |
 | [E_BUDGET_TIME](E_BUDGET_TIME.md) | A computation ran out of its time budget (cooperative checkpoints). |
+| [E_BUDGET_MEMORY](E_BUDGET_MEMORY.md) | A computation would need, or already uses, more memory than its budget. |
 | [E_BUDGET_NODES](E_BUDGET_NODES.md) | A result has more distinct DAG nodes than `Budget.nodes` (checked on the result). |
 | [E_BRANCH_REQUIRED](E_BRANCH_REQUIRED.md) | A value off the principal sheet was asked for without a continuation path. |
 | [E_PARAMETER_POLE](E_PARAMETER_POLE.md) | The function has a pole at these parameter values (e.g. 2F1 with c = 0, -1, -2, ...). |

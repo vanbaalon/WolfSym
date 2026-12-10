@@ -4966,7 +4966,7 @@
    "summary": "solves A X=B over the exact coefficient field.",
    "usage": [
     [
-     "linear_solve(matrix, rhs=None, assumptions=None, report=False, method='auto', max_nnz=None)",
+     "linear_solve(matrix, rhs=None, assumptions=None, report=False, method='auto', max_nnz=None, max_bytes=None)",
      "solves A X=B over the exact coefficient field."
     ],
     [
@@ -5610,7 +5610,7 @@
    "summary": "exact generic rank, with sufficient exceptional-parameter exclusions.",
    "usage": [
     [
-     "matrix_rank(matrix, assumptions=None, report=False, method='auto')",
+     "matrix_rank(matrix, assumptions=None, report=False, method='auto', max_bytes=None)",
      "exact generic rank, with sufficient exceptional-parameter exclusions."
     ]
    ],
@@ -6170,7 +6170,7 @@
    "summary": "rows forming a deterministic exact right-nullspace basis.",
    "usage": [
     [
-     "null_space(matrix, assumptions=None, report=False, method='auto', max_nnz=None)",
+     "null_space(matrix, assumptions=None, report=False, method='auto', max_nnz=None, max_bytes=None)",
      "rows forming a deterministic exact right-nullspace basis."
     ]
    ],
@@ -7422,7 +7422,7 @@
    "summary": "exact reduced row-echelon form with generic domain information.",
    "usage": [
     [
-     "row_reduce(matrix, assumptions=None, report=False, method='auto', max_nnz=None)",
+     "row_reduce(matrix, assumptions=None, report=False, method='auto', max_nnz=None, max_bytes=None)",
      "exact reduced row-echelon form with generic domain information."
     ]
    ],

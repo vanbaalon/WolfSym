@@ -6,6 +6,7 @@ Exact Q(i)(parameters) matrix adapters with direct FLINT rational matrix operati
 
 - [`PackedMatrix`](PackedMatrix.md) — copies an exact rational matrix into immutable reusable native storage.
 - [`SparseArray`](SparseArray.md) — an immutable zero-default exact sparse array.
+- [`CooMatrix`](CooMatrix.md) — an exact rational matrix as zero-based triplets, packed straight into FLINT by the exact linear-algebra routines.
 - [`coefficient_arrays`](coefficient_arrays.md) — sparse coefficient tensors ordered by total polynomial degree.
 
 ## Linear systems

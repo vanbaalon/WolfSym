@@ -22,7 +22,14 @@
 
 #include "core/deadline.hpp"
 #include "core/error.hpp"
+#include <cstdio>
+#if defined(__APPLE__)
+#include <mach/mach.h>
+#elif defined(__linux__)
+#include <unistd.h>
+#endif
 #include "core/scope_exit.hpp"
+#include "pylong_fmpz.hpp"
 #include "expr/expr.hpp"
 
 namespace nb = nanobind;
@@ -53,11 +60,10 @@ ulong residue(nb::handle v, nmod_t mod) {
             ulong r = n_mod2_preinv(x < 0 ? ulong(-(x + 1)) + 1 : ulong(x), mod.n, mod.ninv);
             return x < 0 ? nmod_neg(r, mod) : r;
         }
-        std::string s = nb::cast<std::string>(nb::str(v));
         fmpz_t z;
         fmpz_init(z);
         auto clear = scope_exit([&] { fmpz_clear(z); });
-        fmpz_set_str(z, s.c_str(), 10);
+        fmpz_set_pylong(z, v.ptr());
         return fmpz_get_nmod(z, mod);
     }
     if (nb::isinstance<Expr>(v)) {
@@ -261,6 +267,26 @@ nb::object mod_matrix(const std::string& op, nb::object data, slong m, slong n, 
     return out;
 }
 
+// Resident memory of this process in bytes (current, not peak), or -1 where it cannot be read.
+long long resident_memory() {
+#if defined(__APPLE__)
+    mach_task_basic_info_data_t info;
+    mach_msg_type_number_t count = MACH_TASK_BASIC_INFO_COUNT;
+    if (task_info(mach_task_self(), MACH_TASK_BASIC_INFO, reinterpret_cast<task_info_t>(&info), &count) != KERN_SUCCESS)
+        return -1;
+    return static_cast<long long>(info.resident_size);
+#elif defined(__linux__)
+    long long pages = 0, resident = 0;
+    FILE* f = std::fopen("/proc/self/statm", "r");
+    if (!f) return -1;
+    int got = std::fscanf(f, "%lld %lld", &pages, &resident);
+    std::fclose(f);
+    return got == 2 ? resident * static_cast<long long>(sysconf(_SC_PAGESIZE)) : -1;
+#else
+    return -1;
+#endif
+}
+
 // BernoulliB[n] (B_1 = -1/2) and BernoulliB[n, x] as an expanded polynomial in x
 Expr bernoulli_b(slong n, std::optional<Expr> x) {
     if (n < 0) throw UnsupportedDomainError("BernoulliB: the index must be a non-negative integer");
@@ -301,6 +327,8 @@ void bind_modular(nb::module_& m) {
           "Exact linear algebra modulo a prime p < 2^63: op is rank, rows (indices of the first independent rows), "
           "rref, null (rows, Mathematica's order) or "
           "solve (None when inconsistent); data is dense rows or (rows, cols, values) 0-based triplets.");
+    m.def("resident_memory", &resident_memory,
+          "Current resident memory of this process in bytes, or -1 where the platform does not report it.");
     m.def("bernoulli_b", &bernoulli_b, nb::arg("n"), nb::arg("x") = nb::none(),
           "BernoulliB[n] (B_1 = -1/2), or the Bernoulli polynomial B_n(x) expanded in powers of x.");
 }

@@ -363,3 +363,57 @@ def test_lattice_reduce_accepts_bootstrap_size():
     a = [[int(i == j) for j in range(m)] + [rng.randint(0, 2**120)] for i in range(m)]
     b = M.lattice_reduce(a)
     assert len(b) == m and max(abs(int(x)).bit_length() for r in b for x in r) < 20
+
+
+# --- CooMatrix input, byte budgets, memory_limit ---------------------------------------------------------------
+
+def test_coo_matrix_goes_native_and_matches_sparse_array():
+    from fractions import Fraction
+    from wolfsymb import matrices as M
+    big = 1 << 20000                      # past Python's 4300-digit decimal conversion limit
+    c = M.CooMatrix([0, 0, 1, 1, 0], [0, 1, 0, 1, 0], [big, 1, 2, 3, 1], (2, 2))   # (0,0) repeated: summed
+    r = M.matrix_rank(c, report=True)
+    assert r["value"] == 2 and r["method"] == "flint_rational_sparse"
+    assert M.independent_rows(c) == [0, 1]
+    c2 = M.CooMatrix([0, 0, 0], [0, 1, 2], [1, 2, Fraction(3, 2)], (1, 3))
+    s2 = c2.to_sparse()
+    assert M.null_space(c2).normal() == M.null_space(s2).normal() == [[-2, 1, 0], [Fraction(-3, 2), 0, 1]]
+    assert M.row_reduce(c2).normal() == [[1, 2, Fraction(3, 2)]]
+    assert M.linear_solve(c2, [5]).normal() == [5, 0, 0]
+    assert M.linear_solve(c2, [[5, 1]]).normal() == [[5, 1], [0, 0], [0, 0]]
+    with pytest.raises(UnsupportedDomainError):
+        M.CooMatrix([0], [3], [1], (1, 3))
+    with pytest.raises(AttributeError):
+        c2.shape = (2, 2)
+
+
+def test_coo_matrix_outside_q_falls_back_to_the_generic_engine():
+    from wolfsymb import matrices as M
+    c = M.CooMatrix([0], [0], [w.I], (1, 2))
+    assert M.null_space(c).normal() == [[0, 1]]
+
+
+def test_byte_budget_refuses_before_eliminating():
+    from wolfsymb import matrices as M
+    from wolfsymb.errors import MemoryBudgetExceeded
+    with pytest.raises(MemoryBudgetExceeded, match="max_bytes"):
+        M.null_space(M.SparseArray({(0, 0): 1, (0, 2): 3}, (1, 3)), max_bytes=10)
+    with pytest.raises(MemoryBudgetExceeded):
+        M.matrix_rank(M.CooMatrix([0], [0], [1], (1, 1)), max_bytes=1)
+    assert M.null_space(M.SparseArray({(0, 0): 1}, (1, 2)), max_bytes=10**6).normal() == [[0, 1]]
+
+
+def test_memory_limit_stops_a_growing_calculation():
+    from wolfsymb.errors import MemoryBudgetExceeded
+    if w.resident_memory() < 0:
+        pytest.skip("resident memory is not reported on this platform")
+    hog = []
+    with pytest.raises(MemoryBudgetExceeded) as info:
+        with w.memory_limit(w.resident_memory() + (100 << 20)):
+            for _ in range(4000):
+                hog.append(bytearray(1 << 20))
+                w.check_abort()
+    del hog
+    assert info.value.code == "E_BUDGET_MEMORY" and info.value.data["max_bytes"] > 0
+    with w.memory_limit(w.resident_memory() + (1 << 30)):
+        assert w.matrix_rank([[1, 2], [3, 4]]) == 2

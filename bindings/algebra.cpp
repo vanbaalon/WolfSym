@@ -149,7 +149,7 @@ void bind_algebra(nb::module_& m) {
     m.def("rational_matrix", &rational_matrices::dispatch, nb::arg("op"), nb::arg("left"), nb::arg("right").none(), nb::arg("exponent"), nb::arg("compact_threshold") = 0);
     m.def("rational_matrix_sparse", &rational_matrices::sparse_dispatch, nb::arg("op"), nb::arg("rows"), nb::arg("cols"),
           nb::arg("row_index"), nb::arg("col_index"), nb::arg("values"), nb::arg("rhs").none(), nb::arg("max_slots"),
-          nb::arg("max_nnz"),
+          nb::arg("max_nnz"), nb::arg("max_bytes"),
           "Exact rank/rref/null/solve of a sparse rational matrix given as 0-based triplets; None when an entry is "
           "not an exact real rational. Results are (rows, cols, values) triplets.");
     // ---------------------------------------------------------------- quotient rings

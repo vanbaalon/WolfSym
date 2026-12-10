@@ -148,6 +148,14 @@ ERRORS = {
         causes=["`budget=Budget(seconds=s)` or `time_limit(s)` shorter than the computation."],
         fixes=["Raise the limit, simplify the input, or use a numerical method."],
         example='with w.time_limit(1e-6):\n    w.expand((w.symbol("x") + w.symbol("y") + w.symbol("z") + 1)**60)'),
+    "E_BUDGET_MEMORY": dict(
+        meaning="A computation would need, or already uses, more memory than its budget.",
+        causes=["Exact linear algebra whose predicted working copy or result exceeds `max_bytes=` (default a quarter "
+                "of physical memory).",
+                "Resident memory of the process above the limit of an enclosing `memory_limit(bytes)` scope."],
+        fixes=["Raise `max_bytes=` or the limit, cut the problem first (`independent_rows`, modular methods), or "
+               "free memory held by other data."],
+        example='w.null_space(w.SparseArray({(0, 0): 1, (0, 2): 3}, (1, 3)), max_bytes=10)'),
     "E_BUDGET_NODES": dict(
         meaning="A result has more distinct DAG nodes than `Budget.nodes` (checked on the result).",
         causes=["`budget=Budget(nodes=n)` smaller than the result."],

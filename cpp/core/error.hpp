@@ -41,6 +41,7 @@ WOLFSYMB_ERROR(NoCertifiedMethod, "E_NO_CERTIFIED_METHOD")
 WOLFSYMB_ERROR(UndefinedValueError, "E_UNDEFINED")  // a value with no definition there (arg(0), atan2(0, 0))
 WOLFSYMB_ERROR(ExpansionBudgetExceeded, "E_BUDGET_EXPANSION")
 WOLFSYMB_ERROR(TimeBudgetExceeded, "E_BUDGET_TIME")
+WOLFSYMB_ERROR(MemoryBudgetExceeded, "E_BUDGET_MEMORY")
 WOLFSYMB_ERROR(OperationAborted, "E_ABORTED")
 
 #undef WOLFSYMB_ERROR

@@ -2023,6 +2023,54 @@ def abort(controller: AbortController | None = None) -> bool:
     return controller.abort() if controller is not None else _core.abort_current()
 
 
+def resident_memory() -> int:
+    """Current resident memory of this process in bytes; -1 where the platform does not report it."""
+    return _core.resident_memory()
+
+
+@_contextlib.contextmanager
+def memory_limit(max_bytes: int, *, interval: float = 0.01):
+    """Soft guard on this process's resident memory: stop the enclosed calculation with MemoryBudgetExceeded.
+
+    A watchdog thread reads the resident memory every ``interval`` seconds; above ``max_bytes`` it aborts the
+    calculation as abort() would, at its next cooperative check, and the scope raises
+    ``errors.MemoryBudgetExceeded`` instead of the OS killing the process. The limit is on the whole process,
+    including data held before the scope. A single FLINT call (one large elimination) finishes before it can stop,
+    so size such calls beforehand: the exact matrix routines check ``max_bytes=`` estimates before eliminating.
+    """
+    from .errors import MemoryBudgetExceeded, OperationAborted, UnsupportedDomainError
+    import threading
+    limit = int(max_bytes)
+    if _core.resident_memory() < 0:
+        raise UnsupportedDomainError("memory_limit: resident memory is not available on this platform")
+    controller = AbortController()
+    hit = []
+    stop = threading.Event()
+
+    def watch():
+        while not stop.wait(interval):
+            rss = _core.resident_memory()
+            if rss > limit:
+                hit.append(rss)
+                controller.abort()
+                return
+
+    watcher = threading.Thread(target=watch, name="wolfsymb-memory-limit", daemon=True)
+    watcher.start()
+    try:
+        with abort_scope(controller):
+            yield
+    except OperationAborted:
+        if hit:
+            raise MemoryBudgetExceeded(
+                f"resident memory {hit[0] / 1e9:.2f} GB exceeded memory_limit {limit / 1e9:.2f} GB",
+                data={"resident_bytes": hit[0], "max_bytes": limit}) from None
+        raise
+    finally:
+        stop.set()
+        watcher.join()
+
+
 def _budgeted(fn, budget, *args, **kwargs):
     if budget is not None and budget.seconds is not None:
         with time_limit(budget.seconds):

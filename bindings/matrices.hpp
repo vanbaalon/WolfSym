@@ -7,6 +7,7 @@
 #include <flint/nmod_mat.h>
 #include "core/scope_exit.hpp"
 #include "core/hash.hpp"
+#include "pylong_fmpz.hpp"
 
 namespace rational_matrices {
 // Native dense bounds are separate from explicit SparseArray.normal's default.
@@ -57,9 +58,15 @@ inline bool pack_entry(fmpq* dst, nb::handle v, Context*& ctx) {
             return true;
         }
     }
+    if (PyLong_Check(v.ptr()) && !PyBool_Check(v.ptr())) {   // a big int: no Expr, no decimal text
+        if (ctx && ctx != Context::default_context()) return false;
+        ctx = Context::default_context();
+        fmpz_set_pylong(fmpq_numref(dst), v.ptr());
+        fmpz_one(fmpq_denref(dst));
+        return true;
+    }
     std::optional<Expr> e;
-    if (PyLong_Check(v.ptr())) e = scalar_of(v, Context::default_context());
-    else {
+    {
         auto Fr = nb::module_::import_("fractions").attr("Fraction");
         if (!nb::isinstance(v, Fr)) return false;
         auto p = scalar_of(nb::borrow<nb::object>(v.attr("numerator")), Context::default_context());
@@ -248,7 +255,8 @@ inline nb::object dispatch(const std::string& op, nb::handle left, nb::handle ri
 // (k, rows, cols, values) for an m x k right-hand side. op: rank, rref, null or solve (any shape: the RREF of
 // [A|B], free unknowns 0). Results are triplets (rows, cols, values) of their nonzero entries. Returns None when an
 // entry is not an exact real rational (the caller keeps its generic path); throws when the dense working matrix
-// would exceed max_slots entries or the result would exceed max_nnz nonzeros.
+// would exceed max_slots entries or the result would exceed max_nnz nonzeros; MemoryBudgetExceeded when the estimated
+// working copy or result exceeds max_bytes.
 inline void pack_triplets(Matrix& a, nb::handle rows, nb::handle cols, nb::handle values, slong m, slong n,
                           Context*& ctx, bool& ok) {
     nb::sequence is = nb::borrow<nb::sequence>(rows), js = nb::borrow<nb::sequence>(cols),
@@ -265,14 +273,43 @@ inline void pack_triplets(Matrix& a, nb::handle rows, nb::handle cols, nb::handl
         fmpq_add(fmpq_mat_entry(a.q, i, j), fmpq_mat_entry(a.q, i, j), v);
     }
 }
+// Memory estimates (bytes): an fmpq slot is two fmpz words, a large value adds its limbs; a result entry also
+// costs its Python Expr, index ints and list slots (~150 bytes measured with sys.getsizeof).
+constexpr long long slot_bytes = 2 * sizeof(fmpz), entry_overhead = 150;
+inline long long limb_bytes(const fmpq* q) {
+    return 8 * (long long)((COEFF_IS_MPZ(*fmpq_numref(q)) ? fmpz_size(fmpq_numref(q)) : 0) +
+                           (COEFF_IS_MPZ(*fmpq_denref(q)) ? fmpz_size(fmpq_denref(q)) : 0));
+}
+inline std::string megabytes(long long b) {
+    return b < 1000000 ? std::to_string(b) + " bytes" : std::to_string((b + 999999) / 1000000) + " MB";
+}
+struct Budget {
+    const char* what;
+    long long max_nnz, max_bytes;
+    void nonzeros(long long count) const {
+        if (count > max_nnz)
+            throw UnsupportedDomainError(std::string(what) + ": the result has " + std::to_string(count) +
+                                         " nonzeros, over max_nnz = " + std::to_string(max_nnz));
+    }
+    void bytes(long long need, const char* stage) const {
+        if (need > max_bytes)
+            throw MemoryBudgetExceeded(std::string(what) + ": " + stage + " needs about " + megabytes(need) +
+                                       ", over max_bytes = " + megabytes(max_bytes) + "; pass a larger max_bytes=");
+    }
+};
 inline nb::tuple triplets(const fmpq_mat_t a, slong rows, slong col0, slong cols, Context* ctx, bool transpose,
-                          slong max_nnz) {
+                          const Budget& budget) {
     slong count = 0;
+    long long bytes = 0;
     for (slong i = 0; i < rows; ++i)
-        for (slong j = 0; j < cols; ++j) count += !fmpq_is_zero(fmpq_mat_entry(a, i, col0 + j));
-    if (count > max_nnz)
-        throw UnsupportedDomainError("sparse result has " + std::to_string(count) + " nonzeros, over max_nnz = " +
-                                     std::to_string(max_nnz));
+        for (slong j = 0; j < cols; ++j) {
+            const fmpq* q = fmpq_mat_entry(a, i, col0 + j);
+            if (fmpq_is_zero(q)) continue;
+            ++count;
+            bytes += entry_overhead + limb_bytes(q);
+        }
+    budget.nonzeros(count);
+    budget.bytes(bytes, "the result");
     nb::list is, js, vs;
     fmpq_t zero; fmpq_init(zero);
     auto clear = scope_exit([&] { fmpq_clear(zero); });
@@ -289,7 +326,8 @@ inline nb::tuple triplets(const fmpq_mat_t a, slong rows, slong col0, slong cols
     return nb::make_tuple(is, js, vs);
 }
 inline nb::object sparse_dispatch(const std::string& op, slong m, slong n, nb::handle rows, nb::handle cols,
-                                  nb::handle values, nb::handle rhs, slong max_slots, slong max_nnz) {
+                                  nb::handle values, nb::handle rhs, slong max_slots, long long max_nnz,
+                                  long long max_bytes) {
     InterruptScope interrupt;
     check_deadline();
     if (op != "rank" && op != "rref" && op != "null" && op != "solve") return nb::none();
@@ -299,6 +337,12 @@ inline nb::object sparse_dispatch(const std::string& op, slong m, slong n, nb::h
         k = nb::cast<slong>(nb::borrow<nb::sequence>(rhs)[0]);
     }
     if (m <= 0 || n <= 0 || k < 0 || m > max_slots / (n + k + 1)) return nb::none();
+    const Budget budget{op == "null" ? "NullSpace" : op == "rref" ? "RowReduce" : op == "rank" ? "MatrixRank"
+                                                                                                : "LinearSolve",
+                        max_nnz, max_bytes};
+    // the input copy and the reduced copy (rank: integer and modular copies)
+    const long long slots = (long long)m * (n + k);
+    budget.bytes(2 * slots * slot_bytes, "the dense working copy");
     Matrix A(m, n + k);
     Context* ctx = nullptr;
     bool ok = true;
@@ -313,6 +357,13 @@ inline nb::object sparse_dispatch(const std::string& op, slong m, slong n, nb::h
     }
     if (!ok) return nb::none();
     if (!ctx) ctx = Context::default_context();
+    {
+        long long input = 0;
+        for (slong i = 0; i < m; ++i)
+            for (slong j = 0; j < n + k; ++j) input += limb_bytes(fmpq_mat_entry(A.q, i, j));
+        // a lower estimate: entries usually grow during elimination; memory_limit guards the rest
+        budget.bytes(2 * (slots * slot_bytes + input), "the elimination");
+    }
     nb::dict result;
     result["method"] = "flint_rational_sparse";
     if (op == "rank") {
@@ -342,7 +393,7 @@ inline nb::object sparse_dispatch(const std::string& op, slong m, slong n, nb::h
     result["rank"] = rank;
     if (op == "rref") {
         result["pivots"] = pivots;
-        result["value"] = triplets(R.q, rank, 0, n, ctx, false, max_nnz);
+        result["value"] = triplets(R.q, rank, 0, n, ctx, false, budget);
         return result;
     }
     if (op == "solve") {
@@ -351,18 +402,23 @@ inline nb::object sparse_dispatch(const std::string& op, slong m, slong n, nb::h
         Matrix X(n, k);
         for (slong r = 0; r < rank; ++r)
             for (slong c = 0; c < k; ++c) fmpq_set(fmpq_mat_entry(X.q, pivots[r], c), fmpq_mat_entry(R.q, r, n + c));
-        result["value"] = triplets(X.q, n, 0, k, ctx, false, max_nnz);
+        result["value"] = triplets(X.q, n, 0, k, ctx, false, budget);
         return result;
     }
     // null space: one row per free column, in increasing order, like the dense path
-    slong nnz = 0;
+    long long nnz = 0, bytes = 0;
     for (slong f : free) {
         ++nnz;
-        for (slong r = 0; r < rank; ++r) nnz += !fmpq_is_zero(fmpq_mat_entry(R.q, r, f));
+        bytes += entry_overhead;
+        for (slong r = 0; r < rank; ++r) {
+            const fmpq* q = fmpq_mat_entry(R.q, r, f);
+            if (fmpq_is_zero(q)) continue;
+            ++nnz;
+            bytes += entry_overhead + limb_bytes(q);
+        }
     }
-    if (nnz > max_nnz)
-        throw UnsupportedDomainError("NullSpace result has " + std::to_string(nnz) + " nonzeros, over max_nnz = " +
-                                     std::to_string(max_nnz));
+    budget.nonzeros(nnz);
+    budget.bytes(bytes, "the result");
     nb::list is, js, vs;
     fmpq_t zero, t; fmpq_init(zero); fmpq_init(t);
     auto clear = scope_exit([&] { fmpq_clear(zero); fmpq_clear(t); });

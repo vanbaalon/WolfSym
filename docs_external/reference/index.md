@@ -178,6 +178,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`contourPlot`](contourPlot.md) — contour lines of f(x, y) over the rectangle (nine levels).
 - [`convergents`](convergents.md) — the convergents of a continued fraction, rational or quadratic irrational.
 - [`convert_report`](convert_report.md) — converts without evaluation and returns a structured compatibility report.
+- [`CooMatrix`](CooMatrix.md) — an exact rational matrix as zero-based triplets, packed straight into FLINT by the exact linear-algebra routines.
 - [`cos`](cos.md) — the cosine function.
 - [`cosh`](cosh.md) — the hyperbolic cosine.
 - [`count`](count.md) — the number of elements of list equal to x.
@@ -590,6 +591,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`mellin_transform`](mellin_transform.md) — the integral of x^(s-1) f(x) over (0, oo) (Mathematica's MellinTransform).
 - [`memberQ`](memberQ.md) — true when x equals one of the elements of list.
 - [`members`](members.md) — the members (properties and methods) of a class, an object's class or a module.
+- [`memory_limit`](memory_limit.md) — stops the enclosed calculation with MemoryBudgetExceeded when this process's resident memory exceeds max_bytes.
 - [`merge_terms`](merge_terms.md) — applies `op` to the sum of the chosen terms (indices into `e.args`) of a sum and rebuilds the sum.
 - [`messages`](messages.md) — suppresses these messages from now on (codes `W_*` or Mathematica tags).
 - [`Metric`](Metric.md) — a metric with components g (list of rows) in the coordinates coords.
@@ -753,6 +755,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`replace_at`](replace_at.md) — replaces only the subexpression at `path` by `value`.
 - [`replacePart`](replacePart.md) — l with its part i replaced (i an index, {i, j} or {{i, j}, ...}).
 - [`replaceRepeated`](replaceRepeated.md) — applies replacements until structurally unchanged; default limit is 65536.
+- [`resident_memory`](resident_memory.md) — the current resident memory of this process in bytes, or -1 where the platform does not report it.
 - [`residue`](residue.md) — the residue of f at x = x0: the coefficient of (x - x0)^-1 in its Laurent series.
 - [`residues.fourierParts`](residues.fourierParts.md) — {k: R_k} with f = Σ R_k(x) e^{ikx} (R_k rational in x, k free of x), or None.
 - [`residues.residueIntegral`](residues.residueIntegral.md) — the value of ∫_a^b f dx by contour integration, or None when the method does not apply.

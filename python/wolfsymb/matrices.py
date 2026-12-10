@@ -11,6 +11,7 @@ not an exhaustive stratification of parameter space.
 """
 from __future__ import annotations
 
+import os
 from fractions import Fraction
 from types import MappingProxyType
 
@@ -22,7 +23,7 @@ from .errors import UnsupportedDomainError
 __all__ = ["PackedMatrix", "packed_matrix", "normal", "SparseArray", "linear_solve", "LinearSolveFunction", "row_reduce", "matrix_rank",
            "null_space", "coefficient_arrays", "matrix_power", "matrix_dot", "matrix_transpose",
            "matrix_det", "matrix_inverse", "lattice_reduce", "exact_eigensystem", "exact_eigenvectors",
-           "independent_rows"]
+           "independent_rows", "CooMatrix"]
 
 MAX_DENSE = 100000
 MAX_AXIS = 100000
@@ -33,6 +34,17 @@ MAX_RESULT_NNZ = 10_000_000      # nonzeros of a NullSpace / RowReduce / LinearS
 MAX_SPARSE_ENTRIES = 50_000_000  # explicit SparseArray input
 MAX_NATIVE_SLOTS = 25_000_000    # dense working matrix (rows x (cols + rhs)) of the native sparse rational path
 CHECK_PRIME = 2305843009213693951   # 2^61 - 1: modular rank and row selection
+
+
+def _physical_memory():
+    try:
+        return os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES")
+    except (ValueError, OSError, AttributeError):
+        return 8 << 30
+
+
+# Default of max_bytes=: estimated working copy and result of the native exact routines.
+MAX_BYTES = _physical_memory() // 4
 # Timing crossover is smaller; retain explicit, readable outputs below 16x16.
 COMPACT_MATRIX_ENTRIES = 256
 
@@ -391,21 +403,72 @@ def _result_budget(max_nnz):
     return MAX_RESULT_NNZ if max_nnz is None else _integer(max_nnz)
 
 
+def _byte_budget(max_bytes):
+    return MAX_BYTES if max_bytes is None else _integer(max_bytes)
+
+
 def _rational_entries(a):
     return all(v.kind == "number" and api.im(v) == 0 for v in a.entries.values())
 
 
-def _native_sparse(op, a, budget, rhs=None):
-    """Exact FLINT rank/rref/null/solve of a rational SparseArray (any shape); None outside its domain."""
-    if len(a.shape) != 2 or not a.shape[0] or not a.shape[1] or not _rational_entries(a):
+class CooMatrix:
+    """An exact rational matrix as zero-based triplets (row, column, value); repeated positions add up.
+
+    The lists are packed straight into FLINT by matrix_rank, row_reduce, null_space, linear_solve and
+    independent_rows, with no per-entry WolfSymb objects (an 8.7e6-entry bootstrap system is then three lists of
+    Python ints). Values are Python ints of any size, fractions.Fraction or exact rational WolfSymb numbers; numpy
+    arrays are converted with tolist(). Results are SparseArrays. ``to_sparse()`` gives the SparseArray.
+    """
+    __slots__ = ("rows", "cols", "values", "shape")
+
+    def __init__(self, rows, cols, values, shape):
+        def plain(x):
+            return x.tolist() if hasattr(x, "tolist") else list(x)
+        rows, cols, values = plain(rows), plain(cols), plain(values)
+        shape = tuple(_integer(k) for k in shape)
+        if len(shape) != 2 or min(shape) < 0:
+            raise UnsupportedDomainError("CooMatrix: the shape must be two non-negative integers")
+        if not len(rows) == len(cols) == len(values):
+            raise UnsupportedDomainError("CooMatrix: rows, cols and values must have the same length")
+        if rows and (min(rows) < 0 or max(rows) >= shape[0] or min(cols) < 0 or max(cols) >= shape[1]):
+            raise UnsupportedDomainError("CooMatrix: an index is outside the shape")
+        for name, value in zip(self.__slots__, (rows, cols, values, shape)):
+            object.__setattr__(self, name, value)
+
+    def __setattr__(self, key, value):
+        raise AttributeError("CooMatrix is immutable")
+
+    def __repr__(self):
+        return f"CooMatrix(shape={self.shape}, entries={len(self.values)})"
+
+    def to_sparse(self, max_entries=None):
+        """The SparseArray (repeated positions summed, zeros dropped)."""
+        acc = {}
+        for k in zip(self.rows, self.cols, self.values):
+            acc[k[:2]] = acc.get(k[:2], 0) + k[2]
+        return SparseArray({k: v for k, v in acc.items() if v != 0}, self.shape, max_entries=max_entries)
+
+
+def _source(a):
+    """(m, n, rows, cols, values) for the native routines, or None for entries outside Q."""
+    if isinstance(a, CooMatrix):
+        return (*a.shape, a.rows, a.cols, a.values)
+    if len(a.shape) != 2 or not _rational_entries(a):
+        return None
+    return (*a.shape, *_triplets(a))
+
+
+def _native_sparse(op, a, budget, max_bytes, rhs=None):
+    """Exact FLINT rank/rref/null/solve of a rational SparseArray or CooMatrix (any shape); None outside Q."""
+    src = _source(a)
+    if src is None or not src[0] or not src[1]:
         return None
     packed_rhs = None
     if rhs is not None:
         if not _rational_entries(rhs):
             return None
         packed_rhs = (rhs.shape[1], *_triplets(rhs))
-    return api._core.rational_matrix_sparse(op, a.shape[0], a.shape[1], *_triplets(a), packed_rhs,
-                                            MAX_NATIVE_SLOTS, budget)
+    return api._core.rational_matrix_sparse(op, *src, packed_rhs, MAX_NATIVE_SLOTS, budget, _byte_budget(max_bytes))
 
 
 def _check_result_budget(op, a, budget):
@@ -414,10 +477,13 @@ def _check_result_budget(op, a, budget):
     A kernel basis has nullity rows of at most rank+1 nonzeros; an RREF has rank rows of at most cols-rank+1."""
     m, n = a.shape
     small = min(m, n)
-    if (n if op == "null" else small) * (small + 1) <= budget or not _rational_entries(a):
+    if (n if op == "null" else small) * (small + 1) <= budget:
+        return
+    src = _source(a)
+    if src is None:
         return
     try:
-        r = api._core.mod_matrix("rank", _triplets(a), m, n, str(CHECK_PRIME))
+        r = api._core.mod_matrix("rank", tuple(src[2:]), m, n, str(CHECK_PRIME))
     except UnsupportedDomainError:   # a denominator divisible by the prime
         return
     bound = (n - r) * (small + 1) if op == "null" else small * (n - r + 1)
@@ -427,16 +493,55 @@ def _check_result_budget(op, a, budget):
             f"{r} modulo a prime), over max_nnz = {budget}; pass a larger max_nnz= to compute it")
 
 
+def _coo_call(op, coo, rhs, assumptions, report, method, max_nnz, max_bytes):
+    """A CooMatrix through the native path; None when it must fall back to the generic engine."""
+    if method != "auto":
+        return None
+    budget = _result_budget(max_nnz)
+    if op in ("null", "rref"):
+        _check_result_budget(op, coo, budget)
+    b = None
+    if rhs is not None:
+        b = _array(rhs)
+        if len(b.shape) not in (1, 2) or b.shape[0] != coo.shape[0]:
+            raise UnsupportedDomainError("LinearSolve RHS shape does not match matrix rows")
+        b2 = b if len(b.shape) == 2 else _from_entries({(i, 0): v for (i,), v in b.entries.items()}, (b.shape[0], 1))
+        if not b2.shape[1]:
+            return None
+    native = _native_sparse(op, coo, budget, max_bytes, b2 if rhs is not None else None)
+    if native is None:
+        return None
+    facts = Assumptions(current_assumptions(), assumptions)
+    conditions = list(_SOURCE_DOMAIN.get())
+    m, n = coo.shape
+    if op == "rank":
+        return _finish(native["value"], facts, conditions, report, method=native["method"])
+    if op == "rref":
+        return _finish(_from_triplets(native["value"], coo.shape), facts, conditions, report, rank=native["rank"],
+                       pivots=native["pivots"], method=native["method"])
+    if op == "null":
+        return _finish(_from_triplets(native["value"], (native["nullity"], n)), facts, conditions, report,
+                       rank=native["rank"], nullity=native["nullity"], method=native["method"])
+    if native["value"] is None:
+        raise UnsupportedDomainError("LinearSolve: inconsistent system on the generic coefficient domain")
+    rows, cols, values = native["value"]
+    value = (_from_entries(dict(zip(((i,) for i in rows), values)), (n,)) if len(b.shape) == 1
+             else _from_triplets((rows, cols, values), (n, b.shape[1])))
+    return _finish(value, facts, conditions, report, rank=native["rank"], methods=[native["method"]] * b2.shape[1])
+
+
 def independent_rows(matrix, *, modulus=None):
     """Zero-based indices of the first maximal set of linearly independent rows, by elimination modulo a prime.
 
-    ``matrix`` is a list of rows, a SparseArray or zero-based triplets ``(rows, cols, values, (m, n))`` with Python
-    ints or exact rationals as values (no per-entry objects needed). Rows independent modulo p are independent over
-    Q, so the selected rows are always independent; they span all rows unless p divides a minor of the rank (for the
+    ``matrix`` is a list of rows, a SparseArray, a CooMatrix or zero-based triplets ``(rows, cols, values,
+    (m, n))`` with Python ints or exact rationals as values. Rows independent modulo p are independent over Q, so
+    the selected rows are always independent; they span all rows unless p divides a minor of the rank (for the
     default p = 2^61-1 this is very unlikely; pass another prime to check). Use it to cut an overdetermined system
     to a square-ish one before exact elimination.
     """
     p = str(CHECK_PRIME if modulus is None else _integer(modulus))
+    if isinstance(matrix, CooMatrix):
+        return api._core.mod_matrix("rows", (matrix.rows, matrix.cols, matrix.values), *matrix.shape, p)
     if isinstance(matrix, tuple) and len(matrix) == 4:
         rows, cols, values, shape = matrix
         m, n = (_integer(k) for k in shape)
@@ -455,15 +560,20 @@ def independent_rows(matrix, *, modulus=None):
     return api._core.mod_matrix("rows", [list(r) for r in matrix], len(matrix), n, p)
 
 
-def row_reduce(matrix, *, assumptions=None, report=False, method="auto", max_nnz=None):
+def row_reduce(matrix, *, assumptions=None, report=False, method="auto", max_nnz=None, max_bytes=None):
     """Exact RREF over Q(i)(parameters), preserving sparse output for sparse input."""
+    if isinstance(matrix, CooMatrix):
+        done = _coo_call("rref", matrix, None, assumptions, report, method, max_nnz, max_bytes)
+        if done is not None:
+            return done
+        matrix = matrix.to_sparse()
     fast = _rational("rref", matrix, assumptions=assumptions, report=report) if method == "auto" else None
     if fast is not None:
         return fast["result"]
     a, facts, conditions = _prepare(matrix, assumptions)
     budget = _result_budget(max_nnz)
     _check_result_budget("rref", a, budget)
-    native = _native_sparse("rref", a, budget) if method == "auto" else None
+    native = _native_sparse("rref", a, budget, max_bytes) if method == "auto" else None
     if native is not None:
         value = _from_triplets(native["value"], a.shape)
         return _finish(value if isinstance(matrix, SparseArray) else value.normal(max_elements=a.shape[0]*(a.shape[1]+1)),
@@ -484,32 +594,43 @@ def row_reduce(matrix, *, assumptions=None, report=False, method="auto", max_nnz
                    facts, conditions, report, rank=rank, pivots=pivots, method=used)
 
 
-def matrix_rank(matrix, *, assumptions=None, report=False, method="auto"):
+def matrix_rank(matrix, *, assumptions=None, report=False, method="auto", max_bytes=None):
     """Exact generic rank with optional sufficient pivot and input-domain conditions."""
+    if isinstance(matrix, CooMatrix):
+        done = _coo_call("rank", matrix, None, assumptions, report, method, None, max_bytes)
+        if done is not None:
+            return done
+        matrix = matrix.to_sparse()
     fast = _rational("rank", matrix, assumptions=assumptions, report=report) if method == "auto" else None
     if fast is not None:
         return fast["result"]
     a, facts, conditions = _prepare(matrix, assumptions)
-    native = _native_sparse("rank", a, MAX_RESULT_NNZ) if method == "auto" else None
+    native = _native_sparse("rank", a, MAX_RESULT_NNZ, max_bytes) if method == "auto" else None
     if native is not None:
         return _finish(native["value"], facts, conditions, report, method=native["method"])
     _, _, _, rank, used = _homogeneous(a, method, conditions)
     return _finish(rank, facts, conditions, report, method=used)
 
 
-def null_space(matrix, *, assumptions=None, report=False, method="auto", max_nnz=None):
+def null_space(matrix, *, assumptions=None, report=False, method="auto", max_nnz=None, max_bytes=None):
     """Rows forming a deterministic right-nullspace basis; A times each row vector is zero.
 
     ``max_nnz`` (default MAX_RESULT_NNZ) bounds the nonzeros of the result; for rational input a bound from the
-    rank modulo a prime is checked before eliminating.
+    rank modulo a prime is checked before eliminating. ``max_bytes`` (default MAX_BYTES, a quarter of physical
+    memory) bounds the estimated working copy and result of the native rational path.
     """
+    if isinstance(matrix, CooMatrix):
+        done = _coo_call("null", matrix, None, assumptions, report, method, max_nnz, max_bytes)
+        if done is not None:
+            return done
+        matrix = matrix.to_sparse()
     fast = _rational("null", matrix, assumptions=assumptions, report=report) if method == "auto" else None
     if fast is not None:
         return fast["result"]
     a, facts, conditions = _prepare(matrix, assumptions)
     budget = _result_budget(max_nnz)
     _check_result_budget("null", a, budget)
-    native = _native_sparse("null", a, budget) if method == "auto" else None
+    native = _native_sparse("null", a, budget, max_bytes) if method == "auto" else None
     if native is not None:
         value = _from_triplets(native["value"], (native["nullity"], a.shape[1]))
         return _finish(value if isinstance(matrix, SparseArray) else value.normal(max_elements=(native["nullity"]+1)*a.shape[1]),
@@ -527,14 +648,20 @@ def null_space(matrix, *, assumptions=None, report=False, method="auto", max_nnz
                    rank=rank, nullity=len(free), method=used)
 
 
-def linear_solve(matrix, rhs=None, *, assumptions=None, report=False, method="auto", max_nnz=None):
+def linear_solve(matrix, rhs=None, *, assumptions=None, report=False, method="auto", max_nnz=None, max_bytes=None):
     """Solve A X=B exactly, choosing zero free coordinates; vector or multiple RHS.
 
     Inconsistent systems raise E_UNSUPPORTED_DOMAIN. With no RHS, build a bounded
     reusable exact inverse operator for a nonsingular square matrix.
     """
+    if isinstance(matrix, CooMatrix) and rhs is not None:
+        done = _coo_call("solve", matrix, rhs, assumptions, report, method, max_nnz, max_bytes)
+        if done is not None:
+            return done
+        matrix = matrix.to_sparse()
     if rhs is None:
-        return LinearSolveFunction(matrix, assumptions=assumptions, method=method)
+        return LinearSolveFunction(matrix if not isinstance(matrix, CooMatrix) else matrix.to_sparse(),
+                                   assumptions=assumptions, method=method)
     fast = _rational("solve", matrix, rhs, assumptions=assumptions, report=report) if method == "auto" else None
     if fast is not None:
         return fast["result"]
@@ -561,7 +688,7 @@ def linear_solve(matrix, rhs=None, *, assumptions=None, report=False, method="au
     bm = b if len(b.shape) == 2 else SparseArray((((i, 0), v) for (i,), v in b.entries.items()), (b.shape[0], 1))
     bm, _, bc = _prepare(bm, assumptions)
     conditions.extend(bc)
-    native = _native_sparse("solve", a, _result_budget(max_nnz), bm) if method == "auto" and bm.shape[1] else None
+    native = _native_sparse("solve", a, _result_budget(max_nnz), max_bytes, bm) if method == "auto" and bm.shape[1] else None
     if native is not None:
         if native["value"] is None:
             raise UnsupportedDomainError("LinearSolve: inconsistent system on the generic coefficient domain")
