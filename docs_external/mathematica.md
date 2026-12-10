@@ -281,6 +281,7 @@ translates the control structures (`Module`, `Table`, `Do`, `If`, ...) that have
 | `GroebnerBasis` | `WGroebnerBasis` | `groebnerBasis` | `groebner_basis` | the reduced Gröbner basis in degrevlex, sorted by decreasing leading monomial. |
 | `HarmonicNumber` | `WHarmonicNumber` | `harmonicNumber` | `harmonic_number` | H_n or generalized H_n^(r). |
 | `Head` | `WHead` | `headOf` |  | the Mathematica head of e: Plus, Times, Power, List, Integer, Rational, SeriesData, . |
+| `HermiteDecomposition` | `WHermiteDecomposition` | `hermiteDecomposition` | `hermite_decomposition` | {U, H}: the Hermite normal form H of the integer matrix m and a unimodular U with U.m == H. |
 | `HurwitzZeta` | `WHurwitzZeta` | `hurwitzZeta` | `hurwitz_zeta` | Shifted zeta with Mathematica argument order. |
 | `Hypergeometric0F1` | `WHypergeometric0F1` | `hypergeometric0F1` | `hypergeometric0F1` | the confluent hypergeometric limit function ₀F₁(; b; z) = Σ zᵏ/((b)ₖ k!). |
 | `Hypergeometric0F1Regularized` | `WHypergeometric0F1Regularized` | `hypergeometric0F1Regularized` | `hypergeometric0F1Regularized` | ₀F₁(; b; z)/Γ(b), entire in b and z. |

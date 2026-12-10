@@ -1026,7 +1026,15 @@ def _through_rules(orig):
 _RULE_THREADED = ("simplify", "fullSimplify", "expand", "factor", "together", "cancel", "apart", "collect",
                   "refine", "functionExpand", "powerExpand", "expandNumerator", "trigReduce", "trigExpand")
 
+def hermite_decomposition(m):
+    """hermiteDecomposition(m) = {U, H}: Hermite normal form H and unimodular U with U.m == H."""
+    from . import matrices
+    u, h = matrices.hermite_decomposition(m)
+    return [u, h]
+
+
 SCRIPT_FUNCTIONS = {
+    "hermiteDecomposition": hermite_decomposition,
     "association": association, "lookup": lookup, "keyWrap": KeyWrap, "associationThread": association_thread,
     "keyValueMap": key_value_map, "keyExistsQ": key_exists_q, "keySelect": key_select, "keys": keys,
     "values": values, "associationQ": lambda v: isinstance(v, Association),
@@ -1070,4 +1078,4 @@ def install(builtins, special, library, not_listable):
     special["seqLam"] = _sp_seq_lam
     special["timed"] = _sp_timed
     special["setCase"] = _sp_set_case(special["setCase"])
-    not_listable.update({"part", "normal", "length", "map", "outer"})
+    not_listable.update({"part", "normal", "length", "map", "outer", "hermiteDecomposition"})

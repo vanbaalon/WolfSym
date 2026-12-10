@@ -142,6 +142,7 @@ _SAME.update({"LinearSolve": "linearSolve", "NullSpace": "nullSpace", "MatrixRan
               "MatrixPower": "matrixPower", "LatticeReduce": "latticeReduce"})
 _SAME.update({'LinearSystemValue':'linearSystemValue','LinearSystemSeries':'linearSystemSeries'})
 # Mathematica compatibility for converted notebooks (python/wolfsymb/mmacompat.py)
+_SAME.update({"HermiteDecomposition": "hermiteDecomposition"})
 _SAME.update({"Association": "association", "Lookup": "lookup", "Key": "keyWrap", "AssociationThread": "associationThread",
               "KeyValueMap": "keyValueMap", "KeyExistsQ": "keyExistsQ", "KeySelect": "keySelect", "Keys": "keys",
               "Values": "values", "AssociationQ": "associationQ", "ArrayRules": "arrayRules", "BernoulliB": "bernoulliB",

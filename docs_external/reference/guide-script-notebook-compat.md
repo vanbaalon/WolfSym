@@ -60,6 +60,7 @@ Conventions.
 ## Numbers, tests and evaluation
 
 - [`findIntegerNullVector`](findIntegerNullVector.md) — integers a, not all 0, with a.x = 0 to the precision of x.
+- [`hermiteDecomposition`](hermiteDecomposition.md) — {U, H}: the Hermite normal form H of the integer matrix m and a unimodular U with U.m == H.
 - [`trueQ`](trueQ.md) — true when e is provably true; an undecided equation or a symbol is false.
 - [`timed`](timed.md) — {seconds, value of e} (wall-clock).
 - [`seqLam`](seqLam.md) — a pure function of any number of arguments: slotSeq is their list, s1, s2, ... the single arguments.

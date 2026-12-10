@@ -471,3 +471,41 @@ def test_textbook_lll_integral_matches_rational_cohen_263():
                 break
         got = [[int(x) for x in r] for r in w.lattice_reduce(a, method="textbook")]
         assert got == _cohen_263(a), a
+
+
+# --- Hermite normal form ----------------------------------------------------------------------------------------
+
+@pytest.mark.parametrize("a,u,h", [   # Mathematica 15 HermiteDecomposition
+    ([[2, 4, 4], [-6, 6, 12], [10, -4, -16]], [[1, 0, 0], [-1, 3, 2], [3, -4, -3]], [[2, 4, 4], [0, 6, 0], [0, 0, 12]]),
+    ([[1, 2], [3, 4], [5, 6]], [[-2, 1, 0], [3, -1, 0], [1, -2, 1]], [[1, 0], [0, 2], [0, 0]]),
+    ([[0, 0, 3], [0, 2, 1]], [[0, 1], [1, 0]], [[0, 2, 1], [0, 0, 3]]),
+    ([[2, 4], [1, 2]], [[0, 1], [-1, 2]], [[1, 2], [0, 0]]),
+])
+def test_hermite_decomposition_matches_mathematica(a, u, h):
+    U, H = w.hermite_decomposition(a)
+    assert H == h and U == u
+    assert w.hermite_normal_form(a) == h
+
+
+def test_hermite_decomposition_rank_deficient_is_fast_and_valid():
+    import random
+    import time
+    rng = random.Random(4)
+    x = [[rng.randint(-8, 8) for _ in range(20)] for _ in range(120)]
+    y = [[rng.randint(-8, 8) for _ in range(40)] for _ in range(20)]
+    a = w.matrix_dot(x, y)                               # 120 x 40 of rank 20
+    t = time.time()
+    U, H = w.hermite_decomposition(a)
+    assert time.time() - t < 5
+    assert sum(any(v != 0 for v in r) for r in H) == 20
+    assert w.matrix_dot(U, a) == H and int(w.matrix_det(U)) in (1, -1)
+    s = w.SparseArray({(i, j): v for i, r in enumerate(a) for j, v in enumerate(r) if v != 0}, (120, 40))
+    assert w.hermite_normal_form(s) == H
+
+
+def test_hermite_decomposition_rejects_non_integers():
+    from fractions import Fraction
+    with pytest.raises(UnsupportedDomainError):
+        w.hermite_decomposition([[Fraction(1, 2)]])
+    with pytest.raises(UnsupportedDomainError):
+        w.hermite_normal_form([[x]])

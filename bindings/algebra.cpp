@@ -782,6 +782,8 @@ void bind_algebra(nb::module_& m) {
 
     // ---------------------------------------------------------------- integer relations
     m.def("lattice_reduce", &lattice_reduce, nb::arg("rows"), nb::arg("textbook") = false, Release());
+    m.def("hermite_decomposition", &hermite_decomposition, nb::arg("rows"), nb::arg("transform") = true, Release(),
+          "{U, H} (or {H} without transform): the Hermite normal form H of an integer matrix and unimodular U.A = H.");
     m.def("find_integer_relation", [](const std::vector<Expr>& values, long digits, const Expr& max_coeff) {
         IntegerRelation r;
         {

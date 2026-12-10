@@ -9,7 +9,7 @@ GUIDE = dict(name="exact-matrices", title="Exact matrices and sparse coefficient
                        ("Linear systems", ["linear_solve", "LinearSolveFunction", "row_reduce", "matrix_rank", "null_space", "independent_rows"]),
                        ("Operations", ["matrix_dot", "matrix_transpose", "matrix_det", "matrix_inverse", "matrix_power"]),
                        ("Eigensystems", ["matrices.exact_eigensystem"]),
-                       ("Integer lattices", ["lattice_reduce"])])
+                       ("Integer lattices", ["lattice_reduce", "hermite_decomposition", "hermite_normal_form"])])
 
 CONDITIONS = ["Dense rational inputs with method=auto use direct exact FLINT operations. Rank first tries a modular full-rank certificate, falling back to exact rank if inconclusive. Sparse rational inputs, larger dense ones and rectangular solves with method=auto use FLINT's exact rational RREF on a dense working copy of at most MAX_NATIVE_SLOTS = 25000000 entries (rows times columns plus right-hand sides); on a 300 x 400 sparse system this is about 4x faster than the general engine. Symbolic, Gaussian and explicit-method inputs retain the general engine. One foreign FLINT call cannot be interrupted mid-call.",
               "Native sparse rational calls (SparseArray, CooMatrix and dense inputs over 1100000 slots) also take max_bytes= (default MAX_BYTES, a quarter of physical memory): the dense working copy, the elimination (a lower estimate from the input sizes) and the result are estimated in bytes before they are allocated, and E_BUDGET_MEMORY (MemoryBudgetExceeded) is raised over the budget. Growth during one FLINT elimination is not predicted; memory_limit() guards the process as a whole.",
@@ -166,4 +166,18 @@ ENTRIES = [
           examples={"Basic examples":["B,U = lattice_reduce([[1,1,1],[-1,0,2],[3,5,6]], transformation=True)\nB,U",
                                       "lattice_reduce([[1,0,3],[0,1,5]], method=\"textbook\")",
                                       "%ws\nlatticeReduce({{1,1},{1,-1}})\nlatticeReduce({{1,0,3},{0,1,5}}, \"textbook\")"]}, related=["matrix_det", "matrix_dot", "relations.find_integer_relation"]),
+    entry("hermite_decomposition", [("U, H = hermite_decomposition(A)", "the Hermite normal form H of an integer matrix and a unimodular U with U.A = H (Mathematica's HermiteDecomposition).")],
+          guides=G, setup=SETUP,
+          details=["A: a list of rows, SparseArray, PackedMatrix or CooMatrix of exact integers, up to 20000 rows and columns (8000 rows with U).",
+                   "H is unique: its nonzero rows come first, each pivot is positive and the entries above a pivot lie in [0, pivot). It is FLINT's fmpz_mat_hnf (Pernet-Stein for large inputs, the practical state of the art; Birmpilis-Labahn-Storjohann's cubic algorithm is asymptotically better for square nonsingular input but has no public implementation).",
+                   "U comes from FLINT's transform of A restricted to H's pivot columns: those columns have full column rank and A = A_C Y over Q, so U A_C = H[:, C] gives U A = H. FLINT's transform of the whole matrix takes minutes on rank-deficient input (270 s for 390 x 80 of rank 60); this route takes 0.2-0.3 s. U.A = H is checked modulo two primes.",
+                   "U is not unique and can differ from Mathematica's (identical in 23 of 53 test matrices; H identical in all). Its entries can be about twice as long as Mathematica's (800 against 300-400 bits on 390 x 80)."],
+          examples={"Basic examples": ["U, H = hermite_decomposition([[2, 4, 4], [-6, 6, 12], [10, -4, -16]])\nU, H",
+                                       "U, H = hermite_decomposition([[1, 2], [3, 4], [5, 6]])\nmatrix_dot(U, [[1, 2], [3, 4], [5, 6]]) == H"]},
+          related=["hermite_normal_form", "lattice_reduce", "matrix_inverse"]),
+    entry("hermite_normal_form", [("hermite_normal_form(A)", "the Hermite normal form of an integer matrix, without the transformation.")],
+          guides=G, setup=SETUP,
+          details=["The H of hermite_decomposition (FLINT, Pernet-Stein), about twice as fast because U is not formed: 0.1 s for a 390 x 80 matrix."],
+          examples={"Basic examples": ["hermite_normal_form([[2, 4], [1, 2]])"]},
+          related=["hermite_decomposition"]),
 ]

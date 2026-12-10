@@ -3770,6 +3770,18 @@
    "page": "help.md"
   },
   {
+   "name": "hermiteDecomposition",
+   "summary": "{U, H}: the Hermite normal form H of the integer matrix m and a unimodular U with U.m == H.",
+   "usage": [
+    [
+     "hermiteDecomposition(m)",
+     "{U, H}: the Hermite normal form H of the integer matrix m and a unimodular U with U.m == H."
+    ]
+   ],
+   "example": "hermiteDecomposition({{2, 4, 4}, {-6, 6, 12}, {10, -4, -16}})",
+   "page": "hermiteDecomposition.md"
+  },
+  {
    "name": "hpl",
    "summary": "the harmonic polylogarithm H(m₁,…,m_k; x) as an expression (letters −1, 0, 1).",
    "usage": [

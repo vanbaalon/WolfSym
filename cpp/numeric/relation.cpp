@@ -9,6 +9,8 @@
 #include <flint/fmpz_lll.h>
 #include <flint/fmpq.h>
 #include <flint/fmpz_mat.h>
+#include <flint/nmod_mat.h>
+#include <flint/ulong_extras.h>
 
 #include <vector>
 
@@ -261,6 +263,83 @@ std::vector<std::vector<std::vector<Expr>>> lattice_reduce(const std::vector<std
         }
     }
     return out;
+}
+
+namespace {
+
+// U.A == H modulo a 62-bit prime (FLINT's transform is exact; this guards the assembly at matrix-product cost / 64)
+bool product_matches_mod(const fmpz_mat_t U, const fmpz_mat_t A, const fmpz_mat_t H, ulong p) {
+    nmod_mat_t u, a, h, uh;
+    nmod_mat_init(u, U->r, U->c, p); nmod_mat_init(a, A->r, A->c, p);
+    nmod_mat_init(h, H->r, H->c, p); nmod_mat_init(uh, H->r, H->c, p);
+    auto clear = scope_exit([&] { nmod_mat_clear(u); nmod_mat_clear(a); nmod_mat_clear(h); nmod_mat_clear(uh); });
+    fmpz_mat_get_nmod_mat(u, U); fmpz_mat_get_nmod_mat(a, A); fmpz_mat_get_nmod_mat(h, H);
+    nmod_mat_mul(uh, u, a);
+    return nmod_mat_equal(uh, h);
+}
+
+std::vector<std::vector<Expr>> to_rows(const fmpz_mat_t M, Context* ctx) {
+    std::vector<std::vector<Expr>> out(M->r);
+    for (slong i = 0; i < M->r; ++i) {
+        out[i].reserve(M->c);
+        for (slong j = 0; j < M->c; ++j) out[i].push_back(number(ctx, Num(fmpz_mat_entry(M, i, j))));
+    }
+    return out;
+}
+
+}  // namespace
+
+std::vector<std::vector<std::vector<Expr>>> hermite_decomposition(const std::vector<std::vector<Expr>>& rows,
+                                                                   bool transform) {
+    const slong m = rows.size(), n = m ? rows[0].size() : 0;
+    if (!m || !n || m > 20000 || n > 20000 || (transform && m > 8000))
+        throw UnsupportedDomainError("HermiteDecomposition: requires 1..20000 rows and columns (8000 rows with U)");
+    Context* ctx = rows[0][0].ctx();
+    fmpz_mat_t A, H;
+    fmpz_mat_init(A, m, n); fmpz_mat_init(H, m, n);
+    auto cleanup = scope_exit([&] { fmpz_mat_clear(A); fmpz_mat_clear(H); });
+    for (slong i = 0; i < m; ++i) {
+        if ((slong)rows[i].size() != n) throw UnsupportedDomainError("HermiteDecomposition: ragged matrix");
+        for (slong j = 0; j < n; ++j) {
+            const Expr& x = rows[i][j];
+            if (!is_integer_number(x) || x.ctx()->settings().characteristic != 0)
+                throw UnsupportedDomainError("HermiteDecomposition: entries must be characteristic-zero integers");
+            fmpz_set(fmpz_mat_entry(A, i, j), fmpq_numref(num_of(x).re()));
+        }
+    }
+    check_deadline();
+    fmpz_mat_hnf(H, A);
+    check_deadline();
+    if (!transform) return {to_rows(H, ctx)};
+    // pivot columns of H; A = A_C Y over Q, so any unimodular U with U A_C = HNF(A_C) = H[:, C] gives U A = H
+    std::vector<slong> pivots;
+    for (slong i = 0, j = 0; i < m && j < n; ++i) {
+        while (j < n && fmpz_is_zero(fmpz_mat_entry(H, i, j))) ++j;
+        if (j < n) pivots.push_back(j++);
+    }
+    const slong r = pivots.size();
+    fmpz_mat_t U;
+    fmpz_mat_init(U, m, m);
+    auto clear_u = scope_exit([&] { fmpz_mat_clear(U); });
+    if (r == 0) {
+        fmpz_mat_one(U);
+    } else {
+        fmpz_mat_t M, HM;
+        fmpz_mat_init(M, m, r); fmpz_mat_init(HM, m, r);
+        auto clear_m = scope_exit([&] { fmpz_mat_clear(M); fmpz_mat_clear(HM); });
+        for (slong i = 0; i < m; ++i)
+            for (slong c = 0; c < r; ++c) fmpz_set(fmpz_mat_entry(M, i, c), fmpz_mat_entry(A, i, pivots[c]));
+        fmpz_mat_hnf_transform(HM, U, M);
+        check_deadline();
+        for (slong i = 0; i < m; ++i)
+            for (slong c = 0; c < r; ++c)
+                if (!fmpz_equal(fmpz_mat_entry(HM, i, c), fmpz_mat_entry(H, i, pivots[c])))
+                    throw UnsupportedDomainError("HermiteDecomposition: internal check failed (pivot block)");
+    }
+    if (!product_matches_mod(U, A, H, n_nextprime(UWORD(1) << 62, 1)) ||
+        !product_matches_mod(U, A, H, n_nextprime((UWORD(1) << 62) + 1000000, 1)))
+        throw UnsupportedDomainError("HermiteDecomposition: internal check failed (U.A != H)");
+    return {to_rows(U, ctx), to_rows(H, ctx)};
 }
 
 }  // namespace wolfsymb

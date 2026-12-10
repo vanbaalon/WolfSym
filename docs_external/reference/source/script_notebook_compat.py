@@ -39,7 +39,8 @@ Conventions.
         ("Series and polynomials", ["bigO", "seriesCoefficientAt", "headOf", "bernoulliB", "coefficientRules"]),
         ("Lists and tensors", ["replacePart", "unitVector", "deleteDuplicatesBy", "extract", "rotateLeft",
                                "rotateRight", "takeWhile", "lengthWhile", "arrayDepth", "arrayQ", "partAt"]),
-        ("Numbers, tests and evaluation", ["findIntegerNullVector", "trueQ", "timed", "seqLam"]),
+        ("Numbers, tests and evaluation", ["findIntegerNullVector", "hermiteDecomposition", "trueQ", "timed",
+                                           "seqLam"]),
     ],
 )
 
@@ -262,4 +263,16 @@ ENTRIES = [
        "`f[##]` an application to the list."],
       {"Basic examples": ["%ws\ng := seqLam(total(slotSeq))\ng(1, 2, 3)\narray(seqLam(slotSeq), {2, 2})"]},
       related=["array", "apply"]),
+    E("hermiteDecomposition", [("hermiteDecomposition(m)", "{U, H}: the Hermite normal form H of the integer matrix m and a unimodular U with U.m == H.")],
+      ["HermiteDecomposition"],
+      ["Mathematica: `HermiteDecomposition[m]`. H is unique (nonzero rows first, positive pivots, entries above a "
+       "pivot in [0, pivot)) and agreed with Mathematica 15 on all 53 test matrices. U is not unique: it satisfied "
+       "U.m == H with det U = +-1 everywhere and equalled Mathematica's U in 23 of 53 cases.",
+       "C++ on FLINT: H by Pernet-Stein; U from the transform of m restricted to H's pivot columns, so rank-deficient "
+       "matrices stay fast. A 390 x 80 matrix takes 0.2 s (Mathematica 15: 1.1-1.3 s); its U entries can be "
+       "about twice as long as Mathematica's.",
+       "Python: `hermite_decomposition(m)` and `hermite_normal_form(m)` (H only, about twice as fast)."],
+      {"Basic examples": ["%ws\nhermiteDecomposition({{2, 4, 4}, {-6, 6, 12}, {10, -4, -16}})",
+                          "%ws\nm := {{1, 2}, {3, 4}, {5, 6}}\nr := hermiteDecomposition(m)\ndot(first(r), m)\nlast(r)"]},
+      related=["lattice_reduce", "hermite_decomposition", "findIntegerNullVector"]),
 ]

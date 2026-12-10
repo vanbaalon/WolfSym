@@ -33,3 +33,5 @@ Exact Q(i)(parameters) matrix adapters with direct FLINT rational matrix operati
 ## Integer lattices
 
 - [`lattice_reduce`](lattice_reduce.md) — FLINT LLL reduction of an integer row lattice.
+- [`hermite_decomposition`](hermite_decomposition.md) — the Hermite normal form H of an integer matrix and a unimodular U with U.A = H (Mathematica's HermiteDecomposition).
+- [`hermite_normal_form`](hermite_normal_form.md) — the Hermite normal form of an integer matrix, without the transformation.

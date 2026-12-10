@@ -26,8 +26,16 @@ struct IntegerRelation {
 IntegerRelation find_integer_relation(const std::vector<Expr>& values, long digits, const Expr& max_coeff);
 
 // Bounded integer row lattice, returning {reduced basis, unimodular transformation}.
-// textbook = false: FLINT fmpz_lll (delta 0.99); true: exact LLL with delta 3/4 (Cohen 2.6.3, ties rounded to even),
+// textbook = false: FLINT fmpz_lll (delta 0.99); true: exact LLL with delta 3/4 (Cohen 2.6.3's basis, ties rounded to
+// even, computed by the integral Algorithm 2.6.7),
 // which gives the basis of Mathematica's LatticeReduce in most cases (dependent rows always use FLINT).
 std::vector<std::vector<std::vector<Expr>>> lattice_reduce(const std::vector<std::vector<Expr>>& rows, bool textbook = false);
+
+// Hermite normal form of an integer matrix A (rows): {H} or, with transform, {U, H} with U unimodular and U.A = H
+// (Mathematica's HermiteDecomposition). H: nonzero rows first, positive pivots, entries above a pivot in [0, pivot).
+// H comes from FLINT's fmpz_mat_hnf (Pernet-Stein for large inputs). U comes from the transform of A restricted to
+// H's pivot columns, which has full column rank, so rank-deficient inputs stay fast; U is not unique.
+std::vector<std::vector<std::vector<Expr>>> hermite_decomposition(const std::vector<std::vector<Expr>>& rows,
+                                                                   bool transform);
 
 }  // namespace wolfsymb

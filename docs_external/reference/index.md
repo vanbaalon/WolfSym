@@ -368,6 +368,9 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`headQ`](headQ.md) — true when the head of expr is the named head (a string).
 - [`heaviside_theta`](heaviside_theta.md) — the unit step as an undefined head (Mathematica's HeavisideTheta); `unit_step` is accepted as well.
 - [`help`](help.md) — prints the usage card: the call forms, the main options, one example.
+- [`hermite_decomposition`](hermite_decomposition.md) — the Hermite normal form H of an integer matrix and a unimodular U with U.A = H (Mathematica's HermiteDecomposition).
+- [`hermite_normal_form`](hermite_normal_form.md) — the Hermite normal form of an integer matrix, without the transformation.
+- [`hermiteDecomposition`](hermiteDecomposition.md) — {U, H}: the Hermite normal form H of the integer matrix m and a unimodular U with U.m == H.
 - [`hessian`](hessian.md) — the symmetric matrix of second derivatives ∂²f/∂xᵢ∂xⱼ.
 - [`hpl`](hpl.md) — the harmonic polylogarithm H(m₁,…,m_k; x) as an expression (letters −1, 0, 1).
 - [`hpl_algebra.at_one`](hpl_algebra.at_one.md) — H(word; 1) in multiple zeta values and alternating Euler sums, shuffle-regularised with H(0; 1) = H(1; 1) = 0.
