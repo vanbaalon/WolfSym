@@ -581,8 +581,9 @@ def test_bkz_reduce():
         assert w.matrix_dot(u, lat) == basis and abs(int(w.matrix_det(u))) == 1
         assert w.hermite_normal_form(basis) == w.hermite_normal_form(lat)
         assert norm(basis[0]) <= norm(lll[0])
-        if dim <= 12:                                         # full-dimensional block: b_1 is a shortest vector
-            assert norm(basis[0]) == norm(w.short_vectors(lat, math.isqrt(norm(lll[0])) + 1, max_count=1)[0])
+        if dim <= 12:                     # full-dimensional block: b_1 is shortest up to the factor 1/delta
+            shortest = norm(w.short_vectors(lat, math.isqrt(norm(lll[0])) + 1, max_count=1)[0])
+            assert norm(basis[0]) * 0.99 <= shortest
     # dependent rows come out as zero rows first, as in LLL; weights and tours pass through
     dep = [[1, 2, 3], [2, 4, 6], [1, 0, 1]]
     out = w.lattice_reduce(dep, bkz=2)
@@ -605,6 +606,37 @@ def test_enumeration_on_huge_lattices():
     target = [Fraction(int(x)) + Fraction(1, 3) for x in b[1]]
     v, d = w.closest_vector(lat, target)
     assert v == b[1] and d == Fraction(2, 3)
+
+
+def test_pruned_enumeration():
+    rng = random.Random(5)
+    norm = lambda v: sum(int(x) ** 2 for x in v)
+    key = lambda vs: sorted(tuple(int(x) for x in v) for v in vs)
+    for _ in range(20):
+        k = rng.randint(4, 12)
+        lat = [[rng.randint(-2 ** 30, 2 ** 30) for _ in range(k + 2)] for _ in range(k)]
+        lll = w.lattice_reduce(lat)
+        r = math.isqrt(2 * norm(lll[0])) + 1
+        full = w.short_vectors(lat, r, max_count=10 ** 5)
+        # re-randomized, BKZ-preprocessed trials without pruning: the same complete list
+        assert key(w.short_vectors(lat, r, max_count=10 ** 5, trials=3, preprocess=4, seed=7)) == key(full)
+        # pruned: a subset; with trials the shortest is found here
+        pruned = w.short_vectors(lat, r, max_count=10 ** 5, pruning="linear", trials=5)
+        assert set(key(pruned)) <= set(key(full)) and norm(pruned[0]) == norm(full[0])
+        custom = w.short_vectors(lat, r, max_count=1, pruning=[0.3, 0.6, 1], trials=5)
+        assert norm(custom[0]) == norm(full[0])
+        target = [rng.randint(-2 ** 30, 2 ** 30) for _ in range(k + 2)]
+        _, exact = w.closest_vector(lat, target)
+        _, approx = w.closest_vector(lat, target, pruning="linear", trials=2)
+        assert int(approx) >= int(exact)
+    for bad in (dict(pruning="cubic"), dict(pruning=[0.5, 0.4, 1]), dict(pruning=[0.5]), dict(trials=0),
+                dict(preprocess=1)):
+        with pytest.raises(UnsupportedDomainError):
+            w.short_vectors([[1, 0], [0, 1]], 2, **bad)
+    pruned_bkz = w.lattice_reduce([[1, 0, 0, 0, 123457], [0, 1, 0, 0, 98765], [0, 0, 1, 0, 55555],
+                                   [0, 0, 0, 1, 31337]], bkz=4, bkz_pruning="linear")
+    assert w.hermite_normal_form(pruned_bkz) == w.hermite_normal_form(
+        [[1, 0, 0, 0, 123457], [0, 1, 0, 0, 98765], [0, 0, 1, 0, 55555], [0, 0, 0, 1, 31337]])
 
 
 def test_affine_integer_points_toy():

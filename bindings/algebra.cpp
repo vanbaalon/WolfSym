@@ -791,13 +791,16 @@ void bind_algebra(nb::module_& m) {
     m.def("lattice_reduce_params", &lattice_reduce_params, nb::arg("rows"), nb::arg("delta"), nb::arg("eta"),
           nb::arg("removal_bound_sq"), Release());
     m.def("bkz_reduce", &bkz_reduce, nb::arg("rows"), nb::arg("block_size"), nb::arg("delta"), nb::arg("max_tours"),
-          nb::arg("max_nodes"), Release());
+          nb::arg("max_nodes"), nb::arg("prune") = std::vector<double>{}, Release());
     m.def("enumerate_lattice", [](const Rows& basis, std::optional<std::vector<Expr>> target, const Expr& radius_sq,
-                                  long max_count, long max_nodes) {
-              return enumerate_lattice(basis, target ? &*target : nullptr, radius_sq, max_count, max_nodes);
+                                  long max_count, long max_nodes, const std::vector<double>& prune, long trials,
+                                  long preprocess, unsigned long seed) {
+              return enumerate_lattice(basis, target ? &*target : nullptr, radius_sq, max_count, max_nodes, prune,
+                                       trials, preprocess, seed);
           },
           nb::arg("basis"), nb::arg("target").none(), nb::arg("radius_sq"), nb::arg("max_count"), nb::arg("max_nodes"),
-          Release());
+          nb::arg("prune") = std::vector<double>{}, nb::arg("trials") = 1, nb::arg("preprocess") = 0,
+          nb::arg("seed") = 0, Release());
     m.def("hermite_decomposition", &hermite_decomposition, nb::arg("rows"), nb::arg("transform") = true, Release(),
           "{U, H} (or {H} without transform): the Hermite normal form H of an integer matrix and unimodular U.A = H.");
     m.def("find_integer_relation", [](const std::vector<Expr>& values, long digits, const Expr& max_coeff) {

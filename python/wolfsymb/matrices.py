@@ -993,7 +993,7 @@ def matrix_det(matrix, *, assumptions=None, report=False):
 
 
 def lattice_reduce(matrix, *, transformation=False, method="flint", delta=None, eta=None, column_weights=None,
-                   removal_bound=None, bkz=None, bkz_tours=None, bkz_max_nodes=10**6):
+                   removal_bound=None, bkz=None, bkz_tours=None, bkz_max_nodes=10**6, bkz_pruning="auto"):
     """FLINT LLL of an integer row lattice; optionally return (basis, U), basis=U*A.
 
     method="textbook": exact LLL with delta 3/4 (Cohen 2.6.3), the basis Mathematica's LatticeReduce gives in most
@@ -1009,7 +1009,9 @@ def lattice_reduce(matrix, *, transformation=False, method="flint", delta=None, 
     enumeration) when that is shorter by the factor sqrt(delta) (default 0.99), until a tour changes nothing or after
     bkz_tours tours. A block search past bkz_max_nodes nodes keeps its best vector so far. Larger beta gives shorter
     vectors at exponential cost: 10-20 is quick, 30-40 slow in high dimension. column_weights apply as for LLL;
-    removal_bound does not combine with bkz.
+    removal_bound does not combine with bkz. bkz_pruning: "auto" (linear pruning from block size 30 on, none
+    below), "none", "linear" or a list of pruning coefficients (see short_vectors); pruned block searches, as in
+    BKZ 2.0, find a short vector most of the time at a fraction of the cost.
 
     At most 1024 rows, 4096 columns and 65536 bits per entry. Exact verification checks
     U*A and det(U)=+-1. A foreign FLINT call is not cooperatively interruptible.
@@ -1027,7 +1029,9 @@ def lattice_reduce(matrix, *, transformation=False, method="flint", delta=None, 
             tours = 0 if bkz_tours is None else int(bkz_tours)
             if tours < 1 and bkz_tours is not None:
                 raise UnsupportedDomainError("lattice_reduce: bkz_tours must be positive")
-            bkz_options = (int(bkz), tours, int(bkz_max_nodes))
+            if isinstance(bkz_pruning, str) and bkz_pruning == "auto":
+                bkz_pruning = "linear" if bkz >= 30 else None
+            bkz_options = (int(bkz), tours, int(bkz_max_nodes), _pruning(bkz_pruning, "bkz_pruning"))
         return _lattice_reduce_params(matrix, transformation, delta, eta, column_weights, removal_bound, bkz_options)
     # Native LLL already validates shape, integer domain, bit limits and its
     # exact lattice certificate. Dense inputs need no sparse round trip.
@@ -1079,8 +1083,8 @@ def _lattice_reduce_params(matrix, transformation, delta, eta, column_weights, r
             raise UnsupportedDomainError("lattice_reduce: removal_bound must be positive")
         bound_sq = api.number(b * b * lcm * lcm)
     if bkz_options is not None:
-        beta, tours, nodes = bkz_options
-        basis, u = api._core.bkz_reduce(scaled, beta, 0.99 if delta is None else float(delta), tours, nodes)
+        beta, tours, nodes, prune = bkz_options
+        basis, u = api._core.bkz_reduce(scaled, beta, 0.99 if delta is None else float(delta), tours, nodes, prune)
     else:
         basis, u = api._core.lattice_reduce_params(scaled, 0.99 if delta is None else float(delta),
                                                    0.51 if eta is None else float(eta), bound_sq)
@@ -1130,31 +1134,74 @@ def _enumeration_basis(lattice):
     return _integer_rows(lattice, "lattice enumeration")
 
 
-def short_vectors(lattice, radius, *, max_count=1000, max_nodes=10**8, coefficients=False):
+LINEAR_PRUNING_STEPS = 64
+
+
+def _pruning(pruning, what="pruning"):
+    """Pruning coefficients for the native enumeration: [] for none, a step approximation of the line for
+    "linear" (rounded up, so at least as permissive), or the given list."""
+    if pruning is None or (isinstance(pruning, str) and pruning == "none"):
+        return []
+    if isinstance(pruning, str):
+        if pruning != "linear":
+            raise UnsupportedDomainError(f'{what} must be None, "none", "linear" or a list of coefficients')
+        return [(j + 1) / LINEAR_PRUNING_STEPS for j in range(LINEAR_PRUNING_STEPS)]
+    try:
+        p = [float(_exact_rational(x, "a pruning coefficient")) if not isinstance(x, float) else x for x in pruning]
+    except TypeError:
+        raise UnsupportedDomainError(f'{what} must be None, "none", "linear" or a list of coefficients') from None
+    if not p or any(not 0 < x <= 1 for x in p) or any(b < a for a, b in zip(p, p[1:])) or p[-1] != 1:
+        raise UnsupportedDomainError(f"{what}: coefficients must be nondecreasing in (0, 1] and end with 1")
+    return p
+
+
+def _enumeration_options(pruning, trials, preprocess, seed):
+    if isinstance(trials, bool) or not isinstance(trials, int) or trials < 1:
+        raise UnsupportedDomainError("trials must be a positive integer")
+    if preprocess is None:
+        preprocess = 0
+    if isinstance(preprocess, bool) or not isinstance(preprocess, int) or preprocess < 0 or preprocess == 1:
+        raise UnsupportedDomainError("preprocess is None or a BKZ block size >= 2")
+    return _pruning(pruning), int(trials), int(preprocess), int(seed)
+
+
+def short_vectors(lattice, radius, *, max_count=1000, max_nodes=10**8, coefficients=False, pruning=None, trials=1,
+                  preprocess=None, seed=0):
     """The nonzero vectors v of the row lattice with |v| <= radius, one of each pair +-v, shortest first.
 
     Schnorr-Euchner enumeration after LLL, with exact norms; at most max_count vectors (the shortest ones: the
-    radius shrinks once more are found). Raises past max_nodes search nodes. coefficients=True also returns the
-    integer coefficients c with v = c.lattice.
+    radius shrinks once more are found). Raises past max_nodes search nodes (all trials together). coefficients=True
+    also returns the integer coefficients c with v = c.lattice.
+
+    Pruning (Gama-Nguyen-Regev): pruning="linear" bounds the projected squared norm of the top d of k levels by
+    d/k times the radius squared; a list p_0..p_{L-1} (nondecreasing, last 1) uses p[ceil(d L / k) - 1]. A pruned
+    search is far cheaper but may miss vectors; trials=N repeats it on N re-randomized bases (random unimodular
+    transforms, then reduction; seed fixes them) and merges the results, which is extreme pruning. preprocess=beta
+    BKZ-reduces each basis with block size beta first (LLL otherwise). Without pruning the result is complete.
     """
     r = _exact_rational(radius, "radius")
     if r < 0:
         raise UnsupportedDomainError("short_vectors: the radius must be non-negative")
+    options = _enumeration_options(pruning, trials, preprocess, seed)
     vs, cs = api._core.enumerate_lattice(_enumeration_basis(lattice), None, api.number(r * r), int(max_count),
-                                         int(max_nodes))
+                                         int(max_nodes), *options)
     return (vs, cs) if coefficients else vs
 
 
-def closest_vector(lattice, target, *, radius=None, max_nodes=10**8, coefficients=False):
+def closest_vector(lattice, target, *, radius=None, max_nodes=10**8, coefficients=False, pruning=None, trials=1,
+                   preprocess=None, seed=0):
     """(v, |v - target|^2): a lattice vector closest to the rational target, by Schnorr-Euchner enumeration.
 
     Without a radius the search starts from Babai's nearest-plane point, so the closest vector is always found (at
     exponential cost in the dimension in the worst case; max_nodes bounds it). With a radius, None is returned when
-    no lattice vector lies within it. coefficients=True adds c with v = c.lattice.
+    no lattice vector lies within it. coefficients=True adds c with v = c.lattice. pruning, trials, preprocess and
+    seed as for short_vectors: with pruning the result is the closest vector found (at least as close as Babai's
+    point when there is no radius), not necessarily the closest one.
     """
     t = [api.number(_exact_rational(x, "a target entry")) for x in target]
     r_sq = api.number(-1) if radius is None else api.number(_exact_rational(radius, "radius") ** 2)
-    vs, cs = api._core.enumerate_lattice(_enumeration_basis(lattice), t, r_sq, 1, int(max_nodes))
+    options = _enumeration_options(pruning, trials, preprocess, seed)
+    vs, cs = api._core.enumerate_lattice(_enumeration_basis(lattice), t, r_sq, 1, int(max_nodes), *options)
     if not vs:
         return None
     v = vs[0]

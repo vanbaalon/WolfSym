@@ -44,15 +44,22 @@ std::vector<Rows> lattice_reduce_params(const Rows& a, double delta, double eta,
 // unimodular gcd row operations and LLL of the leading rows. Tours stop when one changes nothing, or after
 // max_tours (0: no limit). A block search past max_nodes keeps its best vector so far. Returns {B, U} with B = U.A,
 // zero rows (dependent input rows) first as in LLL.
-std::vector<Rows> bkz_reduce(const Rows& a, long block_size, double delta, long max_tours, long max_nodes);
+// prune: pruning coefficients for the block searches (see enumerate_lattice; empty: none).
+std::vector<Rows> bkz_reduce(const Rows& a, long block_size, double delta, long max_tours, long max_nodes,
+                             const std::vector<double>& prune = {});
 
 // Schnorr-Euchner enumeration on the row lattice of the integer basis L (reduced first by LLL). short: all nonzero
 // lattice vectors v with |v|^2 <= radius_sq, one of each pair +-v. close: the lattice vectors v with
 // |v - target|^2 <= radius_sq (target rational, length n). Returns {vectors, coefficients} with v = coefficients.L,
 // sorted by exact squared norm or distance; at most max_count of them. A negative radius_sq (close vectors only)
 // means the squared distance of Babai's nearest-plane point, so the closest vector is always found. Throws past
-// max_nodes enumeration nodes. Floating-point pruning has a relative slack of 1e-9; every result is checked exactly.
+// max_nodes enumeration nodes (in all trials). Floating-point bounds have a relative slack of 1e-9; every result is
+// checked exactly. The basis is LLL-reduced, or BKZ-reduced with block size preprocess when that is at least 2.
+// Pruning (Gama-Nguyen-Regev): coefficients p_0..p_{L-1}, nondecreasing in (0, 1] with p_{L-1} = 1; the projected
+// squared norm of the top d of k levels must stay below p[ceil(d L / k) - 1] times the radius. Pruned searches may
+// miss vectors; trials > 1 repeats the search on re-randomized, re-reduced bases (seeded) and merges the results.
 std::vector<Rows> enumerate_lattice(const Rows& basis, const std::vector<Expr>* target, const Expr& radius_sq,
-                                    long max_count, long max_nodes);
+                                    long max_count, long max_nodes, const std::vector<double>& prune = {},
+                                    long trials = 1, long preprocess = 0, unsigned long seed = 0);
 
 }  // namespace wolfsymb
