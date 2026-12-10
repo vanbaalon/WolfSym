@@ -169,4 +169,23 @@ SeriesResult series_from_expr_like(const Expr& e, const SeriesResult& like) {
     return s;
 }
 
+SeriesResult series_from_expr_for_product(const Expr& e, const SeriesResult& like) {
+    SeriesResult s = series_from_expr_like(e, like);
+    if (is_zero(e)) return s;
+    long va = std::min(like.valuation(), like.end);
+    long span = like.end - va;  // the relative precision to keep
+    Expr point = like.at_infinity ? like.var.ctx()->zero() : like.point;
+    // a factor whose expansion so far has no known term: look deeper (bounded)
+    for (int k = 0; k < 6 && s.valuation() >= s.end; ++k) {
+        long deeper = s.end + (span + 1) * (2L << k);
+        s = series(e, like.var, point, like.at_infinity, Num(deeper - 1, (unsigned long)s.den));
+    }
+    if (s.valuation() >= s.end) return s;
+    long den = std::lcm(like.den, s.den);
+    long need = span * (den / like.den) + s.valuation() * (den / s.den);   // the end needed, in units 1/den
+    if (s.end * (den / s.den) < need)
+        s = series(e, like.var, point, like.at_infinity, Num(need - 1, (unsigned long)den));
+    return s;
+}
+
 }  // namespace wolfsymb

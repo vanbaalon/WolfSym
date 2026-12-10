@@ -59,6 +59,7 @@ rewriting: Rules and rewriting
 script-language: Scripts: the language
 script-lists: Scripts: lists and structure
 script-math: Scripts: mathematics, matrices and geometry
+script-notebook-compat: Scripts: associations, modular linear algebra, notebook compatibility
 scripts: Scripts (.ws): derivations in FacetIR syntax
 simplification-modulo-zero: Simplification modulo equations and zero recognition
 simplification-radicals-gamma: Radicals and Gamma ratios in simplify

@@ -156,6 +156,7 @@ translates the control structures (`Module`, `Table`, `Do`, `If`, ...) that have
 | Mathematica | Package | Script | Python | Summary |
 |---|---|---|---|---|
 | `Abs` | `WAbs` | `abs` | `abs` | the modulus \|z\|; `wolfsymb.abs(z)` is the same for expressions (and Python's `abs` on Python numbers, so `from wolfsymb import *` leaves `abs(-3)` alone). |
+| `AbsoluteTiming` | `WAbsoluteTiming` | `timed` |  | {seconds, value of e} (wall-clock). |
 | `Accumulate` | `WAccumulate` | `accumulate` |  | the running sums {e1, e1 + e2, e1 + e2 + e3, ...}. |
 | `AiryAi` | `WAiryAi` | `airyAi` | `airyAi` | the Airy functions (entire). |
 | `AiryAiPrime` | `WAiryAiPrime` | `airyAiPrime` | `airyAiPrime` | the Airy functions (entire): their derivatives. |
@@ -176,8 +177,15 @@ translates the control structures (`Module`, `Table`, `Do`, `If`, ...) that have
 | `ArcTanh` | `WArcTanh` | `atanh` | `atanh` | the inverse hyperbolic tangent. |
 | `Arg` | `WArg` | `arg` | `arg` | the principal argument of z, in (−π, π]. |
 | `Array` | `WArray` | `array` |  | the list {f(1), ..., f(n)}. |
+| `ArrayDepth` | `WArrayDepth` | `arrayDepth` |  | the number of levels of the full rectangular array t (0 for a non-list). |
 | `ArrayFlatten` | `WArrayFlatten` | `arrayFlatten` |  | the matrix assembled from a list of rows of matrix blocks. |
+| `ArrayQ` | `WArrayQ` | `arrayQ` |  | true when t is a full rectangular nested list. |
+| `ArrayRules` | `WArrayRules` | `arrayRules` |  | the rules {i, j, ...} -> value of the non-zero entries, then {_, _, ...} -> 0. |
+| `Association` | `WAssociation` | `association` |  | the association <\|k1 -> v1, ...\|>. |
+| `AssociationQ` | `WAssociationQ` | `associationQ` |  | true when e is an association. |
+| `AssociationThread` | `WAssociationThread` | `associationThread` |  | the association k_i -> v_i. |
 | `BarnesG` | `WBarnesG` | `barnesG` | `barnes_g` | Entire Barnes G, G(1)=1 and G(z+1)=Gamma(z)G(z). |
+| `BernoulliB` | `WBernoulliB` | `bernoulliB` |  | the Bernoulli number B_n (B_1 = -1/2). |
 | `BesselI` | `WBesselI` | `besselI` | `besselI` | modified Bessel functions. |
 | `BesselJ` | `WBesselJ` | `besselJ` | `besselJ` | Bessel functions of the first and second kind. |
 | `BesselK` | `WBesselK` | `besselK` | `besselK` | modified Bessel functions. |
@@ -198,6 +206,7 @@ translates the control structures (`Module`, `Table`, `Do`, `If`, ...) that have
 | `Coefficient` | `WCoefficient` | `coefficient` |  | the coefficient of x^n in the expanded e (a polynomial in x). |
 | `CoefficientArrays` | `WCoefficientArrays` | `coefficientArrays` | `coefficient_arrays` | sparse coefficient tensors ordered by total polynomial degree. |
 | `CoefficientList` | `WCoefficientList` | `coefficientList` |  | the list {c0, c1, ..., cn} of coefficients of x^0 ... x^n in e. |
+| `CoefficientRules` | `WCoefficientRules` | `coefficientRules` |  | the rules {e1, ..., ek} -> coefficient of the monomials of p. |
 | `Collect` | `WCollect` | `collect` | `collect` | groups the expanded expression by powers of v, like Mathematica's `Collect[e, v]`. |
 | `Complement` | `WComplement` | `complement` |  | the sorted distinct elements of `all` that occur in none of the other lists. |
 | `ComplexExpand` | `WComplexExpand` | `complexExpand` | `complex_expand` | expands with real defaults and explicit complex-variable exceptions. |
@@ -218,6 +227,7 @@ translates the control structures (`Module`, `Table`, `Do`, `If`, ...) that have
 | `Delete` | `WDelete` | `delete` |  | list without its k-th element (negative k counts from the end). |
 | `DeleteCases` | `WDeleteCases` | `deleteCases` |  | the elements of list that do not match pattern. |
 | `DeleteDuplicates` | `WDeleteDuplicates` | `deleteDuplicates` |  | list with repeated elements removed, keeping the first occurrence of each. |
+| `DeleteDuplicatesBy` | `WDeleteDuplicatesBy` | `deleteDuplicatesBy` |  | l without the elements whose f-value appeared earlier. |
 | `Denominator` | `WDenominator` | `denominator` | `denominator` | the denominator of the canonical rational form: real, integer coefficients, positive leading coefficient. |
 | `DensityPlot` | `WDensityPlot` | `densityPlot` |  | a color map of f(x, y) over the rectangle, with a colorbar. |
 | `Det` | `WDet` | `det` |  | the determinant of a square matrix (a list of rows) or of a metric. |
@@ -247,8 +257,10 @@ translates the control structures (`Module`, `Table`, `Do`, `If`, ...) that have
 | `ExpandAll` | `WExpandAll` | `expand` | `expand` | distributes products and positive integer powers of sums (over Q(i)). |
 | `ExpandNumerator` | `WExpandNumerator` | `expandNumerator` |  | e with the numerator of each rational part expanded, denominator kept as is. |
 | `Exponent` | `WExponent` | `exponent` |  | the highest power of x in the expanded polynomial e (0 for e = 0 or free of x). |
+| `Extract` | `WExtract` | `extract` |  | the part l[[i, j]]. |
 | `Factor` | `WFactor` | `factor` | `factor` | factorisation over Q (over Q(i) when a coefficient is non-real); rational functions factor numerator and denominator. |
 | `Factorial` | `WFactorial` | `factorial` |  | n! for a non-negative integer n; Gamma(n + 1) for a rational n. |
+| `FindIntegerNullVector` | `WFindIntegerNullVector` | `findIntegerNullVector` |  | integers a, not all 0, with a.x = 0 to the precision of x. |
 | `FindMaximum` | `WFindMaximum` | `findMaximum` | `find_maximum` | Find a local maximum candidate with original-objective signs. |
 | `FindMinimum` | `WFindMinimum` | `findMinimum` | `find_minimum` | Find a local stationary candidate and independently check feasibility and tangent curvature. |
 | `FindRoot` | `WFindRoot` | `findRoot` | `find_root` | Solve a local scalar equation or square nonlinear system. |
@@ -268,6 +280,7 @@ translates the control structures (`Module`, `Table`, `Do`, `If`, ...) that have
 | `GraphicsGrid` | `WGraphicsGrid` | `gridPlot` |  | a grid of figures, two columns by default. |
 | `GroebnerBasis` | `WGroebnerBasis` | `groebnerBasis` | `groebner_basis` | the reduced Gröbner basis in degrevlex, sorted by decreasing leading monomial. |
 | `HarmonicNumber` | `WHarmonicNumber` | `harmonicNumber` | `harmonic_number` | H_n or generalized H_n^(r). |
+| `Head` | `WHead` | `headOf` |  | the Mathematica head of e: Plus, Times, Power, List, Integer, Rational, SeriesData, . |
 | `HurwitzZeta` | `WHurwitzZeta` | `hurwitzZeta` | `hurwitz_zeta` | Shifted zeta with Mathematica argument order. |
 | `Hypergeometric0F1` | `WHypergeometric0F1` | `hypergeometric0F1` | `hypergeometric0F1` | the confluent hypergeometric limit function ₀F₁(; b; z) = Σ zᵏ/((b)ₖ k!). |
 | `Hypergeometric0F1Regularized` | `WHypergeometric0F1Regularized` | `hypergeometric0F1Regularized` | `hypergeometric0F1Regularized` | ₀F₁(; b; z)/Γ(b), entire in b and z. |
@@ -283,6 +296,7 @@ translates the control structures (`Module`, `Table`, `Do`, `If`, ...) that have
 | `IntegerPart` | `WIntegerPart` | `truncate` | `truncate` | x rounded towards 0 (Mathematica `IntegerPart`). |
 | `IntegerPartitions` | `WIntegerPartitions` | `integerPartitions` |  | all partitions of n into positive parts, each in decreasing order. |
 | `Integrate` | `WIntegrate` | `integrate` | `integrate` | an antiderivative of f in x (no constant). |
+| `InterpolatingPolynomial` | `WInterpolatingPolynomial` | `interpolatingPolynomial` | `interpolating_polynomial` | the polynomial of degree below n through the values at x = 1, ..., n. |
 | `Intersection` | `WIntersection` | `intersection` |  | the sorted distinct elements common to all the lists. |
 | `Inverse` | `WInverse` | `inverse` |  | the inverse of a square matrix of expressions (a list of rows). |
 | `JacobiAmplitude` | `WJacobiAmplitude` | `jacobiAmplitude` | `jacobiAmplitude` | am(u\|m), the inverse of ellipticF in φ. |
@@ -290,11 +304,17 @@ translates the control structures (`Module`, `Table`, `Do`, `If`, ...) that have
 | `JacobiDN` | `WJacobiDN` | `jacobiDN` | `jacobiDN` | dn(u\|m). |
 | `JacobiSN` | `WJacobiSN` | `jacobiSN` | `jacobiSN` | the Jacobi elliptic function sn(u\|m). |
 | `Join` | `WJoin` | `join` |  | the concatenation of the lists (any number, including none empty). |
+| `Key` | `WKey` | `keyWrap` |  | k as one key in lookup (Mathematica Key[k]); a list k is not a list of keys. |
+| `KeyExistsQ` | `WKeyExistsQ` | `keyExistsQ` |  | true when k is a key of a. |
+| `KeySelect` | `WKeySelect` | `keySelect` |  | the association of the entries whose key satisfies crit. |
+| `KeyValueMap` | `WKeyValueMap` | `keyValueMap` |  | the list {f(k1, v1), f(k2, v2), ...}. |
+| `Keys` | `WKeys` | `keys` |  | the keys of an association (or of a list of rules), in order. |
 | `KroneckerDelta` | `WKroneckerDelta` | `delta` |  | the Kronecker delta of two integers: 1 if equal, else 0. |
 | `LCM` | `WLCM` | `lcm` |  | the least common multiple of integers or rationals. |
 | `Last` | `WLast` | `last` |  | the last element of list (or the last term or factor of a sum or product). |
 | `LatticeReduce` | `WLatticeReduce` | `latticeReduce` | `lattice_reduce` | FLINT LLL reduction of an integer row lattice. |
 | `Length` | `WLength` | `length` |  | the number of elements of a list, or of arguments of an expression (0 for an atom). |
+| `LengthWhile` | `WLengthWhile` | `lengthWhile` |  | the length of the initial run of elements satisfying crit. |
 | `Limit` | `WLimit` | `lim` |  | the limit of f as x approaches a, by `lim[x -> a](f)`. |
 | `LinearSolve` | `WLinearSolve` | `linearSolve` | `linear_solve` | solves A X=B over the exact coefficient field. |
 | `LinearSystemSeries` | `WLinearSystemSeries` | `linearSystemSeries` |  | A complete canonical local Frobenius basis mapped to system coordinates. |
@@ -303,6 +323,7 @@ translates the control structures (`Module`, `Table`, `Do`, `If`, ...) that have
 | `ListPlot` | `WListPlot` | `listPlot` |  | scatter plot of the points. |
 | `Log` | `WLog` | `log` | `log` | the natural logarithm (principal branch, cut along (−∞, 0]). |
 | `LogIntegral` | `WLogIntegral` | `logIntegral` | `logIntegral` | the logarithmic integral li(z) = Ei(log z) = PV∫₀ᶻ dt/log t. |
+| `Lookup` | `WLookup` | `lookup` |  | the value of key in the association a (Missing["KeyAbsent", key] if absent). |
 | `MapAt` | `WMapAt` | `mapAt` |  | list with f applied to its k-th element (negative k counts from the end). |
 | `MapThread` | `WMapThread` | `mapThread` |  | the list {f(l1[1], l2[1], ...), f(l1[2], l2[2], ...), ...}. |
 | `MatchQ` | `WMatchQ` | `matchQ` |  | true when expr matches pattern. |
@@ -326,6 +347,7 @@ translates the control structures (`Module`, `Table`, `Do`, `If`, ...) that have
 | `NullSpace` | `WNullSpace` | `nullSpace` | `null_space` | rows forming a deterministic exact right-nullspace basis. |
 | `Numerator` | `WNumerator` | `numerator` | `numerator` | the numerator of the canonical rational form, with integer coefficients. |
 | `NumericQ` | `WNumericQ` | `numericQ` |  | Script predicate for values that can be evaluated numerically. |
+| `O` | `WO` | `bigO` |  | the zero series O(x^n) (Mathematica O[x]^n); adding it truncates a series. |
 | `OddQ` | `WOddQ` | `oddQ` |  | true if n is an odd integer; false for any non-number. |
 | `Outer` | `WOuter` | `outer` |  | the matrix {{f(a, b) for b in l2} for a in l1}. |
 | `PadLeft` | `WPadLeft` | `padLeft` |  | list padded with 0 on the left (or cut, keeping the last n elements) to length n. |
@@ -341,6 +363,7 @@ translates the control structures (`Module`, `Table`, `Do`, `If`, ...) that have
 | `PolyLog` | `WPolyLog` | `polyLog` | `polyLog` | the polylogarithm Li_s(z) = Σ_{k≥1} zᵏ/kˢ, order first; polyLog(2, z) is the dilogarithm. |
 | `Position` | `WPosition` | `position` |  | the list of the positions {k1, k2, ...} of the parts of expr that match p (a value or a pattern), at every level. |
 | `PowerExpand` | `WPowerExpand` | `powerExpand` | `power_expand` | (x y)^p → x^p y^p, (x^a)^p → x^(a p), log(x y) → log x + log y: identities valid for positive quantities. |
+| `PowerMod` | `WPowerMod` | `powerMod` | `power_mod` | a^b mod m, m positive; negative b uses the inverse. |
 | `Prepend` | `WPrepend` | `prepend` |  | list with x added as a first element. |
 | `Product` | `WProduct` | `product` |  | the product of e for k = a, ..., b. |
 | `Quotient` | `WQuotient` | `quotient` |  | the floor of a/b for integers or rationals. |
@@ -349,16 +372,19 @@ translates the control structures (`Module`, `Table`, `Do`, `If`, ...) that have
 | `Re` | `WRe` | `mmaRe` |  | creates an immediate converted rule. |
 | `Reap` | `WReap` | `reap` |  | list(value of e, list(list(sown values))), the values passed to sow(x) while e ran. |
 | `Refine` | `WRefine` | `refine` | `refine` | applies domain-proved identities without requiring a shorter result. |
+| `ReplacePart` | `WReplacePart` | `replacePart` |  | l with its part i replaced (i an index, {i, j} or {{i, j}, ...}). |
 | `Residue` | `WResidue` | `residue` |  | the residue of f at x = x0: the coefficient of (x - x0)^-1 in its Laurent series. |
 | `Rest` | `WRest` | `rest` |  | list without its first element. |
 | `Reverse` | `WReverse` | `reverse` |  | list in reverse order. |
 | `Riffle` | `WRiffle` | `riffle` |  | list with x inserted between consecutive elements. |
+| `RotateLeft` | `WRotateLeft` | `rotateLeft` |  | l cycled one place left. |
+| `RotateRight` | `WRotateRight` | `rotateRight` |  | l cycled one place right. |
 | `Round` | `WRound` | `round` | `round` | the nearest integer, ties to even: round(5/2) = 2 (as Mathematica's `Round`). |
 | `RowReduce` | `WRowReduce` | `rowReduce` | `row_reduce` | exact reduced row-echelon form with generic domain information. |
 | `Sec` | `WSec` | `sec` | `sec` | the secant 1/cos(z). |
 | `Sech` | `WSech` | `sech` | `sech` | the hyperbolic secant 1/cosh(z). |
 | `Series` | `WSeries` | `series` | `series` | the series of f at x = a with the terms of exponent ≤ n (Mathematica's `Series[f, {x, a, n}]`). |
-| `SeriesCoefficient` | `WSeriesCoefficient` | `seriesCoefficient` | `series_coefficient` | the coefficient of (x - a)^n in the Taylor expansion of e about x = a. |
+| `SeriesCoefficient` | `WSeriesCoefficient` | `seriesCoefficientAt` |  | the coefficient of (x - x0)^n in the truncated series s. |
 | `Show` | `WShow` | `overlayPlot` |  | one figure with the curves of all in a single coordinate system. |
 | `Sign` | `WSign` | `sign` | `sign` | −1, 0 or 1 for real x (not the phase of a complex number). |
 | `Signature` | `WSignature` | `signature` |  | the sign (+1, -1 or 0) of a list of integers read as a permutation. |
@@ -370,6 +396,7 @@ translates the control structures (`Module`, `Table`, `Do`, `If`, ...) that have
 | `Solve` | `WSolve` | `solve` | `solve` | the solutions of a zero-dimensional polynomial system with rational coefficients, as a `Solutions` object. |
 | `Sort` | `WSort` | `sort` |  | list in canonical order: numbers by value, then everything else by printed form. |
 | `Sow` | `WSow` | `sow` |  | records x in the innermost enclosing `reap` and returns x. |
+| `Span` | `WSpan` | `span` |  | the parts i through j, for use as an index in `part`. |
 | `SparseArray` | `WSparseArray` | `sparseArray` |  | an immutable zero-default exact sparse array. |
 | `Sqrt` | `WSqrt` | `sqrt` | `sqrt` | the principal square root z^(1/2) (a power, not a function head). |
 | `StieltjesGamma` | `WStieltjesGamma` | `stieltjesGamma` | `stieltjes_gamma` | the Stieltjes constant γ_n, the coefficients of the Laurent series ζ(s) = 1/(s − 1) + Σ (−1)^n γ_n (s − 1)^n / n!. |
@@ -379,9 +406,11 @@ translates the control structures (`Module`, `Table`, `Do`, `If`, ...) that have
 | `Subsets` | `WSubsets` | `subsets` |  | all sublists (in position order), from the empty one to the whole list. |
 | `Sum` | `WSum` | `sum` |  | the sum of e for k = a, ..., b. |
 | `Take` | `WTake` | `take` |  | the first n elements of list. |
+| `TakeWhile` | `WTakeWhile` | `takeWhile` |  | the longest initial run of elements satisfying crit. |
 | `Tan` | `WTan` | `tan` | `tan` | the tangent function. |
 | `Tanh` | `WTanh` | `tanh` | `tanh` | the hyperbolic tangent. |
 | `Thread` | `WThread` | `thread` |  | f threaded over its list arguments: {f(l1[1], l2[1], ...), ...}; non-list arguments repeat. |
+| `Timing` | `WTiming` | `timed` |  | {seconds, value of e} (wall-clock). |
 | `ToString` | `WToString` | `toString` |  | the text of an expression or list, as printed in a script. |
 | `Together` | `WTogether` | `together` | `together` | the canonical rational form: one fraction, numerator and denominator coprime over Q(i). |
 | `Total` | `WTotal` | `total` |  | the sum of the elements of list (0 for the empty list). |
@@ -390,9 +419,13 @@ translates the control structures (`Module`, `Table`, `Do`, `If`, ...) that have
 | `TrigExpand` | `WTrigExpand` | `trigExpand` | `trig_expand` | sin, cos and tan of sums and integer multiples written through sin and cos of the atoms. |
 | `TrigReduce` | `WTrigReduce` | `trigReduce` | `trig_reduce` | products and powers of sin and cos written as sums of sin and cos of multiple angles. |
 | `TrigToExp` | `WTrigToExp` | `trigToExp` | `trig_to_exp` | sin, cos, tan, sec, csc, cot and their hyperbolic versions written through exp. |
+| `TrueQ` | `WTrueQ` | `trueQ` |  | true when e is provably true; an undecided equation or a symbol is false. |
 | `Tuples` | `WTuples` | `tuples` |  | all lists of n elements chosen from list with repetition, in lexicographic order. |
 | `Union` | `WUnion` | `union` |  | the sorted list of the distinct elements occurring in any of the lists. |
 | `UnitStep` | `WUnitStep` | `unitStep` | `unitStep` | 0 for x < 0 and 1 for x ≥ 0 (unitStep(0) = 1, as Mathematica's `UnitStep`). |
+| `UnitVector` | `WUnitVector` | `unitVector` |  | the n-vector with 1 at position k. |
+| `UnsameQ` | `WUnsameQ` | `!=` |  | binds a value (immutable; a rebinding replaces the name). |
+| `Values` | `WValues` | `values` |  | the values of an association (or of a list of rules), in order. |
 | `Variables` | `WVariables` | `variables` |  | the list of free symbols of e, sorted by name. |
 | `WhittakerW` | `WWhittakerW` | `whittakerW` | `whittaker_w` | Principal Whittaker W via exp(-z/2)*z^(m+1/2)*U(m-k+1/2,1+2*m,z). |
 | `Zeta` | `WZeta` | `zeta` | `zeta` | the Riemann zeta function ζ(s). |

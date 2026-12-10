@@ -83,6 +83,7 @@ if(WOLFSYMB_BUILD_PYTHON)
   target_sources(_core PRIVATE bindings/risch.cpp)  # W10-3: C++ Risch core
   target_sources(_core PRIVATE bindings/eta_packet.cpp)  # eta-series packets, MZV-layer controls
   target_sources(_core PRIVATE bindings/hep.cpp)  # IBP reduction, symbols, intersection numbers, Feynman DEs
+  target_sources(_core PRIVATE bindings/modular.cpp)  # Modulus -> p linear algebra, BernoulliB
   target_link_libraries(_core PRIVATE wolfsymb_core)
   if(APPLE)
     target_link_libraries(_core PRIVATE "-framework Accelerate")

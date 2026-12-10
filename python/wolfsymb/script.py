@@ -1288,6 +1288,12 @@ class Interpreter:
                     if all(isinstance(v, (Expr, int)) for v in vals):
                         return api.function(f.name, len(vals))(*[_num(v) for v in vals])
                     raise ScriptError(f"{f.name} has no definition for these arguments")
+                n = len(f.params)
+                if 0 < n < len(vals) and f.body is not None:
+                    # f(a, b, c) for f(a, b) returning a function or an association: Mathematica's f[a, b][c]
+                    head = self.apply(f, vals[:n], name)
+                    if isinstance(head, UserFunction) or (callable(head) and not isinstance(head, Expr)):
+                        return self.apply(head, vals[n:], name)
                 raise ScriptError(f"{f.name} takes {len(f.params)} argument{'s' if len(f.params) != 1 else ''}, "
                                   f"got {len(vals)}", code="E_ARITY", where={"function": f.name},
                                   hint=f"{f.name}({', '.join(f.params)})")
@@ -1306,7 +1312,7 @@ class Interpreter:
                     return f.cache[key]
             if f.cases:
                 try:
-                    hit = f.cases.get(tuple(_num(v) for v in vals))
+                    hit = f.cases.get(tuple(_case_key(v) for v in vals))
                 except TypeError:
                     hit = None
                 if hit is not None:
@@ -1638,7 +1644,10 @@ def _iterate(it, args, env):
     name, dom = _binder(args[0])
     if dom.get("head") == "range":
         a, b = _range(it, dom, env)
-        values = (api.number(k) for k in range(_ceil_int(a), _floor_int(b) + 1))
+        if isinstance(b, list) and len(dom["args"]) == 2 and _num(a) == 1:
+            values = b      # Mathematica's {i, list} when the list is computed: its elements
+        else:
+            values = (api.number(k) for k in range(_ceil_int(a), _floor_int(b) + 1))
     else:
         values = it.eval(dom, env)
         if not isinstance(values, list):
@@ -1680,6 +1689,13 @@ def _bound_value(v):
         return Fraction(float(api.evaluate(v, backend="arb", digits=30).real))
 
 
+def _case_key(v):
+    """An argument as a key of f's literal cases: lists (f[{1, 0}] = v) become tagged tuples."""
+    if isinstance(v, list):
+        return ("list",) + tuple(_case_key(x) for x in v)
+    return _num(v)
+
+
 def _sp_set_case(it, args, env, attrs):
     """setCase(f(a, b), value): f at the evaluated arguments (a, b) is the evaluated value
     (Mathematica's f[a] = value with non-pattern arguments)."""
@@ -1687,7 +1703,7 @@ def _sp_set_case(it, args, env, attrs):
     if "head" not in lhs:
         raise ScriptError("setCase(f(args), value)")
     name = lhs["head"]
-    key = tuple(_num(it.eval(a, env)) for a in lhs["args"])
+    key = tuple(_case_key(it.eval(a, env)) for a in lhs["args"])
     value = it.eval(rhs, env)
     owner = env.owner(name) if isinstance(env, Scope) else None
     table = owner if owner is not None else it.env
@@ -1710,8 +1726,8 @@ def _closed_form(it, args, env, kind):
     if dom.get("head") != "range":
         return None
     a, b = _range(it, dom, env)
-    if _is_number(a) and _is_number(b) and not (_is_inf(a) or _is_inf(b)):
-        return None
+    if isinstance(b, list) or (_is_number(a) and _is_number(b) and not (_is_inf(a) or _is_inf(b))):
+        return None     # a list bound ({i, list} from Mathematica) is iterated element by element
     from . import summation
     k = api.symbol(name)
     f = _num(it.eval(args[1], Scope(env, {name: k})))
@@ -2019,6 +2035,8 @@ def _sp_set(it, args, env, attrs):
         raise ScriptError("indexed assignment T[i] := ... is a statement, not an expression")
     if "head" in lhs:
         target = env if isinstance(env, Scope) else None
+        if target is not None and getattr(it, "mathematica_globals", False) and target.owner(lhs["head"]) is None:
+            target = None       # Mathematica: f[x_] := ... inside Do/If defines the global f
         it.define(lhs, rhs, target, attrs)
         return None
     raise ScriptError("the left side of := must be a name or f(x, ...)")
@@ -2028,8 +2046,9 @@ def _assign(it, name, value, env):
     owner = env.owner(name) if isinstance(env, Scope) else None
     if owner is not None:
         owner[name] = value
-    elif _global(it, env, name) or not isinstance(env, Scope):
-        it.bind(name, value)
+    elif _global(it, env, name) or not isinstance(env, Scope) or \
+            (getattr(it, "mathematica_globals", False) and not _sealed(env)):
+        it.bind(name, value)      # Mathematica semantics: a name no Module/With/iterator binds is global
     else:
         env[name] = value
     return value
@@ -4546,3 +4565,6 @@ if __name__ == "__main__":
 
 from .hypergeom.system_equations import SCRIPT_FUNCTIONS as _LINEAR_SYSTEM_FUNCTIONS
 BUILTINS.update(_LINEAR_SYSTEM_FUNCTIONS)
+
+from .mmacompat import install as _mmacompat_install   # Mathematica compatibility (A3 bootstrap request)
+_mmacompat_install(BUILTINS, SPECIAL, LIBRARY, _NOT_LISTABLE)

@@ -66,6 +66,7 @@ void bind_zerotest(nb::module_& m);  // bindings/zerotest.cpp
 void bind_simplify_pipeline(nb::module_& m);  // bindings/simplify_pipeline.cpp
 void bind_eta_packet(nb::module_& m);  // bindings/eta_packet.cpp
 void bind_hep(nb::module_& m);  // bindings/hep.cpp
+void bind_modular(nb::module_& m);  // bindings/modular.cpp
 int wolfsymb_display_mode();
 
 namespace {
@@ -655,24 +656,24 @@ NB_MODULE(_core, m) {
             if (nb::isinstance<SeriesResult>(b)) return nb::cast(series_mul(a, nb::cast<SeriesResult>(b)));
             auto e = coerce(b, a.var.ctx());
             if (!e) return nb::borrow(Py_NotImplemented);
-            return nb::cast(series_mul(a, series_from_expr_like(*e, a)));
+            return nb::cast(series_mul(a, series_from_expr_for_product(*e, a)));
         })
         .def("__rmul__", [](const SeriesResult& a, nb::handle b) -> nb::object {
             auto e = coerce(b, a.var.ctx());
             if (!e) return nb::borrow(Py_NotImplemented);
-            return nb::cast(series_mul(series_from_expr_like(*e, a), a));
+            return nb::cast(series_mul(series_from_expr_for_product(*e, a), a));
         })
         .def("__truediv__", [](const SeriesResult& a, nb::handle b) -> nb::object {
             if (nb::isinstance<SeriesResult>(b))
                 return nb::cast(series_mul(a, series_inv(nb::cast<SeriesResult>(b))));
             auto e = coerce(b, a.var.ctx());
             if (!e) return nb::borrow(Py_NotImplemented);
-            return nb::cast(series_mul(a, series_inv(series_from_expr_like(*e, a))));
+            return nb::cast(series_mul(a, series_inv(series_from_expr_for_product(*e, a))));
         })
         .def("__rtruediv__", [](const SeriesResult& a, nb::handle b) -> nb::object {
             auto e = coerce(b, a.var.ctx());
             if (!e) return nb::borrow(Py_NotImplemented);
-            return nb::cast(series_mul(series_from_expr_like(*e, a), series_inv(a)));
+            return nb::cast(series_mul(series_from_expr_for_product(*e, a), series_inv(a)));
         })
         .def("__pow__", [](const SeriesResult& a, long k) { return series_pow(a, k); })
         .def("__repr__", &display_series)
@@ -1006,6 +1007,7 @@ NB_MODULE(_core, m) {
     bind_simplify_pipeline(m);
     bind_eta_packet(m);
     bind_hep(m);
+    bind_modular(m);
 
     m.def("set_display_syntax", [](const std::string& s) {
         if (s == "facet") g_display = 0;

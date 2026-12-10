@@ -108,7 +108,8 @@ recognition is not a general implementation of Wolfram's dynamic symbol resoluti
 User-defined heads remain usable and receive partial diagnostics.
 
 Package imports (`Get`, `Needs`, `ParallelNeeds`), unsupported held/evaluation
-forms, attributes, and timing forms are reported explicitly. Stage 1 does not
+forms and attributes are reported explicitly. `Timing` and `AbsoluteTiming` return
+`{seconds, value}` (both wall-clock, an exact rational to the microsecond). Stage 1 does not
 implement a Wolfram package loader or its complete evaluation model. Compatibility
 rule closures are process-local interpreter values; the JSON report serializes
 source syntax and diagnostics, not executable closures or persistent kernel state.
@@ -148,7 +149,8 @@ nondecreasing variable slots. Repeated contraction reconstructs the polynomial,
 as in the default [CoefficientArrays](https://reference.wolfram.com/language/ref/CoefficientArrays.html)
 convention. Explicit symbol variables and degree at most 30 are supported;
 `Symmetric` and pattern-variable specifications reject. Matrix `Method`,
-`Tolerance`, `Modulus` and numerical precision options are not silently dropped.
+`Tolerance` and numerical precision options are not silently dropped; `Modulus`
+is supported for the four solvers (next section).
 
 `LatticeReduce` uses FLINT LLL for bounded exact integer inputs and verifies
 lattice preservation. Python can also return its unimodular transformation.
@@ -158,6 +160,31 @@ error. General numerical spectra remain Stage 6.
 
 See the [exact matrix guide](reference/guide-exact-matrices.md) for result shapes,
 resource bounds, serialization and API examples.
+
+## Notebook constructs: associations, `Modulus`, series, tensors
+
+Added for converted research notebooks (the A⁽³⁾ Virasoro–Shapiro bootstrap). The script functions are in the
+[notebook compatibility guide](reference/guide-script-notebook-compat.md).
+
+| Mathematica | Behaviour |
+|---|---|
+| `<|k -> v, ...|>`, `Association`, `Lookup` (with `Key[...]`), `AssociationThread`, `KeyValueMap`, `KeyExistsQ`, `KeySelect`, `Keys`, `Values` | Ordered tables with structural keys (`{1, 0}` is one key). `a[k]` looks up (`Missing["KeyAbsent", k]` if absent), `a[k] = v` updates, `f /@ a` maps values, `Normal[a]` gives rules, `Length[a]` counts, `c a` scales values. |
+| `MatrixRank`, `NullSpace`, `RowReduce`, `LinearSolve` with `Modulus -> p` | Exact over GF(p) for a prime p < 2^63 (FLINT `nmod_mat` in C++); lists of rows or `SparseArray`; rational entries are reduced (a denominator divisible by p is an error); composite moduli reject. `NullSpace` lists the last free column first, as Mathematica. A 9270 × 1552 sparse system: about 2–6 s. |
+| `PowerMod`, `ArrayRules` | `PowerMod[a, -1, p]` is the inverse; `ArrayRules` ends with `{_, ...} -> 0`. |
+| `O[x]^n`, `O[x, x0]^n`, `SeriesCoefficient[series, n]`, `ser[[k]]`, `Head[ser]` | Truncated-series arithmetic as in Mathematica: products with exact factors keep the relative order; `Exp`, `Log`, `Sqrt`, `Sin`, `Cos`, `Sinh`, `Cosh` of a series without a pole; coefficients at or beyond the order are `Indeterminate`; parts follow `SeriesData[x, x0, {c...}, nmin, nmax, den]`. |
+| `BernoulliB[n]`, `BernoulliB[n, x]`, `CoefficientRules`, `Exponent[p, x, List]`, `InterpolatingPolynomial` | Exact; `CoefficientRules` in decreasing lexicographic order (also `"DegreeLexicographic"`, `"DegreeReverseLexicographic"`). |
+| `Outer`, `Transpose[t, perm]`, `Reverse[t, levels]`, `ReplacePart`, `UnitVector`, `DeleteDuplicatesBy`, `Extract`, `RotateLeft`/`RotateRight`, `TakeWhile`, `LengthWhile`, `ArrayQ`, `ArrayDepth`, `MapAt[f, l, {All, k}]`, `l[[a ;; b]]`, `l[[Sequence @@ idx]]`, `f[{##}] &` | Nested lists of any depth; `Outer` goes to the full depth of its lists. |
+| `FindIntegerNullVector`, `Rationalize[x, dx]`, `LatticeReduce` | Integer relations by LLL (C++) at the precision of the input; the last non-zero entry is made positive. `Rationalize` with a tolerance works on exact rationals too (decimals are exact in conversion). `LatticeReduce` returns an LLL-reduced basis that can differ from Mathematica's. |
+| `TrueQ`, `x =!= y`, `ToString[e, InputForm]`, definitions with `x_ : default` | As in Mathematica. |
+
+Evaluation rules that converted notebooks rely on: in the bridge session an assignment to a name that no
+`Module`, `With` or iterator binds is global (also inside `If`, `Do`, `AbsoluteTiming`); `{i, list}` iterates a
+computed list; `f[a][b]` with `f[a]` returning a function or an association applies it; `f[{1, 0}] = v` stores a
+value for a list argument; `Simplify` and the other algebraic operations act on both sides of a rule.
+
+Known limits: strings are not expression atoms, so an undefined head applied to a string (`av["F0"]`) or to a
+list (`f[{1, 2}]`) is an error (defined functions and association keys accept both); numerical (ball)
+arithmetic inside nested lists is partial; there is no binary transfer for the LibraryLink functions yet.
 
 ## Reproducible fixtures
 

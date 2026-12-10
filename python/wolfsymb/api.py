@@ -1916,6 +1916,10 @@ def run(text: str, dialect: str | None = None, symbols: Mapping[str, Expr] | Non
     Mathematica: ``Series[f, {x, 0, 4}]``, ``Limit[f, x -> Infinity]``,
     ``Normal[...]``, ``Expand[...]``, ``N[e, 30]``, ``D[f, x]``.
     Returns an expression, a Series, a limit value or a Ball.
+
+    This is the single-expression C++ evaluator (also behind ``WolfSymbRun``/``WSSeries`` in Mathematica): it
+    has no definitions or patterns. Whole Mathematica programs (``f[n_] := ...``, ``Module``, associations) run in
+    ``wolfsymb.mathematica_bridge.Session().eval(text)``, the session of ``WolfSymb[...]`` in the package.
     """
     if dialect is None:
         dialect = "mathematica" if _syntax == "mathematica" else "surface"

@@ -76,6 +76,9 @@ SeriesResult series_inv(const SeriesResult& a);
 SeriesResult series_pow(const SeriesResult& a, long k);
 SeriesResult series_diff(const SeriesResult& a);  // d/dx
 SeriesResult series_from_expr_like(const Expr& e, const SeriesResult& like);
+// e expanded deep enough to multiply (or divide) `like` without losing its relative precision: a factor of
+// valuation v needs terms through like.end - like.valuation() + v (Mathematica: Series[f] x^-2 x^2 keeps its order).
+SeriesResult series_from_expr_for_product(const Expr& e, const SeriesResult& like);
 // The inverse function's series (Mathematica's InverseSeries): for
 // s = b0 + b1 (x - a) + ... with b1 != 0, the series of x as a function of
 // `var` at b0, to the same relative order. Numeric coefficients use FLINT's

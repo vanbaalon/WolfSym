@@ -151,6 +151,8 @@ def to_mathematica_text(v, figure_dir=None) -> str:
         digits = max(len(v.real.lstrip("-").replace(".", "").lstrip("0")), 2)
         re = f"{v.real}`{digits}"
         return re if v._im == 0 else f"({re} + {v.imag}`{digits}*I)"
+    if hasattr(v, "mathematica_text"):      # associations, Key[...], verbatim forms (wolfsymb.mmacompat)
+        return v.mathematica_text(lambda x: to_mathematica_text(x, figure_dir))
     kind = type(v).__name__
     if kind == 'NumericValue':
         from decimal import Decimal
@@ -208,13 +210,22 @@ def to_mathematica_text(v, figure_dir=None) -> str:
 
 def _series(s) -> str:
     """A truncated series as Normal + O[x]^n (Mathematica reads it back as SeriesData)."""
+    from fractions import Fraction
     from . import api
-    text = str(s)
-    if "O(" not in text:
+    r = s.remainder_exponent
+    if r is None:
         return api.to_mathematica(s.normal())
-    order = text[text.rindex("O(") + 2:].rstrip(")")
-    base, _, power = order.partition("^")
-    return f"{api.to_mathematica(s.normal())} + O[{base}]^{power or 1}"
+    var = api.to_mathematica(s.var)
+    point = api.to_mathematica(s.point) if not getattr(s, "at_infinity", False) else None
+    if point is None:
+        text = str(s)       # at infinity: O[x]^n in 1/x, as the kernel prints it
+        order = text[text.rindex("O(") + 2:].rstrip(")")
+        base, _, power = order.partition("^")
+        return f"{api.to_mathematica(s.normal())} + O[{base}]^{power or 1}"
+    r = Fraction(r)
+    o = f"O[{var}]" if point == "0" else f"O[{var}, {point}]"
+    return f"{api.to_mathematica(s.normal())} + {o}^({r.numerator}/{r.denominator})" if r.denominator != 1 \
+        else f"{api.to_mathematica(s.normal())} + {o}^{r.numerator}"
 
 
 class Session:
@@ -225,6 +236,7 @@ class Session:
         self.out = io.StringIO()
         self.it = Interpreter(self.out, echo=True)
         self.it.echo_source = False
+        self.it.mathematica_globals = True     # assignments to names no Module/With binds are global
         self.figure_dir = None
 
     def eval(self, text: str) -> dict:

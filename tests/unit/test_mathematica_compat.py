@@ -63,7 +63,7 @@ def test_nonconvergence(source, reason):
     "Map[System`UnknownStageOneBuiltin,{1,2}]",
     "Hold[Print[1]]",
     "HoldComplete[x]",
-    "Timing[1+1]",
+    "Monitor[1+1, x]",
     "Integrate[x,x,System`Rule[System`GenerateConditions,False]]",
     'Plot[x,{x,0,1},PlotLabel:>"label"]',
     'Needs["xAct`"]',
@@ -79,6 +79,11 @@ def test_unsupported_semantics_are_retained_and_rejected(source):
     assert all(d["where"]["source"] == "fixture.m" for d in report["diagnostics"])
     reply = Session().eval(source)
     assert reply["error"]["code"] == "E_MMA_COMPAT"
+
+
+def test_timing_returns_seconds_and_value():
+    reply = Session().eval("Last[Timing[1+1]]")
+    assert reply["ok"] and reply["output"] == "2"
 
 
 def test_pv_retained_in_intermediate_tree():

@@ -141,6 +141,18 @@ _SAME.update({"LinearSolve": "linearSolve", "NullSpace": "nullSpace", "MatrixRan
               "RowReduce": "rowReduce", "CoefficientArrays": "coefficientArrays", "SparseArray": "sparseArray",
               "MatrixPower": "matrixPower", "LatticeReduce": "latticeReduce"})
 _SAME.update({'LinearSystemValue':'linearSystemValue','LinearSystemSeries':'linearSystemSeries'})
+# Mathematica compatibility for converted notebooks (python/wolfsymb/mmacompat.py)
+_SAME.update({"Association": "association", "Lookup": "lookup", "Key": "keyWrap", "AssociationThread": "associationThread",
+              "KeyValueMap": "keyValueMap", "KeyExistsQ": "keyExistsQ", "KeySelect": "keySelect", "Keys": "keys",
+              "Values": "values", "AssociationQ": "associationQ", "ArrayRules": "arrayRules", "BernoulliB": "bernoulliB",
+              "CoefficientRules": "coefficientRules", "InterpolatingPolynomial": "interpolatingPolynomial",
+              "ReplacePart": "replacePart", "UnitVector": "unitVector", "DeleteDuplicatesBy": "deleteDuplicatesBy",
+              "Extract": "extract", "RotateLeft": "rotateLeft", "RotateRight": "rotateRight",
+              "FindIntegerNullVector": "findIntegerNullVector", "PowerMod": "powerMod", "Head": "headOf",
+              "UnsameQ": "!=", "TrueQ": "trueQ", "Span": "span",
+              "LengthWhile": "lengthWhile", "TakeWhile": "takeWhile", "ArrayQ": "arrayQ", "ArrayDepth": "arrayDepth"})
+_FUNCTION_ARGS.update({"KeyValueMap": [0], "KeySelect": [1], "DeleteDuplicatesBy": [1], "LengthWhile": [1],
+                       "TakeWhile": [1]})
 # Options are recognized only at option positions of the named operation. Rule
 # data in ReplaceAll, lists and user functions must never be mistaken for options.
 _OPTION_START = {h: 1 for h in ("Simplify", "FullSimplify", "Refine", "FunctionExpand", "ComplexExpand", "N")}
@@ -157,6 +169,8 @@ _OPTION_CONTRACTS = {"FunctionExpand": {"Assumptions": "scoped_assumptions"}, "S
                      "Solve": {"Assumptions": "scoped_assumptions"},
                      "Integrate": {"Assumptions": "scoped_assumptions"},
                      "ReplaceRepeated": {"MaxIterations": "iteration_limit"}}
+for _h in ("LinearSolve", "NullSpace", "MatrixRank", "RowReduce"):
+    _OPTION_CONTRACTS[_h] = {"Modulus": "modulus"}
 _OPTION_CONTRACTS['FindRoot']={name:'numeric_option' for name in ('WorkingPrecision','AccuracyGoal','PrecisionGoal','MaxIterations')}
 _OPTION_CONTRACTS['Interpolation']={'InterpolationOrder':'numeric_option'}
 _DISPLAY_OPTIONS = set("ImageSize PlotRange PlotStyle AxesLabel PlotLegends Frame Background PlotLabel "
@@ -168,8 +182,8 @@ _IDENTITY = {"MatrixForm", "TableForm", "Short", "Shallow", "Quiet", "Timing", "
              "Labeled", "Tooltip", "Defer", "Activate", "Inactivate"}
 _HELD = {"Hold", "HoldForm", "HoldComplete", "Unevaluated", "Evaluate", "Defer", "Activate", "Inactivate",
          "Inactive", "SetAttributes", "SetOptions", "OptionsPattern", "OptionValue", "UpSet", "UpSetDelayed",
-         "Timing", "AbsoluteTiming", "Monitor", "EchoFunction"}
-_IDENTITY -= _HELD
+         "Monitor", "EchoFunction"}
+_IDENTITY -= _HELD | {"Timing", "AbsoluteTiming"}
 # statements a script does not need (session management)
 _SKIP = {"Needs", "Get", "SetDirectory", "Off", "On", "SetAttributes",
          "Protect", "Unprotect", "SetOptions", "ParallelNeeds", "LaunchKernels", "DistributeDefinitions",
@@ -353,6 +367,8 @@ def conv(t, ctx=None):
         return nintegrate_(args)
     if head in ('NDSolve','NDSolveValue'):
         return ndsolve_(args,value=head=='NDSolveValue')
+    if head in ("Timing", "AbsoluteTiming") and len(args) == 1:
+        return C("timed", conv(args[0]))      # {seconds, value}
     if head in _HELD:
         return _unsupported(head, t, "held/evaluation-sensitive semantics are not implemented", "evaluation")
     if head in ("Get", "Needs", "ParallelNeeds"):
@@ -370,6 +386,20 @@ def conv(t, ctx=None):
         return C("total" if head == "Plus" else "timesList", C("list", S(ident(args[0]["value"]))))
     if head == "Plus":
         return plus(args)
+    if head == "Power" and args[0].get("head", "").removeprefix("System`") == "O" and len(args) == 2:
+        o = args[0]["args"]          # O[x]^n, O[x, x0]^n: the zero series with remainder O((x - x0)^n)
+        return C("bigO", conv(o[0]), conv(args[1]), *[conv(a) for a in o[1:2]])
+    if head == "SeriesCoefficient" and len(args) == 2 and args[1].get("head") != "List":
+        return C("seriesCoefficientAt", conv(args[0]), conv(args[1]))   # the coefficient of a SeriesData
+    if head == "O" and 1 <= len(args) <= 2:
+        return C("bigO", conv(args[0]), I_(1), *[conv(a) for a in args[1:2]])
+    if head == "Outer" and len(args) >= 3 and args[0].get("atom") == "sym" and \
+            (args[0]["value"] in _SAME or args[0]["value"] in _SPECIAL):
+        # Outer[Times, a, b]: f takes one argument per list
+        params = [f"s{k}" for k in range(1, len(args))]
+        body = conv({"head": args[0]["value"], "args": [S(q) for q in params]})
+        lam = C("lam", *[C("binder", S(q), S("_")) for q in params], body)
+        return C("outer", lam, *[conv(a) for a in args[1:]])
     if head == "Power" and args[0] == S("E"):
         return C("exp", conv(args[1]))
     if head in _OPTION_START:
@@ -430,6 +460,12 @@ def conv(t, ctx=None):
                 value = a["args"][1]
                 if action == "scoped_assumptions":
                     return C("assuming", conv(value), conv({"head": head, "args": kept}))
+                if action == "modulus":
+                    names_mod = {"LinearSolve": "linearSolveMod", "NullSpace": "nullSpaceMod",
+                                 "MatrixRank": "matrixRankMod", "RowReduce": "rowReduceMod"}
+                    if len(kept) != (2 if head == "LinearSolve" else 1):
+                        return _unsupported(head, t, "unsupported matrix operation signature", "evaluation")
+                    return C(names_mod[head], *[conv(a) for a in kept], conv(value))
                 if action == "iteration_limit":
                     if value.get("atom") != "int" or not 0 <= int(value["value"]) <= 1000000:
                         return _unsupported(head, t, "MaxIterations requires an integer from 0 to 1000000", "option")
@@ -653,6 +689,8 @@ def conv_apply(h, args):
         inner = conv(h)
         if inner.get("head") and inner["head"] not in _SAME.values():
             return C(inner["head"], *inner["args"], *[conv(a) for a in args])
+        if inner.get("head") and len(args) == 1:
+            return C("apply", inner, conv(args[0]))      # Association[...][key], Lookup-style application
     if h.get("head") == "Call":
         inner = conv_apply(h["args"][0], h["args"][1:])
         if "head" in inner:
@@ -828,7 +866,35 @@ def _needs_metas(lhs) -> bool:
 _meta_params = []
 
 
+def _optional_split(lhs):
+    """f[a_, b_ : d] -> (f[a_, b_], [(f[a_], f[a, d])]): the full definition and the shorter arities."""
+    args = lhs.get("args", [])
+    k = len(args)
+    while k and args[k - 1].get("head") == "Optional" and len(args[k - 1]["args"]) == 2:
+        k -= 1
+    if k == len(args) or any(_has_optional(a) for a in args[:k]):
+        return None
+    full = [a["args"][0] if j >= k else a for j, a in enumerate(args)]
+    names = [_strip_patterns(a) for a in full]
+    defaults = [a["args"][1] for a in args[k:]]
+    shorter = []
+    for n in range(k, len(args)):
+        short = {**lhs, "args": full[:n]}
+        shorter.append((short, {"head": lhs["head"], "args": names[:n] + defaults[n - k:]}))
+    return {**lhs, "args": full}, shorter
+
+
+def _has_optional(t):
+    return isinstance(t, dict) and "head" in t and (t["head"] == "Optional" or any(_has_optional(a) for a in t["args"]))
+
+
 def _assignment(lhs, rhs):
+    if isinstance(lhs.get("head"), str) and lhs["head"] not in ("Condition", "Part", "List") and \
+            any(a.get("head") == "Optional" for a in lhs.get("args", [])):
+        split = _optional_split(lhs)
+        if split is not None:
+            full, shorter = split
+            return C("void", _assignment(full, rhs), *[_assignment(sl, sr) for sl, sr in shorter])
     # f[n_] := f[n] = rhs (memoisation): script functions memoise by themselves
     if rhs.get("head") == "Set" and rhs["args"][0] == _strip_patterns(lhs):
         rhs = rhs["args"][1]
@@ -893,6 +959,9 @@ def scoping(args, head="block"):
 
 
 def function(args):
+    if len(args) == 1 and _has_slot_sequence(args[0]):
+        # f[{##}] &: any number of arguments; ## is the list slotSeq, #k is sk
+        return C("seqLam", conv(_replace_slots(_splice_slot_sequence(args[0]))))
     if len(args) == 1:
         body = args[0]
         n = _max_slot(body)
@@ -901,6 +970,38 @@ def function(args):
     params, body = args[0], args[1]
     names = [params] if params.get("atom") == "sym" else params.get("args", [])
     return C("lam", *[C("binder", S(ident(p["value"])), S("_")) for p in names], conv(body))
+
+
+def _has_slot_sequence(t):
+    if not isinstance(t, dict) or "head" not in t or t["head"] == "Function":
+        return False
+    return t["head"] == "SlotSequence" or any(_has_slot_sequence(a) for a in t["args"])
+
+
+def _splice_slot_sequence(t):
+    """{a, ##, b} -> Join[{a}, slotSeq, {b}]; f[a, ##] -> Apply[f, Join[{a}, slotSeq]]."""
+    if not isinstance(t, dict) or "head" not in t or t["head"] == "Function":
+        return t
+    args = [_splice_slot_sequence(a) for a in t["args"]]
+    if not any(a.get("head") == "SlotSequence" for a in args):
+        return {**t, "args": args}
+    if any(a["args"] and a["args"][0] != I_(1) for a in args if a.get("head") == "SlotSequence"):
+        raise Untranslatable("##n with n > 1 is not supported")
+    parts, run = [], []
+    for a in args:
+        if a.get("head") == "SlotSequence":
+            if run:
+                parts.append({"head": "List", "args": run})
+                run = []
+            parts.append(S("slotSeq"))
+        else:
+            run.append(a)
+    if run:
+        parts.append({"head": "List", "args": run})
+    joined = parts[0] if len(parts) == 1 else {"head": "Join", "args": parts}
+    if t["head"] == "List":
+        return joined
+    return {"head": "Apply", "args": [S(t["head"]) if isinstance(t["head"], str) else t["head"], joined]}
 
 
 def _max_slot(t):
@@ -1017,6 +1118,9 @@ def clear(args):
 
 
 def part(args):
+    if len(args) == 2 and args[1].get("head") == "Apply" and args[1]["args"][0] == S("Sequence") \
+            and len(args[1]["args"]) == 2:
+        return C("partAt", conv(args[0]), conv(args[1]["args"][1]))     # e[[Sequence @@ idx]]
     return C("part", *[conv(a) for a in args])
 
 

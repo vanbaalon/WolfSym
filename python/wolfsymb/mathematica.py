@@ -33,7 +33,7 @@ INT = lambda v: {"atom": "int", "value": str(v)}  # noqa: E731
 _OPS = sorted([
     "//.", "/;", "/.", "//", "/@", "@@@", "@@", "@*", "/*", "===", "=!=", "==", "!=", "<=", ">=", "->", ":>",
     ":=", "^:=", "^=", "+=", "-=", "*=", "/=", "++", "--", "&&", "||", "<>", "~~", "**", "...", "..", "=.", ";;",
-    "[[", "::", ">>", "<<",
+    "[[", "::", ">>", "<<", "<|", "|>",
     "+", "-", "*", "/", "^", "=", "<", ">", "!", "&", "@", "~", "?", ";", ",", "(", ")", "[", "]", "{", "}",
     "'", ".", "|", ":",
 ], key=len, reverse=True)
@@ -232,11 +232,11 @@ class _Parser:
     def _span_end(self, k):
         """The token k ahead ends a span operand (a;; or ;; with nothing after)."""
         t = self.toks[self.i + k]
-        return t[0] == "end" or (t[0] == "op" and t[1] in (")", "]", ",", "}", ";", ";;")) or \
+        return t[0] == "end" or (t[0] == "op" and t[1] in (")", "]", ",", "}", "|>", ";", ";;")) or \
             (t[2] == "nl" and self.depth == 0)
 
     def closing(self):
-        return self.at("end") or (self.at("op") and self.peek()[1] in (")", "]", ",", "}"))
+        return self.at("end") or (self.at("op") and self.peek()[1] in (")", "]", ",", "}", "|>"))
 
     def expr(self, min_prec=0):
         left = self.prefix()
@@ -344,8 +344,8 @@ class _Parser:
             return call("Slot", INT(text[1:] or "1"))
         if kind == "blank":
             pat = _blank(text)
-            if self.at("op", ":") and not self.peek()[2]:
-                self.next()       # x_ : default
+            if self.at("op", ":") and self.peek()[2] != "nl":
+                self.next()       # x_:default and x_ : default
                 pat = call("Optional", pat, self.expr(141))
             return pat
         if kind == "out":
@@ -360,6 +360,8 @@ class _Parser:
             return e
         if kind == "op" and text == "{":
             return call("List", *self.args("}"))
+        if kind == "op" and text == "<|":
+            return call("Association", *self.args("|>"))
         raise MathematicaSyntaxError(f"unexpected {text!r}")
 
     def args(self, close):

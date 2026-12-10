@@ -109,6 +109,20 @@ TEST_CASE("series arithmetic and derivative", "[series]") {
     REQUIRE(expand(series_diff(ser("x^x", "0", 2)).truncate()) == S("1 + log(x) + x*log(x) + x*log(x)^2"));
 }
 
+TEST_CASE("an exact factor keeps the relative precision of a series", "[series]") {
+    // (1/(1 - x) + O(x^4)) x^-2 x^2 is known through x^3 (Mathematica's SeriesData times an expression)
+    SeriesResult a = ser("1/(1 - x)", "0", 3);
+    SeriesResult b = series_mul(a, series_from_expr_for_product(S("x^(-2)"), a));
+    REQUIRE(b.end == a.end - 2);
+    SeriesResult c = series_mul(b, series_from_expr_for_product(S("x^2"), b));
+    REQUIRE(c.end == a.end);
+    REQUIRE(c.truncate() == a.truncate());
+    // a factor whose first terms lie beyond the order: x^10 / (1 + x)
+    SeriesResult d = series_mul(a, series_from_expr_for_product(S("x^10/(1 + x)"), a));
+    REQUIRE(d.end == a.end + 10);
+    REQUIRE(d.truncate() == ser("x^10/(1 - x^2)", "0", 13).truncate());
+}
+
 TEST_CASE("Mathematica SeriesData form", "[series]") {
     REQUIRE(print_series(ser("exp(x)/x", "0", 2), "mathematica") == "SeriesData[x, 0, {1, 1, 1/2, 1/6}, -1, 3, 1]");
     REQUIRE(print_series(ser("sqrt(x + x^2)", "0", 1), "mathematica") == "SeriesData[x, 0, {1}, 1, 3, 2]");

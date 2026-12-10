@@ -26,6 +26,7 @@ __all__ = ["PackedMatrix", "packed_matrix", "normal", "SparseArray", "linear_sol
 MAX_DENSE = 100000
 MAX_AXIS = 100000
 MAX_NNZ = 200000
+MAX_SPARSE_ENTRIES = 5000000   # explicit SparseArray input (bootstrap-size systems); MAX_NNZ bounds fill
 # Timing crossover is smaller; retain explicit, readable outputs below 16x16.
 COMPACT_MATRIX_ENTRIES = 256
 
@@ -166,7 +167,7 @@ class SparseArray:
             if k in seen:
                 continue
             seen.add(k)
-            if len(seen) > MAX_NNZ:
+            if len(seen) > MAX_SPARSE_ENTRIES:
                 raise UnsupportedDomainError("sparse entry budget exceeded")
             e = _scalar(v)
             if e != 0:
