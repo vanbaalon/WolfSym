@@ -120,92 +120,86 @@ IntegerRelation find_integer_relation(const std::vector<Expr>& values, long digi
 
 namespace {
 
-// x rounded to the nearest integer, ties to even (Mathematica's Round)
-void round_half_even(fmpz_t q, const fmpq_t x) {
-    fmpq_t h;
-    fmpq_init(h);
-    fmpq_set_si(h, 1, 2);
-    fmpq_add(h, h, x);
-    fmpz_fdiv_q(q, fmpq_numref(h), fmpq_denref(h));
-    if (fmpz_is_one(fmpq_denref(h)) && fmpz_is_odd(q)) fmpz_sub_ui(q, q, 1);   // x + 1/2 an integer: a tie
-    fmpq_clear(h);
-}
-
-// Exact LLL (Cohen, A Course in Computational Algebraic Number Theory, Algorithm 2.6.3) with delta = 3/4 on
-// linearly independent rows b; u collects the row operations. Rational Gram-Schmidt data, updated in place.
+// Exact LLL with delta = 3/4 on linearly independent rows b (Cohen, A Course in Computational Algebraic Number
+// Theory, Algorithm 2.6.7: integral LLL, after de Weger); u collects the row operations. Every quantity is an
+// integer: d[i+1] = det Gram(b_0..b_i) (d[0] = 1) and lambda_kl = d[l+1] mu_kl, so the decisions are those of the
+// rational Algorithm 2.6.3 (|mu| > 1/2 reduces, rounding ties to even like Mathematica's Round; swap when
+// B_k < (3/4 - mu^2) B_{k-1}) and the basis is the same, without a gcd per operation. All divisions are exact.
 void textbook_lll(fmpz_mat_t b, fmpz_mat_t u) {
     const slong m = b->r, n = b->c;
-    std::vector<fmpq> bnv(m), muv(m * m);
-    for (auto& x : bnv) fmpq_init(&x);
-    for (auto& x : muv) fmpq_init(&x);
-    auto BN = [&](slong i) { return &bnv[i]; };
-    auto MU = [&](slong i, slong j) { return &muv[i * m + j]; };
-    fmpq_t t, s, half, q34;
-    fmpz_t qz, acc;
-    fmpq_init(t); fmpq_init(s); fmpq_init(half); fmpq_init(q34); fmpz_init(qz); fmpz_init(acc);
-    fmpq_set_si(half, 1, 2);
-    fmpq_set_si(q34, 3, 4);
+    std::vector<fmpz> dv(m + 1), lv(m * m);
+    for (auto& x : dv) fmpz_init(&x);
+    for (auto& x : lv) fmpz_init(&x);
+    auto D = [&](slong i) { return &dv[i]; };
+    auto L = [&](slong k, slong l) { return &lv[k * m + l]; };
+    fmpz_t t, q, w, tw, lam, bb;
+    fmpz_init(t); fmpz_init(q); fmpz_init(w); fmpz_init(tw); fmpz_init(lam); fmpz_init(bb);
     auto cleanup = scope_exit([&] {
-        for (auto& x : bnv) fmpq_clear(&x);
-        for (auto& x : muv) fmpq_clear(&x);
-        fmpq_clear(t); fmpq_clear(s); fmpq_clear(half); fmpq_clear(q34); fmpz_clear(qz); fmpz_clear(acc);
+        for (auto& x : dv) fmpz_clear(&x);
+        for (auto& x : lv) fmpz_clear(&x);
+        fmpz_clear(t); fmpz_clear(q); fmpz_clear(w); fmpz_clear(tw); fmpz_clear(lam); fmpz_clear(bb);
     });
-    // Gram-Schmidt: mu_ij = (<b_i, b_j> - sum_{k<j} mu_jk mu_ik B_k) / B_j, B_i = |b_i*|^2
+    // integral Gram-Schmidt
+    fmpz_one(D(0));
     for (slong i = 0; i < m; ++i) {
+        if ((i & 7) == 0) check_deadline();
         for (slong j = 0; j <= i; ++j) {
-            fmpz_zero(acc);
-            for (slong c = 0; c < n; ++c) fmpz_addmul(acc, fmpz_mat_entry(b, i, c), fmpz_mat_entry(b, j, c));
-            fmpq_set_fmpz(s, acc);
-            for (slong k = 0; k < j; ++k) {
-                fmpq_mul(t, MU(j, k), MU(i, k));
-                fmpq_submul(s, t, BN(k));
+            fmpz_zero(t);
+            for (slong c = 0; c < n; ++c) fmpz_addmul(t, fmpz_mat_entry(b, i, c), fmpz_mat_entry(b, j, c));
+            for (slong l = 0; l < j; ++l) {
+                fmpz_mul(t, t, D(l + 1));
+                fmpz_submul(t, L(i, l), L(j, l));
+                fmpz_divexact(t, t, D(l));
             }
-            if (j < i) fmpq_div(MU(i, j), s, BN(j));
-            else fmpq_set(BN(i), s);
+            fmpz_set(j < i ? L(i, j) : D(i + 1), t);
         }
     }
+    // b_k -= round(mu_kl) b_l when |mu_kl| > 1/2, i.e. |2 lambda_kl| > d[l+1]
     auto reduce = [&](slong k, slong l) {
-        fmpq_abs(t, MU(k, l));
-        if (fmpq_cmp(t, half) <= 0) return;
-        round_half_even(qz, MU(k, l));
-        for (slong c = 0; c < n; ++c) fmpz_submul(fmpz_mat_entry(b, k, c), qz, fmpz_mat_entry(b, l, c));
-        for (slong c = 0; c < m; ++c) fmpz_submul(fmpz_mat_entry(u, k, c), qz, fmpz_mat_entry(u, l, c));
-        fmpq_set_fmpz(s, qz);
-        fmpq_sub(MU(k, l), MU(k, l), s);
-        for (slong i = 0; i < l; ++i) fmpq_submul(MU(k, i), s, MU(l, i));
+        const fmpz* d = D(l + 1);
+        fmpz_mul_2exp(tw, L(k, l), 1);
+        fmpz_abs(t, tw);
+        if (fmpz_cmp(t, d) <= 0) return;
+        fmpz_add(t, tw, d);                              // round(lambda/d) = floor((2 lambda + d) / 2d)
+        fmpz_mul_2exp(w, d, 1);
+        fmpz_fdiv_qr(q, t, t, w);
+        if (fmpz_is_zero(t) && fmpz_is_odd(q)) fmpz_sub_ui(q, q, 1);   // a tie: to even
+        for (slong c = 0; c < n; ++c) fmpz_submul(fmpz_mat_entry(b, k, c), q, fmpz_mat_entry(b, l, c));
+        for (slong c = 0; c < m; ++c) fmpz_submul(fmpz_mat_entry(u, k, c), q, fmpz_mat_entry(u, l, c));
+        fmpz_submul(L(k, l), q, d);
+        for (slong i = 0; i < l; ++i) fmpz_submul(L(k, i), q, L(l, i));
     };
     auto swap = [&](slong k) {
         fmpz_mat_swap_rows(b, NULL, k, k - 1);
         fmpz_mat_swap_rows(u, NULL, k, k - 1);
-        for (slong j = 0; j < k - 1; ++j) fmpq_swap(MU(k, j), MU(k - 1, j));
-        fmpq_t mk, bb;
-        fmpq_init(mk); fmpq_init(bb);
-        fmpq_set(mk, MU(k, k - 1));
-        fmpq_mul(bb, mk, mk);
-        fmpq_mul(bb, bb, BN(k - 1));
-        fmpq_add(bb, bb, BN(k));                         // B = B_k + mu^2 B_{k-1}
-        fmpq_mul(MU(k, k - 1), mk, BN(k - 1));
-        fmpq_div(MU(k, k - 1), MU(k, k - 1), bb);
-        fmpq_mul(BN(k), BN(k - 1), BN(k));
-        fmpq_div(BN(k), BN(k), bb);
-        fmpq_set(BN(k - 1), bb);
+        for (slong j = 0; j < k - 1; ++j) fmpz_swap(L(k, j), L(k - 1, j));
+        fmpz_set(lam, L(k, k - 1));
+        fmpz_mul(bb, D(k - 1), D(k + 1));
+        fmpz_addmul(bb, lam, lam);
+        fmpz_divexact(bb, bb, D(k));                     // new d[k] = (d[k-1] d[k+1] + lambda^2) / d[k]
         for (slong i = k + 1; i < m; ++i) {
-            fmpq_set(t, MU(i, k));
-            fmpq_set(MU(i, k), MU(i, k - 1));
-            fmpq_submul(MU(i, k), mk, t);                // mu_ik = mu_i,k-1 - mu t
-            fmpq_set(MU(i, k - 1), t);
-            fmpq_addmul(MU(i, k - 1), MU(k, k - 1), MU(i, k));
+            fmpz_set(t, L(i, k));
+            fmpz_mul(w, D(k + 1), L(i, k - 1));
+            fmpz_submul(w, lam, t);
+            fmpz_divexact(L(i, k), w, D(k));             // lambda_ik = (d[k+1] lambda_i,k-1 - lambda t) / d[k]
+            fmpz_mul(w, bb, t);
+            fmpz_addmul(w, lam, L(i, k));
+            fmpz_divexact(L(i, k - 1), w, D(k + 1));     // lambda_i,k-1 = (B t + lambda lambda_ik) / d[k+1]
         }
-        fmpq_clear(mk); fmpq_clear(bb);
+        fmpz_swap(D(k), bb);
     };
     slong k = 1;
     while (k < m) {
         check_deadline();
         reduce(k, k - 1);
-        fmpq_mul(t, MU(k, k - 1), MU(k, k - 1));
-        fmpq_sub(t, q34, t);
-        fmpq_mul(t, t, BN(k - 1));                       // (3/4 - mu^2) B_{k-1}
-        if (fmpq_cmp(BN(k), t) < 0) {
+        // Lovasz: swap when 4 d[k+1] d[k-1] < 3 d[k]^2 - 4 lambda^2
+        fmpz_mul(t, D(k + 1), D(k - 1));
+        fmpz_mul_2exp(t, t, 2);
+        fmpz_mul(w, D(k), D(k));
+        fmpz_mul_ui(w, w, 3);
+        fmpz_mul(tw, L(k, k - 1), L(k, k - 1));
+        fmpz_submul_ui(w, tw, 4);
+        if (fmpz_cmp(t, w) < 0) {
             swap(k);
             k = k > 1 ? k - 1 : 1;
         } else {

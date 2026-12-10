@@ -417,3 +417,57 @@ def test_memory_limit_stops_a_growing_calculation():
     assert info.value.code == "E_BUDGET_MEMORY" and info.value.data["max_bytes"] > 0
     with w.memory_limit(w.resident_memory() + (1 << 30)):
         assert w.matrix_rank([[1, 2], [3, 4]]) == 2
+
+
+def _cohen_263(rows):
+    """Rational LLL (Cohen, Algorithm 2.6.3), delta 3/4, ties rounded to even: the reference for method='textbook'."""
+    from fractions import Fraction as F
+    b = [list(r) for r in rows]
+    m = len(b)
+
+    def gso():
+        mu, big, star = [[F(0)] * m for _ in range(m)], [F(0)] * m, []
+        for i in range(m):
+            v = [F(x) for x in b[i]]
+            for j in range(i):
+                mu[i][j] = sum(p * q for p, q in zip(b[i], star[j])) / big[j]
+                v = [p - mu[i][j] * q for p, q in zip(v, star[j])]
+            star.append(v)
+            big[i] = sum(p * p for p in v)
+        return mu, big
+
+    def red(k, l, mu):
+        if abs(mu[k][l]) > F(1, 2):
+            q = round(mu[k][l])          # Python rounds ties to even
+            b[k] = [p - q * r for p, r in zip(b[k], b[l])]
+            mu[k][l] -= q
+            for i in range(l):
+                mu[k][i] -= q * mu[l][i]
+
+    k = 1
+    while k < m:
+        mu, big = gso()
+        red(k, k - 1, mu)
+        if big[k] < (F(3, 4) - mu[k][k - 1] ** 2) * big[k - 1]:
+            b[k], b[k - 1] = b[k - 1], b[k]
+            k = max(k - 1, 1)
+        else:
+            for l in range(k - 2, -1, -1):
+                red(k, l, mu)
+            k += 1
+    return b
+
+
+def test_textbook_lll_integral_matches_rational_cohen_263():
+    import random
+    rng = random.Random(7)
+    for trial in range(60):
+        m = rng.randint(2, 6)
+        n = m + rng.randint(0, 2)
+        scale = 2 if trial % 3 == 0 else 1          # even entries make rounding ties common
+        while True:
+            a = [[scale * rng.randint(-9, 9) for _ in range(n)] for _ in range(m)]
+            if w.matrix_rank(a) == m:
+                break
+        got = [[int(x) for x in r] for r in w.lattice_reduce(a, method="textbook")]
+        assert got == _cohen_263(a), a
