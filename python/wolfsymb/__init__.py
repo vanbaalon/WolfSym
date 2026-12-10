@@ -65,7 +65,8 @@ from .simpsearch import full_simplify  # larger budget, rule moves and equivalen
 from .matrices import (PackedMatrix, packed_matrix, normal, SparseArray, linear_solve, LinearSolveFunction, row_reduce, matrix_rank,
                        null_space, coefficient_arrays, matrix_power, matrix_dot, matrix_transpose,
                        matrix_det, matrix_inverse, lattice_reduce, independent_rows, CooMatrix,
-                       hermite_decomposition, hermite_normal_form)
+                       hermite_decomposition, hermite_normal_form, howell_form, congruence_kernel, saturate,
+                       integer_kernel, short_vectors, closest_vector, affine_integer_points)
 from .numbertheory import (factor_integer, prime_q, next_prime, prime, prime_pi, divisors, divisor_sigma, euler_phi,
                            moebius_mu, jacobi_symbol, kronecker_symbol, power_mod, chinese_remainder, extended_gcd,
                            integer_digits, continued_fraction, from_continued_fraction, convergents)   # C8

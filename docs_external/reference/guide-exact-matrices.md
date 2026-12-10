@@ -35,3 +35,10 @@ Exact Q(i)(parameters) matrix adapters with direct FLINT rational matrix operati
 - [`lattice_reduce`](lattice_reduce.md) — FLINT LLL reduction of an integer row lattice.
 - [`hermite_decomposition`](hermite_decomposition.md) — the Hermite normal form H of an integer matrix and a unimodular U with U.A = H (Mathematica's HermiteDecomposition).
 - [`hermite_normal_form`](hermite_normal_form.md) — the Hermite normal form of an integer matrix, without the transformation.
+- [`saturate`](saturate.md) — a Z-basis (Hermite form) of span_Q(rows of A) intersected with Z^n, for a rational matrix A.
+- [`congruence_kernel`](congruence_kernel.md) — a Z-basis (Hermite form) of { z in Z^r : z.A = 0 mod m } for an r x c integer matrix A.
+- [`integer_kernel`](integer_kernel.md) — a Z-basis of { z in Z^r : z.A = 0 } (rows).
+- [`howell_form`](howell_form.md) — the Howell form of the integer matrix A over Z/m (its nonzero rows).
+- [`short_vectors`](short_vectors.md) — the nonzero vectors v of the row lattice of L with |v| <= radius, one of each pair +-v, shortest first.
+- [`closest_vector`](closest_vector.md) — (v, |v - target|^2) for a lattice vector v closest to the rational target.
+- [`affine_integer_points`](affine_integer_points.md) — the integer points x = t x0 + sum z_k B_k (t, z_k integers) of an affine family, saturated and LLL-reduced.

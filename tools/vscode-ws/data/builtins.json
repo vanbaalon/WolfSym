@@ -4824,6 +4824,10 @@
     [
      "lattice_reduce(A, method=\"textbook\")",
      "exact LLL with delta 3/4; Mathematica's LatticeReduce (and the converter) use this basis."
+    ],
+    [
+     "lattice_reduce(A, delta=d, eta=e, column_weights=w, removal_bound=b)",
+     "FLINT's LLL with parameters: coordinate j weighted by w_j while reducing (vectors returned unweighted), and only the leading vectors of Gram-Schmidt norm at most b kept."
     ]
    ],
    "example": "latticeReduce({{1,1},{1,-1}})\nlatticeReduce({{1,0,3},{0,1,5}}, \"textbook\")",

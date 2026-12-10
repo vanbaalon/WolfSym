@@ -8,6 +8,9 @@
 >
 > `lattice_reduce(A, method="textbook")`  
 > exact LLL with delta 3/4; Mathematica's LatticeReduce (and the converter) use this basis.
+>
+> `lattice_reduce(A, delta=d, eta=e, column_weights=w, removal_bound=b)`  
+> FLINT's LLL with parameters: coordinate j weighted by w_j while reducing (vectors returned unweighted), and only the leading vectors of Gram-Schmidt norm at most b kept.
 
 *Module:* `wolfsymb`
 
@@ -45,16 +48,44 @@ latticeReduce({{1,0,3},{0,1,5}}, "textbook")
 {{-2, 1, -1}, {-1, 1, 2}}
 ```
 
+### Options
+
+```python
+L = [[1, 0, 0, 1000], [0, 1, 0, 1717], [0, 0, 1, 2223]]
+lattice_reduce(L, column_weights=[1, 1, 1, 10**6])
+```
+```text
+= [[-9, -9, 11, 0], [-134, 113, -27, 0], [61, -42, 5, 1]]
+```
+
+```python
+lattice_reduce(L, column_weights=[1, 1, 1, 10**6], removal_bound=100)
+```
+```text
+= [[-9, -9, 11, 0]]
+```
+
+```python
+lattice_reduce(L, delta=0.75, eta=0.51)
+```
+```text
+= [[1, 2, -2, -12], [11, -9, 2, -7], [-9, -9, 11, 0]]
+```
+
 ## Options
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
 | `transformation` |  | `False` |  |
-| `method` |  | `'flint'` | method="textbook": exact LLL with delta 3/4 (Cohen 2.6.3), the basis Mathematica's LatticeReduce gives in most cases; the default "flint" is FLINT's fmpz_lll (delta 0.99, a stronger reduction). At most 1024 rows, 4096 columns and 65536 bits per entry. |
+| `method` |  | `'flint'` | method="textbook": exact LLL with delta 3/4 (Cohen 2.6.3), the basis Mathematica's LatticeReduce gives in most cases; the default "flint" is FLINT's fmpz_lll (delta 0.99, a stronger reduction). With delta, eta (FLINT defaults 0.99, 0.51), column_weights (positive rationals w_j: coordinate j is multiplied by w_j while reducing, and the returned vectors are unscaled, i.e. |
+| `delta` |  | `None` |  |
+| `eta` |  | `None` |  |
+| `column_weights` |  | `None` |  |
+| `removal_bound` |  | `None` |  |
 
 ## Related functions
 
-[`matrix_det`](matrix_det.md) · [`matrix_dot`](matrix_dot.md) · [`relations.find_integer_relation`](relations.find_integer_relation.md)
+[`matrix_det`](matrix_det.md) · [`matrix_dot`](matrix_dot.md) · [`relations.find_integer_relation`](relations.find_integer_relation.md) · [`saturate`](saturate.md) · [`short_vectors`](short_vectors.md)
 
 ## Guides
 

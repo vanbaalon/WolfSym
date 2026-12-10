@@ -60,6 +60,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`acos`](acos.md) — the inverse cosine (principal branch).
 - [`acosh`](acosh.md) — the inverse hyperbolic cosine.
 - [`add`](add.md) — the sum of the terms in one step.
+- [`affine_integer_points`](affine_integer_points.md) — the integer points x = t x0 + sum z_k B_k (t, z_k integers) of an affine family, saturated and LLL-reduced.
 - [`agent.describe_api`](agent.describe_api.md) — the machine-readable API index (schema `wolfsymb-api/1`) as a dict; CLI: `wolfsymb describe-api [-o api.json]`.
 - [`agent.digest`](agent.digest.md) — the compact agent digest (`llms.txt`): one line per function, grouped by guide, under 40 KB; CLI: `wolfsymb digest [-o FILE]`.
 - [`airyAi`](airyAi.md) — the Airy functions (entire).
@@ -152,6 +153,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`clear`](clear.md) — the names lose their values and definitions and are plain symbols again.
 - [`clifford_algebra`](clifford_algebra.md) — the Clifford algebra {g_i, g_j} = 2·metric[i][j] on generators g0, g1, ….
 - [`clip`](clip.md) — x limited to the interval [lo, hi] (Mathematica's argument layout).
+- [`closest_vector`](closest_vector.md) — (v, |v - target|^2) for a lattice vector v closest to the rational target.
 - [`codegen.compile`](codegen.compile.md) — the compiler behind `compile_expressions`: C code generation, system compiler, cached shared library.
 - [`coeff`](coeff.md) — the coefficient of the monomial m (coefficient 1) in the expanded form of e.
 - [`coefficient`](coefficient.md) — the coefficient of x^n in the expanded e (a polynomial in x).
@@ -168,6 +170,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`complex_expand`](complex_expand.md) — expands with real defaults and explicit complex-variable exceptions.
 - [`components`](components.md) — the matrix of components g_ab of a metric (a list of rows).
 - [`cond`](cond.md) — a definition of f that applies only when the guard holds.
+- [`congruence_kernel`](congruence_kernel.md) — a Z-basis (Hermite form) of { z in Z^r : z.A = 0 mod m } for an r x c integer matrix A.
 - [`conjugate`](conjugate.md) — the complex conjugate of z.
 - [`constantArray`](constantArray.md) — the list of n copies of c.
 - [`Context`](Context-class.md) — the class of contexts: immutable settings that every expression belongs to.
@@ -372,6 +375,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`hermite_normal_form`](hermite_normal_form.md) — the Hermite normal form of an integer matrix, without the transformation.
 - [`hermiteDecomposition`](hermiteDecomposition.md) — {U, H}: the Hermite normal form H of the integer matrix m and a unimodular U with U.m == H.
 - [`hessian`](hessian.md) — the symmetric matrix of second derivatives ∂²f/∂xᵢ∂xⱼ.
+- [`howell_form`](howell_form.md) — the Howell form of the integer matrix A over Z/m (its nonzero rows).
 - [`hpl`](hpl.md) — the harmonic polylogarithm H(m₁,…,m_k; x) as an expression (letters −1, 0, 1).
 - [`hpl_algebra.at_one`](hpl_algebra.at_one.md) — H(word; 1) in multiple zeta values and alternating Euler sums, shuffle-regularised with H(0; 1) = H(1; 1) = 0.
 - [`hpl_algebra.series`](hpl_algebra.series.md) — the expansion of H(word; x) at x = 0 through x^n, with powers of log x and exact rational coefficients.
@@ -494,6 +498,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`indices`](indices.md) — binds the names to index labels of the index space L.
 - [`info`](info.md) — the help entry of a function as an object: `.usage`, `.options`, `.examples`, `.to_json()`; it renders as the full page in notebooks.
 - [`integer_digits`](integer_digits.md) — the digits of |n|, most significant first.
+- [`integer_kernel`](integer_kernel.md) — a Z-basis of { z in Z^r : z.A = 0 } (rows).
 - [`integerPartitions`](integerPartitions.md) — all partitions of n into positive parts, each in decreasing order.
 - [`integerQ`](integerQ.md) — true when e is an exact integer.
 - [`integrate`](integrate.md) — an antiderivative of f in x (no constant).
@@ -795,6 +800,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`run_script`](run_script.md) — runs a .ws file and returns the interpreter (`passed`, `failed`, `env`).
 - [`sample_plot`](sample_plot.md) — sample f with the core evaluator into an offline plot.
 - [`samplePlot`](samplePlot.md) — sample f with the core evaluator (257 points, Arb) into an offline plot.
+- [`saturate`](saturate.md) — a Z-basis (Hermite form) of span_Q(rows of A) intersected with Z^n, for a rational matrix A.
 - [`save`](save.md) — writes an object's fields and cached members to a JSON file.
 - [`savePlot`](savePlot.md) — write the figure to a file; returns the path.
 - [`search`](search.md) — the functions ranked by a full-text match: names and aliases first, then summaries, usage, details, options and conventions; [(name, summary)].
@@ -823,6 +829,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`setPart`](setPart.md) — m with part i replaced by v, assigned back to m.
 - [`shift_algebra`](shift_algebra.md) — shift operators S·f(u) = f(u + I)·S with the inverse Si (S·Si = Si·S = 1).
 - [`shooting_solve`](shooting_solve.md) — Solve boundary and normalization equations with single or multiple shooting.
+- [`short_vectors`](short_vectors.md) — the nonzero vectors v of the row lattice of L with |v| <= radius, one of each pair +-v, shortest first.
 - [`show`](show.md) — prints the values, one per line, indented.
 - [`sign`](sign.md) — −1, 0 or 1 for real x (not the phase of a complex number).
 - [`signature`](signature.md) — the sign (+1, -1 or 0) of a list of integers read as a permutation.

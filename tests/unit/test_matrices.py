@@ -509,3 +509,73 @@ def test_hermite_decomposition_rejects_non_integers():
         w.hermite_decomposition([[Fraction(1, 2)]])
     with pytest.raises(UnsupportedDomainError):
         w.hermite_normal_form([[x]])
+
+
+# --- lattices: saturation, kernels, Howell form, enumeration ---------------------------------------------------
+
+def test_saturate_small_cases():
+    from fractions import Fraction as F
+    assert w.saturate([[2, 4, 6]]) == [[1, 2, 3]]
+    assert w.saturate([[F(1, 2), 1, 0], [0, F(1, 3), F(2, 3)]]) == w.hermite_normal_form([[1, 2, 0], [0, 1, 2]])
+    assert w.saturate([[2, 0], [0, 2], [2, 2]]) == [[1, 0], [0, 1]]          # rank 2 from 3 rows
+    s = w.saturate([[1, 1, 1], [3, 5, 7]])                                  # (0, 1, 2) = ((3,5,7) - 3(1,1,1))/2
+    assert s == w.hermite_normal_form([[1, 1, 1], [0, 1, 2]])
+
+
+def test_congruence_and_integer_kernels_and_howell():
+    k = w.congruence_kernel([[3], [5], [7]], 12)
+    assert all((3 * int(z[0]) + 5 * int(z[1]) + 7 * int(z[2])) % 12 == 0 for z in k)
+    assert w.matrix_det(k) == 12                                            # index 12 in Z^3: 3 is a unit-free row
+    a = [[2, 4, 6], [1, 2, 3], [3, 1, 0], [5, 3, 3]]
+    ker = w.integer_kernel(a)
+    assert ker == [[-1, 2, 0, 0]] or ker == [[1, -2, 0, 0]]
+    assert w.howell_form([[4, 6], [2, 3]], 12) == [[2, 3], [0, 6]]
+
+
+def test_lattice_reduce_weights_removal_and_hnf_modulus():
+    lat = [[1, 0, 0, 1000], [0, 1, 0, 1717], [0, 0, 1, 2223]]
+    red = w.lattice_reduce(lat, column_weights=[1, 1, 1, 10**6])
+    assert red[0][3] == 0 and red[1][3] == 0                                # the heavy column is cleared first
+    assert w.lattice_reduce(lat, column_weights=[1, 1, 1, 10**6], removal_bound=100) == [red[0]]
+    assert w.hermite_normal_form([[2, 4, 4], [-6, 6, 12], [10, -4, -16]], modulus=144) == \
+        [[2, 4, 4], [0, 6, 0], [0, 0, 12]]
+    with pytest.raises(UnsupportedDomainError):                             # not full column rank
+        w.hermite_normal_form([[1, 2], [2, 4]], modulus=6)
+
+
+def test_short_and_closest_vectors_against_brute_force():
+    import itertools
+    import random
+    from fractions import Fraction
+    rng = random.Random(1)
+
+    def points(basis, box):
+        for c in itertools.product(range(-box, box + 1), repeat=len(basis)):
+            yield [sum(ci * basis[i][j] for i, ci in enumerate(c)) for j in range(len(basis[0]))]
+
+    for _ in range(15):
+        k = rng.randint(1, 3)
+        n = rng.randint(k, 4)
+        while True:
+            lat = [[rng.randint(-6, 6) for _ in range(n)] for _ in range(k)]
+            if w.matrix_rank(lat) == k:
+                break
+        red = [[int(x) for x in r] for r in w.lattice_reduce(lat)]
+        radius = rng.randint(3, 10)
+        canon = lambda v: max(tuple(v), tuple(-x for x in v))
+        got = {canon([int(x) for x in v]) for v in w.short_vectors(lat, radius, max_count=10**6)}
+        assert got == {canon(v) for v in points(red, 12) if any(v) and sum(x * x for x in v) <= radius ** 2}
+        target = [Fraction(rng.randint(-20, 20), rng.randint(1, 3)) for _ in range(n)]
+        _, dist = w.closest_vector(lat, target)
+        assert dist == min(sum((Fraction(a) - b) ** 2 for a, b in zip(v, target)) for v in points(red, 12))
+
+
+def test_affine_integer_points_toy():
+    from fractions import Fraction as F
+    # x = t (1/2, 1/2, 0) + z (0, 1/3, 1/3): integral points need t even... the pipeline reports t != 0 vectors
+    res = w.affine_integer_points([[0, F(1, 3), F(1, 3)]], [F(1, 2), F(1, 2), 0])
+    assert len(res["basis"]) == 2
+    for x, t, _ in res["candidates"]:
+        assert t != 0 and all(F(int(v)) == v for v in x)
+    for v, c in zip(res["reduced"], res["coefficients"]):
+        assert [c[0] * F(0) + c[1] * F(1, 2), c[0] * F(1, 3) + c[1] * F(1, 2), c[0] * F(1, 3)] == [F(int(u)) for u in v[:3]]

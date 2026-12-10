@@ -25,6 +25,7 @@
 #include "mzv/reduce.hpp"
 #include "numeric/eval.hpp"
 #include "numeric/relation.hpp"
+#include "numeric/lattice.hpp"
 #include "numeric/roots.hpp"
 #include "numeric/zero_test.hpp"
 #include "poly/modular.hpp"
@@ -782,6 +783,19 @@ void bind_algebra(nb::module_& m) {
 
     // ---------------------------------------------------------------- integer relations
     m.def("lattice_reduce", &lattice_reduce, nb::arg("rows"), nb::arg("textbook") = false, Release());
+    m.def("howell_form", &howell_form, nb::arg("rows"), nb::arg("modulus"), Release());
+    m.def("congruence_kernel", &congruence_kernel, nb::arg("rows"), nb::arg("modulus"), Release());
+    m.def("saturate", &saturate, nb::arg("rows"), Release());
+    m.def("integer_kernel", &integer_kernel, nb::arg("rows"), Release());
+    m.def("hnf_modular", &hnf_modular, nb::arg("rows"), nb::arg("modulus"), Release());
+    m.def("lattice_reduce_params", &lattice_reduce_params, nb::arg("rows"), nb::arg("delta"), nb::arg("eta"),
+          nb::arg("removal_bound_sq"), Release());
+    m.def("enumerate_lattice", [](const Rows& basis, std::optional<std::vector<Expr>> target, const Expr& radius_sq,
+                                  long max_count, long max_nodes) {
+              return enumerate_lattice(basis, target ? &*target : nullptr, radius_sq, max_count, max_nodes);
+          },
+          nb::arg("basis"), nb::arg("target").none(), nb::arg("radius_sq"), nb::arg("max_count"), nb::arg("max_nodes"),
+          Release());
     m.def("hermite_decomposition", &hermite_decomposition, nb::arg("rows"), nb::arg("transform") = true, Release(),
           "{U, H} (or {H} without transform): the Hermite normal form H of an integer matrix and unimodular U.A = H.");
     m.def("find_integer_relation", [](const std::vector<Expr>& values, long digits, const Expr& max_coeff) {

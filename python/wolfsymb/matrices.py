@@ -11,6 +11,7 @@ not an exhaustive stratification of parameter space.
 """
 from __future__ import annotations
 
+import math
 import os
 from fractions import Fraction
 from types import MappingProxyType
@@ -23,7 +24,9 @@ from .errors import UnsupportedDomainError
 __all__ = ["PackedMatrix", "packed_matrix", "normal", "SparseArray", "linear_solve", "LinearSolveFunction", "row_reduce", "matrix_rank",
            "null_space", "coefficient_arrays", "matrix_power", "matrix_dot", "matrix_transpose",
            "matrix_det", "matrix_inverse", "lattice_reduce", "exact_eigensystem", "exact_eigenvectors",
-           "independent_rows", "CooMatrix", "hermite_decomposition", "hermite_normal_form"]
+           "independent_rows", "CooMatrix", "hermite_decomposition", "hermite_normal_form", "howell_form",
+           "congruence_kernel", "saturate", "integer_kernel", "short_vectors", "closest_vector",
+           "affine_integer_points"]
 
 MAX_DENSE = 100000
 MAX_AXIS = 100000
@@ -989,15 +992,25 @@ def matrix_det(matrix, *, assumptions=None, report=False):
     return _finish(value, facts, conditions, report)
 
 
-def lattice_reduce(matrix, *, transformation=False, method="flint"):
+def lattice_reduce(matrix, *, transformation=False, method="flint", delta=None, eta=None, column_weights=None,
+                   removal_bound=None):
     """FLINT LLL of an integer row lattice; optionally return (basis, U), basis=U*A.
 
     method="textbook": exact LLL with delta 3/4 (Cohen 2.6.3), the basis Mathematica's LatticeReduce gives in most
     cases; the default "flint" is FLINT's fmpz_lll (delta 0.99, a stronger reduction).
 
+    With delta, eta (FLINT defaults 0.99, 0.51), column_weights (positive rationals w_j: coordinate j is multiplied by
+    w_j while reducing, and the returned vectors are unscaled, i.e. U.A) or removal_bound (FLINT
+    fmpz_lll_with_removal: only the leading vectors whose Gram-Schmidt norm, in weighted coordinates, is at most the
+    bound are returned, with the matching rows of U), FLINT's LLL runs with those parameters.
+
     At most 1024 rows, 4096 columns and 65536 bits per entry. Exact verification checks
     U*A and det(U)=+-1. A foreign FLINT call is not cooperatively interruptible.
     """
+    if any(v is not None for v in (delta, eta, column_weights, removal_bound)):
+        if method != "flint":
+            raise UnsupportedDomainError("lattice_reduce: delta, eta, column_weights and removal_bound use method='flint'")
+        return _lattice_reduce_params(matrix, transformation, delta, eta, column_weights, removal_bound)
     # Native LLL already validates shape, integer domain, bit limits and its
     # exact lattice certificate. Dense inputs need no sparse round trip.
     if isinstance(matrix, (list, tuple)) and all(isinstance(row, (list, tuple)) for row in matrix):
@@ -1014,6 +1027,159 @@ def lattice_reduce(matrix, *, transformation=False, method="flint"):
             raise UnsupportedDomainError("LatticeReduce entry exceeds 65536 bits")
     basis, u = api._core.lattice_reduce(a.normal(), _lll_textbook(method))
     return (basis, u) if transformation else basis
+
+
+def _exact_rational(x, what):
+    if isinstance(x, api.Expr):
+        q = x.to_python() if x.kind == "number" else None
+    elif isinstance(x, bool) or isinstance(x, float):
+        q = None
+    else:
+        q = Fraction(x) if isinstance(x, (int, Fraction)) else None
+    if q is None or not isinstance(q, (int, Fraction)):
+        raise UnsupportedDomainError(f"{what} must be an exact rational number")
+    return Fraction(q)
+
+
+def _lattice_reduce_params(matrix, transformation, delta, eta, column_weights, removal_bound):
+    rows = _integer_rows(matrix, "LatticeReduce")
+    n = len(rows[0])
+    scale = [1] * n
+    lcm = 1
+    if column_weights is not None:
+        weights = [_exact_rational(v, "a column weight") for v in column_weights]
+        if len(weights) != n or any(v <= 0 for v in weights):
+            raise UnsupportedDomainError("lattice_reduce: column_weights needs one positive weight per column")
+        for v in weights:
+            lcm = lcm * v.denominator // math.gcd(lcm, v.denominator)
+        scale = [int(v * lcm) for v in weights]
+    scaled = rows if all(c == 1 for c in scale) else [[x * c for x, c in zip(r, scale)] for r in rows]
+    bound_sq = api.number(0)
+    if removal_bound is not None:
+        b = _exact_rational(removal_bound, "removal_bound")
+        if b <= 0:
+            raise UnsupportedDomainError("lattice_reduce: removal_bound must be positive")
+        bound_sq = api.number(b * b * lcm * lcm)
+    basis, u = api._core.lattice_reduce_params(scaled, 0.99 if delta is None else float(delta),
+                                               0.51 if eta is None else float(eta), bound_sq)
+    if scaled is not rows:
+        basis = matrix_dot(u, rows) if u else []
+    return (basis, u) if transformation else basis
+
+
+def howell_form(matrix, modulus):
+    """The Howell form of an integer matrix over Z/m: its nonzero rows (entries in [0, m)).
+
+    The row span over Z/m is that of the matrix, and for every j the rows that vanish in the first j columns span
+    everything in the row span that vanishes there (FLINT fmpz_mat_howell_form_mod; m of any size).
+    """
+    return api._core.howell_form(_integer_rows(matrix, "HowellForm"), api.number(_integer(modulus)))
+
+
+def congruence_kernel(matrix, modulus):
+    """A Z-basis (Hermite normal form) of { z in Z^r : z.A = 0 mod m } for an r x c integer matrix A.
+
+    From the Howell form of [A | I] over Z/m, with m Z^r added; no factorisation of m. The rows of a basis of the
+    integer kernel modulo m, e.g. the integer combinations u with u.G integral for a rational G = A/m.
+    """
+    return api._core.congruence_kernel(_integer_rows(matrix, "CongruenceKernel"), api.number(_integer(modulus)))
+
+
+def saturate(matrix):
+    """A Z-basis, in Hermite normal form, of span_Q(rows) intersected with Z^n, for a rational matrix (any rank).
+
+    RREF R over Q; with D the common denominator of R's non-pivot columns, the integer points are u.R with u in
+    Z^rank and u.(D R) = 0 mod D, a congruence kernel solved by a Howell form modulo D. No LLL and no factorisation of
+    the index: the A3 bootstrap system (79 x 389, D of 1340 bits) saturates in about 5 s.
+    """
+    return api._core.saturate(_integer_rows(matrix, "Saturate"))
+
+
+def integer_kernel(matrix, *, reduce=False):
+    """A Z-basis of { z in Z^r : z.A = 0 } (rows), from the unimodular transform of A's Hermite decomposition.
+
+    reduce=True LLL-reduces the basis (FLINT), for short relations; it costs an LLL of the kernel's dimension.
+    """
+    kernel = api._core.integer_kernel(_integer_rows(matrix, "IntegerKernel"))
+    return lattice_reduce(kernel) if reduce and kernel else kernel
+
+
+def _enumeration_basis(lattice):
+    return _integer_rows(lattice, "lattice enumeration")
+
+
+def short_vectors(lattice, radius, *, max_count=1000, max_nodes=10**8, coefficients=False):
+    """The nonzero vectors v of the row lattice with |v| <= radius, one of each pair +-v, shortest first.
+
+    Schnorr-Euchner enumeration after LLL, with exact norms; at most max_count vectors (the shortest ones: the
+    radius shrinks once more are found). Raises past max_nodes search nodes. coefficients=True also returns the
+    integer coefficients c with v = c.lattice.
+    """
+    r = _exact_rational(radius, "radius")
+    if r < 0:
+        raise UnsupportedDomainError("short_vectors: the radius must be non-negative")
+    vs, cs = api._core.enumerate_lattice(_enumeration_basis(lattice), None, api.number(r * r), int(max_count),
+                                         int(max_nodes))
+    return (vs, cs) if coefficients else vs
+
+
+def closest_vector(lattice, target, *, radius=None, max_nodes=10**8, coefficients=False):
+    """(v, |v - target|^2): a lattice vector closest to the rational target, by Schnorr-Euchner enumeration.
+
+    Without a radius the search starts from Babai's nearest-plane point, so the closest vector is always found (at
+    exponential cost in the dimension in the worst case; max_nodes bounds it). With a radius, None is returned when
+    no lattice vector lies within it. coefficients=True adds c with v = c.lattice.
+    """
+    t = [api.number(_exact_rational(x, "a target entry")) for x in target]
+    r_sq = api.number(-1) if radius is None else api.number(_exact_rational(radius, "radius") ** 2)
+    vs, cs = api._core.enumerate_lattice(_enumeration_basis(lattice), t, r_sq, 1, int(max_nodes))
+    if not vs:
+        return None
+    v = vs[0]
+    d = sum(((x - y) ** 2 for x, y in zip(v, t)), api.number(0))
+    return (v, d, cs[0]) if coefficients else (v, d)
+
+
+def affine_integer_points(generators, x0, *, weights=None, t_weight=1, method="flint", delta=None, eta=None):
+    """The integer points x = t x0 + sum_k z_k B_k (t, z_k integers) of an affine family, reduced.
+
+    generators: the rows B_k (rational); x0: the rational particular point. Returns a dict:
+    - "basis": a Z-basis (Hermite form) of the lattice of (x, t) with x integral, x in span(B, x0) and t an
+      integer (saturate of [B | 0; x0 | 1]);
+    - "reduced": its LLL-reduced basis, with coordinates multiplied by weights (one per coordinate of x) and t by
+      t_weight while reducing, returned unscaled; the last entry of each row is t;
+    - "coefficients": for each reduced vector, its rational coefficients (z_1, ..., z_r, t) on the generators;
+    - "candidates": the reduced vectors with t != 0, as (x, t, factor_integer(|t|)).
+    This is the two-stage LLL of the A3 bootstrap (saturation, then reduction) without the large embedding.
+    """
+    from .numbertheory import factor_integer
+    b = [list(r) for r in generators]
+    n = len(x0)
+    if any(len(r) != n for r in b):
+        raise UnsupportedDomainError("affine_integer_points: generators and x0 need the same length")
+    rows = [list(r) + [0] for r in b] + [list(x0) + [1]]
+    basis = saturate(rows)
+    w = None
+    if weights is not None or t_weight != 1:
+        w = list(weights) if weights is not None else [1] * n
+        if len(w) != n:
+            raise UnsupportedDomainError("affine_integer_points: one weight per coordinate of x0")
+        w = w + [t_weight]
+    if w is None and delta is None and eta is None:
+        reduced = lattice_reduce(basis, method=method)
+    else:
+        reduced = lattice_reduce(basis, column_weights=w, delta=delta, eta=eta)
+    # coefficients: solve against the generators on independent columns of [B | 0; x0 | 1]
+    cols = independent_rows(matrix_transpose(rows))
+    square = [[r[j] for j in cols] for r in rows]
+    inv = matrix_inverse(square)
+    coeffs = matrix_dot([[v[j] for j in cols] for v in reduced], inv) if reduced else []
+    candidates = []
+    for v in reduced:
+        t = v[-1]
+        if t != 0:
+            candidates.append((v[:-1], t, factor_integer(abs(int(t)))))
+    return {"basis": basis, "reduced": reduced, "coefficients": coeffs, "candidates": candidates}
 
 
 def _lll_textbook(method) -> bool:
@@ -1225,7 +1391,15 @@ def hermite_decomposition(matrix):
     return u, h
 
 
-def hermite_normal_form(matrix):
-    """The Hermite normal form H of an integer matrix, without the transformation (see hermite_decomposition)."""
-    return api._core.hermite_decomposition(_integer_rows(matrix, "HermiteNormalForm"), False)[0]
+def hermite_normal_form(matrix, *, modulus=None):
+    """The Hermite normal form H of an integer matrix, without the transformation (see hermite_decomposition).
+
+    modulus=D, a positive multiple of the lattice determinant (full column rank, at least as many rows as columns),
+    uses FLINT's modular algorithm (Domich-Kannan-Trotter). D is the caller's guarantee: with a wrong D the result
+    is the Hermite form of the larger lattice L + D Z^n (only a pivot product not dividing D is detected).
+    """
+    rows = _integer_rows(matrix, "HermiteNormalForm")
+    if modulus is not None:
+        return api._core.hnf_modular(rows, api.number(_integer(modulus)))
+    return api._core.hermite_decomposition(rows, False)[0]
 
