@@ -736,8 +736,11 @@ def matrix_det(matrix, *, assumptions=None, report=False):
     return _finish(value, facts, conditions, report)
 
 
-def lattice_reduce(matrix, *, transformation=False):
+def lattice_reduce(matrix, *, transformation=False, method="flint"):
     """FLINT LLL of an integer row lattice; optionally return (basis, U), basis=U*A.
+
+    method="textbook": exact LLL with delta 3/4 (Cohen 2.6.3), the basis Mathematica's LatticeReduce gives in most
+    cases; the default "flint" is FLINT's fmpz_lll (delta 0.99, a stronger reduction).
 
     At most 64 rows, 128 columns and 4096 bits per entry. Exact verification checks
     U*A and det(U)=+-1. A foreign FLINT call is not cooperatively interruptible.
@@ -748,7 +751,7 @@ def lattice_reduce(matrix, *, transformation=False):
         rows = [[v if isinstance(v, api.Expr) else _scalar(v) for v in row] for row in matrix]
         if len({v.context.id for row in rows for v in row if v != 0}) > 1:
             raise UnsupportedDomainError("array entries must share one context")
-        basis, u = api._core.lattice_reduce(rows)
+        basis, u = api._core.lattice_reduce(rows, _lll_textbook(method))
         return (basis, u) if transformation else basis
     a = _matrix(matrix)
     if not 0 < a.shape[0] <= 64 or not 0 < a.shape[1] <= 128:
@@ -756,8 +759,14 @@ def lattice_reduce(matrix, *, transformation=False):
     for x in a.entries.values():
         if abs(_integer(x)).bit_length() > 4096:
             raise UnsupportedDomainError("LatticeReduce entry exceeds 4096 bits")
-    basis, u = api._core.lattice_reduce(a.normal())
+    basis, u = api._core.lattice_reduce(a.normal(), _lll_textbook(method))
     return (basis, u) if transformation else basis
+
+
+def _lll_textbook(method) -> bool:
+    if method not in ("flint", "textbook"):
+        raise UnsupportedDomainError('lattice_reduce: method must be "flint" or "textbook"')
+    return method == "textbook"
 
 
 def script_sparse(entries, shape, default=0):

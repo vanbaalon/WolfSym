@@ -969,6 +969,13 @@ def _extend_dot(orig):
     return g
 
 
+def _extend_lattice_reduce(orig):
+    """latticeReduce(m) (FLINT) and latticeReduce(m, "textbook") (delta 3/4, Mathematica's basis)."""
+    def g(m, method=None):
+        return orig(m) if method is None else orig(m, method=str(method))
+    return g
+
+
 def _extend_length(orig):
     return lambda v: api.number(len(v)) if isinstance(v, Association) else orig(v)
 
@@ -1037,7 +1044,8 @@ SCRIPT_FUNCTIONS = {
 # existing builtins extended in place: name -> wrapper factory
 _EXTENDED = {"seriesCoefficient": series_coefficient, "part": part, "exponent": exponent, "transpose": transpose,
              "reverse": reverse, "rationalize": rationalize, "toString": to_string, "length": _extend_length,
-             "normal": _extend_normal, "map": _extend_map, "mapAt": map_at, "dot": _extend_dot}
+             "normal": _extend_normal, "map": _extend_map, "mapAt": map_at, "dot": _extend_dot,
+             "latticeReduce": _extend_lattice_reduce}
 _SERIES_FUNCTIONS = ("exp", "log", "sqrt", "sin", "cos", "sinh", "cosh")
 
 

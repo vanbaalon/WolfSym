@@ -776,7 +776,7 @@ void bind_algebra(nb::module_& m) {
     m.def("zeta_dimension", &zeta_dimension);
 
     // ---------------------------------------------------------------- integer relations
-    m.def("lattice_reduce", &lattice_reduce, Release());
+    m.def("lattice_reduce", &lattice_reduce, nb::arg("rows"), nb::arg("textbook") = false, Release());
     m.def("find_integer_relation", [](const std::vector<Expr>& values, long digits, const Expr& max_coeff) {
         IntegerRelation r;
         {

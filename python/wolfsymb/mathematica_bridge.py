@@ -140,7 +140,8 @@ def to_mathematica_text(v, figure_dir=None) -> str:
     if isinstance(v, str):
         return json.dumps(v, ensure_ascii=False)
     if isinstance(v, api.Expr):
-        return api.to_mathematica(v)
+        text = api.to_mathematica(v)
+        return _list_braces(text) if "List[" in text else text
     if isinstance(v, list):
         return "{" + ", ".join(to_mathematica_text(x, figure_dir) for x in v) + "}"
     if isinstance(v, Rule):
@@ -208,6 +209,34 @@ def to_mathematica_text(v, figure_dir=None) -> str:
     raise TypeError(f"a {kind} has no Mathematica form")
 
 
+def _list_braces(text: str) -> str:
+    """List[a, b] (lists inside calls of undefined heads, f[{1, 2}]) written {a, b}."""
+    import re
+    out, stack, i = [], [], 0
+    while i < len(text):
+        m = re.match(r"(?<![\w`$])List\[", text[i:]) if (i == 0 or not (text[i - 1].isalnum() or text[i - 1] in "`$")) else None
+        if m:
+            out.append("{")
+            stack.append("}")
+            i += 5
+            continue
+        c = text[i]
+        if c == "[":
+            stack.append("]")
+        elif c == "]" and stack:
+            c = stack.pop()
+        elif c == '"':
+            j = i + 1
+            while j < len(text) and (text[j] != '"' or text[j - 1] == "\\"):
+                j += 1
+            out.append(text[i:j + 1])
+            i = j + 1
+            continue
+        out.append(c)
+        i += 1
+    return "".join(out)
+
+
 def _series(s) -> str:
     """A truncated series as Normal + O[x]^n (Mathematica reads it back as SeriesData)."""
     from fractions import Fraction
@@ -237,6 +266,7 @@ class Session:
         self.it = Interpreter(self.out, echo=True)
         self.it.echo_source = False
         self.it.mathematica_globals = True     # assignments to names no Module/With binds are global
+        self.it.mathematica_heads = True       # undefined heads: no W_SPELL; f[{1, 2}] stays f[{1, 2}]
         self.figure_dir = None
 
     def eval(self, text: str) -> dict:

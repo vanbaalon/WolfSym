@@ -7,7 +7,10 @@
 #include <flint/acb.h>
 #include <flint/fmpz.h>
 #include <flint/fmpz_lll.h>
+#include <flint/fmpq.h>
 #include <flint/fmpz_mat.h>
+
+#include <vector>
 
 #include "numeric/eval.hpp"
 
@@ -115,7 +118,106 @@ IntegerRelation find_integer_relation(const std::vector<Expr>& values, long digi
     return out;
 }
 
-std::vector<std::vector<std::vector<Expr>>> lattice_reduce(const std::vector<std::vector<Expr>>& rows) {
+namespace {
+
+// x rounded to the nearest integer, ties to even (Mathematica's Round)
+void round_half_even(fmpz_t q, const fmpq_t x) {
+    fmpq_t h;
+    fmpq_init(h);
+    fmpq_set_si(h, 1, 2);
+    fmpq_add(h, h, x);
+    fmpz_fdiv_q(q, fmpq_numref(h), fmpq_denref(h));
+    if (fmpz_is_one(fmpq_denref(h)) && fmpz_is_odd(q)) fmpz_sub_ui(q, q, 1);   // x + 1/2 an integer: a tie
+    fmpq_clear(h);
+}
+
+// Exact LLL (Cohen, A Course in Computational Algebraic Number Theory, Algorithm 2.6.3) with delta = 3/4 on
+// linearly independent rows b; u collects the row operations. Rational Gram-Schmidt data, updated in place.
+void textbook_lll(fmpz_mat_t b, fmpz_mat_t u) {
+    const slong m = b->r, n = b->c;
+    std::vector<fmpq> bnv(m), muv(m * m);
+    for (auto& x : bnv) fmpq_init(&x);
+    for (auto& x : muv) fmpq_init(&x);
+    auto BN = [&](slong i) { return &bnv[i]; };
+    auto MU = [&](slong i, slong j) { return &muv[i * m + j]; };
+    fmpq_t t, s, half, q34;
+    fmpz_t qz, acc;
+    fmpq_init(t); fmpq_init(s); fmpq_init(half); fmpq_init(q34); fmpz_init(qz); fmpz_init(acc);
+    fmpq_set_si(half, 1, 2);
+    fmpq_set_si(q34, 3, 4);
+    auto cleanup = scope_exit([&] {
+        for (auto& x : bnv) fmpq_clear(&x);
+        for (auto& x : muv) fmpq_clear(&x);
+        fmpq_clear(t); fmpq_clear(s); fmpq_clear(half); fmpq_clear(q34); fmpz_clear(qz); fmpz_clear(acc);
+    });
+    // Gram-Schmidt: mu_ij = (<b_i, b_j> - sum_{k<j} mu_jk mu_ik B_k) / B_j, B_i = |b_i*|^2
+    for (slong i = 0; i < m; ++i) {
+        for (slong j = 0; j <= i; ++j) {
+            fmpz_zero(acc);
+            for (slong c = 0; c < n; ++c) fmpz_addmul(acc, fmpz_mat_entry(b, i, c), fmpz_mat_entry(b, j, c));
+            fmpq_set_fmpz(s, acc);
+            for (slong k = 0; k < j; ++k) {
+                fmpq_mul(t, MU(j, k), MU(i, k));
+                fmpq_submul(s, t, BN(k));
+            }
+            if (j < i) fmpq_div(MU(i, j), s, BN(j));
+            else fmpq_set(BN(i), s);
+        }
+    }
+    auto reduce = [&](slong k, slong l) {
+        fmpq_abs(t, MU(k, l));
+        if (fmpq_cmp(t, half) <= 0) return;
+        round_half_even(qz, MU(k, l));
+        for (slong c = 0; c < n; ++c) fmpz_submul(fmpz_mat_entry(b, k, c), qz, fmpz_mat_entry(b, l, c));
+        for (slong c = 0; c < m; ++c) fmpz_submul(fmpz_mat_entry(u, k, c), qz, fmpz_mat_entry(u, l, c));
+        fmpq_set_fmpz(s, qz);
+        fmpq_sub(MU(k, l), MU(k, l), s);
+        for (slong i = 0; i < l; ++i) fmpq_submul(MU(k, i), s, MU(l, i));
+    };
+    auto swap = [&](slong k) {
+        fmpz_mat_swap_rows(b, NULL, k, k - 1);
+        fmpz_mat_swap_rows(u, NULL, k, k - 1);
+        for (slong j = 0; j < k - 1; ++j) fmpq_swap(MU(k, j), MU(k - 1, j));
+        fmpq_t mk, bb;
+        fmpq_init(mk); fmpq_init(bb);
+        fmpq_set(mk, MU(k, k - 1));
+        fmpq_mul(bb, mk, mk);
+        fmpq_mul(bb, bb, BN(k - 1));
+        fmpq_add(bb, bb, BN(k));                         // B = B_k + mu^2 B_{k-1}
+        fmpq_mul(MU(k, k - 1), mk, BN(k - 1));
+        fmpq_div(MU(k, k - 1), MU(k, k - 1), bb);
+        fmpq_mul(BN(k), BN(k - 1), BN(k));
+        fmpq_div(BN(k), BN(k), bb);
+        fmpq_set(BN(k - 1), bb);
+        for (slong i = k + 1; i < m; ++i) {
+            fmpq_set(t, MU(i, k));
+            fmpq_set(MU(i, k), MU(i, k - 1));
+            fmpq_submul(MU(i, k), mk, t);                // mu_ik = mu_i,k-1 - mu t
+            fmpq_set(MU(i, k - 1), t);
+            fmpq_addmul(MU(i, k - 1), MU(k, k - 1), MU(i, k));
+        }
+        fmpq_clear(mk); fmpq_clear(bb);
+    };
+    slong k = 1;
+    while (k < m) {
+        check_deadline();
+        reduce(k, k - 1);
+        fmpq_mul(t, MU(k, k - 1), MU(k, k - 1));
+        fmpq_sub(t, q34, t);
+        fmpq_mul(t, t, BN(k - 1));                       // (3/4 - mu^2) B_{k-1}
+        if (fmpq_cmp(BN(k), t) < 0) {
+            swap(k);
+            k = k > 1 ? k - 1 : 1;
+        } else {
+            for (slong l = k - 2; l >= 0; --l) reduce(k, l);
+            ++k;
+        }
+    }
+}
+
+}  // namespace
+
+std::vector<std::vector<std::vector<Expr>>> lattice_reduce(const std::vector<std::vector<Expr>>& rows, bool textbook) {
     const slong m = rows.size(), n = m ? rows[0].size() : 0;
     if (!m || !n || m > 64 || n > 128)
         throw UnsupportedDomainError("lattice_reduce: requires 1..64 rows and 1..128 columns");
@@ -139,9 +241,13 @@ std::vector<std::vector<std::vector<Expr>>> lattice_reduce(const std::vector<std
     for (slong i = 0; i < m; ++i)
         for (slong j = 0; j < n; ++j) fmpz_set(fmpz_mat_entry(A, i, j), fmpq_numref(num_of(rows[i][j]).re()));
     fmpz_mat_set(B, A); fmpz_mat_one(U);
-    fmpz_lll_t fl;
-    fmpz_lll_context_init_default(fl);
-    fmpz_lll(B, U, fl);
+    if (textbook && fmpz_mat_rank(A) == m) {
+        textbook_lll(B, U);   // Lenstra-Lenstra-Lovasz with delta = 3/4: the basis Mathematica's LatticeReduce gives
+    } else {
+        fmpz_lll_t fl;        // dependent rows: FLINT's LLL (zero rows end up first)
+        fmpz_lll_context_init_default(fl);
+        fmpz_lll(B, U, fl);
+    }
     check_deadline();
     fmpz_mat_mul(product, U, A);
     fmpz_t determinant;

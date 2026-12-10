@@ -389,6 +389,8 @@ def conv(t, ctx=None):
     if head == "Power" and args[0].get("head", "").removeprefix("System`") == "O" and len(args) == 2:
         o = args[0]["args"]          # O[x]^n, O[x, x0]^n: the zero series with remainder O((x - x0)^n)
         return C("bigO", conv(o[0]), conv(args[1]), *[conv(a) for a in o[1:2]])
+    if head == "LatticeReduce" and len(args) == 1:
+        return C("latticeReduce", conv(args[0]), {"atom": "str", "value": "textbook"})   # Mathematica's basis
     if head == "SeriesCoefficient" and len(args) == 2 and args[1].get("head") != "List":
         return C("seriesCoefficientAt", conv(args[0]), conv(args[1]))   # the coefficient of a SeriesData
     if head == "O" and 1 <= len(args) <= 2:

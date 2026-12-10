@@ -1247,6 +1247,9 @@ class Interpreter:
         if all(isinstance(v, (Expr, int)) for v in vals):
             self.spell_check(head, env)
             return api.function(head, len(vals))(*[_sym_arg(v) for v in vals])
+        if getattr(self, "mathematica_heads", False) and all(_listy_expr(v) for v in vals):
+            # Mathematica's f[{1, 2}] for an undefined f: the list becomes a List call (printed {1, 2} back)
+            return api.function(head, len(vals))(*[_list_call(v) for v in vals])
         from .diagnostics import suggest
         raise UnknownFunctionError(f"unknown function {head}", where={"function": head},
                                    did_you_mean=suggest(head, extra=list(BUILTINS) + list(self.env)),
@@ -1257,6 +1260,8 @@ class Interpreter:
         (Integrate) or within one or two letters of a built-in name (integrat); the call stays symbolic."""
         if head in self.spell_checked:
             return
+        if getattr(self, "mathematica_heads", False) and len(head) < 5:
+            return      # Mathematica input: short undefined heads (f, g, av) are ordinary placeholders
         self.spell_checked.add(head)
         import difflib
         from .reference import _aliases
@@ -1347,6 +1352,8 @@ class Interpreter:
             defined = self.env.get(f.name, BUILTINS.get(f.name))
             if isinstance(defined, UserFunction) or (callable(defined) and not isinstance(defined, Expr)):
                 return self.apply(defined, vals, f.name)
+            if getattr(self, "mathematica_heads", False) and all(_listy_expr(v) for v in vals):
+                return api.function(f.name, len(vals))(*[_list_call(v) for v in vals])
             return api.function(f.name, len(vals))(*[_num(v) for v in vals])
         raise ScriptError(f"{name} is not a function")
 
@@ -1687,6 +1694,18 @@ def _bound_value(v):
         return Fraction(t)
     except ValueError:
         return Fraction(float(api.evaluate(v, backend="arb", digits=30).real))
+
+
+def _listy_expr(v):
+    return isinstance(v, (Expr, int)) and not isinstance(v, bool) or \
+        (isinstance(v, list) and all(_listy_expr(x) for x in v))
+
+
+def _list_call(v):
+    """A nested list of expressions as List(...) calls (an argument of an undefined Mathematica head)."""
+    if isinstance(v, list):
+        return api.function("List", len(v))(*[_list_call(x) for x in v])
+    return _sym_arg(v)
 
 
 def _case_key(v):
@@ -2611,7 +2630,8 @@ def _part(v, idx):
 
 def _call(f, *args):
     if isinstance(f, Expr) and f.kind == "symbol" and any(isinstance(a, list) for a in args) \
-            and not (_CURRENT is not None and (f.name in _CURRENT.env or f.name in BUILTINS)):
+            and not (_CURRENT is not None and (f.name in _CURRENT.env or f.name in BUILTINS
+                                               or getattr(_CURRENT, "mathematica_heads", False))):
         # an undeclared function applied to lists threads over them: map(f, {{1}, {2}}) is {{f(1)}, {f(2)}}
         n = {len(a) for a in args if isinstance(a, list)}
         if len(n) == 1:

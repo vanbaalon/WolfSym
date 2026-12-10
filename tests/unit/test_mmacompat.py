@@ -93,6 +93,10 @@ CASES = [
     # P3
     ("Rationalize[0.3333333333, 10^-8]", "1/3"),
     ("FindIntegerNullVector[{N[Pi, 30], N[2 Pi, 30]}]", "{-2, 1}"),
+    ("LatticeReduce[{{1, 0, 3}, {0, 1, 5}}]", "{{-2, 1, -1}, {-1, 1, 2}}"),
+    ("LatticeReduce[{{1, 2, 3}, {4, 5, 6}, {7, 8, 10}}]", "{{0, 0, 1}, {-1, 1, 0}, {2, 1, 0}}"),
+    ("Array[f[{##}] &, {2, 2}]", "{{f[{1, 1}], f[{1, 2}]}, {f[{2, 1}], f[{2, 2}]}}"),
+    ("Map[f, {{1, 2}}]", "{f[{1, 2}]}"),
     ("FindIntegerNullVector[{N[Zeta[9]/3 + 2 Zeta[3]^3, 60], N[Zeta[9], 60], N[Zeta[3]^3, 60]}]", "{-3, 1, 6}"),
     # evaluation semantics the notebook relies on
     ("TrueQ[1 == 1] && !TrueQ[x == y]", "True"),

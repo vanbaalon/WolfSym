@@ -5,12 +5,15 @@
 >
 > `B,U = lattice_reduce(A, transformation=True)`  
 > returns B=U.A with an exact unimodular transformation.
+>
+> `lattice_reduce(A, method="textbook")`  
+> exact LLL with delta 3/4; Mathematica's LatticeReduce (and the converter) use this basis.
 
 *Module:* `wolfsymb`
 
 ## Details
 
-- Requires 1..64 rows, 1..128 columns and at most 4096 bits per exact integer entry. Dependent rows are allowed and may produce zero rows. Output basis ordering/sign need not match Mathematica.
+- Requires 1..64 rows, 1..128 columns and at most 4096 bits per exact integer entry. Dependent rows are allowed and may produce zero rows. With the default method the basis ordering/sign need not match Mathematica; method="textbook" (script `latticeReduce(A, "textbook")`, written by the converter for `LatticeReduce[A]`) runs the classical exact LLL with delta 3/4 (Cohen, Algorithm 2.6.3, ties rounded to even) and agreed with Mathematica 15 on 44 of 47 random lattices.
 - Uses the installed FLINT fmpz_lll default context. The native adapter verifies B=U.A and det(U)=±1 exactly before returning. Tests independently verify Gram-Schmidt size reduction and the Lovasz inequality.
 - A single foreign FLINT call is not cooperatively interruptible. Input limits bound the supported problem size; fixture workers additionally enforce wall/CPU/memory limits.
 
@@ -28,9 +31,11 @@ B,U
 
 ```ws
 latticeReduce({{1,1},{1,-1}})
+latticeReduce({{1,0,3},{0,1,5}}, "textbook")
 ```
 ```text
 {{1, 1}, {1, -1}}
+{{-2, 1, -1}, {-1, 1, 2}}
 ```
 
 ## Options
@@ -38,6 +43,7 @@ latticeReduce({{1,1},{1,-1}})
 | Option | Type | Default | Meaning |
 |---|---|---|---|
 | `transformation` |  | `False` |  |
+| `method` |  | `'flint'` | method="textbook": exact LLL with delta 3/4 (Cohen 2.6.3), the basis Mathematica's LatticeReduce gives in most cases; the default "flint" is FLINT's fmpz_lll (delta 0.99, a stronger reduction). At most 64 rows, 128 columns and 4096 bits per entry. |
 
 ## Related functions
 

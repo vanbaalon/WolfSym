@@ -1066,6 +1066,18 @@
    "page": "array.md"
   },
   {
+   "name": "arrayDepth",
+   "summary": "the number of levels of the full rectangular array t (0 for a non-list).",
+   "usage": [
+    [
+     "arrayDepth(t)",
+     "the number of levels of the full rectangular array t (0 for a non-list)."
+    ]
+   ],
+   "example": "arrayDepth({{1, 2}, {3, 4}})\narrayDepth(constantArray(0, {2, 2, 2}))\narrayDepth({{1}, 2})",
+   "page": "arrayDepth.md"
+  },
+  {
    "name": "arrayFlatten",
    "summary": "the matrix assembled from a list of rows of matrix blocks.",
    "usage": [
@@ -1076,6 +1088,34 @@
    ],
    "example": "arrayFlatten({{{{1, 2}, {3, 4}}, {{5}, {6}}}})",
    "page": "arrayFlatten.md"
+  },
+  {
+   "name": "arrayQ",
+   "summary": "true when t is a full rectangular nested list.",
+   "usage": [
+    [
+     "arrayQ(t)",
+     "true when t is a full rectangular nested list."
+    ]
+   ],
+   "example": "arrayQ({{1, 2}, {3, 4}})\narrayQ({{1, 2}, {3}})",
+   "page": "arrayQ.md"
+  },
+  {
+   "name": "arrayRules",
+   "summary": "the rules {i, j, ...} -> value of the non-zero entries, then {_, _, ...} -> 0.",
+   "usage": [
+    [
+     "arrayRules(a)",
+     "the rules {i, j, ...} -> value of the non-zero entries, then {_, _, ...} -> 0."
+    ],
+    [
+     "arrayRules(a, d)",
+     "the entries different from d."
+    ]
+   ],
+   "example": "arrayRules({{0, 2}, {3, 0}})\narrayRules(sparseArray({{1, 2} -> 3}, {2, 2}))",
+   "page": "arrayRules.md"
   },
   {
    "name": "asin",
@@ -1100,6 +1140,50 @@
    ],
    "example": "diff(asinh(x), x)",
    "page": "asinh.md"
+  },
+  {
+   "name": "association",
+   "summary": "the association <|k1 -> v1, ...|>.",
+   "usage": [
+    [
+     "association(k1 -> v1, k2 -> v2, ...)",
+     "the association <|k1 -> v1, ...|>."
+    ],
+    [
+     "association({rules})",
+     "the association of a list of rules."
+    ]
+   ],
+   "example": "a := association(x -> 1, y -> 2)\na\na(y)\nassociation({p -> 1, p -> 2})",
+   "page": "association.md"
+  },
+  {
+   "name": "associationQ",
+   "summary": "true when e is an association.",
+   "usage": [
+    [
+     "associationQ(e)",
+     "true when e is an association."
+    ]
+   ],
+   "example": "a := association(x -> 1, y -> 2)\nassociationQ(a)\nassociationQ({x -> 1})",
+   "page": "associationQ.md"
+  },
+  {
+   "name": "associationThread",
+   "summary": "the association k_i -> v_i.",
+   "usage": [
+    [
+     "associationThread(keys, values)",
+     "the association k_i -> v_i."
+    ],
+    [
+     "associationThread(keys -> values)",
+     "the same."
+    ]
+   ],
+   "example": "associationThread({p, q}, {1, 2})\nassociationThread({u, v} -> {3, 4})",
+   "page": "associationThread.md"
   },
   {
    "name": "assume",
@@ -1194,6 +1278,22 @@
    "page": "barnes_g.md"
   },
   {
+   "name": "bernoulliB",
+   "summary": "the Bernoulli number B_n (B_1 = -1/2).",
+   "usage": [
+    [
+     "bernoulliB(n)",
+     "the Bernoulli number B_n (B_1 = -1/2)."
+    ],
+    [
+     "bernoulliB(n, x)",
+     "the Bernoulli polynomial B_n(x), expanded."
+    ]
+   ],
+   "example": "bernoulliB(4)\nbernoulliB(1)\nbernoulliB(3, t)",
+   "page": "bernoulliB.md"
+  },
+  {
    "name": "besselI",
    "summary": "Bessel functions of the first and second kind.",
    "usage": [
@@ -1256,6 +1356,22 @@
    ],
    "example": "series(besselJ(0, x), x, 0, 6)",
    "page": "besselJ.md"
+  },
+  {
+   "name": "bigO",
+   "summary": "the zero series O(x^n) (Mathematica O[x]^n); adding it truncates a series.",
+   "usage": [
+    [
+     "bigO(x, n)",
+     "the zero series O(x^n) (Mathematica O[x]^n); adding it truncates a series."
+    ],
+    [
+     "bigO(x, n, x0)",
+     "O((x - x0)^n)."
+    ]
+   ],
+   "example": "normal((1 + x + bigO(x, 3))^2)\nnormal(exp(x + bigO(x, 4)))\nnormal(log(1 + x + bigO(x, 3)))",
+   "page": "bigO.md"
   },
   {
    "name": "binomial",
@@ -1926,6 +2042,22 @@
    "page": "coefficientList.md"
   },
   {
+   "name": "coefficientRules",
+   "summary": "the rules {e1, ..., ek} -> coefficient of the monomials of p.",
+   "usage": [
+    [
+     "coefficientRules(p, {x1, ..., xk})",
+     "the rules {e1, ..., ek} -> coefficient of the monomials of p."
+    ],
+    [
+     "coefficientRules(p, vars, order)",
+     "in the monomial order \"Lexicographic\", \"DegreeLexicographic\" or \"DegreeReverseLexicographic\"."
+    ]
+   ],
+   "example": "coefficientRules(x^2 y + 3 x + 5, {x, y})\ncoefficientRules(a x^2 + b, {x})",
+   "page": "coefficientRules.md"
+  },
+  {
    "name": "collect",
    "summary": "groups the expanded expression by powers of v, like Mathematica's `Collect[e, v]`.",
    "usage": [
@@ -2316,6 +2448,18 @@
    ],
    "example": "deleteDuplicates({3, 1, 3, 2, 1})",
    "page": "deleteDuplicates.md"
+  },
+  {
+   "name": "deleteDuplicatesBy",
+   "summary": "l without the elements whose f-value appeared earlier.",
+   "usage": [
+    [
+     "deleteDuplicatesBy(l, f)",
+     "l without the elements whose f-value appeared earlier."
+    ]
+   ],
+   "example": "deleteDuplicatesBy({1, 2, 3, 4}, k |-> mod(k, 2))",
+   "page": "deleteDuplicatesBy.md"
   },
   {
    "name": "delta",
@@ -3010,6 +3154,22 @@
    "page": "extended_gcd.md"
   },
   {
+   "name": "extract",
+   "summary": "the part l[[i, j]].",
+   "usage": [
+    [
+     "extract(l, {i, j})",
+     "the part l[[i, j]]."
+    ],
+    [
+     "extract(l, {{i, j}, ...})",
+     "the list of several parts."
+    ]
+   ],
+   "example": "extract({{p, q}, {r, s}}, {{1, 2}, {2, 1}})\nextract({{p, q}, {r, s}}, {2, 2})",
+   "page": "extract.md"
+  },
+  {
    "name": "factor",
    "summary": "factorisation over Q (over Q(i) when a coefficient is non-real); rational functions factor numerator and denominator.",
    "usage": [
@@ -3120,6 +3280,22 @@
    ],
    "example": "",
    "page": "cad.find_instance_real.md"
+  },
+  {
+   "name": "findIntegerNullVector",
+   "summary": "integers a, not all 0, with a.x = 0 to the precision of x.",
+   "usage": [
+    [
+     "findIntegerNullVector({x1, ..., xn})",
+     "integers a, not all 0, with a.x = 0 to the precision of x."
+    ],
+    [
+     "findIntegerNullVector(xs, d)",
+     "only a vector of Euclidean norm at most d."
+    ]
+   ],
+   "example": "findIntegerNullVector({sqrt(2), sqrt(8)})\nfindIntegerNullVector({zeta(3), 1/3 zeta(3) + 2 pi^2, pi^2})",
+   "page": "findIntegerNullVector.md"
   },
   {
    "name": "findMaximum",
@@ -3548,6 +3724,18 @@
    ],
    "example": "harmonicNumber(5)",
    "page": "harmonic_number.md"
+  },
+  {
+   "name": "headOf",
+   "summary": "the Mathematica head of e: Plus, Times, Power, List, Integer, Rational, SeriesData, ...",
+   "usage": [
+    [
+     "headOf(e)",
+     "the Mathematica head of e: Plus, Times, Power, List, Integer, Rational, SeriesData, ..."
+    ]
+   ],
+   "example": "headOf(x + y)\nheadOf({1})\nheadOf(1/2)\nheadOf(sin(x))",
+   "page": "headOf.md"
   },
   {
    "name": "headQ",
@@ -4474,6 +4662,66 @@
    "page": "jordan_form.md"
   },
   {
+   "name": "keyExistsQ",
+   "summary": "true when k is a key of a.",
+   "usage": [
+    [
+     "keyExistsQ(a, k)",
+     "true when k is a key of a."
+    ]
+   ],
+   "example": "a := association(x -> 1, y -> 2)\nkeyExistsQ(a, x)\nkeyExistsQ(a, z)",
+   "page": "keyExistsQ.md"
+  },
+  {
+   "name": "keys",
+   "summary": "the keys of an association (or of a list of rules), in order.",
+   "usage": [
+    [
+     "keys(a)",
+     "the keys of an association (or of a list of rules), in order."
+    ]
+   ],
+   "example": "a := association(x -> 1, y -> 2)\nkeys(a)\nkeys({p -> 1, q -> 2})",
+   "page": "keys.md"
+  },
+  {
+   "name": "keySelect",
+   "summary": "the association of the entries whose key satisfies crit.",
+   "usage": [
+    [
+     "keySelect(a, crit)",
+     "the association of the entries whose key satisfies crit."
+    ]
+   ],
+   "example": "a := association(x -> 1, y -> 2)\nkeySelect(a, k |-> k = x)",
+   "page": "keySelect.md"
+  },
+  {
+   "name": "keyValueMap",
+   "summary": "the list {f(k1, v1), f(k2, v2), ...}.",
+   "usage": [
+    [
+     "keyValueMap(f, a)",
+     "the list {f(k1, v1), f(k2, v2), ...}."
+    ]
+   ],
+   "example": "a := association(x -> 1, y -> 2)\nkeyValueMap((k, v) |-> k^v, a)",
+   "page": "keyValueMap.md"
+  },
+  {
+   "name": "keyWrap",
+   "summary": "k as one key in lookup (Mathematica Key[k]); a list k is not a list of keys.",
+   "usage": [
+    [
+     "keyWrap(k)",
+     "k as one key in lookup (Mathematica Key[k]); a list k is not a list of keys."
+    ]
+   ],
+   "example": "lookup(association({2, 0} -> 7), keyWrap({2, 0}), 0)",
+   "page": "keyWrap.md"
+  },
+  {
    "name": "kretschmann",
    "summary": "the Kretschmann scalar R_abcd R^abcd.",
    "usage": [
@@ -4560,9 +4808,13 @@
     [
      "B,U = lattice_reduce(A, transformation=True)",
      "returns B=U.A with an exact unimodular transformation."
+    ],
+    [
+     "lattice_reduce(A, method=\"textbook\")",
+     "exact LLL with delta 3/4; Mathematica's LatticeReduce (and the converter) use this basis."
     ]
    ],
-   "example": "latticeReduce({{1,1},{1,-1}})",
+   "example": "latticeReduce({{1,1},{1,-1}})\nlatticeReduce({{1,0,3},{0,1,5}}, \"textbook\")",
    "page": "lattice_reduce.md"
   },
   {
@@ -4628,6 +4880,18 @@
    ],
    "example": "length({1, 2, 3})\nlength({})",
    "page": "length.md"
+  },
+  {
+   "name": "lengthWhile",
+   "summary": "the length of the initial run of elements satisfying crit.",
+   "usage": [
+    [
+     "lengthWhile(l, crit)",
+     "the length of the initial run of elements satisfying crit."
+    ]
+   ],
+   "example": "lengthWhile({0, 0, 1, 0}, k |-> k = 0)",
+   "page": "lengthWhile.md"
   },
   {
    "name": "leviCivita",
@@ -4712,6 +4976,18 @@
    ],
    "example": "linearSolve({{2,1},{1,2}}, {1,0})\nf := linearSolve({{2,1},{1,2}})\nf({0,1})",
    "page": "linear_solve.md"
+  },
+  {
+   "name": "linearSolveMod",
+   "summary": "a solution x of m.x = b over GF(p) (free unknowns 0).",
+   "usage": [
+    [
+     "linearSolveMod(m, b, p)",
+     "a solution x of m.x = b over GF(p) (free unknowns 0)."
+    ]
+   ],
+   "example": "linearSolveMod({{1, 2}, {3, 4}}, {1, 1}, 7)\nlinearSolveMod({{1, 2}, {2, 4}}, {1, 2}, 7)",
+   "page": "linearSolveMod.md"
   },
   {
    "name": "linearSystemSeries",
@@ -5170,6 +5446,26 @@
    "page": "logIntegral.md"
   },
   {
+   "name": "lookup",
+   "summary": "the value of key in the association a (Missing[\"KeyAbsent\", key] if absent).",
+   "usage": [
+    [
+     "lookup(a, key)",
+     "the value of key in the association a (Missing[\"KeyAbsent\", key] if absent)."
+    ],
+    [
+     "lookup(a, key, default)",
+     "default when the key is absent."
+    ],
+    [
+     "lookup(a, {k1, k2, ...}, default)",
+     "the list of values of several keys."
+    ]
+   ],
+   "example": "a := association(x -> 1, y -> 2)\nlookup(a, x)\nlookup(a, z, 0)\nlookup(a, {x, z}, 0)",
+   "page": "lookup.md"
+  },
+  {
    "name": "lower",
    "summary": "T with all its indices lowered with g_ab.",
    "usage": [
@@ -5320,6 +5616,18 @@
    ],
    "example": "matrixRank({{a,0},{0,1}})\nassuming(a=0, matrixRank({{a,0},{0,1}}))",
    "page": "matrix_rank.md"
+  },
+  {
+   "name": "matrixRankMod",
+   "summary": "the rank of the matrix m over GF(p), p a prime < 2^63.",
+   "usage": [
+    [
+     "matrixRankMod(m, p)",
+     "the rank of the matrix m over GF(p), p a prime < 2^63."
+    ]
+   ],
+   "example": "matrixRankMod({{1, 2}, {2, 4}}, 7)\nmatrixRankMod({{1/2, 1}, {1, 3}}, 7)",
+   "page": "matrixRankMod.md"
   },
   {
    "name": "max",
@@ -5870,6 +6178,18 @@
    "page": "null_space.md"
   },
   {
+   "name": "nullSpaceMod",
+   "summary": "a basis of the right null space of m over GF(p), as rows.",
+   "usage": [
+    [
+     "nullSpaceMod(m, p)",
+     "a basis of the right null space of m over GF(p), as rows."
+    ]
+   ],
+   "example": "nullSpaceMod({{1, 2, 3}}, 7)\nnullSpaceMod({{1, 2}, {2, 4}}, 7)",
+   "page": "nullSpaceMod.md"
+  },
+  {
    "name": "numberField",
    "summary": "the field Q(alpha) with element arithmetic.",
    "usage": [
@@ -6184,6 +6504,18 @@
    ],
    "example": "part({a, b, c, d}, 2)\npart({a, b, c, d}, -1)\npart({{1, 2}, {3, 4}}, 2, 1)",
    "page": "part.md"
+  },
+  {
+   "name": "partAt",
+   "summary": "the part l[[i, j, ...]] with the indices given as a list.",
+   "usage": [
+    [
+     "partAt(l, {i, j, ...})",
+     "the part l[[i, j, ...]] with the indices given as a list."
+    ]
+   ],
+   "example": "partAt({{1, 2}, {3, 4}}, {2, 1})",
+   "page": "partAt.md"
   },
   {
    "name": "partial",
@@ -6758,6 +7090,22 @@
    "page": "refine.md"
   },
   {
+   "name": "replacePart",
+   "summary": "l with its part i replaced (i an index, {i, j} or {{i, j}, ...}).",
+   "usage": [
+    [
+     "replacePart(l, i -> new)",
+     "l with its part i replaced (i an index, {i, j} or {{i, j}, ...})."
+    ],
+    [
+     "replacePart(l, {rules})",
+     "several replacements."
+    ]
+   ],
+   "example": "replacePart({0, 0, 0}, 2 -> 1)\nreplacePart({{0, 0}, {0, 0}}, {1, 2} -> 1)\nreplacePart({{0, 0}, {0, 0}}, {{1, 1}, {2, 2}} -> 1)",
+   "page": "replacePart.md"
+  },
+  {
    "name": "replaceRepeated",
    "summary": "applies replacements until structurally unchanged; default limit is 65536.",
    "usage": [
@@ -7010,6 +7358,38 @@
    "page": "root_sum.md"
   },
   {
+   "name": "rotateLeft",
+   "summary": "l cycled one place left.",
+   "usage": [
+    [
+     "rotateLeft(l)",
+     "l cycled one place left."
+    ],
+    [
+     "rotateLeft(l, n)",
+     "n places left."
+    ]
+   ],
+   "example": "rotateLeft({1, 2, 3})\nrotateLeft({1, 2, 3}, 2)",
+   "page": "rotateLeft.md"
+  },
+  {
+   "name": "rotateRight",
+   "summary": "l cycled one place right.",
+   "usage": [
+    [
+     "rotateRight(l)",
+     "l cycled one place right."
+    ],
+    [
+     "rotateRight(l, n)",
+     "n places right."
+    ]
+   ],
+   "example": "rotateRight({1, 2, 3})",
+   "page": "rotateRight.md"
+  },
+  {
    "name": "round",
    "summary": "the greatest integer ≤ x.",
    "usage": [
@@ -7048,6 +7428,18 @@
    ],
    "example": "rowReduce({{1,2,3},{2,4,6}})",
    "page": "row_reduce.md"
+  },
+  {
+   "name": "rowReduceMod",
+   "summary": "the reduced row echelon form of m over GF(p).",
+   "usage": [
+    [
+     "rowReduceMod(m, p)",
+     "the reduced row echelon form of m over GF(p)."
+    ]
+   ],
+   "example": "rowReduceMod({{2, 4, 1}, {1, 2, 5}}, 7)",
+   "page": "rowReduceMod.md"
   },
   {
    "name": "rsolve",
@@ -7198,6 +7590,18 @@
    "page": "select.md"
   },
   {
+   "name": "seqLam",
+   "summary": "a pure function of any number of arguments: slotSeq is their list, s1, s2, ... the single arguments.",
+   "usage": [
+    [
+     "seqLam(body)",
+     "a pure function of any number of arguments: slotSeq is their list, s1, s2, ... the single arguments."
+    ]
+   ],
+   "example": "g := seqLam(total(slotSeq))\ng(1, 2, 3)\narray(seqLam(slotSeq), {2, 2})",
+   "page": "seqLam.md"
+  },
+  {
    "name": "series",
    "summary": "the series of f at x = a with the terms of exponent ≤ n (Mathematica's `Series[f, {x, a, n}]`).",
    "usage": [
@@ -7236,6 +7640,18 @@
    ],
    "example": "seriesCoefficient(exp(x), {x, 0, 3})\nseriesCoefficient(1/(1 - x), {x, 0, 5})",
    "page": "seriesCoefficient.md"
+  },
+  {
+   "name": "seriesCoefficientAt",
+   "summary": "the coefficient of (x - x0)^n in the truncated series s.",
+   "usage": [
+    [
+     "seriesCoefficientAt(s, n)",
+     "the coefficient of (x - x0)^n in the truncated series s."
+    ]
+   ],
+   "example": "s := series[x -> 0](exp(x)) @ need(order(3))\nseriesCoefficientAt(s, 2)\nseriesCoefficientAt(s, 4)",
+   "page": "seriesCoefficientAt.md"
   },
   {
    "name": "setCase",
@@ -7762,6 +8178,18 @@
    "page": "take.md"
   },
   {
+   "name": "takeWhile",
+   "summary": "the longest initial run of elements satisfying crit.",
+   "usage": [
+    [
+     "takeWhile(l, crit)",
+     "the longest initial run of elements satisfying crit."
+    ]
+   ],
+   "example": "takeWhile({0, 0, 1, 0}, k |-> k = 0)",
+   "page": "takeWhile.md"
+  },
+  {
    "name": "tan",
    "summary": "the tangent function.",
    "usage": [
@@ -7880,6 +8308,18 @@
    ],
    "example": "thread(f({a, b}, {c, d}))\nthread(f({a, b}, c))",
    "page": "thread.md"
+  },
+  {
+   "name": "timed",
+   "summary": "{seconds, value of e} (wall-clock).",
+   "usage": [
+    [
+     "timed(e)",
+     "{seconds, value of e} (wall-clock)."
+    ]
+   ],
+   "example": "last(timed(1 + 1))\nlength(timed(x))",
+   "page": "timed.md"
   },
   {
    "name": "timesList",
@@ -8042,6 +8482,18 @@
    "page": "trig_to_exp.md"
   },
   {
+   "name": "trueQ",
+   "summary": "true when e is provably true; an undecided equation or a symbol is false.",
+   "usage": [
+    [
+     "trueQ(e)",
+     "true when e is provably true; an undecided equation or a symbol is false."
+    ]
+   ],
+   "example": "trueQ(1 = 1)\ntrueQ(x = y)\ntrueQ(q)",
+   "page": "trueQ.md"
+  },
+  {
    "name": "truncate",
    "summary": "the greatest integer ≤ x.",
    "usage": [
@@ -8112,6 +8564,34 @@
    ],
    "example": "# raises: sign is not the complex phase\nsign(I)",
    "page": "sign.md"
+  },
+  {
+   "name": "unitVector",
+   "summary": "the n-vector with 1 at position k.",
+   "usage": [
+    [
+     "unitVector(n, k)",
+     "the n-vector with 1 at position k."
+    ],
+    [
+     "unitVector(k)",
+     "unitVector(2, k)."
+    ]
+   ],
+   "example": "unitVector(3, 2)\nunitVector(1)",
+   "page": "unitVector.md"
+  },
+  {
+   "name": "values",
+   "summary": "the values of an association (or of a list of rules), in order.",
+   "usage": [
+    [
+     "values(a)",
+     "the values of an association (or of a list of rules), in order."
+    ]
+   ],
+   "example": "a := association(x -> 1, y -> 2)\nvalues(a)",
+   "page": "values.md"
   },
   {
    "name": "variables",

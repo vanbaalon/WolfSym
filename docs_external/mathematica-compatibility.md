@@ -152,8 +152,10 @@ convention. Explicit symbol variables and degree at most 30 are supported;
 `Tolerance` and numerical precision options are not silently dropped; `Modulus`
 is supported for the four solvers (next section).
 
-`LatticeReduce` uses FLINT LLL for bounded exact integer inputs and verifies
-lattice preservation. Python can also return its unimodular transformation.
+`LatticeReduce` uses exact LLL for bounded exact integer inputs and verifies
+lattice preservation: converted `LatticeReduce[m]` runs the classical δ = 3/4
+algorithm (Mathematica's basis in most cases), Python `lattice_reduce` defaults to
+FLINT's δ = 0.99 reduction (`method="textbook"` selects the classical one). Python can also return its unimodular transformation.
 `Eigenvalues` retains the exact linear/quadratic-factor restriction; unsupported
 higher degrees now raise `E_UNSUPPORTED_DOMAIN` rather than an internal Python
 error. General numerical spectra remain Stage 6.
@@ -174,7 +176,7 @@ Added for converted research notebooks (the A⁽³⁾ Virasoro–Shapiro bootstr
 | `O[x]^n`, `O[x, x0]^n`, `SeriesCoefficient[series, n]`, `ser[[k]]`, `Head[ser]` | Truncated-series arithmetic as in Mathematica: products with exact factors keep the relative order; `Exp`, `Log`, `Sqrt`, `Sin`, `Cos`, `Sinh`, `Cosh` of a series without a pole; coefficients at or beyond the order are `Indeterminate`; parts follow `SeriesData[x, x0, {c...}, nmin, nmax, den]`. |
 | `BernoulliB[n]`, `BernoulliB[n, x]`, `CoefficientRules`, `Exponent[p, x, List]`, `InterpolatingPolynomial` | Exact; `CoefficientRules` in decreasing lexicographic order (also `"DegreeLexicographic"`, `"DegreeReverseLexicographic"`). |
 | `Outer`, `Transpose[t, perm]`, `Reverse[t, levels]`, `ReplacePart`, `UnitVector`, `DeleteDuplicatesBy`, `Extract`, `RotateLeft`/`RotateRight`, `TakeWhile`, `LengthWhile`, `ArrayQ`, `ArrayDepth`, `MapAt[f, l, {All, k}]`, `l[[a ;; b]]`, `l[[Sequence @@ idx]]`, `f[{##}] &` | Nested lists of any depth; `Outer` goes to the full depth of its lists. |
-| `FindIntegerNullVector`, `Rationalize[x, dx]`, `LatticeReduce` | Integer relations by LLL (C++) at the precision of the input; the last non-zero entry is made positive. `Rationalize` with a tolerance works on exact rationals too (decimals are exact in conversion). `LatticeReduce` returns an LLL-reduced basis that can differ from Mathematica's. |
+| `FindIntegerNullVector`, `Rationalize[x, dx]`, `LatticeReduce` | Integer relations by LLL (C++) at the precision of the input; the last non-zero entry is made positive. `Rationalize` with a tolerance works on exact rationals too (decimals are exact in conversion). `LatticeReduce` runs the classical exact LLL with δ = 3/4 (Cohen, Algorithm 2.6.3, ties rounded to even): the same basis as Mathematica 15 on 44 of 47 random lattices (the others differ in row order or sign; both are LLL-reduced). |
 | `TrueQ`, `x =!= y`, `ToString[e, InputForm]`, definitions with `x_ : default` | As in Mathematica. |
 
 Evaluation rules that converted notebooks rely on: in the bridge session an assignment to a name that no
@@ -182,8 +184,11 @@ Evaluation rules that converted notebooks rely on: in the bridge session an assi
 computed list; `f[a][b]` with `f[a]` returning a function or an association applies it; `f[{1, 0}] = v` stores a
 value for a list argument; `Simplify` and the other algebraic operations act on both sides of a rule.
 
-Known limits: strings are not expression atoms, so an undefined head applied to a string (`av["F0"]`) or to a
-list (`f[{1, 2}]`) is an error (defined functions and association keys accept both); numerical (ball)
+In the bridge an undefined head keeps list arguments (`f[{1, 2}]`, `Map[f, {{1, 2}}]` is `{f[{1, 2}]}`), and
+short undefined heads (`f`, `av`) give no spelling warning.
+
+Known limits: strings are not expression atoms, so an undefined head applied to a string (`av["F0"]`) is an
+error (defined functions and association keys accept strings); numerical (ball)
 arithmetic inside nested lists is partial; there is no binary transfer for the LibraryLink functions yet.
 
 ## Reproducible fixtures

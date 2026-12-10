@@ -39,6 +39,10 @@ TEST_CASE("integer lattice reduction exact transformation and bounds", "[matrice
             for (size_t k = 0; k < A.size(); ++k) sum = add(sum, mul(U[i][k], A[k][j]));
             REQUIRE(sum == B[i][j]);
         }
+    // textbook LLL (delta 3/4): Mathematica's LatticeReduce basis
+    auto mma = lattice_reduce({{S("1"), S("0"), S("3")}, {S("0"), S("1"), S("5")}}, true)[0];
+    REQUIRE(mma[0] == std::vector<Expr>{S("-2"), S("1"), S("-1")});
+    REQUIRE(mma[1] == std::vector<Expr>{S("-1"), S("1"), S("2")});
     REQUIRE_THROWS_AS(lattice_reduce({{S("1/2")}}), UnsupportedDomainError);
     REQUIRE_THROWS_AS(lattice_reduce({{S("1")}, {S("1"), S("2")}}), UnsupportedDomainError);
     REQUIRE_THROWS_AS(lattice_reduce({}), UnsupportedDomainError);
