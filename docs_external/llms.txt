@@ -235,7 +235,7 @@ Get more detail on demand:
 - to_form(e) — a FORM program that defines `…
 - from_form(text) — the expression in FORM output…
 
-## Data import and export: JSON, JSON Lines, CBOR, MessagePack
+## Data import and export: JSON, CBOR, MessagePack, CSV, NPY, Matrix Market, WXF
 
 - read(path, format=None,… — the data in a file
 - write(path, value, form… — writes a file (format from th…
@@ -760,4 +760,4 @@ Get more detail on demand:
 
 ## Polynomial toolkit: division, gcd, subresultants, square-free parts, decomposition, root isolation
 
-- polynomial_quotient(p,… — The quotient
+- polynomial_quotient(p,

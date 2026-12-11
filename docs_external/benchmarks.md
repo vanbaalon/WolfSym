@@ -454,6 +454,35 @@ Parsing alone (validation into the tape, no Python objects) runs at 530-750 MB/s
 building Python objects. Exact reading is limited by `fractions.Fraction` construction (`numbers="expr"` builds
 FLINT rationals directly).
 
+Tables and arrays (IO2, IO3), same harness, 50 MB, best of three:
+
+| Case | WolfSymb | Reference | Mathematica |
+|---|---:|---:|---:|
+| CSV numeric into numpy, 8 threads | 2,200-2,800 | 120 (`np.loadtxt`) | 30 (`Import`) |
+| CSV numeric into numpy, 1 thread | 520-570 | | |
+| CSV records, typed | 90-100 | 50-56 (`csv.DictReader`, strings only) | |
+| CSV records, write | 100 | 33 (`csv.DictWriter`) | |
+| CSV numeric, write | 270 | 50 (`np.savetxt`) | |
+| Matrix Market, coordinate real, read | 3,500 | 3,300 (`scipy.io.mmread`) | |
+| WXF records, read / write | 62-80 / 265-360 | | |
+
+NPY files and WXF packed arrays are read without copying the data (a view on the bytes), so MB/s says nothing;
+Mathematica's `BinaryDeserialize` reads the same 20 MB packed array at 4,000 MB/s. The numeric CSV path reaches the
+IO2 gate (500 MB/s) on one thread.
+
+The Mathematica bridge (`tests/mathematica/ws_transport.wls` and a transfer-only timing: the value is computed and
+stored in the session first, then fetched):
+
+| Result | Text | WXF |
+|---|---:|---:|
+| Expanded polynomial, 53,130 terms | 0.52 s | 0.54 s |
+| List of 300,000 integers | 0.92 s | 0.26 s (packed) |
+| 500 × 500 integer matrix | 0.55 s | 0.19 s (packed) |
+
+Symbolic results cost the same either way: the session's conversion dominates, and Mathematica parses InputForm
+as fast as it reads WXF, which repeats every symbol name. So `$WolfSymbTransport = Automatic` sends integer lists
+and arrays of 2000 or more elements as WXF and the rest as text.
+
 ## Notes
 
 - **Slower than Mathematica:**

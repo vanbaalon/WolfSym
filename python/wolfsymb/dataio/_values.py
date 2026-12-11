@@ -50,3 +50,30 @@ class RawNumber(str):
         if not _NUMBER.match(text):
             raise ValueError(f"not a JSON number: {text!r}")
         return super().__new__(cls, text)
+
+
+class Mathematica(str):
+    """A Mathematica expression read from WXF that has no plain Python form, as FullForm text (str subclass).
+    api.from_mathematica(m) turns it into a WolfSymb expression where WolfSymb has one."""
+
+    __slots__ = ()
+
+    def __repr__(self):
+        return f"Mathematica({str.__repr__(self)})"
+
+
+def nest(flat, shape, complex_pairs=False):
+    """Nested lists of the given shape from a flat tuple (row-major); pairs become complex numbers."""
+    vals = list(flat)
+    if complex_pairs:
+        vals = [complex(vals[k], vals[k + 1]) for k in range(0, len(vals), 2)]
+
+    def build(at, dim):
+        if dim == len(shape) - 1:
+            return vals[at:at + shape[dim]], at + shape[dim]
+        out = []
+        for _ in range(shape[dim]):
+            sub, at = build(at, dim + 1)
+            out.append(sub)
+        return out, at
+    return build(0, 0)[0] if shape else vals[0]

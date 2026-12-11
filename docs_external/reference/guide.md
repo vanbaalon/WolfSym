@@ -27,7 +27,7 @@ assumptions: Assumptions and conditional calculation
 calculus: Calculus, series, limits and numerics
 constraints-optimization: Admissibility and local optimization
 core: Expressions, syntax and contexts
-data-io: Data import and export: JSON, JSON Lines, CBOR, MessagePack
+data-io: Data import and export: JSON, CBOR, MessagePack, CSV, NPY, Matrix Market, WXF
 derivations: Integration, differential equations and variational calculus
 dirac: Dirac traces in D dimensions
 eta-zeta: η-functions, zeta values and polylogarithms

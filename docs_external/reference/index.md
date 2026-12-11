@@ -10,7 +10,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [Calculus, series, limits and numerics](guide-calculus.md) — Exact differentiation on the shared expression graph (forward mode, all orders at once by Leibniz'
 - [Admissibility and local optimization](guide-constraints-optimization.md) — Exact real sets, bounded integer witnesses and numerical local minima with separate feasibility and stability evidence.
 - [Expressions, syntax and contexts](guide-core.md) — The scalar kernel: immutable, hash-consed expressions over exact numbers in Q(i), built through
-- [Data import and export: JSON, JSON Lines, CBOR, MessagePack](guide-data-io.md) — Reading and writing data files, fast and exactly when asked. The codecs are C++ (`cpp/io/`); Python
+- [Data import and export: JSON, CBOR, MessagePack, CSV, NPY, Matrix Market, WXF](guide-data-io.md) — Reading and writing data files, fast and exactly when asked. The codecs are C++ (`cpp/io/`); Python
 - [Radicals and Gamma ratios in simplify](guide-simplification-radicals-gamma.md) — Exact denesting of square and cube roots, canonical rationalisation of numeric algebraic denominators (with opt-in symbolic conjugates), and reduction of Gamma, factorial, binomial, pochhammer and beta ratios. All three run inside simplify (options denest, rationalize, gamma) and are available as functions; Mathematica's Simplify does none of them.
 - [Integration, differential equations and variational calculus](guide-derivations.md) — The calculus used in derivations: antiderivatives and definite integrals, ordinary differential equations
 - [Dirac traces in D dimensions](guide-dirac.md) — `gamma_trace` (script `gammaTrace`) computes tr(γ^{s1} … γ^{sn}) in dimensional regularisation: every slot is a

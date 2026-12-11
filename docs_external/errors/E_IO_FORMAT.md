@@ -17,12 +17,12 @@ The data format is unknown, cannot be told from the file, or has no reader or wr
 ## Example
 
 ```ws
-parseData("a,b", "CSV")
+parseData("a,b", "Parquet")
 ```
 
 ```text
-ScriptError (E_IO_FORMAT): <script>:1: DataFormatError: unknown data format 'CSV'; known: JSON, JSONLines, CBOR, MessagePack
-  in: parseData("a,b", "CSV")
+ScriptError (E_IO_FORMAT): <script>:1: DataFormatError: unknown data format 'Parquet'; known: JSON, JSONLines, CBOR, MessagePack, CSV, TSV, Table, NPY, NPZ, MatrixMarket, WXF, Raw
+  in: parseData("a,b", "Parquet")
 ```
 
 ## Payload

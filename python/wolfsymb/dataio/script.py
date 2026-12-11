@@ -21,6 +21,18 @@ _READ_OPTIONS = {
     "Overflow": ("overflow", {"Error": "error", "Infinity": "inf"}),
     "Expressions": ("expressions", {"FacetIR": "facet", "Text": "text", "None": None}),
     "Objects": ("objects", None),
+    # tables (CSV, TSV, Table)
+    "Delimiter": ("delimiter", None), "FieldSeparators": ("delimiter", None), "Quote": ("quote", None),
+    "Comment": ("comment", None), "Header": ("header", {True: True, False: False, None: "auto"}),
+    "Output": ("output", {"Rows": "rows", "Records": "records", "Columns": "columns", "Array": "array"}),
+    "Types": ("types", {"Automatic": "auto", None: "auto", "String": "string"}), "Strict": ("strict", None),
+    "SkipRows": ("skip_rows", None), "HeaderLines": ("skip_rows", None), "Missing": ("missing", None),
+    "SkipBlank": ("skip_blank", None),
+    # arrays (NPY, NPZ, MatrixMarket, WXF, Raw)
+    "Sparse": ("sparse", {"SparseArray": "wolfsymb", "COO": "coo", "SciPy": "scipy"}),
+    "Symmetric": ("symmetric", {"Expand": "expand", "Keep": "keep"}),
+    "DataType": ("dtype", None), "Dimensions": ("shape", None), "Offset": ("offset", None),
+    "Order": ("order", None),
 }
 _WRITE_OPTIONS = {
     "Rationals": ("rationals", {"Exact": "exact", "String": "string", "Real": "real"}),
@@ -30,6 +42,9 @@ _WRITE_OPTIONS = {
     "Expressions": ("expressions", {"Text": "text", "FacetIR": "facet", "Error": "error"}),
     "Compact": ("compact", None), "Indent": ("indent", None), "SortKeys": ("sort_keys", None),
     "EnsureASCII": ("ensure_ascii", None), "Compression": ("compression", None), "MaxDepth": ("max_depth", None),
+    "Delimiter": ("delimiter", None), "FieldSeparators": ("delimiter", None), "Header": ("header", None),
+    "Newline": ("newline", None), "Compressed": ("compressed", None), "Field": ("field", None),
+    "Symmetry": ("symmetry", None), "DataType": ("dtype", None), "Pack": ("pack", None),
 }
 
 
@@ -87,6 +102,10 @@ def _to_script(v, rules: bool):
     from ..script import Rule
     if isinstance(v, list):
         return [_to_script(x, rules) for x in v]
+    if isinstance(v, dict):
+        return Association([(_to_script(k, rules), _to_script(x, rules)) for k, x in v.items()])
+    if isinstance(v, tuple):
+        return [_to_script(x, rules) for x in v]
     if isinstance(v, _Pairs):
         items = [(_to_script(k, rules), _to_script(x, rules)) for k, x in v.items]
         return [Rule(p) for p in items] if rules else Association(items)
@@ -126,8 +145,22 @@ def _machine(x: float):
     return NumericValue(repr(x), "0", 15, source="machine")
 
 
+_ARRAY_FORMATS = ("npy", "npz", "mtx", "wxf", "raw")
+
+
 def _read_kw(fmt: str, kw: dict):
     kw = dict(kw)
+    codec = _format(fmt).codec
+    if "shape" in kw and isinstance(kw["shape"], list):
+        kw["shape"] = tuple(_plain(x) for x in kw["shape"])
+    if codec in _ARRAY_FORMATS:      # script values: lists, exact sparse arrays, WolfSymb expressions
+        kw.setdefault("arrays", "list")
+        if codec == "mtx":
+            kw.setdefault("sparse", "wolfsymb")
+            kw.setdefault("numbers", "expr")
+        if codec == "wxf":
+            kw.setdefault("expressions", "wolfsymb")
+        return kw
     kw.setdefault("numbers", "expr")
     kw["objects"] = "pairs"     # objects decide below; empty objects are distinguished from empty lists
     return kw

@@ -35,4 +35,4 @@ readData("/tmp/wolfsymb_doc.cbor")
 
 ## Guides
 
-[Data import and export: JSON, JSON Lines, CBOR, MessagePack](guide-data-io.md)
+[Data import and export: JSON, CBOR, MessagePack, CSV, NPY, Matrix Market, WXF](guide-data-io.md)

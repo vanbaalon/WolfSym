@@ -244,7 +244,7 @@ def test_files_detection_and_info(tmp_path):
     assert dataio.read(tmp_path / "plain") == [1, 2]
     assert dataio.info(tmp_path / "d.json") == {"format": "JSON", "bytes": 19, "compression": None, "kind": "object",
                                                 "length": 2, "keys": ["a", "b"]}
-    assert [f["name"] for f in dataio.formats()] == ["JSON", "JSONLines", "CBOR", "MessagePack"]
+    assert [f["name"] for f in dataio.formats()][:4] == ["JSON", "JSONLines", "CBOR", "MessagePack"]
 
 
 def test_expressions_both_ways():

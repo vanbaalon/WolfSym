@@ -146,6 +146,76 @@ def _mma(e) -> str:
     return text
 
 
+def to_mathematica_fullform(v, figure_dir=None) -> str:
+    """The value as Mathematica FullForm text for the WXF transport (data-io plan IO3): the same expression as
+    to_mathematica_text, built from FullForm pieces; values with no FullForm builder here travel as
+    ToExpression["<InputForm>", InputForm], which stays inert inside the Hold the client deserializes into."""
+    from . import api
+    from .calculus import Equation
+    from .script import Rule
+    if v is None or v is _NOTHING:
+        return "Null"
+    if isinstance(v, bool):
+        return "True" if v else "False"
+    if isinstance(v, int):
+        return str(v)
+    if isinstance(v, str):
+        return json.dumps(v, ensure_ascii=False)
+    if isinstance(v, api.Expr):
+        return api.to_mathematica(v, True)
+    if isinstance(v, list):
+        return "List[" + ", ".join(to_mathematica_fullform(x, figure_dir) for x in v) + "]"
+    if isinstance(v, Rule):
+        return f"Rule[{to_mathematica_fullform(v[0], figure_dir)}, {to_mathematica_fullform(v[1], figure_dir)}]"
+    if isinstance(v, Equation):
+        return f"Equal[{to_mathematica_fullform(v.lhs, figure_dir)}, {to_mathematica_fullform(v.rhs, figure_dir)}]"
+    text = to_mathematica_text(v, figure_dir)
+    return f"ToExpression[{json.dumps(text, ensure_ascii=False)}, InputForm]"
+
+
+_SYSTEM_NAMES = []     # set once the client has sent Names["System`*"] (configure "system_names")
+
+
+def _plain_numbers(v, depth=0):
+    """A (nested) non-empty list of integers (as Python ints), else None: the shape WXF sends as packed arrays."""
+    from . import api
+    if depth > 64 or not isinstance(v, list) or not v:
+        return None
+    out = []
+    for x in v:
+        if isinstance(x, list):
+            y = _plain_numbers(x, depth + 1)
+            if y is None:
+                return None
+            out.append(y)
+        elif isinstance(x, int) and not isinstance(x, bool):
+            out.append(x)
+        elif isinstance(x, api.Expr) and x.kind == "number":
+            y = x.to_python()
+            if not isinstance(y, int):
+                return None
+            out.append(y)
+        else:
+            return None
+    return out
+
+
+def _leaves(v) -> int:
+    return sum(_leaves(x) for x in v) if isinstance(v, list) else 1
+
+
+def wxf_reply(v, figure_dir=None, context="Global`", raw=False):
+    """Base64 WXF of a value for the bridge's binary transport, or None before the client has sent its System
+    symbol names. Symbols that are not System symbols get the client's context: BinaryDeserialize reads a bare
+    symbol name in System`, where the text reply would have put it in $Context."""
+    import base64
+    from . import _core
+    if not _SYSTEM_NAMES:
+        return None
+    data = _core.wxf_of_fullform(to_mathematica_fullform(v, figure_dir), context)
+    return data if raw else base64.b64encode(data).decode("ascii")
+
+
 def to_mathematica_text(v, figure_dir=None) -> str:
     """A script value as Mathematica InputForm text."""
     from . import api
@@ -407,7 +477,7 @@ class Session:
         chunk, self._streamed = text[self._streamed:cut], cut
         return chunk
 
-    def eval(self, text: str) -> dict:
+    def eval(self, text: str, req: dict | None = None) -> dict:
         from . import messages
         from .convert import Untranslatable, convert_report
         from .errors import error_payload, CompatibilityError
@@ -442,7 +512,8 @@ class Session:
             try:
                 self.it.run("\n".join(lines) + "\n", "<mathematica>")
                 value = self.it.env.get("previousResult", _NOTHING)
-                output = to_mathematica_text(value, self.figure_dir)
+                wxf_bytes = self._wxf_for(value, req)       # the WXF transport decides before any text is made
+                output = None if wxf_bytes is not None else to_mathematica_text(value, self.figure_dir)
             except Untranslatable as ex:
                 return {"ok": False, "error": error_payload(ex)}
             except BaseException as ex:  # noqa: BLE001 - OperationAborted too: the session survives
@@ -460,11 +531,50 @@ class Session:
                          f"(because of {', '.join(sorted({self._rejected[n] for n in stale}))}); the result uses the "
                          f"bare symbol"})
         undefined = [h for h in heads if not isinstance(self.it.env.get(h), UserFunctionType())]
+        wxf = wxf_file = None
+        if wxf_bytes is not None:
+            if len(wxf_bytes) > (1 << 20):         # large: a file beside the session, not base64 in the JSON line
+                import os
+                import tempfile
+                fd, wxf_file = tempfile.mkstemp(suffix=".wxf", prefix="wolfsymb-reply-")
+                with os.fdopen(fd, "wb") as fh:
+                    fh.write(wxf_bytes)
+            else:
+                import base64
+                wxf = base64.b64encode(wxf_bytes).decode("ascii")
+        if wxf is not None or wxf_file is not None:
+            return {"ok": True, "output": None, "wxf": wxf, "wxf_file": wxf_file, "messages": msgs,
+                    "printed": printed, "heads": heads, "undefined": undefined, "script": "\n".join(lines),
+                    "compatibility": {"status": compatibility["status"], "executed": True, "validated": False,
+                                      "diagnostics": compatibility["diagnostics"],
+                                      "domains": self.it.compatibility_domains,
+                                      "assumptions": self.it.compatibility_assumptions}}
         return {"ok": True, "output": output, "messages": msgs, "printed": printed,
                 "heads": heads, "undefined": undefined,
                 "script": "\n".join(lines), "compatibility": {"status": compatibility["status"],
                 "executed": True, "validated": False, "diagnostics": compatibility["diagnostics"],
                 "domains": self.it.compatibility_domains, "assumptions": self.it.compatibility_assumptions}}
+
+    def _wxf_for(self, value, req):
+        """WXF bytes of the result when the request asks for the WXF transport ("transport": "wxf" always,
+        "auto" for numeric arrays of at least wxf_min elements), else None (the text reply)."""
+        mode = str((req or {}).get("transport", "text")).lower()
+        if mode not in ("wxf", "auto") or not _SYSTEM_NAMES:
+            return None
+        from . import _core
+        plain = _plain_numbers(value)
+        try:
+            if plain is not None:
+                count = _leaves(plain)
+                if mode == "auto" and count < int(req.get("wxf_min", 2000)):
+                    return None
+                return _core.wxf_dump(plain, {}, lambda v: v)     # packed arrays, no FullForm text
+            if mode == "auto":
+                return None
+            return _core.wxf_of_fullform(to_mathematica_fullform(value, self.figure_dir),
+                                         str(req.get("context") or "Global`"))
+        except Exception:  # noqa: BLE001 - no WXF form: the text reply
+            return None
 
     def _messages(self, before, seen):
         """Messages of this request: the interpreter's per-statement ones and any raised outside it."""
@@ -910,7 +1020,7 @@ class Session:
     def handle(self, req: dict) -> dict:
         op = req.get("op", "eval")
         if op == "eval":
-            out = self.eval(req.get("input", ""))
+            out = self.eval(req.get("input", ""), req)
         elif op == "definitions":
             out = {"ok": True, "output": self.definitions()}
         elif op == "defined":
@@ -1287,6 +1397,10 @@ class Server:
                 t.start()
         if "profile_interval_ms" in req:
             self.profile_interval = max(0.001, float(req["profile_interval_ms"]) / 1000)
+        if req.get("system_names"):          # the client's Names["System`*"], for the WXF transport
+            from . import _core
+            _core.wxf_set_system_names([str(n) for n in req["system_names"]])
+            _SYSTEM_NAMES[:] = [len(req["system_names"])]
         if "status_file" in req:
             self.status_file = req["status_file"] or None
             if self.status_file and self._status_thread is None:

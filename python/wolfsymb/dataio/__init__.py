@@ -96,7 +96,32 @@ _FORMATS = [
            "(tag 4).", magic=_cbor_magic, exact=True),
     Format("MessagePack", ("MsgPack", "msgpack"), (".msgpack", ".mpk", ".msgp"), True, "msgpack",
            "msgpack specification (2017)", "Compact binary JSON-like data with byte strings and extensions."),
+    Format("CSV", ("csv",), (".csv",), False, "csv", "RFC 4180",
+           "Comma-separated values: quoted fields, embedded line breaks, header detection, column types.",
+           elements=("Data", "Records", "Columns", "Array")),
+    Format("TSV", ("tsv", "TabSeparatedValues"), (".tsv", ".tab"), False, "tsv", "IANA text/tab-separated-values",
+           "Tab-separated values (the CSV reader with a tab delimiter).", elements=("Data", "Records", "Columns", "Array")),
+    Format("Table", ("table", "dat", "whitespace"), (".dat",), False, "table", "whitespace-separated columns",
+           "Numbers in columns separated by spaces or tabs; # and % comment lines; ragged rows reported.",
+           elements=("Data", "Records", "Columns", "Array")),
+    Format("NPY", ("npy",), (".npy",), True, "npy", "NumPy format 1.0, 2.0, 3.0",
+           "One NumPy array: every numeric dtype, both byte orders, C and Fortran order; memory-mapped on request.",
+           magic=lambda h: h[:6] == b"\x93NUMPY", elements=("Data",)),
+    Format("NPZ", ("npz",), (".npz",), True, "npz", "numpy.savez (zip of .npy files)",
+           "Several named NumPy arrays in a zip archive (stored or deflated).", elements=("Data",)),
+    Format("MatrixMarket", ("MTX", "mtx", "matrixmarket", "mm"), (".mtx", ".mm"), False, "mtx",
+           "NIST Matrix Market exchange format",
+           "Sparse (coordinate) and dense (array) matrices: real, integer, complex, pattern; general, symmetric, "
+           "skew-symmetric, Hermitian.", magic=lambda h: h[:14].lower() == b"%%matrixmarket", exact=True,
+           elements=("Data", "SparseArray")),
+    Format("WXF", ("wxf", "WolframExchangeFormat"), (".wxf",), True, "wxf", "Wolfram WXF (version 8)",
+           "Mathematica's binary expression format (BinarySerialize): expressions, packed and numeric arrays, "
+           "associations; zlib-compressed 8C: too.", magic=lambda h: h[:2] == b"8:" or h[:3] == b"8C:", exact=True),
+    Format("Raw", ("raw", "binary", "RawBinary"), (".bin", ".raw"), True, "raw", "raw machine numbers",
+           "Bare machine numbers: dtype, byte order, shape and offset given by the reader.", elements=("Data",)),
 ]
+_TABLES = ("csv", "tsv", "table")
+_ARRAYS = ("npy", "npz", "mtx", "wxf", "raw")
 
 _BY_NAME = {}
 for _f in _FORMATS:
@@ -147,7 +172,8 @@ def detect(path=None, head: bytes = b"", format=None) -> Format:
         for f in _FORMATS:
             if ext in f.extensions:
                 return f
-    for f in sorted(_FORMATS, key=lambda f: f.name != "CBOR"):  # strongest test first
+    strong = ("CBOR", "NPY", "WXF", "MatrixMarket")     # exact magic bytes before the JSON guess
+    for f in sorted(_FORMATS, key=lambda f: strong.index(f.name) if f.name in strong else len(strong)):
         if f.magic is not None and head and f.magic(head):
             if f.name == "JSON" and _jsonl_magic(head):
                 return _format("JSONLines")
@@ -186,9 +212,14 @@ def _compress(data: bytes, comp):
 # ---------------------------------------------------------------- options
 
 _READ = {"numbers", "objects", "duplicates", "arrays", "lenient", "overflow", "max_depth", "max_elements",
-         "max_exponent", "threads", "sequence", "expressions", "max_bytes"}
+         "max_exponent", "threads", "sequence", "expressions", "max_bytes",
+         # tables (CSV, TSV, Table)
+         "delimiter", "quote", "comment", "header", "output", "types", "strict", "skip_blank", "skip_rows", "missing",
+         # arrays (NPY, NPZ, MatrixMarket, WXF, Raw)
+         "sparse", "symmetric", "mmap", "dtype", "shape", "offset", "order"}
 _WRITE = {"indent", "ensure_ascii", "sort_keys", "rationals", "nonfinite", "bigints", "bytes", "expressions",
-          "max_depth", "compression"}
+          "max_depth", "compression", "delimiter", "header", "newline",
+          "compressed", "field", "symmetry", "comment", "dtype", "pack"}
 
 
 def _check(opts: dict, allowed: set, what: str):
@@ -219,9 +250,54 @@ def loads(data, format="JSON", **opts):
     if f.binary and isinstance(data, str):
         from ..errors import DataFormatError
         raise DataFormatError(f"{f.name} is binary: pass bytes, not str")
+    if f.codec in _ARRAYS:
+        return _array_loads(data, f, opts)
     from .. import _core
     value = _core.data_parse(data, f.codec, _native_read_opts(opts))
     return _expressions(value, opts.get("expressions"))
+
+
+def _only(opts, allowed, f):
+    from ..errors import UsageError
+    bad = sorted(set(opts) - set(allowed))
+    if bad:
+        raise UsageError(f"{f.name} takes no option(s) {', '.join(bad)} (it takes {', '.join(sorted(allowed))})")
+
+
+def _array_loads(data, f, opts, path=None):
+    from . import arrays as A
+    if isinstance(data, str):
+        data = data.encode()
+    c = f.codec
+    if c == "npy":
+        _only(opts, {"arrays", "mmap", "max_bytes"}, f)
+        return A.npy_loads(data, opts.get("arrays"), path if opts.get("mmap") else None)
+    if c == "npz":
+        _only(opts, {"arrays", "max_bytes"}, f)
+        return A.npz_loads(data, opts.get("arrays"))
+    if c == "mtx":
+        _only(opts, {"arrays", "numbers", "sparse", "symmetric", "max_elements", "max_bytes"}, f)
+        return A.mm_loads(data, opts.get("sparse", "coo"), opts.get("numbers", "float"), opts.get("arrays"),
+                          opts.get("symmetric", "expand"), opts.get("max_elements"))
+    if c == "wxf":
+        _only(opts, {"arrays", "expressions", "max_depth", "max_elements", "max_bytes"}, f)
+        if opts.get("expressions") not in (None, "wolfsymb"):
+            from ..errors import UsageError
+            raise UsageError("WXF: expressions is None (Mathematica FullForm text) or 'wolfsymb'")
+        return A.wxf_loads(data, opts.get("arrays"), opts.get("expressions"), opts.get("max_depth"),
+                           opts.get("max_elements"))
+    _only(opts, {"arrays", "dtype", "shape", "offset", "order", "max_bytes"}, f)
+    return A.raw_loads(data, opts.get("dtype", "<f8"), opts.get("shape"), opts.get("offset", 0),
+                       opts.get("order", "C"), opts.get("arrays"))
+
+
+def _exact_number(text, numbers):
+    from fractions import Fraction
+    q = Fraction(str(text))
+    if numbers == "expr":
+        from .. import api
+        return api.number(q)
+    return q
 
 
 def read(path, format=None, **opts):
@@ -235,6 +311,8 @@ def read(path, format=None, **opts):
     _, comp = _split_ext(path)
     data = _decompress(data, comp)
     f = detect(path, data[:4096], format)
+    if f.codec in _ARRAYS:
+        return _array_loads(data, f, opts, path)
     return loads(data, f.name, **opts)
 
 
@@ -285,6 +363,39 @@ def info(path, format=None) -> dict:
     data = _decompress(raw, comp)
     f = detect(path, data[:4096], format)
     out = {"format": f.name, "bytes": len(raw), "compression": comp or ("auto" if data is not raw else None)}
+    if f.codec in _TABLES:
+        from .. import _core
+        out.update(_core.table_info(data, f.codec, {}))
+        return out
+    if f.codec == "npy":
+        from .. import _core
+        h = _core.npy_header_parse(data)
+        out.update({"dtype": h["descr"], "shape": list(h["shape"]), "fortran_order": h["fortran_order"],
+                    "version": "%d.%d" % h["version"]})
+        return out
+    if f.codec == "npz":
+        import io
+        import zipfile
+        from .. import _core
+        with zipfile.ZipFile(io.BytesIO(data)) as z:
+            arrays = {}
+            for name in z.namelist():
+                with z.open(name) as fh:
+                    head = fh.read(4096)
+                h = _core.npy_header_parse(head)
+                arrays[name[:-4] if name.endswith(".npy") else name] = {"dtype": h["descr"], "shape": list(h["shape"])}
+        out["arrays"] = arrays
+        return out
+    if f.codec == "mtx":
+        head = data[:4096].decode("ascii", "replace").split("\n")
+        b = head[0].split()
+        size = next((ln.split() for ln in head[1:] if ln.strip() and not ln.lstrip().startswith("%")), [])
+        out.update({"form": b[2].lower() if len(b) > 2 else None, "field": b[3].lower() if len(b) > 3 else None,
+                    "symmetry": b[4].lower() if len(b) > 4 else None,
+                    "shape": [int(x) for x in size[:2]], "entries": int(size[2]) if len(size) > 2 else None})
+        return out
+    if f.codec in ("wxf", "raw"):
+        return out
     if f.name == "JSONLines":
         records = [ln for ln in data.split(b"\n") if ln.strip()]
         out["records"] = len(records)
@@ -350,7 +461,80 @@ def dumps(value, format="JSON", **opts) -> bytes:
     from .. import _core
     native = {k: v for k, v in opts.items() if k not in ("expressions", "compression")}
     mode = opts.get("expressions", "text")
+    if f.codec in _ARRAYS:
+        from . import arrays as A
+        c = f.codec
+        allowed = {"npy": set(), "npz": {"compressed"}, "mtx": {"field", "symmetry", "comment"},
+                   "wxf": {"compressed", "pack"}, "raw": {"dtype"}}[c]
+        _only({k: v for k, v in opts.items() if k != "compression"}, allowed, f)
+        if c == "npy":
+            return A.npy_dumps(value)
+        if c == "npz":
+            return A.npz_dumps(value, bool(opts.get("compressed")))
+        if c == "mtx":
+            return A.mm_dumps(value, opts.get("field"), opts.get("symmetry", "general"), opts.get("comment"))
+        if c == "wxf":
+            return A.wxf_dumps(value, "zlib" if opts.get("compressed") else None, opts.get("pack", True))
+        return A.raw_dumps(value, opts.get("dtype"))
+    if f.codec in _TABLES:
+        rows, header = _table_rows(value, opts.get("header"))
+        native["header"] = header
+        return _core.csv_dump(rows, f.codec, native, lambda v, fmt: _cell_fallback(v, mode))
     return _core.data_dump(value, f.codec, native, lambda v, fmt: _fallback(v, fmt, mode))
+
+
+def _table_rows(value, header):
+    """Rows (and a header line) for a table writer: a list of rows, a list of records (dicts: keys become the
+    header), a dict of columns, or a 2-D numpy array."""
+    from ..errors import DataTypeError
+    try:
+        import numpy as np
+        if isinstance(value, np.ndarray):
+            if value.ndim == 1:
+                value = value.reshape(-1, 1)
+            if value.ndim != 2:
+                raise DataTypeError(f"a table needs a 2-D array, not {value.ndim}-D")
+            return value.tolist(), header
+    except ImportError:
+        pass
+    if isinstance(value, dict):                       # columns
+        names = list(value)
+        cols = [list(value[k]) for k in names]
+        n = max((len(c) for c in cols), default=0)
+        rows = [[c[i] if i < len(c) else None for c in cols] for i in range(n)]
+        return rows, header if header is not None else [str(k) for k in names]
+    if isinstance(value, (list, tuple)):
+        if value and all(isinstance(r, dict) for r in value):   # records
+            names = []
+            for r in value:
+                for k in r:
+                    if k not in names:
+                        names.append(k)
+            return [[r.get(k) for k in names] for r in value], header if header is not None else [str(k) for k in names]
+        if value and not all(isinstance(r, (list, tuple)) for r in value):
+            return [[x] for x in value], header                 # a flat list: one column
+        return value, header
+    raise DataTypeError(f"a table is a list of rows, a list of records or a dict of columns, not {type(value).__name__}")
+
+
+def _cell_fallback(v, mode):
+    """Text of a cell value the table writer does not know (Fractions, Exprs, numpy scalars, decimals)."""
+    from fractions import Fraction
+    from decimal import Decimal
+    try:
+        import numpy as np
+        if isinstance(v, np.generic):
+            return v.item()
+    except ImportError:
+        pass
+    if isinstance(v, Fraction):
+        return str(v)
+    if isinstance(v, Decimal):
+        return str(v)
+    if isinstance(v, (list, tuple, dict)):          # a structured cell: its JSON text
+        return dumps(v, "JSON").decode()
+    out = _fallback(v, "json", mode)
+    return out if isinstance(out, (str, int, float, bool)) or out is None else _text(v)
 
 
 def write(path, value, format=None, **opts):

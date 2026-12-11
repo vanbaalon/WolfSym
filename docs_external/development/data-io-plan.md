@@ -1,7 +1,12 @@
 # Data import and export: plan for the next round (IO0–IO7)
 
-Status (2026-12-11): **IO0 and IO1 done** (registry, detection, compression, options, errors, limits, streaming,
-benchmark harness; JSON, JSON Lines, CBOR, MessagePack). IO2-IO7 planned. Reference: the guide
+Status (2026-12-11): **IO0-IO3 done**:
+- IO0, IO1: registry, detection, compression, options, errors, limits, streaming, the benchmark harness; JSON,
+  JSON Lines, CBOR, MessagePack.
+- IO2: CSV, TSV, whitespace tables.
+- IO3: NPY, NPZ, Matrix Market, raw binary, WXF, and the bridge's WXF transport.
+
+IO4-IO7 are planned. Reference: the guide
 [data import and export](../reference/guide-data-io.md); measurements in [benchmarks](../benchmarks.md). It covers reading and writing research data
 (JSON, tables, arrays, scientific containers, columnar files, mathematical exchange formats) quickly, exactly when asked,
 and in line with each format's specification.
@@ -164,6 +169,43 @@ Order: IO0 → IO1 → IO3 (the WXF transport also answers the bridge feedback) 
 - Speed against the §5 gates: parsing meets them in C++ (530-750 MB/s) but reading into Python values reaches
   175-290 MB/s (numpy 420 MB/s); the 1 GB/s gate stays open for IO3, where arrays go to packed buffers without
   Python objects. All cases are 1.3-6 times Python's `json` and 5-10 times Mathematica's `Import`.
+
+### 5.2 IO2 and IO3 as built
+
+- **C++:**
+  - `cpp/io/csv.{hpp,cpp}` tokenizes RFC 4180 and infers types per column. Tables become a tape of rows, records or
+    columns, so the number policies and numpy arrays of IO1 apply. A threaded numeric path writes doubles straight
+    into a numpy buffer.
+  - `cpp/io/arrays.{hpp,cpp}`: the NPY header parser (a literal parser, no evaluation) and writer (numpy's exact
+    padding and version choice); Matrix Market (threaded blocks, exact text kept on request); WXF reader and
+    writer, FullForm ↔ WXF with packing and context qualification.
+  - Bindings in `bindings/dataio.cpp` (`csv_dump`, `table_info`, `npy_header_*`, `mm_*`, `wxf_*`).
+- **Python:** `wolfsymb.dataio` registers CSV, TSV, Table, NPY, NPZ, MatrixMarket, WXF and Raw; numpy and zip
+  handling is in `wolfsymb.dataio.arrays`. Scripts read lists, exact `SparseArray`s and WolfSymb expressions
+  (`readData` options such as `"Output"`, `"Header"`, `"Sparse"`).
+- **Bridge:**
+  - `"transport": "wxf"|"auto"` in eval requests. Integer arrays are packed with no text built; other values go
+    through FullForm, with `ToExpression[..., InputForm]` for the rest.
+  - Replies over 1 MB go through a file.
+  - The package sends `Names["System`*"]` at start and its `$Context` with each request, so that symbols
+    deserialize where text would have put them.
+  - `$WolfSymbTransport` in the package.
+- **Conformance:** csv-spectrum and the RFC 4180 examples; numpy fixtures (16 dtypes × byte order × memory order,
+  versions 1-3) byte for byte; Matrix Market against scipy for every field and symmetry, and the NIST sample; WXF
+  files written and read back by Mathematica (`tests/data/io/wxf`); the live bridge checks in
+  `tests/mathematica/ws_transport.wls`; fuzzing of every reader and round trips (`tests/fuzz`).
+  - `tests/unit/test_dataio_tables_arrays.py`, `tests/cpp/test_arrays.cpp`.
+- **Gates:**
+  - IO2: the numeric CSV gate (≥ 500 MB/s with threads) is met: 2,200-2,800 MB/s with threads, 520-570 MB/s on
+    one.
+  - IO3: met: bit-exact NPY fixtures, NIST and scipy Matrix Market, WXF round trips against Mathematica.
+  - IO1: the 1 GB/s gate for numeric arrays is met by the NPY and WXF packed paths (no copy) and by numeric CSV.
+- **Not done:**
+  - CSV in encodings other than UTF-8 (decode first).
+  - WXF transport of machine reals, which WolfSymb results rarely hold.
+  - Nothing in the converter: `Import`/`Export` already map to `readData`/`writeData`, so `Import["x.csv"]`
+    and `Import["m.mtx"]` inside `WolfSymb[...]` use the new readers (checked against Mathematica's `Import` in
+    `ws_transport.wls`).
 
 ## 6. Conformance and performance
 

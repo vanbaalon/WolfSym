@@ -36,7 +36,7 @@ ERRORS = {
                 "A file without a known extension whose first bytes do not identify the format."],
         fixes=["Give the format explicitly: readData(path, \"JSON\") or dataio.read(path, \"CBOR\").",
                "See docs_external/development/data-io-plan.md for the formats still to come."],
-        example='%ws\nparseData("a,b", "CSV")'),
+        example='%ws\nparseData("a,b", "Parquet")'),
     "E_IO_PARSE": dict(
         meaning="The input is not valid in its data format; the error gives the line, column and byte offset.",
         causes=["Malformed text (a trailing comma, a missing quote, a leading zero), invalid UTF-8, a lone "

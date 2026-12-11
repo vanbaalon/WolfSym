@@ -34,6 +34,15 @@ dataio.read(p)
 | `bytes` |  | `None` | "error" \| "base64" (JSON) |
 | `expressions` |  | `None` | "text" (InputForm, default) \| "facet" \| "error" |
 | `compression` |  | `None` | "gzip" \| "bz2" \| "xz" (default: from the extension) |
+| `delimiter` |  | `None` | tables: one character |
+| `header` |  | `None` | tables: a header row (records and columns write their keys) |
+| `newline` |  | `None` | tables: line end (default \n) |
+| `compressed` |  | `None` | NPZ (deflate), WXF (8C:, zlib) |
+| `field` |  | `None` | Matrix Market: real \| integer \| complex \| pattern (default: from the values) |
+| `symmetry` |  | `None` | Matrix Market: general (default) \| symmetric \| skew-symmetric \| hermitian |
+| `comment` |  | `None` | Matrix Market: comment lines |
+| `pack` |  | `None` | WXF: lists of numbers as packed arrays (default True) |
+| `dtype` |  | `None` | Raw: the element type |
 
 ## Errors
 
@@ -48,4 +57,4 @@ dataio.read(p)
 
 ## Guides
 
-[Data import and export: JSON, JSON Lines, CBOR, MessagePack](guide-data-io.md)
+[Data import and export: JSON, CBOR, MessagePack, CSV, NPY, Matrix Market, WXF](guide-data-io.md)

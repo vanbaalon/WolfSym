@@ -46,8 +46,25 @@ dataio.read(p, numbers='fraction')
 | `max_elements` |  | `None` | none |
 | `max_exponent` |  | `None` | 100000 (exact decimals) |
 | `max_bytes` |  | `None` | none |
-| `threads` |  | `None` | JSON Lines threads (default: all cores) |
+| `threads` |  | `None` | JSON Lines and numeric tables: threads (default: all cores) |
 | `sequence` |  | `None` | CBOR/MessagePack item sequences |
+| `delimiter` |  | `None` | tables: one character (default , for CSV, tab for TSV, runs of blanks for Table; " " for blanks) |
+| `quote` |  | `None` | tables: the quote character (default ") |
+| `comment` |  | `None` | tables: characters starting a comment line |
+| `header` |  | `None` | tables: "auto" (default) \| True \| False |
+| `output` |  | `None` | tables: "rows" \| "records" \| "columns" \| "array" |
+| `types` |  | `None` | tables: "auto" (inferred per column) \| "string" |
+| `strict` |  | `None` | tables: quotes inside fields are errors |
+| `skip_blank` |  | `None` | tables: skip blank lines (default True) |
+| `skip_rows` |  | `None` | tables: lines skipped first |
+| `missing` |  | `None` | tables: a cell text that means null ("NA") |
+| `sparse` |  | `None` | Matrix Market: "coo" (default) \| "scipy" \| "wolfsymb" |
+| `symmetric` |  | `None` | Matrix Market: "expand" (default: the whole matrix) \| "keep" (the stored triangle) |
+| `mmap` |  | `None` | NPY: memory-map the file |
+| `dtype` |  | `None` | Raw: the element type ("<f8") |
+| `shape` |  | `None` | Raw: the shape |
+| `offset` |  | `None` | Raw: bytes to skip |
+| `order` |  | `None` | Raw: "C" \| "F" |
 
 ## Errors
 
@@ -62,4 +79,4 @@ dataio.read(p, numbers='fraction')
 
 ## Guides
 
-[Data import and export: JSON, JSON Lines, CBOR, MessagePack](guide-data-io.md)
+[Data import and export: JSON, CBOR, MessagePack, CSV, NPY, Matrix Market, WXF](guide-data-io.md)

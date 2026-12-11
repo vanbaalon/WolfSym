@@ -55,6 +55,7 @@ WolfSymbStatus::usage = "WolfSymbStatus[] is the state of the WolfSymb session: 
 WolfSymbAnalog::usage = "WolfSymbAnalog[\"name\"] (or a symbol, or a list) is the WolfSymb counterpart of a Mathematica function: <|\"Mathematica\", \"WolfSymb\" (the WolfSymb name), \"Status\" (\"translated\": computed by WolfSymb, W<name> exists; \"structural\": evaluated by the session as in Mathematica; \"unsupported\": refused, \"Note\" says why; \"missing\": no counterpart, it stays unevaluated; \"unknown\": not a System symbol), \"Summary\", \"Note\", \"Suggestions\"|>.";
 WolfSymbCheck::usage = "WolfSymbCheck[\"code\"] or WolfSymbCheck[File[file]] reports, without evaluating, how the WolfSymb session will take Mathematica input: <|\"Status\", \"Executable\", \"Heads\" -> {<|\"Head\", \"Status\", \"Kind\", \"Message\", \"Session\" (defined in the session)|>, ...}|> for every head that is not translated as is (user functions, unsupported functions). Use it before a long call to see which definitions the session lacks.";
 $WolfSymbStrict::usage = "$WolfSymbStrict (default False): when True, a WolfSymb result that contains a function the session left unevaluated but this Mathematica session defines is $Failed (with WolfSymb::uneval) instead of being evaluated by Mathematica.";
+$WolfSymbTransport::usage = "$WolfSymbTransport (default Automatic) is how results come back from the session: Automatic sends lists and arrays of integers with 2000 elements or more as WXF, Wolfram's binary format with packed arrays, read by BinaryDeserialize without parsing, and everything else as InputForm text (faster for symbolic expressions); \"WXF\" always uses WXF; \"Text\" always text. WXF replies over 1 MB travel in a temporary file.";
 $WolfSymbHeartbeat::usage = "$WolfSymbHeartbeat (default 10) is the interval in seconds of progress reports from the session during a request (0: none). Each report sets $WolfSymbProgress and calls $WolfSymbProgressHandler; Print output of the session appears as it is printed.";
 $WolfSymbProgress::usage = "$WolfSymbProgress is the last progress report of the running WolfSymb request: <|\"elapsed\", \"cpu\" (seconds), \"rss\", \"peak_rss\" (bytes), \"stack\" (the user functions it is in, outermost first)|>.";
 $WolfSymbProgressHandler::usage = "$WolfSymbProgressHandler is a function applied to each progress report (an association, see $WolfSymbProgress), e.g. (WriteLine[\"log.txt\", #] &); Automatic shows a temporary progress line in a notebook and nothing in a script.";
@@ -294,6 +295,7 @@ WolfSymbStart[python_String : $WolfSymbPython] := Module[{p, pong},
     Message[WolfSymb::nostart, python, ReadString[ProcessConnection[p, "StandardError"], EndOfBuffer]];
     $proc = None; Return[$Failed]];
   If[StringQ[$WolfSymbStatusFile], request[<|"op" -> "configure", "status_file" -> ExpandFileName[$WolfSymbStatusFile]|>]];
+  request[<|"op" -> "configure", "system_names" -> Names["System`*"]|>];   (* for WXF replies: which names are System *)
   pong["output"]];
 
 (* ---------------------------------------------------------------- eta / MZV (computed in the C++ kernel) *)
@@ -542,6 +544,7 @@ WolfSymbStop[] := (If[running[], Quiet@WriteLine[$proc, "{\"op\": \"quit\"}"]; P
 
 If[!ValueQ[$WolfSymbStrict], $WolfSymbStrict = False];
 If[!ValueQ[$WolfSymbHeartbeat], $WolfSymbHeartbeat = 10];
+If[!ValueQ[$WolfSymbTransport], $WolfSymbTransport = Automatic];
 If[!ValueQ[$WolfSymbProgressHandler], $WolfSymbProgressHandler = Automatic];
 $WolfSymbProgress = <||>;
 $lastStats = <||>;
@@ -557,7 +560,10 @@ request[assoc_Association] := Module[{id, hb = $WolfSymbHeartbeat, r, done = Fal
   If[!running[] && assoc["op"] =!= "ping", If[WolfSymbStart[] === $Failed, Return[$Failed]]];
   id = ++$id;
   WriteLine[$proc, ExportString[Join[assoc, <|"id" -> id|>,
-    If[assoc["op"] === "eval" && NumericQ[hb] && hb > 0, <|"heartbeat" -> N[hb]|>, <||>]], "RawJSON", "Compact" -> True]];
+    If[assoc["op"] === "eval" && NumericQ[hb] && hb > 0, <|"heartbeat" -> N[hb]|>, <||>],
+    If[assoc["op"] === "eval" && $WolfSymbTransport =!= "Text",
+      <|"transport" -> If[$WolfSymbTransport === "WXF", "wxf", "auto"], "wxf_min" -> 2000,
+        "context" -> $Context|>, <||>]], "RawJSON", "Compact" -> True]];
   (* the cleanup runs on an abort too, which then goes on as usual (TimeConstrained still returns its failexpr);
      it must not use ExportString, which an abort in progress interrupts *)
   Internal`WithLocalSettings[Null, r = readReply[id]; done = True;
@@ -610,7 +616,11 @@ answer[r_, back_List, strict_ : Automatic] := Module[{e, held, local},
   If[!AssociationQ[r], Message[WolfSymb::err, "E_SESSION", "the WolfSymb session ended"]; Return[$Failed]];
   report[r];
   If[TrueQ[r["ok"]],
-    held = ToExpression[r["output"], InputForm, Hold] /. back;
+    held = Which[
+      StringQ[Lookup[r, "wxf_file", Null]],                   (* a large WXF reply, in a file beside the session *)
+        With[{f = r["wxf_file"]}, Internal`WithLocalSettings[Null, BinaryDeserialize[ReadByteArray[f], Hold], Quiet@DeleteFile[f]]],
+      StringQ[Lookup[r, "wxf", Null]], BinaryDeserialize[BaseDecode[r["wxf"]], Hold],
+      True, ToExpression[r["output"], InputForm, Hold]] /. back;
     Quiet[Remove @@ (ToString /@ back[[All, 1]])];
     local = localHeads[held];
     If[local =!= {},

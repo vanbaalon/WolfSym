@@ -13,7 +13,7 @@
 [f['name'] for f in dataio.formats()]
 ```
 ```text
-= ['JSON', 'JSONLines', 'CBOR', 'MessagePack']
+= ['JSON', 'JSONLines', 'CBOR', 'MessagePack', 'CSV', 'TSV', 'Table', 'NPY', 'NPZ', 'MatrixMarket', 'WXF', 'Raw']
 ```
 
 ## Errors
@@ -29,4 +29,4 @@
 
 ## Guides
 
-[Data import and export: JSON, JSON Lines, CBOR, MessagePack](guide-data-io.md)
+[Data import and export: JSON, CBOR, MessagePack, CSV, NPY, Matrix Market, WXF](guide-data-io.md)
