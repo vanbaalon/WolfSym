@@ -1,0 +1,185 @@
+# Data import and export: plan for the next round (IO0–IO7)
+
+Status: **planned** (2026-12-11). Nothing in this plan is implemented yet. It covers reading and writing research data
+(JSON, tables, arrays, scientific containers, columnar files, mathematical exchange formats) quickly, exactly when asked,
+and in line with each format's specification.
+
+## 1. Where WolfSymb stands
+
+| Exists | Where |
+|---|---|
+| Binary serialisation of expressions (CBOR, RFC 8949, schema 1, shared subexpressions) | `cpp/io/cbor.*`, `serialize`/`deserialize` |
+| Mathematica InputForm and FullForm text, both ways | `to_mathematica`, `from_mathematica`, the converter |
+| LaTeX output | `latex` |
+| SymPy and FORM interchange | `wolfsymb.interop` |
+| Script objects saved as JSON | `save`/`load` (`objects.py`) |
+| Session state of the Mathematica bridge (pickle) | `WolfSymbSave`/`WolfSymbRestore` |
+
+The gaps: there is no data import or export. The converter skips `Import` and `Export`, there is no JSON, CSV,
+array or container reader, and the Mathematica bridge returns every result as InputForm text.
+
+## 2. Principles
+
+1. **Readers and writers are C++** (`cpp/io/`), behind thin Python and script wrappers, like the rest of the kernel.
+   Python libraries (h5py, pyarrow, uproot) serve only as optional adapters where a native reader is not yet worth
+   building, and they are labelled as such.
+2. **Exact when asked, never lossy without saying so.**
+   - Integers of any size stay exact.
+   - Decimals follow the `"Numbers"` option:
+     - `Automatic`: machine reals in packed arrays, exact integers.
+     - `"Exact"`: the rational the decimal string denotes.
+     - `"Ball"`: an Arb ball with the digits given.
+     - `"Machine"`.
+   - A value that does not fit the requested type is an error with its position, never a silent rounding.
+   - Writers produce the shortest round-trip decimal for machine reals.
+3. **Fast paths for the common shapes.** Homogeneous numeric arrays go straight into `PackedMatrix`/`NumericArray`
+   (zero copy from memory-mapped files where the format allows it). Text formats parse with SIMD-friendly scanners
+   and multi-threaded chunking. Lists of records become associations only when asked.
+4. **Specification compliance is tested, not assumed.** Every format has a conformance corpus from its maintainers
+   or reference implementation (§6) and round-trip property tests. Text parsers are fuzzed.
+5. **Safe by default.** No reader runs code: no pickle, no Python `eval`, no YAML tags that construct objects,
+   no external XML entities. Size limits (`"MaxBytes"`, `"MaxDepth"`, `"MaxElements"`) apply, and errors report the
+   byte offset, line and column.
+6. **One registry.** The format is detected from the extension, then the magic bytes. `dataFormats[]` lists every
+   format with its capabilities (read, write, lazy, streaming, exact numbers, expressions).
+
+## 3. Interface
+
+| Script (FacetIR, camelCase) | Python (`wolfsymb.io`) | Mathematica |
+|---|---|---|
+| `readData(path, format, opts)` | `read(path, format=None, **opts)` | `Import[file, fmt, opts]` (converter) |
+| `writeData(path, value, format, opts)` | `write(path, value, format=None, **opts)` | `Export[file, expr, fmt]` |
+| `parseData(text, format, opts)` | `loads(data, format, **opts)` | `ImportString[s, fmt]` |
+| `formatData(value, format, opts)` | `dumps(value, format, **opts)` | `ExportString[e, fmt]` |
+| `dataInfo(path)` | `info(path)` | `Import[file, "Elements"]` |
+| `dataFormats[]` | `formats()` | `$ImportFormats` subset |
+
+- `import` and `export` are already taken by script modules, hence the `*Data` names.
+- Elements follow Mathematica's names where they exist: `"Data"`, `"Dataset"`, `"RawJSON"`, `"Elements"`,
+  `"Rules"`, `"SparseArray"`, `"Datasets"` (HDF5), and `"Header"`/`"HeaderLines"` (CSV).
+- Containers read lazily: `readData("run.h5", "HDF5", "Dataset" -> "/beta/rho", "Part" -> {1 ;; 100, All})`.
+
+Value model:
+
+| Format value | WolfSymb value |
+|---|---|
+| Object or record | association |
+| Array or list | list |
+| Numeric array | `PackedMatrix`/`NumericArray`; `SparseArray` for coordinate formats |
+| String | string |
+| Expression (as Mathematica text, FacetIR JSON, WXF or MathML) | `Expr` (with `"Expressions" -> True` for strings) |
+
+## 4. Formats
+
+The tiers group formats by how widely they are used for research data and by how much each one unlocks. Every
+format gets read and write unless it is marked R (read only).
+
+### Tier 1: exchange and arrays (native C++, no new dependency)
+
+| Format | Specification | Notes |
+|---|---|---|
+| JSON | RFC 8259, I-JSON (RFC 7493) | Exact big integers; `"Numbers"` policy; FacetIR JSON as the expression encoding |
+| JSON Lines / NDJSON | jsonlines.org | Streaming, one record per line; multi-threaded |
+| CSV / TSV | RFC 4180 (+ TSV IANA) | Quoting, embedded newlines, BOM, header detection, column type inference, Fortran `D` exponents |
+| Whitespace tables (`.dat`, `.txt`) | — | Comments (`#`, `%`), ragged rows reported |
+| NPY / NPZ | NumPy format v1.0–3.0 | All numeric dtypes, both byte orders, C and Fortran order, memory-mapped |
+| Matrix Market | NIST MM format | coordinate/array; real, integer, complex, pattern; general/symmetric/skew/Hermitian; exact integers |
+| CBOR (data) | RFC 8949, RFC 8746 typed arrays | Extends the existing expression CBOR to data |
+| MessagePack | msgpack spec | |
+| WXF | Wolfram WXF spec | Expressions and packed/numeric arrays both ways; also the bridge's binary transport (§7) |
+| Raw binary | — | dtype, byte order, shape, offset |
+
+### Tier 2: scientific containers
+
+| Format | Specification | Route |
+|---|---|---|
+| HDF5 | HDF5 1.8–1.14 | libhdf5 (optional CMake dependency); groups, datasets, attributes, chunked/compressed, slices; h5py adapter until the native link lands |
+| NetCDF | CDF-1/2/5 classic (native reader/writer), netCDF-4 (through HDF5) | CF metadata kept as attributes |
+| MATLAB `.mat` | v5 (native), v7.3 (HDF5) | Numeric, sparse, cell, struct, char |
+| Zarr | v2 and v3 | Native, codecs gzip/zstd/blosc (optional) |
+| FITS | FITS 4.0 | Images and binary tables, header keywords |
+
+### Tier 3: columnar and tabular
+
+| Format | Specification | Route |
+|---|---|---|
+| Apache Parquet | parquet-format | Arrow C++ (optional) or pyarrow adapter; column selection, predicate-free row groups |
+| Arrow IPC / Feather v2 | Arrow columnar format | Same route; zero copy for numeric columns |
+| SQLite | SQLite 3 file format | Vendored amalgamation; `readData(db, "SQLite", "Query" -> ...)` |
+| Excel `.xlsx` | ECMA-376 | R: sheets as tables |
+
+### Tier 4: mathematical exchange
+
+| Format | Notes |
+|---|---|
+| MathML 3/4 | Presentation export; Content MathML both ways |
+| OpenMath 2 (XML) | Content dictionaries for arith1, transc1, nums1, polyd1, linalg2 |
+| LaTeX | Export exists; import of a math subset (fractions, powers, standard functions, matrices) |
+| Computer-algebra text dialects | Maple, Sage/Python, SymPy `srepr`, PARI/GP, GAP, Singular, Macaulay2, Magma, Maxima: polynomials, rational functions, matrices (FORM exists) |
+| Mathematica `.m`/`.wl` data | Exists through the parser; `Get`-style data files are mapped in the converter |
+
+### Tier 5: domain formats and configuration
+
+| Format | Notes |
+|---|---|
+| YAML 1.2 (core schema), TOML 1.0, XML 1.0 | Metadata and configuration; no tags that construct objects, no external entities |
+| SLHA, LHE, HepMC3 (ASCII) | Particle physics parameter and event files |
+| ROOT TTree | R through the uproot adapter |
+| VTK (legacy, VTU) | Export of sampled fields for visualisation tools |
+
+Considered, not planned: images and audio as data, GRIB, proprietary spreadsheet writers.
+
+## 5. Stages
+
+| Stage | Content | Accepted when |
+|---|---|---|
+| IO0 | Registry, detection, value model, options, error codes (`E_IO_FORMAT`, `E_IO_PARSE`, `E_IO_LIMIT`, `E_IO_TYPE`), limits, streaming interface, benchmark harness and corpus, reference page | Formats register declaratively; errors carry offsets; harness compares against Mathematica `Import` and the Python reference libraries |
+| IO1 | JSON, JSON Lines, FacetIR JSON, CBOR data, MessagePack | JSONTestSuite: all `y_` accepted, all `n_` rejected, `i_` documented; numeric arrays ≥ 1 GB/s parse and write |
+| IO2 | CSV/TSV, whitespace tables | RFC 4180 and csv-spectrum cases pass; numeric CSV ≥ 500 MB/s with threads; type inference documented |
+| IO3 | NPY/NPZ, Matrix Market, raw binary, WXF; the bridge's WXF transport | NumPy-generated fixtures for every dtype/order/version round-trip bit-exactly; NIST MM samples; WXF round-trips against Mathematica (headless) |
+| IO4 | HDF5, NetCDF, MAT, Zarr, FITS | Fixtures from h5py, netCDF4/Unidata samples, SciPy MAT tests, zarr-python v2/v3, astropy FITS samples; lazy slices read only the chunks they need |
+| IO5 | Parquet, Arrow IPC/Feather, SQLite, xlsx (R) | parquet-testing and arrow-testing files; zero copy for numeric columns |
+| IO6 | MathML, OpenMath, LaTeX import subset, CAS text dialects | Round trips on the C0 expression corpus; each dialect checked against its system where available |
+| IO7 | YAML, TOML, XML, SLHA, LHE, HepMC3, ROOT (R), VTK | Official test suites (yaml-test-suite, toml-test); sample files from the HEP tools |
+
+Order: IO0 → IO1 → IO3 (the WXF transport also answers the bridge feedback) → IO2 → IO4 → IO5 → IO6 → IO7.
+
+## 6. Conformance and performance
+
+- **Conformance corpora**, vendored or fetched by a script into `tests/data/io/`:
+  - JSONTestSuite.
+  - RFC 4180 and csv-spectrum cases.
+  - NumPy-generated NPY fixtures.
+  - NIST Matrix Market samples.
+  - HDF5, h5py, Unidata, SciPy, zarr-python and astropy fixtures.
+  - apache/parquet-testing and apache/arrow-testing.
+  - yaml-test-suite and toml-test.
+- **Round trips**: property tests over random values for every reader/writer pair, including exact rationals and
+  big integers where the format can hold them.
+- **Fuzzing**: every text parser joins `tests/fuzz/`.
+- **Benchmarks** (`tests/benchmarks/io/`): files of 1 MB, 100 MB and 1 GB, numeric and mixed, against Mathematica
+  `Import`/`Export` and against orjson, numpy, pyarrow and h5py. The targets in §5 are the gates; each measured
+  result is recorded in `docs_external/benchmarks.md`.
+
+## 7. The Mathematica bridge
+
+- Results above a size threshold travel as WXF (`"transport": "wxf"`, decoded with `BinaryDeserialize`) instead of
+  InputForm text (IO3).
+- `WolfSymbImport`/`WolfSymbExport` call the native readers through the session for formats Mathematica reads slowly
+  or not at all (exact big-integer JSON, Zarr, lazy HDF5 slices).
+- The converter maps `Import`, `Export`, `ImportString`, `ExportString`, `ReadList` and `BinaryRead` to the
+  `*Data` functions.
+
+## 8. Dependencies and ownership
+
+- **Vendored, header-only or single-file (MIT/BSD/zlib/public domain):**
+  - a JSON scanner (yyjson or simdjson class);
+  - fast_float;
+  - miniz for NPZ/xlsx zip;
+  - zstd;
+  - the SQLite amalgamation.
+- **Optional system libraries behind CMake options:** libhdf5 and Arrow C++. Python adapters (h5py, pyarrow,
+  uproot) are optional extras.
+- **Agreement with other owners:** new dependencies and extras need the packaging owner. The converter mappings in
+  §7 go through the converter's owner. Array types (`PackedMatrix`, `NumericArray`, `SparseArray`) are shared with
+  the numerical stages, and the zero-copy interface is agreed with them before IO3.

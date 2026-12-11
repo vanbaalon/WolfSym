@@ -64,3 +64,11 @@ Conventions.
 - [`trueQ`](trueQ.md) — true when e is provably true; an undecided equation or a symbol is false.
 - [`timed`](timed.md) — {seconds, value of e} (wall-clock).
 - [`seqLam`](seqLam.md) — a pure function of any number of arguments: slotSeq is their list, s1, s2, ... the single arguments.
+- [`mmaPrint`](mmaPrint.md) — prints the values side by side on one line and returns nothing.
+
+## Expression size
+
+- [`leafCount`](leafCount.md) — the number of atoms and heads of the FullForm of e.
+- [`byteCount`](byteCount.md) — the bytes of e in WolfSymb's binary form (serialize), a size measure.
+- [`expressionSize`](expressionSize.md) — <|"LeafCount", "ByteCount", "TextLength"|>: three sizes of e, to watch intermediate swell.
+- [`stringLength`](stringLength.md) — the number of characters of the string s.

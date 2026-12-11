@@ -67,6 +67,10 @@ long degree(const Expr& e, const Expr& var);
 // (exponents, coefficient) pairs of the expanded form, sorted by exponents, zero ones
 // omitted. Throws when a generator occurs other than with an integer power.
 std::vector<std::pair<std::vector<long>, Expr>> coefficients(const Expr& e, const std::vector<Expr>& gens);
+// The same coefficients, each a normalised rational function of the other symbols (together):
+// the expression is brought to N/D first and only N is expanded. When D involves a generator the
+// result is that of coefficients().
+std::vector<std::pair<std::vector<long>, Expr>> coefficients_rational(const Expr& e, const std::vector<Expr>& gens);
 
 // Exact zero test for rational expressions in symbols only (used by
 // equivalent): returns nullopt when the expression has non-rational atoms.

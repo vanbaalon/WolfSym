@@ -126,6 +126,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`BVPBranchPoint`](BVPBranchPoint.md) — One accepted solution in an ordered continuation trace.
 - [`BVPContinuationAttempt`](BVPContinuationAttempt.md) — Compact diagnostic for an accepted or rejected corrector attempt.
 - [`BVPSolution`](BVPSolution.md) — The result of solve_bvp; obtain it from a solve rather than constructing it directly.
+- [`byteCount`](byteCount.md) — the bytes of e in WolfSymb's binary form (serialize), a size measure.
 - [`cached`](cached.md) — the list of members of the object that have been computed.
 - [`cad.cylindrical_decomposition`](cad.cylindrical_decomposition.md) — an equivalent formula in cylindrical form: x1 in intervals, then x2 between bounds that depend on x1, and so on.
 - [`cad.decompose`](cad.decompose.md) — the CAD itself: a list of `Cell` objects with exact sample points and truth values.
@@ -298,6 +299,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`Expr.kind`](Expr.kind.md) — the node kind of `e`: "number", "constant", "symbol", "call", "pow", "mul" or "add".
 - [`Expr.to_python`](Expr.to_python.md) — the value of a real rational number as a Python `int` or `Fraction`.
 - [`expressionGraph`](expressionGraph.md) — the expression as a shared directed acyclic graph.
+- [`expressionSize`](expressionSize.md) — <|"LeafCount", "ByteCount", "TextLength"|>: three sizes of e, to watch intermediate swell.
 - [`extended_gcd`](extended_gcd.md) — (g, coefficients) with g = gcd = sum of coefficient*argument.
 - [`extract`](extract.md) — the part l[[i, j]].
 - [`factor`](factor.md) — factorisation over Q (over Q(i) when a coefficient is non-real); rational functions factor numerator and denominator.
@@ -548,6 +550,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`lattice_reduce`](lattice_reduce.md) — FLINT LLL reduction of an integer row lattice.
 - [`lcm`](lcm.md) — the least common multiple of integers or rationals.
 - [`leaf_count`](leaf_count.md) — Mathematica's LeafCount of `e`.
+- [`leafCount`](leafCount.md) — the number of atoms and heads of the FullForm of e.
 - [`least_squares`](least_squares.md) — Minimize the squared norm of real residuals locally.
 - [`LeastSquaresResult`](LeastSquaresResult.md) — Local residual candidate and Jacobian diagnostics.
 - [`legendreP`](legendreP.md) — the Legendre function of the first kind P_n(x).
@@ -609,6 +612,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`minimum`](minimum.md) — the least of real values.
 - [`MinimumResult`](MinimumResult.md) — A local numerical candidate and independent diagnostics.
 - [`mixed`](mixed.md) — T^a_b from T_ab: the first index raised.
+- [`mmaPrint`](mmaPrint.md) — prints the values side by side on one line and returns nothing.
 - [`mod`](mod.md) — a modulo b for integers or rationals, with the sign of b (floor convention).
 - [`module`](module.md) — runs another script and returns its exports as a namespace.
 - [`modulus`](modulus.md) — the modulus |z|; `wolfsymb.abs(z)` is the same for expressions (and Python's `abs` on Python numbers, so `from wolfsymb import *` leaves `abs(-3)` alone).
@@ -861,6 +865,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`stieltjes_gamma`](stieltjes_gamma.md) — Stieltjes constant gamma_n(a): the regular Laurent coefficients of Hurwitz zeta at s=1.
 - [`stieltjesGamma`](stieltjesGamma.md) — the Stieltjes constant γ_n, the coefficients of the Laurent series ζ(s) = 1/(s − 1) + Σ (−1)^n γ_n (s − 1)^n / n!.
 - [`stringJoin`](stringJoin.md) — the concatenation of its arguments written as text.
+- [`stringLength`](stringLength.md) — the number of characters of the string s.
 - [`stringReplace`](stringReplace.md) — s with every occurrence of the text a replaced by b.
 - [`stringRiffle`](stringRiffle.md) — the elements of list joined with a space.
 - [`subexpr`](subexpr.md) — the subexpression of `e` at `path`, a sequence of indices into `Expr.args`.

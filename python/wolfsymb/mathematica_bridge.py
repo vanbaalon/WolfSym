@@ -9,6 +9,20 @@ definitions made in Mathematica, f[x_] := ..., stay available) and answered with
 {"ok": false, "error": <payload>} with the code, message, hint and suggestions of wolfsymb.errors.
 Figures are published into a temporary folder and returned as WolfSymb`Private`figure["dir"].
 
+An eval reply also lists "heads": the calls in the result whose head is not a kernel built-in, and
+"undefined": those of them the session has no definition for (the client warns when Mathematica would
+evaluate one of them with its own definitions: WolfSymb::uneval).
+
+Session state: {"op": "definitions"} (name, kind, rules, memo entries of every global binding),
+{"op": "defined", "names": [...]}, {"op": "save", "path": p} and {"op": "restore", "path": p} (definitions,
+values and memo tables in a pickle file), {"op": "check", "input": text} (the conversion report of input, not
+evaluated), {"op": "analog", "names": [...], "system": [bool, ...]} (the WolfSymb counterpart of each
+Mathematica symbol, see analog).
+
+Long requests (see Server): "heartbeat": s adds progress and print lines while the request runs;
+{"op": "stats"} and {"op": "cancel"} are answered at once, also during a request; a cancelled request answers
+E_ABORTED and the session keeps its definitions and memo tables.
+
 Other ops: {"op": "help", "name": "Integrate"} (the usage card), {"op": "names"} (the W-functions),
 {"op": "ping"}, {"op": "quit"}, and the eta/MZV ops (word = [s1, ..., sk] in the eta(u, s1..sk) convention,
 s1 on the largest summation index; "output" holds Mathematica InputForm text, MZVs as MZV[s1, ..., sk]):
@@ -122,7 +136,7 @@ def _mma(e) -> str:
     if "zetaSV[" in text or "fWord[" in text or "f2" in text:
         text = re.sub(r"(?<![`\w])zetaSV\[", "WolfSymb`ZetaSV[", text)
         text = re.sub(r"(?<![`\w])fWord\[", "WolfSymb`FWord[", text)
-        text = re.sub(r"(?<![`\w$])f2(?![\w$])", "WolfSymb`F2", text)
+        text = re.sub(r"(?<![`\w$])f2(?![\w$])", "WolfSymb`FTwo", text)
     return text
 
 
@@ -257,31 +271,158 @@ def _series(s) -> str:
         else f"{api.to_mathematica(s.normal())} + {o}^{r.numerator}"
 
 
+def _assigned_names(text: str) -> list:
+    """Names assigned at top level in Mathematica input (x = ..., x := ..., f[...] := ...), in order."""
+    import re
+    out = []
+    for m in re.finditer(r"(?:^|[;\n(])\s*([A-Za-z$][A-Za-z0-9$]*)\s*(?:\[[^\]=]*\]\s*)?:?=(?![=!])", text):
+        if m.group(1) not in out:
+            out.append(m.group(1))
+    return out
+
+
+def _mentions(text: str, name: str) -> bool:
+    import re
+    return re.search(r"(?<![A-Za-z0-9$`])" + re.escape(name) + r"(?![A-Za-z0-9$])", text) is not None
+
+
+def UserFunctionType():
+    from .script import UserFunction
+    return UserFunction
+
+
+def _call_heads(v, limit: int = 200) -> list:
+    """Names of the calls in a result whose head is not a kernel built-in (user functions, inert heads
+    such as G or HPL, heads the session left unevaluated), sorted; at most `limit` names."""
+    from . import api
+    seen, stack, nodes = set(), [v], 0
+    while stack and len(seen) < limit:
+        x = stack.pop()
+        if isinstance(x, (list, tuple)):
+            stack.extend(x)
+        elif isinstance(x, api.Expr):
+            todo = [x]
+            while todo:
+                e = todo.pop()
+                nodes += 1
+                k = e.kind
+                if k in ("number", "symbol", "constant"):
+                    continue
+                if k == "call" and not e.head.is_builtin and e.name not in ("List", "list"):
+                    seen.add(e.name)
+                todo.extend(e.children)
+        elif hasattr(x, "lhs") and hasattr(x, "rhs"):
+            stack.extend([x.lhs, x.rhs])
+        elif hasattr(x, "items") and callable(x.items):
+            for a, b in x.items():
+                stack.extend([a, b])
+    return sorted(seen)
+
+
+def analog(name: str, system: bool | None = None) -> dict:
+    """The WolfSymb counterpart of a Mathematica symbol: {"mathematica", "wolfsymb" (the script name or
+    None), "status", "summary", "note", "suggestions"}. status: "translated" (the converter maps it to a
+    WolfSymb function: the W-function W<name> exists), "structural" (Plus, Table, Module, ...: evaluated by
+    the session as in Mathematica), "unsupported" (the converter refuses it, note says why), "missing" (a
+    System symbol WolfSymb does not know: it stays an unevaluated head), "unknown" (not a System symbol).
+    system: whether name is a Mathematica System symbol (the client knows; default: the converter's list)."""
+    from . import convert
+    from .reference import _close, help_record
+    name = name[7:] if name.startswith("System`") else name
+    is_system = (name in convert._SYSTEM) if system is None else bool(system)
+    rec = help_record(name)
+    out = {"mathematica": name, "wolfsymb": None, "status": "unknown", "summary": "", "note": "", "suggestions": []}
+    target, note = None, ""
+    x, y = {"atom": "sym", "value": "x"}, {"atom": "sym", "value": "y"}
+    spec = {"head": "List", "args": [x, {"atom": "int", "value": "0"}, {"atom": "int", "value": "1"}]}
+    for args in ([x], [x, y], [x, spec], [x, {"head": "List", "args": [x, y]}], [{"head": "List", "args": [x, y]}], []):
+        try:
+            tree = convert.conv({"head": name, "args": args})
+        except Exception as ex:  # noqa: BLE001
+            note = note or str(ex)
+            continue
+        head = tree.get("head")
+        if head in ("assuming", "withDomain") and len(tree.get("args", [])) == 2:
+            head = tree["args"][1].get("head")
+        if head == "mmaUnsupported":
+            try:
+                note = json.loads(tree["args"][1]["value"]).get("message", "") or note
+            except Exception:  # noqa: BLE001
+                pass
+            continue
+        if head and head != name:
+            target = head
+            break
+        if head == name and name in convert._SAME:
+            target = head
+            break
+    if name in _NOT_WRAPPED or name in ("Table", "Sum", "Product", "Do", "Module", "Block", "With", "If"):
+        out["status"] = "structural"
+        out["wolfsymb"] = target
+    elif target is not None:
+        out["status"], out["wolfsymb"] = "translated", target
+    elif note and is_system:
+        out["status"], out["note"] = "unsupported", note
+    elif is_system:
+        out["status"] = "missing"
+        out["note"] = "no WolfSymb counterpart: the session keeps " + name + "[...] unevaluated"
+    if rec is not None:
+        out["summary"] = rec.get("summary", "")
+        if out["wolfsymb"] is None and out["status"] != "structural":
+            out["wolfsymb"] = rec.get("name")
+            if out["status"] in ("missing", "unknown"):
+                out["status"] = "translated"
+    if out["status"] in ("missing", "unknown", "unsupported"):
+        out["suggestions"] = [h for h in _close(name) if h != out["wolfsymb"]]
+    return out
+
+
 class Session:
     """One persistent interpreter fed with Mathematica input."""
 
     def __init__(self):
         from .script import Interpreter
         self.out = io.StringIO()
-        self.it = Interpreter(self.out, echo=True)
+        self.it = Interpreter(self.out, echo=False)   # values travel in "output"; printed holds Print output only
         self.it.echo_source = False
         self.it.mathematica_globals = True     # assignments to names no Module/With binds are global
         self.it.mathematica_heads = True       # undefined heads: no W_SPELL; f[{1, 2}] stays f[{1, 2}]
         self.figure_dir = None
+        self._streamed = 0                     # characters of self.out already sent as print events
+        self._rejected = {}                    # name -> the head that made its assignment's input rejected
+
+    def take_printed(self) -> str:
+        """Complete lines printed by the running request and not yet sent (the heartbeat thread sends them;
+        the main thread only appends to self.out)."""
+        text = self.out.getvalue()
+        cut = text.rfind("\n") + 1
+        if cut <= self._streamed:
+            return ""
+        chunk, self._streamed = text[self._streamed:cut], cut
+        return chunk
 
     def eval(self, text: str) -> dict:
         from . import messages
         from .convert import Untranslatable, convert_report
         from .errors import error_payload, CompatibilityError
-        self.out.seek(0)
-        self.out.truncate()
+        self.out = io.StringIO()                # a new buffer: the heartbeat thread may still hold the old one
+        self.it.out = self.out
+        self._streamed = 0
         self.it.compatibility_domains = []
         self.it.compatibility_assumptions = []
         try:
             compatibility = convert_report(text, source="<mathematica>")
             if not compatibility["executable"]:
                 issue = next(d for d in compatibility["diagnostics"] if d["status"] == "unsupported")
-                error = CompatibilityError(issue["message"], where=issue["where"], data={"diagnostics": compatibility["diagnostics"]})
+                # the whole input is checked first: nothing ran, so its assignments did not happen either
+                skipped = _assigned_names(text)
+                for n in skipped:
+                    self._rejected[n] = issue.get("head") or "an unsupported function"
+                what = f"{issue.get('head')}: " if issue.get("head") else ""
+                note = (f"; its assignments ({', '.join(skipped)}) were not made") if skipped else ""
+                error = CompatibilityError(f"input rejected before evaluation, nothing was executed{note} ({what}"
+                                           f"{issue['message']})", where=issue["where"],
+                                           data={"diagnostics": compatibility["diagnostics"], "not_assigned": skipped})
                 return {"ok": False, "error": error_payload(error), "compatibility": compatibility,
                         "printed": ""}
             ws = compatibility["script"].strip()
@@ -300,11 +441,21 @@ class Session:
                 return {"ok": False, "error": error_payload(ex)}
             except BaseException as ex:  # noqa: BLE001 - OperationAborted too: the session survives
                 return {"ok": False, "error": error_payload(ex), "messages": self._messages(before, seen),
-                        "printed": self.out.getvalue(), "script": "\n".join(lines)}
-        printed = self.out.getvalue()
-        if value is not _NOTHING:     # the echo of the value itself is not "printed" output
-            printed = "\n".join(printed.splitlines()[:-1])
-        return {"ok": True, "output": output, "messages": self._messages(before, seen), "printed": printed,
+                        "printed": self.out.getvalue()[self._streamed:].rstrip("\n"), "script": "\n".join(lines)}
+        printed = self.out.getvalue()[self._streamed:].rstrip("\n")
+        heads = _call_heads(value)
+        msgs = self._messages(before, seen)
+        for n in [n for n in self._rejected if n in self.it.env]:
+            del self._rejected[n]                       # assigned since
+        stale = [n for n in self._rejected if _mentions(text, n)]
+        if stale:
+            msgs.append({"code": "W_REJECTED_ASSIGNMENT", "message":
+                         f"{', '.join(stale)} has no value: its assignment was in an input rejected before evaluation "
+                         f"(because of {', '.join(sorted({self._rejected[n] for n in stale}))}); the result uses the "
+                         f"bare symbol"})
+        undefined = [h for h in heads if not isinstance(self.it.env.get(h), UserFunctionType())]
+        return {"ok": True, "output": output, "messages": msgs, "printed": printed,
+                "heads": heads, "undefined": undefined,
                 "script": "\n".join(lines), "compatibility": {"status": compatibility["status"],
                 "executed": True, "validated": False, "diagnostics": compatibility["diagnostics"],
                 "domains": self.it.compatibility_domains, "assumptions": self.it.compatibility_assumptions}}
@@ -677,10 +828,102 @@ class Session:
             return {"ok": False, "error": {"code": code if isinstance(code, str) and code.startswith("E_ETA") else "E_ETA",
                                            "message": f"{type(ex).__name__}: {ex}"}}
 
+    # ------------------------------------------------------------ session state
+
+    def definitions(self) -> list:
+        """[{name, kind, rules, memo}] of the session's global bindings (previousResult excluded): kind
+        "function" (rules = general definitions and clauses, memo = values stored for literal arguments,
+        f[2] = ... or f[n_] := f[n] = ...) or "value"."""
+        out = []
+        UF = UserFunctionType()
+        for name, v in sorted(self.it.env.items()):
+            if name == "previousResult" or v is _NOTHING:
+                continue
+            if isinstance(v, UF):
+                fs = [v] + list(v.others.values())
+                rules = sum((f.body is not None) + len(f.clauses) for f in fs) + len(v.var_clauses)
+                out.append({"name": name, "kind": "function", "rules": rules, "memo": sum(len(f.cases) for f in fs)})
+            else:
+                out.append({"name": name, "kind": "value", "rules": 1, "memo": 0})
+        return out
+
+    _STATE = ("env", "assumed", "generators", "index_ranges", "default_range", "defined_at")
+
+    def save(self, path: str) -> dict:
+        """Write the session's definitions, values and memo tables to path (pickle; the file is written
+        next to path and renamed, so an interrupted save keeps the previous file)."""
+        import os
+        import pickle
+        state = {k: getattr(self.it, k) for k in self._STATE if hasattr(self.it, k)}
+        state["env"] = {k: v for k, v in state["env"].items() if k != "previousResult"}
+        from . import __version__
+        tmp = path + ".tmp"
+        with open(tmp, "wb") as f:
+            pickle.dump({"format": "wolfsymb-session/1", "version": __version__, "state": state}, f,
+                        protocol=pickle.HIGHEST_PROTOCOL)
+        os.replace(tmp, path)
+        return {"path": path, "bytes": os.path.getsize(path), "definitions": len(state["env"])}
+
+    def restore(self, path: str) -> dict:
+        """Load a file written by save (only files you wrote: pickle runs code from the file). The saved
+        bindings replace those of the same names; other definitions of the session stay."""
+        import pickle
+        with open(path, "rb") as f:
+            data = pickle.load(f)  # noqa: S301 - a session file written by save()
+        if not isinstance(data, dict) or data.get("format") != "wolfsymb-session/1":
+            raise ValueError(f"{path} is not a WolfSymb session file")
+        state = data["state"]
+        self.it.env.update(state.pop("env"))
+        for k, v in state.items():
+            cur = getattr(self.it, k, None)
+            if isinstance(cur, dict) and isinstance(v, dict):
+                cur.update(v)
+            elif isinstance(cur, set) and isinstance(v, set):
+                cur |= v
+            else:
+                setattr(self.it, k, v)
+        self.it.generation += 1          # memoised calls see the restored definitions
+        return {"path": path, "definitions": len(self.it.env) - ("previousResult" in self.it.env),
+                "version": data.get("version")}
+
+    def check(self, text: str) -> dict:
+        """Conversion report of Mathematica input, without evaluating it: per head that is not translated
+        as is, its status and message, and whether the session defines it."""
+        from .convert import convert_report
+        rep = convert_report(text, source="<mathematica>")
+        UF = UserFunctionType()
+        heads = {}
+        for d in rep["diagnostics"]:
+            h = d.get("head")
+            if not h or h in heads:
+                continue
+            heads[h] = {"head": h, "status": d["status"], "kind": d.get("kind"), "message": d.get("message", ""),
+                        "session": isinstance(self.it.env.get(h), UF)}
+        return {"status": rep["status"], "executable": rep["executable"], "heads": list(heads.values())}
+
     def handle(self, req: dict) -> dict:
         op = req.get("op", "eval")
         if op == "eval":
             out = self.eval(req.get("input", ""))
+        elif op == "definitions":
+            out = {"ok": True, "output": self.definitions()}
+        elif op == "defined":
+            UF = UserFunctionType()
+            out = {"ok": True, "output": [isinstance(self.it.env.get(n), UF) or
+                                          (n in self.it.env and n != "previousResult") for n in req.get("names", [])]}
+        elif op in ("save", "restore", "check", "analog"):
+            try:
+                if op == "analog":
+                    names, system = req.get("names", []), req.get("system") or []
+                    out = {"ok": True, "output": [analog(n, system[i] if i < len(system) else None)
+                                                  for i, n in enumerate(names)]}
+                elif op == "check":
+                    out = {"ok": True, "output": self.check(req.get("input", ""))}
+                else:
+                    out = {"ok": True, "output": getattr(self, op)(str(req["path"]))}
+            except Exception as ex:  # noqa: BLE001 - reported as a payload
+                from .errors import error_payload
+                out = {"ok": False, "error": error_payload(ex)}
         elif op == "help":
             from .reference import help_text
             try:
@@ -756,19 +999,160 @@ def wfunctions() -> list:
 
 # ---------------------------------------------------------------- server
 
-def main(argv=None) -> int:
-    """wolfsymb mathematica-server: JSON requests on stdin, one reply line each."""
-    session = Session()
-    for line in sys.stdin:
-        line = line.strip()
-        if not line:
-            continue
+def _peak_rss() -> int:
+    """Peak resident memory of this process in bytes."""
+    import resource
+    peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    return peak if sys.platform == "darwin" else peak * 1024
+
+
+class Server:
+    """The request loop. A reader thread takes the requests from stdin: "stats" and "cancel" are answered at
+    once, also while a request runs (the kernel releases the GIL in long calls); the others run one by one in
+    the main thread inside an abort scope. A request with "heartbeat": s > 0 gets progress lines every s
+    seconds while it runs, {"id", "event": "progress", "elapsed", "cpu", "rss", "peak_rss", "stack"}, and
+    {"id", "event": "print", "text"} lines with its printed output as it appears. Every line is one JSON
+    object; the reply of a request is the line with its id and no "event"."""
+
+    def __init__(self, out=None):
+        import queue
+        import threading
+        self.session = Session()
+        self.out = out if out is not None else sys.stdout
+        self.lock = threading.Lock()
+        self.queue = queue.Queue()
+        self.current = None           # {"id", "op", "started", "cpu", "controller"} of the running request
+        self.served = 0
+
+    def send(self, obj: dict) -> None:
+        text = json.dumps(obj, ensure_ascii=False)
+        with self.lock:
+            self.out.write(text + "\n")
+            self.out.flush()
+
+    def snapshot(self) -> dict:
+        """Elapsed and CPU seconds of the running request, resident and peak memory, and the user functions
+        the main thread is inside (outermost first, with their small arguments)."""
+        import time
+        from . import api
+        cur = self.current
+        out = {"busy": cur["id"] if cur else None, "rss": api.resident_memory(), "peak_rss": _peak_rss(),
+               "requests": self.served, "definitions": sum(1 for k in self.session.it.env if k != "previousResult")}
+        if cur:
+            out.update({"op": cur["op"], "elapsed": round(time.monotonic() - cur["started"], 3),
+                        "cpu": round(time.process_time() - cur["cpu"], 3), "stack": self.stack()})
+        return out
+
+    def stack(self, limit: int = 12) -> list:
+        import threading
+        from . import api
+        UF = UserFunctionType()
+        frame = sys._current_frames().get(threading.main_thread().ident)
+        calls = []
+        while frame is not None:
+            if frame.f_code.co_name == "apply" and "vals" in frame.f_code.co_varnames:
+                f = frame.f_locals.get("f")
+                if isinstance(f, UF):
+                    args = []
+                    for v in frame.f_locals.get("vals") or []:
+                        small = isinstance(v, (int, bool)) or (isinstance(v, api.Expr) and v.kind in ("number", "symbol"))
+                        args.append(str(v)[:24] if small else "…")
+                    calls.append(f"{f.name}[{', '.join(args)}]")
+            frame = frame.f_back
+        calls.reverse()
+        return calls if len(calls) <= limit else calls[:limit // 2] + ["…"] + calls[-limit // 2:]
+
+    def control(self, req: dict) -> dict:
+        op = req["op"]
+        out = {"id": req.get("id"), "event": op, "ok": True}
+        if op == "stats":
+            out["output"] = self.snapshot()
+            return out
+        cur = self.current                                   # cancel
+        want = req.get("target")
+        if cur is None or (want is not None and want != cur["id"]):
+            out["output"] = "idle"
+        else:
+            cur["controller"].abort()
+            from . import api
+            api.interrupt_all()                              # kernel calls without an abort check of their own
+            out["output"] = f"cancel requested for request {cur['id']}"
+        return out
+
+    def reader(self, stream) -> None:
+        for line in stream:
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                req = json.loads(line)
+            except json.JSONDecodeError as ex:
+                self.send({"ok": False, "error": {"code": "E_PARSE", "message": str(ex)}})
+                continue
+            if req.get("op") in ("stats", "cancel"):
+                self.send(self.control(req))
+                continue
+            self.queue.put(req)
+            if req.get("op") == "quit":
+                return
+        self.queue.put(None)
+
+    def serve(self, req: dict) -> None:
+        import threading
+        import time
+        from . import api
+        from .errors import OperationAborted, error_payload
+        controller = api.AbortController()
+        started, cpu0 = time.monotonic(), time.process_time()
+        self.current = {"id": req.get("id"), "op": req.get("op", "eval"), "started": started,
+                        "cpu": cpu0, "controller": controller}
+        beat = float(req.get("heartbeat") or 0)
+        stop = threading.Event()
+
+        def pulse():
+            while not stop.wait(beat):
+                text = self.session.take_printed()
+                if text:
+                    self.send({"id": req.get("id"), "event": "print", "text": text})
+                if not stop.is_set():
+                    self.send({"id": req.get("id"), "event": "progress", **self.snapshot()})
+
+        ticker = threading.Thread(target=pulse, name="wolfsymb-heartbeat", daemon=True) if beat > 0 else None
+        if ticker:
+            ticker.start()
         try:
-            req = json.loads(line)
-        except json.JSONDecodeError as ex:
-            print(json.dumps({"ok": False, "error": {"code": "E_PARSE", "message": str(ex)}}), flush=True)
-            continue
-        if req.get("op") == "quit":
-            break
-        print(json.dumps(session.handle(req), ensure_ascii=False), flush=True)
-    return 0
+            try:
+                with api.abort_scope(controller):
+                    reply = self.session.handle(req)
+            except OperationAborted as ex:          # aborted after the result was made: report the abort
+                reply = {"ok": False, "error": error_payload(ex)}
+        finally:
+            stop.set()
+            if ticker:
+                ticker.join()
+            self.current = None
+            self.served += 1
+        cur_stats = {"wall_s": round(time.monotonic() - started, 6), "cpu_s": round(time.process_time() - cpu0, 6),
+                     "rss_after": api.resident_memory(), "peak_rss": _peak_rss()}
+        if isinstance(reply, dict):
+            reply["stats"] = cur_stats
+        if not reply.get("ok") and controller.requested:
+            reply.setdefault("error", {})["code"] = "E_ABORTED"
+            reply["error"]["message"] = "cancelled; the session and its definitions are kept"
+        reply["id"] = req.get("id")
+        self.send(reply)
+
+    def run(self, stream=None) -> int:
+        import threading
+        threading.Thread(target=self.reader, args=(stream if stream is not None else sys.stdin,),
+                         name="wolfsymb-reader", daemon=True).start()
+        while True:
+            req = self.queue.get()
+            if req is None or req.get("op") == "quit":
+                return 0
+            self.serve(req)
+
+
+def main(argv=None) -> int:
+    """wolfsymb mathematica-server: JSON requests on stdin, one reply line each (see Server)."""
+    return Server().run()

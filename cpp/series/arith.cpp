@@ -10,6 +10,8 @@
 
 #include <algorithm>
 #include <functional>
+#include <map>
+#include <optional>
 #include <numeric>
 #include <vector>
 
@@ -169,7 +171,77 @@ SeriesResult series_from_expr_like(const Expr& e, const SeriesResult& like) {
     return s;
 }
 
+namespace {
+
+// e as a Laurent polynomial in var whose terms are already monomials in var (an expanded sum, as
+// Expand gives): power -> the terms of its coefficient; nullopt when a term has var inside another factor.
+std::optional<std::map<long, std::vector<Expr>>> laurent_terms(const Expr& e, const Expr& var) {
+    Context* ctx = e.ctx();
+    std::map<long, std::vector<Expr>> out;
+    auto take = [&](const Num& c0, const Expr& t0) -> bool {
+        auto [k0, t] = split_coeff(t0);              // a product carries its numeric factor outside its factors
+        long p = 0;
+        std::vector<Expr> rest{number(ctx, c0 * k0)};
+        std::vector<Expr> fs = t.kind() == Kind::Mul ? as<MulNode>(t).factors : std::vector<Expr>{t};
+        for (auto& x : fs) {
+            if (x == var) { p += 1; continue; }
+            if (x.kind() == Kind::Pow && as<PowNode>(x).base == var) {
+                const Expr& k = as<PowNode>(x).exp;
+                if (!is_integer_number(k) || !num_of(k).fits_si()) return false;
+                p += num_of(k).get_si();
+                continue;
+            }
+            if (depends_on(x, var)) return false;
+            rest.push_back(x);
+        }
+        out[p].push_back(mul(ctx, rest));
+        return true;
+    };
+    if (e.kind() == Kind::Add) {
+        auto& a = as<AddNode>(e);
+        for (size_t i = 0; i < a.terms.size(); ++i) {
+            check_deadline();
+            if (!take(a.coeffs[i], a.terms[i])) return std::nullopt;
+        }
+        if (!a.constant.is_zero()) out[0].push_back(number(ctx, a.constant));
+    } else if (is_number(e)) {
+        if (!is_zero(e)) out[0].push_back(e);
+    } else if (!take(Num(1), e)) {
+        return std::nullopt;
+    }
+    return out;
+}
+
+}  // namespace
+
 SeriesResult series_from_expr_for_product(const Expr& e, const SeriesResult& like) {
+    if (!like.at_infinity && is_zero(like.point) && like.var.kind() == Kind::Symbol && like.prefactor == like.var.ctx()->one()
+        && !is_zero(e)) {
+        // An expanded Laurent polynomial in the variable (Series[...] * Expand[...]): its coefficients are read off and
+        // only those the product keeps are formed; the general expansion would build every term, often far past the
+        // truncation order (a Mack-polynomial kernel: powers up to 100 for a series known to order 6).
+        if (auto terms = laurent_terms(e, like.var); terms && !terms->empty()) {
+            Context* ctx = like.var.ctx();
+            long va = std::min(like.valuation(), like.end);
+            long span = like.end - va;
+            long den = like.den;
+            long start = terms->begin()->first * den, end = start + span;
+            std::vector<Expr> cs((size_t)std::max<long>(span, 0), ctx->zero());
+            for (auto& [p, parts] : *terms) {
+                long k = p * den;
+                if (k >= end) break;
+                check_deadline();
+                cs[(size_t)(k - start)] = together(add(ctx, parts));
+            }
+            SeriesResult s;
+            s.var = like.var;
+            s.point = like.point;
+            s.at_infinity = false;
+            s.den = den;
+            s.prefactor = ctx->one();
+            return with_coeffs(s, start, end, std::move(cs), ctx->one());
+        }
+    }
     SeriesResult s = series_from_expr_like(e, like);
     if (is_zero(e)) return s;
     long va = std::min(like.valuation(), like.end);

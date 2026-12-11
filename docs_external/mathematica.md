@@ -33,11 +33,78 @@ WolfSymbHelp["Integrate"]                          (* the WolfSymb usage card *)
 - The server protocol (for other front ends): one JSON request per line on stdin,
   `{"id": 1, "op": "eval", "input": "Integrate[x^2, x]"}`, answered by
   `{"id": 1, "ok": true, "output": "x^3/3", "messages": [...], "printed": "..."}` or
-  `{"ok": false, "error": <payload>}`; other ops are `help` (`name`, `full`), `names`, `ping` and `quit`, and
+  `{"ok": false, "error": <payload>}`. An eval reply also has `"heads"` (calls in the result whose head is not
+  a built-in) and `"undefined"` (those the session has no definition for); a request with `"heartbeat": s`
+  gets `{"id", "event": "progress", ...}` and `{"id", "event": "print", "text"}` lines while it runs;
+  `stats` and `cancel` (`"target": id`) are answered at once, also during a request (`"event": "stats"`,
+  `"cancel"`). Other ops are `definitions`, `defined` (`names`), `save` and `restore` (`path`), `check`
+  (`input`), `analog` (`names`, `system`), `help` (`name`, `full`), `names`, `ping` and `quit`, and
   the η/MZV ops listed in `python/wolfsymb/mathematica_bridge.py` (`eta_small`, `eta_taylor_array`,
   `eta_laurent`, `eta_plan`, `zeta_reduce`, `eta_stats`, …).
 - `WolfSymbVersion[]` is the WolfSymb version: the LibraryLink library's when it is built, else the session's
   (`WolfSymbVersion["All"]` gives both).
+
+### Results the session leaves unevaluated
+
+A result comes back as text and is parsed held. If it contains a call of a function that the WolfSymb session
+did not evaluate (it has no definition there, or its definitions do not apply) but that this Mathematica
+session defines, releasing it would compute that function in Mathematica, possibly for hours. The package
+then prints `WolfSymb::uneval` with the function's name before releasing it. With `"Strict" -> True`
+(`WolfSymb["rho[26, 1]", "Strict" -> True]`, or `$WolfSymbStrict = True` for every call) the result is
+`$Failed` with `WolfSymb::strict` instead. Inert heads (`G[...]`, `HPL[...]`, functions defined nowhere) are
+returned as they are.
+
+### Definitions, memo tables and restarts
+
+```wolfram
+WolfSymbLoad["defs.wl"]          (* send a file of definitions; the value of its last expression *)
+WolfSymbDefinedQ[rho]            (* True when the session defines rho; also {f, g, ...} or names *)
+WolfSymbDefinitions[]            (* {<|"Name", "Kind", "Rules", "Memo"|>, ...} *)
+WolfSymbSave["session.pkl"]      (* definitions, values and memo tables, to a file *)
+WolfSymbRestore["session.pkl"]   (* into a new session, after a restart or a crash *)
+```
+
+- Memoised definitions `f[n_] := f[n] = ...` keep their values in the session as Mathematica does: they
+  survive later assignments, and calls with list arguments (`f[26, {T1 -> -28}]`) are stored too.
+- Definitions with head restrictions (`f[n_Integer] := ...`) apply only to arguments with that head.
+- `WolfSymbSave` writes a Python pickle; `WolfSymbRestore` reads only files you wrote yourself.
+- `WolfSymbRestart[]` starts a fresh session process with the same definitions, values and memo tables
+  (through `WolfSymbSave`/`WolfSymbRestore` and a temporary file).
+- The whole input of a call is converted before anything runs. If a part of it is unsupported, nothing is
+  executed and the error says so, naming the assignments that were not made (`pc = ...; Unsupported[pc]`
+  leaves `pc` without a value). A later call that uses such a name gets the message `W_REJECTED_ASSIGNMENT`.
+
+### Long calls: progress, Print and cancelling
+
+- During a call the session reports progress every `$WolfSymbHeartbeat` seconds (default 10; 0 turns it
+  off): `$WolfSymbProgress` holds the last report, `<|"elapsed", "cpu", "rss", "peak_rss", "stack"|>`, where
+  `"stack"` lists the user functions being evaluated (`{rho[26, 1, 6, …], polarCoeff[26, 6, …]}`). In a
+  notebook a temporary line shows it; in a script set `$WolfSymbProgressHandler = (WriteLine["log", #] &)`
+  or any function of the report.
+- `Print` in the session appears as it happens, not at the end of the call.
+- Aborting the call (Alt+. or `TimeConstrained[WolfSymb[...], t]`) cancels it in the session, which stops
+  at its next check (a single large FLINT operation finishes first) and keeps all definitions and memo
+  tables. `TimeConstrained` still returns its third argument.
+- `WolfSymbStatus[]` is the session's state between calls (resident and peak memory, requests served).
+- `WolfSymbLastStats[]` is the cost of the last request, `<|"wall_s", "cpu_s", "peak_rss", "rss_after"|>`
+  (every reply carries these as `"stats"`).
+- To watch expression swell inside the session: `LeafCount` (as Mathematica's, on the FullForm),
+  `ByteCount` (the bytes of WolfSymb's binary form, a size measure, not Mathematica's memory layout),
+  `StringLength`, and `ExpressionSize[e]`, `<|"LeafCount", "ByteCount", "TextLength"|>`.
+
+### Which Mathematica functions WolfSymb has
+
+```wolfram
+WolfSymbAnalog["CoefficientRules"]  (* <|"WolfSymb" -> "coefficientRules", "Status" -> "translated", "Summary" -> ...|> *)
+WolfSymbAnalog[{Compile, NDSolveValue, Togethr}]
+WolfSymbCheck[File["defs.wl"]]      (* before evaluating: heads that are user functions or unsupported *)
+```
+
+`"Status"` is `"translated"` (computed by WolfSymb; `W<name>` exists), `"structural"` (`Table`, `Module`,
+`Plus`, ...: evaluated by the session as in Mathematica), `"unsupported"` (refused; `"Note"` says why),
+`"missing"` (no counterpart; the call stays unevaluated) or `"unknown"` (not a System symbol);
+`"Suggestions"` lists close WolfSymb names. `WolfSymbCheck` reports, for each head of the input that is not
+translated as it is, its status and whether the session already defines it (`"Session"`).
 
 ## Errors and messages
 
@@ -191,6 +258,7 @@ translates the control structures (`Module`, `Table`, `Do`, `If`, ...) that have
 | `BesselK` | `WBesselK` | `besselK` | `besselK` | modified Bessel functions. |
 | `BesselY` | `WBesselY` | `besselY` | `besselY` | Bessel functions of the first and second kind. |
 | `Binomial` | `WBinomial` | `binomial` |  | the binomial coefficient n choose k (n any expression; k an integer, or symbolic and left unevaluated). |
+| `ByteCount` | `WByteCount` | `byteCount` |  | the bytes of e in WolfSymb's binary form (serialize), a size measure. |
 | `Cancel` | `WCancel` | `cancel` | `cancel` | the same canonical rational form as `together(e)`. |
 | `CarlsonRC` | `WCarlsonRC` | `carlsonRC` | `carlsonRC` | R_C(x, y) = R_F(x, y, y), elementary. |
 | `CarlsonRD` | `WCarlsonRD` | `carlsonRD` | `carlsonRD` | R_D(x, y, z) = R_J(x, y, z, z). |
@@ -257,6 +325,7 @@ translates the control structures (`Module`, `Table`, `Do`, `If`, ...) that have
 | `ExpandAll` | `WExpandAll` | `expand` | `expand` | distributes products and positive integer powers of sums (over Q(i)). |
 | `ExpandNumerator` | `WExpandNumerator` | `expandNumerator` |  | e with the numerator of each rational part expanded, denominator kept as is. |
 | `Exponent` | `WExponent` | `exponent` |  | the highest power of x in the expanded polynomial e (0 for e = 0 or free of x). |
+| `ExpressionSize` | `WExpressionSize` | `expressionSize` |  | <\|"LeafCount", "ByteCount", "TextLength"\|>: three sizes of e, to watch intermediate swell. |
 | `Extract` | `WExtract` | `extract` |  | the part l[[i, j]]. |
 | `Factor` | `WFactor` | `factor` | `factor` | factorisation over Q (over Q(i) when a coefficient is non-real); rational functions factor numerator and denominator. |
 | `Factorial` | `WFactorial` | `factorial` |  | n! for a non-negative integer n; Gamma(n + 1) for a rational n. |
@@ -314,6 +383,7 @@ translates the control structures (`Module`, `Table`, `Do`, `If`, ...) that have
 | `LCM` | `WLCM` | `lcm` |  | the least common multiple of integers or rationals. |
 | `Last` | `WLast` | `last` |  | the last element of list (or the last term or factor of a sum or product). |
 | `LatticeReduce` | `WLatticeReduce` | `latticeReduce` | `lattice_reduce` | FLINT LLL reduction of an integer row lattice. |
+| `LeafCount` | `WLeafCount` | `leafCount` | `leaf_count` | the number of atoms and heads of the FullForm of e. |
 | `Length` | `WLength` | `length` |  | the number of elements of a list, or of arguments of an expression (0 for an atom). |
 | `LengthWhile` | `WLengthWhile` | `lengthWhile` |  | the length of the initial run of elements satisfying crit. |
 | `Limit` | `WLimit` | `lim` |  | the limit of f as x approaches a, by `lim[x -> a](f)`. |
@@ -402,6 +472,7 @@ translates the control structures (`Module`, `Table`, `Do`, `If`, ...) that have
 | `Sqrt` | `WSqrt` | `sqrt` | `sqrt` | the principal square root z^(1/2) (a power, not a function head). |
 | `StieltjesGamma` | `WStieltjesGamma` | `stieltjesGamma` | `stieltjes_gamma` | the Stieltjes constant γ_n, the coefficients of the Laurent series ζ(s) = 1/(s − 1) + Σ (−1)^n γ_n (s − 1)^n / n!. |
 | `StringJoin` | `WStringJoin` | `stringJoin` |  | the concatenation of its arguments written as text. |
+| `StringLength` | `WStringLength` | `stringLength` |  | the number of characters of the string s. |
 | `StringReplace` | `WStringReplace` | `stringReplace` |  | s with every occurrence of the text a replaced by b. |
 | `StringRiffle` | `WStringRiffle` | `stringRiffle` |  | the elements of list joined with a space. |
 | `Subsets` | `WSubsets` | `subsets` |  | all sublists (in position order), from the empty one to the whole list. |

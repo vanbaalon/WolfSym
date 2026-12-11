@@ -907,16 +907,18 @@ def coeff(expr, monomial, n: int | None = None) -> Expr:
     return coefficients(expr, monomial).get(int(n), number(0, expr.context))
 
 
-def coefficients(expr, gens) -> dict:
+def coefficients(expr, gens, normalize: bool = False) -> dict:
     """Coefficients of a Laurent polynomial: {exponent: coefficient} for one generator,
     {(e1, e2, ...): coefficient} for a list. Generators are symbols or atoms such as
     log(u); exponents may be negative; zero coefficients are omitted. Raises
     UnsupportedDomainError when a generator occurs other than with an integer power
-    (e.g. in a denominator that is not a monomial)."""
+    (e.g. in a denominator that is not a monomial). normalize=True returns each coefficient
+    as one normalised rational function of the other symbols (together), computed from
+    expr = N/D by expanding N only: much faster when expr has denominators in parameters."""
     expr = _as_expr(expr)
     single = not isinstance(gens, (list, tuple))
     gs = [_as_expr(g, expr.context) for g in ([gens] if single else gens)]
-    pairs = _core.coefficients(expr, gs)
+    pairs = (_core.coefficients_rational if normalize else _core.coefficients)(expr, gs)
     return {(k[0] if single else tuple(k)): c for k, c in pairs}
 
 

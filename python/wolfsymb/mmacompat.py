@@ -512,18 +512,39 @@ def _monomials(p, xs):
     return out
 
 
+def _rational_monomials(p, xs):
+    """{exponents: coefficient} with each coefficient a normalised rational function of the other symbols,
+    computed from p = N/D by expanding N only (no swell from expanding terms over many denominators);
+    None when that path does not apply (then the expanded form is used)."""
+    if not isinstance(p, api.Expr) or not all(isinstance(x, api.Expr) for x in xs):
+        return None
+    try:
+        pairs = _core.coefficients_rational(p, xs)
+    except (UnsupportedDomainError, ValueError, TypeError):
+        return None
+    out = {}
+    for k, c in pairs:
+        if any(e < 0 for e in k):
+            raise UnsupportedDomainError(f"coefficientRules: not a polynomial in {xs[[e < 0 for e in k].index(True)]}")
+        out[tuple(k)] = c
+    return out
+
+
 def coefficient_rules(p, xs=None, order=None):
     """coefficientRules(p, vars) is CoefficientRules[p, vars]: {exponents} -> coefficient, in decreasing
     lexicographic order of the exponent vectors (Mathematica's default "Lexicographic")."""
     s = _script()
     if isinstance(p, list):
         raise UnsupportedDomainError("coefficientRules: lists of polynomials are not supported")
-    p = api.expand(s._num(p))
+    p = s._num(p)
     if xs is None:
+        p = api.expand(p)
         xs = s._variables(p)
     xs = xs if isinstance(xs, list) else [xs]
     xs = [s._num(x) for x in xs]
-    mons = _monomials(p, xs)
+    mons = _rational_monomials(p, xs)
+    if mons is None:
+        mons = _monomials(api.expand(p), xs)
     key = None
     if order is not None and str(order) not in ("Lexicographic",):
         name = str(order)
@@ -1026,6 +1047,65 @@ def _through_rules(orig):
 _RULE_THREADED = ("simplify", "fullSimplify", "expand", "factor", "together", "cancel", "apart", "collect",
                   "refine", "functionExpand", "powerExpand", "expandNumerator", "trigReduce", "trigExpand")
 
+# ---------------------------------------------------------------- expression size (profiling swell)
+
+_FULLFORM_TOKEN = None
+
+
+def leaf_count(e) -> int:
+    """leafCount(e) is Mathematica's LeafCount: the atoms and heads of the FullForm (1/2 is Rational[1, 2]: 3,
+    -x is Times[-1, x]: 3), counted on the FullForm WolfSymb gives for e."""
+    global _FULLFORM_TOKEN
+    import re
+    if _FULLFORM_TOKEN is None:
+        _FULLFORM_TOKEN = re.compile(r'"(?:[^"\\]|\\.)*"|[A-Za-z$][A-Za-z0-9$`]*|\d+(?:\.\d*)?(?:`[\d.]*)?(?:\*\^-?\d+)?')
+    s = _script()
+    if isinstance(e, bool):
+        return 1
+    if isinstance(e, list):
+        return 1 + sum(leaf_count(x) for x in e)
+    if isinstance(e, s.Rule):
+        return 1 + leaf_count(e[0]) + leaf_count(e[1])
+    if isinstance(e, str):
+        return 1
+    e = s._num(e)
+    if isinstance(e, api.Expr):
+        return len(_FULLFORM_TOKEN.findall(api.to_mathematica(e, True)))
+    return 1
+
+
+def byte_count(e) -> int:
+    """byteCount(e): the bytes of e in WolfSymb's binary form (serialize, shared subexpressions stored once); lists
+    and rules add their parts. A size measure for profiling, not Mathematica's ByteCount (which counts its own
+    memory layout)."""
+    s = _script()
+    if isinstance(e, list):
+        return 16 + sum(byte_count(x) for x in e)
+    if isinstance(e, s.Rule):
+        return 16 + byte_count(e[0]) + byte_count(e[1])
+    if isinstance(e, str):
+        return len(e.encode())
+    e = s._num(e)
+    if isinstance(e, api.Expr):
+        return len(api.serialize(e))
+    return 16
+
+
+def string_length(t) -> int:
+    """stringLength(s) is StringLength: the number of characters of a string."""
+    if not isinstance(t, str):
+        raise UnsupportedDomainError("stringLength: the argument must be a string")
+    return len(t)
+
+
+def expression_size(e):
+    """expressionSize(e): <|"LeafCount", "ByteCount", "TextLength" (characters of the InputForm)|>, to watch
+    intermediate expression swell inside a session."""
+    from .mathematica_bridge import to_mathematica_text
+    return association([_script().Rule(("LeafCount", leaf_count(e))), _script().Rule(("ByteCount", byte_count(e))),
+                        _script().Rule(("TextLength", len(to_mathematica_text(e))))])
+
+
 def hermite_decomposition(m):
     """hermiteDecomposition(m) = {U, H}: Hermite normal form H and unimodular U with U.m == H."""
     from . import matrices
@@ -1035,6 +1115,7 @@ def hermite_decomposition(m):
 
 SCRIPT_FUNCTIONS = {
     "hermiteDecomposition": hermite_decomposition,
+    "leafCount": leaf_count, "byteCount": byte_count, "stringLength": string_length, "expressionSize": expression_size,
     "association": association, "lookup": lookup, "keyWrap": KeyWrap, "associationThread": association_thread,
     "keyValueMap": key_value_map, "keyExistsQ": key_exists_q, "keySelect": key_select, "keys": keys,
     "values": values, "associationQ": lambda v: isinstance(v, Association),

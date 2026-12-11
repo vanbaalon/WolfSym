@@ -40,7 +40,8 @@ Conventions.
         ("Lists and tensors", ["replacePart", "unitVector", "deleteDuplicatesBy", "extract", "rotateLeft",
                                "rotateRight", "takeWhile", "lengthWhile", "arrayDepth", "arrayQ", "partAt"]),
         ("Numbers, tests and evaluation", ["findIntegerNullVector", "hermiteDecomposition", "trueQ", "timed",
-                                           "seqLam"]),
+                                           "seqLam", "mmaPrint"]),
+        ("Expression size", ["leafCount", "byteCount", "expressionSize", "stringLength"]),
     ],
 )
 
@@ -275,4 +276,35 @@ ENTRIES = [
       {"Basic examples": ["%ws\nhermiteDecomposition({{2, 4, 4}, {-6, 6, 12}, {10, -4, -16}})",
                           "%ws\nm := {{1, 2}, {3, 4}, {5, 6}}\nr := hermiteDecomposition(m)\ndot(first(r), m)\nlast(r)"]},
       related=["lattice_reduce", "hermite_decomposition", "findIntegerNullVector"]),
+    E("mmaPrint", [("mmaPrint(a, b, ...)", "prints the values side by side on one line and returns nothing.")],
+      ["Print"],
+      ["Mathematica: `Print[a, b, ...]`; the converter writes `Print` so. `show` prints one value per line."],
+      {"Basic examples": ["%ws\nmmaPrint(\"step \", 3, \" of \", x^2)"]},
+      related=["show"]),
+    # ------------------------------------------------------------------ expression size
+    E("leafCount", [("leafCount(e)", "the number of atoms and heads of the FullForm of e.")],
+      ["LeafCount"],
+      ["Mathematica: `LeafCount[e]`, counted on the FullForm WolfSymb gives (1/2 is Rational[1, 2]: 3; -x is "
+       "Times[-1, x]: 3), so it agrees with Mathematica for the same expression. Decimals are exact rationals in "
+       "converted input, so `LeafCount[1.5 x]` is 5 (Mathematica: 3)."],
+      {"Basic examples": ["%ws\nleafCount(1 + x)\nleafCount(expand((a + b)^5))"]},
+      related=["byteCount", "expressionSize"]),
+    E("byteCount", [("byteCount(e)", "the bytes of e in WolfSymb's binary form (serialize), a size measure.")],
+      ["ByteCount"],
+      ["Mathematica: `ByteCount[e]` counts Mathematica's own memory layout and gives other numbers; use both to "
+       "compare sizes within one system. Shared subexpressions are stored once."],
+      {"Basic examples": ["%ws\nbyteCount(expand((a + b)^5))"]},
+      related=["leafCount", "expressionSize", "serialize"]),
+    E("expressionSize", [("expressionSize(e)", "<|\"LeafCount\", \"ByteCount\", \"TextLength\"|>: three sizes "
+                                               "of e, to watch intermediate swell.")],
+      ["ExpressionSize"],
+      ["`TextLength` is the length of e's Mathematica InputForm. In Mathematica, through the package: "
+       "`WolfSymb[\"ExpressionSize[e]\"]`."],
+      {"Basic examples": ["%ws\nexpressionSize(expand((a + b)^5))"]},
+      related=["leafCount", "byteCount"]),
+    E("stringLength", [("stringLength(s)", "the number of characters of the string s.")],
+      ["StringLength"],
+      ["Mathematica: `StringLength[s]`."],
+      {"Basic examples": ["%ws\nstringLength(\"abc\")"]},
+      related=["toString", "stringJoin"]),
 ]

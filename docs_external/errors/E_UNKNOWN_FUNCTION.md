@@ -23,6 +23,7 @@ stringLenght("abc")
 UnknownFunctionError (E_UNKNOWN_FUNCTION): <script>:1: unknown function stringLenght
   in: stringLenght("abc")
       ^
+  did you mean stringLength?
 ```
 
 ## Payload

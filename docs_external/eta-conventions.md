@@ -68,7 +68,7 @@ WolfSymb computes it exactly through the motivic coaction and the f-alphabet (`w
 | `is_single_valued(e)` | `WolfSymbSingleValuedQ[e]` | membership in the single-valued algebra |
 | `zeta_derivative(e, r)` | `WolfSymbZetaDerivative[e, r]` | Brown's derivation ∂_r, "the derivative with respect to ζ(r)" (r odd ≥ 3) |
 | `zeta_coaction(e, r)` | `WolfSymbZetaCoaction[e, r]` | the infinitesimal coaction D_r(e) = Σ h ⊗ X_h over the weight-r generators |
-| `zeta_f_alphabet(e)`, `from_f_alphabet(f)` | `WolfSymbFAlphabet`, `WolfSymbFromFAlphabet` | Brown's f-alphabet: ζ(5,3) → −5 f5 f3 (`fWord(5, 3)`, Mathematica `FWord[5, 3]`, f2 as `F2`) |
+| `zeta_f_alphabet(e)`, `from_f_alphabet(f)` | `WolfSymbFAlphabet`, `WolfSymbFromFAlphabet` | Brown's f-alphabet: ζ(5,3) → −5 f5 f3 (`fWord(5, 3)`, Mathematica `FWord[5, 3]`, f2 as `FTwo`) |
 
 The derivations ∂_r for r ≤ 9 are canonical. From r = 11 on they depend on the basis chosen for the Lie
 coalgebra L_r; WolfSymb uses the Data Mine generators. The pure f2 term of an even-weight generator's

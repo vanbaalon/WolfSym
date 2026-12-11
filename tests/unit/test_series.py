@@ -222,3 +222,19 @@ def test_radicals_of_parameters_inside_calls_stay_in_the_rational_ring():
     sub = {a: r(4, 9), b: r(9, 4)}                      # perfect squares: an exact rational check
     direct = ws.series(ws.substitute(e, sub), x, 0, 6)
     assert all(ws.together(ws.substitute(s.coefficient(k), sub) - direct.coefficient(k)) == 0 for k in range(7))
+
+
+def test_series_times_expanded_laurent_polynomial():
+    """Series * an expanded Laurent polynomial in the variable reads its coefficients and keeps only the terms the
+    product needs (a kernel Series[...] * Expand[mm^k (c r - 8/3)^j] has powers far past the order); the result is
+    that of the general expansion, also for factors that are not monomials in the variable."""
+    from wolfsymb import api
+    eh = api.symbol("eh")
+    s = api.series(api.parse("1/(1-eh) + 3/eh"), eh, api.number(0), 4)
+    for e, order in [("eh^(-3)*a + 2 + b*eh^2 + eh^9", 1), ("x", 4), ("7", 4), ("(1+eh)^3", 4),
+                     ("sin(eh)*eh^2 + 1", 4), ("a*eh^2 + b*eh^5*c", 6), ("256*x^4/eh^8", -4), ("-3*eh^2", 6)]:
+        direct = api.series(api.parse(f"(1/(1-eh) + 3/eh)*({e})"), eh, api.number(0), order)
+        assert str(s * api.parse(e)) == str(direct), e
+    big = api.expand(api.parse("(4*x/eh^2 + 2/eh + T*eh)^30"))
+    t = api.series(api.parse("1 + eh + eh^2"), eh, api.number(0), 3)
+    assert str(t * big) == str(api.series(api.parse("(1 + eh + eh^2)") * big, eh, api.number(0), -57))

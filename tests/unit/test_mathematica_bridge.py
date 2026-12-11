@@ -231,3 +231,148 @@ def test_transport_op(session):
     r = session.handle({"op": "hep", "fn": "transport", "args": {"A": [[["0", "0"], ["1/x", "0"]]], "vars": ["x"],
                         "path": [["1"], ["3"]], "digits": 20}})
     assert r["ok"] and "1.09861228866810969" in r["output"], r
+
+
+# ---------------------------------------------------------------- session state, unevaluated heads, long requests
+
+def test_reply_lists_unevaluated_heads():
+    s = Session()
+    s.eval("known[n_] := n^2; 1")
+    r = s.eval("{known[3], unknownF[2], G[{1}, x], Sin[1]}")
+    assert r["ok"] and r["output"] == "{9, unknownF[2], G[{1}, x], Sin[1]}"
+    assert r["heads"] == ["G", "unknownF"] and r["undefined"] == ["G", "unknownF"]
+    s.eval("onlyInt[n_Integer] := n + 1; 1")
+    r = s.eval("{onlyInt[2], onlyInt[y]}")    # defined, but not for a symbol
+    assert r["output"] == "{3, onlyInt[y]}" and r["heads"] == ["onlyInt"] and r["undefined"] == []
+
+
+def test_memo_definitions_keep_their_values():
+    """f[n_] := f[n] = ... stores values like Mathematica: they survive other assignments, and list arguments
+    (f[l, {rules}]) are memoised too."""
+    s = Session()
+    s.eval("calls = 0; f[n_, opts_] := f[n, opts] = (calls = calls + 1; n + Length[opts]); 1")
+    assert s.eval("{f[1, {a -> 1}], f[1, {a -> 1}], calls}")["output"] == "{2, 2, 1}"
+    s.eval("unrelated = 5; 1")
+    assert s.eval("{f[1, {a -> 1}], calls}")["output"] == "{2, 1}"
+    assert {d["name"]: d["memo"] for d in s.definitions()}["f"] == 1
+
+
+def test_definitions_save_and_restore(tmp_path):
+    s = Session()
+    s.eval("h[n_] := h[n] = n^3 + 1; k[x_] := x + h[2]; c = 7; h[5]")
+    defs = {d["name"]: d for d in s.handle({"op": "definitions"})["output"]}
+    assert defs["h"]["kind"] == "function" and defs["h"]["memo"] == 1 and defs["c"]["kind"] == "value"
+    assert s.handle({"op": "defined", "names": ["h", "c", "nope"]})["output"] == [True, True, False]
+    path = str(tmp_path / "session.pkl")
+    assert s.handle({"op": "save", "path": path})["output"]["definitions"] == 3
+    t = Session()
+    assert t.handle({"op": "restore", "path": path})["ok"]
+    assert t.eval("{k[1], h[5], c}")["output"] == "{10, 126, 7}"
+    assert {d["name"]: d["memo"] for d in t.definitions()}["h"] == 2
+    bad = tmp_path / "bad.pkl"
+    bad.write_bytes(b"\x80\x04N.")              # a pickle of None, not a session file
+    assert t.handle({"op": "restore", "path": str(bad)})["ok"] is False
+
+
+def test_analog_and_check():
+    s = Session()
+    out = {a["mathematica"]: a for a in s.handle({"op": "analog", "names": ["CoefficientRules", "Compile", "NDSolveValue",
+                                                                       "Togethr", "Table"],
+                                                 "system": [True, True, True, False, True]})["output"]}
+    assert out["CoefficientRules"]["status"] == "translated" and out["CoefficientRules"]["wolfsymb"] == "coefficientRules"
+    assert out["Compile"]["status"] == "missing"
+    assert out["NDSolveValue"]["status"] == "unsupported" and out["NDSolveValue"]["note"]
+    assert out["Togethr"]["status"] == "unknown" and "together" in out["Togethr"]["suggestions"]
+    assert out["Table"]["status"] == "structural"
+    s.eval("rho[n_] := n; 1")
+    rep = s.handle({"op": "check", "input": "rho[2] + sigma[3] + CoefficientRules[Expand[q], {x}]"})["output"]
+    heads = {h["head"]: h for h in rep["heads"]}
+    assert heads["rho"]["session"] is True and heads["sigma"]["session"] is False and "CoefficientRules" not in heads
+
+
+def test_coefficient_rules_normalises_before_expanding():
+    """A sum of terms with denominators in a parameter: the coefficients come from N/D (only N expanded) and
+    equal those of the expanded form; CoefficientRules[Expand[e], v] skips the Expand."""
+    from wolfsymb import _core, api
+    from wolfsymb.convert import convert_text as convert
+    s = Session()
+    e = "Sum[Pochhammer[-m, j] Pochhammer[m + t/2 + tau/2, k]/(Pochhammer[tau - 2, j] Pochhammer[tau + k, 2]), {j, 0, 3}, {k, 0, 3}]"
+    s.eval(f"e = {e}; 1")
+    q = s.it.env["e"]
+    X = [api.symbol("m"), api.symbol("t")]
+    old = {tuple(k): api.together(c) for k, c in _core.coefficients(api.expand(q), X)}
+    new = {tuple(k): c for k, c in _core.coefficients_rational(q, X)}
+    assert old.keys() == new.keys() and all(api.together(old[k] - new[k]) == 0 for k in old)
+    assert "expand" not in convert("CoefficientRules[Expand[p], {m, t}]")
+    s.eval("r1 = CoefficientRules[Expand[e], {m, t}]; r2 = CoefficientRules[e, {m, t}]; 1")
+    r1, r2 = s.it.env["r1"], s.it.env["r2"]
+    assert [list(map(str, a[0])) for a in r1] == [list(map(str, a[0])) for a in r2]
+    assert all(api.together(a[1] - b[1]) == 0 for a, b in zip(r1, r2))
+
+
+def test_server_heartbeat_stream_and_cancel():
+    """Progress and print lines while a request runs; cancel stops it (E_ABORTED) and the session keeps its
+    definitions; stats is answered while busy."""
+    import io
+    import threading
+    import time
+    from wolfsymb.mathematica_bridge import Server
+
+    def requests():
+        yield json.dumps({"id": 1, "op": "eval", "input": "g[n_] := g[n] = n + 1; g[1]"}) + "\n"
+        yield json.dumps({"id": 2, "op": "eval", "heartbeat": 0.2, "input":
+                          "Print[\"begin\"]; Do[Length[Expand[(a + b + c + d)^(60 + k)]], {k, 1, 200}]; 1"}) + "\n"
+        time.sleep(1.0)
+        yield json.dumps({"id": 3, "op": "stats"}) + "\n"
+        time.sleep(0.3)
+        yield json.dumps({"id": 4, "op": "cancel", "target": 2}) + "\n"
+        time.sleep(0.5)
+        yield json.dumps({"id": 5, "op": "eval", "input": "g[1] + 1"}) + "\n"
+        yield json.dumps({"id": 6, "op": "quit"}) + "\n"
+
+    out = io.StringIO()
+    server = Server(out=out)
+    t = threading.Thread(target=server.run, args=(requests(),))
+    t.start()
+    t.join(60)
+    assert not t.is_alive()
+    lines = [json.loads(l) for l in out.getvalue().splitlines()]
+    replies = {l["id"]: l for l in lines if "event" not in l}
+    events = [l for l in lines if "event" in l]
+    assert replies[1]["output"] == "2"
+    assert any(e["event"] == "print" and "begin" in e["text"] for e in events)
+    assert any(e["event"] == "progress" and e["id"] == 2 and e["elapsed"] > 0 for e in events)
+    stats = next(e for e in events if e["event"] == "stats")
+    assert stats["output"]["busy"] == 2
+    assert replies[2]["ok"] is False and replies[2]["error"]["code"] == "E_ABORTED"
+    assert replies[5]["output"] == "3"
+
+
+def test_rejected_input_says_nothing_ran_and_flags_its_assignments():
+    s = Session()
+    r = s.eval("pc = 5 + y; Interpolation[d]")
+    assert r["ok"] is False and "nothing was executed" in r["error"]["message"] and "(pc)" in r["error"]["message"]
+    r = s.eval("pc /. y -> 1")
+    assert r["output"] == "pc" and r["messages"][0]["code"] == "W_REJECTED_ASSIGNMENT"
+    r = s.eval("pc = 2; pc + 1")
+    assert r["output"] == "3" and r["messages"] == []
+
+
+@pytest.mark.parametrize("text, output", [
+    ("LeafCount[1 + x]", "3"), ("LeafCount[-x]", "3"), ("LeafCount[x/2]", "5"), ("LeafCount[unusedHead[x, {1, 2}]]", "5"),
+    ("LeafCount[2 + 3 I]", "3"), ("LeafCount[Expand[(a + b)^5]]", "35"), ("LeafCount[{1, a -> b}]", "5"),
+    ("StringLength[\"abc\"]", "3"),
+])
+def test_leaf_count_as_mathematica(session, text, output):
+    assert session.eval(text)["output"] == output
+
+
+def test_expression_size_and_reply_stats():
+    import io
+    from wolfsymb.mathematica_bridge import Server
+    r = Session().eval("ExpressionSize[Expand[(a + b)^5]]")
+    assert r["output"].startswith('<|"LeafCount" -> 35, "ByteCount" -> ')
+    out = io.StringIO()
+    Server(out=out).run(iter([json.dumps({"id": 1, "op": "eval", "input": "1 + 1"}) + "\n"]))
+    stats = json.loads(out.getvalue().splitlines()[0])["stats"]
+    assert set(stats) == {"wall_s", "cpu_s", "rss_after", "peak_rss"} and stats["rss_after"] > 0

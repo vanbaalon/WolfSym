@@ -55,7 +55,7 @@ Plot[Sin[x], {x, 0, 1}]
 1.25 x - 2 y""")
     lines = [l for l in ws.splitlines() if not l.startswith("# Converted")]
     assert lines == [
-        "f(x) := x^2 + 3 * x", "g(n) := n * g(n - 1)", "setCase(g(0), 1)", "t := table[i : 1..4](f(i))",
+        "f(x) := x^2 + 3 * x", "g(n) := setCase(g(n), n * g(n - 1))", "setCase(g(0), 1)", "t := table[i : 1..4](f(i))",
         "block(local(a := 1, b), b := a + 1, b^2)", "mmaReplaceAll(diff[x, x](sin(x)^2), mmaRule(x, pi / 4))",
         "diff[t, t](y(t)) + y(t) = 0", "c(n, x) := n * x^2",
         "plot(sin(x), {x, 0, 1})", "5/4 * x - 2 * y"]

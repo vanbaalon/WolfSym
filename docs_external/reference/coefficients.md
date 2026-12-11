@@ -77,6 +77,12 @@ apart(x**2/(x + 1), x)
 = x + 1 / (x + 1) - 1
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `normalize` | bool | `False` | normalize=True returns each coefficient as one normalised rational function of the other symbols (together), computed from expr = N/D by expanding N only: much faster when expr has denominators in parameters. |
+
 ## Related functions
 
 [`coeff`](coeff.md) · [`degree`](degree.md) · [`collect`](collect.md) · [`series`](series.md) · [`apart`](apart.md)

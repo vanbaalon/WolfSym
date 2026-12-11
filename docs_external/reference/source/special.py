@@ -452,7 +452,7 @@ ENTRIES = [
     entry("mzv_motivic.zeta_f_alphabet", module="wolfsymb.mzv_motivic", setup=MOTSETUP,
           usage=[("zeta_f_alphabet(e)", "Brown's f-alphabet image φ(e) = Σ c f2^k fWord(a1, …, an).")],
           details=["φ(ζ(2n+1)) = fWord(2n+1), φ(ζ(2)) = f2, φ(ξ) = Σ_r f_r φ(∂_r ξ), multiplicative on the Data Mine generators (products of words are shuffles); the pure f2 term of even-weight generators is chosen 0.",
-                   "Mathematica: `FWord[a1, ...]` and `F2`."],
+                   "Mathematica: `FWord[a1, ...]` and `FTwo` (f2)."],
           examples={"Basic examples": ["zeta_f_alphabet(zeta(5, 3))", "zeta_f_alphabet(zeta(3, 5, 3))"]},
           algorithms=MOT_CREDITS,
           related=["mzv_motivic.from_f_alphabet", "mzv_motivic.zeta_derivative"], guides=["eta-zeta"]),

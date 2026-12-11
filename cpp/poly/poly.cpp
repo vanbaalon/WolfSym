@@ -487,6 +487,24 @@ std::vector<std::pair<std::vector<long>, Expr>> coefficients(const Expr& e, cons
     return out;
 }
 
+std::vector<std::pair<std::vector<long>, Expr>> coefficients_rational(const Expr& e, const std::vector<Expr>& gens) {
+    // Normalise first, expand only the numerator: expanding a sum of terms with denominators in the
+    // parameters gives one term per (numerator monomial, denominator) pair, which can be orders of
+    // magnitude more terms than the result (a Mack polynomial at spin 14: 635k terms, 120 coefficients).
+    for (auto& g : gens) check_same_context(e, g);
+    auto [n, d] = fraction(e);
+    if (is_number(d)) return coefficients(e, gens);           // a polynomial: nothing to normalise
+    for (auto& g : gens)
+        if (depends_on(d, g)) return coefficients(e, gens);   // a denominator in a generator: the Laurent path decides
+    auto out = coefficients(n, gens);
+    Expr inv = pow(d, e.ctx()->minus_one());
+    for (auto& kc : out) {
+        check_deadline();
+        kc.second = together(mul(kc.second, inv));
+    }
+    return out;
+}
+
 long degree(const Expr& e, const Expr& var) {
     check_same_context(e, var);
     if (var.kind() != Kind::Symbol) throw UnsupportedDomainError("degree: the variable must be a symbol");

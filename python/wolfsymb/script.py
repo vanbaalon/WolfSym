@@ -731,7 +731,7 @@ class Interpreter:
         v = self.eval_contracted(t)
         if v is not None:
             self.env["previousResult"] = v      # Mathematica's % (the converter writes % so)
-        if head in ("show", "print", "assume", "declare", "indices", "algebra", "indexRange", "setCase", "setPart", "do", "while") or v is None:
+        if head in ("show", "print", "mmaPrint", "assume", "declare", "indices", "algebra", "indexRange", "setCase", "setPart", "do", "while") or v is None:
             return
         if self.echo:
             if self.echo_source:
@@ -1306,9 +1306,9 @@ class Interpreter:
             if f.env is self.env:
                 try:
                     from .assumptions import current_assumptions
-                    key = (current_assumptions().fingerprint, tuple(vals))
+                    key = (current_assumptions().fingerprint, tuple(_memo_key(v) for v in vals))
                     hash(key)
-                except TypeError:
+                except (TypeError, ValueError, ScriptError):
                     key = None
             if key is not None:
                 if f.generation != self.generation:
@@ -1708,6 +1708,14 @@ def _list_call(v):
     return _sym_arg(v)
 
 
+def _memo_key(v):
+    """An argument as a key of the automatic cache of calls: lists become tagged tuples (f[{a, b}, n]
+    is cached too); other values are their own key."""
+    if isinstance(v, list):
+        return ("list",) + tuple(_memo_key(x) for x in v)
+    return v
+
+
 def _case_key(v):
     """An argument as a key of f's literal cases: lists (f[{1, 0}] = v) become tagged tuples."""
     if isinstance(v, list):
@@ -1733,6 +1741,8 @@ def _sp_set_case(it, args, env, attrs):
             dict.__setitem__(owner, name, f)
         else:
             it.bind(name, f)
+    if (len(f.params) != len(key) or f.placeholder) and len(key) in f.others:
+        f = f.others[len(key)]           # the definition of this arity (apply looks there)
     f.cases[key] = value
     f.cache = {}
     it.generation += 1
@@ -1850,6 +1860,12 @@ def _sp_show(it, args, env, attrs):
     for a in args:
         v = it.eval(a, env)
         it.emit(f"    {_show(v)}")
+    return None
+
+
+def _sp_mma_print(it, args, env, attrs):
+    """mmaPrint(a, b, ...) is Mathematica's Print[a, b, ...]: the values side by side on one line."""
+    it.emit("".join(_show(it.eval(a, env)) for a in args))
     return None
 
 
@@ -2370,7 +2386,7 @@ SPECIAL = {
     "neg": _sp_arith("neg"), "=": _sp_equation, "->": _sp_rule, "list": _sp_list, "set": _sp_list, "at": _sp_at,
     "lam": _sp_lambda, "thread": _sp_thread, "subst": _sp_subst, "diff": _sp_diff, "integrate": _sp_integrate, "sum": _sp_sum,
     "product": _sp_product, "table": _sp_table, "series": _sp_series, "lim": _sp_lim, "show": _sp_show,
-    "print": _sp_show, "assume": _sp_assume, "algebra": _sp_algebra, "indices": _sp_indices, "if": _sp_if,
+    "print": _sp_show, "mmaPrint": _sp_mma_print, "assume": _sp_assume, "algebra": _sp_algebra, "indices": _sp_indices, "if": _sp_if,
     "indexRange": _sp_index_range, ":=": _sp_set, "setCase": _sp_set_case,
     "cond": lambda it, args, env, attrs: PatternValue({"head": "cond", "args": args}, env), "block": _sp_block, "local": _sp_local, "do": _sp_do,
     "while": _sp_while, "void": _sp_void, "clear": _sp_clear, "setPart": _sp_set_part, "deps": _sp_deps,
@@ -3731,12 +3747,14 @@ def _head_q(e, h):
     h = h if isinstance(h, str) else _show(h)
     if h == "List":
         return isinstance(e, list)
+    if isinstance(e, int) and not isinstance(e, bool):
+        return h in ("Integer",)
     if not isinstance(e, Expr):
         return False
     if h == "Integer":
         return e.is_number() and "/" not in str(e) and "I" not in str(e)
     if h == "Rational":
-        return e.is_number() and "I" not in str(e)
+        return e.is_number() and "/" in str(e) and "I" not in str(e)
     if h == "Complex":
         return e.is_number() and "I" in str(e)
     if h == "Symbol":

@@ -8,7 +8,7 @@
 ## Details
 
 - φ(ζ(2n+1)) = fWord(2n+1), φ(ζ(2)) = f2, φ(ξ) = Σ_r f_r φ(∂_r ξ), multiplicative on the Data Mine generators (products of words are shuffles); the pure f2 term of even-weight generators is chosen 0.
-- Mathematica: `FWord[a1, ...]` and `F2`.
+- Mathematica: `FWord[a1, ...]` and `FTwo` (f2).
 
 ## Examples
 

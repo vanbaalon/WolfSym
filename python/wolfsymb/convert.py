@@ -4,8 +4,8 @@
 
 The input is read by wolfsymb.mathematica (nothing is evaluated) and every statement is mapped to
 FacetIR Surface syntax for the .ws interpreter: assignments and pattern definitions
-(f[x_] := ... becomes f(x) := ..., memoised definitions f[n_] := f[n] = ... become plain ones since
-script functions are memoised), Module/Block/With as block(local(...), ...), Table/Sum/Product/Do
+(f[x_] := ... becomes f(x) := ..., memoised definitions f[n_] := f[n] = ... store their values with
+setCase, as Mathematica does), Module/Block/With as block(local(...), ...), Table/Sum/Product/Do
 as binder forms, Part with 1-based part(...), pure functions as lambdas, decimals as exact
 fractions, Greek letters spelled out. Unsupported recognized built-ins and mathematical options
 reject execution; convert_report retains their original syntax and source diagnostics. Arbitrary
@@ -92,7 +92,7 @@ _SAME = {
     "Pochhammer": "pochhammer", "Sqrt": "sqrt", "Exp": "exp", "Log": "log", "Sin": "sin", "Cos": "cos",
     "Tan": "tan", "Sinh": "sinh", "Cosh": "cosh", "Tanh": "tanh", "ArcSin": "asin", "ArcCos": "acos",
     "ArcSinh": "asinh", "ArcCosh": "acosh", "ArcTanh": "atanh", "Abs": "abs", "Re": "mmaRe", "Im": "mmaIm", "Conjugate": "mmaConjugate", "Arg": "arg", "Piecewise": "piecewise", "Max": "max",
-    "Min": "min", "Mod": "mod", "EvenQ": "evenQ", "OddQ": "oddQ", "N": "N", "Print": "show",
+    "Min": "min", "Mod": "mod", "EvenQ": "evenQ", "OddQ": "oddQ", "N": "N", "Print": "mmaPrint",
     "Chop": "chop", "Rationalize": "rationalize", "Count": "count", "MemberQ": "memberQ",
     "FreeQ": "freeQ", "DeleteDuplicates": "deleteDuplicates", "Union": "union", "Complement": "complement",
     "Intersection": "intersection", "Subsets": "subsets", "Permutations": "permutations", "Tuples": "tuples",
@@ -116,7 +116,8 @@ _SAME = {
     "Hypergeometric2F1Regularized": "hypergeometric2F1Regularized", "HypergeometricPFQ": "hypergeometricPFQ",
     "HypergeometricPFQRegularized": "hypergeometricPFQRegularized",
     "AppellF1": "appellF1", "AppellF2": "appellF2", "AppellF3": "appellF3", "AppellF4": "appellF4",
-    "StringJoin": "stringJoin", "ToString": "toString", "Not": "not", "Outer": "outer",
+    "StringJoin": "stringJoin", "ToString": "toString", "LeafCount": "leafCount", "ByteCount": "byteCount",
+    "StringLength": "stringLength", "ExpressionSize": "expressionSize", "Not": "not", "Outer": "outer",
     "ConstantArray": "constantArray", "Array": "array", "Fold": "fold", "Nest": "nest",
     "NestList": "nestList", "Accumulate": "accumulate", "Differences": "differences", "Riffle": "riffle",
     "Partition": "partition", "Last": "last", "Thread": "thread", "Exponent": "exponent",
@@ -288,6 +289,11 @@ def conv(t, ctx=None):
     if explicit_system:
         head = head[7:]
         t = {**t, "head": head}
+    if head == "CoefficientRules" and 2 <= len(args) <= 3 and args[0].get("head") in ("Expand", "System`Expand") \
+            and len(args[0]["args"]) == 1:
+        # CoefficientRules expands by itself; expanding first only builds the large intermediate form
+        # (terms over many denominators) that coefficientRules avoids by normalising before expanding.
+        return conv({**t, "args": [args[0]["args"][0]] + args[1:]}, ctx)
     # Preserve numerical intent before ordinary N conversion exactifies real atoms.
     spectral = {"Eigenvalues":"numericEigenvalues", "Eigenvectors":"numericEigenvectors",
                 "Eigensystem":"numericEigensystem", "MatrixExp":"numericMatrixExp"}
@@ -806,7 +812,12 @@ def pattern_arg(a):
     if a.get("head") == "Pattern":
         if a["args"][1].get("head") in ("BlankSequence", "BlankNullSequence") or (_meta_params and _meta_params[-1]):
             return conv(a)        # ?x... (a sequence clause), or ?x beside literal parameters
-        return S(ident(a["args"][0]["value"]))
+        name = ident(a["args"][0]["value"])
+        blank = a["args"][1]
+        if blank.get("head") == "Blank" and blank["args"] and _guards:
+            # x_Integer: the definition applies to arguments with that head only (a guard, as x_?test)
+            _guards[-1].append(C("headQ", S(name), {"atom": "str", "value": blank["args"][0]["value"]}))
+        return S(name)
     if a.get("head") == "Optional":
         raise Untranslatable("optional arguments x_ : default")
     if a.get("head") in ("Condition", "PatternTest"):
@@ -820,6 +831,8 @@ def pattern_arg(a):
         return var
     if a.get("head") == "Blank":
         _anon[0] += 1
+        if a["args"] and _guards:
+            _guards[-1].append(C("headQ", S(f"any{_anon[0]}"), {"atom": "str", "value": a["args"][0]["value"]}))
         return S(f"any{_anon[0]}")
     if a.get("head") in ("BlankSequence", "BlankNullSequence"):
         return conv(a)
@@ -898,9 +911,9 @@ def _assignment(lhs, rhs):
         if split is not None:
             full, shorter = split
             return C("void", _assignment(full, rhs), *[_assignment(sl, sr) for sl, sr in shorter])
-    # f[n_] := f[n] = rhs (memoisation): script functions memoise by themselves
-    if rhs.get("head") == "Set" and rhs["args"][0] == _strip_patterns(lhs):
-        rhs = rhs["args"][1]
+    # f[n_] := f[n] = rhs (memoisation) stays as written: the inner f[n] = ... becomes setCase, a value
+    # for those arguments that is kept like Mathematica's DownValues (the automatic cache of script
+    # functions is cleared by every global assignment and skips arguments it cannot key)
     if lhs.get("head") == "List" and rhs.get("head") == "List" and len(lhs["args"]) == len(rhs["args"]):
         # {a, b} = {1, 2} and {{f[x_], ...}} = {{...}}: element by element
         return C("void", *[_assignment(l, r) for l, r in zip(lhs["args"], rhs["args"])])
