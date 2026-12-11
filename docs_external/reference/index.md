@@ -13,6 +13,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [Data import and export: JSON, JSON Lines, CBOR, MessagePack](guide-data-io.md) — Reading and writing data files, fast and exactly when asked. The codecs are C++ (`cpp/io/`); Python
 - [Radicals and Gamma ratios in simplify](guide-simplification-radicals-gamma.md) — Exact denesting of square and cube roots, canonical rationalisation of numeric algebraic denominators (with opt-in symbolic conjugates), and reduction of Gamma, factorial, binomial, pochhammer and beta ratios. All three run inside simplify (options denest, rationalize, gamma) and are available as functions; Mathematica's Simplify does none of them.
 - [Integration, differential equations and variational calculus](guide-derivations.md) — The calculus used in derivations: antiderivatives and definite integrals, ordinary differential equations
+- [Dirac traces in D dimensions](guide-dirac.md) — `gamma_trace` (script `gammaTrace`) computes tr(γ^{s1} … γ^{sn}) in dimensional regularisation: every slot is a
 - [Metrics in components](guide-geometry.md) — Riemannian and Lorentzian geometry from a metric given as a matrix of expressions in coordinates: inverse,
 - [Multiloop Feynman integrals](guide-multiloop.md) — Tools for multiloop computations in quantum field theory: integration-by-parts reduction of Feynman integrals to
 - [Hypergeometric continuation, monodromy and asymptotics](guide-hypergeometric-continuation.md) — The branch of a hypergeometric value is part of the value. A germ is (ODE, point, certified jet, path class):
@@ -226,6 +227,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`differential_algebra`](differential_algebra.md) — differential operators with D·f(x) = f(x)·D + f′(x).
 - [`digest`](digest.md) — a stable SHA-256 hex digest of the L0 form of `e`.
 - [`dimensions`](dimensions.md) — the list {n1, n2, ...} of the sizes of a nested list along each level.
+- [`dirac.gamma_trace`](dirac.gamma_trace.md) — tr(γ^{s1} … γ^{sn}) in D dimensions; slots are index names, momentum names (listed in momenta) or "5".
 - [`dirac_delta`](dirac_delta.md) — the Dirac delta distribution as an undefined head (Mathematica's DiracDelta); derivatives are diff(dirac_delta(x), x, n).
 - [`DirectedInfinity`](DirectedInfinity.md) — an infinite limit in the complex direction z (a unit number): |f| → ∞ with arg f → arg z, like Mathematica's `DirectedInfinity[z]`.
 - [`directional_limit`](directional_limit.md) — the limit of f as x → a with Mathematica's `Direction` vocabulary.
@@ -364,6 +366,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`gamma`](gamma.md) — Euler's Gamma function Γ(z) (FacetIR head `Gamma`).
 - [`gamma_simplify`](gamma_simplify.md) — reduce ratios and products of Gamma, factorial, binomial, pochhammer and beta.
 - [`gammaRegularized`](gammaRegularized.md) — the regularized upper incomplete gamma function Q(a, z) = Γ(a, z)/Γ(a) (Mathematica `GammaRegularized[a, z]`).
+- [`gammaTrace`](gammaTrace.md) — the trace of Dirac matrices in a script.
 - [`gcd`](gcd.md) — the greatest common divisor of integers or rationals.
 - [`gcd_poly`](gcd_poly.md) — the monic greatest common divisor of two polynomials over Q, or over Q(i) when a coefficient is non-real.
 - [`gegenbauer_c`](gegenbauer_c.md) — Gegenbauer C_n^lambda(x), or the renormalized two-argument form.

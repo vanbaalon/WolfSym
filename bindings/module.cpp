@@ -36,6 +36,7 @@
 #include "numeric/eval.hpp"
 #include "poly/poly.hpp"
 #include "stream/terms.hpp"
+#include "dirac/trace.hpp"
 #include "integrate/rational.hpp"
 #include "holonomic/sources.hpp"  // HG3 holonomic continuation
 #include "holonomic/pfaffian.hpp"  // HG5 Pfaffian transport, Horn sums
@@ -254,6 +255,20 @@ NB_MODULE(_core, m) {
     m.def("set_threads", &set_threads, nb::arg("n"));
     m.def("version", [] { return std::string(WOLFSYMB_VERSION); });  // the C++ kernel version (CMake project)
     m.def("get_threads", &get_threads);
+    m.def("gamma_trace", [](const std::vector<Expr>& labels, const std::vector<bool>& momentum, const Expr& D,
+                            const Expr& trace_norm) {
+        if (labels.size() != momentum.size()) throw UnsupportedDomainError("gamma_trace: labels and momentum flags differ in length");
+        if (!is_number(trace_norm)) throw UnsupportedDomainError("gamma_trace: the trace normalisation must be a number");
+        std::vector<dirac::Slot> slots;
+        for (size_t i = 0; i < labels.size(); ++i) slots.push_back({labels[i], momentum[i]});
+        Expr r;
+        {
+            nb::gil_scoped_release release;
+            InterruptScope interruptible;
+            r = dirac::gamma_trace(D.ctx(), slots, D, num_of(trace_norm));
+        }
+        return nb::make_tuple(r, dirac::last_matchings());
+    }, nb::arg("labels"), nb::arg("momentum"), nb::arg("D"), nb::arg("trace_norm"));
     m.def("term_slice", [](const Expr& e, size_t offset, size_t limit) {
         // terms [offset, offset + limit) of a sum without building the list of all terms (PLAN-V4 §9.3 paging)
         std::vector<Expr> out;
