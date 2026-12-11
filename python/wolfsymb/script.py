@@ -4166,6 +4166,7 @@ BUILTINS = {
     **__import__("wolfsymb.dataio.script", fromlist=["SCRIPT_FUNCTIONS"]).SCRIPT_FUNCTIONS,   # readData, writeData, ... (IO1)
     **__import__("wolfsymb.dirac", fromlist=["SCRIPT_FUNCTIONS"]).SCRIPT_FUNCTIONS,   # gammaTrace (flagship F2)
     **__import__("wolfsymb.manybody", fromlist=["SCRIPT_FUNCTIONS"]).SCRIPT_FUNCTIONS,   # ccEquations (flagship F4)
+    **__import__("wolfsymb.guardrails", fromlist=["SCRIPT_FUNCTIONS"]).SCRIPT_FUNCTIONS,   # checkSteps (track C5)
     **__import__("wolfsymb.gammasimp", fromlist=["SCRIPT_FUNCTIONS"]).SCRIPT_FUNCTIONS,   # gammaSimplify
     **__import__("wolfsymb.modsimp", fromlist=["SCRIPT_FUNCTIONS"]).SCRIPT_FUNCTIONS,   # simplifyModulo
     **__import__("wolfsymb.numberfield", fromlist=["SCRIPT_FUNCTIONS"]).SCRIPT_FUNCTIONS,   # numberField, primitiveElement, splittingField
@@ -4543,6 +4544,12 @@ def main(argv=None) -> int:
     if argv and argv[0] == "session":
         from .session_channel import main as session_main
         return session_main(argv[1:])
+    if argv and argv[0] == "job":
+        from .jobs import main as jobs_main
+        return jobs_main(argv[1:])
+    if argv and argv[0] == "job-worker":
+        from .jobs import run_worker
+        return run_worker(argv[1])
     if argv and argv[0] in ("describe-api", "digest", "mcp"):
         from .agent import main as agent_main
         return agent_main(argv)

@@ -370,7 +370,11 @@ def _tool_run(args: dict) -> dict:
 
 def _expression_info(expression: str) -> dict:
     import wolfsymb
-    e = wolfsymb.parse(expression)
+    if expression.strip().startswith("ex:"):              # a stored value (C6): no re-evaluation
+        from .jobs import value_of
+        e = value_of(expression.strip())
+    else:
+        e = wolfsymb.parse(expression)
     info = wolfsymb.describe(e)
     info.pop("context", None)
     return info
@@ -458,6 +462,92 @@ def _tool_session(args: dict) -> dict:
     return _ok(ans.get("output"))
 
 
+def _tool_job(args: dict) -> dict:
+    """Long-running jobs (wolfsymb.jobs): submit returns job:N at once; the job runs in its own process."""
+    from . import jobs
+    action = args.get("action", "list")
+    job = args.get("job")
+    need_job = action not in ("submit", "list", "estimate")
+    if need_job and not job:
+        return _error_result("E_USAGE", f"job action {action!r} needs 'job' (job:N)")
+    if action == "submit":
+        budget = {k: args[k] for k in ("seconds", "memory") if args.get(k) is not None}
+        out = jobs.submit(args.get("script"), op=args.get("op"), args=args.get("args") or (), budget=budget,
+                          on_budget=args.get("on_budget", "pause"), idempotency_key=args.get("idempotency_key"),
+                          confirm=bool(args.get("confirm")), name=args.get("name"))
+    elif action == "estimate":
+        out = jobs.estimate(args.get("script") or "")
+    elif action == "list":
+        out = {"jobs": jobs.list_jobs(int(args.get("limit", 20)))}
+    elif action == "status":
+        out = jobs.status(job)
+    elif action == "events":
+        out = jobs.events(job, int(args.get("since", -1)), args.get("mode", "milestones"), int(args.get("max_events", 40)))
+    elif action == "peek":
+        out = jobs.peek(job)
+    elif action in ("pause", "resume", "cancel"):
+        out = getattr(jobs, action)(job)
+    elif action == "extend":
+        out = jobs.extend_budget(job, args.get("seconds"), args.get("memory"))
+    elif action == "result":
+        out = jobs.result(job, float(args.get("wait", 0)))
+    elif action == "wait":
+        out = jobs.wait(job, min(float(args.get("seconds", 30)), 300.0))
+    elif action == "handoff":
+        from .guardrails import handoff
+        fmt = args.get("format", "json")
+        out = handoff(job, fmt)
+        if fmt != "json":
+            return _ok({"text": out}, out)
+    else:
+        return _error_result("E_USAGE", f"unknown job action {action!r}")
+    return _ok(out)
+
+
+def _tool_handle(args: dict) -> dict:
+    """Stored values by content-addressed handle (ex:...)."""
+    from . import jobs
+    action = args.get("action", "describe")
+    h = args.get("handle")
+    if action == "compare":
+        return _ok(jobs.compare_handles(args["a"], args["b"], int(args.get("limit", 20))))
+    if not h:
+        return _error_result("E_USAGE", "handle actions need 'handle' (ex:...)")
+    if action == "describe":
+        return _ok(jobs.describe_handle(h))
+    if action == "terms":
+        return _ok(jobs.terms_handle(h, int(args.get("offset", 0)), int(args.get("limit", 20)),
+                                     int(args.get("max_chars", 2000))))
+    if action == "value":
+        from .session_channel import _text
+        text, cut, n = _text(jobs.value_of(h), int(args.get("max_chars", 4000)))
+        return _ok({"text": text, "truncated": cut, "length": n}, text)
+    return _error_result("E_USAGE", "handle action is describe, terms, value or compare")
+
+
+def _tool_check_steps(args: dict) -> dict:
+    from .guardrails import check_steps
+    steps = args.get("steps")
+    if not isinstance(steps, list) or len(steps) < 2:
+        return _error_result("E_USAGE", "check_steps needs 'steps': a list of at least two expressions")
+    r = check_steps(steps, method=args.get("method", "auto"))
+    f = r["first_failure"]
+    text = ("every step follows (certified)" if r["ok"] else
+            f"step {f['from']} -> {f['to']}: " + ("not equal, witness " + str(f.get("witness")) +
+                                                (f"; {f['hint']}" if f.get("hint") else "")
+                                                if f["equal"] is False else "undecided"))
+    out = _ok(r, text)
+    out["isError"] = False
+    return out
+
+
+def _tool_lint(args: dict) -> dict:
+    from .guardrails import lint
+    r = lint(str(args.get("script", "")))
+    text = "\n".join(f"{d.get('line')}: {d['severity']} {d['code']}: {d['message']}" for d in r["diagnostics"]) or "no problems found"
+    return _ok(r, text)
+
+
 TOOLS = {
     "search": {
         "description": "Find WolfSymb functions. 'query' is plain words (\"elliptic integral\", \"partial fractions\") ranked by "
@@ -520,6 +610,45 @@ TOOLS = {
             "on": {"type": "boolean"}, "offset": {"type": "integer"}, "limit": {"type": "integer"},
             "max_chars": {"type": "integer"}, "seconds": {"type": "number"}}},
         "fn": _tool_session},
+    "job": {
+        "description": "Long computations as jobs that outlive this connection. action: submit (script text, or op + args; "
+                       "seconds, memory such as '8GB', on_budget 'pause' or 'fail', idempotency_key, confirm) returns "
+                       "job:N at once; status; events (since, mode milestones|stream|digest); peek (completed values "
+                       "with handles, running statement, kernel progress); pause; resume (also restarts a crashed job "
+                       "from its checkpoint); cancel; extend (seconds, memory); result (wait); wait (seconds); list; "
+                       "estimate (script: time ranges, calibrated from past runs); handoff (format json|ws|md).",
+        "inputSchema": {"type": "object", "properties": {
+            "action": {"type": "string", "default": "list"}, "job": {"type": "string"},
+            "script": {"type": "string"}, "op": {"type": "string"}, "args": {"type": "array", "items": {"type": "string"}},
+            "seconds": {"type": "number"}, "memory": {"type": "string"}, "on_budget": {"type": "string"},
+            "idempotency_key": {"type": "string"}, "confirm": {"type": "boolean"}, "since": {"type": "integer"},
+            "mode": {"type": "string"}, "max_events": {"type": "integer"}, "wait": {"type": "number"},
+            "format": {"type": "string"}, "limit": {"type": "integer"}, "name": {"type": "string"}}},
+        "fn": _tool_job},
+    "handle": {
+        "description": "Values stored by jobs under content-addressed handles (ex:<digest>, any unique prefix of 8+ hex "
+                       "digits). action: describe (type, size, terms, preview), terms (offset, limit: page through a "
+                       "sum), value (max_chars), compare (a, b: terms only in either, and whether a - b is zero).",
+        "inputSchema": {"type": "object", "properties": {
+            "action": {"type": "string", "default": "describe"}, "handle": {"type": "string"},
+            "a": {"type": "string"}, "b": {"type": "string"}, "offset": {"type": "integer"},
+            "limit": {"type": "integer"}, "max_chars": {"type": "integer"}}},
+        "fn": _tool_handle},
+    "check_steps": {
+        "description": "Check a derivation one equality at a time: each step must equal the previous one. Returns per-step "
+                       "equal (true only when certified, false only with an exact witness point), and the first failing "
+                       "step with its witness and a hint at the hidden assumption ('holds only when D = 4'). "
+                       "method 'tensor' for declared tensor expressions.",
+        "inputSchema": {"type": "object", "properties": {
+            "steps": {"type": "array", "items": {"type": "string"}}, "method": {"type": "string", "default": "auto"}},
+            "required": ["steps"]},
+        "fn": _tool_check_steps},
+    "lint": {
+        "description": "Likely mistakes in a script before running it: parse errors, misspelt names, values assigned but "
+                       "never used or overwritten unused, near-duplicate names, a numeric and a symbolic dimension "
+                       "mixed, a convention left unset (γ5 scheme).",
+        "inputSchema": {"type": "object", "properties": {"script": {"type": "string"}}, "required": ["script"]},
+        "fn": _tool_lint},
 }
 
 

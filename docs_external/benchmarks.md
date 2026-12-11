@@ -417,6 +417,21 @@ canonical relabelling (tests/golden/test_flagship_f4.py), and an exact Fock-spac
 
 No SeQuant or pdaggerq column: neither is installed on this machine.
 
+## Job overhead: B20 (11 December 2026)
+
+`tests/benchmarks/b20_jobs.py`: the same script in a plain interpreter and as a job (detached worker process,
+events, state file, watchdog every 0.1 s, checkpoints), best of three.
+
+| Script | Statements | Direct | As a job | Checkpoint | Resume from checkpoint |
+|---|---:|---:|---:|---:|---:|
+| 200 small expansions | 200 | 0.006 s | 0.49 s | 221 KB | 0.27 s |
+| 4 expansions of 60 atoms cubed | 4 | 0.056 s | 0.43 s | 3.5 MB | 0.38 s |
+
+A job costs about 0.4 s to start (a new process importing WolfSymb) and about 0.5 ms per statement for events and
+state. Checkpoints are written after the first statement, after any statement of 1 s or more, before a pause and at
+the end; otherwise only while they cost at most 5% of the time since the last one, so a session holding gigabytes is
+not pickled after every short statement. Jobs are for work of seconds or more; `run` stays the tool for quick calls.
+
 ## Data import and export (11 December 2026)
 
 `tests/benchmarks/io/bench_io.py --mb 50` (Apple M-series, best of three; MB/s of the encoded size). Python 3.14

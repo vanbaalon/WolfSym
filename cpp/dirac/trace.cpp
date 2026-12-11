@@ -8,6 +8,7 @@
 
 #include "core/deadline.hpp"
 #include "core/error.hpp"
+#include "core/progress.hpp"
 
 namespace wolfsymb::dirac {
 
@@ -55,6 +56,12 @@ Expr gamma_trace(Context* ctx, const std::vector<Slot>& slots, const Expr& D, co
         }
     }
     std::map<Key, long long> acc;
+    {
+        uint64_t total = 1;   // (n − 1)!! matchings
+        for (size_t k = n - 1; k > 1; k -= 2) total *= k;
+        progress::begin("gamma_trace", "matchings", total);
+    }
+    struct End { ~End() { progress::end(); } } end_progress;
     std::vector<int> match(n, -1);
     std::vector<int> stack;   // the slots in the order they were paired
     // recursive enumeration of perfect matchings with the sign of the anticommutation expansion
@@ -62,7 +69,11 @@ Expr gamma_trace(Context* ctx, const std::vector<Slot>& slots, const Expr& D, co
     std::vector<char> seen(n, 0);
     auto contract = [&](int sign) {
         ++t_matchings;
-        if ((t_matchings & 4095) == 0) check_deadline();
+        if ((t_matchings & 4095) == 0) {
+            check_deadline();
+            progress::advance(4096);
+            progress::partial(acc.size());
+        }
         Key k;
         std::fill(seen.begin(), seen.end(), 0);
         for (size_t s = 0; s < n; ++s) {

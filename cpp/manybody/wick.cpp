@@ -7,6 +7,7 @@
 
 #include "core/deadline.hpp"
 #include "core/error.hpp"
+#include "core/progress.hpp"
 
 namespace wolfsymb::manybody {
 
@@ -118,7 +119,11 @@ std::vector<Term> canonicalize(const Problem& P, const std::vector<Term>& terms)
 std::vector<Term> vacuum_expectation(const Problem& P, const std::vector<Product>& products, Stats* stats) {
     Accumulator acc;
     size_t found = 0;
+    progress::begin("wick", "products", products.size());
+    struct End { ~End() { progress::end(); } } end_progress;
     for (const Product& pr : products) {
+        progress::advance(1);
+        progress::partial(acc.acc.size());
         std::vector<FlatOp> ops;
         for (size_t g = 0; g < pr.groups.size(); ++g)
             for (const Op& o : pr.groups[g]) {

@@ -39,6 +39,7 @@ hypergeometric-multivariate: Multivariate hypergeometric functions (Appell, Laur
 hypergeometric-symbolic: Hypergeometric shifts, poles and limits
 hypergeometric-visual: Hypergeometric functions: fast batches, plots and visual analysis
 integration: Integration, summation and elliptic integrals
+jobs: Jobs, handles and derivation checks
 legendre: Legendre functions
 live-output: Live calculation output
 manybody: Coupled-cluster equations (Wick's theorem)

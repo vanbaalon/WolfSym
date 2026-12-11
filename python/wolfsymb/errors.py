@@ -240,6 +240,11 @@ class DataTypeError(WolfSymbError, TypeError):
     code = "E_IO_TYPE"
 
 
+class ConfirmationRequiredError(WolfSymbError):
+    """A job above the policy limit: resubmit with confirm=True once the user agrees (data holds the estimate)."""
+    code = "E_CONFIRMATION_REQUIRED"
+
+
 class InternalError(WolfSymbError):
     code = "E_INTERNAL"
 

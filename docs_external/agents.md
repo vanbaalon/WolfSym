@@ -38,6 +38,10 @@ or `"command": "python", "args": ["-m", "wolfsymb", "mcp"]` (with the environmen
 | `check` | `script` or `expression` | script diagnostics (line, column, code, `did_you_mean`), or `describe` of the parsed expression |
 | `explain` | `code` (`E_ARITY`, `W_SPELL`, `General::spell1`) | meaning, causes, fixes |
 | `session` | `action` (`list`, `where`, `pause`, `memo`, `describe`, `eval`, ...), `pid`, and the action's arguments | works with a running session, also while its Mathematica kernel is blocked; see [the side channel](#the-session-side-channel-working-with-a-long-calculation) |
+| `job` | `action` (`submit`, `status`, `events`, `peek`, `pause`, `resume`, `cancel`, `extend`, `result`, `wait`, `list`, `estimate`, `handoff`), `job`, and the action's arguments | long computations that outlive the connection; see [jobs](#jobs-long-computations-that-outlive-the-connection) |
+| `handle` | `action` (`describe`, `terms`, `value`, `compare`), `handle` (`ex:…`, or `a` and `b`) | a value a job stored, without re-evaluating text |
+| `check_steps` | `steps` (a list of expressions), `method` | the first step that does not follow, with an exact witness and a hint at the hidden assumption |
+| `lint` | `script` | likely mistakes before running: misspellings, unused or overwritten values, near-duplicate names, mixed dimensions, unset conventions |
 
 Results carry `content` (text), `structuredContent` (the same data as JSON) and `isError`. `run` executes every
 statement even when one fails, enforces the time limit (an exceeded budget is an `E_BUDGET_TIME` record, not a
@@ -62,6 +66,57 @@ field of each statement record; treat them as qualifications of the result.
 
 Inspect big values with `describe`, `stats`, `poly_info` and `domain_info` instead of printing them, and
 test features with `capabilities()['functions']` rather than the version number.
+
+## Jobs: long computations that outlive the connection
+
+`run` is for calls that finish within its time limit. A longer computation is a **job** (PLAN-V4 §9.5): `job`
+with `action: "submit"` returns `job:N` at once, and a detached worker process runs the script statement by
+statement, so the job survives the MCP connection, the agent's context and the shell that started it.
+
+```json
+{"action": "submit", "script": "r := expand((a + b + c)^40)\ns := factor(r)", "seconds": 3600, "memory": "8GB",
+ "on_budget": "pause", "idempotency_key": "cubic-40"}
+```
+
+| Need | Action |
+|---|---|
+| How long will it take? | `estimate`: a time range per statement, "calibrated" from earlier runs of the same statement, "rough" from sizes (terms of an expanded power), else unknown; risk flags |
+| How far is it? | `status` (state, statement k of n, budget used, memory, alerts); `events` (`since`, `mode`: `milestones` by default, `stream`, `digest`) |
+| What is done so far? | `peek`: completed values with handles, the running statement, kernel progress (`stream_expand`: products done of total, terms merged so far) |
+| More time or memory | `extend` (`seconds`, `memory`): no restart |
+| Stop and look, then continue | `pause` / `resume` |
+| It crashed, or the machine restarted | `status` says `failed`, `resumable: true`; `resume` continues from the last checkpoint (statements after it run again, with the same values) |
+| Give up | `cancel` (the checkpoint stays; `resume` continues later) |
+| Pass it on | `handoff`: state, named values with handles, failures, open questions (`format`: `json`, `ws` replayable script, `md`) |
+
+States: `queued → running ⇄ paused → succeeded | failed | cancelled | budget_exhausted`. A statement that runs
+into the budget is stopped at the kernel's next check; with `on_budget: "pause"` the job waits for `extend` and
+`resume` (the statement runs again), with `"fail"` it ends as `budget_exhausted` with the completed statements as
+its partial result. Alerts arrive whatever the reporting mode: `budget_80`, `projected_overrun` (the time left
+cannot cover the rest at the rate so far), `stall` (a statement much slower than its earlier runs, or over five
+minutes), `memory_pressure`, `budget_exhausted`, `checkpoint_failed`. The same `idempotency_key` returns the
+existing job, and a budget over four hours needs `confirm: true` (`E_CONFIRMATION_REQUIRED`, with the
+estimate), so an agent does not start a day-long run without its user agreeing.
+
+Every value a job produces is stored under a content-addressed handle (`ex:` and the SHA-256 digest of its
+normal form; any unique prefix of 8 or more hex digits works): `handle` with `describe`, `terms` (pages of a large
+sum), `value` and `compare`, and `check` with `expression: "ex:…"`, work on it without re-evaluating anything.
+Jobs live in files under `WOLFSYMB_HOME` (default `~/Library/Caches/WolfSymb/agent` on macOS, `~/.cache/wolfsymb`
+elsewhere): `spec.json`, `state.json`, `events.jsonl`, `control.jsonl`, `checkpoint.pkl`, `result.json`. From the
+shell: [`wolfsymb job`](cli.md#job); from Python: `wolfsymb.jobs`.
+
+## Checking derivations: check_steps and lint
+
+`check_steps` verifies a derivation one equality at a time and stops at the first step that does not follow:
+
+```json
+{"steps": ["g*D*(D - 2)", "g*D^2 - 2*g*D", "2*g*D - 4*g", "-2*g"]}
+```
+
+gives step 1 → 2 `equal: false` with the witness `{"D": "-5", "g": "6"}` and the hint "the step holds only when
+D = 2". `equal` is true only when certified and false only with an exact witness; otherwise it is null and the
+step is reported as undecided. `lint` reads a script without running it and reports likely mistakes with `W_`
+codes; fix them, or say why they are intended, before submitting a long job.
 
 ## The session side channel: working with a long calculation
 

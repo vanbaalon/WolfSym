@@ -253,6 +253,12 @@ ERRORS = {
         causes=["`controller.abort()` while the computation runs, or before a checkpoint."],
         fixes=["Bindings and expressions stay usable; run the next statement."],
         example='c = w.AbortController()\nc.abort()\nwith w.abort_scope(c):\n    w.check_abort()'),
+    "E_CONFIRMATION_REQUIRED": dict(
+        meaning="A job's budget is above the policy limit (`confirm_over_seconds`, 4 hours by default), so it was "
+                "not started; `data` holds the estimate and the budget.",
+        causes=["`jobs.submit(..., budget={\"seconds\": 86400})` without `confirm=True`."],
+        fixes=["Ask the user, then resubmit with `confirm=True`, or narrow the problem or the budget."],
+        example=None),
     "E_PYTHON": dict(
         meaning="A Python exception that is not a WolfSymb error (reported with its class).",
         causes=["A wrong value type passed through to Python code."],

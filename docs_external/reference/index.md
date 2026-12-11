@@ -22,6 +22,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [Hypergeometric functions: fast batches, plots and visual analysis](guide-hypergeometric-visual.md) — Two layers on top of the certified engine. **The fast path** evaluates 2F1, 1F1, U, 0F1 and pFq (q+1Fq on the whole
 - [Hypergeometric functions](guide-hypergeometric.md) — The hypergeometric heads 0F1, 1F1 (Kummer M), U (Tricomi), 2F1 (Gauss) with their regularized forms and the
 - [Integration, summation and elliptic integrals](guide-integration.md) — Antiderivatives, definite integrals and sums in closed form, exact where possible and always checked: an
+- [Jobs, handles and derivation checks](guide-jobs.md) — A long computation runs as a **job**: `jobs.submit(script, budget=...)` returns `job:N` at once and a detached
 - [Legendre functions](guide-legendre.md) — The Legendre functions of the first and second kind P and Q, plain and associated, as heads with
 - [Live calculation output](guide-live-output.md) — Bounded output for ordinary functions: progress, metrics, curves and portable figures. Python and script callers share the same state; controls and numerical job ownership are not implemented in N1. N2 adds imported worker functions, checkpoint controls and an explicit local-browser bridge; native Wolfbook controls remain unsupported.
 - [Coupled-cluster equations (Wick's theorem)](guide-manybody.md) — `cc_equations` (script `ccEquations`) derives the spin-orbital CCSD (or CCD) energy and amplitude residuals over a
@@ -149,6 +150,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`chebyshev_t`](chebyshev_t.md) — Exact Chebyshev polynomial T_n(x).
 - [`chebyshev_u`](chebyshev_u.md) — Exact Chebyshev polynomial U_n(x).
 - [`check_certificate`](check_certificate.md) — True when expr − value is the certified combination of identity instances.
+- [`checkSteps`](checkSteps.md) — True when every step follows from the previous one (certified).
 - [`chinese_remainder`](chinese_remainder.md) — the smallest non-negative solution of the congruences.
 - [`chop`](chop.md) — x with numerically tiny real and imaginary parts replaced by 0.
 - [`christoffel`](christoffel.md) — the Christoffel symbols as a nested list G[a][b][c] = Gamma^a_bc.
@@ -384,6 +386,9 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`grassmann_algebra`](grassmann_algebra.md) — the exterior (Grassmann) algebra on anticommuting generators: θ_i θ_j = −θ_j θ_i, θ_i² = 0.
 - [`gridPlot`](gridPlot.md) — a grid of figures, two columns by default.
 - [`groebner_basis`](groebner_basis.md) — the reduced Gröbner basis in degrevlex, sorted by decreasing leading monomial.
+- [`guardrails.check_steps`](guardrails.check_steps.md) — check a derivation one equality at a time; the first failing step with a witness and a hint at the hidden assumption.
+- [`guardrails.handoff`](guardrails.handoff.md) — the job's state for a new agent or a person; format 'ws' replays it as a script, 'md' a report.
+- [`guardrails.lint`](guardrails.lint.md) — likely mistakes in a script, without running it.
 - [`guide`](guide.md) — the list of guides.
 - [`harmonic_number`](harmonic_number.md) — H_n or generalized H_n^(r).
 - [`headOf`](headOf.md) — the Mathematica head of e: Plus, Times, Power, List, Integer, Rational, SeriesData, ...
@@ -549,6 +554,23 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`jacobi_symbol`](jacobi_symbol.md) — the Jacobi symbol (n/m), m odd and positive.
 - [`jacobian`](jacobian.md) — the m × n matrix ∂fᵢ/∂xⱼ (rows for functions, columns for variables).
 - [`jacobiSN`](jacobiSN.md) — the Jacobi elliptic function sn(u|m).
+- [`jobs.cancel`](jobs.cancel.md) — stop at the kernel's next cooperative check; the checkpoint is kept.
+- [`jobs.compare_handles`](jobs.compare_handles.md) — terms only in a, only in b, and whether a − b is zero (certified, or with a witness).
+- [`jobs.describe_handle`](jobs.describe_handle.md) — type, size, terms and a preview of a stored value.
+- [`jobs.estimate`](jobs.estimate.md) — predicted time per statement and in total as ranges, with a quality (calibrated, rough or unknown) and risk flags.
+- [`jobs.events`](jobs.events.md) — the events after seq `since`: plan, progress, state, checkpoint, alert, statement_failed, resumed, done.
+- [`jobs.extend_budget`](jobs.extend_budget.md) — add time or memory to the budget without restarting.
+- [`jobs.list_jobs`](jobs.list_jobs.md) — the jobs, newest first, with state and progress.
+- [`jobs.pause`](jobs.pause.md) — pause at the next statement or user-function call.
+- [`jobs.peek`](jobs.peek.md) — the valid partial result now: completed values (summaries, handles), the running statement, kernel progress (op, unit, done, total, partial size).
+- [`jobs.result`](jobs.result.md) — records, values with handles and summary of a finished job, or its partial result.
+- [`jobs.resume`](jobs.resume.md) — continue a paused job; a job whose worker is gone restarts from its last checkpoint in a new worker.
+- [`jobs.status`](jobs.status.md) — the state: state, done, total, used_seconds, budget, statement, alerts, rss_mb, checkpoint; a job whose worker died is failed with resumable: True.
+- [`jobs.store_handle`](jobs.store_handle.md) — store an Expr content-addressed; returns 'ex:<sha256>'.
+- [`jobs.submit`](jobs.submit.md) — start a job in a detached worker; returns {'job': 'job:N', 'state': 'queued', ...} at once.
+- [`jobs.terms_handle`](jobs.terms_handle.md) — a page of the terms of a stored sum.
+- [`jobs.value_of`](jobs.value_of.md) — the Expr stored under a handle or a unique prefix of 8 or more hex digits.
+- [`jobs.wait`](jobs.wait.md) — wait until the job reaches a final state (or `until`).
 - [`join`](join.md) — the concatenation of the lists (any number, including none empty).
 - [`jordan_form`](jordan_form.md) — (P, J) with m = P J P^-1 exactly, J in Jordan normal form.
 - [`keyExistsQ`](keyExistsQ.md) — true when k is a key of a.

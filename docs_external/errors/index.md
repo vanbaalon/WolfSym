@@ -44,6 +44,7 @@ Every WolfSymb error has a stable `.code` and a payload (`err.to_dict()`; `wolfs
 | [E_BOUNDARY_DATA](E_BOUNDARY_DATA.md) | Too few anchor values for the order of the recurrence or ODE. |
 | [E_INTERNAL](E_INTERNAL.md) | An internal invariant failed: a bug in WolfSymb. |
 | [E_ABORTED](E_ABORTED.md) | The calculation was aborted on purpose (an AbortController, `abort()` in a script, a host's stop button). A KeyboardInterrupt, not an Exception. |
+| [E_CONFIRMATION_REQUIRED](E_CONFIRMATION_REQUIRED.md) | A job's budget is above the policy limit (`confirm_over_seconds`, 4 hours by default), so it was not started; `data` holds the estimate and the budget. |
 | [E_PYTHON](E_PYTHON.md) | A Python exception that is not a WolfSymb error (reported with its class). |
 
 ## Messages (warnings)

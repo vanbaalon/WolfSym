@@ -38,6 +38,7 @@
 #include "stream/terms.hpp"
 #include "dirac/trace.hpp"
 #include "manybody/wick.hpp"
+#include "core/progress.hpp"
 #include "integrate/rational.hpp"
 #include "holonomic/sources.hpp"  // HG3 holonomic continuation
 #include "holonomic/pfaffian.hpp"  // HG5 Pfaffian transport, Horn sums
@@ -343,6 +344,20 @@ NB_MODULE(_core, m) {
         return wick_out(manybody::canonicalize(P, ts));
     }, nb::arg("spaces"), nb::arg("external"), nb::arg("symmetry"), nb::arg("pool_occ"), nb::arg("pool_vir"),
        nb::arg("terms"));
+    m.def("progress", []() {
+        // the kernel operation running now in this process (a job's peek reads it from its watchdog thread)
+        progress::Snapshot s = progress::snapshot();
+        nb::dict d;
+        d["op"] = s.op;
+        d["unit"] = s.unit;
+        d["done"] = s.done;
+        d["total"] = s.total;
+        d["partial"] = s.partial;
+        d["serial"] = s.serial;
+        d["seconds"] = s.seconds;
+        d["active"] = s.active;
+        return d;
+    });
     m.def("term_slice", [](const Expr& e, size_t offset, size_t limit) {
         // terms [offset, offset + limit) of a sum without building the list of all terms (PLAN-V4 §9.3 paging)
         std::vector<Expr> out;

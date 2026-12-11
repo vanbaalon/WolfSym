@@ -15,6 +15,7 @@ error or an error that stopped a script.
 | [`wolfsymb convert FILE.m`](#convert) | Mathematica code or a `.nb` notebook to a `.ws` script |
 | [`wolfsymb mathematica-server`](#mathematica-server) | the session behind the Mathematica package |
 | [`wolfsymb session list`, `wolfsymb session PID OP`](#session) | the side channel of running sessions: where, pause, inspect, evaluate beside a call |
+| [`wolfsymb job ...`](#job) | long computations as detached jobs: submit, status, events, peek, pause, resume, cancel, extend, result, estimate, handoff |
 | [`wolfsymb monitor`](#session) | a short overview of running sessions; status file and profile switches |
 | [`wolfsymb describe-api`, `digest`, `mcp`](#agent-interface) | the API index, the compact digest, the MCP server |
 
@@ -146,6 +147,26 @@ wolfsymb mathematica-server
 
 The JSON-lines session used by `mathematica/WolfSymb.wl`: one request per line on standard input, one reply
 per line. The protocol is described in [WolfSymb in Mathematica](mathematica.md#the-session).
+
+## job
+
+```sh
+wolfsymb job submit long.ws --seconds 3600 --memory 8GB --on-budget pause --key run-40   # prints job:N
+wolfsymb job estimate long.ws                         # time ranges per statement (calibrated / rough / unknown)
+wolfsymb job status job:3                             # state, statement k of n, budget used, alerts
+wolfsymb job events job:3 --since 10 --mode stream    # JSON events (milestones by default)
+wolfsymb job peek job:3                               # values so far with handles, kernel progress
+wolfsymb job pause job:3 ; wolfsymb job resume job:3  # resume also restarts a crashed job from its checkpoint
+wolfsymb job extend job:3 --seconds 1800
+wolfsymb job cancel job:3
+wolfsymb job wait job:3 --seconds 600 ; wolfsymb job result job:3
+wolfsymb job handoff job:3 --format ws                # the job as a replayable script with its results
+wolfsymb job list
+```
+
+A job runs in a detached worker process (`wolfsymb job-worker DIR`, started by `submit` and `resume`), so it
+continues after the shell exits. Output is JSON; see [jobs](agents.md#jobs-long-computations-that-outlive-the-connection)
+for the states, the budget rules and the alerts.
 
 ## session
 

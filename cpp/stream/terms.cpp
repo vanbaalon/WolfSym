@@ -10,6 +10,7 @@
 #include "core/deadline.hpp"
 #include "core/error.hpp"
 #include "core/pool.hpp"
+#include "core/progress.hpp"
 #include "core/threads.hpp"
 
 namespace wolfsymb::stream {
@@ -180,6 +181,7 @@ Terms Expander::mul(const Terms& a, const Terms& b) {
     const Terms& x = a.size() >= b.size() ? a : b;   // the outer loop over the larger operand
     const Terms& y = a.size() >= b.size() ? b : a;
     size_t pairs = x.size() * y.size();
+    progress::add_total(pairs);
     int nt = std::min(get_threads(), pool_width());
     if (nt > 1 && pairs >= (size_t(1) << 15) && x.size() >= (size_t)nt) {
         // A3: two-phase hash aggregation. Phase 1: worker w multiplies rows w, w + nt, ... and files each product in
@@ -198,6 +200,7 @@ Terms Expander::mul(const Terms& a, const Terms& b) {
                     uint64_t h = hash_words(buf.data(), buf.size());
                     local[w][(h >> 7) % (uint64_t)nt].add_hashed(buf.data(), buf.size(), x.coeff[i] * y.coeff[j], h);
                 }
+                progress::advance(y.size());
             }
         });
         std::vector<Terms> shards(nt);
@@ -222,6 +225,7 @@ Terms Expander::mul(const Terms& a, const Terms& b) {
             sh = Terms();
         }
         stats_.products += pairs;
+        progress::partial(r.size());
         stats_.peak_terms = std::max(stats_.peak_terms, r.size());
         stats_.bytes = std::max(stats_.bytes, r.bytes() + x.bytes() + y.bytes());
         return r;
@@ -236,8 +240,10 @@ Terms Expander::mul(const Terms& a, const Terms& b) {
             acc.add(buf.data(), buf.size(), x.coeff[i] * y.coeff[j]);
         }
         stats_.products += y.size();
+        progress::advance(y.size());
     }
     Terms r = acc.take();
+    progress::partial(r.size());
     stats_.peak_terms = std::max(stats_.peak_terms, r.size());
     stats_.bytes = std::max(stats_.bytes, r.bytes() + x.bytes() + y.bytes());
     return r;
@@ -419,6 +425,8 @@ Expr stream_expand(const Expr& e, StreamStats* stats) {
     using clock = std::chrono::steady_clock;
     auto t0 = clock::now();
     Expander x(e.ctx());
+    progress::begin("stream_expand", "products", 0);
+    struct End { ~End() { progress::end(); } } end_progress;
     Terms t = x.from_expr(e);
     auto t1 = clock::now();
     Expr r = x.to_expr(t);
