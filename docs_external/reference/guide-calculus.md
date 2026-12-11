@@ -61,6 +61,12 @@ and numerical evaluation in certified ball arithmetic (Arb).
 - [`asinh`](asinh.md) — the inverse hyperbolic sine.
 - [`acosh`](acosh.md) — the inverse hyperbolic cosine.
 - [`atanh`](atanh.md) — the inverse hyperbolic tangent.
+- [`acot`](acot.md) — atan(1/z): Mathematica's ArcCot[z] on its principal branch.
+- [`asec`](asec.md) — acos(1/z): Mathematica's ArcSec[z] on its principal branch.
+- [`acsc`](acsc.md) — asin(1/z): Mathematica's ArcCsc[z] on its principal branch.
+- [`acoth`](acoth.md) — atanh(1/z): Mathematica's ArcCoth[z] on its principal branch.
+- [`asech`](asech.md) — acosh(1/z): Mathematica's ArcSech[z] on its principal branch.
+- [`acsch`](acsch.md) — asinh(1/z): Mathematica's ArcCsch[z] on its principal branch.
 - [`gamma`](gamma.md) — Euler's Gamma function Γ(z) (FacetIR head `Gamma`).
 - [`polygamma`](polygamma.md) — the polygamma function ψ⁽ᵐ⁾(z) = dᵐ⁺¹ log Γ(z)/dzᵐ⁺¹; polygamma(0, z) is the digamma ψ(z).
 

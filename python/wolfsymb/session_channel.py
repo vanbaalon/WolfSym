@@ -57,9 +57,41 @@ OPS = {
 
 # ---------------------------------------------------------------- evaluation helpers
 
+def isolated_env(env: dict) -> dict:
+    """A copy of the session bindings for a side evaluation (open-items plan E3): new names, memo values
+    (f[n] = ...), cached calls and redefinitions stay in the copy. User functions are cloned with their own memo
+    tables, and a function whose definitions refer to the session's bindings refers to the copy instead (so a call
+    from one user function to another reaches the clone). Values themselves are immutable and shared."""
+    from .script import UserFunction
+    side: dict = {}
+    seen: dict = {}
+
+    def remap(x):
+        return side if x is env else x
+
+    def clone(f):
+        c = seen.get(id(f))
+        if c is not None:
+            return c
+        c = UserFunction.__new__(UserFunction)
+        seen[id(f)] = c
+        c.__dict__.update(f.__dict__)
+        c.cache = dict(f.cache)
+        c.cases = dict(f.cases)
+        c.env = remap(f.env)
+        c.clauses = {k: tuple(remap(x) for x in v) if isinstance(v, tuple) else v for k, v in f.clauses.items()}
+        c.var_clauses = [tuple(remap(x) for x in v) if isinstance(v, tuple) else v for v in f.var_clauses]
+        c.others = {k: clone(v) for k, v in f.others.items()}
+        return c
+
+    for k, v in env.items():
+        side[k] = clone(v) if isinstance(v, UserFunction) else v
+    return side
+
+
 def _side_value(server, text: str, seconds: float = 60.0):
-    """The value of Mathematica input evaluated beside the running call, in an interpreter sharing the session's
-    bindings (a shallow copy: new names it binds stay local to it)."""
+    """The value of Mathematica input evaluated beside the running call, read-only for the session: it runs on
+    isolated_env, so nothing it binds, memoizes or redefines reaches the session."""
     from . import api, script
     from .convert import convert_report
     from .errors import CompatibilityError
@@ -73,10 +105,11 @@ def _side_value(server, text: str, seconds: float = 60.0):
     it.echo_source = False
     it.mathematica_globals = True
     it.mathematica_heads = True
-    it.env = dict(it0.env)
+    it.env = isolated_env(it0.env)
     for k in ("assumed", "generators", "index_ranges", "default_range"):
         if hasattr(it0, k):
-            setattr(it, k, getattr(it0, k))
+            v = getattr(it0, k)
+            setattr(it, k, type(v)(v) if isinstance(v, (dict, set, list)) else v)
     lines = [ln for ln in rep["script"].strip().splitlines() if ln.strip() and not ln.startswith("# Converted")]
     controller = api.AbortController()
     timer = threading.Timer(seconds, controller.abort)
@@ -167,8 +200,12 @@ def _run(server, op, req):
     if op == "configure":
         return server.configure({k: v for k, v in req.items() if k != "op"})
     if op == "pause":
-        script.pause(True)
-        return {"paused": True, "busy": server.current["id"] if server.current else None}
+        from . import _core
+        script.pause(True)     # statements, user functions and (E2) kernel loops at their next check
+        import time
+        time.sleep(0.05)
+        return {"paused": True, "busy": server.current["id"] if server.current else None,
+                "kernel": _core.pause_state()}
     if op == "resume":
         script.pause(False)
         return {"paused": False}

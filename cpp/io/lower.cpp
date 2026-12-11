@@ -1303,6 +1303,13 @@ private:
         if (h == "Complex") { need(2); return F::compound("+", {a[0], F::compound("*", {a[1], F::sym("I")})}); }
         // Sec, Csc, Cot, Sech, Csch, Coth are heads of their own (sec, csc, ...), through the built-in name table.
         if (h == "ArcCot") { need(1); return F::compound("atan", {F::compound("^", {a[0], F::integer("-1")})}); }
+        // the other reciprocal inverses on Mathematica's principal branches: ArcSec[z] = ArcCos[1/z], ...
+        if (h == "ArcCoth" || h == "ArcSec" || h == "ArcCsc" || h == "ArcSech" || h == "ArcCsch") {
+            need(1);
+            const char* f = h == "ArcCoth" ? "atanh" : h == "ArcSec" ? "acos" : h == "ArcCsc" ? "asin"
+                          : h == "ArcSech" ? "acosh" : "asinh";
+            return F::compound(f, {F::compound("^", {a[0], F::integer("-1")})});
+        }
         if (h == "ArcTan" && a.size() == 2) return F::compound("atan2", {a[1], a[0]});  // ArcTan[x, y]
         static const std::map<std::string, std::string> logic = {
             {"Less", "<"}, {"LessEqual", "<="}, {"Greater", ">"}, {"GreaterEqual", ">="}, {"Equal", "=="},

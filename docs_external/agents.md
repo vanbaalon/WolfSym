@@ -135,10 +135,10 @@ What it adds to a Mathematica workflow:
 |---|---|
 | Is it still working, and on what? | `where`: statement, user functions with small arguments (`rho[26, 1, …] » polarCoeff[26, 6, …]`), operations (`series » expand`), library line, C++ call |
 | Where does the time go? | `profile` on, then `where` or the reply: shares per function, operation, line, C++ call (10 ms sampling, under 0.1% slower) |
-| Stop and look, then continue | `pause` / `resume` (at the next statement, function call or evaluation step) |
+| Stop and look, then continue | `pause` / `resume`: at the next statement, function call or evaluation step, and inside a long kernel (C++) loop at its next cancellation point; the reply says how many kernel threads wait |
 | Which parts are done? | `memo rho`: the arguments already computed, with the size of each value |
 | Inspect a huge intermediate without moving it into Mathematica | `describe`, `terms` (page through a sum), `value` (truncated), `compare` |
-| Ask a question about the live state | `eval 'Length[QmackRules[26]]'`: Mathematica input evaluated beside the call |
+| Ask a question about the live state | `eval 'Length[QmackRules[26]]'`: Mathematica input evaluated beside the call, read-only: names it binds, memo values it stores and definitions it changes stay in its copy of the session |
 | Keep the work of a long run | `checkpoint path`: definitions and memo values saved while it runs |
 | Give up without losing the session | `cancel` |
 

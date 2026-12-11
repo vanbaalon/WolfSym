@@ -474,3 +474,21 @@ def test_side_channel(tmp_path, monkeypatch):
         t.join(60)
         shutil.rmtree(short, ignore_errors=True)
     assert not t.is_alive()
+
+
+def test_side_evaluations_are_read_only():
+    """E3 of the open-items plan: bindings, memo values, caches and redefinitions made by a side evaluation stay in
+    its copy of the session."""
+    import io
+    from wolfsymb.mathematica_bridge import Server
+    from wolfsymb.session_channel import _side_value
+    server = Server(out=io.StringIO())
+    s = server.session
+    assert s.eval("f[n_] := f[n] = n^2 + g[n]; g[n_] := 10 n; c = 5; f[1]")["output"] == "11"
+    f0 = s.it.env["f"]
+    before = (dict(f0.cases), dict(f0.cache), set(s.it.env))
+    assert str(_side_value(server, "f[7] + c")) == "124"              # memoizes f[7] in the copy
+    _side_value(server, "c = 99; h[x_] := x; g[n_] := -n; f[3] = 0; 1")
+    assert (dict(f0.cases), dict(f0.cache), set(s.it.env)) == before
+    assert s.eval("{c, f[2], g[2]}")["output"] == "{5, 24, 20}"        # the session is unchanged
+    assert str(_side_value(server, "g[2]")) == "20"                   # and a later side evaluation sees it as is

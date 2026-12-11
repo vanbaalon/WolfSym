@@ -1068,6 +1068,23 @@ NB_MODULE(_core, m) {
         .def(nb::init<const AbortController&>())
         .def("close", &AbortScope::close);
     m.def("check_abort", &check_abort);
+    // E2: pausing inside kernel loops; the wait releases the GIL so that the side channel can resume
+    set_pause_wait_hook([](void (*wait)()) {
+        if (Py_IsInitialized() && PyGILState_Check()) {
+            PyThreadState* ts = PyEval_SaveThread();
+            wait();
+            PyEval_RestoreThread(ts);
+        } else {
+            wait();
+        }
+    });
+    m.def("set_pause", &set_pause, nb::arg("on"));
+    m.def("pause_state", []() {
+        nb::dict d;
+        d["requested"] = pause_requested();
+        d["paused_threads"] = paused_threads();
+        return d;
+    });
     m.def("abort_current", &abort_current);
     m.def("measure", &measure, Release());
     m.def("default_actions", [](const Expr& e, long max_candidates) {

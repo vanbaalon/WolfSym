@@ -1624,6 +1624,38 @@ def _at(F: Expr, x: Expr, point, side: str, conditions=None):
     return v
 
 
+_INVERSE_HEADS = ("atan", "atanh", "asin", "acos", "asinh", "acosh")
+_BY_PARTS_DEPTH = [0]
+
+
+def _inverse_by_parts(f, x, assume=None):
+    """int c g(u(x)) dx = c (x g(u) - int x g'(u) u' dx) for an inverse function g of a non-linear argument
+    (ArcCoth[x] = atanh(1/x), ArcSech[x] = acosh(1/x), atan(x^2), ...): the remainder is algebraic. None when the
+    integrand has another shape or the remainder has no antiderivative here."""
+    from .api import _as_expr
+    c, g = None, f
+    if f.kind == "mul":
+        calls = [t for t in f.args if t.kind == "call"]
+        rest = [t for t in f.args if t.kind != "call"]
+        if len(calls) != 1 or any(x in free_symbols(t) for t in rest):
+            return None
+        g = calls[0]
+        c = f / g
+    if g.kind != "call" or g.name not in _INVERSE_HEADS or len(g.args) != 1 or x not in free_symbols(g.args[0]):
+        return None
+    if _BY_PARTS_DEPTH[0] > 2:
+        return None
+    _BY_PARTS_DEPTH[0] += 1
+    try:
+        R = integrate(expand(-x * diff(g, x)), x, assume=assume)
+    except UnsupportedDomainError:
+        return None
+    finally:
+        _BY_PARTS_DEPTH[0] -= 1
+    F = x * g + R
+    return F if c is None else c * F
+
+
 @_sf_scoped
 def integrate(f, x, a=None, b=None, backend: str = "exact", digits: int = 30, assume=None, special: bool = True,
               real: bool = False, rational_forms: str = "auto", *, assumptions=None, report: bool = False):
@@ -1782,6 +1814,8 @@ def _integrate_unscoped(f, x, a=None, b=None, backend: str = "exact", digits: in
         except (WolfSymbError, ZeroDivisionError, ValueError, TypeError, KeyError):
             F = None
         holonomic = F is not None
+    if F is None and a is None:
+        F = _inverse_by_parts(f, x, assume)
     if F is None:
         raise UnsupportedDomainError(f"integrate: no antiderivative found for {f}")
     if not (holonomic or fast or _rational_certified(F, f, x) or is_zero(diff(F, x) - f, positive=True)):

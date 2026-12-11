@@ -17,6 +17,16 @@ public:
 private:
     AbortFlag flag_;
 };
+// Pause (open-items plan E2): set_pause(true) makes every kernel loop stop at its next cancellation point
+// (check_abort, check_deadline) and wait until set_pause(false) or an abort of its scope. The wait goes through a
+// hook the bindings install, which releases the Python GIL while waiting (a loop may run with it held).
+void set_pause(bool on);
+bool pause_requested();
+int paused_threads();
+using PauseWaitHook = void (*)(void (*wait)());
+void set_pause_wait_hook(PauseWaitHook hook);
+void pause_point();
+
 AbortState capture_abort_state();
 void restore_abort_state(AbortState state);
 void check_abort();

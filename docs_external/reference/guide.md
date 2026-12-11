@@ -54,6 +54,7 @@ numeric-odes: Numerical ODEs, events and shooting
 numeric-quadrature: Numerical integration and observables
 numeric-spectra: Numerical spectra and matrix functions
 numeric-workflows: Numerical functions, local roots and interpolation
+parallel: Parallel tables, sums and maps
 physics-special-functions: Physics special functions
 polynomials: Polynomials, rational functions, linear systems and code generation
 polytools: Polynomial toolkit: division, gcd, subresultants, square-free parts, decomposition, root isolation

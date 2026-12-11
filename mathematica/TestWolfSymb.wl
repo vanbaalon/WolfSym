@@ -1,7 +1,10 @@
 (* Tests of the WolfSymb package's W-functions: in a Wolfram kernel,
    Get["mathematica/TestWolfSymb.wl"]; the result is the list of failing test numbers ({} = all pass). *)
 Get[FileNameJoin[{DirectoryName[$InputFileName], "WolfSymb.wl"}]];
-Module[{x, y, k, a, b, c, d, e, z, tests},
+(* definitions for the transfer and side-channel tests: Global symbols, as a user's notebook has them *)
+ClearAll[Global`wsTq, Global`wsTh];
+Global`wsTq[n_Integer] := Global`wsTq[n] = n^2 + Global`wsTh[n]; Global`wsTh[n_] := 2 n; Global`wsTq[3];
+Module[{x, y, k, a, b, c, d, e, z, tests, tr, memo},
   tests = {
     WIntegrate[x^2, {x, 0, 1}] === 1/3,
     WSimplify[Sqrt[x^2], Assumptions -> x > 0] === x,
@@ -24,7 +27,19 @@ Module[{x, y, k, a, b, c, d, e, z, tests},
     (* the Euler integral to 40 digits; Mathematica 15's own N[AppellF1[...], 20] is off by 8*10^-11 here *)
     Abs[WN[AppellF1[1/3, 1/2, 2/7, 5/4, -2, -3/2], 20] - 0.7920592339556141547924107188101030954297`40] < 10^-18,
     Abs[WN[AppellF2[6/5, 7/6, 3/2, -1/2, -2/7, -1/4, 1/3], 20] - N[AppellF2[6/5, 7/6, 3/2, -1/2, -2/7, -1/4, 1/3], 20]] < 10^-15,
-    Head[WAppellF3[a, b, c, d, e, x, y]] === AppellF3
+    Head[WAppellF3[a, b, c, d, e, x, y]] === AppellF3,
+    (* WolfSymbTransfer: definitions, the functions they use and the memo values reach the session *)
+    (tr = WolfSymbTransfer[Global`wsTq]; tr["Defined"] === <|"wsTq" -> True, "wsTh" -> True|> && tr["MemoValues"] === 1),
+    WolfSymb["wsTq[5]"] === 35 && WolfSymb["wsTq[3]"] === 15,
+    (* WolfSymbSession: the side channel between calls; side evaluations leave the session unchanged *)
+    (memo = WolfSymbSession["memo", <|"name" -> "wsTq"|>]["entries"]; IntegerQ[memo] && memo >= 2),
+    WolfSymbSession["eval", <|"input" -> "wsTq[4] + 1"|>]["text"] === "25",
+    WolfSymbSession["memo", <|"name" -> "wsTq"|>]["entries"] === memo,
+    MemberQ[Lookup[WolfSymbSession["definitions"], "name"], "wsTh"],
+    TrueQ[WolfSymbSession["pause"]["paused"]] && !TrueQ[WolfSymbSession["resume"]["paused"]],
+    (* the WXF transport: packed integer arrays, the same results as text *)
+    Block[{$WolfSymbTransport = Automatic}, Developer`PackedArrayQ[WolfSymb["Range[5000]^2"]]],
+    Block[{$WolfSymbTransport = "WXF"}, WolfSymb[Expand[(x + 2 y)^3]]] === Expand[(x + 2 y)^3]   (* local symbols renamed both ways *)
   };
   Flatten[Position[tests, False]]
 ]

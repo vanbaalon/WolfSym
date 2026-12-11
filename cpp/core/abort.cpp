@@ -1,12 +1,43 @@
+#include <chrono>
 #include "core/abort.hpp"
 #include "core/error.hpp"
 #include <stdexcept>
 
 namespace wolfsymb {
-namespace { thread_local AbortState state; }
+namespace {
+thread_local AbortState state;
+std::atomic<bool> g_pause{false};
+std::atomic<int> g_paused{0};
+std::atomic<PauseWaitHook> g_hook{nullptr};
+
+bool aborted_now() {
+    for (const auto& flag : state)
+        if (flag->load(std::memory_order_relaxed)) return true;
+    return false;
+}
+
+void wait_loop() {
+    g_paused.fetch_add(1, std::memory_order_relaxed);
+    while (g_pause.load(std::memory_order_acquire) && !aborted_now())
+        std::this_thread::sleep_for(std::chrono::milliseconds(5));
+    g_paused.fetch_sub(1, std::memory_order_relaxed);
+}
+}  // namespace
+
+void set_pause(bool on) { g_pause.store(on, std::memory_order_release); }
+bool pause_requested() { return g_pause.load(std::memory_order_relaxed); }
+int paused_threads() { return g_paused.load(std::memory_order_relaxed); }
+void set_pause_wait_hook(PauseWaitHook hook) { g_hook.store(hook); }
+void pause_point() {
+    if (!g_pause.load(std::memory_order_relaxed)) return;   // one relaxed load: the cost when not paused
+    PauseWaitHook h = g_hook.load();
+    if (h) h(&wait_loop);
+    else wait_loop();
+}
 AbortState capture_abort_state() { return state; }
 void restore_abort_state(AbortState saved) { state = std::move(saved); }
 void check_abort() {
+    pause_point();
     for (const auto& flag : state)
         if (flag->load(std::memory_order_relaxed)) throw OperationAborted("calculation aborted; session context retained");
 }

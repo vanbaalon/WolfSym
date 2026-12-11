@@ -22,8 +22,8 @@ and numerical evaluation in certified ball arithmetic (Arb).
                     "asymptotic", "asymptotic_solve", "series_weighted", "GradedSeries"]),
         ("Limits", ["limit", "limit_multivariate", "directional_limit", "max_limit", "min_limit", "DirectedInfinity"]),
         ("Elementary and special functions", ["exp", "log", "sqrt", "sin", "cos", "tan", "sec", "sinh", "cosh", "tanh",
-                                              "sech", "asin", "acos", "atan", "asinh", "acosh", "atanh", "gamma",
-                                              "polygamma"]),
+                                              "sech", "asin", "acos", "atan", "asinh", "acosh", "atanh", "acot", "asec",
+                                              "acsc", "acoth", "asech", "acsch", "gamma", "polygamma"]),
         ("Error, Bessel, Airy, elliptic and exponential integrals", ["erf", "besselJ", "airyAi", "parabolicCylinderD",
                                                                       "ellipticK", "expIntegralEi"]),
         ("Special functions of integration (Si, Ci, li, erfi, Fresnel, Li₂)", ["sinIntegral", "logIntegral", "erfi",
@@ -1292,3 +1292,20 @@ OPTION_EXAMPLES = {
 for _e in ENTRIES:
     if _e.name in OPTION_EXAMPLES:
         _e.examples.setdefault("Options", []).extend(OPTION_EXAMPLES[_e.name])
+
+
+# the reciprocal inverse functions (open-items plan, maintenance queue): script functions that rewrite to the
+# inverse functions of 1/z on Mathematica's principal branches
+_RECIP = [("acot", "atan", "ArcCot", "1/z"), ("asec", "acos", "ArcSec", "1/z"), ("acsc", "asin", "ArcCsc", "1/z"),
+          ("acoth", "atanh", "ArcCoth", "1/z"), ("asech", "acosh", "ArcSech", "1/z"), ("acsch", "asinh", "ArcCsch", "1/z")]
+ENTRIES += [
+    entry(name, [(f"{name}(z)", f"{base}(1/z): Mathematica's {mma}[z] on its principal branch.")], module="wolfsymb.script",
+          details=[f"Written as `{base}(1/z)`, so derivatives, integrals and simplification use the rules of `{base}`.",
+                   f"Mathematica: `{mma}[z]` (the bridge and `from_mathematica` read it as `{base}(1/z)`).",
+                   "Antiderivatives by parts, `x g(1/x) - int x g'(1/x) (-1/x^2) dx`, are verified by differentiation "
+                   "(checked against Mathematica); `ArcSech`'s is not verified yet and stays refused."],
+          examples={"Basic examples": [f"%ws\n{name}(2)", f"%ws\ndiff({name}(x), x)"]
+                    + ([f"%ws\nintegrate({name}(x), x)"] if name != "asech" else [])},
+          related=[base], guides=G)
+    for name, base, mma, _ in _RECIP
+]

@@ -494,7 +494,8 @@ _RESUME = None
 
 
 def pause(on: bool = True) -> None:
-    """Pause (on) or resume the interpreters of this process at their next statement or user-function call."""
+    """Pause (on) or resume the interpreters of this process at their next statement or user-function call, and
+    kernel (C++) loops at their next cancellation point (an abort still stops a paused loop)."""
     global PAUSED, _RESUME
     import threading
     if _RESUME is None:
@@ -505,6 +506,8 @@ def pause(on: bool = True) -> None:
     else:
         PAUSED = False
         _RESUME.set()
+    if hasattr(_core, "set_pause"):      # kernel loops pause at their next cancellation point too (E2)
+        _core.set_pause(bool(on))
 
 
 _EXEMPT = None
@@ -979,7 +982,7 @@ class Interpreter:
         """True when some list is indexed by an unbound name (an Einstein dummy)."""
         if not isinstance(t, dict) or "head" not in t:
             return False
-        if t["head"] in ("lam", "table", "sum", "product", "integrate", "diff") and t["args"] and \
+        if t["head"] in ("lam", "table", "sum", "product", "integrate", "diff", "parallelTable", "parallelSum") and t["args"] and \
                 t["args"][0].get("head") == "binder":
             return False
         if t["head"] in ("at", "epsilon") or (t["head"] == "delta" and len(t["args"]) == 2):
@@ -1288,6 +1291,8 @@ class Interpreter:
             if hit is not None:
                 return hit[0]
         if all(isinstance(v, (Expr, int)) for v in vals):
+            if head in _MMA_LOWERED and len(vals) == 1:
+                return _RECIPROCAL_INVERSES[_MMA_LOWERED[head]](vals[0])
             self.spell_check(head, env)
             return api.function(head, len(vals))(*[_sym_arg(v) for v in vals])
         if getattr(self, "mathematica_heads", False) and all(_listy_expr(v) for v in vals):
@@ -1835,6 +1840,58 @@ def _sp_table(it, args, env, attrs):
     return list(_iterate(it, args, env))
 
 
+def _iterator_values(it, args, env):
+    """(name, the iterator's values) of a binder [name : a .. b] or [name : list]."""
+    name, dom = _binder(args[0])
+    if dom.get("head") == "range":
+        a, b = _range(it, dom, env)
+        if isinstance(b, list) and len(dom["args"]) == 2 and _num(a) == 1:
+            return name, list(b)
+        return name, [api.number(k) for k in range(_ceil_int(a), _floor_int(b) + 1)]
+    values = it.eval(dom, env)
+    if not isinstance(values, list):
+        raise ScriptError("an iterator domain must be a .. b or a list")
+    return name, values
+
+
+def _sp_parallel_table(it, args, env, attrs):
+    """parallelTable[k : a .. b](body): table with the outer iterator's values split over worker processes
+    (wolfsymb.parallel); sequential inside a worker or with one worker."""
+    from . import parallel
+    name, values = _iterator_values(it, args, env)
+    out = parallel.evaluate_chunks(it, env, name, values, args[1])
+    if out is None:
+        return [it.eval(args[1], Scope(env, {name: v})) for v in values]
+    return out
+
+
+def _sp_parallel_sum(it, args, env, attrs):
+    from . import parallel
+    name, values = _iterator_values(it, args, env)
+    parts = parallel.evaluate_chunks(it, env, name, values, args[1], mode="sum")
+    if parts is None:
+        return _sp_sum(it, args, env, attrs)
+    total = api.number(0)
+    for v in parts:
+        total = _broadcast("+", total, v)
+    return total
+
+
+def _sp_parallel_map(it, args, env, attrs):
+    """parallelMap(f, list): map in worker processes."""
+    from . import parallel
+    if len(args) != 2:
+        raise ScriptError("parallelMap(f, list)", code="E_ARITY")
+    values = it.eval(args[1], env)
+    if not isinstance(values, list):
+        raise ScriptError("parallelMap: the second argument must be a list")
+    body = {"head": "map", "args": [args[0], {"head": "list", "args": [{"atom": "sym", "value": "wsParallelItem"}]}]}
+    out = parallel.evaluate_chunks(it, env, "wsParallelItem", values, body)
+    if out is None:
+        return it.eval({"head": "map", "args": [args[0], args[1]]}, env)
+    return [r[0] for r in out]
+
+
 def _approach(it, dom, env):
     if dom.get("head") != "approach":
         raise ScriptError("expected x -> a")
@@ -2012,7 +2069,7 @@ def _bound(env, name):
     return (env.owner(name) is not None) if isinstance(env, Scope) else (name in env)
 
 
-_BINDER_HEADS = {"lam", "table", "sum", "product", "integrate", "series", "lim", "do"}
+_BINDER_HEADS = {"lam", "table", "sum", "product", "integrate", "series", "lim", "do", "parallelTable", "parallelSum"}
 
 
 def _free_names(t, bound):
@@ -2430,7 +2487,8 @@ SPECIAL = {
     "+": _sp_arith("+"), "-": _sp_arith("-"), "*": _sp_arith("*"), "/": _sp_arith("/"), "^": _sp_arith("^"),
     "neg": _sp_arith("neg"), "=": _sp_equation, "->": _sp_rule, "list": _sp_list, "set": _sp_list, "at": _sp_at,
     "lam": _sp_lambda, "thread": _sp_thread, "subst": _sp_subst, "diff": _sp_diff, "integrate": _sp_integrate, "sum": _sp_sum,
-    "product": _sp_product, "table": _sp_table, "series": _sp_series, "lim": _sp_lim, "show": _sp_show,
+    "product": _sp_product, "table": _sp_table, "parallelTable": _sp_parallel_table, "parallelSum": _sp_parallel_sum,
+    "parallelMap": _sp_parallel_map, "series": _sp_series, "lim": _sp_lim, "show": _sp_show,
     "print": _sp_show, "mmaPrint": _sp_mma_print, "assume": _sp_assume, "algebra": _sp_algebra, "indices": _sp_indices, "if": _sp_if,
     "indexRange": _sp_index_range, ":=": _sp_set, "setCase": _sp_set_case,
     "cond": lambda it, args, env, attrs: PatternValue({"head": "cond", "args": args}, env), "block": _sp_block, "local": _sp_local, "do": _sp_do,
@@ -4227,6 +4285,21 @@ BUILTINS = {
     "last": lambda v: _nonempty(v, "last")[-1], "flatten": lambda v, n=None: _flatten(v, n),
 }
 from .polytools import SCRIPT_VARIABLE_POSITIONS as _POLYTOOLS_VARS, script_builtins as _polytools_script   # core plan C2
+# The reciprocal inverse functions (maintenance queue: ArcCoth, ArcSec, ArcCsc, ArcSech, ArcCsch), as Mathematica
+# defines them on the principal branches: ArcSec[z] = ArcCos[1/z] and so on; written in those forms they
+# differentiate, integrate and simplify with the existing machinery (ArcCot is read as atan(1/z) the same way).
+def _recip(f):
+    return lambda z: f(api.number(1) / _num(z))
+
+
+_RECIPROCAL_INVERSES = {
+    "acoth": _recip(api.atanh), "asec": _recip(api.acos), "acsc": _recip(api.asin), "asech": _recip(api.acosh),
+    "acsch": _recip(api.asinh), "acot": _recip(api.atan),
+}
+BUILTINS.update(_RECIPROCAL_INVERSES)
+# Mathematica's names, met as undefined heads in converted input (not built-ins: the converter renames notebook
+# names that collide with built-ins)
+_MMA_LOWERED = {"ArcCoth": "acoth", "ArcSec": "asec", "ArcCsc": "acsc", "ArcSech": "asech", "ArcCsch": "acsch"}
 BUILTINS.update(_polytools_script())
 _VARIABLE_POSITIONS.update(_POLYTOOLS_VARS)
 from .rewrite import script_builtins as _rewrite_script   # core plan C9

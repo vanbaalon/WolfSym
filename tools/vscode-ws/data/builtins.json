@@ -794,6 +794,54 @@
    "page": "acosh.md"
   },
   {
+   "name": "acot",
+   "summary": "atan(1/z): Mathematica's ArcCot[z] on its principal branch.",
+   "usage": [
+    [
+     "acot(z)",
+     "atan(1/z): Mathematica's ArcCot[z] on its principal branch."
+    ]
+   ],
+   "example": "acot(2)",
+   "page": "acot.md"
+  },
+  {
+   "name": "acoth",
+   "summary": "atanh(1/z): Mathematica's ArcCoth[z] on its principal branch.",
+   "usage": [
+    [
+     "acoth(z)",
+     "atanh(1/z): Mathematica's ArcCoth[z] on its principal branch."
+    ]
+   ],
+   "example": "acoth(2)",
+   "page": "acoth.md"
+  },
+  {
+   "name": "acsc",
+   "summary": "asin(1/z): Mathematica's ArcCsc[z] on its principal branch.",
+   "usage": [
+    [
+     "acsc(z)",
+     "asin(1/z): Mathematica's ArcCsc[z] on its principal branch."
+    ]
+   ],
+   "example": "acsc(2)",
+   "page": "acsc.md"
+  },
+  {
+   "name": "acsch",
+   "summary": "asinh(1/z): Mathematica's ArcCsch[z] on its principal branch.",
+   "usage": [
+    [
+     "acsch(z)",
+     "asinh(1/z): Mathematica's ArcCsch[z] on its principal branch."
+    ]
+   ],
+   "example": "acsch(2)",
+   "page": "acsch.md"
+  },
+  {
    "name": "airyAi",
    "summary": "the Airy functions (entire).",
    "usage": [
@@ -1118,6 +1166,30 @@
    "page": "arrayRules.md"
   },
   {
+   "name": "asec",
+   "summary": "acos(1/z): Mathematica's ArcSec[z] on its principal branch.",
+   "usage": [
+    [
+     "asec(z)",
+     "acos(1/z): Mathematica's ArcSec[z] on its principal branch."
+    ]
+   ],
+   "example": "asec(2)",
+   "page": "asec.md"
+  },
+  {
+   "name": "asech",
+   "summary": "acosh(1/z): Mathematica's ArcSech[z] on its principal branch.",
+   "usage": [
+    [
+     "asech(z)",
+     "acosh(1/z): Mathematica's ArcSech[z] on its principal branch."
+    ]
+   ],
+   "example": "asech(2)",
+   "page": "asech.md"
+  },
+  {
    "name": "asin",
    "summary": "the inverse sine (principal branch).",
    "usage": [
@@ -1408,6 +1480,18 @@
    ],
    "example": "findRoot(cos(x)-x,{x,1},WorkingPrecision->50)",
    "page": "find_root.md"
+  },
+  {
+   "name": "byteCount",
+   "summary": "the bytes of e in WolfSymb's binary form (serialize), a size measure.",
+   "usage": [
+    [
+     "byteCount(e)",
+     "the bytes of e in WolfSymb's binary form (serialize), a size measure."
+    ]
+   ],
+   "example": "byteCount(expand((a + b)^5))",
+   "page": "byteCount.md"
   },
   {
    "name": "cached",
@@ -1806,6 +1890,18 @@
    "page": "cases.md"
   },
   {
+   "name": "ccEquations",
+   "summary": "list(energy, singles residual, doubles residual) in a script; ccEquations(\"CCD\") gives list(energy, doubles residual).",
+   "usage": [
+    [
+     "ccEquations(\"CCSD\")",
+     "list(energy, singles residual, doubles residual) in a script; ccEquations(\"CCD\") gives list(energy, doubles residual)."
+    ]
+   ],
+   "example": "first(ccEquations(\"CCSD\"))",
+   "page": "ccEquations.md"
+  },
+  {
    "name": "ceil",
    "summary": "the greatest integer ≤ x.",
    "usage": [
@@ -1900,6 +1996,18 @@
    ],
    "example": "chebyshevU(4,x)",
    "page": "chebyshev_u.md"
+  },
+  {
+   "name": "checkSteps",
+   "summary": "True when every step follows from the previous one (certified).",
+   "usage": [
+    [
+     "checkSteps(list(step1, step2, ...))",
+     "True when every step follows from the previous one (certified)."
+    ]
+   ],
+   "example": "checkSteps(list((x + 1)^2, x^2 + 2*x + 1))",
+   "page": "checkSteps.md"
   },
   {
    "name": "chineseRemainder",
@@ -2396,6 +2504,30 @@
    ],
    "example": "cylindricalDecomposition({x^2 + y^2 = 1, x > 0}, {x, y})",
    "page": "cad.cylindrical_decomposition.md"
+  },
+  {
+   "name": "dataFormats",
+   "summary": "the registered formats, each an association.",
+   "usage": [
+    [
+     "dataFormats()",
+     "the registered formats, each an association."
+    ]
+   ],
+   "example": "map(f |-> f(\"name\"), dataFormats())",
+   "page": "dataFormats.md"
+  },
+  {
+   "name": "dataInfo",
+   "summary": "an association of what a file holds.",
+   "usage": [
+    [
+     "dataInfo(path, format)",
+     "an association of what a file holds."
+    ]
+   ],
+   "example": "writeData(\"/tmp/wolfsymb_doc2.json\", {1, 2, 3})\ndataInfo(\"/tmp/wolfsymb_doc2.json\")",
+   "page": "dataInfo.md"
   },
   {
    "name": "decompose",
@@ -3130,6 +3262,18 @@
    "page": "expressionGraph.md"
   },
   {
+   "name": "expressionSize",
+   "summary": "<|\"LeafCount\", \"ByteCount\", \"TextLength\"|>: three sizes of e, to watch intermediate swell.",
+   "usage": [
+    [
+     "expressionSize(e)",
+     "<|\"LeafCount\", \"ByteCount\", \"TextLength\"|>: three sizes of e, to watch intermediate swell."
+    ]
+   ],
+   "example": "expressionSize(expand((a + b)^5))",
+   "page": "expressionSize.md"
+  },
+  {
    "name": "expToTrig",
    "summary": "exponentials with imaginary exponents combined into cos and sin.",
    "usage": [
@@ -3418,6 +3562,18 @@
    "page": "fold.md"
   },
   {
+   "name": "formatData",
+   "summary": "the data as a string (binary formats: one character per byte, as ExportString).",
+   "usage": [
+    [
+     "formatData(value, format, options)",
+     "the data as a string (binary formats: one character per byte, as ExportString)."
+    ]
+   ],
+   "example": "formatData({\"a\" -> 1, \"b\" -> {1/4, true}}, \"JSON\")",
+   "page": "formatData.md"
+  },
+  {
    "name": "fourierTransform",
    "summary": "sqrt(|b|/(2 pi)^(1-a)) integral of f(x) exp(i b k x) dx for parameters (a, b) (Mathematica's FourierTransform).",
    "usage": [
@@ -3592,6 +3748,18 @@
    ],
    "example": "gamma_simplify(gamma(x + n)/gamma(x))",
    "page": "gamma_simplify.md"
+  },
+  {
+   "name": "gammaTrace",
+   "summary": "the trace of Dirac matrices in a script.",
+   "usage": [
+    [
+     "gammaTrace(slots, \"Momenta\" -> list(...), \"Dimension\" -> D, \"Gamma5Scheme\" -> \"NDR\")",
+     "the trace of Dirac matrices in a script."
+    ]
+   ],
+   "example": "gammaTrace(list(\"mu\", \"p\", \"mu\", \"q\"), \"Momenta\" -> list(\"p\", \"q\"))",
+   "page": "gammaTrace.md"
   },
   {
    "name": "gcd",
@@ -4828,6 +4996,14 @@
     [
      "lattice_reduce(A, delta=d, eta=e, column_weights=w, removal_bound=b)",
      "FLINT's LLL with parameters: coordinate j weighted by w_j while reducing (vectors returned unweighted), and only the leading vectors of Gram-Schmidt norm at most b kept."
+    ],
+    [
+     "lattice_reduce(A, bkz=beta, bkz_tours=t, bkz_max_nodes=N)",
+     "BKZ with block size beta after LLL: shorter vectors than LLL, at a cost exponential in beta."
+    ],
+    [
+     "lattice_reduce(A, bkz=beta, bkz_pruning=p)",
+     "BKZ with pruned block searches: \"auto\" (linear from beta = 30), \"none\", \"linear\" or coefficients."
     ]
    ],
    "example": "latticeReduce({{1,1},{1,-1}})\nlatticeReduce({{1,0,3},{0,1,5}}, \"textbook\")",
@@ -4844,6 +5020,18 @@
    ],
    "example": "lcm(4, 6)\nlcm(4, 6, 10)",
    "page": "lcm.md"
+  },
+  {
+   "name": "leafCount",
+   "summary": "the number of atoms and heads of the FullForm of e.",
+   "usage": [
+    [
+     "leafCount(e)",
+     "the number of atoms and heads of the FullForm of e."
+    ]
+   ],
+   "example": "leafCount(1 + x)\nleafCount(expand((a + b)^5))",
+   "page": "leafCount.md"
   },
   {
    "name": "legendreP",
@@ -5838,6 +6026,18 @@
    "page": "mathematicaCompatibility.md"
   },
   {
+   "name": "mmaPrint",
+   "summary": "prints the values side by side on one line and returns nothing.",
+   "usage": [
+    [
+     "mmaPrint(a, b, ...)",
+     "prints the values side by side on one line and returns nothing."
+    ]
+   ],
+   "example": "mmaPrint(\"step \", 3, \" of \", x^2)",
+   "page": "mmaPrint.md"
+  },
+  {
    "name": "mmaRe",
    "summary": "creates an immediate converted rule.",
    "usage": [
@@ -6474,6 +6674,42 @@
    "page": "padRight.md"
   },
   {
+   "name": "parallelMap",
+   "summary": "map(f, list) in worker processes.",
+   "usage": [
+    [
+     "parallelMap(f, list)",
+     "map(f, list) in worker processes."
+    ]
+   ],
+   "example": "parallelMap(n |-> n^2 + 1, list(1, 2, 3, 4))",
+   "page": "parallelMap.md"
+  },
+  {
+   "name": "parallelSum",
+   "summary": "the sum of body over k, the terms in worker processes.",
+   "usage": [
+    [
+     "parallelSum[k : a .. b](body)",
+     "the sum of body over k, the terms in worker processes."
+    ]
+   ],
+   "example": "parallelSum[k : 1 .. 100](k^3)",
+   "page": "parallelSum.md"
+  },
+  {
+   "name": "parallelTable",
+   "summary": "the table of body over k, evaluated in worker processes; parallelTable[k : list](body) over a list.",
+   "usage": [
+    [
+     "parallelTable[k : a .. b](body)",
+     "the table of body over k, evaluated in worker processes; parallelTable[k : list](body) over a list."
+    ]
+   ],
+   "example": "sq(n) := expand((x + n)^3)\nparallelTable[n : 1 .. 4](sq(n))",
+   "page": "parallelTable.md"
+  },
+  {
    "name": "parametricPlot",
    "summary": "the plane curve (fx(t), fy(t)).",
    "usage": [
@@ -6488,6 +6724,18 @@
    ],
    "example": "parametricPlot({cos(t), sin(t)}, {t, 0, 2 pi})",
    "page": "parametricPlot.md"
+  },
+  {
+   "name": "parseData",
+   "summary": "the data in a string.",
+   "usage": [
+    [
+     "parseData(text, format, options)",
+     "the data in a string."
+    ]
+   ],
+   "example": "parseData(\"{\\\"a\\\": 0.1, \\\"b\\\": [1, null]}\", \"RawJSON\")",
+   "page": "parseData.md"
   },
   {
    "name": "part",
@@ -7068,6 +7316,18 @@
    ],
    "example": "re(3 + 4 I)\nre(conjugate(u))",
    "page": "re.md"
+  },
+  {
+   "name": "readData",
+   "summary": "the data in a file as script values.",
+   "usage": [
+    [
+     "readData(path, format, options)",
+     "the data in a file as script values."
+    ]
+   ],
+   "example": "writeData(\"/tmp/wolfsymb_doc.json\", association(\"x\" -> {1, 2}, \"y\" -> 1/4))\nreadData(\"/tmp/wolfsymb_doc.json\")\nreadData(\"/tmp/wolfsymb_doc.json\", \"RawJSON\")",
+   "page": "readData.md"
   },
   {
    "name": "reap",
@@ -8042,6 +8302,18 @@
    "page": "stringJoin.md"
   },
   {
+   "name": "stringLength",
+   "summary": "the number of characters of the string s.",
+   "usage": [
+    [
+     "stringLength(s)",
+     "the number of characters of the string s."
+    ]
+   ],
+   "example": "stringLength(\"abc\")",
+   "page": "stringLength.md"
+  },
+  {
    "name": "stringReplace",
    "summary": "s with every occurrence of the text a replaced by b.",
    "usage": [
@@ -8796,6 +9068,18 @@
    ],
    "example": "a := 2\nr := mmaRule(f(?x), a*x)\na := 3\nmmaReplaceAll(f(4), r)",
    "page": "mathematicaCompatibility.md"
+  },
+  {
+   "name": "writeData",
+   "summary": "writes a file; the path.",
+   "usage": [
+    [
+     "writeData(path, value, format, options)",
+     "writes a file; the path."
+    ]
+   ],
+   "example": "writeData(\"/tmp/wolfsymb_doc.cbor\", {1/3, 10^30})\nreadData(\"/tmp/wolfsymb_doc.cbor\")",
+   "page": "writeData.md"
   },
   {
    "name": "zeroForm",

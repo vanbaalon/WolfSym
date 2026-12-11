@@ -17,6 +17,7 @@ from . import _core
 from ._core import Context, Expr, FunctionHead
 from .errors import (
     AssumptionError,
+    NumericalPrecisionError,
     DivisionByZeroError,
     ExpansionBudgetExceeded,
     NodeBudgetExceeded,
@@ -1029,9 +1030,34 @@ def evaluate(expr, substitutions: Mapping | None = None, backend: str = "exact",
     if backend == "exact":
         return expr
     if backend == "arb":
-        re, im, re_d, im_d, rad, certified, rad_exact = _core.evaluate_arb(expr, digits)
+        try:
+            re, im, re_d, im_d, rad, certified, rad_exact = _core.evaluate_arb(expr, digits)
+        except NumericalPrecisionError:
+            b = _calcium_ball(expr, digits)
+            if b is None:
+                raise
+            return b
         return Ball(re, im, rad, re_d, im_d, certified, rad_exact)
     raise UnsupportedDomainError(f"unknown backend '{backend}'")
+
+
+def _calcium_ball(expr, digits):
+    """The value of a closed algebraic or elementary constant through Calcium, where ball arithmetic cannot settle
+    a branch (nested radicals of the casus irreducibilis: cube roots of complex numbers whose sums are real, square
+    roots of values on the negative real axis). None when the expression has no Calcium form."""
+    if free_symbols(expr):
+        return None
+    from .zerotest import _ca_tree
+    tree = _ca_tree(expr, {})
+    if tree is None:
+        return None
+    try:
+        re, im, rr, ri, _real = _core.calcium_numeric(tree, int(digits))
+    except WolfSymbError:
+        return None
+    from decimal import Decimal
+    re_s, im_s = (format(Decimal(t), "f") if "e" not in t.lower() else t for t in (re, im))
+    return Ball(re_s, im_s, max(rr, ri), float(re), float(im), True)
 
 
 # Per-point, per-output statuses of batch evaluation (GFX-CORE-005), shared with codegen.compile.

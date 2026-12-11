@@ -38,6 +38,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [Numerical integration and observables](guide-numeric-quadrature.md) — Scalar, vector, contour, nested and low-dimensional numerical integrals with separate error evidence.
 - [Numerical spectra and matrix functions](guide-numeric-spectra.md) — Dense and sparse eigenpairs, homogeneous pencils, matrix exponentials and numerical rank.
 - [Numerical functions, local roots and interpolation](guide-numeric-workflows.md) — Explicit approximate data, precision contracts, local nonlinear solves and one-dimensional interpolants.
+- [Parallel tables, sums and maps](guide-parallel.md) — `parallelTable`, `parallelSum` and `parallelMap` split the values of their outermost iterator into chunks and
 - [Physics special functions](guide-physics-special-functions.md) — Harmonic sums, shifted zeta, Barnes G, Jacobi theta and bounded special-function identities.
 - [Polynomials, rational functions, linear systems and code generation](guide-polynomials.md) — Exact algebra on polynomials and rational functions with coefficients in Q(i): expansion, the canonical
 - [Polynomial toolkit: division, gcd, subresultants, square-free parts, decomposition, root isolation](guide-polytools.md) — The polynomial operations of a computer algebra system beyond expansion and factorisation: quotient and remainder,
@@ -63,6 +64,10 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`accumulate`](accumulate.md) — the running sums {e1, e1 + e2, e1 + e2 + e3, ...}.
 - [`acos`](acos.md) — the inverse cosine (principal branch).
 - [`acosh`](acosh.md) — the inverse hyperbolic cosine.
+- [`acot`](acot.md) — atan(1/z): Mathematica's ArcCot[z] on its principal branch.
+- [`acoth`](acoth.md) — atanh(1/z): Mathematica's ArcCoth[z] on its principal branch.
+- [`acsc`](acsc.md) — asin(1/z): Mathematica's ArcCsc[z] on its principal branch.
+- [`acsch`](acsch.md) — asinh(1/z): Mathematica's ArcCsch[z] on its principal branch.
 - [`add`](add.md) — the sum of the terms in one step.
 - [`affine_integer_points`](affine_integer_points.md) — the integer points x = t x0 + sum z_k B_k (t, z_k integers) of an affine family, saturated and LLL-reduced.
 - [`agent.describe_api`](agent.describe_api.md) — the machine-readable API index (schema `wolfsymb-api/1`) as a dict; CLI: `wolfsymb describe-api [-o api.json]`.
@@ -100,6 +105,8 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`arrayFlatten`](arrayFlatten.md) — the matrix assembled from a list of rows of matrix blocks.
 - [`arrayQ`](arrayQ.md) — true when t is a full rectangular nested list.
 - [`arrayRules`](arrayRules.md) — the rules {i, j, ...} -> value of the non-zero entries, then {_, _, ...} -> 0.
+- [`asec`](asec.md) — acos(1/z): Mathematica's ArcSec[z] on its principal branch.
+- [`asech`](asech.md) — acosh(1/z): Mathematica's ArcSech[z] on its principal branch.
 - [`asin`](asin.md) — the inverse sine (principal branch).
 - [`asinh`](asinh.md) — the inverse hyperbolic sine.
 - [`association`](association.md) — the association <|k1 -> v1, ...|>.
@@ -715,6 +722,10 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`padLeft`](padLeft.md) — list padded with 0 on the left (or cut, keeping the last n elements) to length n.
 - [`padRight`](padRight.md) — list padded with 0 on the right (or cut, keeping the first n elements) to length n.
 - [`parabolicCylinderD`](parabolicCylinderD.md) — Weber's parabolic cylinder function D_ν(z) (entire in z).
+- [`parallel.set_workers`](parallel.set_workers.md) — the number of worker processes for later parallel forms (1: sequential); restarts the pool.
+- [`parallelMap`](parallelMap.md) — map(f, list) in worker processes.
+- [`parallelSum`](parallelSum.md) — the sum of body over k, the terms in worker processes.
+- [`parallelTable`](parallelTable.md) — the table of body over k, evaluated in worker processes (over a list: `parallelTable[k : list](body)`).
 - [`parametricPlot`](parametricPlot.md) — the plane curve (fx(t), fy(t)).
 - [`ParametricSolutions`](ParametricSolutions.md) — the generic solutions as dicts unknown → value (free unknowns map to themselves).
 - [`parse`](parse.md) — the expression written in `text` (FacetIR Surface by default).

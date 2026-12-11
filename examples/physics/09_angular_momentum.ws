@@ -32,7 +32,7 @@ check(apply(L(2), x y/(x^2 + y^2 + z^2)) /. toSph = Lzs(sin(th)^2 cos(ph) sin(ph
 
 "-- 3. Separation Y = Th(th) exp(i m ph) in L^2 Y = l(l+1) Y, then x = cos(th):"
 eqTh := simplify((L2s(Th(th) exp(I m ph)) - l (l + 1) Th(th) exp(I m ph))/exp(I m ph))
-legendreEq := simplify(eqTh /. Th(th) -> P(cos(th)) /. {cos(th) -> x, sin(th) -> sqrt(1 - x^2)})
+legendreEq := simplify(eqTh /. Th(th) -> P(cos(th)) /. {cot(th) -> x/sqrt(1 - x^2), cos(th) -> x, sin(th) -> sqrt(1 - x^2)})
 "the associated Legendre equation (1 - x^2) P'' - 2 x P' + (l(l+1) - m^2/(1 - x^2)) P = 0:"
 check(legendreEq = -((1 - x^2) P''(x) - 2 x P'(x) + (l (l + 1) - m^2/(1 - x^2)) P(x)))
 
