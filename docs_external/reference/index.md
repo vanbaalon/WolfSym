@@ -927,8 +927,10 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`telescoping.parametricODE`](telescoping.parametricODE.md) — the linear ODE Σ c_j F⁽ʲ⁾(t) = h(t) satisfied by F(t) = ∫_a^b f dx, or None.
 - [`tensor_basis`](tensor_basis.md) — independent contractions of a product of heads modulo the declared identities.
 - [`tensor_components`](tensor_components.md) — numeric components of an expression from component arrays of its heads.
+- [`tensor_equal`](tensor_equal.md) — a = b decided with evidence: a checked certificate (True), a numeric witness (False), or None.
 - [`tensor_head`](tensor_head.md) — a tensor head with slots in index spaces and a mono-term symmetry.
 - [`tensor_reduce`](tensor_reduce.md) — the normal form modulo the declared multi-term identities.
+- [`tensor_witness`](tensor_witness.md) — exact component arrays and a nonzero component disproving expr = 0, or None.
 - [`TensorExpr`](TensorExpr.md) — sums (equal free indices), scalar multiples and products (repeated labels contract).
 - [`tensorNetwork`](tensorNetwork.md) — the tensor expression as a typed port graph.
 - [`term_count`](term_count.md) — the number of top-level terms of a sum (1 for anything else), in O(1).

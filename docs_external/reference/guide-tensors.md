@@ -29,6 +29,8 @@ supported.
 - [`tensor_reduce`](tensor_reduce.md) — the normal form modulo the declared multi-term identities.
 - [`cyclic_identity`](cyclic_identity.md) — the first Bianchi identity R_abcd + R_acdb + R_adbc = 0, for tensor_head(..., identities=[...]).
 - [`check_certificate`](check_certificate.md) — True when expr − value is the certified combination of identity instances.
+- [`tensor_equal`](tensor_equal.md) — a = b decided with evidence: a checked certificate (True), a numeric witness (False), or None.
+- [`tensor_witness`](tensor_witness.md) — exact component arrays and a nonzero component disproving expr = 0, or None.
 
 ## Curvature and bases
 

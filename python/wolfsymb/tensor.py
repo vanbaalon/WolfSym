@@ -42,7 +42,7 @@ from .errors import ConventionRequiredError, UnsupportedDomainError
 __all__ = ["IndexSpace", "Index", "TensorHead", "TensorExpr", "index_space", "tensor_head", "symmetric",
            "antisymmetric", "riemann_symmetry", "cyclic_identity", "canonicalize_indices", "tensor_reduce",
            "tensor_components", "riemann_tensor", "covariant_derivative", "tensor_basis", "check_certificate",
-           "levi_civita"]
+           "levi_civita", "tensor_witness", "tensor_equal"]
 
 
 # ---------------------------------------------------------------- spaces and indices
@@ -1038,3 +1038,143 @@ def _inverse(m):
                 f = a[r][col]
                 a[r] = [x - f * y for x, y in zip(a[r], a[col])]
     return [row[n:] for row in a]
+
+
+# ---------------------------------------------------------------- sound disequality (PLAN-V4 §3.13)
+
+def _is_riemann_group(h) -> bool:
+    if len(h.slots) != 4:
+        return False
+    return {tuple(p): s for p, s in h.group} == {tuple(p): s for p, s in _closure(4, riemann_symmetry()[2])}
+
+
+def _random_curvature(n, rng):
+    """A random exact algebraic curvature tensor: a sum of Kulkarni-Nomizu products of random symmetric integer
+    matrices. It has every Riemann symmetry and satisfies the first Bianchi (cyclic) identity."""
+    from fractions import Fraction
+    from itertools import product as iproduct
+
+    def sym():
+        m = [[rng.randint(-3, 3) for _ in range(n)] for _ in range(n)]
+        return [[Fraction(m[i][j] + m[j][i]) for j in range(n)] for i in range(n)]
+    out = [[[[Fraction(0)] * n for _ in range(n)] for _ in range(n)] for _ in range(n)]
+    for _ in range(3):
+        h, k = sym(), sym()
+        for i, j, l, m in iproduct(range(n), repeat=4):
+            out[i][j][l][m] += h[i][l] * k[j][m] + h[j][m] * k[i][l] - h[i][m] * k[j][l] - h[j][l] * k[i][m]
+    return out
+
+
+def _random_projected(h, n, rng):
+    """A random exact array with the head's mono-term symmetries: a random array averaged over the symmetry group."""
+    from fractions import Fraction
+    from itertools import product as iproduct
+    k = len(h.slots)
+    raw = {idx: Fraction(rng.randint(-5, 5)) for idx in iproduct(range(n), repeat=k)}
+    out = {}
+    for idx in raw:
+        total = Fraction(0)
+        for p, sgn in h.group:
+            total += sgn * raw[tuple(idx[p[i]] for i in range(k))]
+        out[idx] = total / len(h.group)
+
+    def nest(prefix):
+        if len(prefix) == k:
+            return out[tuple(prefix)]
+        return [nest(prefix + [v]) for v in range(n)]
+    return nest([])
+
+
+def _witness_arrays(expr, n, rng):
+    arrays = {}
+    for _, fs in expr.terms:
+        for h, _ in fs:
+            if h.role != "tensor" or h.name in arrays:
+                continue
+            ids = [sorted(map(tuple, i)) for i in h.identities]
+            if _is_riemann_group(h) and all(i == sorted(map(tuple, cyclic_identity())) for i in ids):
+                arrays[h.name] = _random_curvature(n, rng)
+            elif not h.identities:
+                arrays[h.name] = _random_projected(h, n, rng)
+            else:
+                return None      # no sampler for these multi-term identities: no witness, never a false "False"
+    return arrays
+
+
+def _spaces(expr):
+    out = []
+    for _, fs in expr.terms:
+        for h, idx in fs:
+            for s in h.slots:
+                root = s
+                while getattr(root, "parent", None) is not None:
+                    root = root.parent
+                if root not in out:
+                    out.append(root)
+    return out
+
+
+def _integer_dim(dim):
+    """The dimension as a Python int when it is an integer (an int or an exact integer expression), else None."""
+    if isinstance(dim, bool):
+        return None
+    if isinstance(dim, int):
+        return dim
+    if isinstance(dim, Expr) and dim.is_number():
+        v = dim.to_python()
+        if getattr(v, "denominator", 1) == 1:
+            return int(v)
+    return None
+
+
+def tensor_witness(expr, dims=None, seed: int = 0, tries: int = 3):
+    """A witness that ``expr`` is not zero (PLAN-V4 §3.13): random exact component arrays that satisfy every declared
+    symmetry and identity of its heads (algebraic curvature tensors for Riemann-type heads, symmetry-projected random
+    arrays for heads with mono-term symmetries only), in an integer dimension, and a free-index value where the
+    components are nonzero. A nonzero component disproves expr = 0 in that dimension, and so for a symbolic
+    dimension. ``dims``: the dimensions to try (the space's own when it is an integer, else 2..7). Returns
+    {"dimension", "component", "value", "seed"} or None (no nonzero component found, or no sampler for the heads)."""
+    import random
+    from . import api
+    spaces = _spaces(expr)
+    if len(spaces) != 1:
+        return None
+    space = spaces[0]
+    fixed = _integer_dim(space.dim)       # an integer dimension: a witness may only come from that dimension
+    if fixed is not None:
+        dims = [fixed]
+    elif dims is None:
+        dims = list(range(2, 8))
+    sym = space.dim if isinstance(space.dim, Expr) and fixed is None else None
+    for n in dims:
+        terms = expr.terms
+        if sym is not None and sym.kind == "symbol":
+            terms = [(api.substitute(c, {sym: api.number(n)}), fs) for c, fs in terms]
+        concrete = TensorExpr._make(terms, expr.free)
+        eye = [[int(i == j) for j in range(n)] for i in range(n)]
+        for t in range(tries):
+            rng = random.Random(seed * 1000 + n * 10 + t)
+            arrays = _witness_arrays(concrete, n, rng)
+            if arrays is None:
+                return None
+            comps = tensor_components(concrete, arrays, n, eye)
+            for k, v in comps.items():
+                if v != 0:
+                    return {"dimension": n, "component": k, "value": v, "seed": seed * 1000 + n * 10 + t}
+    return None
+
+
+def tensor_equal(a, b=None, dims=None, seed: int = 0) -> dict:
+    """Decides a = b (b = 0 by default) with evidence either way (PLAN-V4 §3.13):
+    {"equal": True, "trust": "certified", "certificate": ...} when tensor_reduce proves the difference zero modulo the
+    declared identities (the certificate is checked), {"equal": False, "witness": ...} when tensor_witness finds a
+    nonzero component, and {"equal": None, "reason": ...} when neither is available."""
+    diff = a if b is None else a - b
+    r = tensor_reduce(diff, certify=True)
+    if not r["value"].terms:
+        return {"equal": True, "trust": "certified", "certificate": r["certificate"]}
+    w = tensor_witness(diff, dims=dims, seed=seed)
+    if w is not None:
+        return {"equal": False, "witness": w, "normal_form": r["value"]}
+    return {"equal": None, "normal_form": r["value"],
+            "reason": "the normal form is not zero, but no witness was found (or no sampler exists for these heads)"}

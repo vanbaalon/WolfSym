@@ -32,7 +32,8 @@ supported.
     sections=[
         ("Spaces, indices and heads", ["index_space", "tensor_head", "symmetric", "antisymmetric", "riemann_symmetry"]),
         ("Expressions and canonical forms", ["TensorExpr", "canonicalize_indices", "tensor_components"]),
-        ("Multi-term identities", ["tensor_reduce", "cyclic_identity", "check_certificate"]),
+        ("Multi-term identities", ["tensor_reduce", "cyclic_identity", "check_certificate", "tensor_equal",
+                                   "tensor_witness"]),
         ("Curvature and bases", ["riemann_tensor", "covariant_derivative", "tensor_basis"]),
         ("Levi-Civita tensor", ["levi_civita"]),
     ],
@@ -153,7 +154,43 @@ ENTRIES = [
           algorithms="- Sectors and the elimination order: PLAN-V4 §3.12. Invariant counts: S. A. Fulling, R. C. King, B. G. "
                      "Wybourne and C. J. Cummins, *Normal forms for tensor polynomials: I. The Riemann tensor*, Class. Quantum "
                      "Grav. 9 (1992) 1151–1197.",
-          related=["canonicalize_indices", "cyclic_identity", "check_certificate", "tensor_basis"], guides=G),
+          related=["canonicalize_indices", "cyclic_identity", "check_certificate", "tensor_basis", "tensor_equal"], guides=G),
+    entry("tensor_equal", [("tensor_equal(a, b)", "a = b decided with evidence: a checked certificate (True), a numeric witness "
+                                                   "(False), or None."),
+                           ("tensor_equal(a)", "the same for a = 0.")],
+          module="wolfsymb.tensor",
+          details=["True: `tensor_reduce(a - b, certify=True)` is zero and its certificate (identity instances with "
+                   "coefficients) has been checked. False: `tensor_witness` found exact component arrays that satisfy every "
+                   "declared symmetry and identity and a nonzero component of a - b (PLAN-V4 §3.13). None: the normal form "
+                   "is not zero but no witness was found, or the heads carry identities the sampler cannot satisfy; the "
+                   "function never answers False without a witness.",
+                   "For an integer dimension n the witness lives in dimension n; for a symbolic dimension it is searched in "
+                   "2 … 7, and a nonzero component in any dimension disproves the identity for symbolic D.",
+                   "Flagship F3: the Gauss–Bonnet (Lanczos) tensor is zero with a certificate in D = 2, 3, 4 (in D = 4 one "
+                   "antisymmetrisation over five indices) and not zero in D = 5 and symbolic D, with a witness in dimension 5 "
+                   "(tests/golden/test_flagship_f3.py)."],
+          setup=SETUP,
+          examples={"Basic examples": ["tensor_equal(R(a, b, c, d) + R(a, c, d, b) + R(a, d, b, c))['equal']",
+                                       "tensor_equal(T(a, b), T(b, a))['equal']",
+                                       "# the Riemann square is twice the mixed contraction R_abcd R^acbd:",
+                                       "tensor_equal(R(a, b, c, d) * R(-a, -b, -c, -d), 2 * R(a, b, c, d) * R(-a, -c, -b, -d))['equal']",
+                                       "# but not the Ricci square: a witness in two dimensions",
+                                       "r = tensor_equal(R(a, b, c, d) * R(-a, -b, -c, -d), R(e, a, -e, b) * R(f, -a, -f, -b))\n"
+                                       "r['equal'], r['witness']['dimension']"]},
+          related=["tensor_witness", "tensor_reduce", "check_certificate"], guides=G),
+    entry("tensor_witness", [("tensor_witness(expr, dims=None, seed=0)", "exact component arrays and a nonzero component "
+                                                                           "disproving expr = 0, or None.")],
+          module="wolfsymb.tensor",
+          details=["Riemann-type heads (Riemann symmetry with the cyclic identity) get random algebraic curvature tensors: sums "
+                   "of Kulkarni–Nomizu products of random symmetric integer matrices, which have every Riemann symmetry and "
+                   "satisfy the first Bianchi identity. Heads with mono-term symmetries only get random arrays averaged over "
+                   "their symmetry group. Other multi-term identities have no sampler: the result is None.",
+                   "The result {\"dimension\", \"component\", \"value\", \"seed\"} is reproducible from its seed; the "
+                   "components are computed exactly (`tensor_components`, Euclidean metric)."],
+          setup=SETUP,
+          examples={"Basic examples": ["tensor_witness(R(a, b, c, d) * R(-a, -b, -c, -d))",
+                                       "tensor_witness(R(a, b, c, d) + R(a, c, d, b) + R(a, d, b, c)) is None"]},
+          related=["tensor_equal", "tensor_components"], guides=G),
     entry("cyclic_identity", [("cyclic_identity()", "the first Bianchi identity R_abcd + R_acdb + R_adbc = 0, for tensor_head(..., identities=[...]).")],
           module="wolfsymb.tensor",
           details=["Identities are lists of (coefficient, permutation): Σ c_j T(idx[perm_j[0]], …) = 0. `tensor_reduce` applies "

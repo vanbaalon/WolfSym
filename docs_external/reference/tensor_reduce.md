@@ -95,7 +95,7 @@ R(a, d, b, c) - R(a, c, b, d) + R(a, b, c, d)
 
 ## Related functions
 
-[`canonicalize_indices`](canonicalize_indices.md) · [`cyclic_identity`](cyclic_identity.md) · [`check_certificate`](check_certificate.md) · [`tensor_basis`](tensor_basis.md)
+[`canonicalize_indices`](canonicalize_indices.md) · [`cyclic_identity`](cyclic_identity.md) · [`check_certificate`](check_certificate.md) · [`tensor_basis`](tensor_basis.md) · [`tensor_equal`](tensor_equal.md)
 
 ## Guides
 
