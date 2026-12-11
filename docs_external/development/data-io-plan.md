@@ -1,6 +1,8 @@
 # Data import and export: plan for the next round (IO0–IO7)
 
-Status: **planned** (2026-12-11). Nothing in this plan is implemented yet. It covers reading and writing research data
+Status (2026-12-11): **IO0 and IO1 done** (registry, detection, compression, options, errors, limits, streaming,
+benchmark harness; JSON, JSON Lines, CBOR, MessagePack). IO2-IO7 planned. Reference: the guide
+[data import and export](../reference/guide-data-io.md); measurements in [benchmarks](../benchmarks.md). It covers reading and writing research data
 (JSON, tables, arrays, scientific containers, columnar files, mathematical exchange formats) quickly, exactly when asked,
 and in line with each format's specification.
 
@@ -45,7 +47,7 @@ array or container reader, and the Mathematica bridge returns every result as In
 
 ## 3. Interface
 
-| Script (FacetIR, camelCase) | Python (`wolfsymb.io`) | Mathematica |
+| Script (FacetIR, camelCase) | Python (`wolfsymb.dataio`) | Mathematica |
 |---|---|---|
 | `readData(path, format, opts)` | `read(path, format=None, **opts)` | `Import[file, fmt, opts]` (converter) |
 | `writeData(path, value, format, opts)` | `write(path, value, format=None, **opts)` | `Export[file, expr, fmt]` |
@@ -54,7 +56,9 @@ array or container reader, and the Mathematica bridge returns every result as In
 | `dataInfo(path)` | `info(path)` | `Import[file, "Elements"]` |
 | `dataFormats[]` | `formats()` | `$ImportFormats` subset |
 
-- `import` and `export` are already taken by script modules, hence the `*Data` names.
+- `import` and `export` are already taken by script modules, hence the `*Data` names. The Python package is
+  `wolfsymb.dataio` (not `wolfsymb.io`, which a script run from inside the package directory would take for the
+  standard library's `io`).
 - Elements follow Mathematica's names where they exist: `"Data"`, `"Dataset"`, `"RawJSON"`, `"Elements"`,
   `"Rules"`, `"SparseArray"`, `"Datasets"` (HDF5), and `"Header"`/`"HeaderLines"` (CSV).
 - Containers read lazily: `readData("run.h5", "HDF5", "Dataset" -> "/beta/rho", "Part" -> {1 ;; 100, All})`.
@@ -143,6 +147,23 @@ Considered, not planned: images and audio as data, GRIB, proprietary spreadsheet
 | IO7 | YAML, TOML, XML, SLHA, LHE, HepMC3, ROOT (R), VTK | Official test suites (yaml-test-suite, toml-test); sample files from the HEP tools |
 
 Order: IO0 → IO1 → IO3 (the WXF transport also answers the bridge feedback) → IO2 → IO4 → IO5 → IO6 → IO7.
+
+### 5.1 IO0 and IO1 as built
+
+- C++: `cpp/io/data.hpp` (the tape, errors with offsets, the writer interface), `cpp/io/json.cpp` (iterative strict
+  parser, JSON Lines in parallel blocks, writer), `cpp/io/cbor_data.cpp` (CBOR and MessagePack); `fast_float`
+  vendored in `cpp/third_party/` for decimal-to-double conversion. `bindings/dataio.cpp` converts tapes to Python
+  values under the number, object, duplicate and array policies, and Python values to writers.
+- Python: `wolfsymb.dataio` (`read`, `write`, `loads`, `dumps`, `stream`, `info`, `formats`, `detect`; `Tagged`,
+  `Ext`, `Simple`, `RawNumber`); scripts: `readData`, `writeData`, `parseData`, `formatData`, `dataInfo`,
+  `dataFormats`; the converter maps `Import`, `Export`, `ImportString`, `ExportString`; the Mathematica package
+  gains `WImport`, `WExport`.
+- Conformance: JSONTestSuite (318 cases), RFC 8949 Appendix A (82 vectors; `f818` is rejected as RFC 8949 requires),
+  MessagePack encodings of every width, 300 random round trips per format; `tests/unit/test_dataio.py`,
+  `tests/cpp/test_dataio.cpp`.
+- Speed against the §5 gates: parsing meets them in C++ (530-750 MB/s) but reading into Python values reaches
+  175-290 MB/s (numpy 420 MB/s); the 1 GB/s gate stays open for IO3, where arrays go to packed buffers without
+  Python objects. All cases are 1.3-6 times Python's `json` and 5-10 times Mathematica's `Import`.
 
 ## 6. Conformance and performance
 

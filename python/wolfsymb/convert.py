@@ -117,7 +117,8 @@ _SAME = {
     "HypergeometricPFQRegularized": "hypergeometricPFQRegularized",
     "AppellF1": "appellF1", "AppellF2": "appellF2", "AppellF3": "appellF3", "AppellF4": "appellF4",
     "StringJoin": "stringJoin", "ToString": "toString", "LeafCount": "leafCount", "ByteCount": "byteCount",
-    "StringLength": "stringLength", "ExpressionSize": "expressionSize", "Not": "not", "Outer": "outer",
+    "StringLength": "stringLength", "ExpressionSize": "expressionSize", "Import": "readData", "Export": "writeData",
+    "ImportString": "parseData", "ExportString": "formatData", "Not": "not", "Outer": "outer",
     "ConstantArray": "constantArray", "Array": "array", "Fold": "fold", "Nest": "nest",
     "NestList": "nestList", "Accumulate": "accumulate", "Differences": "differences", "Riffle": "riffle",
     "Partition": "partition", "Last": "last", "Thread": "thread", "Exponent": "exponent",
@@ -190,13 +191,13 @@ _IDENTITY -= _HELD | {"Timing", "AbsoluteTiming"}
 _SKIP = {"Needs", "Get", "SetDirectory", "Off", "On", "SetAttributes",
          "Protect", "Unprotect", "SetOptions", "ParallelNeeds", "LaunchKernels", "DistributeDefinitions",
          "SetSystemOptions", "Begin", "End", "BeginPackage", "EndPackage", "Attributes", "Options",
-         "Notebook", "NotebookDirectory", "SaveDefinitions", "Save", "DumpSave", "Export", "Import",
+         "Notebook", "NotebookDirectory", "SaveDefinitions", "Save", "DumpSave",
          "PrintTemporary", "FileNameJoin", "CloseKernels", "Information", "Definition"}
 _GRAPHICS = {"LogPlot", "LogLogPlot", "LogLinearPlot", "ListLogPlot",
              "ListLogLogPlot", "Graphics",
              "Graphics3D", "Legended", "ListPointPlot3D", "RegionPlot", "StreamPlot", "VectorPlot",
              "Histogram", "BarChart", "PieChart", "Manipulate", "Animate", "ArrayPlot", "MatrixPlot",
-             "GraphPlot", "Graph", "Export", "ListDensityPlot", "ListContourPlot", "SmoothHistogram"}
+             "GraphPlot", "Graph", "ListDensityPlot", "ListContourPlot", "SmoothHistogram"}
 _CONSTANTS = {"Pi": S("pi"), "I": S("I"), "Infinity": S("inf"), "True": S("true"), "False": S("false"),
               "EulerGamma": S("EulerGamma"), "Catalan": S("Catalan"), "E": C("exp", I_(1)),
               "Degree": C("/", S("pi"), I_(180))}

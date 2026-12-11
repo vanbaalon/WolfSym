@@ -4118,6 +4118,7 @@ BUILTINS = {
     **__import__("wolfsymb.toradicals", fromlist=["SCRIPT_FUNCTIONS"]).SCRIPT_FUNCTIONS,   # toRadicals (C1b)
     **__import__("wolfsymb.galois", fromlist=["SCRIPT_FUNCTIONS"]).SCRIPT_FUNCTIONS,   # galoisGroup, transitiveGroup (C1b)
     **__import__("wolfsymb.cad", fromlist=["SCRIPT_FUNCTIONS"]).SCRIPT_FUNCTIONS,   # cylindricalDecomposition, resolve, solveAlways (C5b)
+    **__import__("wolfsymb.dataio.script", fromlist=["SCRIPT_FUNCTIONS"]).SCRIPT_FUNCTIONS,   # readData, writeData, ... (IO1)
     **__import__("wolfsymb.gammasimp", fromlist=["SCRIPT_FUNCTIONS"]).SCRIPT_FUNCTIONS,   # gammaSimplify
     **__import__("wolfsymb.modsimp", fromlist=["SCRIPT_FUNCTIONS"]).SCRIPT_FUNCTIONS,   # simplifyModulo
     **__import__("wolfsymb.numberfield", fromlist=["SCRIPT_FUNCTIONS"]).SCRIPT_FUNCTIONS,   # numberField, primitiveElement, splittingField

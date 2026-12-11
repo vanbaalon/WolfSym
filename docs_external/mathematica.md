@@ -68,6 +68,12 @@ WolfSymbRestore["session.pkl"]   (* into a new session, after a restart or a cra
   survive later assignments, and calls with list arguments (`f[26, {T1 -> -28}]`) are stored too.
 - Definitions with head restrictions (`f[n_Integer] := ...`) apply only to arguments with that head.
 - `WolfSymbSave` writes a Python pickle; `WolfSymbRestore` reads only files you wrote yourself.
+- `WolfSymbTransfer[{rho}]` takes the definitions this Mathematica session has for `rho` and for every user
+  function it uses (`DownValues`, `SubValues`, `OwnValues`, memo values such as `QmackRules[26] = ...`), converts
+  them and sends them to the session: `<|"Symbols", "Definitions", "MemoValues", "Issues", "Sent", "Defined"|>`.
+  `"Issues"` lists what does not translate (unsupported functions, functions defined nowhere, attributes and
+  up-values). Options `"Send" -> False` (report only), `"Script" -> "file.ws"` (also write the converted WolfSymb
+  script), `"Source" -> "file.wl"`, `"Dependencies"`, `"MemoValues"`.
 - `WolfSymbRestart[]` starts a fresh session process with the same definitions, values and memo tables
   (through `WolfSymbSave`/`WolfSymbRestore` and a temporary file).
 - The whole input of a call is converted before anything runs. If a part of it is unsupported, nothing is
@@ -86,11 +92,26 @@ WolfSymbRestore["session.pkl"]   (* into a new session, after a restart or a cra
   at its next check (a single large FLINT operation finishes first) and keeps all definitions and memo
   tables. `TimeConstrained` still returns its third argument.
 - `WolfSymbStatus[]` is the session's state between calls (resident and peak memory, requests served).
+- Where a long call is: every progress report has `"where"`, the statement being run, the user functions it is
+  inside, the innermost script operations (`series`, `expand`, ...), the library frames and the C++ operation
+  running now. It is read from the session's frames when asked, so it costs nothing while computing.
+- `WolfSymbMonitor["status.json"]` makes the session rewrite that file every 2 seconds while it computes, so an
+  agent or a shell (`cat status.json`) can see where a call is while this kernel waits for it.
+  `"Profile" -> True` also samples every request every 10 ms (measured overhead under 0.1%; 1 ms costs about 2%):
+  the status file shows the profile so far and `WolfSymbLastProfile[]` the final one (fractions per user function,
+  operation, library frame and C++ operation). `$WolfSymbStatusFile = "..."` before the session starts does the same.
 - `WolfSymbLastStats[]` is the cost of the last request, `<|"wall_s", "cpu_s", "peak_rss", "rss_after"|>`
   (every reply carries these as `"stats"`).
 - To watch expression swell inside the session: `LeafCount` (as Mathematica's, on the FullForm),
   `ByteCount` (the bytes of WolfSymb's binary form, a size measure, not Mathematica's memory layout),
   `StringLength`, and `ExpressionSize[e]`, `<|"LeafCount", "ByteCount", "TextLength"|>`.
+
+### Data files
+
+`Import`, `Export`, `ImportString` and `ExportString` inside `WolfSymb[...]`, and `WImport`/`WExport`, read and write
+JSON, RawJSON, JSON Lines, CBOR and MessagePack with WolfSymb's C++ codecs (5-10 times faster than Mathematica's
+`Import` of JSON): numbers exactly by default (`"Numbers" -> "Machine"` for machine reals), big integers and
+rationals without loss (CBOR), errors with line and column. See [data import and export](reference/guide-data-io.md).
 
 ### Which Mathematica functions WolfSymb has
 
@@ -325,6 +346,8 @@ translates the control structures (`Module`, `Table`, `Do`, `If`, ...) that have
 | `ExpandAll` | `WExpandAll` | `expand` | `expand` | distributes products and positive integer powers of sums (over Q(i)). |
 | `ExpandNumerator` | `WExpandNumerator` | `expandNumerator` |  | e with the numerator of each rational part expanded, denominator kept as is. |
 | `Exponent` | `WExponent` | `exponent` |  | the highest power of x in the expanded polynomial e (0 for e = 0 or free of x). |
+| `Export` | `WExport` | `writeData` |  | writes a file; the path. |
+| `ExportString` | `WExportString` | `formatData` |  | the data as a string (binary formats: one character per byte, as ExportString). |
 | `ExpressionSize` | `WExpressionSize` | `expressionSize` |  | <\|"LeafCount", "ByteCount", "TextLength"\|>: three sizes of e, to watch intermediate swell. |
 | `Extract` | `WExtract` | `extract` |  | the part l[[i, j]]. |
 | `Factor` | `WFactor` | `factor` | `factor` | factorisation over Q (over Q(i) when a coefficient is non-real); rational functions factor numerator and denominator. |
@@ -363,6 +386,8 @@ translates the control structures (`Module`, `Table`, `Do`, `If`, ...) that have
 | `HypergeometricU` | `WHypergeometricU` | `hypergeometricU` | `hypergeometricU` | Tricomi's confluent hypergeometric function U(a, b, z), the solution of Kummer's ODE with U ~ z^(−a) at infinity. |
 | `IdentityMatrix` | `WIdentityMatrix` | `identity` |  | the n x n identity matrix as a list of rows. |
 | `Im` | `WIm` | `mmaIm` |  | creates an immediate converted rule. |
+| `Import` | `WImport` | `readData` |  | the data in a file as script values. |
+| `ImportString` | `WImportString` | `parseData` |  | the data in a string. |
 | `IntegerPart` | `WIntegerPart` | `truncate` | `truncate` | x rounded towards 0 (Mathematica `IntegerPart`). |
 | `IntegerPartitions` | `WIntegerPartitions` | `integerPartitions` |  | all partitions of n into positive parts, each in decreasing order. |
 | `Integrate` | `WIntegrate` | `integrate` | `integrate` | an antiderivative of f in x (no constant). |

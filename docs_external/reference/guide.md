@@ -27,6 +27,7 @@ assumptions: Assumptions and conditional calculation
 calculus: Calculus, series, limits and numerics
 constraints-optimization: Admissibility and local optimization
 core: Expressions, syntax and contexts
+data-io: Data import and export: JSON, JSON Lines, CBOR, MessagePack
 derivations: Integration, differential equations and variational calculus
 eta-zeta: η-functions, zeta values and polylogarithms
 exact-matrices: Exact matrices and sparse coefficient systems

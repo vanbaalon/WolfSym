@@ -380,6 +380,28 @@ A mixed corpus of 450 indefinite integrals (a seeded sample of an open integrati
 - **Where WolfSymb is ahead.** Median time on the 327 shared answers is 32 ms against 68 ms (definite integrals: 13 ms against 115 ms), and no WolfSymb answer took more than 10 s while 15 of Mathematica's did. Of 413 solved indefinite integrals of real integrands, 58 of Mathematica's contain `I` and 0 of WolfSymb's. WolfSymb solved 5 records Mathematica returned unevaluated or timed out on. Result size on shared answers: median leaf-count ratio 1.00, with 62% within 1.1x and 20 results more than 5x larger (mostly trigonometric integrands with parameters).
 - Of the 132 definite results, 17 come from numerical identification and are flagged "not proved".
 
+## Data import and export (11 December 2026)
+
+`tests/benchmarks/io/bench_io.py --mb 50` (Apple M-series, best of three; MB/s of the encoded size). Python 3.14
+`json` is the reference; Mathematica 15 `Import[..., "RawJSON"]` was timed on 10 MB of the same data
+(`--mathematica`).
+
+| Case | WolfSymb | Python `json` | Mathematica `Import` |
+|---|---:|---:|---:|
+| JSON floats, read | 292 | 103 | 36 |
+| JSON floats into numpy (`arrays="numpy"`) | 418 | 88 (json + numpy) | |
+| JSON floats, read exactly (`numbers="fraction"`) | 22 | | |
+| JSON records, read | 174 | 121 | 31 |
+| JSON Lines, read (threads) | 224 | 40 (line by line) | |
+| JSON floats, write | 360 | 51 | |
+| JSON records, write | 304 | 105 | |
+| CBOR records, read / write | 109 / 266 | | |
+| MessagePack records, read / write | 116 / 287 | | |
+
+Parsing alone (validation into the tape, no Python objects) runs at 530-750 MB/s; the rest of the read time is
+building Python objects. Exact reading is limited by `fractions.Fraction` construction (`numbers="expr"` builds
+FLINT rationals directly).
+
 ## Notes
 
 - **Slower than Mathematica:**

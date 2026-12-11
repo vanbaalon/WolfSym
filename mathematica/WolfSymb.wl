@@ -43,6 +43,10 @@ WolfSymbDefinedQ::usage = "WolfSymbDefinedQ[f] (a symbol or a name) is True when
 WolfSymbDefinitions::usage = "WolfSymbDefinitions[] lists the session's global definitions as <|\"Name\", \"Kind\" (\"function\" or \"value\"), \"Rules\", \"Memo\" (values stored for given arguments, f[n_] := f[n] = ...)|>.";
 WolfSymbSave::usage = "WolfSymbSave[file] writes the session's definitions, values and memo tables to file; WolfSymbRestore[file] loads them into a session (after a restart or a crash).";
 WolfSymbRestore::usage = "WolfSymbRestore[file] loads the definitions, values and memo tables written by WolfSymbSave into the session (only files you wrote: the file is a Python pickle).";
+WolfSymbTransfer::usage = "WolfSymbTransfer[f] or WolfSymbTransfer[{f, g, ...}] takes the definitions this Mathematica session has for the functions (DownValues, SubValues, OwnValues) and for every user function they use, converts them and sends them to the WolfSymb session: <|\"Symbols\", \"Definitions\", \"MemoValues\", \"Issues\" (heads WolfSymb does not translate, attributes and up-values it does not take), \"Sent\", \"Defined\"|>. Options: \"Dependencies\" -> True (follow the user functions used), \"MemoValues\" -> True (also values stored for given arguments, f[26] = ...), \"Send\" -> True (False: only report), \"Script\" -> file (also write the converted .ws script), \"Source\" -> file (also write the Mathematica text).";
+WolfSymbMonitor::usage = "WolfSymbMonitor[file] makes the session write, every 2 seconds while it computes, a JSON status file: elapsed time, memory, where the computation is (\"where\": the statement, the user functions it is inside, the script operations, the library frames and the C++ operation) and the profile so far; an agent or a shell can read it while this kernel waits (cat file). Options \"Interval\" -> s, \"Profile\" -> True (sample a profile of every request every 10 ms: under 0.1% slower; WolfSymbLastProfile[] gives it). WolfSymbMonitor[None] stops writing; WolfSymbMonitor[] is the current setting.";
+WolfSymbLastProfile::usage = "WolfSymbLastProfile[] is the sampled profile of the last request when profiling is on (WolfSymbMonitor[..., \"Profile\" -> True]): the fraction of samples per user function (innermost, and \"inclusive\"), per script operation, per library frame and per C++ operation.";
+$WolfSymbStatusFile::usage = "$WolfSymbStatusFile (default None): a file the session writes its status to (see WolfSymbMonitor), set when the session starts.";
 WolfSymbLastStats::usage = "WolfSymbLastStats[] is the cost of the last WolfSymb request: <|\"wall_s\", \"cpu_s\", \"peak_rss\", \"rss_after\" (bytes)|>.";
 WolfSymbRestart::usage = "WolfSymbRestart[] restarts the WolfSymb session and keeps its definitions, values and memo tables (saved to a temporary file and restored): a fresh process, the same state.";
 WolfSymbStatus::usage = "WolfSymbStatus[] is the state of the WolfSymb session: <|\"busy\" (the id of the running request or Null), \"rss\", \"peak_rss\" (bytes), \"requests\", \"definitions\", and for a running request \"elapsed\", \"cpu\" and \"stack\" (the user functions it is in)|>.";
@@ -206,15 +210,16 @@ $wfunctions = {{"Abs", "abs"}, {"AbsoluteTiming", "timed"}, {"Accumulate", "accu
   {"EllipticTheta", "ellipticTheta"}, {"Erf", "erf"}, {"Erfc", "erfc"}, {"Erfi", "erfi"}, {"EvenQ", "evenQ"},
   {"Exp", "exp"}, {"ExpIntegralE", "expIntegralE"}, {"ExpIntegralEi", "expIntegralEi"},
   {"ExpToTrig", "expToTrig"}, {"Expand", "expand"}, {"ExpandAll", "expand"},
-  {"ExpandNumerator", "expandNumerator"}, {"Exponent", "exponent"}, {"ExpressionSize", "expressionSize"},
-  {"Extract", "extract"}, {"Factor", "factor"}, {"Factorial", "factorial"},
-  {"FindIntegerNullVector", "findIntegerNullVector"}, {"FindMaximum", "findMaximum"},
-  {"FindMinimum", "findMinimum"}, {"FindRoot", "findRoot"}, {"First", "first"}, {"Flatten", "flatten"},
-  {"Floor", "floor"}, {"Fold", "fold"}, {"FractionalPart", "fractionalPart"}, {"FreeQ", "freeQ"},
-  {"FresnelC", "fresnelC"}, {"FresnelS", "fresnelS"}, {"FullSimplify", "fullSimplify"},
-  {"FunctionExpand", "functionExpand"}, {"GCD", "gcd"}, {"Gamma", "gamma"}, {"GegenbauerC", "gegenbauerC"},
-  {"GraphicsGrid", "gridPlot"}, {"GroebnerBasis", "groebnerBasis"}, {"HarmonicNumber", "harmonicNumber"},
-  {"Head", "headOf"}, {"HermiteDecomposition", "hermiteDecomposition"}, {"HurwitzZeta", "hurwitzZeta"},
+  {"ExpandNumerator", "expandNumerator"}, {"Exponent", "exponent"}, {"Export", "writeData"},
+  {"ExportString", "formatData"}, {"ExpressionSize", "expressionSize"}, {"Extract", "extract"},
+  {"Factor", "factor"}, {"Factorial", "factorial"}, {"FindIntegerNullVector", "findIntegerNullVector"},
+  {"FindMaximum", "findMaximum"}, {"FindMinimum", "findMinimum"}, {"FindRoot", "findRoot"},
+  {"First", "first"}, {"Flatten", "flatten"}, {"Floor", "floor"}, {"Fold", "fold"},
+  {"FractionalPart", "fractionalPart"}, {"FreeQ", "freeQ"}, {"FresnelC", "fresnelC"},
+  {"FresnelS", "fresnelS"}, {"FullSimplify", "fullSimplify"}, {"FunctionExpand", "functionExpand"},
+  {"GCD", "gcd"}, {"Gamma", "gamma"}, {"GegenbauerC", "gegenbauerC"}, {"GraphicsGrid", "gridPlot"},
+  {"GroebnerBasis", "groebnerBasis"}, {"HarmonicNumber", "harmonicNumber"}, {"Head", "headOf"},
+  {"HermiteDecomposition", "hermiteDecomposition"}, {"HurwitzZeta", "hurwitzZeta"},
   {"Hypergeometric0F1", "hypergeometric0F1"},
   {"Hypergeometric0F1Regularized", "hypergeometric0F1Regularized"},
   {"Hypergeometric1F1", "hypergeometric1F1"},
@@ -223,8 +228,8 @@ $wfunctions = {{"Abs", "abs"}, {"AbsoluteTiming", "timed"}, {"Accumulate", "accu
   {"Hypergeometric2F1Regularized", "hypergeometric2F1Regularized"},
   {"HypergeometricPFQ", "hypergeometricPFQ"},
   {"HypergeometricPFQRegularized", "hypergeometricPFQRegularized"}, {"HypergeometricU", "hypergeometricU"},
-  {"IdentityMatrix", "identity"}, {"Im", "mmaIm"}, {"IntegerPart", "truncate"},
-  {"IntegerPartitions", "integerPartitions"}, {"Integrate", "integrate"},
+  {"IdentityMatrix", "identity"}, {"Im", "mmaIm"}, {"Import", "readData"}, {"ImportString", "parseData"},
+  {"IntegerPart", "truncate"}, {"IntegerPartitions", "integerPartitions"}, {"Integrate", "integrate"},
   {"InterpolatingPolynomial", "interpolatingPolynomial"}, {"Intersection", "intersection"},
   {"Inverse", "inverse"}, {"JacobiAmplitude", "jacobiAmplitude"}, {"JacobiCN", "jacobiCN"},
   {"JacobiDN", "jacobiDN"}, {"JacobiSN", "jacobiSN"}, {"Join", "join"}, {"Key", "keyWrap"},
@@ -286,6 +291,7 @@ WolfSymbStart[python_String : $WolfSymbPython] := Module[{p, pong},
   If[!AssociationQ[pong] || !TrueQ[pong["ok"]],
     Message[WolfSymb::nostart, python, ReadString[ProcessConnection[p, "StandardError"], EndOfBuffer]];
     $proc = None; Return[$Failed]];
+  If[StringQ[$WolfSymbStatusFile], request[<|"op" -> "configure", "status_file" -> ExpandFileName[$WolfSymbStatusFile]|>]];
   pong["output"]];
 
 (* ---------------------------------------------------------------- eta / MZV (computed in the C++ kernel) *)
@@ -537,6 +543,8 @@ If[!ValueQ[$WolfSymbHeartbeat], $WolfSymbHeartbeat = 10];
 If[!ValueQ[$WolfSymbProgressHandler], $WolfSymbProgressHandler = Automatic];
 $WolfSymbProgress = <||>;
 $lastStats = <||>;
+$lastProfile = <||>;
+If[!ValueQ[$WolfSymbStatusFile], $WolfSymbStatusFile = None];
 $shown = None;
 
 (* One request, one reply line with its id. Lines with an "event" (progress, print, the answers of cancel and
@@ -551,7 +559,8 @@ request[assoc_Association] := Module[{id, hb = $WolfSymbHeartbeat, r, done = Fal
   (* the cleanup runs on an abort too, which then goes on as usual (TimeConstrained still returns its failexpr);
      it must not use ExportString, which an abort in progress interrupts *)
   Internal`WithLocalSettings[Null, r = readReply[id]; done = True;
-    If[AssociationQ[r] && AssociationQ[r["stats"]], $lastStats = r["stats"]]; r,
+    If[AssociationQ[r] && AssociationQ[r["stats"]], $lastStats = r["stats"]];
+    If[AssociationQ[r] && AssociationQ[r["profile"]], $lastProfile = r["profile"]]; r,
     If[!done && running[], Quiet@WriteLine[$proc, "{\"op\": \"cancel\", \"target\": " <> ToString[id] <> "}"];
       Message[WolfSymb::aborted]]]];
 
@@ -574,8 +583,10 @@ event[id_, r_] := Switch[r["event"],
       $WolfSymbProgressHandler =!= None, $WolfSymbProgressHandler[$WolfSymbProgress]],
   _, Null];
 
-progressLine[a_Association] := Row[{"WolfSymb: ", Round[Lookup[a, "elapsed", 0]], " s, ",
-  Round[Lookup[a, "rss", 0]/2.^20], " MB", If[Lookup[a, "stack", {}] =!= {}, "   " <> StringRiffle[a["stack"], " \[RightGuillemet] "], ""]}];
+progressLine[a_Association] := With[{w = Lookup[a, "where", <||>]}, Row[{"WolfSymb: ", Round[Lookup[a, "elapsed", 0]], " s, ",
+  Round[Lookup[a, "rss", 0]/2.^20], " MB", If[Lookup[a, "stack", {}] =!= {}, "   " <> StringRiffle[a["stack"], " \[RightGuillemet] "], ""],
+  If[AssociationQ[w] && Lookup[w, "operations", {}] =!= {}, "   in " <> StringRiffle[w["operations"], " \[RightGuillemet] "], ""],
+  If[AssociationQ[w] && StringQ[w["native"]], "  [" <> w["native"] <> "]", ""]}]];
 
 (* Symbols that are not WolfSymb identifiers (Module variables x$123, other contexts) travel under
    temporary names and are mapped back. *)
@@ -655,6 +666,64 @@ WolfSymbRestore[file_String] := If[!FileExistsQ[file], Message[WolfSymb::nofile,
   output[request[<|"op" -> "restore", "path" -> ExpandFileName[file]|>]]];
 
 WolfSymbLastStats[] := $lastStats;
+WolfSymbLastProfile[] := $lastProfile;
+
+Options[WolfSymbMonitor] = {"Interval" -> 2, "Profile" -> Automatic};
+WolfSymbMonitor[] := output[request[<|"op" -> "configure"|>]];
+WolfSymbMonitor[None, OptionsPattern[]] := output[request[<|"op" -> "configure", "status_file" -> Null, "profile" -> TrueQ[OptionValue["Profile"]]|>]];
+WolfSymbMonitor[file_String, OptionsPattern[]] := output[request[DeleteMissing@<|"op" -> "configure", "status_file" -> ExpandFileName[file],
+  "status_interval" -> N[OptionValue["Interval"]], "profile" -> If[OptionValue["Profile"] === Automatic, Missing[], TrueQ[OptionValue["Profile"]]]|>]];
+
+(* ---------------------------------------------------------------- definitions from this kernel to the session *)
+
+patternFreeQ[e_] := FreeQ[e, _Pattern | _Blank | _BlankSequence | _BlankNullSequence | _Optional | _PatternTest | _Condition | _Alternatives | _Repeated];
+userSymbolQ = Function[s, With[{c = Context[s]}, !StringStartsQ[c, "System`" | "WolfSymb`" | "Internal`" | "PacletManager`"]], HoldAll];
+SetAttributes[definedHere, HoldAll];
+definedHere[s_Symbol] := Quiet[OwnValues[s] =!= {} || DownValues[s] =!= {} || SubValues[s] =!= {}];
+(* the rules of a symbol as text lines, and the user symbols with definitions their right sides use *)
+SetAttributes[definitionLines, HoldAll];
+definitionLines[s_Symbol, memo_] := Module[{rules, lines = {}, used = {}, nmemo = 0, issues = {}},
+  rules = Join[OwnValues[s], DownValues[s], SubValues[s]];
+  Do[With[{r = rule},
+      r /. (Verbatim[HoldPattern][l_] :> rhs_) :> Module[{lit = patternFreeQ[HoldComplete[l]], call = Length[Unevaluated[l]] > 0},
+        If[lit && call && !memo, Null,
+          If[lit && call, nmemo++];
+          AppendTo[lines, ToString[Unevaluated[l], InputForm] <> If[lit, " = ", " := "] <> ToString[Unevaluated[rhs], InputForm]];
+          used = Join[used, Cases[HoldComplete[rhs], x_Symbol /; userSymbolQ[x] && definedHere[x] :> HoldComplete[x], {0, Infinity}, Heads -> True]]]]],
+    {rule, rules}];
+  If[UpValues[s] =!= {}, AppendTo[issues, ToString[Unevaluated[s]] <> ": up-values are not transferred"]];
+  With[{a = Complement[Attributes[s], {Protected, ReadProtected, Temporary}]},
+    If[a =!= {}, AppendTo[issues, ToString[Unevaluated[s]] <> ": attributes " <> ToString[a] <> " are not transferred"]]];
+  {lines, DeleteDuplicates[used], nmemo, issues}];
+
+Options[WolfSymbTransfer] = {"Dependencies" -> True, "MemoValues" -> True, "Send" -> True, "Script" -> None, "Source" -> None};
+SetAttributes[WolfSymbTransfer, HoldFirst];
+WolfSymbTransfer[s_Symbol, opts : OptionsPattern[]] := WolfSymbTransfer[{s}, opts];
+WolfSymbTransfer[syms_List, OptionsPattern[]] := Module[{todo, done = {}, lines = {}, nmemo = 0, issues = {}, text, conv, sent = False, r, names, defined},
+  todo = Cases[Unevaluated[syms], x_Symbol :> HoldComplete[x]];
+  While[todo =!= {},
+    With[{h = First[todo]},
+      todo = Rest[todo];
+      If[!MemberQ[done, h],
+        AppendTo[done, h];
+        With[{d = h /. HoldComplete[x_] :> definitionLines[x, TrueQ[OptionValue["MemoValues"]]]},
+          lines = Join[lines, d[[1]]]; nmemo += d[[3]]; issues = Join[issues, d[[4]]];
+          If[TrueQ[OptionValue["Dependencies"]], todo = Join[todo, Complement[d[[2]], done]]]]]]];
+  names = done /. HoldComplete[x_] :> SymbolName[Unevaluated[x]];
+  text = StringRiffle[lines, ";\n"];
+  If[StringQ[OptionValue["Source"]], Export[OptionValue["Source"], text, "Text"]];
+  conv = output[request[<|"op" -> "convert", "input" -> text|>]];
+  If[!AssociationQ[conv], Return[$Failed, Module]];
+  issues = Join[issues, Cases[conv["heads"], h_ /; h["status"] === "unsupported" || (h["kind"] === "user_function" && !MemberQ[names, h["head"]] && !TrueQ[h["session"]]) :>
+    h["head"] <> ": " <> If[h["status"] === "unsupported", h["message"], "a function with no definition here or in the session"]]];
+  If[StringQ[OptionValue["Script"]], Export[OptionValue["Script"], conv["script"], "Text"]];
+  If[TrueQ[OptionValue["Send"]] && TrueQ[conv["executable"]] && text =!= "",
+    r = request[<|"op" -> "eval", "input" -> text <> ";\nNull"|>];
+    sent = AssociationQ[r] && TrueQ[r["ok"]];
+    If[!sent, report[r]; If[AssociationQ[r], Message[WolfSymb::err, r["error"]["code"], First@StringSplit[r["error"]["message"], "\n"]]]]];
+  defined = If[sent, WolfSymbDefinedQ[Evaluate[names]], ConstantArray[False, Length[names]]];
+  <|"Symbols" -> names, "Definitions" -> Length[lines], "MemoValues" -> nmemo, "Issues" -> DeleteDuplicates[issues],
+    "Sent" -> sent, "Defined" -> AssociationThread[names, defined]|>];
 
 WolfSymbRestart[] := Module[{file = FileNameJoin[{$TemporaryDirectory, "wolfsymb-restart-" <> ToString[$ProcessID] <> ".pkl"}], saved, r},
   If[!running[], Return[WolfSymbStart[]]];

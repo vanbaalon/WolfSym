@@ -61,3 +61,16 @@ field of each statement record; treat them as qualifications of the result.
 
 Inspect big values with `describe`, `stats`, `poly_info` and `domain_info` instead of printing them, and
 test features with `capabilities()['functions']` rather than the version number.
+
+## Watching a long calculation in the Mathematica session
+
+An agent that drives Mathematica cannot ask a kernel that is blocked in a long `WolfSymb[...]` call what it is doing.
+`WolfSymbMonitor["/path/status.json"]` (or `$WolfSymbStatusFile` before the session starts, or the environment
+variable `WOLFSYMB_STATUS_FILE` of the server) makes the WolfSymb server rewrite that file every 2 seconds:
+elapsed and CPU time, resident and peak memory, the input of the running request, and `"where"`: the statement, the
+user functions it is inside (`rho[26, 1, …] » polarCoeff[26, 6, …]`), the innermost script operations
+(`series`, `expand`), the library frames and the C++ operation in progress. Read it with any file tool. With
+`"Profile" -> True` the file also holds a sampled profile (every 10 ms, under 0.1% slower). Other clients of
+`wolfsymb mathematica-server` get the same data from the `where`, `stats` and `configure` requests, answered while
+a request runs, and can stop a request with `cancel` without losing the session (see
+[WolfSymb in Mathematica](mathematica.md#long-calls-progress-print-and-cancelling)).

@@ -215,6 +215,31 @@ class InsufficientBoundaryData(UnsupportedDomainError):
     code = "E_BOUNDARY_DATA"
 
 
+class DataFormatError(WolfSymbError, ValueError):
+    """The data format is unknown, cannot be detected, or has no reader or writer here (wolfsymb.dataio)."""
+
+    code = "E_IO_FORMAT"
+
+
+class DataParseError(WolfSymbError, ValueError):
+    """Malformed input for the data format: where has the line and column (text formats), data the byte offset."""
+
+    code = "E_IO_PARSE"
+
+
+class DataLimitError(WolfSymbError, ValueError):
+    """The input exceeds a reading limit: MaxBytes, MaxDepth, MaxElements or MaxExponent."""
+
+    code = "E_IO_LIMIT"
+
+
+class DataTypeError(WolfSymbError, TypeError):
+    """A value the data format cannot hold under the chosen options (a NaN in JSON, a 1/3 in a JSON number, a
+    128-bit integer in MessagePack); the message names the option that writes it another way."""
+
+    code = "E_IO_TYPE"
+
+
 class InternalError(WolfSymbError):
     code = "E_INTERNAL"
 

@@ -8,6 +8,10 @@ Every WolfSymb error has a stable `.code` and a payload (`err.to_dict()`; `wolfs
 |---|---|
 | [E_MMA_COMPAT](E_MMA_COMPAT.md) | A Mathematica calculation requests unsupported semantics; it was not silently approximated. |
 | [E_REPLACE_LIMIT](E_REPLACE_LIMIT.md) | ReplaceRepeated reached a cycle or exhausted its iteration budget. |
+| [E_IO_FORMAT](E_IO_FORMAT.md) | The data format is unknown, cannot be told from the file, or has no reader or writer yet. |
+| [E_IO_PARSE](E_IO_PARSE.md) | The input is not valid in its data format; the error gives the line, column and byte offset. |
+| [E_IO_LIMIT](E_IO_LIMIT.md) | The input exceeds a reading limit: MaxBytes, MaxDepth, MaxElements or MaxExponent. |
+| [E_IO_TYPE](E_IO_TYPE.md) | A value the data format cannot hold under the chosen options; nothing is rounded or dropped silently. |
 | [E_UNKNOWN](E_UNKNOWN.md) | The base code of WolfSymbError; not raised directly. |
 | [E_PARSE](E_PARSE.md) | The text is not a valid expression in the requested dialect. |
 | [E_DESERIALIZATION](E_DESERIALIZATION.md) | The bytes are not WolfSymb CBOR data, or exceed the size bound. |

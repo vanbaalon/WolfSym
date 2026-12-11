@@ -67,6 +67,7 @@ void bind_simplify_pipeline(nb::module_& m);  // bindings/simplify_pipeline.cpp
 void bind_eta_packet(nb::module_& m);  // bindings/eta_packet.cpp
 void bind_hep(nb::module_& m);  // bindings/hep.cpp
 void bind_modular(nb::module_& m);  // bindings/modular.cpp
+void bind_dataio(nb::module_& m);  // bindings/dataio.cpp: JSON, JSON Lines, CBOR, MessagePack
 int wolfsymb_display_mode();
 
 namespace {
@@ -1008,6 +1009,7 @@ NB_MODULE(_core, m) {
     bind_simplify_pipeline(m);
     bind_eta_packet(m);
     bind_hep(m);
+    bind_dataio(m);
     bind_modular(m);
 
     m.def("set_display_syntax", [](const std::string& s) {

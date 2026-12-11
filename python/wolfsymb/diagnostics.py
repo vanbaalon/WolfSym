@@ -30,6 +30,37 @@ ERRORS = {
         causes=["Rules cycle between expressions or continue to grow the expression."],
         fixes=["Check rule orientation and termination; set an explicit finite MaxIterations."],
         example='%ws\nreplaceRepeated(x, {x -> y, y -> x})'),
+    "E_IO_FORMAT": dict(
+        meaning="The data format is unknown, cannot be told from the file, or has no reader or writer yet.",
+        causes=["A format name that is not registered (dataFormats() lists them).",
+                "A file without a known extension whose first bytes do not identify the format."],
+        fixes=["Give the format explicitly: readData(path, \"JSON\") or dataio.read(path, \"CBOR\").",
+               "See docs_external/development/data-io-plan.md for the formats still to come."],
+        example='%ws\nparseData("a,b", "CSV")'),
+    "E_IO_PARSE": dict(
+        meaning="The input is not valid in its data format; the error gives the line, column and byte offset.",
+        causes=["Malformed text (a trailing comma, a missing quote, a leading zero), invalid UTF-8, a lone "
+                "surrogate in a JSON \\u escape, a duplicate key under \"Duplicates\" -> \"Error\".",
+                "Truncated binary data (CBOR, MessagePack) or bytes after the last item."],
+        fixes=["Fix the input at the reported position.",
+               "For JSON with comments, trailing commas or NaN: \"Lenient\" -> True (lenient=True).",
+               "For several CBOR or MessagePack items one after another: \"Sequence\" -> True."],
+        example='%ws\nparseData("[1, 2,]", "JSON")'),
+    "E_IO_LIMIT": dict(
+        meaning="The input exceeds a reading limit: MaxBytes, MaxDepth, MaxElements or MaxExponent.",
+        causes=["Deeply nested data, a very large file, or an exact decimal such as 1e999999999."],
+        fixes=["Raise the limit explicitly if the input is trusted (\"MaxDepth\" -> 100000, max_depth=...).",
+               "Read decimals as machine numbers (\"Numbers\" -> \"Machine\") when exactness is not needed."],
+        example='%ws\nparseData("[[[[1]]]]", "JSON", "MaxDepth" -> 2)'),
+    "E_IO_TYPE": dict(
+        meaning="A value the data format cannot hold under the chosen options; nothing is rounded or dropped "
+                "silently.",
+        causes=["An exact rational such as 1/3 written as a JSON number; NaN or Infinity in JSON; an integer "
+                "beyond 64 bits in MessagePack; a decimal beyond the machine range read as a machine number."],
+        fixes=["Choose how to write it: \"Rationals\" -> \"Real\" or \"String\", \"NonFinite\" -> "
+               "\"Null\", \"BigIntegers\" -> \"String\"; or a format that holds it exactly (CBOR).",
+               "Read such decimals exactly: \"Numbers\" -> \"Exact\"."],
+        example='%ws\nformatData(1/3, "JSON")'),
     "E_UNKNOWN": dict(
         meaning="The base code of WolfSymbError; not raised directly.",
         causes=["Code catching `WolfSymbError` sees the specific code of the subclass instead."],

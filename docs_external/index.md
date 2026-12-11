@@ -44,7 +44,8 @@ in Python, scripts, the REPL, the CLI, VS Code, the Mathematica package and the 
 | Help in Python, scripts, the REPL (`?`, `??`), the CLI, notebooks, VS Code and WFolio | [Help, errors and messages](help-and-errors.md#finding-and-reading-help) |
 | Error payloads, error codes, messages (warnings) and how to silence them | [Help, errors and messages](help-and-errors.md), [error and message codes](errors/index.md) |
 | Aborting a calculation and continuing in the same context | [Abort and continuation](abort-and-continue.md) |
-| Mathematica package: W-functions, session, errors, translation table | [WolfSymb in Mathematica](mathematica.md) |
+| Mathematica package: W-functions, session, long calls (progress, where, status file, profile), transferring definitions, translation table | [WolfSymb in Mathematica](mathematica.md) |
+| Data files: JSON, JSON Lines, CBOR, MessagePack (read, write, stream; exact numbers) and the plan for CSV, NPY, HDF5, Parquet, ... | [Data import and export](reference/guide-data-io.md), [plan](development/data-io-plan.md) |
 | Converting Mathematica notebooks and code to scripts | [User guide](user_guide.md#derivations-odes-metrics-and-scripts), [CLI: convert](cli.md#convert) |
 | AI agents: MCP server, `describe-api`, digest, error recovery | [WolfSymb for AI agents](agents.md), [llms.txt](llms.txt) |
 | VS Code extension for `.ws` (hover, completion, diagnostics, Run) | [Help, errors and messages](help-and-errors.md#finding-and-reading-help), [builds](builds.md) |

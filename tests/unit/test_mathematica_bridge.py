@@ -376,3 +376,38 @@ def test_expression_size_and_reply_stats():
     Server(out=out).run(iter([json.dumps({"id": 1, "op": "eval", "input": "1 + 1"}) + "\n"]))
     stats = json.loads(out.getvalue().splitlines()[0])["stats"]
     assert set(stats) == {"wall_s", "cpu_s", "rss_after", "peak_rss"} and stats["rss_after"] > 0
+
+
+def test_where_profile_and_status_file(tmp_path):
+    """where (on request), a sampled profile in the reply, and the status file written while a request runs."""
+    import io
+    import threading
+    import time
+    from wolfsymb.mathematica_bridge import Server
+
+    status = tmp_path / "status.json"
+
+    def requests():
+        yield json.dumps({"id": 1, "op": "configure", "status_file": str(status), "status_interval": 0.2,
+                          "profile": True}) + "\n"
+        yield json.dumps({"id": 2, "op": "eval", "input":
+                          "slow[n_] := Length[Expand[(a + b + c + d)^n]]; Do[slow[40 + k], {k, 1, 400}]; 1"}) + "\n"
+        time.sleep(1.0)
+        yield json.dumps({"id": 3, "op": "where"}) + "\n"
+        time.sleep(0.5)
+        yield json.dumps({"id": 4, "op": "cancel", "target": 2}) + "\n"
+        yield json.dumps({"id": 5, "op": "quit"}) + "\n"
+
+    out = io.StringIO()
+    server = Server(out=out)
+    t = threading.Thread(target=server.run, args=(requests(),))
+    t.start()
+    t.join(60)
+    lines = [json.loads(l) for l in out.getvalue().splitlines()]
+    where = next(l for l in lines if l.get("event") == "where")["output"]
+    assert where["functions"] and where["functions"][-1].startswith("slow[")
+    assert "statement" in where and where["profile"]["samples"] > 10
+    reply = next(l for l in lines if l.get("id") == 2 and "event" not in l)
+    assert reply["profile"]["functions"][0][0] == "slow"
+    doc = json.loads(status.read_text())
+    assert doc["busy"] == 2 and doc["where"]["functions"] and doc["input"].startswith("slow[")

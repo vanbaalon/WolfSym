@@ -10,6 +10,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [Calculus, series, limits and numerics](guide-calculus.md) — Exact differentiation on the shared expression graph (forward mode, all orders at once by Leibniz'
 - [Admissibility and local optimization](guide-constraints-optimization.md) — Exact real sets, bounded integer witnesses and numerical local minima with separate feasibility and stability evidence.
 - [Expressions, syntax and contexts](guide-core.md) — The scalar kernel: immutable, hash-consed expressions over exact numbers in Q(i), built through
+- [Data import and export: JSON, JSON Lines, CBOR, MessagePack](guide-data-io.md) — Reading and writing data files, fast and exactly when asked. The codecs are C++ (`cpp/io/`); Python
 - [Radicals and Gamma ratios in simplify](guide-simplification-radicals-gamma.md) — Exact denesting of square and cube roots, canonical rationalisation of numeric algebraic denominators (with opt-in symbolic conjugates), and reduction of Gamma, factorial, binomial, pochhammer and beta ratios. All three run inside simplify (options denest, rationalize, gamma) and are available as functions; Mathematica's Simplify does none of them.
 - [Integration, differential equations and variational calculus](guide-derivations.md) — The calculus used in derivations: antiderivatives and definite integrals, ordinary differential equations
 - [Metrics in components](guide-geometry.md) — Riemannian and Lorentzian geometry from a metric given as a matrix of expressions in coordinates: inverse,
@@ -189,6 +190,15 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`covariant_derivative`](covariant_derivative.md) — ∇_index expr for the Levi-Civita connection (Leibniz rule).
 - [`cyclic_identity`](cyclic_identity.md) — the first Bianchi identity R_abcd + R_acdb + R_adbc = 0, for tensor_head(..., identities=[...]).
 - [`dag_size`](dag_size.md) — the number of distinct subexpressions of expr.
+- [`dataFormats`](dataFormats.md) — the registered formats, each an association.
+- [`dataInfo`](dataInfo.md) — an association of what a file holds.
+- [`dataio.dumps`](dataio.dumps.md) — encodes a value as bytes.
+- [`dataio.formats`](dataio.formats.md) — the registered formats with their names, extensions, specifications and capabilities.
+- [`dataio.info`](dataio.info.md) — what a file holds: format, bytes, compression, kind, length or records, keys.
+- [`dataio.loads`](dataio.loads.md) — decodes bytes (or str for text formats).
+- [`dataio.read`](dataio.read.md) — the data in a file: the format from `format`, the extension or the content; .gz/.bz2/.xz are decompressed.
+- [`dataio.stream`](dataio.stream.md) — the records of a JSON Lines file, read block by block (parsed in parallel).
+- [`dataio.write`](dataio.write.md) — writes a file (format from the extension unless given; compressed by a .gz/.bz2/.xz extension); the path.
 - [`decompose`](decompose.md) — the complete functional decomposition [g1, ..., gk] with f = g1(g2(...gk(x))).
 - [`default_actions`](default_actions.md) — the kernel's default candidate moves for e, breadth-first from the root.
 - [`default_context`](default_context.md) — the context used when no context is given.
@@ -333,6 +343,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`flatten`](flatten.md) — list with all nested lists spliced into one flat list.
 - [`floor`](floor.md) — the greatest integer ≤ x.
 - [`fold`](fold.md) — f applied successively: f(f(f(x, e1), e2), e3), ...
+- [`formatData`](formatData.md) — the data as a string (binary formats: one character per byte, as ExportString).
 - [`fourier_transform`](fourier_transform.md) — sqrt(|b|/(2 pi)^(1-a)) integral of f(x) exp(i b k x) dx for parameters (a, b) (Mathematica's FourierTransform).
 - [`fraction`](fraction.md) — the pair (numerator, denominator) of the canonical rational form, both with integer coefficients.
 - [`free_symbols`](free_symbols.md) — the set of symbols occurring in `e`.
@@ -675,6 +686,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`parametricPlot`](parametricPlot.md) — the plane curve (fx(t), fy(t)).
 - [`ParametricSolutions`](ParametricSolutions.md) — the generic solutions as dicts unknown → value (free unknowns map to themselves).
 - [`parse`](parse.md) — the expression written in `text` (FacetIR Surface by default).
+- [`parseData`](parseData.md) — the data in a string.
 - [`part`](part.md) — the i-th part of a list or expression (1-based; negative i counts from the end).
 - [`partAt`](partAt.md) — the part l[[i, j, ...]] with the indices given as a list.
 - [`partial`](partial.md) — the partial derivative of e with respect to any subexpression node (a symbol or a derivative).
@@ -752,6 +764,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`rationalize_denominator`](rationalize_denominator.md) — write numeric algebraic denominators over a rational denominator.
 - [`RationalLinearSystem`](RationalLinearSystem.md) — Represent homogeneous Y'=A(x)Y over exact Q(x).
 - [`re`](re.md) — the real part of z.
+- [`readData`](readData.md) — the data in a file as script values.
 - [`realform.real_continuous`](realform.real_continuous.md) — the antiderivative F of a real integrand f, made real and continuous where f is.
 - [`RealInterval`](RealInterval.md) — A closed/open interval or isolated point.
 - [`RealSet`](RealSet.md) — An exact union of ordered disjoint real intervals.
@@ -1141,6 +1154,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`whittaker_w`](whittaker_w.md) — Principal Whittaker W via exp(-z/2)*z^(m+1/2)*U(m-k+1/2,1+2*m,z).
 - [`with`](with.md) — a copy of the object with fields replaced.
 - [`WitnessResult`](WitnessResult.md) — Exact witnesses and explicit search completion evidence.
+- [`writeData`](writeData.md) — writes a file; the path.
 - [`zeroForm`](zeroForm.md) — the expression lhs - rhs of an equation (an expression is returned as is).
 - [`zeta`](zeta.md) — the Riemann zeta function ζ(s).
 - [`zeta_basis`](zeta_basis.md) — the irreducible MZVs of weight ≤ w used by zeta_reduce, as index tuples.
