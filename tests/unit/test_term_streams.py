@@ -71,3 +71,43 @@ def test_same_result_for_every_thread_count():
     s = api.add(*[f(api.number(i)) * api.parse("sqrt(x)") ** (i % 3) * api.symbol("x") ** (i % 5) for i in range(5000)])
     t = s * (1 + api.symbol("x"))
     assert api.digest(_core.stream_expand(t)[0]) == api.digest(api.expand(t))
+
+
+@pytest.mark.parametrize("text", ["(1+x+y)^12*(1-x+2*y)^3", "(f(1)+f(2)*x+sqrt(z))^6*(1+I*x)", "(a+b)^5 + (a-b)^5 + 3",
+                                  "(x+y)^3 - (x+y)^3", "(x^(1/3)+y)^5*(y-1)", "x*(x+1)^-1*(y+2)^4", "7"])
+@pytest.mark.parametrize("fmt", ["text", "mathematica"])
+def test_expand_to_file_spills_and_merges(tmp_path, text, fmt):
+    """A4: with a tiny memory limit the terms go to sorted run files and are merged; the file sums to expand()."""
+    e = api.parse(text)
+    out = tmp_path / "terms.txt"
+    r = api.expand_to_file(e, out, memory=200, format=fmt)
+    assert api.digest(api.load_terms(out, format=fmt)) == api.digest(api.expand(e))
+    if text.startswith("(1+x+y)^12"):
+        assert r["runs"] > 1 and r["spilled_terms"] > r["terms"]       # merged runs, equal monomials added
+    assert not [p for p in tmp_path.iterdir() if p.name.startswith("wolfsymb-run")]   # run files removed
+
+
+def test_expand_to_file_large(tmp_path):
+    """10^5 terms over 400 atoms through a 1 MB limit: several runs, the same sum as in memory."""
+    f, g = api.function("f", 1), api.function("g", 1)
+    x, y = api.symbol("x"), api.symbol("y")
+    a = api.add(*[f(api.number(i)) * x ** i for i in range(320)])
+    b = api.add(*[g(api.number(j)) * y ** j for j in range(320)])
+    r = api.expand_to_file(a * b, tmp_path / "big.txt", memory="1MB")
+    assert r["terms"] == 320 * 320 and r["runs"] >= 2
+    assert api.digest(api.load_terms(tmp_path / "big.txt")) == api.digest(api.expand(a * b))
+
+
+def test_paging_and_collect_scale():
+    """A5: terms() pages without listing every term; collect groups in linear time (hash per power)."""
+    import time
+    f = api.function("f", 1)
+    x, y = api.symbol("x"), api.symbol("y")
+    s = api.add(api.number(3), *[f(api.number(i)) * x ** i + f(api.number(-i)) * y * x ** i for i in range(1, 60001)])
+    assert [str(t) for t in api.terms(s, 0, 2)] == [str(t) for t in list(s.args)[:2]]
+    assert [str(t) for t in api.terms(s, api.term_count(s) - 2, 5)] == [str(t) for t in list(s.args)[-2:]]
+    assert api.terms(api.parse("3 + x + 2*y"), 1, 1) == [api.parse("x")]
+    t0 = time.perf_counter()
+    c = api.collect(s, [x])
+    assert time.perf_counter() - t0 < 5 and api.term_count(c) == 60001
+    assert api.describe(s)["preview"].endswith("...")

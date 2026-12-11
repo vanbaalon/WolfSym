@@ -248,6 +248,8 @@ from .api import (
     BATCH_STATUS,
     exp,
     expand,
+    expand_to_file,
+    load_terms,
     factor,
     fraction,
     free_symbols,

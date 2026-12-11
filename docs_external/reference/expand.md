@@ -19,6 +19,7 @@
 - The output size is estimated first; with `max_terms` (or `budget=Budget(terms=n)`) the call raises `ExpansionBudgetExceeded`, whose `.partial` is the unexpanded input, before allocating. `budget=Budget(seconds=s)` sets a cooperative time limit.
 - `modulus=p`: coefficients are reduced to 0 … p−1 (FLINT `nmod_mpoly`); a denominator divisible by p raises `DivisionByZeroError`, an expression with denominators raises `UnsupportedDomainError` (use `together`). The imaginary unit is not supported modulo p.
 - Large sums (≥ 64 terms) are expanded in parallel on `set_threads(n)` threads with byte-identical results.
+- Expressions with 128 or more atoms (symbols, calls, radicals) are expanded through term streams: each term stores only its own atoms, so a product over thousands of atoms costs hundreds of bytes per term instead of kilobytes (a 10⁶-term product over 2,000 atoms: 3.8 s and 334 MB). Below 128 atoms the dense FLINT kernels are faster. The result is the same either way. For results larger than memory see `expand_to_file`.
 
 ## Examples
 
@@ -161,7 +162,7 @@ x^3 + 3 * x^2 + 3 * x + 1
 
 ## Related functions
 
-[`together`](together.md) · [`factor`](factor.md) · [`collect`](collect.md) · [`is_expanded`](is_expanded.md) · [`coeff`](coeff.md) · [`Budget`](Budget-class.md)
+[`together`](together.md) · [`factor`](factor.md) · [`collect`](collect.md) · [`is_expanded`](is_expanded.md) · [`coeff`](coeff.md) · [`Budget`](Budget-class.md) · [`expand_to_file`](expand_to_file.md)
 
 ## Guides
 

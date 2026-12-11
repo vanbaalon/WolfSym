@@ -1305,19 +1305,66 @@ def term_count(expr) -> int:
     return _core.term_count(_as_expr(expr))
 
 
+def _bytes(size) -> int:
+    if isinstance(size, (int, float)):
+        return int(size)
+    t = str(size).strip().upper().replace("IB", "B")
+    for unit, f in (("TB", 2 ** 40), ("GB", 2 ** 30), ("MB", 2 ** 20), ("KB", 2 ** 10), ("B", 1)):
+        if t.endswith(unit):
+            return int(float(t[:-len(unit)]) * f)
+    return int(float(t))
+
+
+def expand_to_file(expr, path, memory="1GB", format: str = "text", spill_dir=None) -> dict:
+    """Expand ``expr`` into a file, one term per line, holding at most about ``memory`` of result terms in memory
+    (term streams with spilling to disk; open-items plan A4). ``format``: "text" (FacetIR surface) or "mathematica"
+    (InputForm). The terms come in the stream's monomial order, not canonical order; ``load_terms`` reads the file
+    back as an expression. Returns the counts: terms, runs (spill files merged), spilled_terms, peak_bytes, atoms."""
+    import os
+    import tempfile
+    if format not in ("text", "mathematica"):
+        raise ValueError("format must be 'text' or 'mathematica'")
+    path = os.fspath(path)
+    d = spill_dir or os.path.dirname(os.path.abspath(path)) or tempfile.gettempdir()
+    out = _core.stream_expand_to_file(_as_expr(expr), path, _bytes(memory), os.fspath(d), format)
+    out["path"] = path
+    return out
+
+
+def load_terms(path, format: str = "text", chunk: int = 100000) -> Expr:
+    """The sum of the terms in a file written by expand_to_file (one term per line), parsed and added in chunks."""
+    parse_one = (lambda t: from_mathematica(t)) if format == "mathematica" else (lambda t: parse(t))
+    total, part = [], []
+    with open(path, encoding="utf-8") as fh:
+        for line in fh:
+            line = line.strip()
+            if line:
+                part.append(parse_one(line))
+                if len(part) >= chunk:
+                    total.append(add(*part))
+                    part = []
+    if part:
+        total.append(add(*part))
+    return add(*total) if total else number(0)
+
+
 def terms(expr, offset: int = 0, limit: int = 50) -> list[Expr]:
     """A page of the top-level terms of a sum, in canonical order (PLAN-V4 §9.3)."""
     expr = _as_expr(expr)
     if expr.kind != "add":
         return [expr][offset:offset + limit]
-    return list(expr.args[offset:offset + limit])
+    return list(_core.term_slice(expr, max(0, int(offset)), max(0, int(limit))))
 
 
 def describe(expr) -> dict:
     """A compact summary instead of the full expression (V1 §5.10)."""
     expr = _as_expr(expr)
     unique, tree, depth = _core.node_stats(expr)
-    text = to_text(expr)
+    if expr.kind == "add" and term_count(expr) > 64:     # a preview of a huge sum from its first terms only
+        head = to_text(add(*_core.term_slice(expr, 0, 8)))
+        text = head + " + ..." if len(head) < 400 else head
+    else:
+        text = to_text(expr)
     return {
         "kind": expr.kind,
         "terms": term_count(expr),
@@ -2616,7 +2663,7 @@ def _simplify_search(expr, propose=None, estimate=None, measure: str = "leaf_cou
 # --------------------------------------------------------------------- self-description
 
 _CAPABILITIES = (
-    "parse", "to_text", "to_mathematica", "from_mathematica", "serialize", "deserialize", "digest",
+    "parse", "to_text", "to_mathematica", "expand_to_file", "load_terms", "from_mathematica", "serialize", "deserialize", "digest",
     "expand", "together", "cancel", "factor", "factor_terms", "gcd_poly", "resultant", "discriminant", "collect", "apart",
     "numerator", "denominator", "merge_terms", "apply_op", "coeff", "coefficients", "degree", "poly_info",
     "diff", "gradient", "jacobian", "hessian", "derivatives_at", "series", "asymptotic", "limit",

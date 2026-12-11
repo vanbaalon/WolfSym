@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <functional>
 #include <cstring>
 #include <unordered_set>
 
@@ -64,6 +65,9 @@ public:
         for (size_t t = 0; t < o.out_.coeff.size(); ++t)
             add_hashed(&o.out_.words[o.out_.off[t]], o.out_.off[t + 1] - o.out_.off[t], std::move(o.out_.coeff[t]),
                        o.hashes_[t]);
+    }
+    size_t bytes_estimate() const {
+        return out_.coeff.size() * (sizeof(Num) + 8 + 4) + out_.words.size() * 8 + slots_.size() * 4;
     }
     Terms take() {  // drop the terms whose coefficients cancelled
         size_t n = out_.coeff.size(), z = 0;
@@ -426,6 +430,248 @@ Expr stream_expand(const Expr& e, StreamStats* stats) {
         stats->seconds_output = std::chrono::duration<double>(t2 - t1).count();
     }
     return r;
+}
+
+}  // namespace wolfsymb::stream
+
+// ---------------------------------------------------------------- A4: spilling to disk
+
+#include <cstdio>
+#include <filesystem>
+#include <fstream>
+#include <queue>
+
+#include <flint/fmpq.h>
+
+#include "io/lower.hpp"
+
+namespace wolfsymb::stream {
+
+namespace {
+
+// A run file: records (uint32 n, n uint64 words, uint32 len, re "p/q", uint32 len, im "p/q"), sorted by words.
+void write_num(std::FILE* f, const fmpq* q) {
+    char* s = fmpq_get_str(nullptr, 10, q);
+    uint32_t n = (uint32_t)std::strlen(s);
+    std::fwrite(&n, 4, 1, f);
+    std::fwrite(s, 1, n, f);
+    flint_free(s);
+}
+
+bool read_num(std::FILE* f, fmpq_t q, std::string& buf) {
+    uint32_t n;
+    if (std::fread(&n, 4, 1, f) != 1) return false;
+    buf.resize(n);
+    if (n && std::fread(buf.data(), 1, n, f) != n) return false;
+    fmpq_set_str(q, buf.c_str(), 10);
+    return true;
+}
+
+struct Run {
+    std::FILE* f = nullptr;
+    std::vector<uint64_t> words;
+    Num coeff;
+    bool live = false;
+    std::string buf;
+    bool next() {
+        uint32_t n;
+        if (std::fread(&n, 4, 1, f) != 1) return live = false;
+        words.resize(n);
+        if (n && std::fread(words.data(), 8, n, f) != n) return live = false;
+        fmpq_t re, im;
+        fmpq_init(re);
+        fmpq_init(im);
+        bool ok = read_num(f, re, buf) && read_num(f, im, buf);
+        coeff = Num(re, im);
+        fmpq_clear(re);
+        fmpq_clear(im);
+        return live = ok;
+    }
+};
+
+}  // namespace
+
+// The streaming side of A4: terms go into a hash accumulator; past the memory limit it is sorted and spilled.
+class Spiller {
+public:
+    Spiller(size_t limit, std::string dir) : limit_(limit), dir_(std::move(dir)) {}
+    ~Spiller() {
+        for (auto& p : files_) {
+            std::error_code ec;
+            std::filesystem::remove(p, ec);
+        }
+    }
+    void add(const uint64_t* w, size_t n, Num c) {
+        acc_.add(w, n, std::move(c));
+        if (++since_ >= 64) {
+            since_ = 0;
+            size_t b = acc_bytes();
+            peak_ = std::max(peak_, b);
+            if (b > limit_) spill();
+        }
+    }
+    // Merge the runs (and what is in memory) into the sink, in monomial order, equal monomials added.
+    template <class Sink>
+    void finish(Sink&& sink) {
+        if (files_.empty()) {   // everything fitted
+            Terms t = acc_.take();
+            peak_ = std::max(peak_, t.bytes());
+            std::vector<size_t> order(t.size());
+            for (size_t i = 0; i < order.size(); ++i) order[i] = i;
+            sort_terms(t, order);
+            for (size_t i : order) sink(&t.words[t.off[i]], t.off[i + 1] - t.off[i], t.coeff[i]);
+            return;
+        }
+        spill();
+        std::vector<Run> runs(files_.size());
+        for (size_t i = 0; i < runs.size(); ++i) {
+            runs[i].f = std::fopen(files_[i].c_str(), "rb");
+            if (!runs[i].f) throw UnsupportedDomainError("expand_to_file: cannot read the spill file " + files_[i]);
+            runs[i].next();
+        }
+        auto greater = [&](size_t a, size_t b) { return runs[a].words > runs[b].words; };
+        std::priority_queue<size_t, std::vector<size_t>, decltype(greater)> heap(greater);
+        for (size_t i = 0; i < runs.size(); ++i)
+            if (runs[i].live) heap.push(i);
+        std::vector<uint64_t> cur;
+        Num sum;
+        bool have = false;
+        size_t count = 0;
+        while (!heap.empty()) {
+            size_t i = heap.top();
+            heap.pop();
+            if (have && runs[i].words == cur) {
+                sum += runs[i].coeff;
+            } else {
+                if (have && !sum.is_zero()) sink(cur.data(), cur.size(), sum);
+                cur = runs[i].words;
+                sum = runs[i].coeff;
+                have = true;
+            }
+            if (++count % 65536 == 0) check_deadline();
+            if (runs[i].next()) heap.push(i);
+        }
+        if (have && !sum.is_zero()) sink(cur.data(), cur.size(), sum);
+        for (auto& r : runs) std::fclose(r.f);
+    }
+    size_t runs() const { return files_.size(); }
+    size_t spilled() const { return spilled_; }
+    size_t peak() const { return peak_; }
+
+private:
+    size_t acc_bytes() { return acc_.bytes_estimate(); }
+    static void sort_terms(const Terms& t, std::vector<size_t>& order) {
+        std::sort(order.begin(), order.end(), [&](size_t a, size_t b) {
+            return std::lexicographical_compare(t.words.begin() + t.off[a], t.words.begin() + t.off[a + 1],
+                                                t.words.begin() + t.off[b], t.words.begin() + t.off[b + 1]);
+        });
+    }
+    void spill() {
+        Terms t = acc_.take();
+        acc_ = Accumulator(1024);
+        if (t.size() == 0) return;
+        std::vector<size_t> order(t.size());
+        for (size_t i = 0; i < order.size(); ++i) order[i] = i;
+        sort_terms(t, order);
+        std::string path = (std::filesystem::path(dir_) /
+                            ("wolfsymb-run-" + std::to_string((uintptr_t)this) + "-" + std::to_string(files_.size())))
+                               .string();
+        std::FILE* f = std::fopen(path.c_str(), "wb");
+        if (!f) throw UnsupportedDomainError("expand_to_file: cannot write the spill file " + path);
+        files_.push_back(path);
+        for (size_t i : order) {
+            uint32_t n = t.off[i + 1] - t.off[i];
+            std::fwrite(&n, 4, 1, f);
+            std::fwrite(&t.words[t.off[i]], 8, n, f);
+            write_num(f, t.coeff[i].re());
+            write_num(f, t.coeff[i].im());
+        }
+        if (std::fclose(f) != 0) throw UnsupportedDomainError("expand_to_file: writing " + path + " failed (disk full?)");
+        spilled_ += t.size();
+    }
+    Accumulator acc_{1024};
+    size_t limit_, since_ = 0, peak_ = 0, spilled_ = 0;
+    std::string dir_;
+    std::vector<std::string> files_;
+};
+
+SpillResult expand_to_file(const Expr& e, const std::string& path, size_t memory_limit, const std::string& spill_dir,
+                           const std::string& format) {
+    Context* ctx = e.ctx();
+    Expander x(ctx);
+    Spiller sp(memory_limit, spill_dir);
+    std::vector<uint64_t> buf;
+    auto stream_product = [&](const Terms& a, const Terms& b) {
+        const Terms& p = a.size() >= b.size() ? a : b;
+        const Terms& q = a.size() >= b.size() ? b : a;
+        for (size_t i = 0; i < p.size(); ++i) {
+            if ((i & 63) == 0) check_deadline();
+            for (size_t j = 0; j < q.size(); ++j) {
+                merge_monomials(p, i, q, j, buf);
+                sp.add(buf.data(), buf.size(), p.coeff[i] * q.coeff[j]);
+            }
+        }
+    };
+    auto stream_terms = [&](const Terms& t) {
+        for (size_t i = 0; i < t.size(); ++i) sp.add(&t.words[t.off[i]], t.off[i + 1] - t.off[i], t.coeff[i]);
+    };
+    // the last multiplication is the streamed one
+    std::function<void(const Expr&, const Num&)> emit = [&](const Expr& s, const Num& scale_by) {
+        Terms one;
+        one.coeff.push_back(scale_by);
+        one.off.push_back(0);
+        if (s.kind() == Kind::Mul) {
+            auto& m = as<MulNode>(s);
+            std::vector<Terms> fs;
+            for (auto& f : m.factors) fs.push_back(x.from_expr(f));
+            std::sort(fs.begin(), fs.end(), [](const Terms& p, const Terms& q) { return p.size() < q.size(); });
+            Terms left = x.mul(one, x.from_expr(number(ctx, m.coeff)));
+            for (size_t k = 0; k + 1 < fs.size(); ++k) left = x.mul(left, fs[k]);
+            if (fs.empty()) stream_terms(left);
+            else stream_product(left, fs.back());
+        } else if (s.kind() == Kind::Pow && as<PowNode>(s).base.kind() == Kind::Add && is_integer_number(as<PowNode>(s).exp) &&
+                   num_of(as<PowNode>(s).exp).fits_si() && num_of(as<PowNode>(s).exp).get_si() > 1) {
+            long k = num_of(as<PowNode>(s).exp).get_si();
+            Terms b = x.from_expr(as<PowNode>(s).base);
+            Terms left = x.mul(one, x.pow(b, (unsigned long)(k - 1)));
+            stream_product(left, b);
+        } else {
+            stream_terms(x.mul(one, x.from_expr(s)));
+        }
+    };
+    if (e.kind() == Kind::Add) {
+        auto& a = as<AddNode>(e);
+        if (!a.constant.is_zero()) emit(number(ctx, a.constant), Num(1));
+        for (size_t i = 0; i < a.terms.size(); ++i) emit(a.terms[i], a.coeffs[i]);
+    } else {
+        emit(e, Num(1));
+    }
+    std::string tmp = path + ".part";
+    std::ofstream out(tmp, std::ios::binary);
+    if (!out) throw UnsupportedDomainError("expand_to_file: cannot write " + path);
+    SpillResult res;
+    std::vector<Expr> fs;
+    auto& atoms = x.atoms();
+    sp.finish([&](const uint64_t* w, size_t n, const Num& c) {
+        fs.clear();
+        for (size_t k = 0; k < n; ++k) {
+            const Expr& at = atoms[atom_of(w[k])];
+            long ex = exp_of(w[k]);
+            fs.push_back(ex == 1 ? at : wolfsymb::pow(at, number(ctx, Num(ex))));
+        }
+        Expr m = fs.empty() ? ctx->one() : fs.size() == 1 ? fs[0] : wolfsymb::mul(ctx, fs);
+        Expr term = c.is_one() ? m : scale(c, m);
+        out << (format == "mathematica" ? to_mathematica(term) : print_text(term, "surface")) << '\n';
+        ++res.terms;
+    });
+    out.close();
+    if (!out) throw UnsupportedDomainError("expand_to_file: writing " + path + " failed (disk full?)");
+    std::filesystem::rename(tmp, path);
+    res.runs = sp.runs();
+    res.spilled_terms = sp.spilled();
+    res.peak_bytes = sp.peak();
+    res.atoms = atoms.size();
+    return res;
 }
 
 }  // namespace wolfsymb::stream

@@ -398,6 +398,12 @@ Crossover over (Σ aᵢ)^p: streams use less memory from about 64 generators and
 take the 10⁶-term product from 3.1 s to 1.4 s (same digest at 1, 2 and 8 threads). No FORM column (FORM is not
 installed on this machine).
 
+Results larger than memory: `expand_to_file(e, path, memory)` sorts the terms into run files past the limit and
+merges them into a file of one term per line (FORM's sort files). 10⁶ terms through a 64 MB limit: 2.4 s, process
+peak 210 MB, the same sum as in memory when read back (`load_terms`); 10⁷ terms through 256 MB: 25 s, peak 574 MB,
+a 330 MB file. Paging a 10⁶-term sum with `terms(e, offset, limit)` takes 14 µs per page; `collect` over 200,000
+powers 0.5 s.
+
 ## Data import and export (11 December 2026)
 
 `tests/benchmarks/io/bench_io.py --mb 50` (Apple M-series, best of three; MB/s of the encoded size). Python 3.14

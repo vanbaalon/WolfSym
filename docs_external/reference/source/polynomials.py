@@ -309,6 +309,11 @@ ENTRIES = [
               "`DivisionByZeroError`, an expression with denominators raises `UnsupportedDomainError` (use `together`). "
               "The imaginary unit is not supported modulo p.",
               "Large sums (≥ 64 terms) are expanded in parallel on `set_threads(n)` threads with byte-identical results.",
+              "Expressions with 128 or more atoms (symbols, calls, radicals) are expanded through term streams: each "
+              "term stores only its own atoms, so a product over thousands of atoms costs hundreds of bytes per term "
+              "instead of kilobytes (a 10⁶-term product over 2,000 atoms: 3.8 s and 334 MB). Below 128 atoms the dense "
+              "FLINT kernels are faster. The result is the same either way. For results larger than memory see "
+              "`expand_to_file`.",
           ],
           setup=SETUP,
           examples={
@@ -325,7 +330,33 @@ ENTRIES = [
               "Possible issues": ["# raises: modulo p the expression must be a polynomial\nexpand(1/(x + 1), modulus=7)"],
           },
           algorithms=EXPAND_CREDITS,
-          related=["together", "factor", "collect", "is_expanded", "coeff", "Budget"],
+          related=["together", "factor", "collect", "is_expanded", "coeff", "Budget", "expand_to_file"],
+          guides=G),
+
+    entry("expand_to_file", [("expand_to_file(e, path, memory='1GB', format='text')",
+                              "expands e into a file, one term per line, holding at most about `memory` of terms in "
+                              "memory; returns the counts (terms, runs, spilled_terms, peak_bytes, atoms).")],
+          details=[
+              "For expansions larger than memory (FORM's sort files). Terms are collected in a hash table; past the "
+              "limit they are sorted and written to a run file next to `path` (or in `spill_dir`), and the runs are "
+              "merged, equal monomials added, into the output. The run files are removed afterwards.",
+              "`format`: `\"text\"` (FacetIR surface) or `\"mathematica\"` (InputForm). The lines are in the stream's "
+              "monomial order, not canonical order; `load_terms(path)` reads them back as one expression.",
+              "The last multiplication of `e` (or each term of a top-level sum) is the streamed one; its factors are "
+              "expanded in memory first. The limit counts term storage; the process uses somewhat more (10⁷ terms "
+              "with a 256 MB limit: 25 s, 574 MB peak, a 330 MB file).",
+          ],
+          setup=SETUP + "import tempfile, os\npath = os.path.join(tempfile.mkdtemp(), 'terms.txt')\n",
+          examples={"Basic examples": ["r = expand_to_file((x + y + 1)**12 * (x - y), path, memory='1KB')\nr['terms'], r['runs']",
+                                       "load_terms(path) == expand((x + y + 1)**12 * (x - y))"]},
+          related=["expand", "load_terms", "terms"],
+          guides=G),
+
+    entry("load_terms", [("load_terms(path, format='text')", "the sum of the terms in a file written by "
+                                                              "`expand_to_file`, parsed and added in chunks.")],
+          setup=SETUP + "import tempfile, os\npath = os.path.join(tempfile.mkdtemp(), 'terms.txt')\n",
+          examples={"Basic examples": ["expand_to_file((a + b)**4, path)['terms']", "load_terms(path)"]},
+          related=["expand_to_file", "expand"],
           guides=G),
 
     entry("together", [("together(e)", "the canonical rational form: one fraction, numerator and denominator coprime over Q(i)."),

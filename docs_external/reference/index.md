@@ -297,6 +297,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`exp`](exp.md) — the exponential function eᶻ.
 - [`exp_to_trig`](exp_to_trig.md) — exponentials with imaginary exponents combined into cos and sin.
 - [`expand`](expand.md) — distributes products and positive integer powers of sums (over Q(i)).
+- [`expand_to_file`](expand_to_file.md) — expands e into a file, one term per line, holding at most about `memory` of terms in memory; returns the counts (terms, runs, spilled_terms, peak_bytes, atoms).
 - [`expandNumerator`](expandNumerator.md) — e with the numerator of each rational part expanded, denominator kept as is.
 - [`expIntegralEi`](expIntegralEi.md) — the exponential integral Ei(z) = −PV∫_{−z}^∞ e^(−t)/t dt.
 - [`explain`](explain.md) — what an error or message code means: its class, causes, fixes and page.
@@ -584,6 +585,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`live.canvas`](live.canvas.md) — Create bounded named output slots; no worker, browser, server or kernel is started.
 - [`live.start`](live.start.md) — Start an imported function in an owned worker; return a LiveRun handle.
 - [`load`](load.md) — restores an object saved with save.
+- [`load_terms`](load_terms.md) — the sum of the terms in a file written by `expand_to_file`, parsed and added in chunks.
 - [`local`](local.md) — declares names local to the enclosing block, optionally with initial values.
 - [`log`](log.md) — the natural logarithm (principal branch, cut along (−∞, 0]).
 - [`logIntegral`](logIntegral.md) — the logarithmic integral li(z) = Ei(log z) = PV∫₀ᶻ dt/log t.

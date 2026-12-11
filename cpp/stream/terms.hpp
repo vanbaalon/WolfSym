@@ -44,6 +44,7 @@ public:
     Terms add(std::vector<Terms> parts);
     Expr to_expr(const Terms& t) const;
     const StreamStats& stats() const { return stats_; }
+    const std::vector<Expr>& atoms() const { return atoms_; }
     uint32_t atom(const Expr& a);
 
 private:
@@ -58,5 +59,16 @@ private:
 
 // expand() through term streams; stats (if given) receives the counts and the peak term storage.
 Expr stream_expand(const Expr& e, StreamStats* stats = nullptr);
+
+// A4: the expansion written to a file, one term per line ("text": FacetIR surface; "mathematica": InputForm),
+// holding at most about memory_limit bytes of result terms in memory: past it, the terms collected so far are
+// sorted and written to a run file in spill_dir, and the runs are merged (equal monomials added) into the output.
+// The final multiplication of the expression (or each summand of a top-level sum) is the one streamed; its
+// factors are expanded in memory first.
+struct SpillResult {
+    size_t terms = 0, runs = 0, spilled_terms = 0, peak_bytes = 0, atoms = 0;
+};
+SpillResult expand_to_file(const Expr& e, const std::string& path, size_t memory_limit, const std::string& spill_dir,
+                           const std::string& format = "text");
 
 }  // namespace wolfsymb::stream

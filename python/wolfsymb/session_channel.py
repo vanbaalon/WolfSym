@@ -191,9 +191,14 @@ def _run(server, op, req):
     if op == "describe":
         return _summary(_side_value(server, str(req["expr"])))
     if op == "terms":
-        pieces = _pieces(_side_value(server, str(req["expr"])))
+        from . import _core, api
+        v = _side_value(server, str(req["expr"]))
         off, lim = int(req.get("offset", 0)), int(req.get("limit", 20))
         width = int(req.get("max_chars", 2000))
+        if isinstance(v, api.Expr) and v.kind == "add":          # a page without listing every term
+            return {"total": _core.term_count(v), "offset": off,
+                    "items": [_text(x, width)[0] for x in _core.term_slice(v, off, lim)]}
+        pieces = _pieces(v)
         return {"total": len(pieces), "offset": off,
                 "items": [_text(x, width)[0] for x in pieces[off:off + lim]]}
     if op == "value":

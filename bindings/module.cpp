@@ -254,6 +254,21 @@ NB_MODULE(_core, m) {
     m.def("set_threads", &set_threads, nb::arg("n"));
     m.def("version", [] { return std::string(WOLFSYMB_VERSION); });  // the C++ kernel version (CMake project)
     m.def("get_threads", &get_threads);
+    m.def("term_slice", [](const Expr& e, size_t offset, size_t limit) {
+        // terms [offset, offset + limit) of a sum without building the list of all terms (PLAN-V4 §9.3 paging)
+        std::vector<Expr> out;
+        if (e.kind() != Kind::Add) {
+            if (offset == 0 && limit > 0) out.push_back(e);
+            return out;
+        }
+        auto& a = as<AddNode>(e);
+        size_t start = a.constant.is_zero() ? 0 : 1, n = a.terms.size() + start;
+        for (size_t i = offset; i < n && out.size() < limit; ++i) {
+            if (i < start) out.push_back(number(e.ctx(), a.constant));
+            else out.push_back(a.coeffs[i - start].is_one() ? a.terms[i - start] : scale(a.coeffs[i - start], a.terms[i - start]));
+        }
+        return out;
+    }, nb::arg("expr"), nb::arg("offset"), nb::arg("limit"));
     m.def("term_count", [](const Expr& e) -> size_t {
         if (e.kind() != Kind::Add) return 1;
         auto& a = as<AddNode>(e);
@@ -516,6 +531,22 @@ NB_MODULE(_core, m) {
         d["seconds_output"] = st.seconds_output;
         return nb::make_tuple(r, d);
     }, nb::arg("expr"), "expand() through term streams (sparse monomials, hash merging); (result, stats)");
+    m.def("stream_expand_to_file", [](const Expr& e, const std::string& path, size_t memory_limit,
+                                      const std::string& spill_dir, const std::string& format) {
+        stream::SpillResult r;
+        {
+            nb::gil_scoped_release release;
+            InterruptScope interruptible;
+            r = stream::expand_to_file(e, path, memory_limit, spill_dir, format);
+        }
+        nb::dict d;
+        d["terms"] = r.terms;
+        d["runs"] = r.runs;
+        d["spilled_terms"] = r.spilled_terms;
+        d["peak_bytes"] = r.peak_bytes;
+        d["atoms"] = r.atoms;
+        return d;
+    }, nb::arg("expr"), nb::arg("path"), nb::arg("memory_limit"), nb::arg("spill_dir"), nb::arg("format") = "text");
     m.def("is_rational_zero", &is_rational_zero, Release());
     m.def("is_rational_in_symbols", &is_rational_in_symbols);
     m.def("depends_on", &depends_on);

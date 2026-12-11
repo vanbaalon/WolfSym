@@ -4,6 +4,7 @@
 #include "tools/rewrite.hpp"
 
 #include <algorithm>
+#include <unordered_map>
 #include <map>
 
 #include <flint/ulong_extras.h>
@@ -400,9 +401,11 @@ Expr collect_level(const Expr& ex, const std::vector<Expr>& vars, size_t k, cons
             std::vector<Expr> rests;
         };
         std::vector<Group> groups;
+        std::unordered_map<const Node*, size_t> index;   // powers are hash-consed: one lookup per term, not a scan
         auto group_of = [&](const Expr& power) -> Group& {
-            for (auto& g : groups)
-                if (g.power == power) return g;
+            auto it = index.find(power.get());
+            if (it != index.end()) return groups[it->second];
+            index.emplace(power.get(), groups.size());
             groups.push_back(Group{power, Num(0), {}, {}});
             return groups.back();
         };
@@ -460,6 +463,7 @@ Expr collect_level(const Expr& ex, const std::vector<Expr>& vars, size_t k, cons
     std::vector<Expr> terms = ex.kind() == Kind::Add ? args_view(ex) : std::vector<Expr>{ex};
     // exponent -> coefficient parts, ordered by exponent
     std::vector<std::pair<Expr, std::vector<Expr>>> groups;
+    std::unordered_map<const Node*, size_t> gindex;
     std::vector<Expr> fs;
     for (auto& t : terms) {
         check_deadline();
@@ -473,9 +477,13 @@ Expr collect_level(const Expr& ex, const std::vector<Expr>& vars, size_t k, cons
             else rest.push_back(f);
         }
         Expr coef = mul(ctx, rest);
-        auto it = std::find_if(groups.begin(), groups.end(), [&](auto& g) { return g.first == power; });
-        if (it == groups.end()) groups.push_back({power, {coef}});
-        else it->second.push_back(coef);
+        auto it = gindex.find(power.get());
+        if (it == gindex.end()) {
+            gindex.emplace(power.get(), groups.size());
+            groups.push_back({power, {coef}});
+        } else {
+            groups[it->second].second.push_back(coef);
+        }
     }
     std::sort(groups.begin(), groups.end(), [](auto& x, auto& y) { return compare(x.first, y.first) < 0; });
     std::vector<Expr> out;
