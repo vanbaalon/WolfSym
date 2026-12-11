@@ -35,6 +35,7 @@
 #include "io/lower.hpp"
 #include "numeric/eval.hpp"
 #include "poly/poly.hpp"
+#include "stream/terms.hpp"
 #include "integrate/rational.hpp"
 #include "holonomic/sources.hpp"  // HG3 holonomic continuation
 #include "holonomic/pfaffian.hpp"  // HG5 Pfaffian transport, Horn sums
@@ -497,6 +498,24 @@ NB_MODULE(_core, m) {
     m.def("degree", &degree, Release());
     m.def("coefficients", &coefficients, Release());
     m.def("coefficients_rational", &coefficients_rational, Release());
+    m.def("stream_expand", [](const Expr& e) {
+        stream::StreamStats st;
+        Expr r;
+        {
+            nb::gil_scoped_release release;
+            InterruptScope interruptible;
+            r = stream::stream_expand(e, &st);
+        }
+        nb::dict d;
+        d["atoms"] = st.atoms;
+        d["terms"] = st.terms;
+        d["peak_terms"] = st.peak_terms;
+        d["products"] = st.products;
+        d["bytes"] = st.bytes;
+        d["seconds_streams"] = st.seconds_streams;
+        d["seconds_output"] = st.seconds_output;
+        return nb::make_tuple(r, d);
+    }, nb::arg("expr"), "expand() through term streams (sparse monomials, hash merging); (result, stats)");
     m.def("is_rational_zero", &is_rational_zero, Release());
     m.def("is_rational_in_symbols", &is_rational_in_symbols);
     m.def("depends_on", &depends_on);

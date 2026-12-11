@@ -380,6 +380,24 @@ A mixed corpus of 450 indefinite integrals (a seeded sample of an open integrati
 - **Where WolfSymb is ahead.** Median time on the 327 shared answers is 32 ms against 68 ms (definite integrals: 13 ms against 115 ms), and no WolfSymb answer took more than 10 s while 15 of Mathematica's did. Of 413 solved indefinite integrals of real integrands, 58 of Mathematica's contain `I` and 0 of WolfSymb's. WolfSymb solved 5 records Mathematica returned unevaluated or timed out on. Result size on shared answers: median leaf-count ratio 1.00, with 62% within 1.1x and 20 results more than 5x larger (mostly trigonometric integrands with parameters).
 - Of the 132 definite results, 17 come from numerical identification and are flagged "not proved".
 
+## Large sums over many atoms: B10 (11 December 2026)
+
+`tests/benchmarks/b10_terms.py` (PLAN-V4 B10; each case in a fresh process, peak RSS above the interpreter, 8 GB
+guard). Before: `expand()` mapped every atom to a FLINT generator, and dense exponent vectors cost a field per
+generator in every term. After: from 128 generators `expand()` uses term streams (`cpp/stream/terms.cpp`, sparse
+monomials, hash merging, parallel multiplication and output); results are digest-identical.
+
+| Case (10⁶ terms) | Before | After |
+|---|---:|---:|
+| product_f: (Σ f(i) xⁱ)(Σ g(j) yʲ), 2,000 function atoms | over 8 GB (22.5 GB uncapped) | 3.8 s, 334 MB |
+| poly_contrast: the same over 2,000 plain symbols | over 8 GB | 3.6 s, 345 MB |
+| rewrite_ff: f(i) → f(i) + g(i) on 10⁶ terms, then expand | over 8 GB already at 10⁵ | 9.9 s, 1.1 GB |
+| power_atoms, mixed_atoms (6 to 1,000 atoms, few per term) | 0.5 s, 0.8 s | unchanged (dense path) |
+
+Crossover over (Σ aᵢ)^p: streams use less memory from about 64 generators and are as fast from about 256; 8 threads
+take the 10⁶-term product from 3.1 s to 1.4 s (same digest at 1, 2 and 8 threads). No FORM column (FORM is not
+installed on this machine).
+
 ## Data import and export (11 December 2026)
 
 `tests/benchmarks/io/bench_io.py --mb 50` (Apple M-series, best of three; MB/s of the encoded size). Python 3.14

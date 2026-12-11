@@ -15,6 +15,7 @@
 #include "poly/mpoly.hpp"
 #include "poly/verify_build.hpp"
 #include "expr/parallel.hpp"
+#include "stream/terms.hpp"
 
 namespace wolfsymb {
 
@@ -550,14 +551,21 @@ private:
 
 }  // namespace
 
+constexpr size_t kStreamGenerators = 128;
+
 Expr expand(const Expr& e, const Budget& budget) {
     if (e.kind() == Kind::Number || e.kind() == Kind::Symbol || e.kind() == Kind::Constant) return e;
     check_exponents_fit(e);
     if (!needs_expansion(e)) return e;
-    // Large sums: chunks of terms expand in parallel (expansion distributes over sums).
-    if (Expr r = map_sum_parallel(e, [&](const Expr& part) { return expand(part, budget); }, 64)) return r;
     ExprSet gens;
     collect_gens(e, Mode::Laurent, gens);
+    // Many generators: FLINT's dense exponent vectors cost a field per generator in every term (kilobytes per term
+    // over thousands of atoms); term streams store each term's own atoms only. Measured crossover (open-items plan,
+    // A2/A5; tests/benchmarks/b10_terms.py): from 128 generators streams use 2.6x to 65x less memory at 0.7x to 1.4x
+    // the time; below it the dense kernels are faster. A term budget keeps the estimating dense path.
+    if (gens.size() >= kStreamGenerators && budget.max_terms < 0) return stream::stream_expand(e);
+    // Large sums: chunks of terms expand in parallel (expansion distributes over sums).
+    if (Expr r = map_sum_parallel(e, [&](const Expr& part) { return expand(part, budget); }, 64)) return r;
     Expander x(e.ctx(), gens, budget);
     return x.run(e);
 }
