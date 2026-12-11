@@ -95,6 +95,10 @@ WolfSymbRestore["session.pkl"]   (* into a new session, after a restart or a cra
 - Where a long call is: every progress report has `"where"`, the statement being run, the user functions it is
   inside, the innermost script operations (`series`, `expand`, ...), the library frames and the C++ operation
   running now. It is read from the session's frames when asked, so it costs nothing while computing.
+- The session's side channel works while this kernel is blocked: `wolfsymb session PID where | pause | resume |
+  cancel | memo rho | describe 'QmackRules[26]' | terms ... | eval 'Length[QmackRules[26]]' | checkpoint file` from
+  a shell, the MCP tool `session` for agents, and `WolfSymbSession[op, <|...|>]` here between calls;
+  `WolfSymbSessionPID[]` is the pid. See [the CLI](cli.md#session) and [WolfSymb for AI agents](agents.md).
 - `WolfSymbMonitor["status.json"]` makes the session rewrite that file every 2 seconds while it computes, so an
   agent or a shell (`cat status.json`) can see where a call is while this kernel waits for it.
   `"Profile" -> True` also samples every request every 10 ms (measured overhead under 0.1%; 1 ms costs about 2%):

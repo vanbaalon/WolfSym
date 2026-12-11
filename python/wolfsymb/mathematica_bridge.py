@@ -1041,6 +1041,7 @@ class Server:
         import os
         if os.environ.get("WOLFSYMB_STATUS_FILE"):
             self.configure({"status_file": os.environ["WOLFSYMB_STATUS_FILE"]})
+        self._control = None
 
     def send(self, obj: dict) -> None:
         text = json.dumps(obj, ensure_ascii=False)
@@ -1192,6 +1193,82 @@ class Server:
             except OSError:
                 pass
 
+    # ---------------------------------------------------------------- control directory (no stdin needed)
+
+    def _control_setup(self):
+        """Register this server in the control directory and watch it for command files, so that a monitor (an
+        agent, `wolfsymb monitor`) can reach a server whose client is blocked in a long call. Off with
+        WOLFSYMB_CONTROL=0. Files: <pid>.json (registry), <pid>.cmd (a command, JSON), <pid>.reply.json."""
+        import atexit
+        import os
+        import threading
+        import time
+        if os.environ.get("WOLFSYMB_CONTROL", "1") == "0":
+            return
+        d = control_dir()
+        self._control = os.path.join(d, str(os.getpid()))
+        try:
+            with open(self._control + ".json", "w") as f:
+                json.dump({"pid": os.getpid(), "ppid": os.getppid(), "started": time.time(), "cwd": os.getcwd(),
+                           "python": sys.executable, "kind": "mathematica-server"}, f)
+        except OSError:
+            return
+        atexit.register(self._control_cleanup)
+        threading.Thread(target=self._control_loop, name="wolfsymb-control", daemon=True).start()
+        try:
+            from .session_channel import serve_socket
+            serve_socket(self, self._control + ".sock")
+        except OSError:
+            pass                                  # the file channel still works
+
+    def _control_cleanup(self):
+        import os
+        for ext in (".json", ".cmd", ".reply.json", ".status.json", ".sock"):
+            try:
+                os.remove(self._control + ext)
+            except OSError:
+                pass
+
+    def _control_loop(self):
+        import os
+        import time
+        cmd = self._control + ".cmd"
+        while True:
+            time.sleep(0.5)
+            if not os.path.exists(cmd):
+                continue
+            try:
+                taken = cmd + ".taken"
+                os.replace(cmd, taken)
+                text = open(taken).read().strip()
+                os.remove(taken)
+                req = json.loads(text) if text else {"op": "where"}
+                if isinstance(req, str):
+                    req = {"op": req}
+                op = req.get("op", "where")
+                if op == "monitor":            # status file next to the registry, profile optional
+                    req = {"op": "configure", "status_file": self._control + ".status.json",
+                           "status_interval": req.get("interval", self.status_interval),
+                           **({"profile": req["profile"]} if "profile" in req else {})}
+                    op = "configure"
+                if op in ("where", "stats", "configure", "cancel"):
+                    out = self.control({**req, "op": op})
+                else:                              # every side-channel operation (wolfsymb.session_channel)
+                    from .session_channel import dispatch
+                    out = dispatch(self, {**req, "op": op})
+                if op != "stats":
+                    out["stats"] = self.snapshot()
+                    cur = self.current
+                    if cur is not None and cur.get("input"):
+                        out["input"] = cur["input"]
+                out["time"] = time.time()
+                tmp = self._control + ".reply.tmp"
+                with open(tmp, "w") as f:
+                    json.dump(out, f, ensure_ascii=False, indent=1, default=str)
+                os.replace(tmp, self._control + ".reply.json")
+            except Exception:  # noqa: BLE001 - a malformed command must not stop the watcher
+                continue
+
     def configure(self, req: dict) -> dict:
         """{"op": "configure", "status_file": path or null, "status_interval": s, "profile": bool,
         "profile_interval_ms": ms}: the status file (rewritten every status_interval seconds with the snapshot,
@@ -1201,6 +1278,13 @@ class Server:
             self.status_interval = max(0.2, float(req["status_interval"]))
         if "profile" in req:
             self.profiling = bool(req["profile"])
+            cur = self.current
+            if self.profiling and cur is not None and cur.get("profile") is None and cur.get("op") == "eval":
+                cur["profile"] = prof = {}          # profile the running request from now on
+                t = threading.Thread(target=self._profile_loop, args=(cur["stop"], self.profile_interval, prof),
+                                     name="wolfsymb-profile", daemon=True)
+                cur["sampler"] = t
+                t.start()
         if "profile_interval_ms" in req:
             self.profile_interval = max(0.001, float(req["profile_interval_ms"]) / 1000)
         if "status_file" in req:
@@ -1257,6 +1341,12 @@ class Server:
 
     def serve(self, req: dict) -> None:
         import threading
+        if req.get("op") == "side":                 # the side-channel operations, from the client itself
+            from .session_channel import dispatch
+            ans = dispatch(self, dict(req.get("request") or {}))
+            ans["id"] = req.get("id")
+            self.send(ans)
+            return
         import time
         from . import api
         from .errors import OperationAborted, error_payload
@@ -1268,6 +1358,7 @@ class Server:
                         "input": str(req.get("input", ""))[:300] or None}
         beat = float(req.get("heartbeat") or 0)
         stop = threading.Event()
+        self.current["stop"] = stop
 
         def pulse():
             while not stop.wait(beat):
@@ -1297,12 +1388,17 @@ class Server:
                 ticker.join()
             if sampler:
                 sampler.join()
+            late = self.current.get("sampler") if self.current else None
+            if late is not None:
+                late.join()
+            last_profile = self.current.get("profile") if self.current else None
             self.current = None
             self.served += 1
         cur_stats = {"wall_s": round(time.monotonic() - started, 6), "cpu_s": round(time.process_time() - cpu0, 6),
                      "rss_after": api.resident_memory(), "peak_rss": _peak_rss()}
         if isinstance(reply, dict):
             reply["stats"] = cur_stats
+            prof = prof if prof is not None else last_profile
             if prof is not None:
                 reply["profile"] = self._profile_summary(prof, self.profile_interval)
         if not reply.get("ok") and controller.requested:
@@ -1323,6 +1419,114 @@ class Server:
             self.serve(req)
 
 
+def control_dir() -> str:
+    """The directory where servers register and take commands: WOLFSYMB_CONTROL_DIR, else <tmp>/wolfsymb-<uid>
+    (private to the user)."""
+    import os
+    d = os.environ.get("WOLFSYMB_CONTROL_DIR") or os.path.join(tempfile.gettempdir(), f"wolfsymb-{os.getuid()}")
+    os.makedirs(d, mode=0o700, exist_ok=True)
+    return d
+
+
 def main(argv=None) -> int:
     """wolfsymb mathematica-server: JSON requests on stdin, one reply line each (see Server)."""
-    return Server().run()
+    server = Server()
+    server._control_setup()
+    return server.run()
+
+
+def monitor_main(argv=None) -> int:
+    """wolfsymb monitor: the running WolfSymb servers and where each one is, without touching their clients.
+
+        wolfsymb monitor                       every server: pid, busy request, elapsed, where
+        wolfsymb monitor PID                   one server, in full (JSON)
+        wolfsymb monitor PID --profile on      sample a profile from now on (also of the running request); off
+        wolfsymb monitor PID --watch 5         every 5 seconds until interrupted
+        wolfsymb monitor PID --status-file     rewrite <control dir>/PID.status.json every 2 s from now on
+        wolfsymb monitor PID --cancel          cancel the running request (the session keeps its state)
+    """
+    import argparse
+    import os
+    import time
+    ap = argparse.ArgumentParser(prog="wolfsymb monitor", description=monitor_main.__doc__.split("\n")[0])
+    ap.add_argument("pid", nargs="?", type=int)
+    ap.add_argument("--profile", choices=["on", "off"])
+    ap.add_argument("--watch", type=float, metavar="SECONDS")
+    ap.add_argument("--status-file", action="store_true")
+    ap.add_argument("--cancel", action="store_true")
+    ap.add_argument("--timeout", type=float, default=5.0)
+    a = ap.parse_args(argv)
+    d = control_dir()
+
+    def alive(pid):
+        try:
+            os.kill(pid, 0)
+            return True
+        except OSError:
+            return False
+
+    def ask(pid, req):
+        base = os.path.join(d, str(pid))
+        reply = base + ".reply.json"
+        before = os.path.getmtime(reply) if os.path.exists(reply) else 0
+        with open(base + ".cmd.tmp", "w") as f:
+            json.dump(req, f)
+        os.replace(base + ".cmd.tmp", base + ".cmd")
+        end = time.time() + a.timeout
+        while time.time() < end:
+            if os.path.exists(reply) and os.path.getmtime(reply) > before:
+                try:
+                    return json.load(open(reply))
+                except ValueError:
+                    pass
+            time.sleep(0.1)
+        return {"ok": False, "error": {"message": "no answer (the server may be stuck in a long Python step)"}}
+
+    servers = []
+    for name in sorted(os.listdir(d)):
+        if name.endswith(".json") and name[:-5].isdigit():
+            pid = int(name[:-5])
+            if alive(pid):
+                servers.append(pid)
+            else:
+                for ext in (".json", ".cmd", ".reply.json", ".status.json"):
+                    try:
+                        os.remove(os.path.join(d, f"{pid}{ext}"))
+                    except OSError:
+                        pass
+    if a.pid is None:
+        if not servers:
+            print(f"no WolfSymb servers registered in {d}")
+            return 0
+        for pid in servers:
+            r = ask(pid, {"op": "where"})
+            st, w = r.get("stats", {}), r.get("output") or {}
+            busy = st.get("busy")
+            line = f"{pid}: " + (f"busy {st.get('elapsed', 0):.0f} s, {st.get('rss', 0) / 2**30:.2f} GB" if busy
+                                 else f"idle, {st.get('requests', 0)} requests served")
+            if busy:
+                line += "  " + " » ".join(w.get("functions") or []) + ("  in " + " » ".join(w["operations"])
+                                                                       if w.get("operations") else "")
+                if w.get("native"):
+                    line += f"  [{w['native']}]"
+            print(line)
+        return 0
+    if a.pid not in servers:
+        print(f"no WolfSymb server {a.pid} in {d}; running: {servers}")
+        return 1
+    if a.cancel:
+        print(json.dumps(ask(a.pid, {"op": "cancel"}), indent=1))
+        return 0
+    if a.profile or a.status_file:
+        req = {"op": "monitor" if a.status_file else "configure"}
+        if a.profile:
+            req["profile"] = a.profile == "on"
+        r = ask(a.pid, req)
+        print(json.dumps(r.get("output"), indent=1))
+        if a.status_file:
+            print(f"status file: {os.path.join(d, str(a.pid))}.status.json")
+    while True:
+        print(json.dumps(ask(a.pid, {"op": "where"}), indent=1, ensure_ascii=False))
+        if not a.watch:
+            return 0
+        time.sleep(a.watch)

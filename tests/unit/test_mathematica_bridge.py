@@ -411,3 +411,66 @@ def test_where_profile_and_status_file(tmp_path):
     assert reply["profile"]["functions"][0][0] == "slow"
     doc = json.loads(status.read_text())
     assert doc["busy"] == 2 and doc["where"]["functions"] and doc["input"].startswith("slow[")
+
+
+def test_side_channel(tmp_path, monkeypatch):
+    """The session's side channel (wolfsymb.session_channel) on its socket, while a request runs: where, memo,
+    describe, terms, eval beside the call, pause/resume, checkpoint, agent tool, and the file fallback."""
+    import io
+    import os
+    import threading
+    import time
+    from wolfsymb import session_channel as sc
+    from wolfsymb.mathematica_bridge import Server
+
+    import shutil
+    import tempfile
+    short = tempfile.mkdtemp(prefix="wsc")          # Unix socket paths are limited to about 100 bytes
+    monkeypatch.setenv("WOLFSYMB_CONTROL_DIR", short)
+    server = Server(out=io.StringIO())
+    server._control_setup()
+    pid = os.getpid()
+    feed = threading.Event()
+
+    def requests():
+        yield json.dumps({"id": 1, "op": "eval", "input": "g[n_] := g[n] = Expand[(1 + x)^n]; g[30]; 1"}) + "\n"
+        yield json.dumps({"id": 2, "op": "eval", "input":
+                          "slow[n_, k_] := Length[Expand[(a + b + c + d)^n]]; Do[slow[40 + Mod[k, 20], k], {k, 1, 100000}]; 1"}) + "\n"
+        feed.wait(60)
+        yield json.dumps({"op": "quit"}) + "\n"
+
+    t = threading.Thread(target=server.run, args=(requests(),))
+    t.start()
+    try:
+        time.sleep(1.5)
+        assert [s["pid"] for s in sc.list_sessions()] == [pid]
+        w = sc.request(pid, {"op": "where"})["output"]
+        assert w["functions"] and w["functions"][-1].startswith("slow[")
+        memo = sc.request(pid, {"op": "memo", "name": "g"})["output"]
+        assert memo["entries"] == 1 and memo["shown"][0]["args"] == "g[30]"
+        d = sc.request(pid, {"op": "describe", "expr": "g[30]"})["output"]
+        assert d["kind"] == "add" and d["terms"] == 31
+        page = sc.request(pid, {"op": "terms", "expr": "g[30]", "offset": 0, "limit": 2})["output"]
+        assert page["total"] == 31 and page["items"] == ["1", "x^30"]
+        assert sc.request(pid, {"op": "eval", "input": "Coefficient[g[30], x, 15]"})["output"]["text"] == "155117520"
+        cmp = sc.request(pid, {"op": "compare", "a": "g[30]", "b": "g[30] - x^30"})["output"]
+        assert cmp["only_in_a"] == 1 and cmp["difference_is_zero"] is False
+        assert sc.request(pid, {"op": "pause"})["output"]["paused"]
+        c1 = sc.request(pid, {"op": "stats"})["output"]["cpu"]
+        time.sleep(1.0)
+        c2 = sc.request(pid, {"op": "stats"})["output"]["cpu"]
+        assert c2 - c1 < 0.3                       # paused: the request does not compute
+        sc.request(pid, {"op": "resume"})
+        ck = sc.request(pid, {"op": "checkpoint", "path": str(tmp_path / "ck.pkl")})["output"]
+        assert ck["busy"] == 2 and (tmp_path / "ck.pkl").stat().st_size > 0
+        assert "integrate" in sc.request(pid, {"op": "tool", "name": "spec", "arguments": {"name": "Integrate"}}
+                                         )["output"]["content"][0]["text"]
+        assert os.path.exists(os.path.join(short, f"{pid}.sock"))
+        os.remove(os.path.join(short, f"{pid}.sock"))   # the file channel answers too
+        assert sc.request(pid, {"op": "where"}, timeout=10)["output"]["functions"]
+        sc._file_request(pid, {"op": "cancel"}, 10)
+    finally:
+        feed.set()
+        t.join(60)
+        shutil.rmtree(short, ignore_errors=True)
+    assert not t.is_alive()

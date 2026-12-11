@@ -14,6 +14,8 @@ error or an error that stopped a script.
 | [`wolfsymb explain CODE`](#help-and-explain) | what an error or message code means |
 | [`wolfsymb convert FILE.m`](#convert) | Mathematica code or a `.nb` notebook to a `.ws` script |
 | [`wolfsymb mathematica-server`](#mathematica-server) | the session behind the Mathematica package |
+| [`wolfsymb session list`, `wolfsymb session PID OP`](#session) | the side channel of running sessions: where, pause, inspect, evaluate beside a call |
+| [`wolfsymb monitor`](#session) | a short overview of running sessions; status file and profile switches |
 | [`wolfsymb describe-api`, `digest`, `mcp`](#agent-interface) | the API index, the compact digest, the MCP server |
 
 ## run
@@ -144,6 +146,38 @@ wolfsymb mathematica-server
 
 The JSON-lines session used by `mathematica/WolfSymb.wl`: one request per line on standard input, one reply
 per line. The protocol is described in [WolfSymb in Mathematica](mathematica.md#the-session).
+
+## session
+
+```sh
+wolfsymb session list                                 # running sessions: busy or idle, where, memory
+wolfsymb session PID where                            # statement, user functions, operations, C++ call
+wolfsymb session PID pause                            # at the next statement, function call or evaluation step
+wolfsymb session PID resume
+wolfsymb session PID cancel                           # the session keeps its definitions and memo values
+wolfsymb session PID profile on                       # sample from now on, also the running call
+wolfsymb session PID monitor --interval 2             # rewrite <control dir>/PID.status.json
+wolfsymb session PID definitions
+wolfsymb session PID memo rho                         # arguments already computed, with sizes
+wolfsymb session PID describe 'QmackRules[26]'        # kind, terms, leaf count, bytes, symbols, preview
+wolfsymb session PID terms 'QmackRules[26]' --offset 0 --limit 5
+wolfsymb session PID value 'rho[26, 1, 6, tsubL[26]]' --max-chars 2000
+wolfsymb session PID compare 'a' 'b'                  # terms only in a, only in b, a - b == 0?
+wolfsymb session PID eval 'Length[QmackRules[26]]'    # Mathematica input beside the running call
+wolfsymb session PID checkpoint state.pkl             # save now; WolfSymbRestore reads it
+wolfsymb session PID tool spec name=Integrate         # the agent tools: search, spec, check, explain, run
+wolfsymb session PID ops                              # all operations; --json prints raw answers
+```
+
+Every `wolfsymb mathematica-server` registers in a private control directory (`WOLFSYMB_CONTROL_DIR`, default
+`<tmp>/wolfsymb-<uid>`) and listens on a Unix socket `PID.sock` there; a session that has no socket (an older
+server, or a directory path longer than the 100-byte socket limit) is reached through command files instead.
+These operations work while the session's own client, a Mathematica kernel, is blocked in a long call, and they
+are the MCP tool `session` and `WolfSymbSession[op, <|...|>]` in Mathematica. Evaluations on the side channel see
+the session's definitions and values; they are meant for reading (they may add memo values, they never pause).
+`pause` checks a flag at each statement, user-function call and evaluation step (measured cost about 0.5%); a
+single long kernel operation finishes before the pause takes effect. `wolfsymb monitor` is the older short form
+(`--profile on|off`, `--status-file`, `--cancel`, `--watch SECONDS`).
 
 ## Agent interface
 

@@ -487,6 +487,45 @@ def _rotate(e, r):
 
 # ---------------------------------------------------------------- the interpreter
 
+# Pause point of the session side channel (wolfsymb.mathematica_bridge): when PAUSED is set, the interpreter waits
+# at the next user-function call or statement. Checking a module flag costs a few nanoseconds per call.
+PAUSED = False
+_RESUME = None
+
+
+def pause(on: bool = True) -> None:
+    """Pause (on) or resume the interpreters of this process at their next statement or user-function call."""
+    global PAUSED, _RESUME
+    import threading
+    if _RESUME is None:
+        _RESUME = threading.Event()
+    if on:
+        _RESUME.clear()
+        PAUSED = True
+    else:
+        PAUSED = False
+        _RESUME.set()
+
+
+_EXEMPT = None
+
+
+def pause_exempt():
+    """Mark the calling thread as never paused (the side channel's own evaluations)."""
+    global _EXEMPT
+    import threading
+    if _EXEMPT is None:
+        _EXEMPT = threading.local()
+    _EXEMPT.on = True
+
+
+def _pause_wait() -> None:
+    if _EXEMPT is not None and getattr(_EXEMPT, "on", False):
+        return
+    while PAUSED and _RESUME is not None:
+        _RESUME.wait(0.5)       # releases the GIL; side-channel threads keep working
+
+
 class Interpreter:
     def __init__(self, out=None, echo: bool = True, trace: bool = False, keep_going: bool = False,
                  strict: bool = False):
@@ -714,6 +753,8 @@ class Interpreter:
         return "\n".join(["names:"] + rows)
 
     def statement(self, t, src: str):
+        if PAUSED:
+            _pause_wait()
         if "atom" in t and t["atom"] == "str":
             self.emit(t["value"])
             self.report.append(("text", t["value"]))
@@ -1193,6 +1234,8 @@ class Interpreter:
         return self._eval(t, env)
 
     def _eval(self, t, env):
+        if PAUSED:
+            _pause_wait()
         if hasattr(_core, "check_abort"):
             api.check_abort()
         if "atom" in t:
@@ -1282,6 +1325,8 @@ class Interpreter:
         return _sp_assuming(self, [cond, inner], env, {})
 
     def apply(self, f, vals, name="function"):
+        if PAUSED:
+            _pause_wait()
         if isinstance(f, UserFunction):
             if len(vals) != len(f.params) or f.placeholder:
                 if len(vals) in f.others:
@@ -4490,6 +4535,12 @@ def main(argv=None) -> int:
     if argv and argv[0] == "mathematica-server":
         from .mathematica_bridge import main as bridge_main
         return bridge_main(argv[1:])
+    if argv and argv[0] == "monitor":
+        from .mathematica_bridge import monitor_main
+        return monitor_main(argv[1:])
+    if argv and argv[0] == "session":
+        from .session_channel import main as session_main
+        return session_main(argv[1:])
     if argv and argv[0] in ("describe-api", "digest", "mcp"):
         from .agent import main as agent_main
         return agent_main(argv)

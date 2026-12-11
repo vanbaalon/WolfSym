@@ -426,6 +426,38 @@ def _tool_explain(args: dict) -> dict:
     return _ok({"text": text, "entry": entry}, text)
 
 
+def _tool_session(args: dict) -> dict:
+    """The side channel of running sessions (wolfsymb.session_channel)."""
+    from . import session_channel as sc
+    action = args.get("action", "list")
+    if action == "list":
+        rows = []
+        for info in sc.list_sessions():
+            try:
+                st = sc.request(info["pid"], {"op": "stats"}, timeout=5).get("output") or {}
+                w = sc.request(info["pid"], {"op": "where"}, timeout=5).get("output") if st.get("busy") else None
+            except (OSError, TimeoutError, ValueError) as ex:
+                st, w = {"error": str(ex)}, None
+            rows.append({"pid": info["pid"], "started": info.get("started"), "cwd": info.get("cwd"), "stats": st,
+                         "where": w})
+        return _ok({"sessions": rows})
+    sessions = [i["pid"] for i in sc.list_sessions()]
+    pid = args.get("pid")
+    if pid is None:
+        if len(sessions) != 1:
+            return _error_result("E_USAGE", f"give pid: running sessions are {sessions}")
+        pid = sessions[0]
+    if pid not in sessions:
+        return _error_result("E_USAGE", f"no session {pid}; running: {sessions}")
+    req = {k: v for k, v in args.items() if k not in ("action", "pid")}
+    req["op"] = action
+    ans = sc.request(int(pid), req)
+    if not ans.get("ok"):
+        e = ans.get("error") or {}
+        return _error_result(e.get("code", "E_SESSION"), e.get("message", "failed"))
+    return _ok(ans.get("output"))
+
+
 TOOLS = {
     "search": {
         "description": "Find WolfSymb functions. 'query' is plain words (\"elliptic integral\", \"partial fractions\") ranked by "
@@ -469,6 +501,25 @@ TOOLS = {
         "inputSchema": {"type": "object", "properties": {"code": {"type": "string", "description": "e.g. E_ARITY or General::spell1"}},
                         "required": ["code"]},
         "fn": _tool_explain},
+    "session": {
+        "description": "Work with a running WolfSymb session (the one behind the Mathematica package, even while its "
+                       "Mathematica kernel is blocked in a long call). action: list (sessions, busy or idle, and where), "
+                       "where (statement, user functions, operations, C++ call), stats, pause, resume, cancel (keeps the "
+                       "session), profile (on: bool), monitor (status file), definitions, memo (name: computed arguments "
+                       "and sizes), describe (expr: Mathematica text of a session value, summarised), terms (expr, "
+                       "offset, limit: page through a sum or list), value (expr, max_chars), compare (a, b), eval (input: "
+                       "Mathematica, beside the running call, sees its definitions), checkpoint (path), ops. pid may be "
+                       "omitted when one session runs.",
+        "inputSchema": {"type": "object", "properties": {
+            "action": {"type": "string", "description": "list, where, stats, pause, resume, cancel, profile, monitor, "
+                                                         "definitions, memo, describe, terms, value, compare, eval, "
+                                                         "checkpoint, ops", "default": "list"},
+            "pid": {"type": "integer", "description": "the session (wolfsymb mathematica-server process id)"},
+            "expr": {"type": "string"}, "name": {"type": "string"}, "input": {"type": "string"},
+            "a": {"type": "string"}, "b": {"type": "string"}, "path": {"type": "string"},
+            "on": {"type": "boolean"}, "offset": {"type": "integer"}, "limit": {"type": "integer"},
+            "max_chars": {"type": "integer"}, "seconds": {"type": "number"}}},
+        "fn": _tool_session},
 }
 
 

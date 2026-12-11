@@ -47,6 +47,8 @@ WolfSymbTransfer::usage = "WolfSymbTransfer[f] or WolfSymbTransfer[{f, g, ...}] 
 WolfSymbMonitor::usage = "WolfSymbMonitor[file] makes the session write, every 2 seconds while it computes, a JSON status file: elapsed time, memory, where the computation is (\"where\": the statement, the user functions it is inside, the script operations, the library frames and the C++ operation) and the profile so far; an agent or a shell can read it while this kernel waits (cat file). Options \"Interval\" -> s, \"Profile\" -> True (sample a profile of every request every 10 ms: under 0.1% slower; WolfSymbLastProfile[] gives it). WolfSymbMonitor[None] stops writing; WolfSymbMonitor[] is the current setting.";
 WolfSymbLastProfile::usage = "WolfSymbLastProfile[] is the sampled profile of the last request when profiling is on (WolfSymbMonitor[..., \"Profile\" -> True]): the fraction of samples per user function (innermost, and \"inclusive\"), per script operation, per library frame and per C++ operation.";
 $WolfSymbStatusFile::usage = "$WolfSymbStatusFile (default None): a file the session writes its status to (see WolfSymbMonitor), set when the session starts.";
+WolfSymbSession::usage = "WolfSymbSession[op, <|args|>] calls the session's side channel from Mathematica between calls (the same operations an agent or `wolfsymb session PID op` reaches while a call runs): \"definitions\", \"memo\" (<|\"name\" -> \"rho\"|>), \"describe\", \"terms\", \"value\" (<|\"expr\" -> \"QmackRules[26]\"|>), \"compare\" (<|\"a\", \"b\"|>), \"eval\", \"checkpoint\" (<|\"path\"|>), \"where\", \"stats\", \"profile\", \"tool\" (<|\"name\" -> \"spec\", \"arguments\" -> <|\"name\" -> \"Integrate\"|>|>), \"ops\". WolfSymbSessionPID[] is the process id to give an agent.";
+WolfSymbSessionPID::usage = "WolfSymbSessionPID[] is the process id of the WolfSymb session (for `wolfsymb session PID ...` or the MCP tool session).";
 WolfSymbLastStats::usage = "WolfSymbLastStats[] is the cost of the last WolfSymb request: <|\"wall_s\", \"cpu_s\", \"peak_rss\", \"rss_after\" (bytes)|>.";
 WolfSymbRestart::usage = "WolfSymbRestart[] restarts the WolfSymb session and keeps its definitions, values and memo tables (saved to a temporary file and restored): a fresh process, the same state.";
 WolfSymbStatus::usage = "WolfSymbStatus[] is the state of the WolfSymb session: <|\"busy\" (the id of the running request or Null), \"rss\", \"peak_rss\" (bytes), \"requests\", \"definitions\", and for a running request \"elapsed\", \"cpu\" and \"stack\" (the user functions it is in)|>.";
@@ -666,6 +668,9 @@ WolfSymbRestore[file_String] := If[!FileExistsQ[file], Message[WolfSymb::nofile,
   output[request[<|"op" -> "restore", "path" -> ExpandFileName[file]|>]]];
 
 WolfSymbLastStats[] := $lastStats;
+
+WolfSymbSession[op_String, args_Association : <||>] := output[request[<|"op" -> "side", "request" -> Join[args, <|"op" -> op|>]|>]];
+WolfSymbSessionPID[] := If[running[], Replace[Quiet@$proc["PID"], Except[_Integer] :> Lookup[First[$proc], "PID", Missing["Unknown"]]], Missing["NotStarted"]];
 WolfSymbLastProfile[] := $lastProfile;
 
 Options[WolfSymbMonitor] = {"Interval" -> 2, "Profile" -> Automatic};

@@ -54,7 +54,7 @@ def test_mcp_handshake_and_tools():
     assert r[1]["result"]["protocolVersion"] == "2025-06-18" and "tools" in r[1]["result"]["capabilities"]
     assert r[2]["result"] == {} and len(r) == 4          # the notification gets no reply
     tools = {t["name"]: t for t in r[3]["result"]["tools"]}
-    assert set(tools) == {"search", "spec", "run", "check", "explain"}
+    assert set(tools) == {"search", "spec", "run", "check", "explain", "session"}
     assert all(t["inputSchema"]["type"] == "object" and t["description"] for t in tools.values())
     assert r[4]["error"]["code"] == -32601
     old = rpc({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2024-11-05"}})
