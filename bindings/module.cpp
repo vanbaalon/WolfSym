@@ -37,6 +37,7 @@
 #include "poly/poly.hpp"
 #include "stream/terms.hpp"
 #include "dirac/trace.hpp"
+#include "manybody/wick.hpp"
 #include "integrate/rational.hpp"
 #include "holonomic/sources.hpp"  // HG3 holonomic continuation
 #include "holonomic/pfaffian.hpp"  // HG5 Pfaffian transport, Horn sums
@@ -269,6 +270,79 @@ NB_MODULE(_core, m) {
         }
         return nb::make_tuple(r, dirac::last_matchings());
     }, nb::arg("labels"), nb::arg("momentum"), nb::arg("D"), nb::arg("trace_norm"));
+    // Fermi-vacuum Wick contractions (flagship F4): plain integer data in and out; python/wolfsymb/manybody.py
+    // builds the products and the expressions.
+    using WickFactor = std::pair<uint32_t, std::vector<uint32_t>>;
+    using WickProduct = std::tuple<long, unsigned long, std::vector<WickFactor>,
+                                   std::vector<std::vector<std::pair<bool, uint32_t>>>, int, std::vector<int>>;
+    using WickSym = std::vector<std::vector<std::pair<std::vector<uint32_t>, int>>>;
+    auto wick_problem = [](const std::vector<int>& spaces, const std::vector<bool>& external, const WickSym& symmetry,
+                           const std::vector<uint32_t>& pool_occ, const std::vector<uint32_t>& pool_vir) {
+        if (spaces.size() != external.size()) throw UnsupportedDomainError("wick: spaces and external flags differ in length");
+        manybody::Problem P;
+        for (int s : spaces) P.space.push_back(s ? manybody::Space::Virtual : manybody::Space::Occupied);
+        for (bool e : external) P.external.push_back(e ? 1 : 0);
+        for (const auto& group : symmetry) {
+            std::vector<manybody::SignedPerm> g;
+            for (const auto& [perm, sign] : group) g.push_back({perm, sign});
+            P.symmetry.push_back(std::move(g));
+        }
+        P.pool[0] = pool_occ;
+        P.pool[1] = pool_vir;
+        return P;
+    };
+    auto wick_out = [](const std::vector<manybody::Term>& terms) {
+        std::vector<std::pair<std::string, std::vector<WickFactor>>> out;
+        for (const auto& t : terms) {
+            std::vector<WickFactor> fs;
+            for (const auto& f : t.factors) fs.push_back({f.tensor, f.labels});
+            out.push_back({t.coeff.to_string(), std::move(fs)});
+        }
+        return out;
+    };
+    m.def("wick_vacuum", [wick_problem, wick_out](const std::vector<int>& spaces, const std::vector<bool>& external,
+                                                  const WickSym& symmetry, const std::vector<uint32_t>& pool_occ,
+                                                  const std::vector<uint32_t>& pool_vir,
+                                                  const std::vector<WickProduct>& products) {
+        manybody::Problem P = wick_problem(spaces, external, symmetry, pool_occ, pool_vir);
+        std::vector<manybody::Product> prs;
+        for (const auto& [num, den, factors, groups, hub, need] : products) {
+            manybody::Product pr;
+            pr.coeff = Num(num, den);
+            for (const auto& [t, l] : factors) pr.factors.push_back({t, l});
+            for (const auto& g : groups) {
+                std::vector<manybody::Op> ops;
+                for (const auto& [d, l] : g) ops.push_back({d, l});
+                pr.groups.push_back(std::move(ops));
+            }
+            pr.hub = hub;
+            pr.need = need;
+            prs.push_back(std::move(pr));
+        }
+        std::vector<manybody::Term> terms;
+        manybody::Stats st;
+        {
+            nb::gil_scoped_release release;
+            InterruptScope interruptible;
+            terms = manybody::vacuum_expectation(P, prs, &st);
+        }
+        return nb::make_tuple(wick_out(terms), st.contractions);
+    }, nb::arg("spaces"), nb::arg("external"), nb::arg("symmetry"), nb::arg("pool_occ"), nb::arg("pool_vir"),
+       nb::arg("products"));
+    m.def("wick_canonicalize", [wick_problem, wick_out](const std::vector<int>& spaces, const std::vector<bool>& external,
+                                                        const WickSym& symmetry, const std::vector<uint32_t>& pool_occ,
+                                                        const std::vector<uint32_t>& pool_vir,
+                                                        const std::vector<std::tuple<long, unsigned long, std::vector<WickFactor>>>& terms) {
+        manybody::Problem P = wick_problem(spaces, external, symmetry, pool_occ, pool_vir);
+        std::vector<manybody::Term> ts;
+        for (const auto& [num, den, factors] : terms) {
+            manybody::Term t{Num(num, den), {}};
+            for (const auto& [f, l] : factors) t.factors.push_back({f, l});
+            ts.push_back(std::move(t));
+        }
+        return wick_out(manybody::canonicalize(P, ts));
+    }, nb::arg("spaces"), nb::arg("external"), nb::arg("symmetry"), nb::arg("pool_occ"), nb::arg("pool_vir"),
+       nb::arg("terms"));
     m.def("term_slice", [](const Expr& e, size_t offset, size_t limit) {
         // terms [offset, offset + limit) of a sum without building the list of all terms (PLAN-V4 §9.3 paging)
         std::vector<Expr> out;

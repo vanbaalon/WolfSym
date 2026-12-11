@@ -41,6 +41,7 @@ hypergeometric-visual: Hypergeometric functions: fast batches, plots and visual 
 integration: Integration, summation and elliptic integrals
 legendre: Legendre functions
 live-output: Live calculation output
+manybody: Coupled-cluster equations (Wick's theorem)
 mathematica-compatibility: Mathematica compatibility
 multiloop: Multiloop Feynman integrals
 number-fields: Number fields and factoring over extensions

@@ -24,6 +24,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [Integration, summation and elliptic integrals](guide-integration.md) — Antiderivatives, definite integrals and sums in closed form, exact where possible and always checked: an
 - [Legendre functions](guide-legendre.md) — The Legendre functions of the first and second kind P and Q, plain and associated, as heads with
 - [Live calculation output](guide-live-output.md) — Bounded output for ordinary functions: progress, metrics, curves and portable figures. Python and script callers share the same state; controls and numerical job ownership are not implemented in N1. N2 adds imported worker functions, checkpoint controls and an explicit local-browser bridge; native Wolfbook controls remain unsupported.
+- [Coupled-cluster equations (Wick's theorem)](guide-manybody.md) — `cc_equations` (script `ccEquations`) derives the spin-orbital CCSD (or CCD) energy and amplitude residuals over a
 - [Mathematica compatibility](guide-mathematica-compatibility.md) — Convert reviewed InputForm tasks with explicit semantic diagnostics. Conversion, execution and mathematical validation are separate outcomes.
 - [Exact matrices and sparse coefficient systems](guide-exact-matrices.md) — Exact Q(i)(parameters) matrix adapters with direct FLINT rational matrix operations and the existing modular, Dixon, interpolation and elimination engines. Generic results retain sufficient domain conditions; no numerical rank or spectral approximations.
 - [Simplification modulo equations and zero recognition](guide-simplification-modulo-zero.md) — simplify_modulo reduces an expression by the Groebner basis of equation assumptions (trigonometric and exponential atoms become polynomial variables); is_zero and the script functions isZero and equivalent decide whether a constant or expression is zero by an exact ladder and never answer True from numerics alone.
@@ -143,6 +144,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`carlsonRF`](carlsonRF.md) — Carlson's R_F = ½∫₀^∞ dt/√((t+x)(t+y)(t+z)).
 - [`cases`](cases.md) — the elements of list that match pattern.
 - [`Catalan`](Catalan.md) — Catalan's constant G = β(2) = Σ (−1)^k/(2k + 1)² = 0.9159655941…
+- [`ccEquations`](ccEquations.md) — list(energy, singles residual, doubles residual) in a script; ccEquations("CCD") gives list(energy, doubles residual).
 - [`changeCoordinates`](changeCoordinates.md) — the metric g in new coordinates y, given the old coordinates as functions of the new.
 - [`chebyshev_t`](chebyshev_t.md) — Exact Chebyshev polynomial T_n(x).
 - [`chebyshev_u`](chebyshev_u.md) — Exact Chebyshev polynomial U_n(x).
@@ -595,6 +597,9 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`lookup`](lookup.md) — the value of key in the association a (Missing["KeyAbsent", key] if absent).
 - [`lower`](lower.md) — T with all its indices lowered with g_ab.
 - [`lt`](lt.md) — a < b for real values.
+- [`manybody.cc_canonicalize`](manybody.cc_canonicalize.md) — the canonical form of terms in f, v, t1, t2: summed indices renamed, tensor symmetries applied, equal terms merged.
+- [`manybody.cc_equations`](manybody.cc_equations.md) — the coupled-cluster energy and residuals: a dict 'energy', 't1' (CCSD only), 't2' of WickResult.
+- [`manybody.cc_evaluate`](manybody.cc_evaluate.md) — the numeric value of a residual for numpy arrays f, v (all orbitals, occupied first), t1 (nv × no) and t2 (nv × nv × no × no).
 - [`map`](map.md) — the list {f(e1), f(e2), ...}.
 - [`mapApply`](mapApply.md) — f applied to the elements of each sublist: {f(x1, x2, ...), ...}.
 - [`mapAt`](mapAt.md) — list with f applied to its k-th element (negative k counts from the end).

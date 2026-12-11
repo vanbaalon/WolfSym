@@ -404,6 +404,19 @@ peak 210 MB, the same sum as in memory when read back (`load_terms`); 10⁷ term
 a 330 MB file. Paging a 10⁶-term sum with `terms(e, offset, limit)` takes 14 µs per page; `collect` over 200,000
 powers 0.5 s.
 
+## Coupled-cluster equations: F4 (11 December 2026)
+
+`cc_equations` (wolfsymb.manybody, C++ kernel `cpp/manybody/wick.cpp`) against SymPy 1.14 `sympy.physics.secondquant`
+(the coupled-cluster example of its documentation), same machine, best of three. Both give the same terms after
+canonical relabelling (tests/golden/test_flagship_f4.py), and an exact Fock-space computation confirms them.
+
+| Equations | Terms (energy, singles, doubles) | Full contractions | WolfSymb | SymPy |
+|---|---|---:|---:|---:|
+| CCD | 1, –, 18 | 648 | 0.09 s | |
+| CCSD | 3, 14, 63 | 1,538 | 0.14 s | 8.1 s |
+
+No SeQuant or pdaggerq column: neither is installed on this machine.
+
 ## Data import and export (11 December 2026)
 
 `tests/benchmarks/io/bench_io.py --mb 50` (Apple M-series, best of three; MB/s of the encoded size). Python 3.14
