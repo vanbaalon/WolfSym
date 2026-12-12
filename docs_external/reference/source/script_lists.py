@@ -299,7 +299,7 @@ ENTRIES = [
     # ------------------------------------------------------------------ transforming
     E("map", [("map(f, list)", "the list {f(e1), f(e2), ...}."),
               ("map(f, a + b + ...)", "f applied to each term of a sum or factor of a product, rebuilt with the same head.")],
-      ["Map", "ParallelMap"],
+      ["Map"],
       ["Mathematica: `Map[f, list]` (level 1) and `Map[f, a + b]`. `f` is a name or a pure function. For a "
        "sum or product the head is kept (`map(f, a + b)` is `f(a) + f(b)`); an atom is returned unchanged "
        "(`map(f, x)` is `x`).",

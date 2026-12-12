@@ -22,9 +22,9 @@ the sequential one, and memo values a worker stores (`f[n_] := f[n] = ...`) are 
 - Speed: 16 polynomial expansions of 1.6 s in all take 0.37 s on 8 workers once they are started (1.3 s on the first
   call, which starts them).
 
-From Mathematica, `ParallelTable`, `ParallelSum` and `ParallelMap` inside `WolfSymb[...]` are still converted to
-the sequential forms; the converter change is described in
-`docs_external/development/converter-changes-core-2026-12.md`.
+From Mathematica, `ParallelTable`, `ParallelSum` and `ParallelMap` inside `WolfSymb[...]` are converted to these
+forms (the first iterator of `ParallelTable` and `ParallelSum` is split over the workers, inner ones run in each
+worker). `ParallelDo` stays sequential: its body works by side effects.
 """,
     sections=[("Parallel forms", ["parallelTable", "parallelSum", "parallelMap", "parallel.set_workers"])],
 )
@@ -36,14 +36,14 @@ ENTRIES = [
           details=["The same values, in the same order, as `table[k : a .. b](body)`.",
                    "Memo values stored by the bodies (`setCase`, Mathematica's `f[n] = ...`) reach the session."],
           examples={"Basic examples": ["%ws\nsq(n) := expand((x + n)^3)\nparallelTable[n : 1 .. 4](sq(n))"]},
-          related=["table", "parallelSum", "parallelMap"], guides=G),
+          related=["table", "parallelSum", "parallelMap"], guides=G, aliases=["ParallelTable"]),
     entry("parallelSum", [("parallelSum[k : a .. b](body)", "the sum of body over k, the terms in worker processes.")],
           module="wolfsymb.script", details=["Each worker sums its chunk; the partial sums are added in the session."],
           examples={"Basic examples": ["%ws\nparallelSum[k : 1 .. 100](k^3)"]},
-          related=["sum", "parallelTable"], guides=G),
+          related=["sum", "parallelTable"], guides=G, aliases=["ParallelSum"]),
     entry("parallelMap", [("parallelMap(f, list)", "map(f, list) in worker processes.")], module="wolfsymb.script",
           examples={"Basic examples": ["%ws\nparallelMap(n |-> n^2 + 1, list(1, 2, 3, 4))"]},
-          related=["map", "parallelTable"], guides=G),
+          related=["map", "parallelTable"], guides=G, aliases=["ParallelMap"]),
     entry("parallel.set_workers", [("set_workers(n)", "the number of worker processes for later parallel forms "
                                                       "(1: sequential); restarts the pool.")],
           module="wolfsymb.parallel", setup="from wolfsymb import parallel",

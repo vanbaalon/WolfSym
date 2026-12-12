@@ -14,9 +14,9 @@ the sequential one, and memo values a worker stores (`f[n_] := f[n] = ...`) are 
 - Speed: 16 polynomial expansions of 1.6 s in all take 0.37 s on 8 workers once they are started (1.3 s on the first
   call, which starts them).
 
-From Mathematica, `ParallelTable`, `ParallelSum` and `ParallelMap` inside `WolfSymb[...]` are still converted to
-the sequential forms; the converter change is described in
-`docs_external/development/converter-changes-core-2026-12.md`.
+From Mathematica, `ParallelTable`, `ParallelSum` and `ParallelMap` inside `WolfSymb[...]` are converted to these
+forms (the first iterator of `ParallelTable` and `ParallelSum` is split over the workers, inner ones run in each
+worker). `ParallelDo` stays sequential: its body works by side effects.
 
 ## Parallel forms
 

@@ -395,3 +395,18 @@ show(Γnew)
     assert "{1, 2, 2}" in out.getvalue()
     ws = convert_text("ω = 2; f[θ_] := Sin[θ] ω\nv = {α, β}")
     assert "f(θ) := sin(θ) * ω" in ws and "v := {α, β}" in ws
+
+
+def test_parallel_heads_become_parallel_forms():
+    ws = convert_text("""p2 = ParallelTable[i j, {i, 2}, {j, 0, 4, 2}]
+ps = ParallelSum[k^2, {k, 1, 10}]
+pm = ParallelMap[#^2 &, {1, 2, 3}]
+""")
+    assert "parallelTable[i : 1..2](table[j" in ws          # only the outermost iterator is split
+    assert "parallelSum[k" in ws and "parallelMap(" in ws
+    out = io.StringIO()
+    it = run_text(ws + """check(p2 = list(list(0, 2, 4), list(0, 4, 8)))
+check(ps = 385)
+check(pm = list(1, 4, 9))
+""", out=out)
+    assert it.failed == [] and it.passed == 3, out.getvalue()

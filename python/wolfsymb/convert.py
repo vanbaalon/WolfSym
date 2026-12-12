@@ -127,7 +127,7 @@ _SAME = {
     "MapAt": "mapAt", "MapThread": "mapThread", "IntegerPartitions": "integerPartitions", "Reap": "reap",
     "Sow": "sow", "ExpandNumerator": "expandNumerator", "ArrayFlatten": "arrayFlatten",
     "MatrixExp": "matrixExp", "StringReplace": "stringReplace", "StringRiffle": "stringRiffle",
-    "ParallelMap": "map",
+    "ParallelMap": "parallelMap",
 }
 # higher-order functions: which arguments are functions (built-in names there become lambdas)
 _FUNCTION_ARGS = {"Map": [0], "ParallelMap": [0], "MapAt": [0], "Select": [1], "Fold": [0], "FoldList": [0], "Nest": [0],
@@ -752,14 +752,16 @@ def iterator(spec, default_var="rep"):
     raise Untranslatable("this iterator")
 
 
-def binder_form(head, body, specs):
-    """table/sum/product/do over several iterators: the first iterator is outermost."""
+def binder_form(head, body, specs, outer=None):
+    """table/sum/product/do over several iterators: the first iterator is outermost. With outer, the
+    outermost iterator uses that head instead (ParallelTable -> parallelTable over the first iterator,
+    table inside)."""
     out = conv(body)
     for k, spec in enumerate(reversed(specs)):
         name, dom = iterator(spec, f"rep{len(specs) - k}")
         if dom.get("head") == "range" and len(dom["args"]) == 3:
             dom = C("rangeList", *dom["args"])      # with a step: iterate over the list
-        out = C(head, C("binder", S(name), dom), out)
+        out = C(outer if outer and k == len(specs) - 1 else head, C("binder", S(name), dom), out)
     return out
 
 
@@ -1255,8 +1257,8 @@ _SPECIAL = {
     "ArcTan": lambda a: C("atan2", conv(a[1]), conv(a[0])) if len(a) == 2 else C("atan", *[conv(x) for x in a]),
     "PolyLog": polylog_,
     "MapApply": lambda a: C("map", C("lam", C("binder", S("s1"), S("_")), apply_([a[0], S("s1")])), conv(a[1])),
-    "ParallelTable": lambda a: binder_form("table", a[0], a[1:]),
-    "ParallelSum": lambda a: binder_form("sum", a[0], a[1:]),
+    "ParallelTable": lambda a: binder_form("table", a[0], a[1:], outer="parallelTable"),
+    "ParallelSum": lambda a: binder_form("sum", a[0], a[1:], outer="parallelSum"),
     "ParallelDo": lambda a: binder_form("do", a[0], a[1:]),
     "Product": lambda a: binder_form("product", a[0], a[1:]), "Do": lambda a: binder_form("do", a[0], a[1:]),
     "Series": series, "D": d, "Integrate": integrate, "Limit": limit, "If": if_, "Which": which,
