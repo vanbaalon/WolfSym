@@ -6699,11 +6699,11 @@
   },
   {
    "name": "parallelTable",
-   "summary": "the table of body over k, evaluated in worker processes; parallelTable[k : list](body) over a list.",
+   "summary": "the table of body over k, evaluated in worker processes (over a list: `parallelTable[k : list](body)`).",
    "usage": [
     [
      "parallelTable[k : a .. b](body)",
-     "the table of body over k, evaluated in worker processes; parallelTable[k : list](body) over a list."
+     "the table of body over k, evaluated in worker processes (over a list: `parallelTable[k : list](body)`)."
     ]
    ],
    "example": "sq(n) := expand((x + n)^3)\nparallelTable[n : 1 .. 4](sq(n))",

@@ -410,3 +410,10 @@ check(ps = 385)
 check(pm = list(1, 4, 9))
 """, out=out)
     assert it.failed == [] and it.passed == 3, out.getvalue()
+
+
+def test_product_log_maps_to_the_kernel_function():
+    ws = convert_text("v = D[ProductLog[x], x]\n")
+    assert "productLog(x)" in ws
+    it = run_text(ws + "check(v = productLog(x) / (x * (1 + productLog(x))))\n", out=io.StringIO())
+    assert it.failed == [] and it.passed == 1

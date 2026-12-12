@@ -134,6 +134,7 @@ _FUNCTION_ARGS = {"Map": [0], "ParallelMap": [0], "MapAt": [0], "Select": [1], "
                   "NestList": [0], "Array": [0], "Outer": [0], "Scan": [0], "SortBy": [1], "Composition": None,
                   "MapThread": [0], "Sort": [1], "Count": [], "MapIndexed": [0], "FixedPoint": [0]}
 _SAME.update({"HarmonicNumber": "harmonicNumber", "HurwitzZeta": "hurwitzZeta", "BarnesG": "barnesG",
+              "ProductLog": "productLog",
               "EllipticTheta": "ellipticTheta", "StieltjesGamma": "stieltjesGamma",
               "WhittakerW": "whittakerW", "ChebyshevT": "chebyshevT", "ChebyshevU": "chebyshevU",
               "GegenbauerC": "gegenbauerC", "FunctionExpand": "functionExpand"})

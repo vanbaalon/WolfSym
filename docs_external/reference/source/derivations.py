@@ -130,6 +130,14 @@ ENTRIES = [
                    "exponentials, results written back with cos and sin); polynomials times logarithms (by parts); "
                    "derivatives of unknown functions; the substitution rule, forwards (f(u) u') and inverse "
                    "(x = x(u) for a linear-fractional u).",
+                   "Inverse functions, Lambert W and exponentials of inverse functions (open-items plan, maintenance "
+                   "queue): an inverse trigonometric or hyperbolic function g(u) times a constant or a rational c with "
+                   "a rational antiderivative P integrates by parts, P g(u) - ∫P g'(u) u' (∫x² asech(x), ∫x acoth(x)); "
+                   "integrands in productLog(a + b x) or productLog(a xⁿ) through w = W(u), u = w eʷ, with e^(c W(u)) "
+                   "written (u/W(u))^c (∫W(x) = x (W + 1/W - 1)); exp(c atanh u), exp(c acosh u), exp(c asinh u) and "
+                   "exp(i c atan u) are first written algebraically by exact principal-branch identities "
+                   "(exp(c atanh u) = (1 + u)^(c/2) (1 - u)^(-c/2)), and such a result must also match f at complex "
+                   "points.",
                    "Elementary integration beyond the rules (plan P7, module `wolfsymb.risch`): Risch-Norman (parallel "
                    "integration over a tower of x, exp, log, tan(x/2) or tan(x), atan: ∫log(x)², ∫x atan(x), ∫sec x, "
                    "∫1/(1 + eˣ)); the transcendental Risch algorithm of Bronstein for towers of exp and log over Q(i)(x), "

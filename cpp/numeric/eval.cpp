@@ -819,6 +819,8 @@ private:
             }
             case Builtin::EllipticK: case Builtin::EllipticE: return touches_real(x, 1, INFINITY);
             case Builtin::ExpIntegralEi: return touches_real(x, -INFINITY, 0);
+            case Builtin::ProductLog: return touches_real(x, -INFINITY, -0.36787944117144233);   // (-inf, -1/e]
+            case Builtin::ProductLog2: return true;
             case Builtin::CosIntegral: case Builtin::CoshIntegral: case Builtin::LogIntegral:
                 return touches_real(x, -INFINITY, 0);
             case Builtin::PolyLog: return touches_real(at(c.args[1]), 1, INFINITY);
@@ -1118,6 +1120,18 @@ private:
                     case Builtin::EllipticK: acb_elliptic_k(r, x, prec_); return;
                     case Builtin::EllipticE: acb_elliptic_e(r, x, prec_); return;
                     case Builtin::ExpIntegralEi: acb_hypgeom_ei(r, x, prec_); return;
+                    case Builtin::ProductLog: case Builtin::ProductLog2: {
+                        fmpz_t k;
+                        fmpz_init(k);
+                        if (c.head->builtin == Builtin::ProductLog2 &&
+                            (!arb_is_zero(acb_imagref(x)) || !arb_get_unique_fmpz(k, acb_realref(x)))) {
+                            fmpz_clear(k);
+                            throw UnsupportedDomainError("evaluate: the branch of productLog must be an integer");
+                        }
+                        acb_lambertw(r, at(c.args.back()), k, 0, prec_);
+                        fmpz_clear(k);
+                        return;
+                    }
                     case Builtin::SinIntegral: acb_hypgeom_si(r, x, prec_); return;
                     case Builtin::CosIntegral: acb_hypgeom_ci(r, x, prec_); return;
                     case Builtin::SinhIntegral: acb_hypgeom_shi(r, x, prec_); return;

@@ -478,6 +478,7 @@ translates the control structures (`Module`, `Table`, `Do`, `If`, ...) that have
 | `PowerMod` | `WPowerMod` | `powerMod` | `power_mod` | a^b mod m, m positive; negative b uses the inverse. |
 | `Prepend` | `WPrepend` | `prepend` |  | list with x added as a first element. |
 | `Product` | `WProduct` | `product` |  | the product of e for k = a, ..., b. |
+| `ProductLog` | `WProductLog` | `productLog` | `product_log` | the principal Lambert W function W_0(z). |
 | `Quotient` | `WQuotient` | `quotient` |  | the floor of a/b for integers or rationals. |
 | `Range` | `WRange` | `range` |  | the list {1, 2, ..., n}. |
 | `Rationalize` | `WRationalize` | `rationalize` |  | a rational p/q with \|x - p/q\| < 10^-4/q^2 if one exists, else x unchanged. |

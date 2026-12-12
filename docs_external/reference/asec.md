@@ -9,7 +9,7 @@
 
 - Written as `acos(1/z)`, so derivatives, integrals and simplification use the rules of `acos`.
 - Mathematica: `ArcSec[z]` (the bridge and `from_mathematica` read it as `acos(1/z)`).
-- Antiderivatives by parts, `x g(1/x) - int x g'(1/x) (-1/x^2) dx`, are verified by differentiation (checked against Mathematica); `ArcSech`'s is not verified yet and stays refused.
+- Antiderivatives by parts, `P g(1/x) - int P g'(1/x) (-1/x^2) dx` with `P` the antiderivative of a constant or rational multiplier (so `x^2 asech(x)` integrates too); the remainder is verified by differentiation, and `asech` uses Mathematica's whole-plane form of its derivative, `-1/(z (1 + z) sqrt((1 - z)/(1 + z)))`.
 
 ## Examples
 
@@ -34,6 +34,13 @@ integrate(asec(x), x)
 ```
 ```text
 x * acos(1 / x) - atanh(sqrt(1 - 1 / x^2))
+```
+
+```ws
+integrate(x^2 * asec(x), x)
+```
+```text
+x^3 * acos(1 / x) / 3 - log(2 * x^2 + 2 * sqrt(x^2 * (x^2 - 1)) - 1) / 12 - sqrt(x^2 * (x^2 - 1)) / 6
 ```
 
 ## Related functions

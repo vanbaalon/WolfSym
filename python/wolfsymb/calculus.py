@@ -55,7 +55,7 @@ def _as_zero_form(eq) -> Expr:
     return _as_expr(eq)
 
 
-_TRIG_NAMES = frozenset(("sin", "cos", "tan", "sinh", "cosh", "sec", "csc", "cot", "sech", "csch", "coth"))
+_TRIG_NAMES = frozenset(("sin", "cos", "tan", "sinh", "cosh", "tanh", "sec", "csc", "cot", "sech", "csch", "coth"))
 
 
 def _names(e) -> frozenset:
@@ -1629,15 +1629,13 @@ _BY_PARTS_DEPTH = [0]
 
 
 def _inverse_by_parts(f, x, assume=None):
-    """int c g(u(x)) dx = c (x g(u) - int x g'(u) u' dx) for an inverse function g of a non-linear argument
-    (ArcCoth[x] = atanh(1/x), ArcSech[x] = acosh(1/x), atan(x^2), ...): the remainder is algebraic. None when the
-    integrand has another shape or the remainder has no antiderivative here."""
-    from .api import _as_expr
+    """int c g(u(x)) dx = P g(u) - int P g'(u) u' dx, P = int c dx, for an inverse function g (ArcCoth[x] = atanh(1/x),
+    ArcSech[x] = acosh(1/x), atan(x^2), ...) and a multiplier c that is constant or rational with a rational P: the
+    remainder is algebraic. None when the integrand has another shape or the remainder has no antiderivative here."""
     c, g = None, f
     if f.kind == "mul":
         calls = [t for t in f.args if t.kind == "call"]
-        rest = [t for t in f.args if t.kind != "call"]
-        if len(calls) != 1 or any(x in free_symbols(t) for t in rest):
+        if len(calls) != 1:
             return None
         g = calls[0]
         c = f / g
@@ -1645,15 +1643,176 @@ def _inverse_by_parts(f, x, assume=None):
         return None
     if _BY_PARTS_DEPTH[0] > 2:
         return None
+    if c is None:
+        P = x
+    elif x not in free_symbols(c):
+        P = c * x
+    elif _is_rational(c, x):
+        # a rational multiplier with a rational antiderivative P: int c g = P g - int P g'
+        try:
+            P = integrate(c, x)
+        except UnsupportedDomainError:
+            return None
+        if not _is_rational(P, x):
+            return None
+    else:
+        return None
+    u = g.args[0]
+    dg = diff(g, x)
+    if g.name == "acosh" and u.kind == "pow" and len(u.args) == 2 and str(u.args[1]) == "-1":
+        # ArcSech[v]' = -v'/(v (1 + v) sqrt((1 - v)/(1 + v))) on the whole plane (Mathematica's form); the chain-rule
+        # form -v'/(v^2 sqrt(1/v - 1) sqrt(1/v + 1)) is the same function but the algebraic integrator cannot use it
+        v = u.args[0]
+        dg = -diff(v, x) / (v * (1 + v) * sqrt((1 - v) / (1 + v)))
     _BY_PARTS_DEPTH[0] += 1
     try:
-        R = integrate(expand(-x * diff(g, x)), x, assume=assume)
+        R = integrate(expand(-P * dg), x, assume=assume)
     except UnsupportedDomainError:
         return None
     finally:
         _BY_PARTS_DEPTH[0] -= 1
-    F = x * g + R
-    return F if c is None else c * F
+    return P * g + R
+
+
+def _complex_check(F, f, x) -> bool:
+    """dF/dx = f at complex points with complex parameters, where both sides evaluate (a piecewise result carries
+    its own region and passes). Guards rewrites whose inner integral may be valid on a real region only."""
+    from .api import I, evaluate
+    if "piecewise" in _names(F):
+        return True
+    params = sorted(free_symbols(f) - {x}, key=str)
+    d = diff(F, x)
+    pts = (rational(3, 2) + I / 3, -rational(1, 4) - I / 2, rational(1, 3), rational(2, 9) + I * 2)
+    vals = (rational(3, 2), rational(2, 3) + I / 5, rational(5, 7), rational(7, 3) - I / 4)
+    checked = 0
+    for k, t in enumerate(pts):
+        m = {x: t}
+        m.update({q: vals[(j + k) % len(vals)] for j, q in enumerate(params)})
+        try:
+            r = complex(evaluate(substitute(d - f, m), backend="arb", digits=30))
+            v = complex(evaluate(substitute(f, m), backend="arb", digits=30))
+        except Exception:  # noqa: BLE001 - not evaluable there
+            continue
+        if abs(r) > 1e-20 * (1 + abs(v)):
+            return False
+        checked += 1
+    return checked >= 2
+
+
+def _exp_of_inverse(f, x):
+    """f with every exp(c g(u)) of an inverse hyperbolic g (and exp(I c atan(u))) written algebraically, by the
+    identities of the principal branches: atanh u = (log(1 + u) - log(1 - u))/2, so exp(c atanh u) =
+    (1 + u)^(c/2) (1 - u)^(-c/2); exp(c acosh z) = (z + sqrt(z - 1) sqrt(z + 1))^c; exp(c asinh z) =
+    (z + sqrt(z^2 + 1))^c; exp(I c atan z) = (1 + I z)^(c/2) (1 - I z)^(-c/2). The same function, exactly;
+    None when f has no such factor."""
+    from .api import I
+    found = []
+
+    def walk(e):
+        if e.kind == "call" and e.name == "exp" and len(e.args) == 1:
+            found.append(e)
+        for t in e.args:
+            walk(t)
+    walk(f)
+    out = f
+    for e in found:
+        arg = e.args[0]
+        terms = list(arg.args) if arg.kind == "mul" else [arg]
+        calls = [t for t in terms if t.kind == "call"]
+        if len(calls) != 1 or calls[0].name not in ("atanh", "acosh", "asinh", "atan") or len(calls[0].args) != 1:
+            continue
+        g = calls[0]
+        c = arg / g
+        u = g.args[0]
+        if x not in free_symbols(u) or x in free_symbols(c):
+            continue
+        if g.name == "atanh":
+            new = (1 + u) ** (c / 2) * (1 - u) ** (-c / 2)
+        elif g.name == "acosh":
+            new = (u + sqrt(u - 1) * sqrt(u + 1)) ** c
+        elif g.name == "asinh":
+            new = (u + sqrt(u ** 2 + 1)) ** c
+        else:
+            k = expand(c / I)
+            if _has_I(k):
+                continue
+            new = (1 + I * u) ** (k / 2) * (1 - I * u) ** (-k / 2)
+        out = replace(out, e, new)
+    return None if out is f or out == f else out
+
+
+def _lambert_check(F, f, x) -> bool:
+    """dF/dx = f at a few positive points (the parameters positive too): the monomial Lambert substitution
+    x = (w e^w/a)^(1/n) holds on the principal branch there."""
+    from .api import evaluate
+    params = sorted(free_symbols(f) - {x}, key=str)
+    d = diff(F, x)
+    for k, t in enumerate(("2/7", "3/5", "5/4", "9/4")):
+        m = {x: rational(*map(int, t.split("/")))}
+        m.update({q: rational(3 + j + k, 2 + j) for j, q in enumerate(params)})
+        try:
+            u = complex(evaluate(substitute(d - f, m), backend="arb", digits=30))
+            v = complex(evaluate(substitute(f, m), backend="arb", digits=30))
+        except Exception:  # noqa: BLE001 - a point outside the domain
+            return False
+        if abs(u) > 1e-20 * (1 + abs(v)):
+            return False
+    return True
+
+
+def _lambert_substitution(f, x, assume=None):
+    """int R(x, W(u)) dx for the Lambert W function W = productLog of one argument u = a + b x or u = a x^n:
+    w = W(u), u = w e^w, so dx = (1 + w) e^w / b dw (linear) or dx = x (1 + w)/(n w) dw with x = (w e^w/a)^(1/n);
+    the integral in w is mapped back with exp(c W(u)) = (u/W(u))^c. The linear case is exact; the monomial one is
+    checked at positive points. None when f has another shape."""
+    calls = set()
+
+    def walk(e):
+        if e.kind == "call" and e.name == "productLog" and len(e.args) == 1 and x in free_symbols(e.args[0]):
+            calls.add(e)
+        for t in e.args:
+            walk(t)
+    walk(f)
+    if len(calls) != 1:
+        return None
+    Wu = calls.pop()
+    u = Wu.args[0]
+    w = symbol("wsLambertW")
+    g = replace(f, Wu, w)
+    b = diff(u, x)
+    if x not in free_symbols(b):                       # u = a + b x
+        if b == 0:
+            return None
+        a0 = substitute(u, {x: number(0)})
+        X = (w * exp(w) - a0) / b
+        dX = (1 + w) * exp(w) / b
+        exact = True
+    else:                                              # u = a x^n
+        n = expand(x * b / u)
+        if x in free_symbols(n) or n == 0 or n.kind != "number":
+            return None
+        a0 = expand(u / x ** n)
+        if x in free_symbols(a0):
+            return None
+        X = (w * exp(w) / a0) ** (1 / n)
+        dX = X * (1 + w) / (n * w)
+        exact = False
+    h = expand(substitute(g, {x: X}) * dX)
+    if x in free_symbols(h):
+        return None
+    try:
+        G = integrate(h, w, assume=assume)
+    except UnsupportedDomainError:
+        return None
+    if "integrate" in _names(G):
+        return None
+    F = substitute(G, {w: Wu})
+    for c in (1, 2, 3, 4, 5, 6, -1, -2, -3, -4, -5, -6):
+        F = replace(F, exp(c * Wu), (u / Wu) ** c)       # e^(c W(u)) = (u / W(u))^c
+    F = simplify(F)
+    if not exact and not _lambert_check(F, f, x):
+        return None
+    return F
 
 
 @_sf_scoped
@@ -1814,8 +1973,27 @@ def _integrate_unscoped(f, x, a=None, b=None, backend: str = "exact", digits: in
         except (WolfSymbError, ZeroDivisionError, ValueError, TypeError, KeyError):
             F = None
         holonomic = F is not None
+    if F is None and a is None and "exp" in _names(f) and not _names(f).isdisjoint({"atanh", "acosh", "asinh", "atan"}) \
+            and _BY_PARTS_DEPTH[0] <= 2:
+        g = _exp_of_inverse(f, x)
+        if g is not None:
+            _BY_PARTS_DEPTH[0] += 1
+            try:
+                F = integrate(g, x, assume=assume)     # g is f written otherwise: its verified antiderivative is f's
+                if not _complex_check(F, f, x):        # (unless it holds on a real region only)
+                    F = None
+                holonomic = F is not None
+            except UnsupportedDomainError:
+                F = None
+            finally:
+                _BY_PARTS_DEPTH[0] -= 1
+    if F is None and a is None and "productLog" in _names(f):
+        F = _lambert_substitution(f, x, assume)
+        holonomic = F is not None                      # exact substitution, or checked at points
     if F is None and a is None:
         F = _inverse_by_parts(f, x, assume)
+        # correct by construction: (x g + R)' = g + x g' - x g' once R' = -x g', and R was verified by integrate
+        holonomic = F is not None
     if F is None:
         raise UnsupportedDomainError(f"integrate: no antiderivative found for {f}")
     if not (holonomic or fast or _rational_certified(F, f, x) or is_zero(diff(F, x) - f, positive=True)):

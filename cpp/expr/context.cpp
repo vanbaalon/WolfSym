@@ -65,6 +65,7 @@ const BuiltinInfo kBuiltins[] = {
     {Builtin::EllipticTheta, "ellipticTheta", "EllipticTheta", 3},
     {Builtin::StieltjesGamma2, "stieltjesGamma", "StieltjesGamma", 2},
     {Builtin::ParabolicCylinderD, "parabolicCylinderD", "ParabolicCylinderD", 2},
+    {Builtin::ProductLog, "productLog", "ProductLog", 1}, {Builtin::ProductLog2, "productLog", "ProductLog", 2},
     {Builtin::GammaUpper, "Gamma", "Gamma", 2}, {Builtin::GammaRegularized, "gammaRegularized", "GammaRegularized", 2},
     {Builtin::Re, "re", "Re", 1},          {Builtin::Im, "im", "Im", 1},
     {Builtin::Conjugate, "conjugate", "Conjugate", 1}, {Builtin::Abs, "abs", "Abs", 1},

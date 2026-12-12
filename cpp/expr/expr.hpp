@@ -144,6 +144,9 @@ enum class Builtin : uint8_t {
     // one) and the regularized Q(a, z) = Gamma(a, z)/Gamma(a) (GammaRegularized[a, z]); principal branch, cut z in
     // (-inf, 0]. Gamma[a, z0, z1] is read as Gamma(a, z0) - Gamma(a, z1).
     GammaUpper, GammaRegularized,
+    // The Lambert W function (Mathematica ProductLog[z], ProductLog[k, z]): w exp(w) = z on branch k; the principal
+    // branch has its cut on (-inf, -1/e]. Arb's acb_lambertw.
+    ProductLog, ProductLog2,
 };
 
 // The reserved variadic heads (audit A5): typed identities instead of name comparisons. Their

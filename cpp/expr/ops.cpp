@@ -580,6 +580,11 @@ Expr builtin_partial(const CallNode& c, size_t k, Context* ctx) {
                 return c.head->builtin == Builtin::GammaUpper ? d : mul(d, pow(B(Builtin::Gamma, x), ctx->minus_one()));
             }
             break;
+        case Builtin::ProductLog: case Builtin::ProductLog2: {  // W' = W / (z (1 + W)); the branch: discrete
+            if (k + 1 != c.args.size()) throw UnsupportedDomainError("diff: the branch of productLog is discrete");
+            Expr w = call(c.head, c.args, ctx);
+            return mul(w, pow(mul(c.args.back(), add(one, w)), ctx->minus_one()));
+        }
         case Builtin::ExpIntegralE:  // d/dz E_n(z) = -E_{n-1}(z)
             if (k == 1) return neg(call(c.head, {sub(x, one), c.args[1]}, ctx));
             break;

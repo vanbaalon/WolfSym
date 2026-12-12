@@ -1302,10 +1302,12 @@ ENTRIES += [
     entry(name, [(f"{name}(z)", f"{base}(1/z): Mathematica's {mma}[z] on its principal branch.")], module="wolfsymb.script",
           details=[f"Written as `{base}(1/z)`, so derivatives, integrals and simplification use the rules of `{base}`.",
                    f"Mathematica: `{mma}[z]` (the bridge and `from_mathematica` read it as `{base}(1/z)`).",
-                   "Antiderivatives by parts, `x g(1/x) - int x g'(1/x) (-1/x^2) dx`, are verified by differentiation "
-                   "(checked against Mathematica); `ArcSech`'s is not verified yet and stays refused."],
-          examples={"Basic examples": [f"%ws\n{name}(2)", f"%ws\ndiff({name}(x), x)"]
-                    + ([f"%ws\nintegrate({name}(x), x)"] if name != "asech" else [])},
+                   "Antiderivatives by parts, `P g(1/x) - int P g'(1/x) (-1/x^2) dx` with `P` the antiderivative of a "
+                   "constant or rational multiplier (so `x^2 asech(x)` integrates too); the remainder is verified by "
+                   "differentiation, and `asech` uses Mathematica's whole-plane form of its derivative, "
+                   "`-1/(z (1 + z) sqrt((1 - z)/(1 + z)))`."],
+          examples={"Basic examples": [f"%ws\n{name}(2)", f"%ws\ndiff({name}(x), x)", f"%ws\nintegrate({name}(x), x)",
+                                       f"%ws\nintegrate(x^2 * {name}(x), x)"]},
           related=[base], guides=G)
     for name, base, mma, _ in _RECIP
 ]

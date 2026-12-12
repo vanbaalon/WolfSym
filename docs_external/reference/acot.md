@@ -9,7 +9,7 @@
 
 - Written as `atan(1/z)`, so derivatives, integrals and simplification use the rules of `atan`.
 - Mathematica: `ArcCot[z]` (the bridge and `from_mathematica` read it as `atan(1/z)`).
-- Antiderivatives by parts, `x g(1/x) - int x g'(1/x) (-1/x^2) dx`, are verified by differentiation (checked against Mathematica); `ArcSech`'s is not verified yet and stays refused.
+- Antiderivatives by parts, `P g(1/x) - int P g'(1/x) (-1/x^2) dx` with `P` the antiderivative of a constant or rational multiplier (so `x^2 asech(x)` integrates too); the remainder is verified by differentiation, and `asech` uses Mathematica's whole-plane form of its derivative, `-1/(z (1 + z) sqrt((1 - z)/(1 + z)))`.
 
 ## Examples
 
@@ -34,6 +34,13 @@ integrate(acot(x), x)
 ```
 ```text
 x * atan(1 / x) - log(1 / x) + log(1 / x^2 + 1) / 2
+```
+
+```ws
+integrate(x^2 * acot(x), x)
+```
+```text
+(2 * x^3 * atan(1 / x) + x^2 + 2 * log(1 / x) - log(1 / x^2 + 1)) / 6
 ```
 
 ## Related functions

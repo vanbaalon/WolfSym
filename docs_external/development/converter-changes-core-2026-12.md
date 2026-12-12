@@ -30,3 +30,8 @@ functions as follows (before this change they went to the sequential forms):
 The change: `binder_form` takes `outer=` (the head of the outermost iterator); `ParallelTable` and `ParallelSum`
 pass `"parallelTable"` and `"parallelSum"`, and the name table maps `"ParallelMap"` to `"parallelMap"`. Test:
 `tests/unit/test_convert.py::test_parallel_heads_become_parallel_forms`.
+
+## ProductLog (2026-12-12)
+
+`ProductLog[z]` and `ProductLog[k, z]` map to `productLog`, now a kernel function (derivative, Arb values,
+integration by w = W(u)). One entry in the `_SAME` table.
