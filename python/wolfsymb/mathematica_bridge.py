@@ -216,6 +216,16 @@ def wxf_reply(v, figure_dir=None, context="Global`", raw=False):
     return data if raw else base64.b64encode(data).decode("ascii")
 
 
+def _mma_decimal(s: str, digits=None) -> str:
+    """A decimal string ('1.20e-5', '-3.1E+25', '0e-30') as a Mathematica real: mantissa`prec*^exp.
+    Mathematica reads '1.2e-5' as 1.2*e - 5, so the exponent must use *^. Without digits the
+    precision is the number of significant digits of the mantissa (at least 2)."""
+    m, _, e = s.strip().lower().partition("e")
+    if digits is None:
+        digits = max(len(m.lstrip("+-").replace(".", "").lstrip("0")), 2)
+    return f"{m}`{digits}" + (f"*^{int(e)}" if e else "")
+
+
 def to_mathematica_text(v, figure_dir=None) -> str:
     """A script value as Mathematica InputForm text."""
     from . import api
@@ -239,17 +249,15 @@ def to_mathematica_text(v, figure_dir=None) -> str:
     if isinstance(v, Equation):
         return f"{to_mathematica_text(v.lhs, figure_dir)} == {to_mathematica_text(v.rhs, figure_dir)}"
     if isinstance(v, api.Ball):
-        digits = max(len(v.real.lstrip("-").replace(".", "").lstrip("0")), 2)
-        re = f"{v.real}`{digits}"
-        return re if v._im == 0 else f"({re} + {v.imag}`{digits}*I)"
+        re = _mma_decimal(v.real)
+        return re if v._im == 0 else f"({re} + {_mma_decimal(v.imag)}*I)"
     if hasattr(v, "mathematica_text"):      # associations, Key[...], verbatim forms (wolfsymb.mmacompat)
         return v.mathematica_text(lambda x: to_mathematica_text(x, figure_dir))
     kind = type(v).__name__
     if kind == 'NumericValue':
         from decimal import Decimal
         def component(s):
-            parts=s.lower().split('e')
-            return parts[0]+f'`{v.digits}'+('*^'+parts[1] if len(parts)>1 else '')
+            return _mma_decimal(s, v.digits)
         return component(v.real) if Decimal(v.imag)==0 else f'({component(v.real)} + {component(v.imag)}*I)'
     if kind in ('LinearSystemSolution','RationalLinearSystem'):
         system=v.system if kind=='LinearSystemSolution' else v
@@ -704,8 +712,7 @@ class Session:
             pts = [api.from_mathematica(str(p)) for p in req["points"]]
             mat = eval_words(words, pts, digits=digits)
             def _fmt(s: str) -> str:
-                parts = s.lower().split("e")
-                return parts[0] + f"`{digits}" + ("*^" + parts[1] if len(parts) > 1 else "")
+                return _mma_decimal(s, digits)
             rows = []
             for row in mat:
                 cells = [_fmt(re) if Decimal(im) == 0 else f"({_fmt(re)} + {_fmt(im)}*I)" for re, im, _ in row]

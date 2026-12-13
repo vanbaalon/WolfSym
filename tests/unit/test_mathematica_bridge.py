@@ -492,3 +492,22 @@ def test_side_evaluations_are_read_only():
     assert (dict(f0.cases), dict(f0.cache), set(s.it.env)) == before
     assert s.eval("{c, f[2], g[2]}")["output"] == "{5, 24, 20}"        # the session is unchanged
     assert str(_side_value(server, "g[2]")) == "20"                   # and a later side evaluation sees it as is
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("MZV[2,1]/10^5", "1.2020569031595942854`20*^-5"),
+    ("MZV[2,1]*10^25", "1.2020569031595942854`20*^25"),
+    ("-MZV[2,1]/1000", "-0.0012020569031595942854`20"),
+    ("I*MZV[2,1]/10^7", "(0`2 + 1.2020569031595942854`20*^-7*I)"),
+])
+def test_small_and_large_numbers_use_mathematica_exponents(text, expected):
+    # Mathematica reads '1.2e-5' as 1.2*e - 5: numeric values must carry the exponent as *^.
+    from wolfsymb import api
+    from wolfsymb.mathematica_bridge import to_mathematica_text
+    v = api.evaluate(api.from_mathematica(text), backend="arb", digits=20)
+    assert to_mathematica_text(v) == expected
+
+
+def test_zeta_n_op_has_no_e_notation(session):
+    r = session.handle({"op": "zeta_n", "exprs": ["MZV[2,1]/10^9"], "digits": 20})
+    assert r["ok"] and "e" not in r["output"].lower() and "*^-9" in r["output"]
