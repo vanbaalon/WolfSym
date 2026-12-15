@@ -240,6 +240,9 @@ WSSVHPL[{0, 1}, z]          (* HPL[{0, 1}, z] + HPL[{1, 0}, Conjugate[z]] + Log[
   character U+F3DA, which most terminals and editors show as a blank: text exported from a notebook and read by
   another program then looks like `a b` and can silently become `Times[a, b]`. Use `FullForm` (or
   `TensorProduct[a, b]`) when exporting code.
+- Citations: `WolfSymbCitations[expr]` evaluates expr and returns `<|"Result", "Keys", "BibTeX"|>` with the papers
+  whose algorithms ran; `WolfSymbCitations[]`, `WolfSymbBibTeX[]`, `WolfSymbCitationsReset[]`; packages add their
+  papers with `WolfSymbRegisterCitations[bibtex]` and `WolfSymbCite[key]` (docs_external/citations.md).
 
 ## Figures and the kernel library
 

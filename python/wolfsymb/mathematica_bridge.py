@@ -926,10 +926,37 @@ class Session:
             return _mma(_core.hpl_transform([int(l) for l in a["word"]], E(a["x"]), str(a["kind"])))
         if fn == "hpl_series":
             return _mma(_core.hpl_series([int(l) for l in a["word"]], E(a["x"]), int(a["order"])))
+        if fn.startswith("cite_"):
+            return self._cite_op(fn, a)
         if fn == "svhpl" or fn.startswith("sv_") or fn.startswith("kn_") or fn in ("hpl_coefficient", "zsum_generating", "zsum_stuffle", "zeta_reg"):  # noqa: E501
             return self._sv_op(fn, a, E, lst)
         if fn == "solve_canonical":
             return lst([_mma(c) for c in _core.de_solve_canonical(Mx(a["A"]), E(a["x"]), E(a["eps"]), Mx(a["boundary"]), int(a["order"]))])
+        raise ValueError(f"unknown hep function {fn!r}")
+
+    def _cite_op(self, fn: str, a: dict) -> str:
+        """The citation registry (wolfsymb.citations): scopes, session uses, BibTeX."""
+        import json
+        from . import _core, citations as C
+        q = lambda s: json.dumps(str(s), ensure_ascii=False)
+        keys = lambda ks: "{" + ", ".join(q(k) for k in ks) + "}"
+        if fn == "cite_begin":
+            return str(_core.cite_begin())
+        if fn == "cite_end":
+            return keys(_core.cite_end(int(a["id"])))
+        if fn == "cite_used":
+            return "<|" + ", ".join(f"{q(k)} -> {n}" for k, n in C.used().items()) + "|>"
+        if fn == "cite_reset":
+            C.reset()
+            return "Null"
+        if fn == "cite_bibtex":
+            ks = a.get("keys")
+            return q(C.bibtex(None if ks is None else [str(k) for k in ks], foundations=bool(a.get("foundations", True))))
+        if fn == "cite_register":
+            return keys(C.register(str(a["bibtex"])))
+        if fn == "cite_use":
+            C.use(str(a["key"]))
+            return "Null"
         raise ValueError(f"unknown hep function {fn!r}")
 
     def _sv_op(self, fn: str, a: dict, E, lst) -> str:

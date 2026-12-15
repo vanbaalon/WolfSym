@@ -5,6 +5,7 @@
 #include <map>
 #include <mutex>
 
+#include "core/cite.hpp"
 #include "core/deadline.hpp"
 #include "core/error.hpp"
 #include "expr/ops.hpp"
@@ -129,6 +130,8 @@ Lin integrate(const Lin& F, int b, const Expr& sign) {
 }  // namespace
 
 Expr hpl_at_one(const std::vector<int>& word) {
+    WOLFSYMB_CITE("RemiddiVermaseren2000");
+    WOLFSYMB_CITE("Maitre2006HPL");
     check_letters(word, true);
     Context* ctx = Context::default_context();
     std::lock_guard<std::mutex> lock(alg_mu());
@@ -178,6 +181,8 @@ bool as_hfactor(const Expr& f, HFactor& out) {
 }  // namespace
 
 Expr hpl_shuffle_expand(const Expr& e) {
+    WOLFSYMB_CITE("RemiddiVermaseren2000");
+    WOLFSYMB_CITE("Maitre2006HPL");
     Context* ctx = e.ctx();
     return map_bottom_up(e, [&](const Expr& n, std::vector<Expr>& kids) -> Expr {
         Expr r = kids.empty() ? n : rebuild(n, kids);
@@ -240,6 +245,8 @@ Expr hpl_shuffle_expand(const Expr& e) {
 
 
 Expr hpl_transform(const std::vector<int>& word, const Expr& x, const std::string& kind) {
+    WOLFSYMB_CITE("RemiddiVermaseren2000");
+    WOLFSYMB_CITE("Maitre2006HPL");
     Context* ctx = x.ctx();
     if (kind == "-x") {
         check_letters(word, true);
@@ -293,6 +300,8 @@ Expr hpl_transform(const std::vector<int>& word, const Expr& x, const std::strin
 }
 
 Expr hpl_series(const std::vector<int>& word, const Expr& x, int order) {
+    WOLFSYMB_CITE("RemiddiVermaseren2000");
+    WOLFSYMB_CITE("Maitre2006HPL");
     check_letters(word, true);
     Context* ctx = x.ctx();
     if (order < 0) throw UnsupportedDomainError("hpl_series: the order must be >= 0");

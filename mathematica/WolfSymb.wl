@@ -114,6 +114,11 @@ WSHPLAtOne::usage = "WSHPLAtOne[{a1, ..., an}] is HPL[{a1, ..., an}, 1] in MZVs 
 WSHPLTransform::usage = "WSHPLTransform[{a1, ..., an}, x, kind] is HPL[{a1, ..., an}, f[x]] as HPLs of x with MZV constants, for kind \"1-x\" (letters 0, 1), \"-x\" or \"(1-x)/(1+x)\".";
 WSHPLSeries::usage = "WSHPLSeries[{a1, ..., an}, x, n] is the expansion of HPL[{a1, ..., an}, x] at x = 0 through x^n, with powers of Log[x].";
 WSSVHPL::usage = "WSSVHPL[{a1, ..., an}, z] is Brown's single-valued HPL (letters 0, 1) as a sum of HPL[u, z] HPL[v, Conjugate[z]] with MZV coefficients (Dixon-Duhr-Pennington conventions). Options: \"Convention\" -> \"H\" (SVHPL, d/dz SVHPL[{1, w}, z] = SVHPL[w, z]/(1 - z)) or \"G\" (SVG = (-1)^#1 SVHPL, 1/(z - 1)); \"Conjugate\" -> zb (default Conjugate[z]).";
+WolfSymbCitations::usage = "WolfSymbCitations[expr] evaluates expr and returns <|\"Result\" -> value, \"Keys\" -> keys, \"BibTeX\" -> text|>: the papers whose algorithms WolfSymb ran for it (WolfSymb and FLINT always included in the BibTeX). WolfSymbCitations[] is the Association key -> uses of the session.";
+WolfSymbBibTeX::usage = "WolfSymbBibTeX[keys] is the BibTeX text of the keys (WolfSymb and FLINT first); WolfSymbBibTeX[] that of every paper used in the session.";
+WolfSymbCitationsReset::usage = "WolfSymbCitationsReset[] forgets the session's citation uses.";
+WolfSymbRegisterCitations::usage = "WolfSymbRegisterCitations[bibtex] adds BibTeX entries (a package's own papers) and returns their keys.";
+WolfSymbCite::usage = "WolfSymbCite[key] records that the running computation uses the paper key (for code built on WolfSymb).";
 SVHPL::usage = "SVHPL[{a1, ..., an}, z] is Brown's single-valued HPL L_w(z) (letters 0, 1) as a first-class object: d/dz SVHPL[{a, w}, z] = f_a(z) SVHPL[w, z], f_0 = 1/z, f_1 = 1/(1 - z); holomorphic part HPL[w, z]. N evaluates it; WSSVHPL expands it.";
 SVG::usage = "SVG[{a1, ..., an}, z] = (-1)^(number of 1s) SVHPL[{a1, ..., an}, z]: the single-valued polylogarithm in the G convention, d/dz SVG[{1, w}, z] = SVG[w, z]/(z - 1).";
 ZSum::usage = "ZSum[{b1, ..., bk}, n] is the nested sum Sum_{n >= i1 > ... > ik >= 1} i1^-b1 ... ik^-bk.";
@@ -520,6 +525,17 @@ WSHPLShuffle[e_] := hep["hpl_shuffle", <|"expr" -> exprText[e]|>];
 WSHPLAtOne[w : {___Integer}] := hep["hpl_at_one", <|"word" -> w|>];
 WSHPLTransform[w : {___Integer}, x_, kind_String] := hep["hpl_transform", <|"word" -> w, "x" -> exprText[x], "kind" -> kind|>];
 WSHPLSeries[w : {___Integer}, x_, n_Integer] := hep["hpl_series", <|"word" -> w, "x" -> exprText[x], "order" -> n|>];
+SetAttributes[WolfSymbCitations, HoldFirst];
+WolfSymbCitations[] := hep["cite_used", <||>];
+WolfSymbCitations[expr_] := Module[{id = hep["cite_begin", <||>], r, keys},
+  r = expr;
+  keys = hep["cite_end", <|"id" -> id|>];
+  <|"Result" -> r, "Keys" -> keys, "BibTeX" -> hep["cite_bibtex", <|"keys" -> keys|>]|>];
+WolfSymbBibTeX[] := hep["cite_bibtex", <||>];
+WolfSymbBibTeX[keys : {___String}] := hep["cite_bibtex", <|"keys" -> keys|>];
+WolfSymbCitationsReset[] := hep["cite_reset", <||>];
+WolfSymbRegisterCitations[bib_String] := hep["cite_register", <|"bibtex" -> bib|>];
+WolfSymbCite[key_String] := hep["cite_use", <|"key" -> key|>];
 svOpts = {"Convention" -> "H", "Conjugate" -> Automatic};
 svArgs[o_] := <|"convention" -> OptionValue[svOpts, o, "Convention"],
   "zbar" -> Replace[OptionValue[svOpts, o, "Conjugate"], {Automatic -> "", zb_ :> exprText[zb]}]|>;

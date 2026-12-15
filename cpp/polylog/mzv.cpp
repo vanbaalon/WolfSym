@@ -1,6 +1,7 @@
 // Multiple zeta values and alternating (Euler) sums by the Hölder convolution
 // at p = 2, summed in fixed point. See polylog.hpp for the conventions.
 #include "polylog/polylog.hpp"
+#include "core/cite.hpp"
 
 #include <algorithm>
 #include <array>
@@ -494,6 +495,7 @@ double mzv_cost(const std::vector<SignedWord>& words, slong prec, MzvMethod meth
 }
 
 void mzv_batch(arb_ptr out, const std::vector<SignedWord>& words, slong prec, MzvMethod method) {
+    WOLFSYMB_CITE("BBBL2001");
     if (prec < 2) prec = 2;
     std::vector<size_t> pending;
     for (size_t w = 0; w < words.size(); ++w) {

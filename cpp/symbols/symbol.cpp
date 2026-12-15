@@ -1,4 +1,5 @@
 #include "symbols/symbol.hpp"
+#include "core/cite.hpp"
 
 #include <algorithm>
 #include <functional>
@@ -543,6 +544,9 @@ Expr sb(Context* ctx, const std::vector<Expr>& letters) {
 }
 
 Expr symbol_of(const Expr& e, bool keep_constants) {
+    WOLFSYMB_CITE("Goncharov2005");
+    WOLFSYMB_CITE("GSVV2010");
+    WOLFSYMB_CITE("DuhrGanglRhodes2012");
     Table T{e.ctx()};
     T.keep_constants = keep_constants;
     std::map<std::string, Sym> memo;
@@ -993,6 +997,7 @@ struct Lifter {
 }  // namespace
 
 Expr lift_symbol(const Expr& sym, const std::vector<Expr>& vars) {
+    WOLFSYMB_CITE("DuhrGanglRhodes2012");
     Context* ctx = sym.ctx();
     for (auto& v : vars)
         if (v.kind() != Kind::Symbol) throw UnsupportedDomainError("lift_symbol: the variables must be symbols");
@@ -1245,6 +1250,8 @@ struct Coaction {
 }  // namespace
 
 Expr coaction(const Expr& F, int right_weight) {
+    WOLFSYMB_CITE("Goncharov2005");
+    WOLFSYMB_CITE("Duhr2012Hopf");
     Context* ctx = F.ctx();
     Coaction C{ctx, right_weight};
     const Head* ct = ctx->function("CT", 2);

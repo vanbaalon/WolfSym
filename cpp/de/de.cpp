@@ -1,4 +1,5 @@
 #include "de/de.hpp"
+#include "core/cite.hpp"
 
 #include <algorithm>
 #include <functional>
@@ -288,6 +289,7 @@ Mat epsilon_factor(const Mat& A, const Expr& x, const Expr& eps) {
 }
 
 std::vector<Expr> solve_canonical(const Mat& A, const Expr& x, const Expr& eps, const Mat& boundary, int order) {
+    WOLFSYMB_CITE("Henn2013");
     check_square(A, "solve_canonical");
     Context* ctx = x.ctx();
     size_t n = A.size();
@@ -543,6 +545,7 @@ Mat balance(const Mat& P, const Expr& x1, bool x1_inf, const Expr& x2, bool x2_i
 }
 
 std::pair<Mat, Mat> fuchsify(const Mat& A, const Expr& x) {
+    WOLFSYMB_CITE("Lee2015");
     check_square(A, "fuchsify");
     Context* ctx = x.ctx();
     size_t n = A.size();
@@ -749,6 +752,7 @@ std::pair<Mat, std::vector<size_t>> block_triangular(const Mat& A) {
 }
 
 std::pair<Mat, Mat> epsilon_form(const Mat& A, const Expr& x, const Expr& eps) {
+    WOLFSYMB_CITE("Lee2015");
     check_square(A, "epsilon_form");
     Context* ctx = x.ctx();
     size_t n = A.size();

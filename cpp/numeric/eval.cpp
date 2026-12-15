@@ -1,4 +1,5 @@
 #include "core/deadline.hpp"
+#include "core/cite.hpp"
 #include "numeric/eval.hpp"
 #include "physics/special.hpp"
 
@@ -1275,6 +1276,7 @@ std::string mid_str(const arb_t x, long digits) {
 }  // namespace
 
 void evaluate_acb(acb_t out, const Expr& e, long digits) {
+    WOLFSYMB_CITE("Johansson2017Arb");
     if (digits < 1 || digits > 100000) throw UnsupportedDomainError("evaluate: digits must be between 1 and 100000");
     slong want = (slong)std::ceil(digits * 3.3219280948873623) + 4;
     slong prec = want + 32;
@@ -1851,6 +1853,7 @@ IntegralResult integrate_de_infinite(const Expr& f, const Expr& x, const Expr& a
 }
 
 BallResult evaluate_arb(const Expr& e, long digits) {
+    WOLFSYMB_CITE("Johansson2017Arb");
     if (digits < 1 || digits > 100000) throw UnsupportedDomainError("evaluate: digits must be between 1 and 100000");
     slong want = (slong)std::ceil(digits * 3.3219280948873623) + 4;
     slong prec = want + 32;
@@ -1873,6 +1876,7 @@ BallResult evaluate_arb(const Expr& e, long digits) {
 }
 
 BallDoubles evaluate_arb_doubles(const Expr& e, long digits) {
+    WOLFSYMB_CITE("Johansson2017Arb");
     if (digits < 1 || digits > 100000) throw UnsupportedDomainError("evaluate: digits must be between 1 and 100000");
     slong want = (slong)std::ceil(digits * 3.3219280948873623) + 4;
     slong prec = want + 32;

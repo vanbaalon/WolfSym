@@ -5,6 +5,7 @@
 #include <mutex>
 #include <set>
 
+#include "core/cite.hpp"
 #include "core/deadline.hpp"
 #include "core/error.hpp"
 #include "expr/ops.hpp"
@@ -255,6 +256,8 @@ void ensure(size_t N) {
 }
 
 const std::vector<std::tuple<Word, Word, Expr>>& expansion(const Word& w) {
+    WOLFSYMB_CITE("Brown2004svmpl");
+    WOLFSYMB_CITE("DixonDuhrPennington2012");
     Tables& T = tab();
     auto it = T.E.find(w);
     if (it != T.E.end()) return it->second;
@@ -307,6 +310,9 @@ SVLin compose(const SVLin& a, const std::string& kind) {
 }
 
 const SVLin& table(const std::string& kind, const Word& w) {
+    WOLFSYMB_CITE("Brown2004svmpl");
+    WOLFSYMB_CITE("DixonDuhrPennington2012");
+    WOLFSYMB_CITE("Schnetz2014graphical");
     Tables& T = tab();
     auto& memo = T.T[kind];
     auto it = memo.find(w);
@@ -933,6 +939,11 @@ namespace {
 //   z L ~ A^-1 (s + x0) L, (1 - z) L ~ A^-1 (t - x1) L, A = s + t + x0 - x1 (holomorphic parts);
 //   zb L ~ L (s + x0) B^-1, (1 - zb) L ~ L (t - y1) B^-1, B = s + t + x0 - y1 (dL/dzb = L (x0/zb + y1/(1 - zb))).
 SVLin kn_shift_lin(const SVLin& f, const Expr& s, const Expr& t, const std::string& kind) {
+    WOLFSYMB_CITE("Brown2004svmpl");
+    WOLFSYMB_CITE("DixonDuhrPennington2012");
+    WOLFSYMB_CITE("SchlottererStieberger2013");
+    WOLFSYMB_CITE("BrownDupont2021");
+    WOLFSYMB_CITE("VanhoveZerbini2018");
     Context* ctx = s.ctx();
     if (kind != "z" && kind != "1-z") throw UnsupportedDomainError("kn_shift: the kind is \"z\" or \"1-z\"");
     bool zk = kind == "z";
@@ -1045,6 +1056,7 @@ Expr kn_symmetrize(const Expr& f, const Expr& z, const std::string& conv) {
 // ---------------------------------------------------------------- nested sums
 
 Expr zsum_call(Context* ctx, const Expr& n, const std::vector<int>& b) {
+    WOLFSYMB_CITE("MochUwerWeinzierl2002");
     std::vector<Expr> a{n};
     for (int x : b) a.push_back(integer(ctx, x));
     return call(ctx->function("zSum", -1), a, ctx);
@@ -1065,6 +1077,7 @@ Expr zsum_generating(const std::vector<int>& b, const Expr& x) {
 }
 
 Expr zsum_stuffle(const Expr& e) {
+    WOLFSYMB_CITE("Hoffman2000");
     Context* ctx = e.ctx();
     return map_bottom_up(e, [&](const Expr& n, std::vector<Expr>& kids) -> Expr {
         Expr r = kids.empty() ? n : rebuild(n, kids);
@@ -1305,6 +1318,7 @@ struct ZR {
 }  // namespace
 
 Expr zeta_reg(int n, const std::vector<int>& b, const Expr& eps) {
+    WOLFSYMB_CITE("arXiv2607.21139");
     Context* ctx = eps.ctx();
     for (int x : b)
         if (x < 1) throw UnsupportedDomainError("zeta_reg: the indices b must be positive integers");

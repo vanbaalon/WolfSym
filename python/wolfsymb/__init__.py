@@ -310,6 +310,7 @@ from .asymptotic import asymptotic, asymptotic_solve  # C6b: exp-log asymptotics
 from .api import eta  # the function, not the submodule wolfsymb.eta
 from . import viz  # portable browser graphics; no renderer process at import time
 from . import polylog  # numerics: wolfsymb.polylog.mzv, hpl, G, ...
+from . import citations  # the papers a computation used: with citations.track() as c: ...; c.bibtex()
 # the hypergeometric engine: the user-facing surface (the rest stays under wolfsymb.hypergeom)
 from .hypergeom import (hyper, hyper_eval, hyper_simplify, hyper_plan, hyper_germ, hyper_continue, hyper_monodromy,
                         hyper_asymptotic, hyper_epsilon_expand, hyper_parameter_limit, hyper_poles, hyper_laurent,

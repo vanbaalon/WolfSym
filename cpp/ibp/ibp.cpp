@@ -1,4 +1,5 @@
 #include "ibp/ibp.hpp"
+#include "core/cite.hpp"
 
 #include <algorithm>
 #include <atomic>
@@ -1128,6 +1129,8 @@ bool sector_is_zero(const FamilySpec& spec, unsigned mask) {
 }
 
 Reduction reduce(const FamilySpec& spec, const std::vector<Index>& targets, const Expr& d, const Options& opts) {
+    WOLFSYMB_CITE("ChetyrkinTkachov1981");
+    WOLFSYMB_CITE("Laporta2000");
     Family F = build_family(spec);
     Context* ctx = d.ctx();
     for (auto& t : targets)

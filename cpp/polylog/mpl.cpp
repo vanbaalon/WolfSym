@@ -2,6 +2,7 @@
 // ball arithmetic, by Taylor continuation of the iterated integrals along a
 // path. See polylog.hpp for the conventions.
 #include "polylog/polylog.hpp"
+#include "core/cite.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -645,6 +646,7 @@ void mpl_fixed(acb_ptr out, const std::vector<std::vector<int>>& words, acb_srcp
 
 void mpl_batch(acb_ptr out, const std::vector<std::vector<int>>& words, acb_srcptr letters, slong nletters,
                const acb_t y, long y_letter, slong prec, int side) {
+    WOLFSYMB_CITE("VollingaWeinzierl2005");
     if (prec < 2) prec = 2;
     if (side != 1 && side != -1) throw UnsupportedDomainError("G: side must be +1 or -1");
     size_t maxlen = 1;
@@ -687,6 +689,8 @@ void mpl_batch(acb_ptr out, const std::vector<std::vector<int>>& words, acb_srcp
 }
 
 void hpl_batch(acb_ptr out, const std::vector<std::vector<int>>& words, const acb_t x, slong prec, int side) {
+    WOLFSYMB_CITE("RemiddiVermaseren2000");
+    WOLFSYMB_CITE("VollingaWeinzierl2005");
     if (exactly_si(x, -1)) {
         // H(a; -1) = (-1)^{#nonzero} H(-a; 1) without trailing zeros: Euler
         // sums through the MZV kernel; the other words take the path.
@@ -759,6 +763,8 @@ void hpl_batch(acb_ptr out, const std::vector<std::vector<int>>& words, const ac
 }
 
 void hpl(acb_t out, const std::vector<int>& a, const acb_t x, slong prec, int side) {
+    WOLFSYMB_CITE("RemiddiVermaseren2000");
+    WOLFSYMB_CITE("VollingaWeinzierl2005");
     hpl_batch(out, {a}, x, prec, side);
 }
 

@@ -1022,6 +1022,9 @@ def _to_unit(f, x, a, b, t):
 
 def hyperlogIntegrate(f, x, a=0, b=1, sample=None):
     """The integral of f over (a, b) by hyperlogarithms (exact, not simplified), or raises NotReducible."""
+    from ._core import cite_use
+    cite_use("Brown2009massless")
+    cite_use("Panzer2015HyperInt")
     f = api._as_expr(f)
     a = a if isinf(a) else api._as_expr(a)
     b = b if isinf(b) else api._as_expr(b)

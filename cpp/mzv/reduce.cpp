@@ -1,4 +1,5 @@
 #include "mzv/reduce.hpp"
+#include "core/cite.hpp"
 #include "core/scope_exit.hpp"
 
 #include <algorithm>
@@ -1282,6 +1283,7 @@ std::vector<ZetaTerm> zeta_reduce_word(const ZetaWord& w, int level) {
 }
 
 Expr zeta_reduce(const Expr& e, const std::string& even_basis) {
+    WOLFSYMB_CITE("BluemleinBroadhurstVermaseren2010");
     if (even_basis != "pi" && even_basis != "zeta")
         throw UnsupportedDomainError("zeta_reduce: even_basis must be 'pi' or 'zeta'");
     {

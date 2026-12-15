@@ -6,6 +6,7 @@
 #include <cstring>
 
 #include <nanobind/nanobind.h>
+#include "core/cite.hpp"
 #include <nanobind/stl/map.h>
 #include <nanobind/stl/optional.h>
 #include <nanobind/stl/pair.h>
@@ -256,6 +257,13 @@ NB_MODULE(_core, m) {
     }
     m.def("set_threads", &set_threads, nb::arg("n"));
     m.def("version", [] { return std::string(WOLFSYMB_VERSION); });  // the C++ kernel version (CMake project)
+    // the citation registry (core/cite.hpp; wolfsymb.citations)
+    m.def("cite_use", [](const std::string& k) { cite::use(k); });
+    m.def("cite_used", [] { return cite::used(); });
+    m.def("cite_reset", [] { cite::reset(); });
+    m.def("cite_begin", [] { return cite::begin_scope(); });
+    m.def("cite_end", [](long id) { return cite::end_scope(id); });
+    m.def("cite_scope_keys", [](long id) { return cite::scope_keys(id); });
     m.def("get_threads", &get_threads);
     m.def("gamma_trace", [](const std::vector<Expr>& labels, const std::vector<bool>& momentum, const Expr& D,
                             const Expr& trace_norm) {

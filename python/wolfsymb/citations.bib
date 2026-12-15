@@ -1,0 +1,433 @@
+% The bibliography of WolfSymb's algorithms. wolfsymb.citations reports which of these a computation used.
+% Each entry carries a `uses` field: the WolfSymb functions that cite it.
+
+@software{WolfSymb,
+  author = {{The WolfSymb authors}},
+  title = {{WolfSymb}: exact computer algebra on {FLINT}},
+  year = {2026},
+  uses = {every computation}
+}
+
+@inproceedings{Hart2010FLINT,
+  author = {Hart, William B.},
+  title = {Fast Library for Number Theory: An Introduction},
+  booktitle = {Mathematical Software -- ICMS 2010},
+  series = {Lecture Notes in Computer Science},
+  volume = {6327},
+  pages = {88--91},
+  publisher = {Springer},
+  year = {2010},
+  doi = {10.1007/978-3-642-15582-6_18},
+  uses = {the exact kernel (integers, rationals, polynomials)}
+}
+
+@article{Johansson2017Arb,
+  author = {Johansson, Fredrik},
+  title = {Arb: efficient arbitrary-precision midpoint-radius interval arithmetic},
+  journal = {IEEE Transactions on Computers},
+  volume = {66},
+  number = {8},
+  pages = {1281--1292},
+  year = {2017},
+  doi = {10.1109/TC.2017.2690633},
+  eprint = {1611.02831},
+  archivePrefix = {arXiv},
+  uses = {numerical evaluation in ball arithmetic}
+}
+
+@article{RemiddiVermaseren2000,
+  author = {Remiddi, E. and Vermaseren, J. A. M.},
+  title = {Harmonic polylogarithms},
+  journal = {Int. J. Mod. Phys. A},
+  volume = {15},
+  pages = {725--754},
+  year = {2000},
+  doi = {10.1142/S0217751X00000367},
+  eprint = {hep-ph/9905237},
+  archivePrefix = {arXiv},
+  uses = {hpl, hpl_algebra (shuffle, values at 1, transformations, series)}
+}
+
+@article{Maitre2006HPL,
+  author = {Ma{\^i}tre, D.},
+  title = {{HPL}, a {Mathematica} implementation of the harmonic polylogarithms},
+  journal = {Comput. Phys. Commun.},
+  volume = {174},
+  pages = {222--240},
+  year = {2006},
+  doi = {10.1016/j.cpc.2005.10.008},
+  eprint = {hep-ph/0507152},
+  archivePrefix = {arXiv},
+  uses = {hpl branch conventions, hpl_algebra}
+}
+
+@article{VollingaWeinzierl2005,
+  author = {Vollinga, J. and Weinzierl, S.},
+  title = {Numerical evaluation of multiple polylogarithms},
+  journal = {Comput. Phys. Commun.},
+  volume = {167},
+  pages = {177--194},
+  year = {2005},
+  doi = {10.1016/j.cpc.2004.12.009},
+  eprint = {hep-ph/0410259},
+  archivePrefix = {arXiv},
+  uses = {numerics of mpl and hpl}
+}
+
+@article{BBBL2001,
+  author = {Borwein, J. M. and Bradley, D. M. and Broadhurst, D. J. and Lison{\v{e}}k, P.},
+  title = {Special values of multiple polylogarithms},
+  journal = {Trans. Amer. Math. Soc.},
+  volume = {353},
+  pages = {907--941},
+  year = {2001},
+  doi = {10.1090/S0002-9947-00-02616-7},
+  eprint = {math/9910045},
+  archivePrefix = {arXiv},
+  uses = {numerics of MZVs and Euler sums (H{\"o}lder convolution)}
+}
+
+@article{BluemleinBroadhurstVermaseren2010,
+  author = {Bl{\"u}mlein, J. and Broadhurst, D. J. and Vermaseren, J. A. M.},
+  title = {The Multiple Zeta Value Data Mine},
+  journal = {Comput. Phys. Commun.},
+  volume = {181},
+  pages = {582--625},
+  year = {2010},
+  doi = {10.1016/j.cpc.2009.11.007},
+  eprint = {0907.2557},
+  archivePrefix = {arXiv},
+  uses = {zeta_reduce (the MZV basis)}
+}
+
+@article{Brown2004svmpl,
+  author = {Brown, Francis},
+  title = {Single-valued multiple polylogarithms in one variable},
+  journal = {C. R. Acad. Sci. Paris, Ser. I},
+  volume = {338},
+  pages = {527--532},
+  year = {2004},
+  doi = {10.1016/j.crma.2004.02.001},
+  uses = {svhpl, svmpl and every hpl_algebra.sv_* function}
+}
+
+@article{DixonDuhrPennington2012,
+  author = {Dixon, Lance J. and Duhr, Claude and Pennington, Jeffrey},
+  title = {Single-valued harmonic polylogarithms and the multi-{Regge} limit},
+  journal = {JHEP},
+  volume = {10},
+  pages = {074},
+  year = {2012},
+  doi = {10.1007/JHEP10(2012)074},
+  eprint = {1207.0186},
+  archivePrefix = {arXiv},
+  uses = {svhpl (the construction through y1, conventions)}
+}
+
+@article{Schnetz2014graphical,
+  author = {Schnetz, Oliver},
+  title = {Graphical functions and single-valued multiple polylogarithms},
+  journal = {Commun. Num. Theor. Phys.},
+  volume = {08},
+  pages = {589--675},
+  year = {2014},
+  doi = {10.4310/CNTP.2014.v8.n4.a1},
+  eprint = {1302.6445},
+  archivePrefix = {arXiv},
+  uses = {hpl_algebra.sv_transform (the symmetries of the sphere with three punctures)}
+}
+
+@article{Brown2014svmzv,
+  author = {Brown, Francis},
+  title = {Single-valued motivic periods and multiple zeta values},
+  journal = {Forum Math. Sigma},
+  volume = {2},
+  pages = {e25},
+  year = {2014},
+  doi = {10.1017/fms.2014.18},
+  eprint = {1309.5309},
+  archivePrefix = {arXiv},
+  uses = {zeta_sv, to_zeta_sv, hpl_algebra.sv_at_one (zetaSV basis)}
+}
+
+@article{Brown2012decomposition,
+  author = {Brown, Francis},
+  title = {On the decomposition of motivic multiple zeta values},
+  booktitle = {Galois-Teichm{\"u}ller theory and Arithmetic Geometry},
+  journal = {Adv. Stud. Pure Math.},
+  volume = {63},
+  pages = {31--58},
+  year = {2012},
+  eprint = {1102.1310},
+  archivePrefix = {arXiv},
+  uses = {motivic MZVs, the f-alphabet, the coaction on MZVs}
+}
+
+@article{SchlottererStieberger2013,
+  author = {Schlotterer, O. and Stieberger, S.},
+  title = {Motivic Multiple Zeta Values and Superstring Amplitudes},
+  journal = {J. Phys. A},
+  volume = {46},
+  pages = {475401},
+  year = {2013},
+  doi = {10.1088/1751-8113/46/47/475401},
+  eprint = {1205.1516},
+  archivePrefix = {arXiv},
+  uses = {hpl_algebra.kn_shift, kn_crossing (Koba-Nielsen integrals)}
+}
+
+@article{BrownDupont2021,
+  author = {Brown, Francis and Dupont, Cl{\'e}ment},
+  title = {Single-valued integration and superstring amplitudes in genus zero},
+  journal = {Commun. Math. Phys.},
+  volume = {382},
+  pages = {815--874},
+  year = {2021},
+  doi = {10.1007/s00220-021-03969-4},
+  eprint = {1810.07682},
+  archivePrefix = {arXiv},
+  uses = {hpl_algebra.kn_shift, kn_crossing, kn_symmetrize}
+}
+
+@article{VanhoveZerbini2018,
+  author = {Vanhove, Pierre and Zerbini, Federico},
+  title = {Closed string amplitudes from single-valued correlation functions},
+  year = {2018},
+  eprint = {1812.03018},
+  archivePrefix = {arXiv},
+  uses = {hpl_algebra.kn_shift, kn_crossing}
+}
+
+@article{MochUwerWeinzierl2002,
+  author = {Moch, S. and Uwer, P. and Weinzierl, S.},
+  title = {Nested sums, expansion of transcendental functions and multiscale multiloop integrals},
+  journal = {J. Math. Phys.},
+  volume = {43},
+  pages = {3363--3386},
+  year = {2002},
+  doi = {10.1063/1.1471366},
+  eprint = {hep-ph/0110083},
+  archivePrefix = {arXiv},
+  uses = {zSum, hpl_coefficient, zsum_stuffle, hpl_algebra.sv_diagonal}
+}
+
+@misc{arXiv2607.21139,
+  title = {arXiv:2607.21139, Appendix D (the analytic continuation of zeta(n + 2 eps, b))},
+  year = {2026},
+  eprint = {2607.21139},
+  archivePrefix = {arXiv},
+  uses = {hpl_algebra.zeta_reg}
+}
+
+@article{Goncharov2005,
+  author = {Goncharov, A. B.},
+  title = {Galois symmetries of fundamental groupoids and noncommutative geometry},
+  journal = {Duke Math. J.},
+  volume = {128},
+  pages = {209--284},
+  year = {2005},
+  doi = {10.1215/S0012-7094-04-12822-2},
+  eprint = {math/0208144},
+  archivePrefix = {arXiv},
+  uses = {symbol_calculus (symbols, the coaction on multiple polylogarithms)}
+}
+
+@article{GSVV2010,
+  author = {Goncharov, Alexander B. and Spradlin, Marcus and Vergu, C. and Volovich, Anastasia},
+  title = {Classical Polylogarithms for Amplitudes and {Wilson} Loops},
+  journal = {Phys. Rev. Lett.},
+  volume = {105},
+  pages = {151605},
+  year = {2010},
+  doi = {10.1103/PhysRevLett.105.151605},
+  eprint = {1006.5703},
+  archivePrefix = {arXiv},
+  uses = {symbol_calculus (symbols, the classical-polylogarithm criterion)}
+}
+
+@article{DuhrGanglRhodes2012,
+  author = {Duhr, Claude and Gangl, Herbert and Rhodes, John R.},
+  title = {From polygons and symbols to polylogarithmic functions},
+  journal = {JHEP},
+  volume = {10},
+  pages = {075},
+  year = {2012},
+  doi = {10.1007/JHEP10(2012)075},
+  eprint = {1110.0458},
+  archivePrefix = {arXiv},
+  uses = {symbol_calculus.symbol_of, lift_symbol}
+}
+
+@article{Duhr2012Hopf,
+  author = {Duhr, Claude},
+  title = {Hopf algebras, coproducts and symbols: an application to {Higgs} boson amplitudes},
+  journal = {JHEP},
+  volume = {08},
+  pages = {043},
+  year = {2012},
+  doi = {10.1007/JHEP08(2012)043},
+  eprint = {1203.0454},
+  archivePrefix = {arXiv},
+  uses = {symbol_calculus.coaction, coproduct components}
+}
+
+@article{DuhrDulat2019PolyLogTools,
+  author = {Duhr, Claude and Dulat, Falko},
+  title = {{PolyLogTools} --- polylogs for the masses},
+  journal = {JHEP},
+  volume = {08},
+  pages = {135},
+  year = {2019},
+  doi = {10.1007/JHEP08(2019)135},
+  eprint = {1904.07279},
+  archivePrefix = {arXiv},
+  uses = {mpl_tools, the coproduct projector and cobracket, the classical-polylogarithm test (functionality modelled on PolyLogTools)}
+}
+
+@article{Brown2009massless,
+  author = {Brown, Francis},
+  title = {The Massless higher-loop two-point function},
+  journal = {Commun. Math. Phys.},
+  volume = {287},
+  pages = {925--958},
+  year = {2009},
+  doi = {10.1007/s00220-009-0740-5},
+  eprint = {0804.1660},
+  archivePrefix = {arXiv},
+  uses = {hyperint (hyperlogarithm integration), polynomial reduction}
+}
+
+@article{Brown2009periods,
+  author = {Brown, Francis},
+  title = {On the periods of some {Feynman} integrals},
+  year = {2009},
+  eprint = {0910.0114},
+  archivePrefix = {arXiv},
+  uses = {feynman_graph.polynomial_reduction (compatibility graphs, linear reducibility)}
+}
+
+@article{Panzer2015HyperInt,
+  author = {Panzer, Erik},
+  title = {Algorithms for the symbolic integration of hyperlogarithms with applications to {Feynman} integrals},
+  journal = {Comput. Phys. Commun.},
+  volume = {188},
+  pages = {148--166},
+  year = {2015},
+  doi = {10.1016/j.cpc.2014.10.019},
+  eprint = {1403.3385},
+  archivePrefix = {arXiv},
+  uses = {hyperint, feynman_graph (graph polynomials, polynomial reduction; functionality modelled on HyperInt)}
+}
+
+@article{BognerWeinzierl2010,
+  author = {Bogner, Christian and Weinzierl, Stefan},
+  title = {Feynman graph polynomials},
+  journal = {Int. J. Mod. Phys. A},
+  volume = {25},
+  pages = {2585--2618},
+  year = {2010},
+  doi = {10.1142/S0217751X10049438},
+  eprint = {1002.3458},
+  archivePrefix = {arXiv},
+  uses = {feynman_graph.graph_polynomial, second_polynomial}
+}
+
+@article{BrownYeats2011,
+  author = {Brown, Francis and Yeats, Karen},
+  title = {Spanning forest polynomials and the transcendental weight of {Feynman} graphs},
+  journal = {Commun. Math. Phys.},
+  volume = {301},
+  pages = {357--382},
+  year = {2011},
+  doi = {10.1007/s00220-010-1145-1},
+  eprint = {0910.5429},
+  archivePrefix = {arXiv},
+  uses = {feynman_graph.forest_polynomial}
+}
+
+@article{Laporta2000,
+  author = {Laporta, S.},
+  title = {High-precision calculation of multiloop {Feynman} integrals by difference equations},
+  journal = {Int. J. Mod. Phys. A},
+  volume = {15},
+  pages = {5087--5159},
+  year = {2000},
+  doi = {10.1142/S0217751X00002159},
+  eprint = {hep-ph/0102033},
+  archivePrefix = {arXiv},
+  uses = {ibp.Family.reduce}
+}
+
+@article{ChetyrkinTkachov1981,
+  author = {Chetyrkin, K. G. and Tkachov, F. V.},
+  title = {Integration by parts: The algorithm to calculate beta-functions in 4 loops},
+  journal = {Nucl. Phys. B},
+  volume = {192},
+  pages = {159--204},
+  year = {1981},
+  doi = {10.1016/0550-3213(81)90199-1},
+  uses = {ibp.Family.reduce}
+}
+
+@article{MastroliaMizera2019,
+  author = {Mastrolia, Pierpaolo and Mizera, Sebastian},
+  title = {{Feynman} Integrals and Intersection Theory},
+  journal = {JHEP},
+  volume = {02},
+  pages = {139},
+  year = {2019},
+  doi = {10.1007/JHEP02(2019)139},
+  eprint = {1810.03818},
+  archivePrefix = {arXiv},
+  uses = {intersection (intersection numbers, decomposition)}
+}
+
+@article{Henn2013,
+  author = {Henn, Johannes M.},
+  title = {Multiloop integrals in dimensional regularization made simple},
+  journal = {Phys. Rev. Lett.},
+  volume = {110},
+  pages = {251601},
+  year = {2013},
+  doi = {10.1103/PhysRevLett.110.251601},
+  eprint = {1304.1806},
+  archivePrefix = {arXiv},
+  uses = {feynman_de (canonical differential equations)}
+}
+
+@article{Lee2015,
+  author = {Lee, Roman N.},
+  title = {Reducing differential equations for multiloop master integrals},
+  journal = {JHEP},
+  volume = {04},
+  pages = {108},
+  year = {2015},
+  doi = {10.1007/JHEP04(2015)108},
+  eprint = {1411.0911},
+  archivePrefix = {arXiv},
+  uses = {feynman_de.epsilon_form, fuchsify, normalize}
+}
+
+@article{Hoffman2000,
+  author = {Hoffman, Michael E.},
+  title = {Quasi-shuffle products},
+  journal = {J. Algebraic Combin.},
+  volume = {11},
+  pages = {49--68},
+  year = {2000},
+  doi = {10.1023/A:1008791603281},
+  eprint = {math/9907173},
+  archivePrefix = {arXiv},
+  uses = {stuffle products (zsum_stuffle, polylog.stuffle)}
+}
+
+@article{Radford1979,
+  author = {Radford, David E.},
+  title = {A natural ring basis for the shuffle algebra and an application to group schemes},
+  journal = {J. Algebra},
+  volume = {58},
+  pages = {432--454},
+  year = {1979},
+  doi = {10.1016/0021-8693(79)90171-6},
+  uses = {mpl_tools.lyndon_decompose}
+}

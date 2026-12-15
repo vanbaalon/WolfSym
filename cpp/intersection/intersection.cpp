@@ -1,4 +1,5 @@
 #include "intersection/intersection.hpp"
+#include "core/cite.hpp"
 
 #include <algorithm>
 #include <map>
@@ -298,6 +299,7 @@ Expr dlog_twist(const Expr& u, const Expr& z) {
 }
 
 Expr intersection_number(const Expr& omega, const Expr& fl, const Expr& fr, const Expr& z) {
+    WOLFSYMB_CITE("MastroliaMizera2019");
     Context* ctx = z.ctx();
     if (is_zero(together(fl)) || is_zero(together(fr))) return ctx->zero();
     Expr t = local_symbol(ctx);

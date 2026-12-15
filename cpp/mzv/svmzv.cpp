@@ -1,4 +1,5 @@
 #include "mzv/svmzv.hpp"
+#include "core/cite.hpp"
 
 #include <algorithm>
 #include <functional>
@@ -511,6 +512,7 @@ Expr zeta_sv_call(Context* ctx, const ZetaWord& w) {
 }
 
 Expr zeta_sv_value(Context* ctx, const ZetaWord& w, const std::string& even_basis) {
+    WOLFSYMB_CITE("Brown2014svmzv");
     check_word(w);
     std::lock_guard<std::mutex> lock(sv_mu());
     gens((int)eta_weight(w));
@@ -611,6 +613,7 @@ std::unique_ptr<Split> split_expr(const Expr& e, const char* what) {
 }  // namespace
 
 std::vector<std::pair<Expr, Expr>> zeta_coaction(const Expr& e, int r) {
+    WOLFSYMB_CITE("Brown2012decomposition");
     if (r < 3 || r % 2 == 0) throw UnsupportedDomainError("zeta_coaction: r must be odd and at least 3");
     Context* ctx = e.ctx();
     auto S = split_expr(e, "zeta_coaction");
@@ -742,6 +745,7 @@ bool is_single_valued(const Expr& e) {
 }
 
 Expr to_zeta_sv(const Expr& e) {
+    WOLFSYMB_CITE("Brown2014svmzv");
     Context* ctx = e.ctx();
     ZetaRing R(ctx);
     ZetaRing::Poly p = R.reduce(R.from_expr(zeta_sv_expand(e)));
