@@ -18,7 +18,7 @@ from . import _core
 from .api import _as_expr, parse, symbol
 
 __all__ = ["graph_polynomial", "second_polynomial", "forest_polynomial", "polynomial_reduction",
-           "linear_reducible_orders", "is_linearly_reducible"]
+           "linear_reducible_orders", "is_linearly_reducible", "feynman_parametric", "feynman_integral"]
 
 
 def _edges(edges):
@@ -76,3 +76,83 @@ def linear_reducible_orders(polys, variables, limit: int = 1) -> list:
 def is_linearly_reducible(polys, variables) -> bool:
     """Whether some order of the variables is linearly reducible."""
     return bool(linear_reducible_orders(polys, variables, 1))
+
+
+def feynman_parametric(edges, momenta=None, kinematics=None, masses=None, powers=None, dim="4 - 2*eps", eps="eps",
+                       numerics=None):
+    """(prefactor, integrand, variables) of the Euclidean integral
+    prod_l int d^D k_l/pi^(D/2) prod_e 1/(q_e^2 + m_e^2)^(nu_e) = prefactor * int_(0,oo)^n integrand,
+    prefactor = gamma(w)/prod gamma(nu_e), w = sum nu - L D/2, integrand = prod x_e^(nu_e - 1) psi^(w - D/2) phi^(-w),
+    projective: the caller sets one variable to 1 (Cheng-Wu). momenta, kinematics, masses: second_polynomial."""
+    from .api import expand, gamma
+    n = len(edges)
+    xs = _x(edges, None)
+    nu = [_e(p) for p in (powers or [1] * n)]
+    loops = n - len({v for e in _edges(edges) for v in e}) + 1
+    d = _e(dim)
+    total = _e(0)
+    for p in nu:
+        total = total + p
+    w = expand(total - loops * d / 2)
+    psi = graph_polynomial(edges)
+    phi = second_polynomial(edges, momenta=momenta, kinematics=kinematics, masses=masses)
+    f = psi ** expand(w - d / 2) * phi ** expand(-w)
+    pref = gamma(w)
+    for x, p in zip(xs, nu):
+        pref = pref / gamma(p)
+        f = f * x ** expand(p - 1)
+    return pref, f, xs
+
+
+def feynman_integral(edges, momenta=None, kinematics=None, masses=None, powers=None, dim="4 - 2*eps", eps="eps",
+                     eps_order: int = 0, normalization="exp(L*eps*EulerGamma)", keep=None):
+    """The Laurent expansion through eps^eps_order of the Euclidean Feynman integral (feynman_parametric) times
+    normalization (L: the number of loops; default exp(L eps gamma_E)), from the parametric representation: divergences
+    removed by partial integration, the expansion integrated into multiple polylogarithms (hyperlog.hyperint_eps).
+    The kinematic symbols are positive; the result is in their fibration basis (keep: an explicit list of variables,
+    () to treat all as parameters). For connected graphs that are linearly reducible, with edge powers integer at
+    eps = 0.
+
+    >>> feynman_integral([(1, 2), (1, 2)], momenta={1: "p", 2: "-p"}, kinematics={"p^2": 1})   # 1/eps + 2 + O(eps)
+    """
+    from .api import substitute
+    from .errors import UnsupportedDomainError
+    from .hyperlog import hyperint_eps
+    pref, f, xs = feynman_parametric(edges, momenta, kinematics, masses, powers, dim, eps)
+    loops = len(edges) - len({v for e in _edges(edges) for v in e}) + 1
+    norm = substitute(_e(normalization), {symbol("L"): _e(loops)})
+    psi = graph_polynomial(edges)
+    phi = second_polynomial(edges, momenta=momenta, kinematics=kinematics, masses=masses)
+    one, choice = _e(1), None
+    for i in reversed(range(len(xs))):  # Cheng-Wu: the edge set to 1, the first that leaves a linearly reducible order
+        rest = xs[:i] + xs[i + 1:]
+        polys = [p for p in (substitute(q, {xs[i]: one}) for q in (psi, phi))]
+        if not rest or is_linearly_reducible(polys, rest):
+            choice = i
+            break
+    if choice is None:
+        choice = len(xs) - 1
+    rest = xs[:choice] + xs[choice + 1:]
+    f = substitute(f, {xs[choice]: one})
+    if keep is not None:
+        return hyperint_eps(norm * pref * f, rest, eps, eps_order, keep=keep)
+    # the kinematic symbols as the last variables of the fibration basis; m^2 as one variable if only m^2 occurs
+    from .api import coefficients, expand, free_symbols
+    names = {str(x) for x in xs}
+    syms = sorted((v for v in free_symbols(phi) if str(v) not in names), key=str)
+    fwd, back = {}, {}
+    for m in syms:
+        degs = [ex[0] for ex in coefficients(expand(phi), [m])]
+        if any(degs) and all(k % 2 == 0 for k in degs):
+            q = symbol(f"{m}Squared")
+            fwd[m], back[q] = q ** _e("1/2"), m ** 2
+    f = substitute(f, fwd)
+    norm = substitute(norm, fwd)
+    kin = [next((q for q, v in back.items() if v == m ** 2), m) for m in syms]
+    try:
+        r = hyperint_eps(norm * pref * f, rest, eps, eps_order, keep=kin)
+    except UnsupportedDomainError as ex:
+        if getattr(ex, "code", "") not in ("E_NOT_LINEARLY_REDUCIBLE", "E_CONTOUR") or not kin:
+            raise
+        r = hyperint_eps(norm * pref * f, rest, eps, eps_order)  # the kinematics as parameters
+    return r.map_coefficients(lambda c: substitute(c, back)) if back else r

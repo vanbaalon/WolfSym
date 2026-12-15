@@ -46,17 +46,23 @@ Added after that (commit after 1b3c208):
 | G ↔ Li_{m⃗}(x⃗), Nielsen S_{n,p} | PLT `GToLi`, `LiToG`, eq. (53) | `mpl_tools.g_to_li`, `li_to_g`, heads `multiPolyLog`, `nielsenPolyLog` |
 | Coproduct components Δ_{n1,…,nk} | PLT `Delta[{…}, expr]` | `symbol_calculus.coproduct_component`, `WSCoproduct` |
 
-Not yet: contour deformation past letters on the positive axis (HyperInt `breakUpContour`; `order="auto"` searches
-for an order that avoids them), divergence analysis and dimensional-shift partial integration of parametric
-integrands (`findDivergences`, `dimregPartial`), graphical functions, single-valued MPLs with general letters
-(PLT `cG`, `cGIntegrate`), PLT's `GArgumentSimplify`/`NormalizeG`, and the coproduct of functions with
+Contour deformation and divergences (commit after f433d1e):
+
+| Feature | Source | WolfSymb |
+|---|---|---|
+| Contour deformation past positive letters, exact; the iπ terms must cancel (checked) | HyperInt `breakUpContour`, Panzer Lemma 2.18 | inside `hyperlog.hyperint` |
+| Spurious non-linear letters carried as formal d log P and rejected only if they survive | HyperInt `_hyper_ignore_nonlinear_polynomials` (which drops them unchecked) | inside `hyperlog.hyperint` |
+| Divergent scalings of parametric integrands | HyperInt `findDivergences` | `hyperlog.find_divergences`, `WSFindDivergences` |
+| Partial integration to convergent integrands | HyperInt `dimregPartial`, `dimregAll` | `hyperlog.dimreg`, `WSDimReg` |
+| ε-expansion of parametric integrals and of Feynman integrals from the graph | HyperInt worksheets | `hyperlog.hyperint_eps`, `feynman_graph.feynman_integral`; `WSHyperIntEps`, `WSFeynmanIntegral` |
+
+Limits: the scalings tested are those of {-1, 0, 1}^n (enough for Symanzik polynomials with Euclidean kinematics);
+partial integration can produce spurious poles, which cost extra orders of the expansion (the massless box: 1/ε⁴
+for a true 1/ε²).
+
+Not yet: graphical functions, single-valued MPLs with general letters (PLT `cG`, `cGIntegrate`), PLT's `GArgumentSimplify`/`NormalizeG`, and the coproduct of functions with
 non-generic letters beyond what `coaction` covers.
 
 ## Next (larger tracks)
 
-- Fibration basis of hyperlogarithms with letters rational in several variables (PLT `ToFibrationBasis`, HyperInt
-  `fibrationBasis`, `transformWord`, `reglimWord`): the basis needed for multi-variable integration.
-- Multi-variable `hyperInt` over (0, ∞)^n with symbolic letters, regularised limits of regularised limits (Panzer
-  §2.5), contour deformation past positive letters; then parametric Feynman integrals with the ε-expansion of the
-  integrand and divergences removed by partial integration (Panzer arXiv:1401.4361; `findDivergences`, `dimregPartial`).
 - Single-valued MPLs with general letters (Schnetz's graphical functions, PLT `cG`, `cGIntegrate`).

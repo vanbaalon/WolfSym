@@ -61,8 +61,8 @@ bool has_denominator(const Expr& e) {
 
 Expr simp(const Expr& c) {
     if (is_zero(c) || is_number(c)) return c;
+    if (has_denominator(c)) return cancel(together(c));
     Expr r = expand(c);
-    if (has_denominator(r)) return cancel(together(r));
     return zeta_reduce(r);
 }
 
@@ -207,23 +207,24 @@ Expr sample_point(const Expr& e, int which) {
     return m.empty() ? e : substitute(e, m);
 }
 
-// Whether a letter lies on the path (0, oo) at two random positive points.
+// Whether a letter lies on the path (0, oo) at some of a few positive points (numbers: exactly that number).
 bool on_path(const Expr& letter) {
-    for (int k = 0; k < 2; ++k) {
+    for (int k = 0; k < (is_number(letter) ? 1 : 6); ++k) {
         try {
             auto v = evaluate_arb_doubles(sample_point(letter, k), 15);
-            if (!(std::fabs(v.imag_d) < 1e-12 && v.real_d > 1e-12)) return false;
+            if (std::fabs(v.imag_d) < 1e-12 && v.real_d > 1e-12) return true;
         } catch (const Error&) {
-            return false;
         }
     }
-    return true;
+    return false;
 }
 
+// The functions of the input must be analytic for positive variables (their branch is ambiguous otherwise); letters on
+// the path that arise during the integration are passed by the contour (period below).
 void check_letter(const Expr& l, const char* where) {
     if (on_path(l))
         throw Contour(std::string(where) + ": the letter " + ps(l) +
-                      " lies on the integration path (0, oo); a contour deformation is not implemented");
+                      " lies on the path (0, oo): the input has a branch point at positive values of the variables");
 }
 
 // ---------------------------------------------------------------- series of L_w(z) at z = 0
@@ -347,23 +348,74 @@ Expr rt_expr(const RT& r, const Expr& z) {
     return mul(r.c, pow_si(z, r.k));
 }
 
-// a primitive of R(z) L_w(z): pieces (R', w') with sum R' L_w' differentiating to R L_w
-void prim(const Expr& R, const Word& w, const Expr& z, std::vector<std::pair<RT, Word>>& out) {
+// Partial fractions with merged coefficients: pieces keyed by (pole, order)
+using Pieces = std::map<std::string, RT>;
+
+void padd(Pieces& P, const RT& r) {
+    if (is_zero(r.c)) return;
+    std::string key = (r.pole ? "p" + std::to_string(r.k) + ":" + pr(r.tau) : "z" + std::to_string(r.k));
+    auto it = P.find(key);
+    if (it == P.end()) P.emplace(key, r);
+    else it->second.c = add(it->second.c, r.c);
+}
+
+// r(z)/(z - s) in partial fractions, times f
+void over_linear(const RT& r, const Expr& s, const Expr& f, Pieces& P) {
+    Expr c = mul(f, r.c);
+    if (!r.pole) {  // z^k/(z - s) = sum_(j<k) s^(k-1-j) z^j + s^k/(z - s)
+        for (int j = 0; j < r.k; ++j)
+            if (j == r.k - 1 || !zero(s)) padd(P, RT{false, j, Expr(), mul(c, pow_si(s, r.k - 1 - j))});
+        if (r.k == 0) padd(P, RT{true, 1, s, c});
+        else if (!zero(s)) padd(P, RT{true, 1, s, mul(c, pow_si(s, r.k))});
+        return;
+    }
+    Expr d = canon(sub(s, r.tau));
+    if (is_zero(d)) { padd(P, RT{true, r.k + 1, r.tau, c}); return; }
+    // (z - t)^-k/(z - s) = d^-k/(z - s) - sum_(j=1..k) d^-(k-j+1) (z - t)^-j,  d = s - t
+    padd(P, RT{true, 1, s, mul(c, pow_si(d, -r.k))});
+    for (int j = 1; j <= r.k; ++j) padd(P, RT{true, j, r.tau, neg(mul(c, pow_si(d, -(long)(r.k - j + 1))))});
+}
+
+// A primitive of sum R_w(z) L_w(z): pieces (R', w') with sum R' L_w' differentiating to it. Longest words first, so
+// that the remainders of the integrations by parts are merged word by word.
+void prim(const std::vector<std::pair<Expr, Word>>& terms, const Expr& z, std::vector<std::pair<RT, Word>>& out) {
     Context* ctx = C();
-    check_deadline();
-    for (auto& p : pieces(R, z)) {
-        if (p.pole && p.k == 1) {
-            Word w2{p.tau};
-            w2.insert(w2.end(), w.begin(), w.end());
-            out.push_back({RT{false, 0, Expr(), p.c}, w2});
-            continue;
-        }
-        RT up = p.pole ? RT{true, p.k - 1, p.tau, simp(div(p.c, integer(ctx, 1 - p.k)))}
-                       : RT{false, p.k + 1, Expr(), simp(div(p.c, integer(ctx, p.k + 1)))};
-        out.push_back({up, w});
-        if (!w.empty()) {
-            Word rest(w.begin() + 1, w.end());
-            prim(neg(div(rt_expr(up, z), sub(z, w[0]))), rest, z, out);
+    struct Entry {
+        Word w;
+        Pieces p;
+    };
+    std::map<size_t, std::map<std::string, Entry>> by_length;
+    for (auto& [R, w] : terms) {
+        auto& e = by_length[w.size()][wkey(w)];
+        e.w = w;
+        for (auto& r : pieces(R, z)) padd(e.p, r);
+    }
+    while (!by_length.empty()) {
+        auto last = std::prev(by_length.end());
+        auto layer = std::move(last->second);
+        size_t len = last->first;
+        by_length.erase(last);
+        for (auto& [wk, e] : layer) {
+            check_deadline();
+            for (auto& [k, p] : e.p) {
+                p.c = simp(p.c);
+                if (is_zero(p.c)) continue;
+                if (p.pole && p.k == 1) {
+                    Word w2{p.tau};
+                    w2.insert(w2.end(), e.w.begin(), e.w.end());
+                    out.push_back({RT{false, 0, Expr(), p.c}, w2});
+                    continue;
+                }
+                RT up = p.pole ? RT{true, p.k - 1, p.tau, div(p.c, integer(ctx, 1 - p.k))}
+                               : RT{false, p.k + 1, Expr(), div(p.c, integer(ctx, p.k + 1))};
+                out.push_back({up, e.w});
+                if (len) {
+                    Word rest(e.w.begin() + 1, e.w.end());
+                    auto& t = by_length[len - 1][wkey(rest)];
+                    t.w = rest;
+                    over_linear(up, e.w[0], integer(ctx, -1), t.p);
+                }
+            }
         }
     }
 }
@@ -418,8 +470,6 @@ WLin reglim(const Word& u, const Expr& z) {
     }
     if (!any) return reglim_memo().emplace(key, out).first->second;  // C_{0^n} = 0
     auto lim = [&](size_t i) { return (!L[i].zero && L[i].d == N) ? L[i].lead : ctx->zero(); };
-    for (size_t i = 0; i < u.size(); ++i)
-        if (!L[i].zero && L[i].d == N) check_letter(L[i].lead, "reglim");
     size_t n = u.size(), p = n;
     for (size_t i = n; i-- > 0;)
         if (!L[i].zero && L[i].d == N) { p = i; break; }
@@ -456,6 +506,29 @@ WLin reglim(const Word& u, const Expr& z) {
     return reglim_memo().emplace(key, out).first->second;
 }
 
+// A factor P of a letter difference that is not linear in z enters as the formal letter of the form d log P (monic in z).
+// Distinct irreducible P give independent forms, so letters that are spurious (Panzer §3.5, Brown's compatible pairs)
+// cancel exactly in the total; check_linear rejects those that remain.
+constexpr const char* kNonlinear = "dlogLetter";
+
+Expr nonlinear_letter(const Expr& P, const Expr& z) {
+    Context* ctx = C();
+    long d = degree(P, z);
+    Expr lc = ctx->one();
+    for (auto& [ex, c] : coefficients(expand(P), {z}))
+        if (ex[0] == d) lc = c;
+    return call(ctx->function(kNonlinear, 1), {canon(div(P, lc))}, ctx);
+}
+
+void check_linear(const Sum& S, const std::vector<Expr>& V) {
+    for (auto& [k, t] : S)
+        for (size_t i = 0; i < t.ws.size(); ++i)
+            for (auto& l : t.ws[i])
+                if (l.kind() == Kind::Call && as<CallNode>(l).head->name == kNonlinear)
+                    throw NotReducible("hyperlog: the polynomial " + ps(fraction(as<CallNode>(l).args[0]).first) +
+                                       " is not linear in " + ps(V[i]) + " (not linearly reducible in this order)");
+}
+
 // d log r in z as sum e/(z - tau) over the linear factors of r
 std::vector<std::pair<Expr, long>> dlog_roots(const Expr& r, const Expr& z) {
     std::vector<std::pair<Expr, long>> out;
@@ -474,9 +547,10 @@ std::vector<std::pair<Expr, long>> dlog_roots(const Expr& r, const Expr& z) {
                 m = num_of(as<PowNode>(g).exp).get_si();
             }
             if (!depends_on(base, z)) continue;
-            if (degree(base, z) != 1)
-                throw NotReducible("hyperlog: the polynomial " + ps(base) + " is not linear in " + ps(z) +
-                                   " (not linearly reducible in this order)");
+            if (degree(base, z) != 1) {
+                out.push_back({nonlinear_letter(base, z), side ? -m : m});
+                continue;
+            }
             auto [b, c0] = linear_parts(base, z);
             out.push_back({canon(neg(div(c0, b))), side ? -m : m});
         }
@@ -490,9 +564,73 @@ std::map<std::string, Expr>& g1_memo() {
     return m;
 }
 
+// log of a positive constant; rational numbers as sums over primes (so that products of logs combine)
+Expr log_const(const Expr& q) {
+    Context* ctx = C();
+    Expr lg;
+    if (!is_number(q) || !num_of(q).is_real() || num_of(q).compare(Num(0)) <= 0)
+        return call(ctx->builtin(Builtin::Log), {q}, ctx);
+    auto [a, b] = fraction(q);
+    std::vector<Expr> parts;
+    for (int side = 0; side < 2; ++side) {
+        Num v = num_of(side ? b : a);
+        for (long p = 2; p < 1000 && !v.is_one(); ++p) {
+            long e = 0;
+            while ((v / Num(p)).is_integer()) { v = v / Num(p); ++e; }
+            if (e) parts.push_back(mul(integer(ctx, side ? -e : e), call(ctx->builtin(Builtin::Log), {integer(ctx, p)}, ctx)));
+        }
+        if (!v.is_one()) parts.push_back(mul(integer(ctx, side ? -1 : 1), call(ctx->builtin(Builtin::Log), {number(ctx, v)}, ctx)));
+    }
+    return add(ctx, parts);
+}
+
+// log of a quotient of polynomials with positive coefficients, over its factors; null if it is not manifestly one
+Expr log_positive(const Expr& q) {
+    Context* ctx = C();
+    auto [a, b] = fraction(together(q));
+    std::vector<Expr> parts;
+    for (int side = 0; side < 2; ++side) {
+        Expr f = factor(side ? b : a);
+        std::vector<Expr> fs = f.kind() == Kind::Mul ? as<MulNode>(f).factors : std::vector<Expr>{f};
+        if (f.kind() == Kind::Mul && !as<MulNode>(f).coeff.is_one()) fs.push_back(number(ctx, as<MulNode>(f).coeff));
+        for (auto& g : fs) {
+            Expr base = g;
+            long m = side ? -1 : 1;
+            if (g.kind() == Kind::Pow && is_integer_number(as<PowNode>(g).exp)) {
+                base = as<PowNode>(g).base;
+                m *= num_of(as<PowNode>(g).exp).get_si();
+            }
+            auto positive = [](const Num& c) { return c.is_real() && c.compare(Num(0)) > 0; };
+            if (is_number(base)) {
+                if (!positive(num_of(base))) return Expr();
+                parts.push_back(mul(integer(ctx, m), log_const(base)));
+                continue;
+            }
+            Expr e = expand(base);
+            for (const Expr& n : postorder(e))
+                if (n.kind() == Kind::Call) return Expr();
+            if (e.kind() == Kind::Add) {
+                auto& s = as<AddNode>(e);
+                if (!s.constant.is_zero() && !positive(s.constant)) return Expr();
+                for (auto& c : s.coeffs)
+                    if (!positive(c)) return Expr();
+            }
+            parts.push_back(mul(integer(ctx, m), call(ctx->builtin(Builtin::Log), {base}, ctx)));
+        }
+    }
+    return add(ctx, parts);
+}
+
 Expr reg_g1(const Word& w) {
     Context* ctx = C();
     if (w.empty()) return ctx->one();
+    // G(a; 1) = log(1 - 1/a)
+    if (w.size() == 1 && is_number(w[0]) && num_of(w[0]).is_real() && !is_zero(w[0]) && !is_one(w[0]))
+        return log_const(sub(ctx->one(), pow_si(w[0], -1)));
+    if (w.size() == 1 && !is_number(w[0])) {
+        Expr l = log_positive(sub(ctx->one(), pow_si(w[0], -1)));
+        if (l) return l;
+    }
     auto key = wkey(w);
     auto it = g1_memo().find(key);
     if (it != g1_memo().end()) return it->second;
@@ -526,6 +664,21 @@ Expr reg_g1(const Word& w) {
             r = div(add(ctx, parts), integer(ctx, (long)k));
         }
     } else {
+        Word v = w;
+        // letters in {0, 1, 2}: t -> 1 - t gives alternating sums, G(a1..an; 1) = (-1)^n G(1 - an, ..., 1 - a1; 1)
+        bool dual = false, small = true;
+        for (auto& l : w) {
+            bool two = zero(sub(l, integer(ctx, 2)));
+            dual = dual || two;
+            small = small && (two || zero(l) || is1(l));
+        }
+        if (dual && small) {
+            v.clear();
+            for (size_t i = n; i-- > 0;) v.push_back(sub(ctx->one(), w[i]));
+            r = reg_g1(v);
+            if (n % 2) r = neg(r);
+            return g1_memo().emplace(key, expand(r)).first->second;
+        }
         std::vector<Expr> a{ctx->one()};
         a.insert(a.end(), w.begin(), w.end());
         r = call(ctx->function("mpl", -1), a, ctx);
@@ -534,13 +687,12 @@ Expr reg_g1(const Word& w) {
     return g1_memo().emplace(key, r).first->second;
 }
 
-// C_u for letters free of every variable: x = y/(1 - y) maps w_s to w_{s/(1+s)} - w_1 (w_{-1} to -w_1)
-Expr period(const Word& u) {
+// C_u for letters free of every variable and off the path: x = y/(1 - y) maps w_s to w_{s/(1+s)} - w_1 (w_{-1} to -w_1)
+Expr period_off_path(const Word& u) {
     Context* ctx = C();
     WLin acc;
     wadd(acc, {}, ctx->one());
     for (auto& s : u) {
-        check_letter(s, "period");
         WLin next;
         Expr b;
         bool minus_one = zero(add(s, ctx->one()));
@@ -561,6 +713,91 @@ Expr period(const Word& u) {
     std::vector<Expr> parts;
     for (auto& [k, e] : acc) parts.push_back(mul(e.c, reg_g1(e.w)));
     return expand(add(ctx, parts));
+}
+
+std::map<std::string, Expr>& period_memo() {
+    static auto& m = *new std::map<std::string, Expr>;
+    return m;
+}
+
+// The smallest positive letter of u, if any (parameters: the order must be the same at all sample points)
+bool smallest_positive(const Word& u, Expr& sigma) {
+    int best = -1;
+    for (int k = 0; k < 4; ++k) {
+        int b = -1;
+        double bv = 0;
+        for (size_t i = 0; i < u.size(); ++i) {
+            if (zero(u[i])) continue;
+            auto v = evaluate_arb_doubles(sample_point(u[i], k), 15);
+            if (std::fabs(v.imag_d) > 1e-12 || v.real_d <= 0) continue;
+            if (b < 0 || v.real_d < bv * (1 - 1e-13)) { b = (int)i; bv = v.real_d; }
+        }
+        if (k && (b < 0) != (best < 0)) throw Contour("hyperlog: the sign of a letter depends on the parameters");
+        if (k && b >= 0 && !zero(sub(u[(size_t)b], u[(size_t)best])))
+            throw Contour("hyperlog: the order of the letters " + ps(u[(size_t)b]) + ", " + ps(u[(size_t)best]) +
+                          " on the path depends on the parameters");
+        if (!k) best = b;
+    }
+    if (best < 0) return false;
+    sigma = u[(size_t)best];
+    return true;
+}
+
+// C_u along a path from 0 to oo that passes above the positive letters (Panzer, Lemma 2.18; HyperInt breakUpContour).
+// With sigma the smallest of them the path is 0 -> sigma, a half circle above sigma, sigma -> oo:
+//   C_u = sum_{u = A s^k B} C_{A - sigma} (-i pi)^k/k! P_B,
+//   P_B = sum_{B = s^i B' 0^j} (-log sigma)^i/i! G(B'/sigma; 1) (log sigma)^j/j!   (regularised at both ends).
+Expr period(const Word& u) {
+    Context* ctx = C();
+    if (u.empty()) return ctx->one();
+    Expr sigma;
+    if (!smallest_positive(u, sigma)) return period_off_path(u);
+    auto key = wkey(u);
+    auto it = period_memo().find(key);
+    if (it != period_memo().end()) return it->second;
+    size_t n = u.size();
+    std::vector<bool> at(n);
+    for (size_t i = 0; i < n; ++i) at[i] = zero(sub(u[i], sigma));
+    Expr ls = is_one(sigma) ? ctx->zero() : log_const(sigma);
+    auto fact = [](size_t k) {
+        Num f(1);
+        for (size_t i = 2; i <= k; ++i) f *= Num((long)i);
+        return f;
+    };
+    auto power = [&](const Expr& b, size_t k) {
+        if (k == 0) return ctx->one();
+        return mul(number(ctx, Num(1) / fact(k)), pow_si(b, (long)k));
+    };
+    std::vector<Expr> P(n + 1);  // P_B for the suffix B starting at b
+    for (size_t b = 0; b <= n; ++b) {
+        std::vector<Expr> parts;
+        for (size_t i = b; i <= n; ++i) {
+            if (i > b && !at[i - 1]) break;
+            for (size_t j = n + 1; j-- > i;) {
+                if (j < n && !zero(u[j])) break;
+                Expr c = mul(power(neg(ls), i - b), power(ls, n - j));
+                if (is_zero(c)) continue;
+                Word w;
+                for (size_t r = i; r < j; ++r) w.push_back(canon(div(u[r], sigma)));
+                parts.push_back(mul(c, reg_g1(w)));
+            }
+        }
+        P[b] = expand(add(ctx, parts));
+    }
+    Expr mip = neg(mul(imaginary_unit(ctx), constant(ctx, ConstantId::Pi)));
+    std::vector<Expr> total;
+    for (size_t a = 0; a <= n; ++a) {
+        Word A;
+        for (size_t r = 0; r < a; ++r) A.push_back(canon(sub(u[r], sigma)));
+        Expr left = period(A);
+        if (is_zero(left)) continue;
+        for (size_t b = a; b <= n; ++b) {
+            if (b > a && !at[b - 1]) break;
+            total.push_back(mul(ctx, {left, power(mip, b - a), P[b]}));
+        }
+    }
+    Expr r = zeta_reduce(expand(add(ctx, total)));
+    return period_memo().emplace(key, r).first->second;
 }
 
 std::map<std::string, Sum>& fib_memo() {
@@ -840,6 +1077,7 @@ Sum to_sum(const Expr& expr, const std::vector<Expr>& V) {
         sacc(total, sscale(acc, mul(ctx, rational)));
     }
     sclean(total);
+    check_linear(total, V);
     return total;
 }
 
@@ -906,10 +1144,9 @@ Sum integrate_first(const Sum& S, const std::vector<Expr>& V, bool allow_diverge
     std::map<std::string, std::pair<std::string, Sum>> divs;
     for (auto& [gk, g] : groups) {
         std::vector<std::pair<RT, Word>> pcs;
-        for (auto* t : g.terms) {
-            for (auto& s : t->ws[0]) check_letter(s, "integrate");
-            prim(t->c, t->ws[0], z, pcs);
-        }
+        std::vector<std::pair<Expr, Word>> rts;
+        for (auto* t : g.terms) rts.push_back({t->c, t->ws[0]});
+        prim(rts, z, pcs);
         WLin value;
         std::map<std::string, std::pair<std::string, Expr>> div;  // divergent coefficients by kind and word
         std::map<std::string, Word> div_words;
@@ -919,7 +1156,6 @@ Sum integrate_first(const Sum& S, const std::vector<Expr>& V, bool allow_diverge
             else it->second.second = add(it->second.second, c);
         };
         for (auto& [r, w] : pcs) {
-            if (r.pole) check_letter(r.tau, "integrate (a pole)");
             // z -> oo: only the polynomial pieces contribute
             if (!r.pole) {
                 for (size_t cut = 0; cut <= w.size(); ++cut) {
@@ -973,7 +1209,121 @@ Sum integrate_first(const Sum& S, const std::vector<Expr>& V, bool allow_diverge
                             print_text(to_expr(d.second, rest), "surface") + ")");
     }
     sclean(out);
+    check_linear(out, rest);
     return out;
+}
+
+bool has_imaginary(const Expr& e) {
+    for (const Expr& n : postorder(e)) {
+        if (is_number(n) && !num_of(n).is_real()) return true;
+        if (n.kind() == Kind::Mul && !as<MulNode>(n).coeff.is_real()) return true;
+        if (n.kind() == Kind::Add) {
+            auto& a = as<AddNode>(n);
+            if (!a.constant.is_real()) return true;
+            for (auto& c : a.coeffs)
+                if (!c.is_real()) return true;
+        }
+    }
+    return false;
+}
+
+// The real part of a coefficient whose transcendental constants and variables are real
+Expr real_part(const Expr& c) {
+    Context* ctx = C();
+    Expr conj = map_bottom_up(c, [&](const Expr& n, std::vector<Expr>& kids) -> Expr {
+        Expr r = kids.empty() ? n : rebuild(n, kids);
+        if (is_number(r)) return number(ctx, num_of(r).conj());
+        if (r.kind() == Kind::Mul) {
+            auto& m = as<MulNode>(r);
+            if (m.coeff.is_real()) return r;
+            std::vector<Expr> fs = m.factors;
+            fs.push_back(number(ctx, m.coeff.conj()));
+            return mul(ctx, fs);
+        }
+        if (r.kind() == Kind::Add) {
+            auto& a = as<AddNode>(r);
+            std::vector<Expr> ts{number(ctx, a.constant.conj())};
+            for (size_t i = 0; i < a.terms.size(); ++i) ts.push_back(mul(number(ctx, a.coeffs[i].conj()), a.terms[i]));
+            return add(ctx, ts);
+        }
+        return r;
+    });
+    return simp(div(add(c, conj), integer(ctx, 2)));
+}
+
+bool numerically_real(const Expr& c) {
+    for (int k = 0; k < 2; ++k) {
+        auto v = evaluate_arb_doubles(sample_point(c, k), 30);
+        if (std::fabs(v.imag_d) > 1e-20 * (1 + std::fabs(v.real_d))) return false;
+    }
+    return true;
+}
+
+// A denominator of the input that vanishes at positive values of the variables must be compensated by the numerator
+// (as in log(x)/(x - 1)); otherwise the integral does not exist.
+void check_regular(const Expr& f, const std::vector<Expr>& V) {
+    Context* ctx = C();
+    std::vector<Expr> dens;
+    Expr fe = f;
+    for (const Expr& n : postorder(fe)) {
+        if (n.kind() != Kind::Pow) continue;
+        auto& p = as<PowNode>(n);
+        if (!is_number(p.exp) || num_of(p.exp).compare(Num(0)) >= 0 || !depends_any(p.base, V)) continue;
+        Expr d = factor(fraction(together(p.base)).first);
+        for (auto& g : d.kind() == Kind::Mul ? as<MulNode>(d).factors : std::vector<Expr>{d})
+            dens.push_back(g.kind() == Kind::Pow ? as<PowNode>(g).base : g);
+    }
+    auto value = [&](const Expr& e, const ExprMap<Expr>& m) {
+        auto v = evaluate_arb_doubles(substitute(e, m), 15);
+        return std::hypot(v.real_d, v.imag_d) * (v.real_d < 0 ? -1 : 1);
+    };
+    for (auto& d : dens) {
+        if (is_number(d)) continue;
+        Expr ex = expand(d);
+        if (ex.kind() != Kind::Add) continue;
+        auto& a = as<AddNode>(ex);
+        int pos = 0, negc = 0;
+        if (!a.constant.is_zero()) (a.constant.is_real() && a.constant.compare(Num(0)) > 0 ? pos : negc)++;
+        for (size_t i = 0; i < a.terms.size(); ++i) (a.coeffs[i].is_real() && a.coeffs[i].compare(Num(0)) > 0 ? pos : negc)++;
+        if (!pos || !negc) continue;
+        std::vector<Expr> syms;
+        for (auto& s : free_symbols(f)) syms.push_back(s);
+        unsigned long seed = 12345;
+        auto rnd = [&] {
+            seed = (seed * 1103515245UL + 12345UL) % 2147483648UL;
+            return std::exp(6.0 * ((double)seed / 2147483648.0) - 3.0);
+        };
+        for (int trial = 0; trial < 24; ++trial) {
+            std::vector<double> p0, p1;
+            for (size_t i = 0; i < syms.size(); ++i) {
+                double v = rnd();
+                p0.push_back(v);
+                p1.push_back(depends_any(syms[i], V) ? rnd() : v);
+            }
+            auto at = [&](double t) {
+                ExprMap<Expr> m;
+                for (size_t i = 0; i < syms.size(); ++i)
+                    m[syms[i]] = number(ctx, Num((long)std::llround((p0[i] + t * (p1[i] - p0[i])) * 1e15), 1000000000000000UL));
+                return m;
+            };
+            try {
+                double lo = 0, hi = 1, vl = value(ex, at(0)), vh = value(ex, at(1));
+                if ((vl > 0) == (vh > 0)) continue;
+                for (int it = 0; it < 45; ++it) {
+                    double mid = 0.5 * (lo + hi);
+                    if ((value(ex, at(mid)) > 0) == (vl > 0)) lo = mid;
+                    else hi = mid;
+                }
+                double f1 = std::fabs(value(f, at(lo + 1e-4))), f2 = std::fabs(value(f, at(lo + 1e-6)));
+                if (f2 > 3 * f1 && f2 > 1e-8)
+                    throw Divergent("hyperlog: the integrand is singular inside the region of integration, at " + ps(d) + " = 0");
+                break;
+            } catch (const Divergent&) {
+                throw;
+            } catch (const Error&) {
+            }
+        }
+    }
 }
 
 }  // namespace
@@ -998,9 +1348,23 @@ Expr integrate(const Expr& expr, const std::vector<Expr>& integ, const std::vect
     V.insert(V.end(), keep.begin(), keep.end());
     for (auto& v : V)
         if (v.kind() != Kind::Symbol) throw UnsupportedDomainError("hyperint: the variables must be symbols");
+    check_regular(expr, integ);
+    bool real = !has_imaginary(expr);
     Sum S = to_sum(expr, V);
     for (size_t i = 0; i < integ.size(); ++i) {
         S = integrate_first(S, V, allow_divergent);
+        // the total is analytic for positive variables: the half circles around positive letters cancel
+        if (real)
+            for (auto it = S.begin(); it != S.end();) {
+                Term& t = it->second;
+                if (!has_imaginary(t.c)) { ++it; continue; }
+                // constants at rational points can cancel only numerically (relations unknown to the kernel)
+                if (!numerically_real(t.c))
+                    throw Contour("hyperlog: the integral over " + ps(V[0]) +
+                                  " depends on the contour around a singularity at positive " + ps(V[0]));
+                t.c = real_part(t.c);
+                it = is_zero(t.c) ? S.erase(it) : std::next(it);
+            }
         V.erase(V.begin());
     }
     Expr r = to_expr(S, V);
@@ -1015,7 +1379,7 @@ Expr primitive(const Expr& expr, const Expr& x) {
     std::vector<Expr> parts;
     for (auto& [k, t] : S) {
         std::vector<std::pair<RT, Word>> pcs;
-        prim(t.c, t.ws[0], x, pcs);
+        prim({{t.c, t.ws[0]}}, x, pcs);
         for (auto& [r, w] : pcs) {
             std::vector<Expr> a{x};
             a.insert(a.end(), w.begin(), w.end());

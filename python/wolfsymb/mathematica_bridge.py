@@ -931,7 +931,8 @@ class Session:
         if fn in ("graph_polynomial", "second_polynomial", "forest_polynomial", "polynomial_reduction",
                   "linear_reducible_orders", "lyndon_decompose", "extract_zeros", "to_classical",
                   "symbol_projector", "symbol_antipode", "symbol_cobracket", "classical_q", "g_to_li", "li_to_g",
-                  "coproduct", "hyperint", "fibration_basis", "primitive", "g_series"):
+                  "coproduct", "hyperint", "fibration_basis", "primitive", "g_series", "find_divergences", "dimreg",
+                  "hyperint_eps", "feynman_integral"):
             return self._plt_op(fn, a, E, lst)
         if fn == "svhpl" or fn.startswith("sv_") or fn.startswith("kn_") or fn in ("hpl_coefficient", "zsum_generating", "zsum_stuffle", "zeta_reg"):  # noqa: E501
             return self._sv_op(fn, a, E, lst)
@@ -992,6 +993,22 @@ class Session:
             return _mma(hl.primitive(E(a["expr"]), E(a["x"])))
         if fn == "g_series":
             return _mma(hl.g_series(E(a["expr"]), E(a["x"]), int(a["order"])))
+        if fn == "find_divergences":
+            vs = [E(v) for v in a["vars"]]
+            return lst(["{" + lst([f"{_mma(v)} -> {'0' if sc[str(v)] > 0 else 'Infinity'}" for v in vs if str(v) in sc]) +
+                        f", {_mma(d)}}}" for sc, d in hl.find_divergences(E(a["expr"]), vs, E(a["eps"]))])
+        if fn == "dimreg":
+            return lst(["{" + _mma(p) + ", " + _mma(g) + "}" for p, g in
+                        hl.dimreg(E(a["expr"]), [E(v) for v in a["vars"]], E(a["eps"]))])
+        if fn == "hyperint_eps":
+            return _series(hl.hyperint_eps(E(a["expr"]), [E(v) for v in a["vars"]], E(a["eps"]), int(a["order"]),
+                                           [E(v) for v in a.get("keep", [])], str(a.get("var_order", "auto"))))
+        if fn == "feynman_integral":
+            mom = {int(v): E(p) for v, p in a.get("momenta", [])}
+            kin = {E(k): E(v) for k, v in a.get("kinematics", [])}
+            return _series(fg.feynman_integral(
+                edges(), mom, kin, [E(m) for m in a.get("masses", [])] or None, [E(p) for p in a.get("powers", [])] or None,
+                E(a["dim"]), E(a["eps"]), int(a["order"]), E(a["normalization"])))
         raise ValueError(f"unknown hep function {fn!r}")
 
     def _cite_op(self, fn: str, a: dict) -> str:

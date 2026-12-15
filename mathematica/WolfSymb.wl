@@ -129,6 +129,10 @@ WSClassicalQ::usage = "WSClassicalQ[f] tests whether the weight-n function (or s
 WSHyperInt::usage = "WSHyperInt[f, {x1, x2, ...}] integrates f over (0, Infinity) in x1, then x2, ... by hyperlogarithms (HyperInt's algorithm: partial fractions, primitives, regularised limits, the fibration basis of the constants); \"Keep\" -> {y, ...} returns a function of y, ... in the fibration basis; \"Order\" -> \"Auto\" tries other linearly reducible orders; \"AllowDivergent\" -> True returns regularised values.";
 WSFibrationBasis::usage = "WSFibrationBasis[expr, {x1, x2, ...}] writes logs, G, HPL and PolyLog of rational functions as Sum c G[w1, x1] G[w2, x2] ... with the letters of w_k free of x1..xk (exact, no numerical fit).";
 WSGPrimitive::usage = "WSGPrimitive[expr, x] is a primitive in x of Sum R(x) G[w, x] (letters free of x).";
+WSHyperIntEps::usage = "WSHyperIntEps[f, {x1, ...}, {eps, 0, n}] integrates f, a sum of products of powers P_i(x)^(a_i + b_i eps) (integer a_i) times functions of eps, over (0, Infinity)^n as a Laurent series in eps through eps^n: divergences are removed by partial integration (Panzer, arXiv:1401.4361), the rest is expanded and integrated as in WSHyperInt. Options \"Keep\", \"Order\" -> \"Given\".";
+WSFindDivergences::usage = "WSFindDivergences[f, {x1, ...}, eps] lists the divergent scalings of a product of powers P_i^(a_i + b_i eps) as {{x_i -> 0 or Infinity, ...}, degree}; a scaling diverges for degree <= 0 at eps = 0.";
+WSDimReg::usage = "WSDimReg[f, {x1, ...}, eps] gives {{prefactor, g}, ...} with the integral of f equal to the sum of prefactor(eps) times the integral of g, every g convergent at eps = 0 (partial integrations as HyperInt's dimregPartial).";
+WSFeynmanIntegral::usage = "WSFeynmanIntegral[edges, {eps, 0, n}] expands the Euclidean Feynman integral of the graph (measure d^D k/Pi^(D/2) per loop, propagators 1/(q^2 + m^2)^nu) times Exp[L eps EulerGamma] through eps^n, for linearly reducible graphs. Options \"Momenta\", \"Kinematics\", \"Masses\" (as WSSecondPolynomial), \"Powers\", \"Dimension\" (default 4 - 2 eps), \"Normalization\". The kinematic symbols are positive.";
 WSGSeries::usage = "WSGSeries[expr, x, n] expands every G[w, x] and HPL[w, x] with letters free of x at x = 0 through x^n, with powers of Log[x].";
 WSGToLi::usage = "WSGToLi[expr] writes G without trailing zeros as PolyLog[n, z], Nielsen PolyLog[n, p, z] or MultiPolyLog[{m1, ..., mk}, {x1, ..., xk}] = Sum_{0 < n1 < ... < nk} x1^n1 ... xk^nk/(n1^m1 ... nk^mk); WSLiToG is the inverse.";
 WSLiToG::usage = "WSLiToG[expr] writes Nielsen PolyLog[n, p, z] and MultiPolyLog[{m}, {x}] as G functions.";
@@ -567,6 +571,16 @@ WSClassicalQ[e_] := hep["classical_q", <|"expr" -> exprText[e]|>];
 Options[WSHyperInt] = {"Keep" -> {}, "Order" -> "Given", "AllowDivergent" -> False};
 WSHyperInt[f_, vars_List, o : OptionsPattern[]] := hep["hyperint", <|"expr" -> exprText[f], "vars" -> txt[vars], "keep" -> txt[OptionValue["Keep"]],
   "order" -> ToLowerCase[ToString[OptionValue["Order"]]], "allow_divergent" -> TrueQ[OptionValue["AllowDivergent"]]|>];
+Options[WSHyperIntEps] = {"Keep" -> {}, "Order" -> "Auto"};
+WSHyperIntEps[f_, vars_List, {eps_, 0, n_Integer}, o : OptionsPattern[]] := hep["hyperint_eps", <|"expr" -> exprText[f], "vars" -> txt[vars],
+  "eps" -> exprText[eps], "order" -> n, "keep" -> txt[OptionValue["Keep"]], "var_order" -> ToLowerCase[ToString[OptionValue["Order"]]]|>];
+WSFindDivergences[f_, vars_List, eps_] := hep["find_divergences", <|"expr" -> exprText[f], "vars" -> txt[vars], "eps" -> exprText[eps]|>];
+WSDimReg[f_, vars_List, eps_] := hep["dimreg", <|"expr" -> exprText[f], "vars" -> txt[vars], "eps" -> exprText[eps]|>];
+Options[WSFeynmanIntegral] = {"Momenta" -> {}, "Kinematics" -> {}, "Masses" -> {}, "Powers" -> {}, "Dimension" -> Automatic, "Normalization" -> Automatic};
+WSFeynmanIntegral[edges_List, {eps_, 0, n_Integer}, o : OptionsPattern[]] := hep["feynman_integral", <|"edges" -> edges, "eps" -> exprText[eps], "order" -> n,
+  "momenta" -> ({#[[1]], exprText[#[[2]]]} & /@ OptionValue["Momenta"]), "kinematics" -> ({exprText[#[[1]]], exprText[#[[2]]]} & /@ OptionValue["Kinematics"]),
+  "masses" -> txt[OptionValue["Masses"]], "powers" -> txt[OptionValue["Powers"]], "dim" -> exprText[Replace[OptionValue["Dimension"], Automatic -> 4 - 2 eps]],
+  "normalization" -> exprText[Replace[OptionValue["Normalization"], Automatic :> Exp[(Length[edges] - Length[Union[Flatten[edges]]] + 1) eps EulerGamma]]]|>];
 WSFibrationBasis[e_, vars_List] := hep["fibration_basis", <|"expr" -> exprText[e], "vars" -> txt[vars]|>];
 WSGPrimitive[e_, x_] := hep["primitive", <|"expr" -> exprText[e], "x" -> exprText[x]|>];
 WSGSeries[e_, x_, n_Integer] := hep["g_series", <|"expr" -> exprText[e], "x" -> exprText[x], "order" -> n|>];

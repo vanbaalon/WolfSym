@@ -8,7 +8,8 @@
 ## Details
 
 - Each step: the integrand is Σ R(z) Π_k G(w_k; z_k) in the fibration basis of the remaining variables; partial fractions in z, a primitive (G(τ, w; z) for simple poles, by parts otherwise), and Reg_{z→∞} − Reg_{z→0} (expansions at ∞ through z ↦ 1/z). The constants Reg_{x→∞} G(u; x) are rewritten in the next variables by their derivative (Panzer eq. (2.27)) with the boundary value from rescaling and the decomposition by vanishing degree (§2.5); numbers become MZVs through x = y/(1 − y).
-- Divergent terms must cancel (E_DIVERGENT otherwise, or allow_divergent for the regularised value). A non-linear polynomial gives E_NOT_LINEARLY_REDUCIBLE; an intermediate letter on (0, ∞) needs a contour deformation, not implemented (E_CONTOUR): order='auto' then tries the other linearly reducible orders.
+- Divergent terms must cancel (E_DIVERGENT otherwise, or allow_divergent for the regularised value). A non-linear polynomial gives E_NOT_LINEARLY_REDUCIBLE when it survives in the total: order='auto' then tries the other linearly reducible orders.
+- Letters on (0, ∞) that appear in between are passed above, by splitting the path there (Panzer, Lemma 2.18); the iπ terms must cancel (E_CONTOUR otherwise, as for an input with a branch point at positive arguments). With a kept variable y and a letter s > 0 in the result, read it at y + i0 for y > s.
 - Feynman periods: the kite 1/(ψφ) gives 6ζ(3), the wheels with three and four spokes 1/ψ² give 6ζ(3) and 20ζ(5).
 
 ## Examples
@@ -42,7 +43,7 @@ hyperint(1/((1 + x)*(1 + y)*(1 + x + y)), [x, y])
 |---|---|---|---|
 | `keep` |  | `'()'` |  |
 | `allow_divergent` | bool | `False` |  |
-| `order` | str | `'given'` | order="auto": if the given order fails (not linearly reducible, or an intermediate letter on the integration path, which needs a contour deformation not implemented here), the linearly reducible orders of the polynomials of expr (wolfsymb.feynman_graph.linear_reducible_orders) are tried in turn, at most max_orders of them. |
+| `order` | str | `'given'` | order="auto": if the given order fails (not linearly reducible), the linearly reducible orders of the polynomials of expr (wolfsymb.feynman_graph.linear_reducible_orders) are tried in turn, at most max_orders of them. |
 | `max_orders` | int | `200` |  |
 
 ## Algorithms and credits

@@ -345,6 +345,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`feynman_de.singular_points`](feynman_de.singular_points.md) — [(point or 'infinity', Poincaré rank, residue matrix)] for the finite poles (rational in the parameters) and infinity.
 - [`feynman_de.solve_canonical`](feynman_de.solve_canonical.md) — the solution of a canonical system ∂_x I = ε Σ M_i/(x − x_i) I through ε^n as Goncharov polylogarithms; boundary[k] is the regularised value of the ε^k part at x = 0.
 - [`feynman_de.transport`](feynman_de.transport.md) — the certified transport matrix T with I(end) = T I(start) along a polygonal path, as rows of complex balls.
+- [`feynman_graph.feynman_integral`](feynman_graph.feynman_integral.md) — the ε-expansion of the Euclidean integral ∏_l ∫ d^D k_l/π^(D/2) ∏_e (q_e² + m_e²)^(−ν_e) of a linearly reducible graph, times the normalisation (L loops).
 - [`feynman_graph.graph_polynomial`](feynman_graph.graph_polynomial.md) — the first Symanzik polynomial ψ = Σ over spanning trees T of Π_(e ∉ T) x_e, for edges (u, v) with vertices from 1.
 - [`feynman_graph.polynomial_reduction`](feynman_graph.polynomial_reduction.md) — Brown's polynomial reduction: for each set of eliminated variables the reduced polynomials (None when no variable can be eliminated linearly); linear_reducible_orders lists integration orders in which every step is linear.
 - [`fields`](fields.md) — the fields of the object as a list of rules a -> value.
@@ -522,6 +523,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`hyperint.toHyperlogs`](hyperint.toHyperlogs.md) — f on (0, 1) as {word: rational coefficient} meaning Σ R(x) G(word; x).
 - [`hyperlog.fibration_basis`](hyperlog.fibration_basis.md) — logs, G (mpl), hpl and polyLog of rational functions as Σ c Π_k mpl(variables[k], w_k) with the letters of w_k free of variables[0..k] (PolyLogTools' ToFibrationBasis, exact).
 - [`hyperlog.hyperint`](hyperlog.hyperint.md) — ∫_0^∞ … ∫_0^∞ expr d(variables[0]) … by hyperlogarithms (HyperInt's algorithm), the result in the fibration basis of keep (a number when keep is empty); a variable given as (x, 0, 1) is integrated over (0, 1).
+- [`hyperlog.hyperint_eps`](hyperlog.hyperint_eps.md) — ∫ over (0, ∞)^n of a sum of products of powers P_i(x)^(a_i + b_i ε) with integer a_i, as a Laurent series through ε^eps_order.
 - [`I`](I.md) — the imaginary unit i, an exact number with I**2 = −1.
 - [`ibp.Family`](ibp.Family.md) — an integral family I(a) = ∫ Π d^d k / Π D_b^(a_b): loop momenta, independent external momenta, the N = L(L+1)/2 + L E propagators (irreducible numerators included) and the values {(p_i, p_j): number} of all external scalar products.
 - [`ibp.Family.reduce`](ibp.Family.reduce.md) — the reduction of each target index tuple to master integrals, exact in d.

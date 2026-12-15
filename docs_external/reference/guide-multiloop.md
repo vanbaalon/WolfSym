@@ -72,6 +72,8 @@ checks, the constant ε-factorising gauge, canonical solutions in multiple polyl
 
 - [`hyperlog.hyperint`](hyperlog.hyperint.md) — ∫_0^∞ … ∫_0^∞ expr d(variables[0]) … by hyperlogarithms (HyperInt's algorithm), the result in the fibration basis of keep (a number when keep is empty); a variable given as (x, 0, 1) is integrated over (0, 1).
 - [`hyperlog.fibration_basis`](hyperlog.fibration_basis.md) — logs, G (mpl), hpl and polyLog of rational functions as Σ c Π_k mpl(variables[k], w_k) with the letters of w_k free of variables[0..k] (PolyLogTools' ToFibrationBasis, exact).
+- [`hyperlog.hyperint_eps`](hyperlog.hyperint_eps.md) — ∫ over (0, ∞)^n of a sum of products of powers P_i(x)^(a_i + b_i ε) with integer a_i, as a Laurent series through ε^eps_order.
+- [`feynman_graph.feynman_integral`](feynman_graph.feynman_integral.md) — the ε-expansion of the Euclidean integral ∏_l ∫ d^D k_l/π^(D/2) ∏_e (q_e² + m_e²)^(−ν_e) of a linearly reducible graph, times the normalisation (L loops).
 
 ## Words and the Lie coalgebra of symbols
 

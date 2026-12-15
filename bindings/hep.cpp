@@ -15,6 +15,7 @@
 #include "polylog/svhpl.hpp"
 #include "polylog/mpltools.hpp"
 #include "feynman/graph.hpp"
+#include "hyperlog/dimreg.hpp"
 #include "hyperlog/hyperlog.hpp"
 
 namespace nb = nanobind;
@@ -213,4 +214,11 @@ void bind_hep(nb::module_& m) {
     m.def("hlog_integrate", &hyperlog::integrate, Release());
     m.def("hlog_primitive", &hyperlog::primitive, Release());
     m.def("hlog_g_series", &hyperlog::g_series, Release());
+    m.def("hlog_find_divergences", [](const Expr& f, const std::vector<Expr>& vars, const Expr& eps) {
+        std::vector<std::pair<std::vector<int>, Expr>> out;
+        for (auto& d : hyperlog::find_divergences(f, vars, eps)) out.push_back({d.scaling, d.degree});
+        return out;
+    }, Release());
+    m.def("hlog_dimreg", &hyperlog::dimreg, Release());
+    m.def("hlog_eps_expand", &hyperlog::eps_expand, Release());
 }

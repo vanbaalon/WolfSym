@@ -14,8 +14,11 @@
 // Any G(s; e) (and hpl, polyLog, log of rational functions) is brought into this form through the Moebius map
 // x -> x/(e - x): G(s1..sn; e) = C_{Phi(w)}, Phi(w_s) = w_{s/(e - s)} - w_{-1}, after trailing zeros are shuffled out.
 //
-// Region: every variable in (0, oo), letters off the positive real axis (checked at random positive points); a letter on
-// the integration path needs a contour deformation, which is not implemented (E_CONTOUR). A polynomial that is not linear
+// Region: every variable in (0, oo). The functions of the input must be analytic there (E_CONTOUR; letters checked at
+// positive points). Letters on the positive axis that arise in between are spurious singularities of the pieces: every
+// path passes above them, and the constants are computed by splitting the path there (Panzer, Lemma 2.18; HyperInt
+// breakUpContour). The total does not depend on the side, so the terms i pi of the half circles must cancel after each
+// integration (checked, E_CONTOUR). A polynomial that is not linear
 // in the variable integrated next (and does not factor into linear ones) makes the integrand not linearly reducible in
 // that order (E_NOT_LINEARLY_REDUCIBLE). Divergences at the boundaries are reported (E_DIVERGENT) unless allowed.
 #pragma once

@@ -245,6 +245,8 @@ WSSVHPL[{0, 1}, z]          (* HPL[{0, 1}, z] + HPL[{1, 0}, Conjugate[z]] + Log[
 - Hyperlogarithm integration (HyperInt-style): `WSHyperInt` (options `"Keep"`, `"Order" -> "Auto"`,
   `"AllowDivergent"`), `WSFibrationBasis`, `WSGPrimitive`, `WSGSeries`; `WSGToLi`, `WSLiToG` (Nielsen `PolyLog[n, p, z]`,
   `MultiPolyLog[{m}, {x}]`), `WSCoproduct[f, {n1, ..., nk}]`.
+- Dimensional regularisation: `WSFeynmanIntegral[edges, {eps, 0, n}]` (options `"Momenta"`, `"Kinematics"`, `"Masses"`,
+  `"Powers"`, `"Dimension"`, `"Normalization"`), `WSHyperIntEps[f, vars, {eps, 0, n}]`, `WSFindDivergences`, `WSDimReg`.
 - Words and symbols (PolyLogTools-style): `WSLyndonDecompose`, `WSExtractZeroes`, `WSGToClassical`;
   `WSSymbolProductProjector`, `WSSymbolAntipode`, `WSSymbolCobracket`, `WSClassicalQ`.
 - Citations: `WolfSymbCitations[expr]` evaluates expr and returns `<|"Result", "Keys", "BibTeX"|>` with the papers

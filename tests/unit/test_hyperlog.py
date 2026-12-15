@@ -8,8 +8,8 @@ import pytest
 import wolfsymb as ws
 from wolfsymb import citations, parse
 from wolfsymb.errors import UnsupportedDomainError
-from wolfsymb.feynman_graph import graph_polynomial, linear_reducible_orders, second_polynomial
-from wolfsymb.hyperlog import fibration_basis, g_series, hyperint, primitive
+from wolfsymb.feynman_graph import feynman_integral, graph_polynomial, linear_reducible_orders, second_polynomial
+from wolfsymb.hyperlog import dimreg, fibration_basis, find_divergences, g_series, hyperint, hyperint_eps, primitive
 
 x, y, z = parse("x"), parse("y"), parse("z")
 
@@ -85,3 +85,74 @@ def test_errors_and_citations():
     with citations.track() as c:
         hyperint(parse("log(1+x)/(x*(1+x))"), [x])
     assert {"Panzer2015HyperInt", "Brown2009massless"} <= set(c.keys)
+
+
+def test_contour_positive_letters():
+    L = mp.log
+    for text, f, pts in [
+            ("log(x)/((x-1)*(x+2))", lambda t: L(t) / ((t - 1) * (t + 2)), [0, .5, 1, 2, 10, mp.inf]),
+            ("log(x/2)*log(1+x)/((x-2)*(x+1)^2)", lambda t: L(t / 2) * L(1 + t) / ((t - 2) * (t + 1)**2), [0, 1, 2, 3, 10, mp.inf]),
+            ("log((1+x)/3)/(x-2)*log(2*x)/(2*x-1)/(x+5)",
+             lambda t: L((1 + t) / 3) / (t - 2) * L(2 * t) / (2 * t - 1) / (t + 5), [0, .01, .5, 1, 2, 3, 10, 100, mp.inf])]:
+        v = num(hyperint(parse(text), [x]))
+        assert abs(v - complex(mp.quad(f, pts))) < 1e-10 and v.imag == 0, text
+    for text in ("1/(x-1)", "1/((1+x)^2*(x-1)^2)", "x/((1+x)^2*(x-2)*(x+3))"):  # truly singular
+        with pytest.raises(UnsupportedDomainError) as e:
+            hyperint(parse(text), [x])
+        assert e.value.code == "E_DIVERGENT"
+
+
+def test_contour_kept_variable_beyond_a_spurious_singularity():
+    F = hyperint(parse("log(1+x)*log(x+y)/((x+2)*(1+x*y))"), [x], keep=[y])
+    for yv in (Fraction(3, 10), Fraction(17, 10), Fraction(5)):  # letters at y = 1, 2: read at y + i0
+        at = ws.substitute(F, {y: parse(f"{yv} + I/10^30")})
+        v = complex(ws.evaluate(at, backend="arb", digits=25))
+        q = mp.quad(lambda t: mp.log(1 + t) * mp.log(t + float(yv)) / ((t + 2) * (1 + t * float(yv))), [0, .1, 1, 3, 10, mp.inf])
+        assert abs(v - complex(q)) < 1e-10
+
+
+def test_wheel_in_every_linearly_reducible_order():
+    E = [(1, k) for k in range(2, 6)] + [(2, 3), (3, 4), (4, 5), (5, 2)]
+    p = ws.substitute(graph_polynomial(E), {parse("x8"): 1})
+    for o in linear_reducible_orders([p], ["x%d" % i for i in range(1, 8)], 12):  # spurious quadratic letters cancel
+        assert same(hyperint(1 / p**2, list(o)), parse("20*zeta(5)"))
+
+
+def same_series(r, text, n):
+    return same(r.normal(), ws.series(parse(text), parse("eps"), 0, n).normal())
+
+
+def test_dimreg():
+    assert [d for d, _ in find_divergences(parse("x^(eps-1)*y^eps*(1+x+y)^(-2-3*eps)"), [x, y])] == [{"x": 1}]
+    assert find_divergences(parse("(1+x)^(-2+eps)"), [x]) == []
+    for pref, g in dimreg(parse("x^(2*eps-2)*(1+x)^(-1-3*eps)"), [x]):
+        assert find_divergences(g, [x]) == []
+    assert same_series(hyperint_eps(parse("x^(2*eps-2)*(1+x)^(-1-3*eps)"), [x], eps_order=3),
+                       "gamma(2*eps-1)*gamma(2+eps)/gamma(1+3*eps)", 3)
+    assert same_series(hyperint_eps(parse("x^(eps-1)*y^(2*eps-1)*(1+x+y)^(-1-4*eps)"), [x, y], eps_order=2),
+                       "gamma(eps)*gamma(2*eps)*gamma(1+eps)/gamma(1+4*eps)", 2)
+    with pytest.raises(UnsupportedDomainError) as e:
+        hyperint_eps(parse("x^(-1)*(1+x)^(-1-eps)"), [x])
+    assert e.value.code == "E_DIVERGENT"
+
+
+def test_feynman_integrals_in_dimreg():
+    P, K = {1: "p", 2: "-p"}, {"p^2": 1}
+    bub = "gamma(eps)*gamma(1-eps)^2/gamma(2-2*eps)"
+    assert same_series(feynman_integral([(1, 2)] * 2, P, K, eps_order=3), "exp(eps*EulerGamma)*" + bub, 3)
+    assert same_series(feynman_integral([(1, 2)] * 4, P, K, eps_order=2),
+                       "exp(3*eps*EulerGamma)*gamma(3*eps-2)*gamma(1-eps)^4/gamma(4-4*eps)", 2)
+    assert same_series(feynman_integral([(1, 2), (1, 3), (3, 2), (3, 2)], P, K, eps_order=1),  # a nested subdivergence
+                       "exp(2*eps*EulerGamma)*" + bub + "*gamma(2*eps)*gamma(1-eps)*gamma(1-2*eps)/(gamma(1+eps)*gamma(2-3*eps))", 1)
+    kin = {"p1^2": 0, "p2^2": 0, "p3^2": 0, "p1*p2": "s/2", "p2*p3": "t/2", "p1*p3": "-s/2-t/2"}
+    with citations.track() as c:
+        box = feynman_integral([(1, 2), (2, 3), (3, 4), (4, 1)], {1: "p1", 2: "p2", 3: "p3", 4: "-p1-p2-p3"}, kin)
+    assert same(box.normal(), parse("(4/eps^2 - 2*(log(s) + log(t))/eps + 2*log(s)*log(t) - 4*pi^2/3)/(s*t)"))
+    assert "Panzer2014divergences" in c.keys
+    r = feynman_integral([(1, 2)] * 2, P, {"p^2": "s"}, masses=["m", "0"], eps_order=1)  # one massive line
+    s, m2 = 0.7, 1.69
+    D = lambda t: t * m2 + t * (1 - t) * s
+    ref0 = mp.quad(lambda t: -mp.log(D(t)), [0, 1])
+    ref1 = mp.quad(lambda t: mp.log(D(t))**2 / 2, [0, 1]) + mp.pi**2 / 12
+    for k, ref in ((0, ref0), (1, ref1)):
+        assert abs(num(r.coefficient(k), s=s, m=1.3) - complex(ref)) < 1e-9
