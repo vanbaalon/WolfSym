@@ -25,6 +25,7 @@
 #include "expr/ops.hpp"
 #include "poly/poly.hpp"
 #include "polylog/mpltools.hpp"
+#include "polylog/svgpl.hpp"
 #include "polylog/svhpl.hpp"
 #include "polylog/polylog.hpp"
 #include "polylog/rules.hpp"
@@ -944,7 +945,11 @@ private:
                     Expr z;
                     SVWord w;
                     long sign;
-                    if (!sv_call(n, z, w, sign)) throw UnsupportedDomainError("evaluate: svhpl needs the letters 0 and 1");
+                    if (!sv_call(n, z, w, sign)) {
+                        if (c.head->special != Special::SVMPL) throw UnsupportedDomainError("evaluate: svhpl needs the letters 0 and 1");
+                        svgpl_acb(r, std::vector<Expr>(c.args.begin() + 1, c.args.end()), c.args[0], at(c.args[0]), prec_);
+                        return;
+                    }
                     svhpl_acb(r, w, sign, at(c.args[0]), prec_);
                     return;
                 }

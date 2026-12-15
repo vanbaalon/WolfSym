@@ -934,6 +934,8 @@ class Session:
                   "coproduct", "hyperint", "fibration_basis", "primitive", "g_series", "find_divergences", "dimreg",
                   "hyperint_eps", "feynman_integral"):
             return self._plt_op(fn, a, E, lst)
+        if fn.startswith("svg_"):
+            return self._svg_op(fn, a, E)
         if fn == "svhpl" or fn.startswith("sv_") or fn.startswith("kn_") or fn in ("hpl_coefficient", "zsum_generating", "zsum_stuffle", "zeta_reg"):  # noqa: E501
             return self._sv_op(fn, a, E, lst)
         if fn == "solve_canonical":
@@ -1009,6 +1011,33 @@ class Session:
             return _series(fg.feynman_integral(
                 edges(), mom, kin, [E(m) for m in a.get("masses", [])] or None, [E(p) for p in a.get("powers", [])] or None,
                 E(a["dim"]), E(a["eps"]), int(a["order"]), E(a["normalization"])))
+        raise ValueError(f"unknown hep function {fn!r}")
+
+    def _svg_op(self, fn: str, a: dict, E) -> str:
+        """Single-valued multiple polylogarithms with arbitrary letters (wolfsymb.sv_mpl)."""
+        from . import sv_mpl as sv
+        e = E(a["expr"])
+        zb = E(a["zbar"]) if a.get("zbar") else None
+        point = lambda: "oo" if a["point"] == "inf" else E(a["point"])
+        if fn == "svg_expand":
+            return _mma(sv.sv_expand(e, zb))
+        if fn == "svg_map":
+            return _mma(sv.sv_map(e))
+        z = E(a["z"])
+        if fn == "svg_dz":
+            return _mma(sv.sv_dz(e, z, zb))
+        if fn == "svg_dzbar":
+            return _mma(sv.sv_dzbar(e, z, zb))
+        if fn == "svg_conjugate":
+            return _mma(sv.sv_conjugate(e, z, zb))
+        if fn == "svg_shift":
+            return _mma(sv.sv_shift(e, z, point()))
+        if fn == "svg_series":
+            return _mma(sv.sv_series(e, z, point(), int(a["order"]), E(a["L"]), zb))
+        if fn == "svg_integrate":
+            return _mma(sv.sv_integrate(e, z, str(a.get("wrt", "z")), zb))
+        if fn == "svg_plane_integral":
+            return _mma(sv.sv_plane_integral(e, z, zb))
         raise ValueError(f"unknown hep function {fn!r}")
 
     def _cite_op(self, fn: str, a: dict) -> str:

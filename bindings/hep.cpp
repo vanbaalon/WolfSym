@@ -6,12 +6,17 @@
 #include <nanobind/stl/tuple.h>
 #include <nanobind/stl/vector.h>
 
+#include <optional>
+
+#include <nanobind/stl/optional.h>
+
 #include "core/deadline.hpp"
 #include "ibp/ibp.hpp"
 #include "symbols/symbol.hpp"
 #include "intersection/intersection.hpp"
 #include "de/de.hpp"
 #include "polylog/hplalg.hpp"
+#include "polylog/svgpl.hpp"
 #include "polylog/svhpl.hpp"
 #include "polylog/mpltools.hpp"
 #include "feynman/graph.hpp"
@@ -157,6 +162,20 @@ void bind_hep(nb::module_& m) {
     auto lin = [](const SVLin& f) { return Lin(f.begin(), f.end()); };
     m.def("sv_expansion", &sv_expansion, Release());
     m.def("sv_expanded", &sv_expanded, Release());
+    // single-valued multiple polylogarithms with arbitrary letters (cpp/polylog/svgpl)
+    using OptE = std::optional<Expr>;
+    auto oe = [](const OptE& e) { return e ? *e : Expr(); };
+    m.def("svg_expand", [oe](const Expr& e, const OptE& zb) { return svg_expand(e, oe(zb)); }, nb::arg("e"), nb::arg("zb").none(), Release());
+    m.def("svg_dz", [oe](const Expr& e, const Expr& z, const OptE& zb) { return svg_dz(e, z, oe(zb)); }, nb::arg("e"), nb::arg("z"), nb::arg("zb").none(), Release());
+    m.def("svg_dzbar", [oe](const Expr& e, const Expr& z, const OptE& zb) { return svg_dzbar(e, z, oe(zb)); }, nb::arg("e"), nb::arg("z"), nb::arg("zb").none(), Release());
+    m.def("svg_conjugate", [oe](const Expr& e, const Expr& z, const OptE& zb) { return svg_conjugate(e, z, oe(zb)); }, nb::arg("e"), nb::arg("z"), nb::arg("zb").none(), Release());
+    m.def("svg_shift", &svg_shift, Release());
+    m.def("svg_series", [oe](const Expr& e, const Expr& z, const Expr& c, bool inf, const Expr& L, int order, const OptE& zb) {
+        return svg_series(e, z, c, inf, L, order, oe(zb)); }, nb::arg("e"), nb::arg("z"), nb::arg("c"), nb::arg("inf"), nb::arg("L"), nb::arg("order"), nb::arg("zb").none(), Release());
+    m.def("svg_integrate", [oe](const Expr& e, const Expr& z, const std::string& wrt, const OptE& zb) {
+        return svg_integrate(e, z, wrt, oe(zb)); }, nb::arg("e"), nb::arg("z"), nb::arg("wrt"), nb::arg("zb").none(), Release());
+    m.def("svg_plane_integral", [oe](const Expr& e, const Expr& z, const OptE& zb) { return svg_plane_integral(e, z, oe(zb)); }, nb::arg("e"), nb::arg("z"), nb::arg("zb").none(), Release());
+    m.def("svg_map", &svg_map, Release());
     m.def("sv_expand", [](const Expr& e) { return sv_expand(e); }, Release());
     m.def("sv_coefficients", [lin](const Expr& e, const Expr& z, const Expr& zb, const std::string& conv) {
         return lin(sv_coefficients(e, z, zb, conv)); }, Release());

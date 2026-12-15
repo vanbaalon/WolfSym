@@ -136,6 +136,12 @@ SV_CREDITS = HPL_CREDITS + """
 - Nested sums Z_b(n): S. Moch, P. Uwer, S. Weinzierl, [arXiv:hep-ph/0110083](https://arxiv.org/abs/hep-ph/0110083).
 - The analytic continuation of zeta(n + 2 eps, b): arXiv:2607.21139, App. D.
 """
+SVG_CREDITS = """
+- Single-valued polylogarithms: F. Brown, C. R. Acad. Sci. Paris 338 (2004) 527; V. Del Duca et al.,
+  [arXiv:1606.08807](https://arxiv.org/abs/1606.08807); C. Duhr, F. Dulat, *PolyLogTools*,
+  [arXiv:1904.07279](https://arxiv.org/abs/1904.07279).
+- Primitives and the residue theorem: O. Schnetz, [arXiv:1302.6445](https://arxiv.org/abs/1302.6445).
+"""
 GRAPH_CREDITS = """
 - Graph polynomials and parametric Feynman integrals: C. Bogner, S. Weinzierl, *Feynman graph polynomials*,
   [arXiv:1002.3458](https://arxiv.org/abs/1002.3458); spanning forest polynomials: F. Brown, K. Yeats,
@@ -197,7 +203,8 @@ checks, the constant ε-factorising gauge, canonical solutions in multiple polyl
                                                     "symbol_calculus.is_classical", "symbol_calculus.coproduct_component"]),
         ("Single-valued polylogarithms", ["hpl_algebra.sv_reduce", "hpl_algebra.sv_transform", "hpl_algebra.sv_at_one",
                                           "hpl_algebra.sv_series", "hpl_algebra.sv_diagonal", "hpl_algebra.kn_shift",
-                                          "hpl_algebra.zeta_reg"]),
+                                          "hpl_algebra.zeta_reg",
+                                          "sv_mpl.sv_expand", "sv_mpl.sv_integrate", "sv_mpl.sv_plane_integral"]),
     ],
     tutorial="""
 ```python
@@ -550,6 +557,24 @@ ENTRIES += [
           examples={"Basic examples": ["feynman_integral([(1, 2), (1, 2)], momenta={1: 'p', 2: '-p'}, kinematics={'p^2': 1}, eps_order=1)", "feynman_integral([(1, 2), (2, 3), (3, 1)], momenta={1: 'p1', 2: 'p2', 3: '-p1-p2'}, kinematics={'p1^2': 0, 'p2^2': 0, 'p1*p2': 's/2'})"]},
           algorithms=GRAPH_CREDITS,
           related=['hyperlog.hyperint_eps', 'feynman_graph.graph_polynomial'], guides=["multiloop"]),
+    entry("sv_mpl.sv_expand", module="wolfsymb.sv_mpl", setup="from wolfsymb import parse\nfrom wolfsymb.sv_mpl import *\n",
+          usage=[("sv_expand(expr, zbar=None)", "single-valued multiple polylogarithms svmpl(z, a1, …, an) (PolyLogTools' cG) with arbitrary constant letters as sums of G(u; z) G(v; z̄).")],
+          details=["With 𝓛(z) = Σ_w 𝒢(w; z) w = L_X(z) L̃_Y(z̄), single-valuedness fixes y_a = 𝓛(a)⁻¹ x_a 𝓛(a), 𝓛(a) the regularised value at the letter a: the constants are single-valued values of lower weight (MZVs for letters 0, 1, Euler sums for 0, ±1, otherwise svmpl(1, …)); svmpl(a, 0) = log|a|².", "sv_dz, sv_dzbar: the Wirtinger derivatives, ∂̄𝓛 = 𝓛 Σ_a y_a/(z̄ − ā); sv_conjugate: the complex conjugate in the same functions; sv_shift: the functions of z − c or 1/z; sv_series: the expansion at any point; sv_map: the single-valued map on mpl, hpl, polyLog, log, ζ.", "The conjugate of a symbolic letter a is conjugate(a). svmpl evaluates numerically for complex letters."],
+          examples={"Basic examples": ["sv_expand(parse('svmpl(z, a, b)'), 'zb')", "sv_dzbar(parse('svmpl(z, a, b)'), 'z')", "sv_series(parse('svmpl(z, 0, 1)'), 'z', 'oo', 1)", "sv_map(parse('polyLog(2, x) + zeta(3)'))"]},
+          algorithms=SVG_CREDITS,
+          related=['sv_mpl.sv_integrate', 'hpl_algebra.sv_reduce'], guides=["multiloop"]),
+    entry("sv_mpl.sv_integrate", module="wolfsymb.sv_mpl", setup="from wolfsymb import parse\nfrom wolfsymb.sv_mpl import *\n",
+          usage=[("sv_integrate(expr, z, wrt='z', zbar=None)", "a single-valued primitive of Σ R(z, z̄) Π svmpl(z, w) in z, or in z̄ with wrt='zbar' (PolyLogTools' cGIntegrate).")],
+          details=["In z the primitive follows that of G(w; z): partial fractions and integration by parts; in z̄ by conjugation. A pole at z = z̄ leads to a letter depending on z̄ and is not supported."],
+          examples={"Basic examples": ["sv_integrate(parse('svmpl(z, a)/(z - b)^2'), 'z')", "sv_integrate(parse('svmpl(z, 1)/(conjugate(z) + 1)'), 'z', 'zbar')"]},
+          algorithms=SVG_CREDITS,
+          related=['sv_mpl.sv_expand', 'sv_mpl.sv_plane_integral'], guides=["multiloop"]),
+    entry("sv_mpl.sv_plane_integral", module="wolfsymb.sv_mpl", setup="from wolfsymb import parse\nfrom wolfsymb.sv_mpl import *\n",
+          usage=[("sv_plane_integral(expr, z, zbar=None)", "∫_ℂ d²z/π expr, d²z = dRe z dIm z.")],
+          details=["With F a single-valued primitive, ∂_z F = expr, the integral is the coefficient of 1/z̄ of F at infinity minus the sum of the coefficients of 1/(z̄ − ā) at the singular points a.", "Convergence is checked on the expansions at every singular point and at infinity (E_DIVERGENT)."],
+          examples={"Basic examples": ["sv_plane_integral(parse('svmpl(z,0)*svmpl(z,1)/(z*conjugate(z)*(z-1)*(conjugate(z)-1))'), 'z')", "sv_plane_integral(parse('svmpl(z,0)^2/((z^2-1)*(conjugate(z)^2-1))'), 'z')"]},
+          algorithms=SVG_CREDITS,
+          related=['sv_mpl.sv_integrate'], guides=["multiloop"]),
     entry("mpl_tools.g_to_li", module="wolfsymb.mpl_tools", setup="from wolfsymb import parse\nfrom wolfsymb.mpl_tools import *\nfrom wolfsymb.symbol_calculus import *\n",
           usage=[('g_to_li(expr)', 'G without trailing zeros as polyLog, nielsenPolyLog(n, p, z) = S_{n,p}(z) or multiPolyLog(m1, …, mk, x1, …, xk) = Σ_{0<n1<…<nk} x1^n1 … xk^nk/(n1^m1 … nk^mk); li_to_g is the inverse. Both heads evaluate numerically through G.')],
           details=['G(0^(m1−1), a1, …, 0^(mk−1), ak; z) = (−1)^k Li_{mk…m1}(a(k−1)/ak, …, a1/a2, z/a1) (PolyLogTools eq. (6)); S_{n,p}(z) = (−1)^p G(0^n, 1^p; z). Mathematica: PolyLog[n, p, z] and MultiPolyLog[{m}, {x}].'],

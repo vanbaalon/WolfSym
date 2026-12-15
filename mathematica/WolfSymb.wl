@@ -143,7 +143,16 @@ WolfSymbCitationsReset::usage = "WolfSymbCitationsReset[] forgets the session's 
 WolfSymbRegisterCitations::usage = "WolfSymbRegisterCitations[bibtex] adds BibTeX entries (a package's own papers) and returns their keys.";
 WolfSymbCite::usage = "WolfSymbCite[key] records that the running computation uses the paper key (for code built on WolfSymb).";
 SVHPL::usage = "SVHPL[{a1, ..., an}, z] is Brown's single-valued HPL L_w(z) (letters 0, 1) as a first-class object: d/dz SVHPL[{a, w}, z] = f_a(z) SVHPL[w, z], f_0 = 1/z, f_1 = 1/(1 - z); holomorphic part HPL[w, z]. N evaluates it; WSSVHPL expands it.";
-SVG::usage = "SVG[{a1, ..., an}, z] = (-1)^(number of 1s) SVHPL[{a1, ..., an}, z]: the single-valued polylogarithm in the G convention, d/dz SVG[{1, w}, z] = SVG[w, z]/(z - 1).";
+SVG::usage = "SVG[{a1, ..., an}, z] is the single-valued multiple polylogarithm (PolyLogTools' cG) with arbitrary constant letters: d/dz SVG[{a, w}, z] = SVG[w, z]/(z - a), SVG[{0, ..., 0}, z] = Log[Abs[z]^2]^n/n!. For letters 0, 1 it is (-1)^(number of 1s) SVHPL[{a1, ..., an}, z].";
+WSSVGExpand::usage = "WSSVGExpand[expr] writes every SVG/SVHPL as a sum of products G[u, z] G[v, Conjugate[z]]; the constants are single-valued values SVG[..., 1]. Option \"Conjugate\" -> zb.";
+WSSVGD::usage = "WSSVGD[expr, z] is d/dz of Sum R(z, zbar) SVG[w, z] products, for arbitrary letters.";
+WSSVGDBar::usage = "WSSVGDBar[expr, z] is d/dzbar of Sum R(z, zbar) SVG[w, z] products, for arbitrary letters.";
+WSSVGConjugate::usage = "WSSVGConjugate[expr, z] is the complex conjugate of expr written in SVG[w, z] again.";
+WSSVGShift::usage = "WSSVGShift[expr, z, c] rewrites SVG[w, z] in SVG[w', z - c] (c = Infinity: in SVG[w', 1/z]).";
+WSSVGSeries::usage = "WSSVGSeries[expr, {z, c, n}] expands at z = c (or Infinity) through order n in z - c and in its conjugate, with powers of L = Log[Abs[z - c]^2] (option \"Log\" -> symbol).";
+WSSVGIntegrate::usage = "WSSVGIntegrate[expr, z] is a single-valued primitive in z (PolyLogTools' cGIntegrate); WSSVGIntegrate[expr, Conjugate[z]] one in the conjugate variable.";
+WSSVGPlaneIntegral::usage = "WSSVGPlaneIntegral[expr, z] is the integral of expr over the complex plane with d^2z/Pi, d^2z = dRe[z] dIm[z] (residue theorem for single-valued primitives, Schnetz arXiv:1302.6445).";
+WSSVMap::usage = "WSSVMap[expr] applies the single-valued map to functions: G, HPL, PolyLog, Log -> SVG, Zeta[2 n + 1] -> 2 Zeta[2 n + 1], Pi -> 0.";
 ZSum::usage = "ZSum[{b1, ..., bk}, n] is the nested sum Sum_{n >= i1 > ... > ik >= 1} i1^-b1 ... ik^-bk.";
 WSSVReduce::usage = "WSSVReduce[expr, z] writes a single-valued combination of HPL[u, z] HPL[v, Conjugate[z]] (and SVHPL/SVG of z, 1 - z, 1/z, z/(z - 1), 1 - 1/z, 1/(1 - z) and conjugates; Log[z], Log[1 - z]) with z-free coefficients as a sum of SVHPL[w, z] (SVG with \"Convention\" -> \"G\"), read off from the holomorphic part; it fails with E_NOT_SINGLE_VALUED otherwise. Options \"Convention\", \"Conjugate\".";
 WSSVCoefficients::usage = "WSSVCoefficients[expr, z] is the Association w -> c of WSSVReduce[expr, z] (in the basis of \"Convention\").";
@@ -635,6 +644,26 @@ Options[WSSVD] = svOpts;
 WSSVD[e_, z_, o : OptionsPattern[]] := hep["sv_dz", Join[<|"expr" -> exprText[e], "z" -> exprText[z]|>, svArgs[{o}]]];
 Options[WSSVDBar] = svOpts;
 WSSVDBar[e_, z_, o : OptionsPattern[]] := hep["sv_dzbar", Join[<|"expr" -> exprText[e], "z" -> exprText[z]|>, svArgs[{o}]]];
+svgZb[o___] := Replace[OptionValue[{"Conjugate" -> Automatic, "Log" -> Automatic}, {o}, "Conjugate"], {Automatic -> "", zb_ :> exprText[zb]}];
+svgPoint[c_] := Switch[c, Infinity | DirectedInfinity[_], "inf", _, exprText[c]];
+Options[WSSVGExpand] = {"Conjugate" -> Automatic};
+WSSVGExpand[e_, o : OptionsPattern[]] := hep["svg_expand", <|"expr" -> exprText[e], "zbar" -> svgZb[o]|>];
+Options[WSSVGD] = {"Conjugate" -> Automatic};
+WSSVGD[e_, z_, o : OptionsPattern[]] := hep["svg_dz", <|"expr" -> exprText[e], "z" -> exprText[z], "zbar" -> svgZb[o]|>];
+Options[WSSVGDBar] = {"Conjugate" -> Automatic};
+WSSVGDBar[e_, z_, o : OptionsPattern[]] := hep["svg_dzbar", <|"expr" -> exprText[e], "z" -> exprText[z], "zbar" -> svgZb[o]|>];
+Options[WSSVGConjugate] = {"Conjugate" -> Automatic};
+WSSVGConjugate[e_, z_, o : OptionsPattern[]] := hep["svg_conjugate", <|"expr" -> exprText[e], "z" -> exprText[z], "zbar" -> svgZb[o]|>];
+WSSVGShift[e_, z_, c_] := hep["svg_shift", <|"expr" -> exprText[e], "z" -> exprText[z], "point" -> svgPoint[c]|>];
+Options[WSSVGSeries] = {"Conjugate" -> Automatic, "Log" -> Automatic};
+WSSVGSeries[e_, {z_, c_, n_Integer}, o : OptionsPattern[]] := hep["svg_series", <|"expr" -> exprText[e], "z" -> exprText[z], "point" -> svgPoint[c], "order" -> n,
+  "L" -> Replace[OptionValue["Log"], {Automatic -> "L", l_ :> exprText[l]}], "zbar" -> svgZb[o]|>];
+Options[WSSVGIntegrate] = {"Conjugate" -> Automatic};
+WSSVGIntegrate[e_, Conjugate[z_], o : OptionsPattern[]] := hep["svg_integrate", <|"expr" -> exprText[e], "z" -> exprText[z], "wrt" -> "zbar", "zbar" -> svgZb[o]|>];
+WSSVGIntegrate[e_, z_Symbol, o : OptionsPattern[]] := hep["svg_integrate", <|"expr" -> exprText[e], "z" -> exprText[z], "wrt" -> "z", "zbar" -> svgZb[o]|>];
+Options[WSSVGPlaneIntegral] = {"Conjugate" -> Automatic};
+WSSVGPlaneIntegral[e_, z_, o : OptionsPattern[]] := hep["svg_plane_integral", <|"expr" -> exprText[e], "z" -> exprText[z], "zbar" -> svgZb[o]|>];
+WSSVMap[e_] := hep["svg_map", <|"expr" -> exprText[e]|>];
 WSSVWordOrbit[w : {___Integer}] := hep["sv_word_orbit", <|"word" -> w|>];
 WSSVCanonicalWord[w : {___Integer}] := hep["sv_canonical_word", <|"word" -> w|>];
 Options[WSKNShift] = svOpts;
@@ -653,7 +682,7 @@ WSZetaReg[n_Integer, b : {___Integer}, eps_] := hep["zeta_reg", <|"n" -> n, "b" 
 svN[f_, p_] := With[{d = If[p === MachinePrecision, 17, Ceiling[p]]},
   With[{v = hep["sv_n", <|"expr" -> exprText[f], "digits" -> d + 6|>]}, If[NumericQ[v], N[v, p], v]]];
 SVHPL /: N[f : SVHPL[{___Integer}, z_?NumericQ], {p_, _}] := svN[f, p];
-SVG /: N[f : SVG[{___Integer}, z_?NumericQ], {p_, _}] := svN[f, p];
+SVG /: N[f : SVG[{___?NumericQ}, z_?NumericQ], {p_, _}] := svN[f, p];
 
 (* WS aliases of the eta/MZV functions: WSEtaSmallU = WolfSymbEtaSmallU, ... (same options) *)
 Scan[Function[name, With[{ws = Symbol["WolfSymb`WS" <> name], long = Symbol["WolfSymb`WolfSymb" <> name]},

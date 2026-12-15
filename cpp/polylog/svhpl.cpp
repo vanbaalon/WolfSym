@@ -18,6 +18,7 @@
 #include "polylog/hplalg.hpp"
 #include "polylog/polylog.hpp"
 #include "polylog/rules.hpp"
+#include "polylog/svgpl.hpp"
 
 namespace wolfsymb {
 
@@ -410,8 +411,10 @@ bool letters01(const CallNode& c, Word& w) {
     std::vector<int> a;
     if (!polylog_indices(c.args, 1, a)) return false;
     for (int l : a)
-        if (l != 0 && l != 1)
+        if (l != 0 && l != 1) {
+            if (c.head->special == Special::SVMPL) return false;  // general letters: svgpl.cpp
             throw UnsupportedDomainError(c.head->name + ": the letters are 0 and 1");
+        }
     w = a;
     return true;
 }
@@ -1400,9 +1403,12 @@ Expr sv_l0(Context* ctx, const Head* head, const std::vector<Expr>& args) {
     if (args.size() == 1) return ctx->one();
     std::vector<int> a;
     if (!polylog_indices(args, 1, a)) return Expr();
-    for (int l : a)
-        if (l != 0 && l != 1) throw UnsupportedDomainError(head->name + ": the letters are 0 and 1");
     const Expr& z = args[0];
+    for (int l : a)
+        if (l != 0 && l != 1) {
+            if (head->special == Special::SVMPL) return is_zero(z) ? ctx->zero() : Expr();  // general letters: svgpl.cpp
+            throw UnsupportedDomainError(head->name + ": the letters are 0 and 1");
+        }
     if (is_zero(z) && sv_ones(a) > 0) return ctx->zero();
     if (is_number(z) && num_of(z).is_one() && a[0] != 1)
         return sv_at_one(a, head->special == Special::SVMPL ? "G" : "H");
@@ -1411,7 +1417,7 @@ Expr sv_l0(Context* ctx, const Head* head, const std::vector<Expr>& args) {
 
 Expr sv_partial(const CallNode& c, size_t k, Context* ctx) {
     if (c.head->special == Special::ZSum) throw UnsupportedDomainError("diff: zSum(n, ...) is a sum over integers");
-    if (k != 0) throw UnsupportedDomainError("diff: the letters of " + c.head->name + " are integer constants");
+    if (k != 0) throw UnsupportedDomainError("diff: the letters of " + c.head->name + " are constants");
     const Expr& x = c.args[0];
     if (x.kind() != Kind::Symbol)
         throw UnsupportedDomainError("diff: " + c.head->name + "(z, ...) is not holomorphic; it is differentiated only in a "
@@ -1419,6 +1425,10 @@ Expr sv_partial(const CallNode& c, size_t k, Context* ctx) {
     std::vector<Expr> args(c.args.begin(), c.args.end());
     Expr self = call(c.head, args, ctx);
     std::string conv = c.head->special == Special::SVMPL ? "G" : "H";
+    Expr z0;
+    Word w;
+    long sign;
+    if (!sv_call(self, z0, w, sign)) return add(svg_dz(self, x), mul(svg_dzbar(self, x), diff(conj_of(x), x)));
     return add(sv_dz(self, x, conv), mul(sv_dzbar(self, x, conv), diff(conj_of(x), x)));
 }
 

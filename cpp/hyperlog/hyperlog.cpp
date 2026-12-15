@@ -1389,6 +1389,28 @@ Expr primitive(const Expr& expr, const Expr& x) {
     return add(ctx, parts);
 }
 
+std::vector<std::pair<Expr, std::vector<Expr>>> primitive_words(const std::vector<std::pair<Expr, std::vector<Expr>>>& terms,
+                                                                const Expr& z) {
+    std::lock_guard<std::recursive_mutex> lock(mu());
+    std::vector<std::pair<RT, Word>> pcs;
+    prim(terms, z, pcs);
+    std::vector<std::pair<Expr, Word>> out;
+    for (auto& [r, w] : pcs) out.push_back({rt_expr(r, z), w});
+    return out;
+}
+
+std::map<std::pair<int, int>, Expr> word_series(const std::vector<Expr>& w, int order) {
+    if (order < 0) return {};
+    return series0(w, order);
+}
+
+Expr log_constant(const Expr& q) { return log_const(q); }
+
+Expr regularized_g1(const std::vector<Expr>& w) {
+    std::lock_guard<std::recursive_mutex> lock(mu());
+    return reg_g1(w);
+}
+
 Expr g_series(const Expr& expr, const Expr& x, int order) {
     WOLFSYMB_CITE("DuhrDulat2019PolyLogTools");
     WOLFSYMB_CITE("MochUwerWeinzierl2002");

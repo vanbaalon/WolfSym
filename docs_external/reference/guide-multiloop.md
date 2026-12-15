@@ -91,6 +91,9 @@ checks, the constant ε-factorising gauge, canonical solutions in multiple polyl
 - [`hpl_algebra.sv_diagonal`](hpl_algebra.sv_diagonal.md) — Σ_p L^p [z^n z̄^n] of the expansion at 0 for n ≥ 1, as powers of 1/n times zSum(n − 1, …) (products of nested sums stuffled).
 - [`hpl_algebra.kn_shift`](hpl_algebra.kn_shift.md) — integration by parts with the Koba–Nielsen measure |z|^(2s−2)|1 − z|^(2t−2) d²z: an integrand g in svhpl(z, ·) with ∫ |z|² f = ∫ g (kind 'z') or ∫ |1 − z|² f = ∫ g ('1-z'); kn_crossing gives the folded crossing maps, kn_symmetrize the z ↔ z̄ projection.
 - [`hpl_algebra.zeta_reg`](hpl_algebra.zeta_reg.md) — ζ(n + 2ε, b1, …, bk) = Σ_(m1 > m2 > …) m1^(−n−2ε) m2^(−b1) … continued to n ≤ 1, as a Laurent polynomial in ε through ε^0 (EulerGamma kept).
+- [`sv_mpl.sv_expand`](sv_mpl.sv_expand.md) — single-valued multiple polylogarithms svmpl(z, a1, …, an) (PolyLogTools' cG) with arbitrary constant letters as sums of G(u; z) G(v; z̄).
+- [`sv_mpl.sv_integrate`](sv_mpl.sv_integrate.md) — a single-valued primitive of Σ R(z, z̄) Π svmpl(z, w) in z, or in z̄ with wrt='zbar' (PolyLogTools' cGIntegrate).
+- [`sv_mpl.sv_plane_integral`](sv_mpl.sv_plane_integral.md) — ∫_ℂ d²z/π expr, d²z = dRe z dIm z.
 
 ## Tutorial
 

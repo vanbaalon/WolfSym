@@ -60,9 +60,19 @@ Limits: the scalings tested are those of {-1, 0, 1}^n (enough for Symanzik polyn
 partial integration can produce spurious poles, which cost extra orders of the expansion (the massless box: 1/ε⁴
 for a true 1/ε²).
 
-Not yet: graphical functions, single-valued MPLs with general letters (PLT `cG`, `cGIntegrate`), PLT's `GArgumentSimplify`/`NormalizeG`, and the coproduct of functions with
+Single-valued polylogarithms with arbitrary constant letters (commit after 01351ad):
+
+| Feature | Source | WolfSymb |
+|---|---|---|
+| cG with arbitrary letters, numerics, expansion in G(z) G(z̄) | PLT `cG`, `cGToG` | head `svmpl`, `sv_mpl.sv_expand`, `WSSVGExpand` |
+| ∂, ∂̄, complex conjugation, change of base point (and inversion) | PLT §9 | `sv_dz`, `sv_dzbar`, `sv_conjugate`, `sv_shift` |
+| Single-valued primitives in z and z̄ | PLT `cGIntegrate` | `sv_integrate`, `WSSVGIntegrate` |
+| Single-valued map on functions | PLT `SV` | `sv_map`, `WSSVMap` |
+| Expansions at any point, ∫ d²z/π by residues | Schnetz arXiv:1302.6445 | `sv_series`, `sv_plane_integral` |
+
+Not yet: primitives with poles at z = z̄ (graphical functions proper), PLT's `GArgumentSimplify`/`NormalizeG`, and the coproduct of functions with
 non-generic letters beyond what `coaction` covers.
 
 ## Next (larger tracks)
 
-- Single-valued MPLs with general letters (Schnetz's graphical functions, PLT `cG`, `cGIntegrate`).
+- Single-valued primitives with letters depending on z̄ (poles at z = z̄), as graphical functions need.

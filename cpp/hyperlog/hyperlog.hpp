@@ -23,6 +23,7 @@
 // that order (E_NOT_LINEARLY_REDUCIBLE). Divergences at the boundaries are reported (E_DIVERGENT) unless allowed.
 #pragma once
 
+#include <map>
 #include <string>
 #include <vector>
 
@@ -46,5 +47,16 @@ Expr primitive(const Expr& expr, const Expr& x);
 // The expansion of every mpl(x, w) with letters free of x (and hpl(x, w)) at x = 0 through x^order, with powers of
 // log x (PolyLogTools ExpandPolyLogs).
 Expr g_series(const Expr& expr, const Expr& x, int order);
+
+// ---- shared with the single-valued polylogarithms (cpp/polylog/svgpl)
+// A primitive in z of sum R_i(z) G(w_i; z), letters free of z, as terms (R', w'); no check of the letters.
+std::vector<std::pair<Expr, std::vector<Expr>>> primitive_words(const std::vector<std::pair<Expr, std::vector<Expr>>>& terms,
+                                                                const Expr& z);
+// G(w; z) = sum c z^i log(z)^j through z^order: {(i, j): c}.
+std::map<std::pair<int, int>, Expr> word_series(const std::vector<Expr>& w, int order);
+// log of a positive rational number as a sum over its prime factors.
+Expr log_constant(const Expr& q);
+// G(w; 1), shuffle-regularised with G(0; 1) = G(1; 1) = 0.
+Expr regularized_g1(const std::vector<Expr>& w);
 
 }  // namespace wolfsymb::hyperlog
