@@ -6,7 +6,7 @@ WolfSymb's algorithms record the papers they implement while they run (C++: ``WO
 >>> import wolfsymb as ws
 >>> from wolfsymb.hpl_algebra import sv_transform
 >>> with ws.citations.track() as c:
-...     sv_transform([0, 0, 1, 1], ws.symbols("z"), "conj")
+...     sv_transform([0, 0, 1, 1], ws.symbol("z"), "conj")
 >>> c.keys              # ['Brown2004svmpl', 'DixonDuhrPennington2012', ...]
 >>> print(c.bibtex())   # the BibTeX entries, WolfSymb and FLINT first
 

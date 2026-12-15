@@ -19,7 +19,8 @@ from .api import _as_expr
 
 __all__ = ["SB", "symbol_of", "alphabet", "integrability_failures", "is_integrable", "symbol_derivative",
            "last_entries", "symbol_shuffle", "integrable_dimensions", "integrable_basis",
-           "lift_symbol", "coaction", "CT"]
+           "lift_symbol", "coaction", "CT", "product_projector", "antipode", "cobracket", "nonclassical_components",
+           "is_classical"]
 
 
 def SB(*letters):
@@ -113,3 +114,36 @@ def coaction(f, right_weight=None):
     modulo iπ (π and even zetas there vanish). right_weight=k keeps the component Δ_(n−k, k) (k = 1: last entries
     as functions; k = 0: f ⊗ 1). Inputs: log, polyLog, mpl, hpl, zeta(n), π, products and sums."""
     return _core.mpl_coaction(_as_expr(f), -1 if right_weight is None else int(right_weight))
+
+
+def product_projector(sym):
+    """The product projector Pi = rho/n on a symbol of weight n (it kills shuffle products):
+    rho(a1..an) = rho(a1..a(n-1)) ⊗ an - rho(a2..an) ⊗ a1 (PolyLogTools eqs. (47)-(49))."""
+    return _core.symbol_product_projector(_as_expr(sym))
+
+
+def antipode(sym):
+    """The antipode on symbols: SB(a1, ..., an) -> (-1)^n SB(an, ..., a1)."""
+    return _core.symbol_antipode(_as_expr(sym))
+
+
+def cobracket(sym, p: int):
+    """The cobracket component delta_{p, n-p} (p <= n - p) of a weight-n symbol as sum c CT(SB(...), SB(...)):
+    Pi(a1..ap) ⊗ Pi(a(p+1)..an) - Pi(a(q+1)..an) ⊗ Pi(a1..aq), q = n - p."""
+    return _core.symbol_cobracket(_as_expr(sym), int(p))
+
+
+def nonclassical_components(sym) -> list:
+    """The p in 2..n/2 with delta_{p,n-p}(sym) != 0."""
+    return list(_core.symbol_nonclassical_components(_as_expr(sym)))
+
+
+def is_classical(f) -> bool:
+    """Whether the weight-n function (or symbol) f passes the test for classical polylogarithms: delta_{p,n-p}
+    of its symbol vanishes for 2 <= p <= n - 2 (Goncharov; a theorem at weight 4, conjectured beyond; then f is a
+    combination of Li_n and products of lower weight, modulo constants)."""
+    s = _as_expr(f)
+    if "SB(" not in str(s):
+        s = symbol_of(s)
+    return not _core.symbol_nonclassical_components(s)
+

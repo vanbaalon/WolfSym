@@ -10,7 +10,7 @@ import wolfsymb as ws
 from wolfsymb.hpl_algebra import sv_transform
 
 with ws.citations.track() as c:
-    sv_transform([0, 0, 1, 1], ws.symbols("z"), "conj")
+    sv_transform([0, 0, 1, 1], ws.symbol("z"), "conj")
 c.keys          # ['BluemleinBroadhurstVermaseren2010', 'Brown2004svmpl', 'DixonDuhrPennington2012', ...]
 c.report()      # one line per paper: authors, title, and which WolfSymb functions used it
 print(c.bibtex())   # BibTeX, with WolfSymb and FLINT first
@@ -40,9 +40,9 @@ bibliography covering both the package and the WolfSymb algorithms it called:
 ws.citations.register(r"""@article{Me2027, author = {Me}, title = {My method}, year = {2027},
                            uses = {mypackage.solve}}""")
 
-def solve(...):
+def solve(problem):
     ws.citations.use("Me2027")
-    ...
+    return problem
 ```
 
 In C++ (the kernel and code linked against it) an algorithm records a use with `WOLFSYMB_CITE("Key")`

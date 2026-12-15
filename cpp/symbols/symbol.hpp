@@ -81,5 +81,14 @@ Expr coaction(const Expr& F, int right_weight = -1);
 // SB(l1, ..., ln) as an expression.
 Expr sb(Context* ctx, const std::vector<Expr>& letters);
 
+// The Lie coalgebra of symbols (cobracket.cpp; PolyLogTools §7): the product projector Pi = rho/n (kills
+// products), the antipode (-1)^n (an..a1), the cobracket component delta_{p,n-p} (p <= n - p) as
+// sum c CT(SB(left), SB(right)), and the p in 2..n/2 with delta_{p,n-p} != 0 (empty: expressible through classical
+// polylogarithms Li_n and products, a theorem at weight 4 and conjectured beyond).
+Expr symbol_product_projector(const Expr& sym);
+Expr symbol_antipode(const Expr& sym);
+Expr symbol_cobracket(const Expr& sym, int p);
+std::vector<int> nonclassical_components(const Expr& sym);
+
 }  // namespace symbols
 }  // namespace wolfsymb

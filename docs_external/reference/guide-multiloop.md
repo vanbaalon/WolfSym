@@ -63,6 +63,16 @@ checks, the constant ε-factorising gauge, canonical solutions in multiple polyl
 - [`hpl_algebra.series`](hpl_algebra.series.md) — the expansion of H(word; x) at x = 0 through x^n, with powers of log x and exact rational coefficients.
 - [`hpl_algebra.svhpl`](hpl_algebra.svhpl.md) — Brown's single-valued HPL L(word; z) (letters 0, 1) as Σ c hpl(z, u) hpl(conjugate(z), v) with MZV coefficients.
 
+## Feynman graphs and linear reducibility
+
+- [`feynman_graph.graph_polynomial`](feynman_graph.graph_polynomial.md) — the first Symanzik polynomial ψ = Σ over spanning trees T of Π_(e ∉ T) x_e, for edges (u, v) with vertices from 1.
+- [`feynman_graph.polynomial_reduction`](feynman_graph.polynomial_reduction.md) — Brown's polynomial reduction: for each set of eliminated variables the reduced polynomials (None when no variable can be eliminated linearly); linear_reducible_orders lists integration orders in which every step is linear.
+
+## Words and the Lie coalgebra of symbols
+
+- [`mpl_tools.lyndon_decompose`](mpl_tools.lyndon_decompose.md) — every G and HPL as a polynomial, under the shuffle product, in G (HPL) of Lyndon words; extract_zeros shuffles out trailing zeros, to_classical writes logarithms and Li_n.
+- [`symbol_calculus.is_classical`](symbol_calculus.is_classical.md) — whether δ_(p,n−p) of the symbol of the weight-n function f vanishes for 2 ≤ p ≤ n − 2 (the criterion for classical polylogarithms); cobracket, product_projector and antipode give the pieces.
+
 ## Single-valued polylogarithms
 
 - [`hpl_algebra.sv_reduce`](hpl_algebra.sv_reduce.md) — a single-valued combination of HPLs of z and z̄ (and of svhpl/svmpl heads of z, 1 − z, 1/z, … and their conjugates) as Σ c svhpl(z, w), read off from its holomorphic part.

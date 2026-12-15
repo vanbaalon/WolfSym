@@ -928,10 +928,53 @@ class Session:
             return _mma(_core.hpl_series([int(l) for l in a["word"]], E(a["x"]), int(a["order"])))
         if fn.startswith("cite_"):
             return self._cite_op(fn, a)
+        if fn in ("graph_polynomial", "second_polynomial", "forest_polynomial", "polynomial_reduction",
+                  "linear_reducible_orders", "lyndon_decompose", "extract_zeros", "to_classical",
+                  "symbol_projector", "symbol_antipode", "symbol_cobracket", "classical_q"):
+            return self._plt_op(fn, a, E, lst)
         if fn == "svhpl" or fn.startswith("sv_") or fn.startswith("kn_") or fn in ("hpl_coefficient", "zsum_generating", "zsum_stuffle", "zeta_reg"):  # noqa: E501
             return self._sv_op(fn, a, E, lst)
         if fn == "solve_canonical":
             return lst([_mma(c) for c in _core.de_solve_canonical(Mx(a["A"]), E(a["x"]), E(a["eps"]), Mx(a["boundary"]), int(a["order"]))])
+        raise ValueError(f"unknown hep function {fn!r}")
+
+    def _plt_op(self, fn: str, a: dict, E, lst) -> str:
+        """Feynman-graph polynomials and polynomial reduction (HyperInt-style), word and symbol tools
+        (PolyLogTools-style)."""
+        from . import feynman_graph as fg, mpl_tools as mt, symbol_calculus as sc
+        edges = lambda: [(int(u), int(v)) for u, v in a["edges"]]
+        xs = lambda: [E(t) for t in a["x"]] if a.get("x") else None
+        if fn == "graph_polynomial":
+            return _mma(fg.graph_polynomial(edges(), xs()))
+        if fn == "second_polynomial":
+            mom = {int(v): E(p) for v, p in a.get("momenta", [])}
+            kin = {E(k): E(v) for k, v in a.get("kinematics", [])}
+            return _mma(fg.second_polynomial(edges(), xs(), mom, kin, [E(m) for m in a.get("masses", [])] or None))
+        if fn == "forest_polynomial":
+            return _mma(fg.forest_polynomial(edges(), [[int(v) for v in P] for P in a["parts"]], xs()))
+        if fn == "polynomial_reduction":
+            red = fg.polynomial_reduction([E(p) for p in a["polys"]], [E(v) for v in a["vars"]], bool(a.get("fubini", True)),
+                                          int(a.get("max_size", -1)))
+            return "<|" + ", ".join(lst([_mma(v) for v in k]) + " -> " + ("None" if ps is None else lst([_mma(p) for p in ps]))
+                                    for k, ps in red.items()) + "|>"
+        if fn == "linear_reducible_orders":
+            orders = fg.linear_reducible_orders([E(p) for p in a["polys"]], [E(v) for v in a["vars"]], int(a.get("limit", 1)))
+            return lst([lst([_mma(v) for v in o]) for o in orders])
+        if fn == "lyndon_decompose":
+            return _mma(mt.lyndon_decompose(E(a["expr"]), [E(t) for t in a.get("order", [])]))
+        if fn == "extract_zeros":
+            return _mma(mt.extract_zeros(E(a["expr"])))
+        if fn == "to_classical":
+            return _mma(mt.to_classical(E(a["expr"])))
+        sym = lambda: E(a["expr"]) if "SB[" in a["expr"] else sc.symbol_of(E(a["expr"]))
+        if fn == "symbol_projector":
+            return _mma(sc.product_projector(sym()))
+        if fn == "symbol_antipode":
+            return _mma(sc.antipode(sym()))
+        if fn == "symbol_cobracket":
+            return _mma(sc.cobracket(sym(), int(a["p"])))
+        if fn == "classical_q":
+            return "True" if not sc.nonclassical_components(sym()) else "False"
         raise ValueError(f"unknown hep function {fn!r}")
 
     def _cite_op(self, fn: str, a: dict) -> str:

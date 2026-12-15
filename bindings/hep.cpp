@@ -13,6 +13,8 @@
 #include "de/de.hpp"
 #include "polylog/hplalg.hpp"
 #include "polylog/svhpl.hpp"
+#include "polylog/mpltools.hpp"
+#include "feynman/graph.hpp"
 
 namespace nb = nanobind;
 using namespace wolfsymb;
@@ -179,4 +181,26 @@ void bind_hep(nb::module_& m) {
     m.def("sv_ones", &sv_ones, Release());
     m.def("sv_word_orbit", &sv_word_orbit, Release());
     m.def("sv_canonical_word", &sv_canonical_word, Release());
+
+    // PolyLogTools-style word tools (cpp/polylog/mpltools.hpp) and the symbol Lie coalgebra (symbols/cobracket.cpp)
+    m.def("lyndon_decompose", &lyndon_decompose, Release());
+    m.def("extract_zeros", &extract_zeros, Release());
+    m.def("to_classical_polylogs", &to_classical_polylogs, Release());
+    m.def("is_lyndon", &is_lyndon, Release());
+    m.def("lyndon_factorization", &lyndon_factorization, Release());
+    m.def("symbol_product_projector", &symbols::symbol_product_projector, Release());
+    m.def("symbol_antipode", &symbols::symbol_antipode, Release());
+    m.def("symbol_cobracket", &symbols::symbol_cobracket, Release());
+    m.def("symbol_nonclassical_components", &symbols::nonclassical_components, Release());
+
+    // Feynman graphs, HyperInt-style (cpp/feynman/graph.hpp)
+    m.def("graph_polynomial", &feynman::graph_polynomial, Release());
+    m.def("second_polynomial", &feynman::second_polynomial, Release());
+    m.def("forest_polynomial", &feynman::forest_polynomial, Release());
+    m.def("polynomial_reduction", [](const std::vector<Expr>& polys, const std::vector<Expr>& vars, bool fubini, int max_size) {
+        std::vector<std::tuple<std::vector<Expr>, bool, std::vector<Expr>>> out;
+        for (auto& r : feynman::polynomial_reduction(polys, vars, fubini, max_size)) out.emplace_back(r.vars, r.defined, r.polys);
+        return out;
+    }, Release());
+    m.def("linear_reducible_orders", &feynman::linear_reducible_orders, Release());
 }

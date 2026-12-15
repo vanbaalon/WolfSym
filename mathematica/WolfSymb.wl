@@ -114,6 +114,18 @@ WSHPLAtOne::usage = "WSHPLAtOne[{a1, ..., an}] is HPL[{a1, ..., an}, 1] in MZVs 
 WSHPLTransform::usage = "WSHPLTransform[{a1, ..., an}, x, kind] is HPL[{a1, ..., an}, f[x]] as HPLs of x with MZV constants, for kind \"1-x\" (letters 0, 1), \"-x\" or \"(1-x)/(1+x)\".";
 WSHPLSeries::usage = "WSHPLSeries[{a1, ..., an}, x, n] is the expansion of HPL[{a1, ..., an}, x] at x = 0 through x^n, with powers of Log[x].";
 WSSVHPL::usage = "WSSVHPL[{a1, ..., an}, z] is Brown's single-valued HPL (letters 0, 1) as a sum of HPL[u, z] HPL[v, Conjugate[z]] with MZV coefficients (Dixon-Duhr-Pennington conventions). Options: \"Convention\" -> \"H\" (SVHPL, d/dz SVHPL[{1, w}, z] = SVHPL[w, z]/(1 - z)) or \"G\" (SVG = (-1)^#1 SVHPL, 1/(z - 1)); \"Conjugate\" -> zb (default Conjugate[z]).";
+WSGraphPolynomial::usage = "WSGraphPolynomial[edges] is the first Symanzik polynomial psi = Sum over spanning trees of the product of the Schwinger parameters x1, x2, ... of the edges not in the tree (edges {u, v}, vertices from 1; option \"Variables\").";
+WSSecondPolynomial::usage = "WSSecondPolynomial[edges, opts] is phi = Sum over spanning 2-forests of q^2 times the parameters not in the forest + psi Sum x_e m_e^2 (Euclidean signs, as HyperInt). Options \"Momenta\" -> {v -> p, ...}, \"Kinematics\" -> {p1^2 -> 0, p1 p2 -> s/2, ...}, \"Masses\" -> {m1, ...}, \"Variables\".";
+WSForestPolynomial::usage = "WSForestPolynomial[edges, parts] is the spanning forest polynomial (Brown-Yeats): forests with one tree per part, each containing exactly its vertices.";
+WSPolynomialReduction::usage = "WSPolynomialReduction[polys, vars] is Brown's polynomial reduction: the Association {eliminated variables} -> reduced polynomials (None when no variable can be eliminated linearly); \"Fubini\" -> False reduces along the given order only.";
+WSLinearReducibleOrders::usage = "WSLinearReducibleOrders[polys, vars, n:1] lists up to n integration orders in which every step of the (Fubini) polynomial reduction is linear (n = 0: all).";
+WSLyndonDecompose::usage = "WSLyndonDecompose[expr, order] writes every G and HPL as a polynomial, under the shuffle product, in G (HPL) of Lyndon words; order lists the letters from smallest (HPL default {0, 1, -1}).";
+WSExtractZeroes::usage = "WSExtractZeroes[expr] shuffles the trailing zeros of every G and HPL out into powers of Log[z].";
+WSGToClassical::usage = "WSGToClassical[expr] writes G[{a, ..., a}, z] = Log[1 - z/a]^n/n! and G[{0, ..., 0, a}, z] = -PolyLog[n, z/a] (and HPLs of these shapes).";
+WSSymbolProductProjector::usage = "WSSymbolProductProjector[sym] is the product projector Pi = rho/n on a symbol (or the symbol of a function): it kills products.";
+WSSymbolAntipode::usage = "WSSymbolAntipode[sym] maps SB[a1, ..., an] to (-1)^n SB[an, ..., a1].";
+WSSymbolCobracket::usage = "WSSymbolCobracket[sym, p] is the cobracket component delta_{p, n-p} (p <= n - p) as Sum c CT[SB[...], SB[...]].";
+WSClassicalQ::usage = "WSClassicalQ[f] tests whether the weight-n function (or symbol) f has delta_{p,n-p} = 0 for 2 <= p <= n - 2, the criterion for classical polylogarithms (a theorem at weight 4, conjectured beyond).";
 WolfSymbCitations::usage = "WolfSymbCitations[expr] evaluates expr and returns <|\"Result\" -> value, \"Keys\" -> keys, \"BibTeX\" -> text|>: the papers whose algorithms WolfSymb ran for it (WolfSymb and FLINT always included in the BibTeX). WolfSymbCitations[] is the Association key -> uses of the session.";
 WolfSymbBibTeX::usage = "WolfSymbBibTeX[keys] is the BibTeX text of the keys (WolfSymb and FLINT first); WolfSymbBibTeX[] that of every paper used in the session.";
 WolfSymbCitationsReset::usage = "WolfSymbCitationsReset[] forgets the session's citation uses.";
@@ -525,6 +537,26 @@ WSHPLShuffle[e_] := hep["hpl_shuffle", <|"expr" -> exprText[e]|>];
 WSHPLAtOne[w : {___Integer}] := hep["hpl_at_one", <|"word" -> w|>];
 WSHPLTransform[w : {___Integer}, x_, kind_String] := hep["hpl_transform", <|"word" -> w, "x" -> exprText[x], "kind" -> kind|>];
 WSHPLSeries[w : {___Integer}, x_, n_Integer] := hep["hpl_series", <|"word" -> w, "x" -> exprText[x], "order" -> n|>];
+Options[WSGraphPolynomial] = {"Variables" -> Automatic};
+gVars[o_] := Replace[o, {Automatic -> {}, l_List :> txt[l]}];
+WSGraphPolynomial[edges_List, o : OptionsPattern[]] := hep["graph_polynomial", <|"edges" -> edges, "x" -> gVars[OptionValue["Variables"]]|>];
+Options[WSSecondPolynomial] = {"Variables" -> Automatic, "Momenta" -> {}, "Kinematics" -> {}, "Masses" -> {}};
+WSSecondPolynomial[edges_List, o : OptionsPattern[]] := hep["second_polynomial", <|"edges" -> edges, "x" -> gVars[OptionValue["Variables"]],
+  "momenta" -> ({#[[1]], exprText[#[[2]]]} & /@ OptionValue["Momenta"]), "kinematics" -> ({exprText[#[[1]]], exprText[#[[2]]]} & /@ OptionValue["Kinematics"]),
+  "masses" -> txt[OptionValue["Masses"]]|>];
+Options[WSForestPolynomial] = {"Variables" -> Automatic};
+WSForestPolynomial[edges_List, parts_List, o : OptionsPattern[]] := hep["forest_polynomial", <|"edges" -> edges, "parts" -> parts, "x" -> gVars[OptionValue["Variables"]]|>];
+Options[WSPolynomialReduction] = {"Fubini" -> True, "MaxSize" -> -1};
+WSPolynomialReduction[polys_List, vars_List, o : OptionsPattern[]] := hep["polynomial_reduction", <|"polys" -> txt[polys], "vars" -> txt[vars],
+  "fubini" -> TrueQ[OptionValue["Fubini"]], "max_size" -> OptionValue["MaxSize"]|>];
+WSLinearReducibleOrders[polys_List, vars_List, n_Integer : 1] := hep["linear_reducible_orders", <|"polys" -> txt[polys], "vars" -> txt[vars], "limit" -> n|>];
+WSLyndonDecompose[e_, order_List : {}] := hep["lyndon_decompose", <|"expr" -> exprText[e], "order" -> txt[order]|>];
+WSExtractZeroes[e_] := hep["extract_zeros", <|"expr" -> exprText[e]|>];
+WSGToClassical[e_] := hep["to_classical", <|"expr" -> exprText[e]|>];
+WSSymbolProductProjector[e_] := hep["symbol_projector", <|"expr" -> exprText[e]|>];
+WSSymbolAntipode[e_] := hep["symbol_antipode", <|"expr" -> exprText[e]|>];
+WSSymbolCobracket[e_, p_Integer] := hep["symbol_cobracket", <|"expr" -> exprText[e], "p" -> p|>];
+WSClassicalQ[e_] := hep["classical_q", <|"expr" -> exprText[e]|>];
 SetAttributes[WolfSymbCitations, HoldFirst];
 WolfSymbCitations[] := hep["cite_used", <||>];
 WolfSymbCitations[expr_] := Module[{id = hep["cite_begin", <||>], r, keys},

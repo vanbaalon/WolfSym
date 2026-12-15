@@ -26,12 +26,19 @@ Every WolfSymb function that follows one of these papers cites it through the ci
 
 | Feature | Source | WolfSymb |
 |---|---|---|
-| Multiple polylogarithms Li_{m}(z⃗), Nielsen S_{n,p}, G ↔ Li | PLT eq. (3)-(6), HyperInt eq. (1.3) | `mpl_tools.g_to_li`, `li_to_g`, `nielsen` |
-| Rescaling normal form G(a; z) = G(ka; kz), trailing-zero extraction | PLT eq. (64), `ExtractZeroes` | `mpl_tools.normalize_g`, `extract_zeros` |
-| Lyndon decomposition of words | PLT `DecomposeToLyndonWords` | `mpl_tools.lyndon_decompose` |
-| Coproduct components Δ_{n1,…,nk}, antipode, product projector ρ, cobracket δ, classical-polylog test (δ_{2,2}, δ_{p,n-p}) | PLT §6-7, eqs. (24)-(52) | `symbol_calculus.coproduct_component`, `antipode`, `product_projector`, `cobracket`, `is_classical` |
-| Graph polynomials ψ, φ (masses, external momenta), spanning-forest polynomials | HyperInt `graphPolynomial`, `secondPolynomial`, `forestPolynomial` | `feynman_graph.graph_polynomial`, `second_polynomial`, `forest_polynomial` |
-| Polynomial reduction and linear reducibility (Brown; compatibility graphs) | HyperInt `cgReduction`, `checkIntegrationOrder` | `feynman_graph.polynomial_reduction`, `linear_reducible_orders` |
+| Lyndon decomposition of G and HPLs | PLT `DecomposeToLyndonWords` | `mpl_tools.lyndon_decompose`, `WSLyndonDecompose` |
+| Trailing zeros shuffled into powers of log z | PLT `ExtractZeroes` | `mpl_tools.extract_zeros`, `WSExtractZeroes` |
+| G of the shapes (a^n), (0^(n−1), a) as log and Li_n | PLT eq. (3), `GToLi` (depth one) | `mpl_tools.to_classical`, `WSGToClassical` |
+| Symbol product projector, antipode, cobracket δ_{p,q}, classical-polylogarithm test | PLT §7, eqs. (47)-(52) | `symbol_calculus.product_projector`, `antipode`, `cobracket`, `is_classical`; `WSSymbol…`, `WSClassicalQ` |
+| Graph polynomials ψ, φ (masses, external momenta), spanning-forest polynomials | HyperInt `graphPolynomial`, `secondPolynomial`, `forestPolynomial` | `feynman_graph.*`, `WSGraphPolynomial`, `WSSecondPolynomial`, `WSForestPolynomial` |
+| Polynomial reduction (simple and Fubini), linearly reducible orders | HyperInt `cgReduction`, `checkIntegrationOrder` | `feynman_graph.polynomial_reduction`, `linear_reducible_orders`; `WSPolynomialReduction`, `WSLinearReducibleOrders` |
+| Single-valued HPLs, Koba–Nielsen shifts, Z-sums | PLT §9 (HPL level) | `hpl_algebra.sv_*`, `kn_*`, `zSum` (commit 4d84657) |
+| Citations of every algorithm used | — | `wolfsymb.citations`, `WolfSymbCitations` |
+
+Still missing from PolyLogTools at this level: multiple polylogarithms Li_{m1..mk}(z1..zk) as a head and the general
+G ↔ Li map (eq. (6)), Nielsen polylogarithms S_{n,p}, the coproduct components Δ_{n1,…,nk} of functions (WolfSymb
+has Δ_{n−k,k}), `GArgumentSimplify`/`NormalizeG`, series of G in a variable (`ExpandPolyLogs`), and `GIntegrate`
+for general letters (WolfSymb integrates through `hyperint` over intervals).
 
 ## Next (larger tracks)
 

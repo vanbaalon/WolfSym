@@ -136,6 +136,28 @@ SV_CREDITS = HPL_CREDITS + """
 - Nested sums Z_b(n): S. Moch, P. Uwer, S. Weinzierl, [arXiv:hep-ph/0110083](https://arxiv.org/abs/hep-ph/0110083).
 - The analytic continuation of zeta(n + 2 eps, b): arXiv:2607.21139, App. D.
 """
+GRAPH_CREDITS = """
+- Graph polynomials and parametric Feynman integrals: C. Bogner, S. Weinzierl, *Feynman graph polynomials*,
+  [arXiv:1002.3458](https://arxiv.org/abs/1002.3458); spanning forest polynomials: F. Brown, K. Yeats,
+  [arXiv:0910.5429](https://arxiv.org/abs/0910.5429).
+- Functionality and conventions (Euclidean φ, edge lists) after *HyperInt*: E. Panzer, *Algorithms for the symbolic
+  integration of hyperlogarithms with applications to Feynman integrals*, Comput. Phys. Commun. 188 (2015) 148,
+  [arXiv:1403.3385](https://arxiv.org/abs/1403.3385).
+- Polynomial reduction and linear reducibility: F. Brown, *The massless higher-loop two-point function*,
+  [arXiv:0804.1660](https://arxiv.org/abs/0804.1660); *On the periods of some Feynman integrals*,
+  [arXiv:0910.0114](https://arxiv.org/abs/0910.0114) (the Fubini reduction and compatibility graphs).
+"""
+PLT_CREDITS = """
+- Functionality and conventions after *PolyLogTools*: C. Duhr, F. Dulat, *PolyLogTools — polylogs for the masses*,
+  JHEP 08 (2019) 135, [arXiv:1904.07279](https://arxiv.org/abs/1904.07279).
+- Lyndon words and the shuffle algebra: D. E. Radford, J. Algebra 58 (1979) 432; C. Reutenauer, *Free Lie algebras*.
+- The Lie coalgebra of symbols and the classical-polylogarithm criterion: A. B. Goncharov,
+  [math/0208144](https://arxiv.org/abs/math/0208144); A. B. Goncharov, M. Spradlin, C. Vergu, A. Volovich,
+  [arXiv:1006.5703](https://arxiv.org/abs/1006.5703); C. Duhr, H. Gangl, J. R. Rhodes,
+  [arXiv:1110.0458](https://arxiv.org/abs/1110.0458).
+"""
+GSETUP = "from wolfsymb import parse\nfrom wolfsymb.feynman_graph import *\nbox = [(1, 2), (2, 3), (3, 4), (4, 1)]\n"
+PSETUP = "from wolfsymb import parse\nfrom wolfsymb.mpl_tools import *\nfrom wolfsymb.symbol_calculus import *\n"
 SVSETUP = "from wolfsymb import symbols, parse\nfrom wolfsymb.hpl_algebra import *\nz, s, t, n, eps = symbols('z s t n eps')\n"
 
 
@@ -168,6 +190,8 @@ checks, the constant ε-factorising gauge, canonical solutions in multiple polyl
                                     "feynman_de.block_triangular", "feynman_de.transport"]),
         ("Harmonic polylogarithms", ["hpl_algebra.shuffle_expand", "hpl_algebra.at_one", "hpl_algebra.transform",
                                      "hpl_algebra.series", "hpl_algebra.svhpl"]),
+        ("Feynman graphs and linear reducibility", ["feynman_graph.graph_polynomial", "feynman_graph.polynomial_reduction"]),
+        ("Words and the Lie coalgebra of symbols", ["mpl_tools.lyndon_decompose", "symbol_calculus.is_classical"]),
         ("Single-valued polylogarithms", ["hpl_algebra.sv_reduce", "hpl_algebra.sv_transform", "hpl_algebra.sv_at_one",
                                           "hpl_algebra.sv_series", "hpl_algebra.sv_diagonal", "hpl_algebra.kn_shift",
                                           "hpl_algebra.zeta_reg"]),
@@ -475,6 +499,30 @@ ENTRIES += [
           algorithms=SV_CREDITS,
           related=['hpl_algebra.sv_diagonal'], guides=["multiloop"]),
 
+    entry("feynman_graph.graph_polynomial", module="wolfsymb.feynman_graph", setup=GSETUP,
+          usage=[('graph_polynomial(edges, x=None)', 'the first Symanzik polynomial ψ = Σ over spanning trees T of Π_(e ∉ T) x_e, for edges (u, v) with vertices from 1.')],
+          details=['second_polynomial gives φ (Euclidean signs, external momenta at vertices, kinematics as a map of products, masses per edge); forest_polynomial the spanning forest polynomials Φ^P.'],
+          examples={"Basic examples": ['graph_polynomial(box)', "second_polynomial(box, momenta={1: 'p1', 2: 'p2', 3: 'p3', 4: '-p1-p2-p3'}, kinematics={'p1^2': 0, 'p2^2': 0, 'p3^2': 0, 'p1*p2': 's/2', 'p2*p3': 't/2', 'p1*p3': '-(s+t)/2'})", 'forest_polynomial(box, [[1], [3]])']},
+          algorithms=GRAPH_CREDITS,
+          related=['feynman_graph.polynomial_reduction'], guides=["multiloop"]),
+    entry("feynman_graph.polynomial_reduction", module="wolfsymb.feynman_graph", setup=GSETUP,
+          usage=[('polynomial_reduction(polys, variables, fubini=True, max_size=-1)', "Brown's polynomial reduction: for each set of eliminated variables the reduced polynomials (None when no variable can be eliminated linearly); linear_reducible_orders lists integration orders in which every step is linear.")],
+          details=['S_[x] = irreducible factors of {f^x, f_x, f^x g_x − f_x g^x}, f = f^x x + f_x, for S linear in x; the Fubini reduction intersects S_I over the last variable eliminated.'],
+          examples={"Basic examples": ["polynomial_reduction(['1 + x1 + x2', '1 + x1 + x1*x2'], ['x1', 'x2'])", "linear_reducible_orders([graph_polynomial(box)], ['x1', 'x2', 'x3'], 0)"]},
+          algorithms=GRAPH_CREDITS,
+          related=['feynman_graph.graph_polynomial'], guides=["multiloop"]),
+    entry("mpl_tools.lyndon_decompose", module="wolfsymb.mpl_tools", setup=PSETUP,
+          usage=[('lyndon_decompose(expr, order=None)', 'every G and HPL as a polynomial, under the shuffle product, in G (HPL) of Lyndon words; extract_zeros shuffles out trailing zeros, to_classical writes logarithms and Li_n.')],
+          details=["Radford's theorem: for the Lyndon factorisation w = l1 l2 … lk, l1 ш … ш lk = α w + smaller words; the letters are ordered by order (HPLs: 0 < 1 < −1 as PolyLogTools)."],
+          examples={"Basic examples": ["lyndon_decompose(parse('hpl(x, 1, 0, 0)'))", "extract_zeros(parse('mpl(z, a, 0)'))", "to_classical(parse('mpl(z, 0, 0, a) + hpl(x, 0, 0, 1)'))"]},
+          algorithms=PLT_CREDITS,
+          related=['symbol_calculus.is_classical'], guides=["multiloop"]),
+    entry("symbol_calculus.is_classical", module="wolfsymb.symbol_calculus", setup=PSETUP,
+          usage=[('is_classical(f)', 'whether δ_(p,n−p) of the symbol of the weight-n function f vanishes for 2 ≤ p ≤ n − 2 (the criterion for classical polylogarithms); cobracket, product_projector and antipode give the pieces.')],
+          details=['Π = ρ/n with ρ(a1…an) = ρ(a1…a(n−1)) ⊗ an − ρ(a2…an) ⊗ a1 kills products; δ_(p,q)(w) = Π(w[:p]) ⊗ Π(w[p:]) − Π(w[q:]) ⊗ Π(w[:q]).', 'At weight 4 the criterion is a theorem (Goncharov); beyond it is conjectured.'],
+          examples={"Basic examples": ["is_classical(parse('polyLog(4, x)'))", "nonclassical_components(symbol_of(parse('mpl(1, 0, 1/x, 0, 1/(x*y))')))", "product_projector(symbol_of(parse('polyLog(2, x)*log(y)')))"]},
+          algorithms=PLT_CREDITS,
+          related=['symbol_calculus.coaction'], guides=["multiloop"]),
     entry("feynman_de.balance", module="wolfsymb.feynman_de", setup=DESETUP,
           usage=[("balance(P, x1, x2, x)", "the balance (1 − P) + k(x) P, k = (x − x2)/(x − x1), for a projector P; x1 or x2 may be \"infinity\".")],
           details=["For P = u vᵀ/(v·u) with u a right eigenvector of the residue at x1 and v a left one at x2, the gauge shifts the eigenvalue of u at x1 by +1 and that of v at x2 by −1, and keeps the system Fuchsian."],
