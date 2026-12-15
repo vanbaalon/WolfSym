@@ -28,6 +28,13 @@ svhpl([0, 0, 1, 1], z)
 = hpl(conjugate(z), 1, 1) * log(z)^2 / 2 - hpl(z, 0, 0, 1) * log(1 - conjugate(z)) + hpl(conjugate(z), 1, 1, 0) * log(z) + 2 * log(1 - conjugate(z)) * zeta(3) + hpl(z, 0, 0, 1, 1) + hpl(conjugate(z), 1, 1, 0, 0)
 ```
 
+## Options
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `convention` | str | `'H'` |  |
+| `zbar` |  | `None` |  |
+
 ## Algorithms and credits
 
 - Harmonic polylogarithms, shuffle algebra, values at 1 and argument transformations: E. Remiddi, J. A. M. Vermaseren,
@@ -46,7 +53,7 @@ svhpl([0, 0, 1, 1], z)
 
 ## Related functions
 
-[`hpl_algebra.at_one`](hpl_algebra.at_one.md)
+[`hpl_algebra.at_one`](hpl_algebra.at_one.md) · [`hpl_algebra.sv_reduce`](hpl_algebra.sv_reduce.md)
 
 ## Guides
 

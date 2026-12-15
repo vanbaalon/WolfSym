@@ -155,8 +155,10 @@ enum class Builtin : uint8_t {
 // p, q, a..., b..., z is version 1 of the head in CBOR and FacetIR).
 // PFQDerivative: hypergeometricPFQDerivative(p, q, m1..mp, n1..nq, a1..ap, b1..bq, z), parameter derivatives of pFq
 // (HG4, hypergeom/derivative.hpp).
+// SVHPL, SVMPL: single-valued HPLs svhpl(z, a...) and svmpl(z, a...); ZSum: nested sums zSum(n, b...)
+// (polylog/svhpl.hpp).
 enum class Special : uint8_t { None = 0, NCMul, Eta, MZV, HPL, MPL, And, Or, Piecewise, Min, Max, PFQ, PFQRegularized,
-                               PFQDerivative };
+                               PFQDerivative, SVHPL, SVMPL, ZSum };
 
 // A declared function head. Heads are declarations: owned by their context,
 // never freed, and identified by (name, arity) or by (base head, orders) for

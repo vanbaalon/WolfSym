@@ -409,10 +409,17 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`howell_form`](howell_form.md) — the Howell form of the integer matrix A over Z/m (its nonzero rows).
 - [`hpl`](hpl.md) — the harmonic polylogarithm H(m₁,…,m_k; x) as an expression (letters −1, 0, 1).
 - [`hpl_algebra.at_one`](hpl_algebra.at_one.md) — H(word; 1) in multiple zeta values and alternating Euler sums, shuffle-regularised with H(0; 1) = H(1; 1) = 0.
+- [`hpl_algebra.kn_shift`](hpl_algebra.kn_shift.md) — integration by parts with the Koba–Nielsen measure |z|^(2s−2)|1 − z|^(2t−2) d²z: an integrand g in svhpl(z, ·) with ∫ |z|² f = ∫ g (kind 'z') or ∫ |1 − z|² f = ∫ g ('1-z'); kn_crossing gives the folded crossing maps, kn_symmetrize the z ↔ z̄ projection.
 - [`hpl_algebra.series`](hpl_algebra.series.md) — the expansion of H(word; x) at x = 0 through x^n, with powers of log x and exact rational coefficients.
 - [`hpl_algebra.shuffle_expand`](hpl_algebra.shuffle_expand.md) — products of HPLs with the same argument written as sums of HPLs: H(u; x) H(v; x) = Σ_(w ∈ u ш v) H(w; x).
+- [`hpl_algebra.sv_at_one`](hpl_algebra.sv_at_one.md) — the shuffle-regularised L_word(1) in single-valued MZVs (basis 'zetaSV' for zetaSV(...)).
+- [`hpl_algebra.sv_diagonal`](hpl_algebra.sv_diagonal.md) — Σ_p L^p [z^n z̄^n] of the expansion at 0 for n ≥ 1, as powers of 1/n times zSum(n − 1, …) (products of nested sums stuffled).
+- [`hpl_algebra.sv_reduce`](hpl_algebra.sv_reduce.md) — a single-valued combination of HPLs of z and z̄ (and of svhpl/svmpl heads of z, 1 − z, 1/z, … and their conjugates) as Σ c svhpl(z, w), read off from its holomorphic part.
+- [`hpl_algebra.sv_series`](hpl_algebra.sv_series.md) — the expansion of L_word(z) at 0 (Σ L^p c H(u; z) H(v; z̄), L = log|z|², u and v without trailing zeros), at 1 (in H(1 − z), L = log|1 − z|²) or at 'inf' (in H(1/z), L = −log|z|²); sv_expansion_at_zero gives [(p, u, v, c)].
+- [`hpl_algebra.sv_transform`](hpl_algebra.sv_transform.md) — L_word(φ(z)) as Σ c svhpl(z, v) for kind '1-z', '1/z', 'z/(z-1)', '1-1/z', '1/(1-z)' or 'conj' (z → z̄); sv_transform_table gives {v: c}, sv_rewrite rewrites heads of these arguments.
 - [`hpl_algebra.svhpl`](hpl_algebra.svhpl.md) — Brown's single-valued HPL L(word; z) (letters 0, 1) as Σ c hpl(z, u) hpl(conjugate(z), v) with MZV coefficients.
 - [`hpl_algebra.transform`](hpl_algebra.transform.md) — H(word; f(x)) as HPLs of x with MZV constants, for kind "1-x" (letters 0, 1), "-x" or "(1-x)/(1+x)".
+- [`hpl_algebra.zeta_reg`](hpl_algebra.zeta_reg.md) — ζ(n + 2ε, b1, …, bk) = Σ_(m1 > m2 > …) m1^(−n−2ε) m2^(−b1) … continued to n ≤ 1, as a Laurent polynomial in ε through ε^0 (EulerGamma kept).
 - [`hurwitz_zeta`](hurwitz_zeta.md) — Shifted zeta with Mathematica argument order.
 - [`hyper`](hyper.md) — the hypergeometric function pFq(a; b; z) as a head (0F1, 1F1, 2F1 or hypergeometricPFQ).
 - [`hyper_eval`](hyper_eval.md) — a HyperResult: the value (a certified ball, or the exact number), its trust label, the plan.

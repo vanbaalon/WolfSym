@@ -12,6 +12,7 @@
 #include "intersection/intersection.hpp"
 #include "de/de.hpp"
 #include "polylog/hplalg.hpp"
+#include "polylog/svhpl.hpp"
 
 namespace nb = nanobind;
 using namespace wolfsymb;
@@ -146,4 +147,36 @@ void bind_hep(nb::module_& m) {
     m.def("hpl_transform", &hpl_transform, Release());
     m.def("hpl_series", &hpl_series, Release());
     m.def("svhpl", &svhpl, Release());
+
+    // single-valued HPLs (cpp/polylog/svhpl.hpp); maps are returned as lists of (word, coefficient)
+    using Lin = std::vector<std::pair<std::vector<int>, Expr>>;
+    auto lin = [](const SVLin& f) { return Lin(f.begin(), f.end()); };
+    m.def("sv_expansion", &sv_expansion, Release());
+    m.def("sv_expanded", &sv_expanded, Release());
+    m.def("sv_expand", [](const Expr& e) { return sv_expand(e); }, Release());
+    m.def("sv_coefficients", [lin](const Expr& e, const Expr& z, const Expr& zb, const std::string& conv) {
+        return lin(sv_coefficients(e, z, zb, conv)); }, Release());
+    m.def("sv_reduce", &sv_reduce, Release());
+    m.def("sv_is_single_valued", &sv_is_single_valued, Release());
+    m.def("sv_shuffle", &sv_shuffle, Release());
+    m.def("sv_transform_table", [lin](const std::vector<int>& w, const std::string& kind, const std::string& conv) {
+        return lin(sv_transform_table(w, kind, conv)); }, Release());
+    m.def("sv_transform", &sv_transform, Release());
+    m.def("sv_rewrite", &sv_rewrite, Release());
+    m.def("sv_at_one", &sv_at_one, Release());
+    m.def("sv_expansion_at_zero", &sv_expansion_at_zero, Release());
+    m.def("sv_series", &sv_series, Release());
+    m.def("sv_diagonal", &sv_diagonal, Release());
+    m.def("sv_dz", &sv_dz, Release());
+    m.def("sv_dzbar", &sv_dzbar, Release());
+    m.def("kn_shift", &kn_shift, Release());
+    m.def("kn_crossing", &kn_crossing, Release());
+    m.def("kn_symmetrize", &kn_symmetrize, Release());
+    m.def("hpl_coefficient", &hpl_coefficient, Release());
+    m.def("zsum_generating", &zsum_generating, Release());
+    m.def("zsum_stuffle", &zsum_stuffle, Release());
+    m.def("zeta_reg", &zeta_reg, Release());
+    m.def("sv_ones", &sv_ones, Release());
+    m.def("sv_word_orbit", &sv_word_orbit, Release());
+    m.def("sv_canonical_word", &sv_canonical_word, Release());
 }

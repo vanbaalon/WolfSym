@@ -23,6 +23,7 @@
 #include "eta/eta.hpp"
 #include "expr/ops.hpp"
 #include "poly/poly.hpp"
+#include "polylog/svhpl.hpp"
 #include "polylog/polylog.hpp"
 #include "polylog/rules.hpp"
 #include "hypergeom/heads.hpp"
@@ -759,6 +760,7 @@ private:
         if (c.head->is_derivative()) return false;
         if (c.head->special == Special::Min || c.head->special == Special::Max) return true;
         if (c.head->special == Special::MPL) return true;                   // conservative
+        if (c.head->special == Special::SVHPL || c.head->special == Special::SVMPL) return true;  // real analytic only
         if (c.head->special == Special::HPL)
             return touches_real(at(c.args[0]), -INFINITY, 0) || touches_real(at(c.args[0]), 1, INFINITY);
         if (hypergeom::is_appell_head(c.head))  // holomorphic inside the series region; conservative outside
@@ -929,6 +931,14 @@ private:
                 }
                 if (is_variadic(c, "mzv")) {  // Hölder convolution (polylog/mzv.cpp), batched in run()
                     acb_set_arb(r, mzv_vals_ + mzv_index_.at(n));
+                    return;
+                }
+                if (c.head->special == Special::SVHPL || c.head->special == Special::SVMPL) {
+                    Expr z;
+                    SVWord w;
+                    long sign;
+                    if (!sv_call(n, z, w, sign)) throw UnsupportedDomainError("evaluate: svhpl needs the letters 0 and 1");
+                    svhpl_acb(r, w, sign, at(c.args[0]), prec_);
                     return;
                 }
                 if (is_variadic(c, "hpl")) {

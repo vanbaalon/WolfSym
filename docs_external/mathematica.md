@@ -229,6 +229,17 @@ WSSVHPL[{0, 1}, z]          (* HPL[{0, 1}, z] + HPL[{1, 0}, Conjugate[z]] + Log[
   `WSSolveCanonical`; Lee's algorithm `WSFuchsify`, `WSNormalize`, `WSEpsilonForm`, `WSBalance`, `WSBlockTriangular`;
   certified numerical transport `WSTransport`.
 - HPLs: `WSHPLShuffle`, `WSHPLAtOne`, `WSHPLTransform`, `WSHPLSeries`; single-valued HPLs `WSSVHPL`.
+- Single-valued HPLs as objects: `SVHPL[{a...}, z]` (∂_z SVHPL[{1, w}, z] = SVHPL[w, z]/(1 − z)) and
+  `SVG[{a...}, z]` = (−1)^#1 SVHPL (1/(z − 1)); option `"Convention" -> "H" | "G"` on every function below.
+  `WSSVReduce`, `WSSVCoefficients`, `WSSVSingleValuedQ`, `WSSVShuffle`; maps `WSSVTransform`, `WSSVTransformTable`,
+  `WSSVConjugate`, `WSSVRewrite`; values and expansions `WSSVAtOne`, `WSSVExpansionAtZero`, `WSSVSeries`,
+  `WSSVDiagonal`; `WSSVD`, `WSSVDBar`; Koba–Nielsen `WSKNShift`, `WSKNCrossing`, `WSKNSymmetrize`; nested sums
+  `ZSum[{b...}, n]`, `WSHPLCoefficient`, `WSZSumGenerating`, `WSZSumStuffle`; `WSZetaReg`; `WSSVWordOrbit`,
+  `WSSVCanonicalWord`. `N[SVHPL[w, z0]]` evaluates with Arb.
+- `a \[TensorProduct] b` is read as `TensorProduct[a, b]`. InputForm writes the operator as the private-use
+  character U+F3DA, which most terminals and editors show as a blank: text exported from a notebook and read by
+  another program then looks like `a b` and can silently become `Times[a, b]`. Use `FullForm` (or
+  `TensorProduct[a, b]`) when exporting code.
 
 ## Figures and the kernel library
 

@@ -612,6 +612,9 @@ Special special_from_name(const std::string& name) {
     if (name == "hypergeometricPFQ") return Special::PFQ;
     if (name == "hypergeometricPFQRegularized") return Special::PFQRegularized;
     if (name == "hypergeometricPFQDerivative") return Special::PFQDerivative;
+    if (name == "svhpl") return Special::SVHPL;
+    if (name == "svmpl") return Special::SVMPL;
+    if (name == "zSum") return Special::ZSum;
     return Special::None;
 }
 

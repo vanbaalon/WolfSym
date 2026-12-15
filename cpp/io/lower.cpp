@@ -708,6 +708,10 @@ std::string mma_input(const F::Ref& r) {
     // hpl(x, m...) <-> HPL[{m...}, x] (Maitre's HPL), mpl(y, a...) <-> G[{a...}, y].
     if ((h == "hpl" || h == "mpl") && !a.empty())
         return std::string(h == "hpl" ? "HPL" : "G") + "[{" + mma_args(a, 1) + "}, " + mma_input(a[0]) + "]";
+    // svhpl(z, a...) <-> SVHPL[{a...}, z], svmpl(z, a...) <-> SVG[{a...}, z], zSum(n, b...) <-> ZSum[{b...}, n]
+    if ((h == "svhpl" || h == "svmpl" || h == "zSum") && !a.empty())
+        return std::string(h == "svhpl" ? "SVHPL" : h == "svmpl" ? "SVG" : "ZSum") + "[{" + mma_args(a, 1) + "}, " +
+               mma_input(a[0]) + "]";
     // hypergeometricPFQ(p, q, a..., b..., z) <-> HypergeometricPFQ[{a...}, {b...}, z]
     if ((h == "hypergeometricPFQ" || h == "hypergeometricPFQRegularized") && a.size() >= 3 && a[0]->tag == F::Tag::Int &&
         a[1]->tag == F::Tag::Int) {
@@ -817,6 +821,11 @@ std::string full_form(const Expr& e) {
                 std::vector<std::string> word(args.begin() + 1, args.end());
                 return std::string(c.head->special == Special::HPL ? "HPL" : "G") + "[List[" + join(word) + "], " + args[0] + "]";
             }
+            if (c.head->special == Special::SVHPL || c.head->special == Special::SVMPL || c.head->special == Special::ZSum) {
+                std::vector<std::string> word(args.begin() + 1, args.end());
+                const char* m = c.head->special == Special::SVHPL ? "SVHPL" : c.head->special == Special::SVMPL ? "SVG" : "ZSum";
+                return std::string(m) + "[List[" + join(word) + "], " + args[0] + "]";
+            }
             if ((c.head->special == Special::PFQ || c.head->special == Special::PFQRegularized) && args.size() >= 3 &&
                 is_integer_number(c.args[0]) && is_integer_number(c.args[1])) {
                 size_t p = (size_t)num_of(c.args[0]).get_si(), q = (size_t)num_of(c.args[1]).get_si();
@@ -909,6 +918,12 @@ private:
                     else { i += 2; if (i < n && in_[i] == '-') ++i; while (i < n && std::isdigit((unsigned char)in_[i])) ++i; }
                 }
                 toks_.push_back({real ? K::Real : K::Int, in_.substr(s, i - s), s});
+                continue;
+            }
+            // a \[TensorProduct] b (InputForm writes the private-use character U+F3DA, which shows as a blank)
+            if (in_.compare(i, 16, "\\[TensorProduct]") == 0 || in_.compare(i, 3, "\xEF\x8F\x9A") == 0) {
+                toks_.push_back({K::Op, "tensor", s});
+                i += in_[i] == '\\' ? 16 : 3;
                 continue;
             }
             if (std::isalpha((unsigned char)c) || c == '$' || (c == '\\' && i + 1 < n && in_[i + 1] == '[')) {
@@ -1055,9 +1070,21 @@ private:
         F::Ref r;
         if (op("-")) { ++p_; r = F::compound("neg", {unary()}); }
         else if (op("+")) { ++p_; r = unary(); }
-        else r = ncproduct();
+        else r = tensor();
         --depth_;
         return r;
+    }
+
+    // a \[TensorProduct] b (precedence 495): tighter than Times and Dot, looser than **.
+    F::Ref tensor() {
+        F::Ref l = ncproduct();
+        if (!op("tensor")) return l;
+        std::vector<F::Ref> args{l};
+        while (op("tensor")) {
+            ++p_;
+            args.push_back(ncproduct());
+        }
+        return head_call("TensorProduct", args);
     }
 
     // a ** b ** c (NonCommutativeMultiply): tighter than Times, looser than Power.
@@ -1287,6 +1314,11 @@ private:
             std::vector<F::Ref> args{a[1]};
             args.insert(args.end(), a[0]->args.begin(), a[0]->args.end());
             return F::compound(h == "HPL" ? "hpl" : "mpl", args);
+        }
+        if ((h == "SVHPL" || h == "SVG" || h == "ZSum") && a.size() == 2 && a[0]->is("seq")) {
+            std::vector<F::Ref> args{a[1]};
+            args.insert(args.end(), a[0]->args.begin(), a[0]->args.end());
+            return F::compound(h == "SVHPL" ? "svhpl" : h == "SVG" ? "svmpl" : "zSum", args);
         }
         if (h == "Zeta" && a.size() != 1) fail("Zeta[s, a] (Hurwitz zeta) is not supported; multiple zeta values are MZV[s1, s2, ...]");
         if (h == "Times") return F::compound("*", a);

@@ -126,6 +126,19 @@ HPL_CREDITS = """
   (*HyperlogProcedures*).
 """
 
+SV_CREDITS = HPL_CREDITS + """
+- Symmetries of the sphere with three punctures and conjugation of single-valued HPLs: F. Brown (2004, above);
+  O. Schnetz, [arXiv:1302.6445](https://arxiv.org/abs/1302.6445).
+- Integration by parts with the Koba-Nielsen measure and the folded crossing maps: O. Schlotterer, S. Stieberger,
+  [arXiv:1205.1516](https://arxiv.org/abs/1205.1516); F. Brown, C. Dupont,
+  [arXiv:1810.07682](https://arxiv.org/abs/1810.07682); P. Vanhove, F. Zerbini,
+  [arXiv:1812.03018](https://arxiv.org/abs/1812.03018).
+- Nested sums Z_b(n): S. Moch, P. Uwer, S. Weinzierl, [arXiv:hep-ph/0110083](https://arxiv.org/abs/hep-ph/0110083).
+- The analytic continuation of zeta(n + 2 eps, b): arXiv:2607.21139, App. D.
+"""
+SVSETUP = "from wolfsymb import symbols, parse\nfrom wolfsymb.hpl_algebra import *\nz, s, t, n, eps = symbols('z s t n eps')\n"
+
+
 GUIDE = dict(
     name="multiloop",
     title="Multiloop Feynman integrals",
@@ -155,6 +168,9 @@ checks, the constant ε-factorising gauge, canonical solutions in multiple polyl
                                     "feynman_de.block_triangular", "feynman_de.transport"]),
         ("Harmonic polylogarithms", ["hpl_algebra.shuffle_expand", "hpl_algebra.at_one", "hpl_algebra.transform",
                                      "hpl_algebra.series", "hpl_algebra.svhpl"]),
+        ("Single-valued polylogarithms", ["hpl_algebra.sv_reduce", "hpl_algebra.sv_transform", "hpl_algebra.sv_at_one",
+                                          "hpl_algebra.sv_series", "hpl_algebra.sv_diagonal", "hpl_algebra.kn_shift",
+                                          "hpl_algebra.zeta_reg"]),
     ],
     tutorial="""
 ```python
@@ -415,7 +431,49 @@ ENTRIES += [
                    "L is real analytic and single-valued on C ∖ {0, 1}, with ∂_z L(a w; z) = f_a(z) L(w; z); L01 − L10 = 4 i D(z), with D the Bloch–Wigner dilogarithm."],
           examples={"Basic examples": ["svhpl([0, 1], z)", "svhpl([0, 0, 1, 1], z)"]},
           algorithms=HPL_CREDITS,
-          related=["hpl_algebra.at_one"], guides=["multiloop"]),
+          related=["hpl_algebra.at_one", "hpl_algebra.sv_reduce"], guides=["multiloop"]),
+    entry("hpl_algebra.sv_reduce", module="wolfsymb.hpl_algebra", setup=SVSETUP,
+          usage=[("sv_reduce(expr, z, convention='H', zbar=None)", 'a single-valued combination of HPLs of z and z̄ (and of svhpl/svmpl heads of z, 1 − z, 1/z, … and their conjugates) as Σ c svhpl(z, w), read off from its holomorphic part.')],
+          details=['The holomorphic part (the H(u; z) H(; z̄) terms) of L_w is exactly H(w; z), so the coefficients are read from it; the rest must then match, otherwise E_NOT_SINGLE_VALUED.', "convention 'G' writes svmpl(z, w) = (−1)^#1(w) svhpl(z, w) (∂_z svmpl(z, 1, w) = svmpl(z, w)/(z − 1)); sv_coefficients gives the table, is_single_valued the test, sv_shuffle products."],
+          examples={"Basic examples": ["sv_reduce(parse('svhpl(z, 0, 1)*svhpl(z, 1)'), z)", "sv_reduce(svhpl([0, 0, 1, 1], z), z, 'G')", "is_single_valued(parse('hpl(z, 0, 1)'), z)"]},
+          algorithms=SV_CREDITS,
+          related=['hpl_algebra.sv_transform'], guides=["multiloop"]),
+    entry("hpl_algebra.sv_transform", module="wolfsymb.hpl_algebra", setup=SVSETUP,
+          usage=[("sv_transform(word, z, kind, convention='H')", "L_word(φ(z)) as Σ c svhpl(z, v) for kind '1-z', '1/z', 'z/(z-1)', '1-1/z', '1/(1-z)' or 'conj' (z → z̄); sv_transform_table gives {v: c}, sv_rewrite rewrites heads of these arguments.")],
+          details=['Recursive on the first letter (∂_z L_{aw}(φ) is a combination of 1/z, 1/(1 − z) times L_w(φ)); the constant is fixed by the regularised L_w(1) at z = 0 for 1 − z and at z = 1 for 1/z; z/(z − 1) needs none. Conjugation is read off from the antiholomorphic part; it is an involution at every weight and differs from word reversal from weight 4 (ζ terms).', 'The tables up to weight 9 (1022 words) take well under a second; they compose to the S3 group relations.'],
+          examples={"Basic examples": ["sv_transform([0, 0, 1, 1], z, 'conj')", "sv_transform([0, 1], z, '1/z')", "sv_transform_table([1, 0, 1, 1], 'conj', 'G')"]},
+          algorithms=SV_CREDITS,
+          related=['hpl_algebra.sv_reduce', 'hpl_algebra.sv_at_one'], guides=["multiloop"]),
+    entry("hpl_algebra.sv_at_one", module="wolfsymb.hpl_algebra", setup=SVSETUP,
+          usage=[("sv_at_one(word, convention='H', basis='mzv')", "the shuffle-regularised L_word(1) in single-valued MZVs (basis 'zetaSV' for zetaSV(...)).")],
+          details=['L(1) = Z(x0, x1) Z̃(x0, y1) with Z the regularised Drinfeld associator; weights 1, 2 and 4 vanish.'],
+          examples={"Basic examples": ['sv_at_one([0, 0, 1])', "sv_at_one([0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1], basis='zetaSV')"]},
+          algorithms=SV_CREDITS,
+          related=['hpl_algebra.sv_series'], guides=["multiloop"]),
+    entry("hpl_algebra.sv_series", module="wolfsymb.hpl_algebra", setup=SVSETUP,
+          usage=[("sv_series(word, z, point='0', L=None, convention='H')", "the expansion of L_word(z) at 0 (Σ L^p c H(u; z) H(v; z̄), L = log|z|², u and v without trailing zeros), at 1 (in H(1 − z), L = log|1 − z|²) or at 'inf' (in H(1/z), L = −log|z|²); sv_expansion_at_zero gives [(p, u, v, c)].")],
+          details=['L(z) = L_X^reg(z) e^(x0 L) L̃_Y^reg(z̄); the log z̄ powers recombine with log z into L, so the coefficient of L^p is read from the terms without log z̄. At 1 and ∞ the maps 1 − z and 1/z are applied first.'],
+          examples={"Basic examples": ['sv_series([0, 1], z)', "sv_series([0, 1], z, '1')"]},
+          algorithms=SV_CREDITS,
+          related=['hpl_algebra.sv_diagonal'], guides=["multiloop"]),
+    entry("hpl_algebra.sv_diagonal", module="wolfsymb.hpl_algebra", setup=SVSETUP,
+          usage=[("sv_diagonal(word, n, L=None, convention='H')", 'Σ_p L^p [z^n z̄^n] of the expansion at 0 for n ≥ 1, as powers of 1/n times zSum(n − 1, …) (products of nested sums stuffled).')],
+          details=['[x^n] H(0^(m1−1) 1 … 0^(mk−1) 1; x) = n^(−m1) Z_{m2…mk}(n − 1): hpl_coefficient; zsum_generating and zsum_stuffle go the other way and multiply.'],
+          examples={"Basic examples": ["sv_diagonal([0, 0, 1, 1], n, convention='G')", 'hpl_coefficient([0, 1, 1], n)', "zsum_stuffle(parse('zSum(n, 1)*zSum(n, 2)'))"]},
+          algorithms=SV_CREDITS,
+          related=['hpl_algebra.sv_series'], guides=["multiloop"]),
+    entry("hpl_algebra.kn_shift", module="wolfsymb.hpl_algebra", setup=SVSETUP,
+          usage=[("kn_shift(f, z, s, t, kind='z', convention='H')", "integration by parts with the Koba–Nielsen measure |z|^(2s−2)|1 − z|^(2t−2) d²z: an integrand g in svhpl(z, ·) with ∫ |z|² f = ∫ g (kind 'z') or ∫ |1 − z|² f = ∫ g ('1-z'); kn_crossing gives the folded crossing maps, kn_symmetrize the z ↔ z̄ projection.")],
+          details=['On generating series z L ≃ A^(−1)(s + x0) L and z̄ L ≃ L (s + x0) B^(−1), with A = s + t + x0 − x1 and B = s + t + x0 − y1 (∂_z̄ L = L (x0/z̄ + y1/(1 − z̄))); (1 − z) L ≃ A^(−1)(t − x1) L, (1 − z̄) L ≃ L (t − y1) B^(−1).', "kn_crossing(f, z, s, t, kind): with A(s, t) = ∫ f, an integrand for the same measure giving A(t, s) ('st', z → 1 − z), A(u, t) ('su', z → 1/z with the |z|² shift) or A(s, u) ('tu', z → z/(z − 1) with the |1 − z|² shift), u = −s − t.", 'Checked against derivatives of the complex beta function through weight 2.'],
+          examples={"Basic examples": ["kn_shift(parse('1'), z, s, t)", "kn_shift(parse('svhpl(z, 0)'), z, s, t)", "kn_crossing(parse('svhpl(z, 0)'), z, s, t, 'su')"]},
+          algorithms=SV_CREDITS,
+          related=['hpl_algebra.sv_transform'], guides=["multiloop"]),
+    entry("hpl_algebra.zeta_reg", module="wolfsymb.hpl_algebra", setup=SVSETUP,
+          usage=[('zeta_reg(n, b, eps)', 'ζ(n + 2ε, b1, …, bk) = Σ_(m1 > m2 > …) m1^(−n−2ε) m2^(−b1) … continued to n ≤ 1, as a Laurent polynomial in ε through ε^0 (EulerGamma kept).')],
+          details=['n ≥ 2: the MZV; n = 1: (D.14)–(D.15), the leading ones of b split off with shuffle-regularised values and Γ(1 + 2ε)^(−1)(2ε)^(−i) factors; n ≤ 0: the Euler–Maclaurin recursion (D.12) with Bernoulli numbers.'],
+          examples={"Basic examples": ['zeta_reg(1, [2], eps)', 'zeta_reg(0, [2], eps)', 'zeta_reg(1, [1, 2], eps)']},
+          algorithms=SV_CREDITS,
+          related=['hpl_algebra.sv_diagonal'], guides=["multiloop"]),
 
     entry("feynman_de.balance", module="wolfsymb.feynman_de", setup=DESETUP,
           usage=[("balance(P, x1, x2, x)", "the balance (1 − P) + k(x) P, k = (x − x2)/(x − x1), for a projector P; x1 or x2 may be \"infinity\".")],

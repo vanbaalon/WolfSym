@@ -926,10 +926,71 @@ class Session:
             return _mma(_core.hpl_transform([int(l) for l in a["word"]], E(a["x"]), str(a["kind"])))
         if fn == "hpl_series":
             return _mma(_core.hpl_series([int(l) for l in a["word"]], E(a["x"]), int(a["order"])))
-        if fn == "svhpl":
-            return _mma(_core.svhpl([int(l) for l in a["word"]], E(a["z"])))
+        if fn == "svhpl" or fn.startswith("sv_") or fn.startswith("kn_") or fn in ("hpl_coefficient", "zsum_generating", "zsum_stuffle", "zeta_reg"):  # noqa: E501
+            return self._sv_op(fn, a, E, lst)
         if fn == "solve_canonical":
             return lst([_mma(c) for c in _core.de_solve_canonical(Mx(a["A"]), E(a["x"]), E(a["eps"]), Mx(a["boundary"]), int(a["order"]))])
+        raise ValueError(f"unknown hep function {fn!r}")
+
+    def _sv_op(self, fn: str, a: dict, E, lst) -> str:
+        """Single-valued HPLs, Koba-Nielsen shifts, nested sums and regularised MZVs (wolfsymb.hpl_algebra)."""
+        from . import hpl_algebra as sv
+        W = lambda k="word": [int(l) for l in a[k]]
+        conv = str(a.get("convention", "H"))
+        zb = E(a["zbar"]) if a.get("zbar") else None
+        word = lambda w: "{" + ", ".join(str(int(l)) for l in w) + "}"
+        assoc = lambda d: "<|" + ", ".join(f"{word(k)} -> {_mma(c)}" for k, c in sorted(d.items(), key=lambda kv: (len(kv[0]), kv[0]))) + "|>"
+        if fn == "svhpl":
+            return _mma(sv.svhpl(W(), E(a["z"]), conv, zb))
+        if fn == "sv_reduce":
+            return _mma(sv.sv_reduce(E(a["expr"]), E(a["z"]), conv, zb))
+        if fn == "sv_coefficients":
+            return assoc(sv.sv_coefficients(E(a["expr"]), E(a["z"]), conv, zb))
+        if fn == "sv_single_valued":
+            return "True" if sv.is_single_valued(E(a["expr"]), E(a["z"]), zb) else "False"
+        if fn == "sv_shuffle":
+            return _mma(sv.sv_shuffle(E(a["expr"])))
+        if fn == "sv_expand":
+            return _mma(sv.sv_expand(E(a["expr"])))
+        if fn == "sv_transform":
+            return _mma(sv.sv_transform(W(), E(a["z"]), str(a["kind"]), conv))
+        if fn == "sv_transform_table":
+            return assoc(sv.sv_transform_table(W(), str(a["kind"]), conv))
+        if fn == "sv_rewrite":
+            return _mma(sv.sv_rewrite(E(a["expr"]), E(a["z"]), zb))
+        if fn == "sv_at_one":
+            return _mma(sv.sv_at_one(W(), conv, str(a.get("basis", "mzv"))))
+        if fn == "sv_expansion_at_zero":
+            return lst([lst([str(p), word(u), word(v), _mma(c)]) for p, u, v, c in sv.sv_expansion_at_zero(W(), conv)])
+        if fn == "sv_series":
+            return _mma(sv.sv_series(W(), E(a["z"]), str(a.get("point", "0")), E(a["L"]), conv, zb))
+        if fn == "sv_diagonal":
+            return _mma(sv.sv_diagonal(W(), E(a["n"]), E(a["L"]), conv))
+        if fn == "sv_dz":
+            return _mma(sv.sv_dz(E(a["expr"]), E(a["z"]), conv))
+        if fn == "sv_dzbar":
+            return _mma(sv.sv_dzbar(E(a["expr"]), E(a["z"]), conv))
+        if fn == "sv_word_orbit":
+            return lst([word(w) for w in sv.word_orbit(W())])
+        if fn == "sv_canonical_word":
+            return word(sv.canonical_word(W()))
+        if fn == "kn_shift":
+            return _mma(sv.kn_shift(E(a["expr"]), E(a["z"]), E(a["s"]), E(a["t"]), str(a.get("kind", "z")), conv))
+        if fn == "kn_crossing":
+            return _mma(sv.kn_crossing(E(a["expr"]), E(a["z"]), E(a["s"]), E(a["t"]), str(a["kind"]), conv))
+        if fn == "kn_symmetrize":
+            return _mma(sv.kn_symmetrize(E(a["expr"]), E(a["z"]), conv))
+        if fn == "hpl_coefficient":
+            return _mma(sv.hpl_coefficient(W(), E(a["n"])))
+        if fn == "zsum_generating":
+            return _mma(sv.zsum_generating(W("b"), E(a["x"])))
+        if fn == "zsum_stuffle":
+            return _mma(sv.zsum_stuffle(E(a["expr"])))
+        if fn == "sv_n":
+            from . import api
+            return to_mathematica_text(api.evaluate(E(a["expr"]), backend="arb", digits=int(a.get("digits", 20))))
+        if fn == "zeta_reg":
+            return _mma(sv.zeta_reg(int(a["n"]), W("b"), E(a["eps"])))
         raise ValueError(f"unknown hep function {fn!r}")
 
     def eta_reflect_op(self, req: dict) -> dict:

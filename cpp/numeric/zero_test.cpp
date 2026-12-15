@@ -22,7 +22,9 @@ bool special_node(const Expr& n) {
     if (c.head->builtin == Builtin::Log || c.head->builtin == Builtin::Zeta || c.head->builtin == Builtin::PolyGamma ||
         c.head->builtin == Builtin::StieltjesGamma)
         return is_number(c.args.back());
-    if (c.head->special == Special::MZV || c.head->special == Special::HPL || c.head->special == Special::MPL) return true;
+    if (c.head->special == Special::MZV || c.head->special == Special::HPL || c.head->special == Special::MPL ||
+        c.head->special == Special::SVHPL || c.head->special == Special::SVMPL)
+        return true;
     return false;
 }
 

@@ -1553,6 +1553,9 @@ private:
         if (n.text == "exp" && a.size() == 1) return "e^{" + print(a[0]) + "}";
         if (n.text == "polygamma" && a.size() == 2) return "\\psi^{(" + print(a[0]) + ")}" + paren(print(a[1]));
         if (n.text == "hpl" && a.size() >= 2) return "H_{" + args(a, 1) + "}" + paren(print(a[0]));
+        if (n.text == "svhpl" && a.size() >= 1) return "\\mathcal{L}_{" + args(a, 1) + "}" + paren(print(a[0]));
+        if (n.text == "svmpl" && a.size() >= 1) return "\\mathcal{G}_{" + args(a, 1) + "}" + paren(print(a[0]));
+        if (n.text == "zSum" && a.size() >= 1) return "Z_{" + args(a, 1) + "}" + paren(print(a[0]));
         if (n.text == "mpl" && a.size() >= 2) return "G" + paren(args(a, 1) + "; " + print(a[0]));
         if (n.text == "diff" && a.size() >= 2) {
             std::string den;

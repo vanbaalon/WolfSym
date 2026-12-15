@@ -113,7 +113,33 @@ WSHPLShuffle::usage = "WSHPLShuffle[expr] writes products of HPLs with the same 
 WSHPLAtOne::usage = "WSHPLAtOne[{a1, ..., an}] is HPL[{a1, ..., an}, 1] in MZVs and alternating Euler sums, shuffle-regularised (H[0; 1] = H[1; 1] = 0).";
 WSHPLTransform::usage = "WSHPLTransform[{a1, ..., an}, x, kind] is HPL[{a1, ..., an}, f[x]] as HPLs of x with MZV constants, for kind \"1-x\" (letters 0, 1), \"-x\" or \"(1-x)/(1+x)\".";
 WSHPLSeries::usage = "WSHPLSeries[{a1, ..., an}, x, n] is the expansion of HPL[{a1, ..., an}, x] at x = 0 through x^n, with powers of Log[x].";
-WSSVHPL::usage = "WSSVHPL[{a1, ..., an}, z] is Brown's single-valued HPL (letters 0, 1) as a sum of HPL[u, z] HPL[v, Conjugate[z]] with MZV coefficients (Dixon-Duhr-Pennington conventions).";
+WSSVHPL::usage = "WSSVHPL[{a1, ..., an}, z] is Brown's single-valued HPL (letters 0, 1) as a sum of HPL[u, z] HPL[v, Conjugate[z]] with MZV coefficients (Dixon-Duhr-Pennington conventions). Options: \"Convention\" -> \"H\" (SVHPL, d/dz SVHPL[{1, w}, z] = SVHPL[w, z]/(1 - z)) or \"G\" (SVG = (-1)^#1 SVHPL, 1/(z - 1)); \"Conjugate\" -> zb (default Conjugate[z]).";
+SVHPL::usage = "SVHPL[{a1, ..., an}, z] is Brown's single-valued HPL L_w(z) (letters 0, 1) as a first-class object: d/dz SVHPL[{a, w}, z] = f_a(z) SVHPL[w, z], f_0 = 1/z, f_1 = 1/(1 - z); holomorphic part HPL[w, z]. N evaluates it; WSSVHPL expands it.";
+SVG::usage = "SVG[{a1, ..., an}, z] = (-1)^(number of 1s) SVHPL[{a1, ..., an}, z]: the single-valued polylogarithm in the G convention, d/dz SVG[{1, w}, z] = SVG[w, z]/(z - 1).";
+ZSum::usage = "ZSum[{b1, ..., bk}, n] is the nested sum Sum_{n >= i1 > ... > ik >= 1} i1^-b1 ... ik^-bk.";
+WSSVReduce::usage = "WSSVReduce[expr, z] writes a single-valued combination of HPL[u, z] HPL[v, Conjugate[z]] (and SVHPL/SVG of z, 1 - z, 1/z, z/(z - 1), 1 - 1/z, 1/(1 - z) and conjugates; Log[z], Log[1 - z]) with z-free coefficients as a sum of SVHPL[w, z] (SVG with \"Convention\" -> \"G\"), read off from the holomorphic part; it fails with E_NOT_SINGLE_VALUED otherwise. Options \"Convention\", \"Conjugate\".";
+WSSVCoefficients::usage = "WSSVCoefficients[expr, z] is the Association w -> c of WSSVReduce[expr, z] (in the basis of \"Convention\").";
+WSSVSingleValuedQ::usage = "WSSVSingleValuedQ[expr, z] tests whether expr is a single-valued combination of HPLs of z and Conjugate[z].";
+WSSVShuffle::usage = "WSSVShuffle[expr] writes products of SVHPL/SVG with the same argument as sums (shuffle product).";
+WSSVTransform::usage = "WSSVTransform[{a1, ..., an}, z, kind] is L_w(phi(z)) as a sum of SVHPL[v, z] with MZV coefficients, kind \"1-z\", \"1/z\", \"z/(z-1)\", \"1-1/z\", \"1/(1-z)\" or \"conj\" (z -> Conjugate[z], an involution at all weights). Option \"Convention\".";
+WSSVConjugate::usage = "WSSVConjugate[{a1, ..., an}, z] is WSSVTransform[{a1, ..., an}, z, \"conj\"]: L_w(Conjugate[z]) in the SVHPL[v, z].";
+WSSVTransformTable::usage = "WSSVTransformTable[{a1, ..., an}, kind] is the Association v -> c with L_w(phi(z)) = Sum c L_v(z) (option \"Convention\").";
+WSSVRewrite::usage = "WSSVRewrite[expr, z] writes every SVHPL/SVG of phi(z) or phi(Conjugate[z]) in expr (phi one of the six maps of the sphere with three punctures) in SVHPL/SVG of z.";
+WSSVAtOne::usage = "WSSVAtOne[{a1, ..., an}] is the shuffle-regularised L_w(1) in single-valued MZVs; \"Basis\" -> \"zetaSV\" writes it in ZetaSV. Option \"Convention\".";
+WSSVExpansionAtZero::usage = "WSSVExpansionAtZero[{a1, ..., an}] is the list {p, u, v, c}: L_w = Sum c L^p HPL[u, z] HPL[v, Conjugate[z]], L = Log[Abs[z]^2], u and v without trailing zeros.";
+WSSVSeries::usage = "WSSVSeries[{a1, ..., an}, z, point] is the expansion of L_w(z) at point 0 (HPLs of z), 1 (HPLs of 1 - z, L = Log[Abs[1 - z]^2]) or Infinity (HPLs of 1/z, L = -Log[Abs[z]^2]); option \"Log\" -> L (the symbol L).";
+WSSVDiagonal::usage = "WSSVDiagonal[{a1, ..., an}, n] is Sum_p L^p [z^n Conjugate[z]^n] of the expansion at 0 (n >= 1) in powers of 1/n and ZSum[b, n - 1].";
+WSSVD::usage = "WSSVD[expr, z] is the Wirtinger derivative d/dz of a single-valued combination.";
+WSSVDBar::usage = "WSSVDBar[expr, z] is the Wirtinger derivative d/dConjugate[z] (dL/dzb = L (x0/zb + y1/(1 - zb))).";
+WSSVWordOrbit::usage = "WSSVWordOrbit[w] is the orbit of w under reversal and 0 <-> 1; WSSVCanonicalWord[w] its smallest element.";
+WSSVCanonicalWord::usage = "WSSVCanonicalWord[w] is the smallest word of the orbit of w under reversal and 0 <-> 1.";
+WSKNShift::usage = "WSKNShift[f, z, {s, t}, kind] is an integrand g in SVHPL[w, z] with Integral |z|^(2s-2) |1-z|^(2t-2) |z|^2 f = Integral |z|^(2s-2) |1-z|^(2t-2) g (kind \"z\") or with |1 - z|^2 f (kind \"1-z\"): integration by parts with the Koba-Nielsen measure.";
+WSKNCrossing::usage = "WSKNCrossing[f, z, {s, t}, kind]: with A(s, t) = Integral f, an integrand g with Integral g = A(t, s) (kind \"st\"), A(u, t) (\"su\": z -> 1/z with the |z|^2 shift) or A(s, u) (\"tu\": z -> z/(z - 1) with the |1 - z|^2 shift), u = -s - t.";
+WSKNSymmetrize::usage = "WSKNSymmetrize[f, z] is (f(z) + f(Conjugate[z]))/2 in SVHPL: z <-> Conjugate[z]-odd integrands integrate to zero.";
+WSHPLCoefficient::usage = "WSHPLCoefficient[w, n] is the coefficient of x^n in HPL[w, x] (w without trailing zeros): n^-m1 ZSum[{m2, ...}, n - 1].";
+WSZSumGenerating::usage = "WSZSumGenerating[{b1, ..., bk}, x] is Sum_{n >= 0} ZSum[b, n] x^n = HPL[w(b), x]/(1 - x).";
+WSZSumStuffle::usage = "WSZSumStuffle[expr] writes products of ZSum with the same upper bound as sums (stuffle).";
+WSZetaReg::usage = "WSZetaReg[n, {b1, ..., bk}, eps] is zeta(n + 2 eps, b1, ..., bk) = Sum_{m1 > m2 > ...} m1^-(n + 2 eps) m2^-b1 ... continued to n <= 1, as a Laurent polynomial in eps through eps^0 with EulerGamma (arXiv:2607.21139 App. D).";
 WSEtaSmallU::usage = "WSEtaSmallU[...] is WolfSymbEtaSmallU[...].";
 WSEtaSmallUBatch::usage = "WSEtaSmallUBatch[...] is WolfSymbEtaSmallUBatch[...].";
 WSEtaTaylorArray::usage = "WSEtaTaylorArray[...] is WolfSymbEtaTaylorArray[...].";
@@ -494,7 +520,62 @@ WSHPLShuffle[e_] := hep["hpl_shuffle", <|"expr" -> exprText[e]|>];
 WSHPLAtOne[w : {___Integer}] := hep["hpl_at_one", <|"word" -> w|>];
 WSHPLTransform[w : {___Integer}, x_, kind_String] := hep["hpl_transform", <|"word" -> w, "x" -> exprText[x], "kind" -> kind|>];
 WSHPLSeries[w : {___Integer}, x_, n_Integer] := hep["hpl_series", <|"word" -> w, "x" -> exprText[x], "order" -> n|>];
-WSSVHPL[w : {___Integer}, z_] := hep["svhpl", <|"word" -> w, "z" -> exprText[z]|>];
+svOpts = {"Convention" -> "H", "Conjugate" -> Automatic};
+svArgs[o_] := <|"convention" -> OptionValue[svOpts, o, "Convention"],
+  "zbar" -> Replace[OptionValue[svOpts, o, "Conjugate"], {Automatic -> "", zb_ :> exprText[zb]}]|>;
+Options[WSSVHPL] = svOpts;
+WSSVHPL[w : {___Integer}, z_, o : OptionsPattern[]] := hep["svhpl", Join[<|"word" -> w, "z" -> exprText[z]|>, svArgs[{o}]]];
+Options[WSSVReduce] = svOpts;
+WSSVReduce[e_, z_, o : OptionsPattern[]] := hep["sv_reduce", Join[<|"expr" -> exprText[e], "z" -> exprText[z]|>, svArgs[{o}]]];
+Options[WSSVCoefficients] = svOpts;
+WSSVCoefficients[e_, z_, o : OptionsPattern[]] := hep["sv_coefficients", Join[<|"expr" -> exprText[e], "z" -> exprText[z]|>, svArgs[{o}]]];
+Options[WSSVSingleValuedQ] = svOpts;
+WSSVSingleValuedQ[e_, z_, o : OptionsPattern[]] := hep["sv_single_valued", Join[<|"expr" -> exprText[e], "z" -> exprText[z]|>, svArgs[{o}]]];
+WSSVShuffle[e_] := hep["sv_shuffle", <|"expr" -> exprText[e]|>];
+Options[WSSVTransform] = svOpts;
+WSSVTransform[w : {___Integer}, z_, kind_String, o : OptionsPattern[]] :=
+  hep["sv_transform", Join[<|"word" -> w, "z" -> exprText[z], "kind" -> kind|>, svArgs[{o}]]];
+Options[WSSVConjugate] = svOpts;
+WSSVConjugate[w : {___Integer}, z_, o : OptionsPattern[]] := WSSVTransform[w, z, "conj", o];
+Options[WSSVTransformTable] = svOpts;
+WSSVTransformTable[w : {___Integer}, kind_String, o : OptionsPattern[]] := hep["sv_transform_table", Join[<|"word" -> w, "kind" -> kind|>, svArgs[{o}]]];
+Options[WSSVRewrite] = svOpts;
+WSSVRewrite[e_, z_, o : OptionsPattern[]] := hep["sv_rewrite", Join[<|"expr" -> exprText[e], "z" -> exprText[z]|>, svArgs[{o}]]];
+Options[WSSVAtOne] = {"Convention" -> "H", "Basis" -> "MZV"};
+WSSVAtOne[w : {___Integer}, o : OptionsPattern[]] := hep["sv_at_one", <|"word" -> w, "convention" -> OptionValue["Convention"],
+  "basis" -> If[OptionValue["Basis"] === "zetaSV" || OptionValue["Basis"] === "ZetaSV", "zetaSV", "mzv"]|>];
+Options[WSSVExpansionAtZero] = svOpts;
+WSSVExpansionAtZero[w : {___Integer}, o : OptionsPattern[]] := hep["sv_expansion_at_zero", Join[<|"word" -> w|>, svArgs[{o}]]];
+Options[WSSVSeries] = Append[svOpts, "Log" -> Automatic];
+WSSVSeries[w : {___Integer}, z_, point_, o : OptionsPattern[]] := hep["sv_series", Join[<|"word" -> w, "z" -> exprText[z],
+  "point" -> Switch[point, 0, "0", 1, "1", Infinity | DirectedInfinity[_], "inf", _, ToString[point]],
+  "L" -> Replace[OptionValue["Log"], {Automatic -> "L", l_ :> exprText[l]}]|>, svArgs[FilterRules[{o}, svOpts]]]];
+Options[WSSVDiagonal] = Append[svOpts, "Log" -> Automatic];
+WSSVDiagonal[w : {___Integer}, n_, o : OptionsPattern[]] := hep["sv_diagonal", Join[<|"word" -> w, "n" -> exprText[n],
+  "L" -> Replace[OptionValue["Log"], {Automatic -> "L", l_ :> exprText[l]}]|>, svArgs[FilterRules[{o}, svOpts]]]];
+Options[WSSVD] = svOpts;
+WSSVD[e_, z_, o : OptionsPattern[]] := hep["sv_dz", Join[<|"expr" -> exprText[e], "z" -> exprText[z]|>, svArgs[{o}]]];
+Options[WSSVDBar] = svOpts;
+WSSVDBar[e_, z_, o : OptionsPattern[]] := hep["sv_dzbar", Join[<|"expr" -> exprText[e], "z" -> exprText[z]|>, svArgs[{o}]]];
+WSSVWordOrbit[w : {___Integer}] := hep["sv_word_orbit", <|"word" -> w|>];
+WSSVCanonicalWord[w : {___Integer}] := hep["sv_canonical_word", <|"word" -> w|>];
+Options[WSKNShift] = svOpts;
+WSKNShift[f_, z_, {s_, t_}, kind_String : "z", o : OptionsPattern[]] := hep["kn_shift",
+  Join[<|"expr" -> exprText[f], "z" -> exprText[z], "s" -> exprText[s], "t" -> exprText[t], "kind" -> kind|>, svArgs[{o}]]];
+Options[WSKNCrossing] = svOpts;
+WSKNCrossing[f_, z_, {s_, t_}, kind_String, o : OptionsPattern[]] := hep["kn_crossing",
+  Join[<|"expr" -> exprText[f], "z" -> exprText[z], "s" -> exprText[s], "t" -> exprText[t], "kind" -> kind|>, svArgs[{o}]]];
+Options[WSKNSymmetrize] = svOpts;
+WSKNSymmetrize[f_, z_, o : OptionsPattern[]] := hep["kn_symmetrize", Join[<|"expr" -> exprText[f], "z" -> exprText[z]|>, svArgs[{o}]]];
+WSHPLCoefficient[w : {___Integer}, n_] := hep["hpl_coefficient", <|"word" -> w, "n" -> exprText[n]|>];
+WSZSumGenerating[b : {___Integer}, x_] := hep["zsum_generating", <|"b" -> b, "x" -> exprText[x]|>];
+WSZSumStuffle[e_] := hep["zsum_stuffle", <|"expr" -> exprText[e]|>];
+WSZetaReg[n_Integer, b : {___Integer}, eps_] := hep["zeta_reg", <|"n" -> n, "b" -> b, "eps" -> exprText[eps]|>];
+(* numerics of the first-class heads go through the kernel (Arb) *)
+svN[f_, p_] := With[{d = If[p === MachinePrecision, 17, Ceiling[p]]},
+  With[{v = hep["sv_n", <|"expr" -> exprText[f], "digits" -> d + 6|>]}, If[NumericQ[v], N[v, p], v]]];
+SVHPL /: N[f : SVHPL[{___Integer}, z_?NumericQ], {p_, _}] := svN[f, p];
+SVG /: N[f : SVG[{___Integer}, z_?NumericQ], {p_, _}] := svN[f, p];
 
 (* WS aliases of the eta/MZV functions: WSEtaSmallU = WolfSymbEtaSmallU, ... (same options) *)
 Scan[Function[name, With[{ws = Symbol["WolfSymb`WS" <> name], long = Symbol["WolfSymb`WolfSymb" <> name]},
