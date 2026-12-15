@@ -36,6 +36,22 @@ kn_crossing(parse('svhpl(z, 0)'), z, s, t, 'su')
 = -s^2 * svhpl(z, 0) / (s^2 + 2 * s * t + t^2) - 2 * s * t / (s^3 + 3 * s^2 * t + 3 * s * t^2 + t^3)
 ```
 
+### Options
+
+```python
+kn_shift(parse('svhpl(z, 1)'), z, *symbols('s t'), kind='1-z')
+```
+```text
+= t^2 * svhpl(z, 1) / (s^2 + 2 * s * t + t^2) - 2 * s * t / (s^3 + 3 * s^2 * t + 3 * s * t^2 + t^3)
+```
+
+```python
+kn_shift(parse('svmpl(z, 1)'), z, *symbols('s t'), convention='G')
+```
+```text
+= s^2 * svmpl(z, 1) / (s^2 + 2 * s * t + t^2) - 2 * s^2 / (s^3 + 3 * s^2 * t + 3 * s * t^2 + t^3)
+```
+
 ## Options
 
 | Option | Type | Default | Meaning |

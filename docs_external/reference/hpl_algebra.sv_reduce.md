@@ -35,6 +35,15 @@ is_single_valued(parse('hpl(z, 0, 1)'), z)
 = False
 ```
 
+### Options
+
+```python
+sv_reduce(parse('hpl(z, 1) + hpl(zb, 1)'), z, zbar=parse('zb'), convention='G')
+```
+```text
+= -svmpl(z, 1)
+```
+
 ## Options
 
 | Option | Type | Default | Meaning |

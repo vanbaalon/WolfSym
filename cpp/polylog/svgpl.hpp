@@ -38,6 +38,12 @@ Expr svg_shift(const Expr& e, const Expr& z, const Expr& c, bool at_infinity);
 // infinity: powers of 1/z, 1/zb, L = log|1/z|^2).
 Expr svg_series(const Expr& e, const Expr& z, const Expr& c, bool at_infinity, const Expr& L, int order,
                 const Expr& zb = Expr());
+struct SvTerm {
+    int i, j, log;  // t^i tb^j L^log
+    Expr c;
+};
+std::vector<SvTerm> svg_series_terms(const Expr& e, const Expr& z, const Expr& c, bool at_infinity, int order,
+                                     const Expr& zb = Expr());
 // A single-valued primitive in z (wrt = "z") or zb ("zbar").
 Expr svg_integrate(const Expr& e, const Expr& z, const std::string& wrt, const Expr& zb = Expr());
 // int_C d^2z/pi e (d^2z = dRe z dIm z); E_DIVERGENT when it does not converge.

@@ -34,6 +34,15 @@ forest_polynomial(box, [[1], [3]])
 = x1 * x3 + x1 * x4 + x2 * x3 + x2 * x4
 ```
 
+### Options
+
+```python
+graph_polynomial([(1, 2), (2, 3), (3, 1)], x=['a', 'b', 'c'])
+```
+```text
+= a + b + c
+```
+
 ## Options
 
 | Option | Type | Default | Meaning |

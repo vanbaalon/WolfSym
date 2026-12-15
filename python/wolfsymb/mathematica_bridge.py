@@ -934,6 +934,14 @@ class Session:
                   "coproduct", "hyperint", "fibration_basis", "primitive", "g_series", "find_divergences", "dimreg",
                   "hyperint_eps", "feynman_integral"):
             return self._plt_op(fn, a, E, lst)
+        if fn == "phi4_period":
+            return _mma(_core.phi4_period([(int(u), int(v)) for u, v in a["edges"]]))
+        if fn == "graphical_function":
+            from .graphical import graphical_function
+            return _mma(graphical_function(a["edges"], E(a["z"]), E(a["zbar"]) if a.get("zbar") else None))
+        if fn == "graphical_append":
+            from .graphical import graphical_append
+            return _mma(graphical_append(E(a["expr"]), E(a["z"]), E(a["zbar"]) if a.get("zbar") else None))
         if fn.startswith("svg_"):
             return self._svg_op(fn, a, E)
         if fn == "svhpl" or fn.startswith("sv_") or fn.startswith("kn_") or fn in ("hpl_coefficient", "zsum_generating", "zsum_stuffle", "zeta_reg"):  # noqa: E501

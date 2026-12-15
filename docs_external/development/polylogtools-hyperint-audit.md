@@ -70,9 +70,20 @@ Single-valued polylogarithms with arbitrary constant letters (commit after 01351
 | Single-valued map on functions | PLT `SV` | `sv_map`, `WSSVMap` |
 | Expansions at any point, ∫ d²z/π by residues | Schnetz arXiv:1302.6445 | `sv_series`, `sv_plane_integral` |
 
-Not yet: primitives with poles at z = z̄ (graphical functions proper), PLT's `GArgumentSimplify`/`NormalizeG`, and the coproduct of functions with
+Graphical functions in D = 4 (Schnetz arXiv:1302.6445; HyperlogProcedures), commit after 57e2964:
+
+| Feature | WolfSymb |
+|---|---|
+| External edges, products, permutations of 0, 1, z, appending an edge | `graphical.graphical_function`, `graphical_append`, `WSGraphicalFunction`, `WSGraphicalAppend` |
+| φ⁴ periods through completion, all choices of 0, 1, ∞, z, factorisation at 3-vertex cuts | `graphical.phi4_period`, `WSPhi4Period` |
+
+Every period tried through 5 loops, the zigzags (checked to 8 loops) and 8ζ(3)³ + 1063ζ(9)/9 at 6 loops are reproduced.
+
+Not yet: primitives with poles at z = z̄ (needed when two non-trivial graphical functions multiply; two of the 6-loop
+periods), PLT's `GArgumentSimplify`/`NormalizeG`, and the coproduct of functions with
 non-generic letters beyond what `coaction` covers.
 
 ## Next (larger tracks)
 
-- Single-valued primitives with letters depending on z̄ (poles at z = z̄), as graphical functions need.
+- Single-valued primitives with letters depending on z̄ (poles at z = z̄; generalised single-valued hyperlogarithms,
+  Schnetz arXiv:2111.11246), other dimensions and propagator weights in graphical functions.

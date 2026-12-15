@@ -239,6 +239,8 @@ WSSVHPL[{0, 1}, z]          (* HPL[{0, 1}, z] + HPL[{1, 0}, Conjugate[z]] + Log[
 - Single-valued polylogarithms with arbitrary letters (PolyLogTools' `cG`): `SVG[{a, ...}, z]` with `WSSVGExpand`,
   `WSSVGD`, `WSSVGDBar`, `WSSVGConjugate`, `WSSVGShift`, `WSSVGSeries`, `WSSVGIntegrate`, `WSSVGPlaneIntegral` (∫ d²z/π)
   and the single-valued map `WSSVMap`.
+- Graphical functions in four dimensions: `WSGraphicalFunction[edges, z]`, `WSGraphicalAppend[f, z]`; periods of
+  phi^4 graphs `WSPhi4Period[edges]`.
 - `a \[TensorProduct] b` is read as `TensorProduct[a, b]`. InputForm writes the operator as the private-use
   character U+F3DA, which most terminals and editors show as a blank: text exported from a notebook and read by
   another program then looks like `a b` and can silently become `Times[a, b]`. Use `FullForm` (or

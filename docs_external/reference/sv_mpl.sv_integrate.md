@@ -27,6 +27,15 @@ sv_integrate(parse('svmpl(z, 1)/(conjugate(z) + 1)'), 'z', 'zbar')
 = 2 * log(2) * svmpl(z, -1) - 2 * log(2) * svmpl(z, 1) + svmpl(z, 1, -1)
 ```
 
+### Options
+
+```python
+sv_integrate(parse('svmpl(z, 1)/(zb + 1)'), 'z', wrt='zbar', zbar='zb')
+```
+```text
+= 2 * log(2) * svmpl(z, -1) - 2 * log(2) * svmpl(z, 1) + svmpl(z, 1, -1)
+```
+
 ## Options
 
 | Option | Type | Default | Meaning |

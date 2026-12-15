@@ -34,6 +34,15 @@ to_classical(parse('mpl(z, 0, 0, a) + hpl(x, 0, 0, 1)'))
 = polyLog(3, x) - polyLog(3, z / a)
 ```
 
+### Options
+
+```python
+lyndon_decompose(parse('mpl(z, a, b)'), order=[parse('b'), parse('a')])
+```
+```text
+= mpl(z, a) * mpl(z, b) - mpl(z, b, a)
+```
+
 ## Options
 
 | Option | Type | Default | Meaning |

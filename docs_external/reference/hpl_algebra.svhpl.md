@@ -28,6 +28,15 @@ svhpl([0, 0, 1, 1], z)
 = hpl(conjugate(z), 1, 1) * log(z)^2 / 2 - hpl(z, 0, 0, 1) * log(1 - conjugate(z)) + hpl(conjugate(z), 1, 1, 0) * log(z) + 2 * log(1 - conjugate(z)) * zeta(3) + hpl(z, 0, 0, 1, 1) + hpl(conjugate(z), 1, 1, 0, 0)
 ```
 
+### Options
+
+```python
+svhpl([0, 1], z, zbar=parse('zb'), convention='G')
+```
+```text
+= log(z) * log(1 - zb) - hpl(z, 0, 1) - hpl(zb, 1, 0)
+```
+
 ## Options
 
 | Option | Type | Default | Meaning |

@@ -20,6 +20,7 @@
 #include "polylog/svhpl.hpp"
 #include "polylog/mpltools.hpp"
 #include "feynman/graph.hpp"
+#include "feynman/graphical.hpp"
 #include "hyperlog/dimreg.hpp"
 #include "hyperlog/hyperlog.hpp"
 
@@ -176,6 +177,10 @@ void bind_hep(nb::module_& m) {
         return svg_integrate(e, z, wrt, oe(zb)); }, nb::arg("e"), nb::arg("z"), nb::arg("wrt"), nb::arg("zb").none(), Release());
     m.def("svg_plane_integral", [oe](const Expr& e, const Expr& z, const OptE& zb) { return svg_plane_integral(e, z, oe(zb)); }, nb::arg("e"), nb::arg("z"), nb::arg("zb").none(), Release());
     m.def("svg_map", &svg_map, Release());
+    // graphical functions (cpp/feynman/graphical)
+    m.def("graphical_function", &feynman::graphical_function, Release());
+    m.def("graphical_append", &feynman::graphical_append, Release());
+    m.def("phi4_period", &feynman::phi4_period, Release());
     m.def("sv_expand", [](const Expr& e) { return sv_expand(e); }, Release());
     m.def("sv_coefficients", [lin](const Expr& e, const Expr& z, const Expr& zb, const std::string& conv) {
         return lin(sv_coefficients(e, z, zb, conv)); }, Release());

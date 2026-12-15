@@ -37,6 +37,22 @@ hyperint(1/((1 + x)*(1 + y)*(1 + x + y)), [x, y])
 = pi^2 / 6
 ```
 
+### Options
+
+```python
+hyperint(parse('1/(x*(1+x))'), [x], allow_divergent=True)
+```
+```text
+= 0
+```
+
+```python
+hyperint(1/((1 + x)*(1 + y)*(1 + x + y)), [x, y], order='auto', max_orders=5)
+```
+```text
+= pi^2 / 6
+```
+
 ## Options
 
 | Option | Type | Default | Meaning |

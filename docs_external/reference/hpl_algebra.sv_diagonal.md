@@ -34,6 +34,16 @@ zsum_stuffle(parse('zSum(n, 1)*zSum(n, 2)'))
 = zSum(n, 1, 2) + zSum(n, 2, 1) + zSum(n, 3)
 ```
 
+### Options
+
+```python
+from wolfsymb import symbol
+sv_diagonal([0, 1], symbol('n'), L=symbol('ell'))
+```
+```text
+= 0
+```
+
 ## Options
 
 | Option | Type | Default | Meaning |

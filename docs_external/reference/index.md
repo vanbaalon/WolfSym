@@ -393,6 +393,8 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`get_threads`](get_threads.md) — the current number of worker threads.
 - [`GradedSeries`](GradedSeries.md) — a multivariate expansion truncated by weight, returned by `series_weighted`.
 - [`gradient`](gradient.md) — the list [∂f/∂x₁, …, ∂f/∂xₙ], by reverse-mode differentiation.
+- [`graphical.graphical_function`](graphical.graphical_function.md) — the four-dimensional graphical function of a graph with external vertices 0, 1, z: edges 1/(x_u − x_v)², internal vertices integrated with d⁴x/π², (x_z)² = z z̄, (x_z − x_1)² = (z − 1)(z̄ − 1).
+- [`graphical.phi4_period`](graphical.phi4_period.md) — the period of a primitive φ⁴ graph or of its 4-regular completion; a graph with a vertex of more than four edges is used as it is (it must have 2(V − 1) edges).
 - [`grassmann_algebra`](grassmann_algebra.md) — the exterior (Grassmann) algebra on anticommuting generators: θ_i θ_j = −θ_j θ_i, θ_i² = 0.
 - [`gridPlot`](gridPlot.md) — a grid of figures, two columns by default.
 - [`groebner_basis`](groebner_basis.md) — the reduced Gröbner basis in degrevlex, sorted by decreasing leading monomial.

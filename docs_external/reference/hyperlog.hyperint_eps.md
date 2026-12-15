@@ -35,6 +35,15 @@ dimreg(parse('x^(eps-1)*(1+x)^(-1-2*eps)'), [x])
 = [(1 / eps, x^(eps - 1) * (2 * eps * x + x) * (x + 1)^(-2 * eps - 2))]
 ```
 
+### Options
+
+```python
+hyperint_eps(parse('x^(e-1)*(y+x)^(-1-2*e)'), [x], eps='e', keep=[y], order='auto', max_orders=5)
+```
+```text
+= 1 / (e * y) - log(y) / y + O(e)
+```
+
 ## Options
 
 | Option | Type | Default | Meaning |

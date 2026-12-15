@@ -35,6 +35,15 @@ sv_transform_table([1, 0, 1, 1], 'conj', 'G')
 = {(1,): 6 * zeta(3), (1, 1, 0, 1): 1}
 ```
 
+### Options
+
+```python
+sv_transform([0, 1], z, '1-z', convention='G')
+```
+```text
+= svmpl(z, 1, 0)
+```
+
 ## Options
 
 | Option | Type | Default | Meaning |

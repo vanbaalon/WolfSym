@@ -28,6 +28,22 @@ feynman_integral([(1, 2), (2, 3), (3, 1)], momenta={1: 'p1', 2: 'p2', 3: '-p1-p2
 = 1 / (eps^2 * s) - log(s) / (eps * s) + (log(s)^2 / 2 - pi^2 / 12) / s + O(eps)
 ```
 
+### Options
+
+```python
+feynman_integral([(1, 2), (1, 2)], momenta={1: 'p', 2: '-p'}, kinematics={'p^2': 's'}, masses=['m', '0'], keep=None)
+```
+```text
+= 1 / eps + (m^2 * log(m^2) - m^2 * log(s) - m^2 * mpl(m^2, -s) - s * log(s) - s * mpl(m^2, -s) + 2 * s) / s + O(eps)
+```
+
+```python
+feynman_integral([(1, 2), (1, 2)], momenta={1: 'p', 2: '-p'}, kinematics={'p^2': 1}, powers=[2, 1], dim='6 - 2*e', eps='e', normalization='1')
+```
+```text
+= 1 / (2 * e) + (1 - EulerGamma / 2) + O(e)
+```
+
 ## Options
 
 | Option | Type | Default | Meaning |

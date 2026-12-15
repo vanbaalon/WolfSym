@@ -27,6 +27,22 @@ linear_reducible_orders([graph_polynomial(box)], ['x1', 'x2', 'x3'], 0)
 = [[x1, x2, x3], [x1, x3, x2], [x2, x1, x3], [x2, x3, x1], [x3, x1, x2], [x3, x2, x1]]
 ```
 
+### Options
+
+```python
+polynomial_reduction(['x + y + 1', 'x*y + x + y'], ['x', 'y'], fubini=False)
+```
+```text
+= {(): [x * y + x + y, x + y + 1], (x,): [y, y + 1, y^2 + y + 1], (x, y): None}
+```
+
+```python
+polynomial_reduction(['x + y + 1', 'x*y + x + y'], ['x', 'y'], max_size=1)
+```
+```text
+= {(): [x * y + x + y, x + y + 1], (x,): [y, y + 1, y^2 + y + 1], (y,): [x, x + 1, x^2 + x + 1]}
+```
+
 ## Options
 
 | Option | Type | Default | Meaning |

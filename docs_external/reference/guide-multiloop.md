@@ -95,6 +95,11 @@ checks, the constant ε-factorising gauge, canonical solutions in multiple polyl
 - [`sv_mpl.sv_integrate`](sv_mpl.sv_integrate.md) — a single-valued primitive of Σ R(z, z̄) Π svmpl(z, w) in z, or in z̄ with wrt='zbar' (PolyLogTools' cGIntegrate).
 - [`sv_mpl.sv_plane_integral`](sv_mpl.sv_plane_integral.md) — ∫_ℂ d²z/π expr, d²z = dRe z dIm z.
 
+## Graphical functions
+
+- [`graphical.graphical_function`](graphical.graphical_function.md) — the four-dimensional graphical function of a graph with external vertices 0, 1, z: edges 1/(x_u − x_v)², internal vertices integrated with d⁴x/π², (x_z)² = z z̄, (x_z − x_1)² = (z − 1)(z̄ − 1).
+- [`graphical.phi4_period`](graphical.phi4_period.md) — the period of a primitive φ⁴ graph or of its 4-regular completion; a graph with a vertex of more than four edges is used as it is (it must have 2(V − 1) edges).
+
 ## Tutorial
 
 ```python

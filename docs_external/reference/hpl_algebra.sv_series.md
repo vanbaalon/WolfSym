@@ -27,6 +27,15 @@ sv_series([0, 1], z, '1')
 = hpl(1 - conjugate(z), 0, 1) - L * log(z) - hpl(1 - z, 0, 1)
 ```
 
+### Options
+
+```python
+sv_series([0, 1], z, point='1', L=parse('ell'), zbar=parse('zb'), convention='G')
+```
+```text
+= ell * log(z) + hpl(1 - z, 0, 1) - hpl(1 - zb, 0, 1)
+```
+
 ## Options
 
 | Option | Type | Default | Meaning |

@@ -43,6 +43,15 @@ sv_map(parse('polyLog(2, x) + zeta(3)'))
 = 2 * zeta(3) - svmpl(x, 0, 1)
 ```
 
+### Options
+
+```python
+sv_expand(parse('svmpl(z, a)'), zbar='zb')
+```
+```text
+= mpl(z, a) + mpl(zb, conjugate(a))
+```
+
 ## Options
 
 | Option | Type | Default | Meaning |

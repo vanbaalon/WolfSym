@@ -27,6 +27,15 @@ sv_at_one([0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1], basis='zetaSV')
 = 2 * zetaSV(3)^2 * zetaSV(5) + 30 * zetaSV(11)
 ```
 
+### Options
+
+```python
+sv_at_one([0, 0, 1], convention='G')
+```
+```text
+= -2 * zeta(3)
+```
+
 ## Options
 
 | Option | Type | Default | Meaning |

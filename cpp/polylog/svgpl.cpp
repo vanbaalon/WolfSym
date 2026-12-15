@@ -834,6 +834,15 @@ Expr svg_series(const Expr& e, const Expr& z, const Expr& c, bool at_infinity, c
     return add(C(), parts);
 }
 
+std::vector<SvTerm> svg_series_terms(const Expr& e, const Expr& z, const Expr& c, bool at_infinity, int order, const Expr& zb) {
+    std::lock_guard<std::recursive_mutex> lock(mu());
+    Sv S = parse(e, z, zb);
+    std::vector<SvTerm> out;
+    for (auto& [ij, ls] : expand_at(S, S.f, Point{at_infinity, c}, order, order))
+        for (auto& [q, v] : ls) out.push_back({ij.first, ij.second, q, v});
+    return out;
+}
+
 Expr svg_integrate(const Expr& e, const Expr& z, const std::string& wrt, const Expr& zb) {
     cite_papers();
     WOLFSYMB_CITE("Schnetz2014graphical");

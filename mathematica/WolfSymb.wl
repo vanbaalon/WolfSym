@@ -152,6 +152,9 @@ WSSVGShift::usage = "WSSVGShift[expr, z, c] rewrites SVG[w, z] in SVG[w', z - c]
 WSSVGSeries::usage = "WSSVGSeries[expr, {z, c, n}] expands at z = c (or Infinity) through order n in z - c and in its conjugate, with powers of L = Log[Abs[z - c]^2] (option \"Log\" -> symbol).";
 WSSVGIntegrate::usage = "WSSVGIntegrate[expr, z] is a single-valued primitive in z (PolyLogTools' cGIntegrate); WSSVGIntegrate[expr, Conjugate[z]] one in the conjugate variable.";
 WSSVGPlaneIntegral::usage = "WSSVGPlaneIntegral[expr, z] is the integral of expr over the complex plane with d^2z/Pi, d^2z = dRe[z] dIm[z] (residue theorem for single-valued primitives, Schnetz arXiv:1302.6445).";
+WSGraphicalFunction::usage = "WSGraphicalFunction[{{u, v}, ...}, z] is the four-dimensional graphical function (Schnetz, arXiv:1302.6445) of a graph with external vertices 0, 1 and z; every other label is an internal vertex, integrated with d^4x/Pi^2, and an edge is 1/(x_u - x_v)^2. The result is in SVG[w, z] and Conjugate[z] (option \"Conjugate\" -> zb).";
+WSGraphicalAppend::usage = "WSGraphicalAppend[f, z] is the integral of f(x)/(x - z)^2 over d^4x/Pi^2 for f a function of z and Conjugate[z]: an edge appended to a graphical function.";
+WSPhi4Period::usage = "WSPhi4Period[{{u, v}, ...}] is the period of a primitive phi^4 graph (integer vertices), or of its 4-regular completion, when it can be constructed by graphical functions.";
 WSSVMap::usage = "WSSVMap[expr] applies the single-valued map to functions: G, HPL, PolyLog, Log -> SVG, Zeta[2 n + 1] -> 2 Zeta[2 n + 1], Pi -> 0.";
 ZSum::usage = "ZSum[{b1, ..., bk}, n] is the nested sum Sum_{n >= i1 > ... > ik >= 1} i1^-b1 ... ik^-bk.";
 WSSVReduce::usage = "WSSVReduce[expr, z] writes a single-valued combination of HPL[u, z] HPL[v, Conjugate[z]] (and SVHPL/SVG of z, 1 - z, 1/z, z/(z - 1), 1 - 1/z, 1/(1 - z) and conjugates; Log[z], Log[1 - z]) with z-free coefficients as a sum of SVHPL[w, z] (SVG with \"Convention\" -> \"G\"), read off from the holomorphic part; it fails with E_NOT_SINGLE_VALUED otherwise. Options \"Convention\", \"Conjugate\".";
@@ -661,6 +664,11 @@ WSSVGSeries[e_, {z_, c_, n_Integer}, o : OptionsPattern[]] := hep["svg_series", 
 Options[WSSVGIntegrate] = {"Conjugate" -> Automatic};
 WSSVGIntegrate[e_, Conjugate[z_], o : OptionsPattern[]] := hep["svg_integrate", <|"expr" -> exprText[e], "z" -> exprText[z], "wrt" -> "zbar", "zbar" -> svgZb[o]|>];
 WSSVGIntegrate[e_, z_Symbol, o : OptionsPattern[]] := hep["svg_integrate", <|"expr" -> exprText[e], "z" -> exprText[z], "wrt" -> "z", "zbar" -> svgZb[o]|>];
+Options[WSGraphicalFunction] = {"Conjugate" -> Automatic};
+WSGraphicalFunction[edges : {{_, _} ..}, z_, o : OptionsPattern[]] := hep["graphical_function", <|"edges" -> Map[If[# === z, "z", ToString[#]] &, edges, {2}], "z" -> exprText[z], "zbar" -> svgZb[o]|>];
+Options[WSGraphicalAppend] = {"Conjugate" -> Automatic};
+WSGraphicalAppend[f_, z_, o : OptionsPattern[]] := hep["graphical_append", <|"expr" -> exprText[f], "z" -> exprText[z], "zbar" -> svgZb[o]|>];
+WSPhi4Period[edges : {{_Integer, _Integer} ..}] := hep["phi4_period", <|"edges" -> edges|>];
 Options[WSSVGPlaneIntegral] = {"Conjugate" -> Automatic};
 WSSVGPlaneIntegral[e_, z_, o : OptionsPattern[]] := hep["svg_plane_integral", <|"expr" -> exprText[e], "z" -> exprText[z], "zbar" -> svgZb[o]|>];
 WSSVMap[e_] := hep["svg_map", <|"expr" -> exprText[e]|>];

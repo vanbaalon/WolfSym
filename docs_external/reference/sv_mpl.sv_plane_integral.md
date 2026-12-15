@@ -28,6 +28,15 @@ sv_plane_integral(parse('svmpl(z,0)^2/((z^2-1)*(conjugate(z)^2-1))'), 'z')
 = 7 * zeta(3) / 2
 ```
 
+### Options
+
+```python
+sv_plane_integral(parse('svmpl(z,0)*svmpl(z,1)/(z*zb*(z-1)*(zb-1))'), 'z', zbar='zb')
+```
+```text
+= 4 * zeta(3)
+```
+
 ## Options
 
 | Option | Type | Default | Meaning |
