@@ -16,8 +16,8 @@ def test_track_collects_the_papers_of_the_algorithms_that_ran():
         with citations.track() as inner:
             kn_shift(ws.parse("svhpl(z, 0)"), z, s, t)
         zeta_reg(1, [2], eps)
-    assert "SchlottererStieberger2013" in inner.keys and "arXiv2607.21139" not in inner.keys
-    assert {"SchlottererStieberger2013", "arXiv2607.21139"} <= set(outer.keys)
+    assert "SchlottererStieberger2013" in inner.keys and "JacksonRenWangWen2026" not in inner.keys
+    assert {"SchlottererStieberger2013", "JacksonRenWangWen2026"} <= set(outer.keys)
 
 
 def test_every_cited_key_has_an_entry():

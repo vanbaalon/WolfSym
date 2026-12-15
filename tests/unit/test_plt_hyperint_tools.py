@@ -94,3 +94,22 @@ def test_citations_of_the_new_tools():
         lyndon_decompose(parse("hpl(x, 1, 0)"))
         is_classical(parse("polyLog(4, x)"))
     assert {"Panzer2015HyperInt", "Brown2009periods", "DuhrDulat2019PolyLogTools", "Radford1979", "GSVV2010"} <= set(c.keys)
+
+
+def test_li_g_nielsen_and_coproduct_components():
+    from wolfsymb.mpl_tools import g_to_li, li_to_g
+    from wolfsymb.symbol_calculus import coproduct_component
+    e = parse("mpl(z, 0, a, 0, 0, b)")
+    L = g_to_li(e)
+    assert str(L) == "multiPolyLog(3, 2, a / b, z / a)"
+    vals = {parse("z"): parse("1/3"), parse("a"): parse("-2"), parse("b"): parse("-5/3")}
+    v = lambda x: complex(ws.evaluate(ws.substitute(x, vals), backend="arb", digits=20))
+    assert abs(v(e) - v(L)) < 1e-16 and abs(v(e) - v(li_to_g(L))) < 1e-16
+    N = g_to_li(parse("mpl(z, 0, a, a)"))
+    assert "nielsenPolyLog" in str(N) and abs(v(N) - v(parse("mpl(z, 0, a, a)"))) < 1e-16
+    s12 = complex(ws.evaluate(parse("nielsenPolyLog(1, 2, 1/2)"), backend="arb", digits=20)).real
+    assert abs(s12 - 0.094753004230127705722) < 1e-15  # zeta(3)/8 - log(2)^3/6
+    assert str(ws.api.from_mathematica("PolyLog[1, 2, x] + MultiPolyLog[{1, 2}, {x, y}]")) == \
+        "multiPolyLog(1, 2, x, y) + nielsenPolyLog(1, 2, x)"
+    assert same(coproduct_component(parse("polyLog(4, x)"), [1, 1, 2]), parse("-CT(log(1 - x), log(x), log(x)^2)/2"))
+    assert same(coproduct_component(parse("polyLog(3, x)"), [2, 1]), parse("CT(hpl(x, 0, 1), log(x))"))

@@ -160,6 +160,103 @@ Expr extract_zeros(const Expr& e) {
     }));
 }
 
+namespace {
+
+Expr mpl_of(Context* ctx, const Expr& z, const std::vector<Expr>& letters) {
+    std::vector<Expr> a{z};
+    a.insert(a.end(), letters.begin(), letters.end());
+    return call(ctx->function("mpl", -1), a, ctx);
+}
+
+}  // namespace
+
+Expr li_to_g(const Expr& e) {
+    WOLFSYMB_CITE("DuhrDulat2019PolyLogTools");
+    Context* ctx = e.ctx();
+    return map_bottom_up(e, [&](const Expr& n, std::vector<Expr>& kids) -> Expr {
+        Expr r = kids.empty() ? n : rebuild(n, kids);
+        if (r.kind() != Kind::Call) return r;
+        auto& c = as<CallNode>(r);
+        if (c.head->is_derivative()) return r;
+        if (c.head->name == "nielsenPolyLog" && c.args.size() == 3 && is_integer_number(c.args[0]) && is_integer_number(c.args[1])) {
+            long nn = num_of(c.args[0]).get_si(), p = num_of(c.args[1]).get_si();
+            if (nn < 0 || p < 1) throw UnsupportedDomainError("nielsenPolyLog(n, p, z): n >= 0, p >= 1");
+            std::vector<Expr> w((size_t)nn, ctx->zero());
+            for (long i = 0; i < p; ++i) w.push_back(ctx->one());
+            Expr g = mpl_of(ctx, c.args[2], w);
+            return p % 2 ? neg(g) : g;
+        }
+        if (c.head->name == "multiPolyLog" && c.args.size() % 2 == 0 && !c.args.empty()) {
+            size_t k = c.args.size() / 2;
+            std::vector<long> m;
+            for (size_t i = 0; i < k; ++i) {
+                if (!is_integer_number(c.args[i]) || num_of(c.args[i]).compare(Num(1)) < 0)
+                    throw UnsupportedDomainError("multiPolyLog(m1, ..., mk, x1, ..., xk): the m are positive integers");
+                m.push_back(num_of(c.args[i]).get_si());
+            }
+            // Li_{n1..nk}(y1..yk) = (-1)^k G(0^(m1-1), a1, ..., 0^(mk-1), ak; 1), m_i = n_(k+1-i),
+            // a1 = 1/yk, a_(i+1) = a_i / y_(k-i)
+            std::vector<Expr> w;
+            Expr a = pow_si(c.args[k + k - 1], -1);
+            for (size_t i = 0; i < k; ++i) {
+                long mi = m[k - 1 - i];
+                for (long j = 1; j < mi; ++j) w.push_back(ctx->zero());
+                w.push_back(a);
+                if (i + 1 < k) a = div(a, c.args[k + k - 2 - i]);
+            }
+            Expr g = mpl_of(ctx, ctx->one(), w);
+            return k % 2 ? neg(g) : g;
+        }
+        return r;
+    });
+}
+
+Expr g_to_li(const Expr& e) {
+    WOLFSYMB_CITE("DuhrDulat2019PolyLogTools");
+    Context* ctx = e.ctx();
+    return map_bottom_up(e, [&](const Expr& n, std::vector<Expr>& kids) -> Expr {
+        Expr r = kids.empty() ? n : rebuild(n, kids);
+        if (r.kind() != Kind::Call) return r;
+        auto& c = as<CallNode>(r);
+        std::vector<Expr> a;
+        if (!letters_of(c, a) || a.empty() || is_zero(a.back())) return r;
+        long sign = 1;
+        if (c.head->special == Special::HPL)
+            for (auto& l : a)
+                if (is_one(l)) sign = -sign;
+        const Expr& z = c.args[0];
+        // runs: 0^(m-1) a
+        std::vector<long> m;
+        std::vector<Expr> lets;
+        long run = 0;
+        for (auto& l : a) {
+            ++run;
+            if (!is_zero(l)) { m.push_back(run); lets.push_back(l); run = 0; }
+        }
+        size_t k = m.size();
+        Expr out;
+        // Nielsen: 0^nn a^p, all nonzero letters equal (p >= 2)
+        bool nielsen = k >= 2 && m[0] >= 1;
+        for (size_t i = 1; i < k && nielsen; ++i) nielsen = m[i] == 1 && lets[i] == lets[0];
+        if (k == 1) {
+            out = neg(call(ctx->builtin(Builtin::PolyLog), {integer(ctx, m[0]), div(z, lets[0])}, ctx));
+        } else if (nielsen) {
+            long p = (long)k;  // G(0^nn, a^p; z) = (-1)^p S_{nn,p}(z/a)
+            out = call(ctx->function("nielsenPolyLog", 3), {integer(ctx, m[0] - 1), integer(ctx, p), div(z, lets[0])}, ctx);
+            if (p % 2) out = neg(out);
+        } else {
+            // (-1)^k Li_{mk..m1}(a(k-1)/ak, ..., a1/a2, z/a1)
+            std::vector<Expr> args;
+            for (size_t i = k; i-- > 0;) args.push_back(integer(ctx, m[i]));
+            for (size_t i = k - 1; i >= 1; --i) args.push_back(div(lets[i - 1], lets[i]));
+            args.push_back(div(z, lets[0]));
+            out = call(ctx->function("multiPolyLog", (int)args.size()), args, ctx);
+            if (k % 2) out = neg(out);
+        }
+        return sign == 1 ? out : neg(out);
+    });
+}
+
 Expr to_classical_polylogs(const Expr& e) {
     WOLFSYMB_CITE("DuhrDulat2019PolyLogTools");
     Context* ctx = e.ctx();

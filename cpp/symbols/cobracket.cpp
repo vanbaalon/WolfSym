@@ -183,4 +183,80 @@ std::vector<int> nonclassical_components(const Expr& sym) {
     return bad;
 }
 
+namespace {
+
+// sum c CT(a, b) -> [(c, a, b)]
+std::vector<std::tuple<Expr, Expr, Expr>> ct_terms(const Expr& e) {
+    std::vector<std::tuple<Expr, Expr, Expr>> out;
+    Expr x = expand(e);
+    Context* ctx = x.ctx();
+    std::vector<std::pair<Num, Expr>> terms;
+    if (x.kind() == Kind::Add) {
+        auto& a = as<AddNode>(x);
+        if (!a.constant.is_zero()) throw UnsupportedDomainError("coproduct: unexpected constant term");
+        for (size_t i = 0; i < a.terms.size(); ++i) terms.push_back({a.coeffs[i], a.terms[i]});
+    } else if (!is_zero(x)) {
+        terms.push_back({Num(1), x});
+    }
+    for (auto& [k, t] : terms) {
+        std::vector<Expr> fs = t.kind() == Kind::Mul ? as<MulNode>(t).factors : std::vector<Expr>{t};
+        Num c = t.kind() == Kind::Mul ? k * as<MulNode>(t).coeff : k;
+        Expr ct;
+        std::vector<Expr> rest{number(ctx, c)};
+        for (auto& f : fs) {
+            if (f.kind() == Kind::Call && as<CallNode>(f).head->name == "CT" && as<CallNode>(f).args.size() == 2) ct = f;
+            else rest.push_back(f);
+        }
+        if (!ct) throw UnsupportedDomainError("coproduct: a term without CT(...)");
+        out.emplace_back(mul(ctx, rest), as<CallNode>(ct).args[0], as<CallNode>(ct).args[1]);
+    }
+    return out;
+}
+
+}  // namespace
+
+Expr coproduct_component(const Expr& F, const std::vector<int>& parts) {
+    WOLFSYMB_CITE("Goncharov2005");
+    WOLFSYMB_CITE("Duhr2012Hopf");
+    WOLFSYMB_CITE("DuhrDulat2019PolyLogTools");
+    Context* ctx = F.ctx();
+    if (parts.empty()) throw UnsupportedDomainError("coproduct_component: give the weights n1, ..., nk");
+    for (int p : parts)
+        if (p < 1) throw UnsupportedDomainError("coproduct_component: the weights are positive");
+    if (parts.size() == 1) return F;
+    std::vector<int> head(parts.begin(), parts.end() - 1);
+    std::vector<Expr> out;
+    for (auto& [c, f1, f2] : ct_terms(coaction(F, parts.back()))) {
+        if (head.size() == 1) {
+            out.push_back(mul(c, call(ctx->function("CT", 2), {f1, f2}, ctx)));
+            continue;
+        }
+        Expr inner = coproduct_component(f1, head);
+        // CT(a, ..., ) of the inner component, extended by f2
+        Expr x = expand(inner);
+        std::vector<Expr> terms;
+        if (x.kind() == Kind::Add) {
+            auto& a = as<AddNode>(x);
+            for (size_t i = 0; i < a.terms.size(); ++i) terms.push_back(mul(number(ctx, a.coeffs[i]), a.terms[i]));
+        } else if (!is_zero(x)) {
+            terms.push_back(x);
+        }
+        for (auto& t : terms) {
+            std::vector<Expr> fs = t.kind() == Kind::Mul ? as<MulNode>(t).factors : std::vector<Expr>{t};
+            std::vector<Expr> rest{t.kind() == Kind::Mul ? number(ctx, as<MulNode>(t).coeff) : ctx->one(), c};
+            std::vector<Expr> args;
+            for (auto& f : fs) {
+                if (f.kind() == Kind::Call && as<CallNode>(f).head->name == "CT" && args.empty()) {  // any arity
+                    args = as<CallNode>(f).args;
+                } else {
+                    rest.push_back(f);
+                }
+            }
+            args.push_back(f2);
+            out.push_back(mul(mul(ctx, rest), call(ctx->function("CT", (int)args.size()), args, ctx)));
+        }
+    }
+    return expand(add(ctx, out));
+}
+
 }  // namespace wolfsymb::symbols

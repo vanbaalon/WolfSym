@@ -24,6 +24,7 @@
 #include "eta/eta.hpp"
 #include "expr/ops.hpp"
 #include "poly/poly.hpp"
+#include "polylog/mpltools.hpp"
 #include "polylog/svhpl.hpp"
 #include "polylog/polylog.hpp"
 #include "polylog/rules.hpp"
@@ -524,6 +525,11 @@ private:
     bool named_value(const CallNode& c, acb_t r) {
         const std::string& f = c.head->name;
         const size_t n = c.args.size();
+        if (f == "nielsenPolyLog" || f == "multiPolyLog") {  // through G (polylog/mpltools.hpp)
+            std::vector<Expr> a(c.args.begin(), c.args.end());
+            evaluate_acb_at(li_to_g(call(c.head, a, c.args[0].ctx())), r, prec_);
+            return true;
+        }
         auto arg = [&](size_t i) { return at(c.args[i]); };
         if ((f == "gamma" || f == "factorial") && n == 1) {
             if (f == "gamma") {

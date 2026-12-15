@@ -708,6 +708,12 @@ std::string mma_input(const F::Ref& r) {
     // hpl(x, m...) <-> HPL[{m...}, x] (Maitre's HPL), mpl(y, a...) <-> G[{a...}, y].
     if ((h == "hpl" || h == "mpl") && !a.empty())
         return std::string(h == "hpl" ? "HPL" : "G") + "[{" + mma_args(a, 1) + "}, " + mma_input(a[0]) + "]";
+    // nielsenPolyLog(n, p, z) <-> PolyLog[n, p, z]; multiPolyLog(m..., x...) <-> MultiPolyLog[{m...}, {x...}]
+    if (h == "nielsenPolyLog" && a.size() == 3) return "PolyLog[" + mma_args(a) + "]";
+    if (h == "multiPolyLog" && !a.empty() && a.size() % 2 == 0) {
+        std::vector<F::Ref> m(a.begin(), a.begin() + (long)a.size() / 2), x(a.begin() + (long)a.size() / 2, a.end());
+        return "MultiPolyLog[{" + mma_args(m) + "}, {" + mma_args(x) + "}]";
+    }
     // svhpl(z, a...) <-> SVHPL[{a...}, z], svmpl(z, a...) <-> SVG[{a...}, z], zSum(n, b...) <-> ZSum[{b...}, n]
     if ((h == "svhpl" || h == "svmpl" || h == "zSum") && !a.empty())
         return std::string(h == "svhpl" ? "SVHPL" : h == "svmpl" ? "SVG" : "ZSum") + "[{" + mma_args(a, 1) + "}, " +
@@ -1314,6 +1320,12 @@ private:
             std::vector<F::Ref> args{a[1]};
             args.insert(args.end(), a[0]->args.begin(), a[0]->args.end());
             return F::compound(h == "HPL" ? "hpl" : "mpl", args);
+        }
+        if (h == "PolyLog" && a.size() == 3) return F::compound("nielsenPolyLog", a);
+        if (h == "MultiPolyLog" && a.size() == 2 && a[0]->is("seq") && a[1]->is("seq") && a[0]->args.size() == a[1]->args.size()) {
+            std::vector<F::Ref> args(a[0]->args.begin(), a[0]->args.end());
+            args.insert(args.end(), a[1]->args.begin(), a[1]->args.end());
+            return F::compound("multiPolyLog", args);
         }
         if ((h == "SVHPL" || h == "SVG" || h == "ZSum") && a.size() == 2 && a[0]->is("seq")) {
             std::vector<F::Ref> args{a[1]};

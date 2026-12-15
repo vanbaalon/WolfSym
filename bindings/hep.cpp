@@ -15,6 +15,7 @@
 #include "polylog/svhpl.hpp"
 #include "polylog/mpltools.hpp"
 #include "feynman/graph.hpp"
+#include "hyperlog/hyperlog.hpp"
 
 namespace nb = nanobind;
 using namespace wolfsymb;
@@ -192,6 +193,9 @@ void bind_hep(nb::module_& m) {
     m.def("symbol_antipode", &symbols::symbol_antipode, Release());
     m.def("symbol_cobracket", &symbols::symbol_cobracket, Release());
     m.def("symbol_nonclassical_components", &symbols::nonclassical_components, Release());
+    m.def("coproduct_component", &symbols::coproduct_component, Release());
+    m.def("li_to_g", &li_to_g, Release());
+    m.def("g_to_li", &g_to_li, Release());
 
     // Feynman graphs, HyperInt-style (cpp/feynman/graph.hpp)
     m.def("graph_polynomial", &feynman::graph_polynomial, Release());
@@ -203,4 +207,10 @@ void bind_hep(nb::module_& m) {
         return out;
     }, Release());
     m.def("linear_reducible_orders", &feynman::linear_reducible_orders, Release());
+
+    // hyperlogarithms in several variables (cpp/hyperlog): fibration basis and integration over (0, oo)^n
+    m.def("hlog_fibration_basis", &hyperlog::fibration_basis, Release());
+    m.def("hlog_integrate", &hyperlog::integrate, Release());
+    m.def("hlog_primitive", &hyperlog::primitive, Release());
+    m.def("hlog_g_series", &hyperlog::g_series, Release());
 }

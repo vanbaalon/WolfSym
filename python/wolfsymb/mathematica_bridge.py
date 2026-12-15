@@ -930,7 +930,8 @@ class Session:
             return self._cite_op(fn, a)
         if fn in ("graph_polynomial", "second_polynomial", "forest_polynomial", "polynomial_reduction",
                   "linear_reducible_orders", "lyndon_decompose", "extract_zeros", "to_classical",
-                  "symbol_projector", "symbol_antipode", "symbol_cobracket", "classical_q"):
+                  "symbol_projector", "symbol_antipode", "symbol_cobracket", "classical_q", "g_to_li", "li_to_g",
+                  "coproduct", "hyperint", "fibration_basis", "primitive", "g_series"):
             return self._plt_op(fn, a, E, lst)
         if fn == "svhpl" or fn.startswith("sv_") or fn.startswith("kn_") or fn in ("hpl_coefficient", "zsum_generating", "zsum_stuffle", "zeta_reg"):  # noqa: E501
             return self._sv_op(fn, a, E, lst)
@@ -975,6 +976,22 @@ class Session:
             return _mma(sc.cobracket(sym(), int(a["p"])))
         if fn == "classical_q":
             return "True" if not sc.nonclassical_components(sym()) else "False"
+        if fn == "g_to_li":
+            return _mma(mt.g_to_li(E(a["expr"])))
+        if fn == "li_to_g":
+            return _mma(mt.li_to_g(E(a["expr"])))
+        if fn == "coproduct":
+            return _mma(sc.coproduct_component(E(a["expr"]), [int(p) for p in a["parts"]]))
+        from . import hyperlog as hl
+        if fn == "hyperint":
+            return _mma(hl.hyperint(E(a["expr"]), [E(v) for v in a["vars"]], [E(v) for v in a.get("keep", [])],
+                                    bool(a.get("allow_divergent", False)), str(a.get("order", "given"))))
+        if fn == "fibration_basis":
+            return _mma(hl.fibration_basis(E(a["expr"]), [E(v) for v in a["vars"]]))
+        if fn == "primitive":
+            return _mma(hl.primitive(E(a["expr"]), E(a["x"])))
+        if fn == "g_series":
+            return _mma(hl.g_series(E(a["expr"]), E(a["x"]), int(a["order"])))
         raise ValueError(f"unknown hep function {fn!r}")
 
     def _cite_op(self, fn: str, a: dict) -> str:

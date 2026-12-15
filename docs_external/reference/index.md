@@ -520,6 +520,8 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`hyperint.hyperlogValue`](hyperint.hyperlogValue.md) — the shuffle-regularised value G(word; 1) as an exact expression.
 - [`hyperint.iteratedIntegral`](hyperint.iteratedIntegral.md) — the multiple integral, innermost variable first (each range a pair of numbers or oo).
 - [`hyperint.toHyperlogs`](hyperint.toHyperlogs.md) — f on (0, 1) as {word: rational coefficient} meaning Σ R(x) G(word; x).
+- [`hyperlog.fibration_basis`](hyperlog.fibration_basis.md) — logs, G (mpl), hpl and polyLog of rational functions as Σ c Π_k mpl(variables[k], w_k) with the letters of w_k free of variables[0..k] (PolyLogTools' ToFibrationBasis, exact).
+- [`hyperlog.hyperint`](hyperlog.hyperint.md) — ∫_0^∞ … ∫_0^∞ expr d(variables[0]) … by hyperlogarithms (HyperInt's algorithm), the result in the fibration basis of keep (a number when keep is empty); a variable given as (x, 0, 1) is integrated over (0, 1).
 - [`I`](I.md) — the imaginary unit i, an exact number with I**2 = −1.
 - [`ibp.Family`](ibp.Family.md) — an integral family I(a) = ∫ Π d^d k / Π D_b^(a_b): loop momenta, independent external momenta, the N = L(L+1)/2 + L E propagators (irreducible numerators included) and the values {(p_i, p_j): number} of all external scalar products.
 - [`ibp.Family.reduce`](ibp.Family.reduce.md) — the reduction of each target index tuple to master integrals, exact in d.
@@ -678,6 +680,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`moebius_mu`](moebius_mu.md) — the Moebius function of |n|.
 - [`most`](most.md) — list without its last element.
 - [`mpl`](mpl.md) — Goncharov's multiple polylogarithm G(a₁,…,a_n; y) as an expression.
+- [`mpl_tools.g_to_li`](mpl_tools.g_to_li.md) — G without trailing zeros as polyLog, nielsenPolyLog(n, p, z) = S_{n,p}(z) or multiPolyLog(m1, …, mk, x1, …, xk) = Σ_{0<n1<…<nk} x1^n1 … xk^nk/(n1^m1 … nk^mk); li_to_g is the inverse. Both heads evaluate numerically through G.
 - [`mpl_tools.lyndon_decompose`](mpl_tools.lyndon_decompose.md) — every G and HPL as a polynomial, under the shuffle product, in G (HPL) of Lyndon words; extract_zeros shuffles out trailing zeros, to_classical writes logarithms and Li_n.
 - [`mul`](mul.md) — the product of the factors in one step.
 - [`multistart_minimum`](multistart_minimum.md) — Run reproducible local searches and return labeled candidates.
@@ -946,6 +949,7 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`symbol`](symbol.md) — the scalar symbol called `name` in the default context.
 - [`symbol_calculus.alphabet`](symbol_calculus.alphabet.md) — the distinct letters of a symbol.
 - [`symbol_calculus.coaction`](symbol_calculus.coaction.md) — Goncharov's coaction Δ(f) = Σ c CT(f1, f2) of a polynomial in multiple polylogarithms.
+- [`symbol_calculus.coproduct_component`](symbol_calculus.coproduct_component.md) — the coproduct component Δ_{n1,…,nk}(f) as Σ c CT(f1, …, fk), fi of weight ni.
 - [`symbol_calculus.integrability_failures`](symbol_calculus.integrability_failures.md) — the positions p where Σ c dlog l_p ∧ dlog l_(p+1) ⊗ (rest) ≠ 0; empty when s is integrable.
 - [`symbol_calculus.integrable_basis`](symbol_calculus.integrable_basis.md) — an exact basis of the integrable symbols of weight w, as sums c SB(...) with rational c.
 - [`symbol_calculus.integrable_dimensions`](symbol_calculus.integrable_dimensions.md) — dimensions of the spaces of integrable symbols of weights 1…w over the letters.

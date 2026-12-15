@@ -20,7 +20,7 @@ from .api import _as_expr
 __all__ = ["SB", "symbol_of", "alphabet", "integrability_failures", "is_integrable", "symbol_derivative",
            "last_entries", "symbol_shuffle", "integrable_dimensions", "integrable_basis",
            "lift_symbol", "coaction", "CT", "product_projector", "antipode", "cobracket", "nonclassical_components",
-           "is_classical"]
+           "is_classical", "coproduct_component"]
 
 
 def SB(*letters):
@@ -147,3 +147,8 @@ def is_classical(f) -> bool:
         s = symbol_of(s)
     return not _core.symbol_nonclassical_components(s)
 
+
+def coproduct_component(f, parts):
+    """The coproduct component Delta_{n1, ..., nk}(f) as sum c CT(f1, ..., fk) with fi of weight ni
+    ((Delta_{n1..n(k-1)} ⊗ id) Delta_{n - nk, nk}, PolyLogTools eq. (24))."""
+    return _core.coproduct_component(_as_expr(f), [int(p) for p in parts])

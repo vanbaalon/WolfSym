@@ -13,7 +13,20 @@ from __future__ import annotations
 from . import _core
 from .api import _as_expr
 
-__all__ = ["lyndon_decompose", "extract_zeros", "to_classical", "is_lyndon", "lyndon_factorization"]
+__all__ = ["lyndon_decompose", "extract_zeros", "to_classical", "is_lyndon", "lyndon_factorization", "g_to_li",
+           "li_to_g"]
+
+
+def g_to_li(expr):
+    """Every G (and HPL) without trailing zeros as polyLog (depth one), nielsenPolyLog(n, p, z) = S_{n,p}(z) (the shapes
+    G(0^n, a^p; z)) or multiPolyLog(m1, ..., mk, x1, ..., xk) = sum_{0 < n1 < ... < nk} x1^n1 ... xk^nk/(n1^m1 ... nk^mk):
+    G(0^(m1-1), a1, ..., 0^(mk-1), ak; z) = (-1)^k Li_{mk..m1}(a(k-1)/ak, ..., a1/a2, z/a1) (PolyLogTools eq. (6))."""
+    return _core.g_to_li(_as_expr(expr))
+
+
+def li_to_g(expr):
+    """nielsenPolyLog and multiPolyLog written as G functions (mpl), the inverse of g_to_li."""
+    return _core.li_to_g(_as_expr(expr))
 
 
 def lyndon_decompose(expr, order=None):

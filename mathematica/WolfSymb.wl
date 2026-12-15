@@ -126,6 +126,13 @@ WSSymbolProductProjector::usage = "WSSymbolProductProjector[sym] is the product 
 WSSymbolAntipode::usage = "WSSymbolAntipode[sym] maps SB[a1, ..., an] to (-1)^n SB[an, ..., a1].";
 WSSymbolCobracket::usage = "WSSymbolCobracket[sym, p] is the cobracket component delta_{p, n-p} (p <= n - p) as Sum c CT[SB[...], SB[...]].";
 WSClassicalQ::usage = "WSClassicalQ[f] tests whether the weight-n function (or symbol) f has delta_{p,n-p} = 0 for 2 <= p <= n - 2, the criterion for classical polylogarithms (a theorem at weight 4, conjectured beyond).";
+WSHyperInt::usage = "WSHyperInt[f, {x1, x2, ...}] integrates f over (0, Infinity) in x1, then x2, ... by hyperlogarithms (HyperInt's algorithm: partial fractions, primitives, regularised limits, the fibration basis of the constants); \"Keep\" -> {y, ...} returns a function of y, ... in the fibration basis; \"Order\" -> \"Auto\" tries other linearly reducible orders; \"AllowDivergent\" -> True returns regularised values.";
+WSFibrationBasis::usage = "WSFibrationBasis[expr, {x1, x2, ...}] writes logs, G, HPL and PolyLog of rational functions as Sum c G[w1, x1] G[w2, x2] ... with the letters of w_k free of x1..xk (exact, no numerical fit).";
+WSGPrimitive::usage = "WSGPrimitive[expr, x] is a primitive in x of Sum R(x) G[w, x] (letters free of x).";
+WSGSeries::usage = "WSGSeries[expr, x, n] expands every G[w, x] and HPL[w, x] with letters free of x at x = 0 through x^n, with powers of Log[x].";
+WSGToLi::usage = "WSGToLi[expr] writes G without trailing zeros as PolyLog[n, z], Nielsen PolyLog[n, p, z] or MultiPolyLog[{m1, ..., mk}, {x1, ..., xk}] = Sum_{0 < n1 < ... < nk} x1^n1 ... xk^nk/(n1^m1 ... nk^mk); WSLiToG is the inverse.";
+WSLiToG::usage = "WSLiToG[expr] writes Nielsen PolyLog[n, p, z] and MultiPolyLog[{m}, {x}] as G functions.";
+WSCoproduct::usage = "WSCoproduct[f, {n1, ..., nk}] is the coproduct component Delta_{n1, ..., nk}(f) as Sum c CT[f1, ..., fk].";
 WolfSymbCitations::usage = "WolfSymbCitations[expr] evaluates expr and returns <|\"Result\" -> value, \"Keys\" -> keys, \"BibTeX\" -> text|>: the papers whose algorithms WolfSymb ran for it (WolfSymb and FLINT always included in the BibTeX). WolfSymbCitations[] is the Association key -> uses of the session.";
 WolfSymbBibTeX::usage = "WolfSymbBibTeX[keys] is the BibTeX text of the keys (WolfSymb and FLINT first); WolfSymbBibTeX[] that of every paper used in the session.";
 WolfSymbCitationsReset::usage = "WolfSymbCitationsReset[] forgets the session's citation uses.";
@@ -557,6 +564,15 @@ WSSymbolProductProjector[e_] := hep["symbol_projector", <|"expr" -> exprText[e]|
 WSSymbolAntipode[e_] := hep["symbol_antipode", <|"expr" -> exprText[e]|>];
 WSSymbolCobracket[e_, p_Integer] := hep["symbol_cobracket", <|"expr" -> exprText[e], "p" -> p|>];
 WSClassicalQ[e_] := hep["classical_q", <|"expr" -> exprText[e]|>];
+Options[WSHyperInt] = {"Keep" -> {}, "Order" -> "Given", "AllowDivergent" -> False};
+WSHyperInt[f_, vars_List, o : OptionsPattern[]] := hep["hyperint", <|"expr" -> exprText[f], "vars" -> txt[vars], "keep" -> txt[OptionValue["Keep"]],
+  "order" -> ToLowerCase[ToString[OptionValue["Order"]]], "allow_divergent" -> TrueQ[OptionValue["AllowDivergent"]]|>];
+WSFibrationBasis[e_, vars_List] := hep["fibration_basis", <|"expr" -> exprText[e], "vars" -> txt[vars]|>];
+WSGPrimitive[e_, x_] := hep["primitive", <|"expr" -> exprText[e], "x" -> exprText[x]|>];
+WSGSeries[e_, x_, n_Integer] := hep["g_series", <|"expr" -> exprText[e], "x" -> exprText[x], "order" -> n|>];
+WSGToLi[e_] := hep["g_to_li", <|"expr" -> exprText[e]|>];
+WSLiToG[e_] := hep["li_to_g", <|"expr" -> exprText[e]|>];
+WSCoproduct[e_, parts : {__Integer}] := hep["coproduct", <|"expr" -> exprText[e], "parts" -> parts|>];
 SetAttributes[WolfSymbCitations, HoldFirst];
 WolfSymbCitations[] := hep["cite_used", <||>];
 WolfSymbCitations[expr_] := Module[{id = hep["cite_begin", <||>], r, keys},

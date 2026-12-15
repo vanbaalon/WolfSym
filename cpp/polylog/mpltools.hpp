@@ -17,6 +17,14 @@ namespace wolfsymb {
 Expr lyndon_decompose(const Expr& e, const std::vector<Expr>& order = {});
 Expr extract_zeros(const Expr& e);
 Expr to_classical_polylogs(const Expr& e);
+// Multiple polylogarithms multiPolyLog(m1, ..., mk, x1, ..., xk) = Li_{m1..mk}(x1..xk)
+// = sum_{0 < n1 < ... < nk} x1^n1 ... xk^nk / (n1^m1 ... nk^mk) and Nielsen polylogarithms nielsenPolyLog(n, p, z) =
+// S_{n,p}(z) = (-1)^p G(0^n, 1^p; z) (Mathematica PolyLog[n, p, z]); PolyLogTools eqs. (5), (6), (53):
+//   G(0^(m1-1), a1, ..., 0^(mk-1), ak; z) = (-1)^k Li_{mk..m1}(a(k-1)/ak, ..., a1/a2, z/a1).
+// li_to_g writes both heads as G (mpl); g_to_li writes G (and HPLs) without trailing zeros as polyLog (depth one),
+// nielsenPolyLog (the shapes 0^n a^p) or multiPolyLog.
+Expr li_to_g(const Expr& e);
+Expr g_to_li(const Expr& e);
 // Lyndon words: whether w is one, and the Lyndon factorisation (non-increasing) of w (integer letters)
 bool is_lyndon(const std::vector<int>& w);
 std::vector<std::vector<int>> lyndon_factorization(const std::vector<int>& w);

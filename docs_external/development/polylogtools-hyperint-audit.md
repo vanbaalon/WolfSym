@@ -35,10 +35,22 @@ Every WolfSymb function that follows one of these papers cites it through the ci
 | Single-valued HPLs, Koba–Nielsen shifts, Z-sums | PLT §9 (HPL level) | `hpl_algebra.sv_*`, `kn_*`, `zSum` (commit 4d84657) |
 | Citations of every algorithm used | — | `wolfsymb.citations`, `WolfSymbCitations` |
 
-Still missing from PolyLogTools at this level: multiple polylogarithms Li_{m1..mk}(z1..zk) as a head and the general
-G ↔ Li map (eq. (6)), Nielsen polylogarithms S_{n,p}, the coproduct components Δ_{n1,…,nk} of functions (WolfSymb
-has Δ_{n−k,k}), `GArgumentSimplify`/`NormalizeG`, series of G in a variable (`ExpandPolyLogs`), and `GIntegrate`
-for general letters (WolfSymb integrates through `hyperint` over intervals).
+Added after that (commit after 1b3c208):
+
+| Feature | Source | WolfSymb |
+|---|---|---|
+| Symbolic integration over (0, ∞)^n with letters depending on the remaining variables | HyperInt `hyperInt`, `integrationStep` | `hyperlog.hyperint`, `WSHyperInt` (kite 6ζ(3), wheels 6ζ(3), 20ζ(5)) |
+| Regularised limits and fibration of the constants | HyperInt `transformWord`, `reglimWord`, `fibrationBasis` | inside `hyperlog.hyperint` |
+| Fibration basis of G, HPL, Li, log of rational functions, exact | PLT `ToFibrationBasis` (numerical fit of constants), HyperInt `fibrationBasis` | `hyperlog.fibration_basis`, `WSFibrationBasis` |
+| Primitives of R(x) G(w; x); series of G at 0 | PLT `GIntegrate`, `ExpandPolyLogs`; HyperInt `integrate`, `series` | `hyperlog.primitive`, `hyperlog.g_series` |
+| G ↔ Li_{m⃗}(x⃗), Nielsen S_{n,p} | PLT `GToLi`, `LiToG`, eq. (53) | `mpl_tools.g_to_li`, `li_to_g`, heads `multiPolyLog`, `nielsenPolyLog` |
+| Coproduct components Δ_{n1,…,nk} | PLT `Delta[{…}, expr]` | `symbol_calculus.coproduct_component`, `WSCoproduct` |
+
+Not yet: contour deformation past letters on the positive axis (HyperInt `breakUpContour`; `order="auto"` searches
+for an order that avoids them), divergence analysis and dimensional-shift partial integration of parametric
+integrands (`findDivergences`, `dimregPartial`), graphical functions, single-valued MPLs with general letters
+(PLT `cG`, `cGIntegrate`), PLT's `GArgumentSimplify`/`NormalizeG`, and the coproduct of functions with
+non-generic letters beyond what `coaction` covers.
 
 ## Next (larger tracks)
 

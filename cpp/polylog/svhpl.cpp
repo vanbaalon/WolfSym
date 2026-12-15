@@ -1318,7 +1318,7 @@ struct ZR {
 }  // namespace
 
 Expr zeta_reg(int n, const std::vector<int>& b, const Expr& eps) {
-    WOLFSYMB_CITE("arXiv2607.21139");
+    WOLFSYMB_CITE("JacksonRenWangWen2026");
     Context* ctx = eps.ctx();
     for (int x : b)
         if (x < 1) throw UnsupportedDomainError("zeta_reg: the indices b must be positive integers");

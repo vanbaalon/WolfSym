@@ -68,10 +68,17 @@ checks, the constant ε-factorising gauge, canonical solutions in multiple polyl
 - [`feynman_graph.graph_polynomial`](feynman_graph.graph_polynomial.md) — the first Symanzik polynomial ψ = Σ over spanning trees T of Π_(e ∉ T) x_e, for edges (u, v) with vertices from 1.
 - [`feynman_graph.polynomial_reduction`](feynman_graph.polynomial_reduction.md) — Brown's polynomial reduction: for each set of eliminated variables the reduced polynomials (None when no variable can be eliminated linearly); linear_reducible_orders lists integration orders in which every step is linear.
 
+## Hyperlogarithm integration
+
+- [`hyperlog.hyperint`](hyperlog.hyperint.md) — ∫_0^∞ … ∫_0^∞ expr d(variables[0]) … by hyperlogarithms (HyperInt's algorithm), the result in the fibration basis of keep (a number when keep is empty); a variable given as (x, 0, 1) is integrated over (0, 1).
+- [`hyperlog.fibration_basis`](hyperlog.fibration_basis.md) — logs, G (mpl), hpl and polyLog of rational functions as Σ c Π_k mpl(variables[k], w_k) with the letters of w_k free of variables[0..k] (PolyLogTools' ToFibrationBasis, exact).
+
 ## Words and the Lie coalgebra of symbols
 
 - [`mpl_tools.lyndon_decompose`](mpl_tools.lyndon_decompose.md) — every G and HPL as a polynomial, under the shuffle product, in G (HPL) of Lyndon words; extract_zeros shuffles out trailing zeros, to_classical writes logarithms and Li_n.
+- [`mpl_tools.g_to_li`](mpl_tools.g_to_li.md) — G without trailing zeros as polyLog, nielsenPolyLog(n, p, z) = S_{n,p}(z) or multiPolyLog(m1, …, mk, x1, …, xk) = Σ_{0<n1<…<nk} x1^n1 … xk^nk/(n1^m1 … nk^mk); li_to_g is the inverse. Both heads evaluate numerically through G.
 - [`symbol_calculus.is_classical`](symbol_calculus.is_classical.md) — whether δ_(p,n−p) of the symbol of the weight-n function f vanishes for 2 ≤ p ≤ n − 2 (the criterion for classical polylogarithms); cobracket, product_projector and antipode give the pieces.
+- [`symbol_calculus.coproduct_component`](symbol_calculus.coproduct_component.md) — the coproduct component Δ_{n1,…,nk}(f) as Σ c CT(f1, …, fk), fi of weight ni.
 
 ## Single-valued polylogarithms
 

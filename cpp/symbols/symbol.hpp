@@ -89,6 +89,9 @@ Expr symbol_product_projector(const Expr& sym);
 Expr symbol_antipode(const Expr& sym);
 Expr symbol_cobracket(const Expr& sym, int p);
 std::vector<int> nonclassical_components(const Expr& sym);
+// The coproduct component Delta_{n1, ..., nk}(F) (PolyLogTools eq. (24): (Delta_{n1..n(k-1)} ⊗ id) Delta_{n - nk, nk}) as
+// sum c CT(f1, ..., fk), fi of weight ni.
+Expr coproduct_component(const Expr& F, const std::vector<int>& parts);
 
 }  // namespace symbols
 }  // namespace wolfsymb
