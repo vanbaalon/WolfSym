@@ -52,8 +52,9 @@ Expr zsum_to_ssum(const Expr& e);
 Expr zsum_partial(const CallNode& c, Context* ctx);  // d/dn zSum(n, ...)
 Expr ssum_stuffle(const Expr& e);
 
-// The value at complex z (parity 0 with negative indices: integers z >= 0 only).
-void ssum_acb(acb_t out, const SSumIndex& a, int parity, const acb_t z, slong prec);
-void zsum_acb(acb_t out, const CallNode& c, const acb_t z, slong prec);
+// The value at complex z (parity 0 with negative indices: integers z >= 0 only). True: a proved enclosure (z an integer);
+// false: the truncation error of the asymptotic expansion is estimated from its last terms.
+bool ssum_acb(acb_t out, const SSumIndex& a, int parity, const acb_t z, slong prec);
+bool zsum_acb(acb_t out, const CallNode& c, const acb_t z, slong prec);
 
 }  // namespace wolfsymb

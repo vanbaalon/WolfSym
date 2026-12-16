@@ -9,7 +9,7 @@
 
 - At n = −1, −2, … the sums have poles of order up to their weight. The coefficients are multiple zeta values and Euler sums, reduced to a basis (above weight 8, for Euler sums, they are left as zeta(s1, …)); at infinity they multiply powers of 1/n and log n.
 - A sum with negative indices has different analytic continuations from even and odd n: sSumEven(n, …) and sSumOdd(n, …). ssum_series uses the one chosen by parity, the parity of n; for sSum(k n + m, …) the parity of the argument follows. ssum_continue(expr, n, parity) makes the replacement alone.
-- The heads also work in series, limit, diff (the derivative is written in nested sums again) and evaluate at complex n. The numerical error is estimated from the last terms of the asymptotic expansion, not proved. ssum(n, a1, …, parity=None) builds a call.
+- The heads also work in series, limit, diff (the derivative is written in nested sums again) and evaluate at complex n. Away from the integers the numerical error is estimated from the last terms of the asymptotic expansion, not proved (Ball.certified is False). ssum(n, a1, …, parity=None) builds a call.
 
 ## Examples
 

@@ -79,6 +79,14 @@ Graphical functions in D = 4 (Schnetz arXiv:1302.6445; HyperlogProcedures), comm
 
 Every period tried through 5 loops, the zigzags (checked to 8 loops) and 8ζ(3)³ + 1063ζ(9)/9 at 6 loops are reproduced.
 
+Nested harmonic sums (Vermaseren hep-ph/9806280; Kotikov, Velizhanin hep-ph/0501274), commit 89f2f1b:
+
+| Feature | WolfSymb |
+|---|---|
+| S-sums at complex n, continuations from even and odd n, derivatives | heads `sSum`, `sSumEven`, `sSumOdd`; `SSum`, `SSumEven`, `SSumOdd`, `WSSSumD` |
+| Laurent expansion at any integer, expansion at infinity | `harmonic_sums.ssum_series`, `WSSSumSeries` |
+| Mellin representation in HPLs, products, Z-sums to S-sums | `ssum_mellin`, `ssum_stuffle`, `zsum_to_ssum`; `WSSSumMellin`, `WSSSumStuffle`, `WSZSumToSSum` |
+
 Not yet: primitives with poles at z = z̄ (needed when two non-trivial graphical functions multiply; two of the 6-loop
 periods), PLT's `GArgumentSimplify`/`NormalizeG`, and the coproduct of functions with
 non-generic letters beyond what `coaction` covers.

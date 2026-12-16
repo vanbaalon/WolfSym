@@ -86,3 +86,9 @@ def test_mathematica_names_and_citations():
     with citations.track() as c:
         ssum_series("sSum(n, -2, 1)", "n", -1, 1)
     assert {"Vermaseren1999", "KotikovVelizhanin2005"} <= set(c.keys)
+
+
+def test_certified_only_when_proved():
+    cert = lambda e: ws.evaluate(parse(e), backend="arb", digits=20).certified
+    assert not cert("sSum(1/3, 2, 1)") and not cert("zSum(1/3, 2)")
+    assert cert("sSum(-1, 1, 1)")  # -pi^2/6, from the exact Laurent expansion

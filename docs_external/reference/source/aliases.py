@@ -32,4 +32,8 @@ ALIASES = {
     "root_sum": ["rootSum", "RootSum"],
     "gamma": ["Gamma", "gammaRegularized"],                       # the FacetIR head of gamma (catalogue name)
     "expand": ["ExpandAll"],                  # the converter maps ExpandAll to expand
+    "harmonic_sums.ssum_series": ["ssum_series", "sSum", "sSumEven", "sSumOdd", "SSum", "SSumEven", "SSumOdd", "WSSSumSeries",
+                                  "ssum_continue", "WSSSumContinue", "WSSSumD", "harmonic sums", "nested sums"],
+    "harmonic_sums.ssum_mellin": ["ssum_mellin", "WSSSumMellin", "ssum_stuffle", "WSSSumStuffle", "zsum_to_ssum", "WSZSumToSSum"],
+    "sv_mpl.sv_expand": ["svmpl", "SVG"],
 }

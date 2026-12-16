@@ -292,7 +292,7 @@ Results say how far they can be trusted, with the same words everywhere:
   - d/dx H(a, w; x) = f_a(x) H(w; x).
   - G uses the total differential dG(a₁…a_n; a₀) = Σⱼ G(…, âⱼ, …) [dlog(a_{j−1} − aⱼ) − dlog(a_{j+1} − aⱼ)], with a_{n+1} = 0. Terms with a structurally zero difference are dropped; they cancel between equal letters.
   - The indices of `hpl` and `zeta` are constants.
-- **Numerics.** `evaluate(..., backend="arb")` and `wolfsymb.polylog` return certified balls (`Ball.certified` is True). Every truncation tail is bounded rigorously. A ball around a truncated sum without such a bound is never labelled certified; the η-word numerics above are the one estimated case.
+- **Numerics.** `evaluate(..., backend="arb")` and `wolfsymb.polylog` return certified balls (`Ball.certified` is True). Every truncation tail is bounded rigorously. A ball around a truncated sum without such a bound is never labelled certified; the η-word numerics above and the harmonic sums below at non-integer argument are the estimated cases.
   - **Two MZV evaluators** share one interface and one batch structure (tries of suffixes and reflected prefixes).
     - The default `method="auto"` takes the one with the smaller predicted cost for the batch, computed from depth, weight, precision and the trie sizes (`polylog.mzv_method`).
     - Alternating sums always use the Hölder convolution.
@@ -317,6 +317,17 @@ Results say how far they can be trusted, with the same words everywhere:
     - Divergent words (s₁ = 1, or a first letter equal to the argument) raise `UnsupportedDomainError`.
     - Words are limited to 64 letters.
     - `Ball.radius` is a double: FLINT clamps radii below 2^{−1000} ≈ 10^{−301}, so at more than about 300 digits only the digit strings carry the accuracy.
+
+### Nested harmonic sums
+
+- **Heads.**
+  - `sSum(n, a1, ..., ak)` is S(n) = Σ_{n≥i₁≥…≥i_k≥1} ∏ⱼ sign(aⱼ)^{iⱼ} / iⱼ^{|aⱼ|} (nonzero integer indices). Mathematica: `SSum[{a1, ..., ak}, n]`.
+  - `sSumEven(n, ...)` and `sSumOdd(n, ...)` are the analytic continuations from the even and from the odd integers. They differ only when an index is negative; otherwise both become `sSum`. Mathematica: `SSumEven`, `SSumOdd`.
+  - `zSum(n, b1, ..., bk)` is the sum with strict inequalities and positive indices. Mathematica: `ZSum[{b1, ..., bk}, n]`.
+- **L0 rules.** `sSum(n)` = 1. For an integer 0 ≤ n ≤ 2000 the finite sum is a rational number (`sSumEven` at even n and `sSumOdd` at odd n only). `zSum(n, ...)` is 0 for n ≤ 0 as an empty sum, while its series at n ≤ 0 is that of the analytic continuation, which has poles at n < 0.
+- **Series, derivatives and limits.** They use the analytic continuation: Laurent series at every integer, powers of 1/n and log n at n → +∞, and derivatives written in nested sums again. `sSum` with a negative index and a symbolic argument raises `UnsupportedDomainError` there: choose the continuation with `sSumEven`/`sSumOdd`, `ssum_continue`, or the `parity` option of `ssum_series` (default even).
+- **Numerics.** Values at integers are certified. At other complex n the value comes from the asymptotic expansion after a shift of n, with a truncation error estimated from its last terms: `Ball.certified` is False. Evaluation at a pole raises `UnsupportedDomainError`.
+- See `wolfsymb.harmonic_sums`.
 
 ### Branch cuts in series and limits
 

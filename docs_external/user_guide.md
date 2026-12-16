@@ -373,6 +373,17 @@ Mathematica syntax these print as `MZV[3, -1]`, `HPL[{0, 1}, x]` and `G[{a, 2}, 
 A negative zeta index marks an alternating sign in that slot. `zeta(s)` with one argument is still the Riemann
 zeta function. Benchmarks: `python tests/benchmarks/bench_polylog.py`.
 
+Nested harmonic sums S(n) at complex n, with expansions at any integer and at infinity:
+
+```python
+from wolfsymb.harmonic_sums import ssum_series, ssum_mellin
+ssum_series("sSum(n, 2, 1)", "n", -1, 1)     # -pi^2/(6 (n + 1)) + zeta(3) + pi^4 (n + 1)/120 + O((n + 1)^2)
+ssum_series("sSum(n, 2, 1)", "n", "oo", 2)   # powers of 1/n and log(n)
+ssum_series("sSum(n, -2)", "n", -1, 1, parity="odd")   # continued from odd n (the default is "even")
+ssum_mellin([2, 1], "x")                     # the Mellin representation in HPLs
+evaluate(parse("sSum(1/3 + 2*I, 2, 1)"), backend="arb", digits=30)   # certified=False: estimated error
+```
+
 ## Numerics and code generation
 
 ```python

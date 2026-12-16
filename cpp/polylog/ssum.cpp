@@ -693,11 +693,11 @@ std::pair<Expr, Expr> ssum_mellin(const SSumIndex& a, const Expr& x) {
 
 // ---------------------------------------------------------------- numerics
 
-void ssum_acb(acb_t out, const SSumIndex& a, int parity, const acb_t z, slong prec) {
+bool ssum_acb(acb_t out, const SSumIndex& a, int parity, const acb_t z, slong prec) {
     check_index(a);
     if (a.empty()) {
         acb_one(out);
-        return;
+        return true;
     }
     size_t d = a.size();
     // integers: the finite sum
@@ -720,7 +720,7 @@ void ssum_acb(acb_t out, const SSumIndex& a, int parity, const acb_t z, slong pr
             acb_set_arb(out, S);
             arb_clear(t);
             _arb_vec_clear(S, (slong)d + 1);
-            return;
+            return true;
         }
     }
     if (alternating(a)) {
@@ -730,7 +730,7 @@ void ssum_acb(acb_t out, const SSumIndex& a, int parity, const acb_t z, slong pr
     }
     if (!acb_is_finite(z)) {
         acb_indeterminate(out);
-        return;
+        return true;
     }
     Context* ctx = Context::default_context();
     if (acb_is_int(z) && arf_cmp_si(arb_midref(acb_realref(z)), -kMaxShift) >= 0 &&
@@ -740,7 +740,7 @@ void ssum_acb(acb_t out, const SSumIndex& a, int parity, const acb_t z, slong pr
             if (ssum_leading(ctx, a, n, parity) < 0)
                 throw UnsupportedDomainError("evaluate: the nested sum has a pole at " + std::to_string(n) + " (use ssum_series)");
             evaluate_acb_at(ssum_laurent_coeff(ctx, a, n, parity, 0), out, prec);
-            return;
+            return true;
         }
     }
     slong wp = prec + 40 + 4 * index_weight(a);
@@ -895,17 +895,19 @@ void ssum_acb(acb_t out, const SSumIndex& a, int parity, const acb_t z, slong pr
         throw;
     }
     done();
+    return false;
 }
 
-void zsum_acb(acb_t out, const CallNode& c, const acb_t z, slong prec) {
+bool zsum_acb(acb_t out, const CallNode& c, const acb_t z, slong prec) {
     std::vector<int> b;
     if (!polylog_indices(c.args, 1, b)) throw UnsupportedDomainError("evaluate: nested sums need integer indices");
     acb_t t;
     acb_init(t);
     acb_zero(out);
+    bool proved = true;
     try {
         for (auto& [w, k] : z_to_s(b)) {
-            ssum_acb(t, w, 0, z, prec + 10);
+            if (!ssum_acb(t, w, 0, z, prec + 10)) proved = false;
             acb_addmul_si(out, t, k, prec);
         }
     } catch (...) {
@@ -913,6 +915,7 @@ void zsum_acb(acb_t out, const CallNode& c, const acb_t z, slong prec) {
         throw;
     }
     acb_clear(t);
+    return proved;
 }
 
 void register_ssum_head_traits() {

@@ -961,12 +961,13 @@ private:
                     c.head->special == Special::SSumOdd) {
                     std::vector<int> a;
                     if (!polylog_indices(c.args, 1, a)) throw UnsupportedDomainError("evaluate: nested sums need integer indices");
-                    ssum_acb(r, a, c.head->special == Special::SSum ? 0 : c.head->special == Special::SSumEven ? 1 : -1,
-                             at(c.args[0]), prec_);
+                    if (!ssum_acb(r, a, c.head->special == Special::SSum ? 0 : c.head->special == Special::SSumEven ? 1 : -1,
+                                  at(c.args[0]), prec_))
+                        certified_ = false;  // estimated tail (polylog/ssum.hpp)
                     return;
                 }
                 if (c.head->special == Special::ZSum) {
-                    zsum_acb(r, c, at(c.args[0]), prec_);
+                    if (!zsum_acb(r, c, at(c.args[0]), prec_)) certified_ = false;
                     return;
                 }
                 if (is_variadic(c, "hpl")) {
@@ -1412,10 +1413,13 @@ std::string unsupported_reason(const Expr& out, const ExprSet& inputs) {
     return "";
 }
 
-bool has_estimated_tail(const Expr& out) {  // eta words of depth >= 2 (certified = false)
-    for (const Expr& n : postorder(out))
-        if (n.kind() == Kind::Call && is_variadic(as<CallNode>(n), "eta") && as<CallNode>(n).args.size() > 2)
-            return true;
+bool has_estimated_tail(const Expr& out) {  // eta words of depth >= 2, harmonic sums (certified = false)
+    for (const Expr& n : postorder(out)) {
+        if (n.kind() != Kind::Call) continue;
+        Special s = as<CallNode>(n).head->special;
+        if (is_variadic(as<CallNode>(n), "eta") && as<CallNode>(n).args.size() > 2) return true;
+        if (s == Special::SSum || s == Special::SSumEven || s == Special::SSumOdd || s == Special::ZSum) return true;
+    }
     return false;
 }
 
