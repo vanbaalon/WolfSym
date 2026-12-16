@@ -6,8 +6,8 @@
 namespace wolfsymb {
 
 namespace {
-// Indexed by Special (every value must fit: ZSum is the last one).
-constexpr size_t kSlots = (size_t)Special::ZSum + 1;
+// Indexed by Special (every value must fit: SSumOdd is the last one).
+constexpr size_t kSlots = (size_t)Special::SSumOdd + 1;
 std::array<HeadTraits, kSlots> g_traits{};
 std::array<bool, kSlots> g_set{};
 }  // namespace

@@ -129,6 +129,13 @@ Lin integrate(const Lin& F, int b, const Expr& sign) {
 
 }  // namespace
 
+Expr hpl_at_one_raw(const std::vector<int>& word) {
+    check_letters(word, true);
+    std::lock_guard<std::mutex> lock(alg_mu());
+    static auto& memo = *new std::map<Word, Expr>;
+    return at_one(Context::default_context(), word, memo);
+}
+
 Expr hpl_at_one(const std::vector<int>& word) {
     WOLFSYMB_CITE("RemiddiVermaseren2000");
     WOLFSYMB_CITE("Maitre2006HPL");

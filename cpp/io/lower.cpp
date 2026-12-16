@@ -718,6 +718,9 @@ std::string mma_input(const F::Ref& r) {
     if ((h == "svhpl" || h == "svmpl" || h == "zSum") && !a.empty())
         return std::string(h == "svhpl" ? "SVHPL" : h == "svmpl" ? "SVG" : "ZSum") + "[{" + mma_args(a, 1) + "}, " +
                mma_input(a[0]) + "]";
+    // sSum(n, a...) <-> SSum[{a...}, n], and the continuations sSumEven, sSumOdd
+    if ((h == "sSum" || h == "sSumEven" || h == "sSumOdd") && !a.empty())
+        return "S" + h.substr(1) + "[{" + mma_args(a, 1) + "}, " + mma_input(a[0]) + "]";
     // hypergeometricPFQ(p, q, a..., b..., z) <-> HypergeometricPFQ[{a...}, {b...}, z]
     if ((h == "hypergeometricPFQ" || h == "hypergeometricPFQRegularized") && a.size() >= 3 && a[0]->tag == F::Tag::Int &&
         a[1]->tag == F::Tag::Int) {
@@ -831,6 +834,10 @@ std::string full_form(const Expr& e) {
                 std::vector<std::string> word(args.begin() + 1, args.end());
                 const char* m = c.head->special == Special::SVHPL ? "SVHPL" : c.head->special == Special::SVMPL ? "SVG" : "ZSum";
                 return std::string(m) + "[List[" + join(word) + "], " + args[0] + "]";
+            }
+            if (c.head->special == Special::SSum || c.head->special == Special::SSumEven || c.head->special == Special::SSumOdd) {
+                std::vector<std::string> word(args.begin() + 1, args.end());
+                return "S" + c.head->name.substr(1) + "[List[" + join(word) + "], " + args[0] + "]";
             }
             if ((c.head->special == Special::PFQ || c.head->special == Special::PFQRegularized) && args.size() >= 3 &&
                 is_integer_number(c.args[0]) && is_integer_number(c.args[1])) {
@@ -1331,6 +1338,11 @@ private:
             std::vector<F::Ref> args{a[1]};
             args.insert(args.end(), a[0]->args.begin(), a[0]->args.end());
             return F::compound(h == "SVHPL" ? "svhpl" : h == "SVG" ? "svmpl" : "zSum", args);
+        }
+        if ((h == "SSum" || h == "SSumEven" || h == "SSumOdd") && a.size() == 2 && a[0]->is("seq")) {
+            std::vector<F::Ref> args{a[1]};
+            args.insert(args.end(), a[0]->args.begin(), a[0]->args.end());
+            return F::compound("s" + h.substr(1), args);
         }
         if (h == "Zeta" && a.size() != 1) fail("Zeta[s, a] (Hurwitz zeta) is not supported; multiple zeta values are MZV[s1, s2, ...]");
         if (h == "Times") return F::compound("*", a);

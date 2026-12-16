@@ -254,7 +254,7 @@ def _reserved():
     forms and variadic heads (Mathematica's built-ins are mapped explicitly, not through ident)."""
     if not _RESERVED:
         from .script import BUILTINS, SPECIAL
-        _RESERVED.append(set(BUILTINS) | set(SPECIAL) | {"eta", "mzv", "hpl", "mpl", "svhpl", "svmpl", "zSum", "check", "lam", "binder",
+        _RESERVED.append(set(BUILTINS) | set(SPECIAL) | {"eta", "mzv", "hpl", "mpl", "svhpl", "svmpl", "zSum", "sSum", "sSumEven", "sSumOdd", "check", "lam", "binder",
                                                           "meta", "cond", "at", "subst", "lt", "le", "eq", "ne",
                                                           "and", "or", "true", "false", "re", "im", "arg",
                                                           "atan2", "conjugate", "abs"})

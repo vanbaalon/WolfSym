@@ -1,6 +1,7 @@
 // The rules of the series engine for calls: elementary and special functions (exp, log,
 // trigonometric and hyperbolic functions, Gamma, polygamma, zeta, eta-functions, HPLs,
 // polylogarithms, user functions with known derivatives).
+#include "polylog/ssum.hpp"
 #include "series/engine.hpp"
 #include "hypergeom/heads.hpp"
 #include "numeric/eval.hpp"
@@ -346,6 +347,49 @@ typename Engine<R>::NodeP Engine<R>::build_call(const Expr& e) {
         bool lattice = is_number(a0) && fmpq_is_zero(num_of(a0).re()) && fmpz_is_one(fmpq_denref(num_of(a0).im()));
         if (w[0] == 1 && !lattice) return divergent();
         return compose(a, [c, w, a0](long k) { return eta_taylor_coeff(c, w, a0, k); });
+    }
+    if (h->special == Special::ZSum && !h->is_derivative()) return build(zsum_to_ssum(e));
+    if ((h->special == Special::SSum || h->special == Special::SSumEven || h->special == Special::SSumOdd) &&
+        !h->is_derivative()) {
+        // Nested harmonic sums (polylog/ssum.hpp): Laurent series at the integers, the asymptotic series at +oo.
+        std::vector<int> w;
+        if (!polylog_indices(cn.args, 1, w)) throw UnsupportedDomainError("series: the indices of nested sums must be integers");
+        int parity = h->special == Special::SSumEven ? 1 : h->special == Special::SSumOdd ? -1 : 0;
+        NodeP a = build(cn.args[0]);
+        Context* c = ctx;
+        if (infinite(a)) {
+            Expr lead = r.to_expr(a->at(a->valuation()));
+            if (is_number(lead) ? num_of(lead).is_real() && num_of(lead).is_negative_real() : obviously_positive(neg(lead)))
+                throw UnsupportedDomainError("series: nested sums have poles towards -oo");
+            NodeP inv = inverse(a), lg = add_const(log_of(a), r.from_expr(wolfsymb::constant(c, ConstantId::EulerGamma)));
+            NodeP res = nullptr;
+            for (int p = ssum_asymptotic_logs(w); p >= 0; --p) {
+                NodeP cp = compose(inv, [c, w, parity, p](long k) { return ssum_asymptotic_coeff(c, w, parity, k, p); });
+                res = res ? make<SumNode<R>>(std::vector<std::pair<NodeP, T>>{{times(res, lg), r.one()}, {cp, r.one()}}, r.zero())
+                          : cp;
+            }
+            return res;
+        }
+        Expr a0 = r.to_expr(regular_constant(a, "a nested sum"));
+        if (is_integer_number(a0) && num_of(a0).fits_si()) {
+            long n0 = num_of(a0).get_si();
+            long low = ssum_leading(c, w, n0, parity);
+            NodeP d = add_const(a, r.from_num(Num(-n0)));
+            NodeP reg = compose(d, [c, w, n0, parity, low](long k) { return ssum_laurent_coeff(c, w, n0, parity, k + low); });
+            return low ? times(power(d, integer(c, low)), reg) : reg;
+        }
+        // elsewhere: Taylor coefficients from the derivatives
+        Expr v = fresh_symbol(ctx, e, "s");
+        auto ders = std::make_shared<std::vector<Expr>>();
+        {
+            std::vector<Expr> args(cn.args.begin(), cn.args.end());
+            args[0] = v;
+            ders->push_back(call(h, args, c));
+        }
+        return compose(a, [c, ders, v, a0](long k) {
+            while ((long)ders->size() <= k) ders->push_back(diff(ders->back(), v));
+            return mul(number(c, Num(1) / factorial(k)), substitute((*ders)[(size_t)k], ExprMap<Expr>{{v, a0}}));
+        });
     }
     if (h->special == Special::HPL && !h->is_derivative()) {
         // Harmonic polylogarithm H(w; a) (a-notation letters -1, 0, 1).

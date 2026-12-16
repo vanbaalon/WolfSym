@@ -615,6 +615,9 @@ Special special_from_name(const std::string& name) {
     if (name == "svhpl") return Special::SVHPL;
     if (name == "svmpl") return Special::SVMPL;
     if (name == "zSum") return Special::ZSum;
+    if (name == "sSum") return Special::SSum;
+    if (name == "sSumEven") return Special::SSumEven;
+    if (name == "sSumOdd") return Special::SSumOdd;
     return Special::None;
 }
 

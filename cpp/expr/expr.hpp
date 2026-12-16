@@ -156,9 +156,9 @@ enum class Builtin : uint8_t {
 // PFQDerivative: hypergeometricPFQDerivative(p, q, m1..mp, n1..nq, a1..ap, b1..bq, z), parameter derivatives of pFq
 // (HG4, hypergeom/derivative.hpp).
 // SVHPL, SVMPL: single-valued HPLs svhpl(z, a...) and svmpl(z, a...); ZSum: nested sums zSum(n, b...)
-// (polylog/svhpl.hpp).
+// (polylog/svhpl.hpp). SSum, SSumEven, SSumOdd: harmonic sums sSum(n, a...) and their continuations (polylog/ssum.hpp).
 enum class Special : uint8_t { None = 0, NCMul, Eta, MZV, HPL, MPL, And, Or, Piecewise, Min, Max, PFQ, PFQRegularized,
-                               PFQDerivative, SVHPL, SVMPL, ZSum };
+                               PFQDerivative, SVHPL, SVMPL, ZSum, SSum, SSumEven, SSumOdd };
 
 // A declared function head. Heads are declarations: owned by their context,
 // never freed, and identified by (name, arity) or by (base head, orders) for

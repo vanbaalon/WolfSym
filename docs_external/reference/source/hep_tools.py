@@ -126,6 +126,14 @@ HPL_CREDITS = """
   (*HyperlogProcedures*).
 """
 
+SSUMSETUP = "from wolfsymb import diff, evaluate, parse\nfrom wolfsymb.harmonic_sums import *\n"
+SSUM_CREDITS = """- Mellin representation of S(n) in harmonic polylogarithms (at most k terms for k indices); its Taylor
+  expansion at n = 0 in values at 1, the recurrence in n for the other integers, the expansion of the integrand at
+  x = 1 for n → ∞: J. A. M. Vermaseren, [hep-ph/9806280](https://arxiv.org/abs/hep-ph/9806280); E. Remiddi,
+  J. A. M. Vermaseren, [hep-ph/9905237](https://arxiv.org/abs/hep-ph/9905237); J. Blümlein,
+  [arXiv:0901.3106](https://arxiv.org/abs/0901.3106).
+- Continuations from even and odd arguments: A. V. Kotikov, V. N. Velizhanin,
+  [hep-ph/0501274](https://arxiv.org/abs/hep-ph/0501274)."""
 SV_CREDITS = HPL_CREDITS + """
 - Symmetries of the sphere with three punctures and conjugation of single-valued HPLs: F. Brown (2004, above);
   O. Schnetz, [arXiv:1302.6445](https://arxiv.org/abs/1302.6445).
@@ -209,6 +217,7 @@ checks, the constant ε-factorising gauge, canonical solutions in multiple polyl
                                           "hpl_algebra.sv_series", "hpl_algebra.sv_diagonal", "hpl_algebra.kn_shift",
                                           "hpl_algebra.zeta_reg",
                                           "sv_mpl.sv_expand", "sv_mpl.sv_integrate", "sv_mpl.sv_plane_integral"]),
+        ("Nested harmonic sums", ["harmonic_sums.ssum_series", "harmonic_sums.ssum_mellin"]),
         ("Graphical functions", ["graphical.graphical_function", "graphical.phi4_period"]),
     ],
     tutorial="""
@@ -562,6 +571,21 @@ ENTRIES += [
           examples={"Basic examples": ["feynman_integral([(1, 2), (1, 2)], momenta={1: 'p', 2: '-p'}, kinematics={'p^2': 1}, eps_order=1)", "feynman_integral([(1, 2), (2, 3), (3, 1)], momenta={1: 'p1', 2: 'p2', 3: '-p1-p2'}, kinematics={'p1^2': 0, 'p2^2': 0, 'p1*p2': 's/2'})"], "Options": ["feynman_integral([(1, 2), (1, 2)], momenta={1: 'p', 2: '-p'}, kinematics={'p^2': 's'}, masses=['m', '0'], keep=None)", "feynman_integral([(1, 2), (1, 2)], momenta={1: 'p', 2: '-p'}, kinematics={'p^2': 1}, powers=[2, 1], dim='6 - 2*e', eps='e', normalization='1')"]},
           algorithms=GRAPH_CREDITS,
           related=['hyperlog.hyperint_eps', 'feynman_graph.graph_polynomial'], guides=["multiloop"]),
+    entry("harmonic_sums.ssum_series", module="wolfsymb.harmonic_sums", setup=SSUMSETUP,
+          usage=[("ssum_series(expr, n, point=0, order=3, parity='even')", "the expansion of an expression in nested harmonic sums sSum(n, a1, …, ak) = Σ_{n ≥ i1 ≥ … ≥ ik ≥ 1} Π sign(a_j)^(i_j)/i_j^|a_j| (and zSum, and other functions of n) at any integer, or at 'oo'.")],
+          details=["At n = −1, −2, … the sums have poles of order up to their weight. The coefficients are multiple zeta values and Euler sums, reduced to a basis (above weight 8, for Euler sums, they are left as zeta(s1, …)); at infinity they multiply powers of 1/n and log n.",
+                   "A sum with negative indices has different analytic continuations from even and odd n: sSumEven(n, …) and sSumOdd(n, …). ssum_series uses the one chosen by parity, the parity of n; for sSum(k n + m, …) the parity of the argument follows. ssum_continue(expr, n, parity) makes the replacement alone.",
+                   "The heads also work in series, limit, diff (the derivative is written in nested sums again) and evaluate at complex n. The numerical error is estimated from the last terms of the asymptotic expansion, not proved. ssum(n, a1, …, parity=None) builds a call."],
+          examples={"Basic examples": ["ssum_series('sSum(n, 2, 1)', 'n', -1, 1)", "ssum_series('sSum(n, 2, 1)', 'n', 'oo', 2)", "ssum_series('gamma(n)*sSum(n - 1, 2)', 'n', 0, 0)", "diff(parse('sSum(n, 2, 1)'), parse('n'))", "evaluate(parse('sSum(1/3 + 2*I, 2, 1)'), backend='arb', digits=20)"],
+                    "Options": ["ssum_series('sSum(n, -2)', 'n', -1, order=1, parity='even')", "ssum_series('sSum(n, -2)', 'n', point=-1, order=1, parity='odd')"]},
+          algorithms=SSUM_CREDITS,
+          related=['harmonic_sums.ssum_mellin', 'hpl_algebra.sv_diagonal'], guides=["multiloop"]),
+    entry("harmonic_sums.ssum_mellin", module="wolfsymb.harmonic_sums", setup=SSUMSETUP,
+          usage=[("ssum_mellin(indices, x)", "(P, M), in harmonic polylogarithms of x, with S(n) = ∫₀¹ (xⁿ − 1)/(x − 1) P(x) dx + ∫₀¹ ((−x)ⁿ − 1)/(x + 1) M(x) dx.")],
+          details=["ssum_stuffle(expr): products of sums with the same argument as linear combinations; zsum_to_ssum(expr): zSum (strict inequalities) in sSum."],
+          examples={"Basic examples": ["ssum_mellin([2, 1], 'x')", "ssum_mellin([-2, 1], 'x')", "ssum_stuffle('sSum(n, 1)*sSum(n, -2)')", "zsum_to_ssum('zSum(n, 2, 1)')"]},
+          algorithms=SSUM_CREDITS,
+          related=['harmonic_sums.ssum_series'], guides=["multiloop"]),
     entry("sv_mpl.sv_expand", module="wolfsymb.sv_mpl", setup="from wolfsymb import parse\nfrom wolfsymb.sv_mpl import *\n",
           usage=[("sv_expand(expr, zbar=None)", "single-valued multiple polylogarithms svmpl(z, a1, …, an) (PolyLogTools' cG) with arbitrary constant letters as sums of G(u; z) G(v; z̄).")],
           details=["With 𝓛(z) = Σ_w 𝒢(w; z) w = L_X(z) L̃_Y(z̄), single-valuedness fixes y_a = 𝓛(a)⁻¹ x_a 𝓛(a), 𝓛(a) the regularised value at the letter a: the constants are single-valued values of lower weight (MZVs for letters 0, 1, Euler sums for 0, ±1, otherwise svmpl(1, …)); svmpl(a, 0) = log|a|².", "sv_dz, sv_dzbar: the Wirtinger derivatives, ∂̄𝓛 = 𝓛 Σ_a y_a/(z̄ − ā); sv_conjugate: the complex conjugate in the same functions; sv_shift: the functions of z − c or 1/z; sv_series: the expansion at any point; sv_map: the single-valued map on mpl, hpl, polyLog, log, ζ.", "The conjugate of a symbolic letter a is conjugate(a). svmpl evaluates numerically for complex letters."],

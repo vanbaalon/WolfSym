@@ -95,6 +95,11 @@ checks, the constant ε-factorising gauge, canonical solutions in multiple polyl
 - [`sv_mpl.sv_integrate`](sv_mpl.sv_integrate.md) — a single-valued primitive of Σ R(z, z̄) Π svmpl(z, w) in z, or in z̄ with wrt='zbar' (PolyLogTools' cGIntegrate).
 - [`sv_mpl.sv_plane_integral`](sv_mpl.sv_plane_integral.md) — ∫_ℂ d²z/π expr, d²z = dRe z dIm z.
 
+## Nested harmonic sums
+
+- [`harmonic_sums.ssum_series`](harmonic_sums.ssum_series.md) — the expansion of an expression in nested harmonic sums sSum(n, a1, …, ak) = Σ_{n ≥ i1 ≥ … ≥ ik ≥ 1} Π sign(a_j)^(i_j)/i_j^|a_j| (and zSum, and other functions of n) at any integer, or at 'oo'.
+- [`harmonic_sums.ssum_mellin`](harmonic_sums.ssum_mellin.md) — (P, M), in harmonic polylogarithms of x, with S(n) = ∫₀¹ (xⁿ − 1)/(x − 1) P(x) dx + ∫₀¹ ((−x)ⁿ − 1)/(x + 1) M(x) dx.
+
 ## Graphical functions
 
 - [`graphical.graphical_function`](graphical.graphical_function.md) — the four-dimensional graphical function of a graph with external vertices 0, 1, z: edges 1/(x_u − x_v)², internal vertices integrated with d⁴x/π², (x_z)² = z z̄, (x_z − x_1)² = (z − 1)(z̄ − 1).

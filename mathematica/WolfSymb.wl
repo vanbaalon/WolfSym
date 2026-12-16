@@ -156,6 +156,15 @@ WSGraphicalFunction::usage = "WSGraphicalFunction[{{u, v}, ...}, z] is the four-
 WSGraphicalAppend::usage = "WSGraphicalAppend[f, z] is the integral of f(x)/(x - z)^2 over d^4x/Pi^2 for f a function of z and Conjugate[z]: an edge appended to a graphical function.";
 WSPhi4Period::usage = "WSPhi4Period[{{u, v}, ...}] is the period of a primitive phi^4 graph (integer vertices), or of its 4-regular completion, when it can be constructed by graphical functions.";
 WSSVMap::usage = "WSSVMap[expr] applies the single-valued map to functions: G, HPL, PolyLog, Log -> SVG, Zeta[2 n + 1] -> 2 Zeta[2 n + 1], Pi -> 0.";
+SSum::usage = "SSum[{a1, ..., ak}, n] is the nested harmonic sum Sum_{n >= i1 >= ... >= ik >= 1} Product sign(aj)^ij / ij^|aj| (Vermaseren), for complex n by analytic continuation; N works at complex n. With negative indices the continuations from even and odd n differ: SSumEven, SSumOdd.";
+SSumEven::usage = "SSumEven[{a1, ..., ak}, n] is the analytic continuation of SSum[{a1, ..., ak}, n] from the even integers n.";
+SSumOdd::usage = "SSumOdd[{a1, ..., ak}, n] is the analytic continuation of SSum[{a1, ..., ak}, n] from the odd integers n.";
+WSSSumSeries::usage = "WSSSumSeries[expr, {n, n0, k}] expands nested sums SSum, ZSum (and any other functions of n) at an integer n0 of either sign or at Infinity, through order k; the coefficients are MZVs and Euler sums. Option \"Parity\" -> \"Even\" (default) or \"Odd\": the integers n from which sums with negative indices are continued.";
+WSSSumContinue::usage = "WSSSumContinue[expr, n, \"Even\" | \"Odd\"] replaces every SSum[a, k n + m] with negative indices by SSumEven or SSumOdd.";
+WSSSumMellin::usage = "WSSSumMellin[{a1, ..., ak}, x] is {P, M} in HPL[w, x] with SSum[a, n] = Integral_0^1 ((x^n - 1)/(x - 1) P + ((-x)^n - 1)/(x + 1) M) dx.";
+WSSSumStuffle::usage = "WSSSumStuffle[expr] writes products of SSum with the same argument as sums (quasi-shuffle).";
+WSSSumD::usage = "WSSSumD[expr, n] is d/dn of an expression in SSum, SSumEven, SSumOdd, ZSum, written in nested sums.";
+WSZSumToSSum::usage = "WSZSumToSSum[expr] writes ZSum in SSum.";
 ZSum::usage = "ZSum[{b1, ..., bk}, n] is the nested sum Sum_{n >= i1 > ... > ik >= 1} i1^-b1 ... ik^-bk.";
 WSSVReduce::usage = "WSSVReduce[expr, z] writes a single-valued combination of HPL[u, z] HPL[v, Conjugate[z]] (and SVHPL/SVG of z, 1 - z, 1/z, z/(z - 1), 1 - 1/z, 1/(1 - z) and conjugates; Log[z], Log[1 - z]) with z-free coefficients as a sum of SVHPL[w, z] (SVG with \"Convention\" -> \"G\"), read off from the holomorphic part; it fails with E_NOT_SINGLE_VALUED otherwise. Options \"Convention\", \"Conjugate\".";
 WSSVCoefficients::usage = "WSSVCoefficients[expr, z] is the Association w -> c of WSSVReduce[expr, z] (in the basis of \"Convention\").";
@@ -685,10 +694,22 @@ WSKNSymmetrize[f_, z_, o : OptionsPattern[]] := hep["kn_symmetrize", Join[<|"exp
 WSHPLCoefficient[w : {___Integer}, n_] := hep["hpl_coefficient", <|"word" -> w, "n" -> exprText[n]|>];
 WSZSumGenerating[b : {___Integer}, x_] := hep["zsum_generating", <|"b" -> b, "x" -> exprText[x]|>];
 WSZSumStuffle[e_] := hep["zsum_stuffle", <|"expr" -> exprText[e]|>];
+ssumParity[p_] := Switch[ToLowerCase[ToString[p]], "odd", "odd", _, "even"];
+Options[WSSSumSeries] = {"Parity" -> "Even"};
+WSSSumSeries[e_, {n_, n0_, k_Integer}, OptionsPattern[]] := With[{r = hep["ssum_series", <|"expr" -> exprText[e], "n" -> exprText[n],
+    "point" -> svgPoint[n0], "order" -> k, "parity" -> ssumParity[OptionValue["Parity"]]|>]}, If[FailureQ[r] || r === $Failed, r, r + O[n, n0]^(k + 1)]];
+WSSSumContinue[e_, n_, p_ : "Even"] := hep["ssum_continue", <|"expr" -> exprText[e], "n" -> exprText[n], "parity" -> ssumParity[p]|>];
+WSSSumMellin[a : {___Integer}, x_] := hep["ssum_mellin", <|"a" -> a, "x" -> exprText[x]|>];
+WSSSumStuffle[e_] := hep["ssum_stuffle", <|"expr" -> exprText[e]|>];
+WSSSumD[e_, n_] := hep["ssum_diff", <|"expr" -> exprText[e], "n" -> exprText[n]|>];
+WSZSumToSSum[e_] := hep["zsum_to_ssum", <|"expr" -> exprText[e]|>];
 WSZetaReg[n_Integer, b : {___Integer}, eps_] := hep["zeta_reg", <|"n" -> n, "b" -> b, "eps" -> exprText[eps]|>];
 (* numerics of the first-class heads go through the kernel (Arb) *)
 svN[f_, p_] := With[{d = If[p === MachinePrecision, 17, Ceiling[p]]},
-  With[{v = hep["sv_n", <|"expr" -> exprText[f], "digits" -> d + 6|>]}, If[NumericQ[v], N[v, p], v]]];
+  With[{v = hep["sv_n", <|"expr" -> exprText[f /. x_?InexactNumberQ :> Rationalize[x, 0]], "digits" -> d + 6|>]}, If[NumericQ[v], N[v, p], v]]];
+SSum /: N[f : SSum[{___Integer}, n_?NumericQ], {p_, _}] := svN[f, p];
+SSumEven /: N[f : SSumEven[{___Integer}, n_?NumericQ], {p_, _}] := svN[f, p];
+SSumOdd /: N[f : SSumOdd[{___Integer}, n_?NumericQ], {p_, _}] := svN[f, p];
 SVHPL /: N[f : SVHPL[{___Integer}, z_?NumericQ], {p_, _}] := svN[f, p];
 SVG /: N[f : SVG[{___?NumericQ}, z_?NumericQ], {p_, _}] := svN[f, p];
 

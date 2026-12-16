@@ -26,6 +26,7 @@
 #include "poly/poly.hpp"
 #include "polylog/mpltools.hpp"
 #include "polylog/svgpl.hpp"
+#include "polylog/ssum.hpp"
 #include "polylog/svhpl.hpp"
 #include "polylog/polylog.hpp"
 #include "polylog/rules.hpp"
@@ -769,6 +770,9 @@ private:
         if (c.head->special == Special::Min || c.head->special == Special::Max) return true;
         if (c.head->special == Special::MPL) return true;                   // conservative
         if (c.head->special == Special::SVHPL || c.head->special == Special::SVMPL) return true;  // real analytic only
+        if (c.head->special == Special::SSum || c.head->special == Special::SSumEven || c.head->special == Special::SSumOdd ||
+            c.head->special == Special::ZSum)
+            return touches_real(at(c.args[0]), -INFINITY, -1);
         if (c.head->special == Special::HPL)
             return touches_real(at(c.args[0]), -INFINITY, 0) || touches_real(at(c.args[0]), 1, INFINITY);
         if (hypergeom::is_appell_head(c.head))  // holomorphic inside the series region; conservative outside
@@ -951,6 +955,18 @@ private:
                         return;
                     }
                     svhpl_acb(r, w, sign, at(c.args[0]), prec_);
+                    return;
+                }
+                if (c.head->special == Special::SSum || c.head->special == Special::SSumEven ||
+                    c.head->special == Special::SSumOdd) {
+                    std::vector<int> a;
+                    if (!polylog_indices(c.args, 1, a)) throw UnsupportedDomainError("evaluate: nested sums need integer indices");
+                    ssum_acb(r, a, c.head->special == Special::SSum ? 0 : c.head->special == Special::SSumEven ? 1 : -1,
+                             at(c.args[0]), prec_);
+                    return;
+                }
+                if (c.head->special == Special::ZSum) {
+                    zsum_acb(r, c, at(c.args[0]), prec_);
                     return;
                 }
                 if (is_variadic(c, "hpl")) {

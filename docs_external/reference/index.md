@@ -403,6 +403,8 @@ One page per function, laid out like the Mathematica documentation: usage, detai
 - [`guardrails.lint`](guardrails.lint.md) — likely mistakes in a script, without running it.
 - [`guide`](guide.md) — the list of guides.
 - [`harmonic_number`](harmonic_number.md) — H_n or generalized H_n^(r).
+- [`harmonic_sums.ssum_mellin`](harmonic_sums.ssum_mellin.md) — (P, M), in harmonic polylogarithms of x, with S(n) = ∫₀¹ (xⁿ − 1)/(x − 1) P(x) dx + ∫₀¹ ((−x)ⁿ − 1)/(x + 1) M(x) dx.
+- [`harmonic_sums.ssum_series`](harmonic_sums.ssum_series.md) — the expansion of an expression in nested harmonic sums sSum(n, a1, …, ak) = Σ_{n ≥ i1 ≥ … ≥ ik ≥ 1} Π sign(a_j)^(i_j)/i_j^|a_j| (and zSum, and other functions of n) at any integer, or at 'oo'.
 - [`headOf`](headOf.md) — the Mathematica head of e: Plus, Times, Power, List, Integer, Rational, SeriesData, ...
 - [`headQ`](headQ.md) — true when the head of expr is the named head (a string).
 - [`heaviside_theta`](heaviside_theta.md) — the unit step as an undefined head (Mathematica's HeavisideTheta); `unit_step` is accepted as well.

@@ -1556,6 +1556,9 @@ private:
         if (n.text == "svhpl" && a.size() >= 1) return "\\mathcal{L}_{" + args(a, 1) + "}" + paren(print(a[0]));
         if (n.text == "svmpl" && a.size() >= 1) return "\\mathcal{G}_{" + args(a, 1) + "}" + paren(print(a[0]));
         if (n.text == "zSum" && a.size() >= 1) return "Z_{" + args(a, 1) + "}" + paren(print(a[0]));
+        if (n.text == "sSum" && a.size() >= 1) return "S_{" + args(a, 1) + "}" + paren(print(a[0]));
+        if ((n.text == "sSumEven" || n.text == "sSumOdd") && a.size() >= 1)
+            return std::string("S^{") + (n.text == "sSumEven" ? "+" : "-") + "}_{" + args(a, 1) + "}" + paren(print(a[0]));
         if (n.text == "mpl" && a.size() >= 2) return "G" + paren(args(a, 1) + "; " + print(a[0]));
         if (n.text == "diff" && a.size() >= 2) {
             std::string den;

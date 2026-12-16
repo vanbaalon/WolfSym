@@ -1107,7 +1107,9 @@ void ensure_weight(State& S, int w) {
     while (S.done < w) {
         int next = S.done + 1;
         size_t first_gen = S.gens.size();
-        bool loaded = next >= 10 && load_weight(S, next);  // small weights are faster to recompute
+        // small weights are faster to recompute; Euler sums take 1 s at weight 7 and 9 s at weight 8
+        bool on_disk = next >= (S.level > 1 ? 7 : 10);
+        bool loaded = on_disk && load_weight(S, next);
         if (loaded) {
             count("table_loads");
         } else {
@@ -1120,7 +1122,7 @@ void ensure_weight(State& S, int w) {
             }
             auto t0 = std::chrono::steady_clock::now();
             compute_weight(S, next);
-            if (next >= 10) {
+            if (on_disk) {
                 save_weight(S, next, first_gen);
                 count("table_builds");
                 count("table_build_seconds_w" + std::to_string(next),

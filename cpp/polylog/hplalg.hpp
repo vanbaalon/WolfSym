@@ -25,6 +25,7 @@ namespace wolfsymb {
 
 Expr hpl_shuffle_expand(const Expr& e);
 Expr hpl_at_one(const std::vector<int>& word);
+Expr hpl_at_one_raw(const std::vector<int>& word);  // the same in zeta/mzv calls, not reduced to a basis
 // kind: "1-x", "-x", "(1-x)/(1+x)"
 Expr hpl_transform(const std::vector<int>& word, const Expr& x, const std::string& kind);
 Expr hpl_series(const std::vector<int>& word, const Expr& x, int order);

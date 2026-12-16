@@ -944,6 +944,8 @@ class Session:
             return _mma(graphical_append(E(a["expr"]), E(a["z"]), E(a["zbar"]) if a.get("zbar") else None))
         if fn.startswith("svg_"):
             return self._svg_op(fn, a, E)
+        if fn.startswith("ssum_") or fn == "zsum_to_ssum":
+            return self._ssum_op(fn, a, E, lst)
         if fn == "svhpl" or fn.startswith("sv_") or fn.startswith("kn_") or fn in ("hpl_coefficient", "zsum_generating", "zsum_stuffle", "zeta_reg"):  # noqa: E501
             return self._sv_op(fn, a, E, lst)
         if fn == "solve_canonical":
@@ -1071,6 +1073,26 @@ class Session:
         if fn == "cite_use":
             C.use(str(a["key"]))
             return "Null"
+        raise ValueError(f"unknown hep function {fn!r}")
+
+    def _ssum_op(self, fn: str, a: dict, E, lst) -> str:
+        """Nested harmonic sums (wolfsymb.harmonic_sums)."""
+        from . import harmonic_sums as hs
+        if fn == "ssum_series":
+            point = "oo" if a["point"] in ("oo", "inf") else E(a["point"])
+            s = hs.ssum_series(E(a["expr"]), E(a["n"]), point, int(a["order"]), str(a.get("parity", "even")))
+            return _mma(s.truncate())
+        if fn == "ssum_continue":
+            return _mma(hs.ssum_continue(E(a["expr"]), E(a["n"]), str(a.get("parity", "even"))))
+        if fn == "ssum_mellin":
+            return lst([_mma(p) for p in hs.ssum_mellin(a["a"], E(a["x"]))])
+        if fn == "ssum_stuffle":
+            return _mma(hs.ssum_stuffle(E(a["expr"])))
+        if fn == "ssum_diff":
+            from .api import diff
+            return _mma(diff(hs.zsum_to_ssum(E(a["expr"])), E(a["n"])))
+        if fn == "zsum_to_ssum":
+            return _mma(hs.zsum_to_ssum(E(a["expr"])))
         raise ValueError(f"unknown hep function {fn!r}")
 
     def _sv_op(self, fn: str, a: dict, E, lst) -> str:

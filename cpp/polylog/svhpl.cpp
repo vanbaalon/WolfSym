@@ -1,4 +1,5 @@
 #include "polylog/svhpl.hpp"
+#include "polylog/ssum.hpp"
 
 #include <algorithm>
 #include <functional>
@@ -1416,7 +1417,10 @@ Expr sv_l0(Context* ctx, const Head* head, const std::vector<Expr>& args) {
 }
 
 Expr sv_partial(const CallNode& c, size_t k, Context* ctx) {
-    if (c.head->special == Special::ZSum) throw UnsupportedDomainError("diff: zSum(n, ...) is a sum over integers");
+    if (c.head->special == Special::ZSum) {
+        if (k != 0) throw UnsupportedDomainError("diff: the indices of zSum are constants");
+        return zsum_partial(c, ctx);
+    }
     if (k != 0) throw UnsupportedDomainError("diff: the letters of " + c.head->name + " are constants");
     const Expr& x = c.args[0];
     if (x.kind() != Kind::Symbol)

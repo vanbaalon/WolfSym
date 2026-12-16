@@ -322,6 +322,8 @@ def translation_page() -> str:
         "  `WSSVReduce`, `WSSVCoefficients`, `WSSVSingleValuedQ`, `WSSVShuffle`; maps `WSSVTransform`, `WSSVTransformTable`,",
         "  `WSSVConjugate`, `WSSVRewrite`; values and expansions `WSSVAtOne`, `WSSVExpansionAtZero`, `WSSVSeries`,",
         "  `WSSVDiagonal`; `WSSVD`, `WSSVDBar`; Koba–Nielsen `WSKNShift`, `WSKNCrossing`, `WSKNSymmetrize`; nested sums",
+        "  `SSum[{a...}, n]`, `SSumEven`, `SSumOdd` (harmonic sums at complex n) with `WSSSumSeries[expr, {n, n0, k}]` (any",
+        "  integer n0, or Infinity), `WSSSumContinue`, `WSSSumMellin`, `WSSSumStuffle`, `WSSSumD`, `WSZSumToSSum`;",
         "  `ZSum[{b...}, n]`, `WSHPLCoefficient`, `WSZSumGenerating`, `WSZSumStuffle`; `WSZetaReg`; `WSSVWordOrbit`,",
         "  `WSSVCanonicalWord`. `N[SVHPL[w, z0]]` evaluates with Arb.",
         "- Single-valued polylogarithms with arbitrary letters (PolyLogTools' `cG`): `SVG[{a, ...}, z]` with `WSSVGExpand`,",

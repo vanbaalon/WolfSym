@@ -17,6 +17,7 @@
 #include "de/de.hpp"
 #include "polylog/hplalg.hpp"
 #include "polylog/svgpl.hpp"
+#include "polylog/ssum.hpp"
 #include "polylog/svhpl.hpp"
 #include "polylog/mpltools.hpp"
 #include "feynman/graph.hpp"
@@ -204,6 +205,11 @@ void bind_hep(nb::module_& m) {
     m.def("zsum_generating", &zsum_generating, Release());
     m.def("zsum_stuffle", &zsum_stuffle, Release());
     m.def("zeta_reg", &zeta_reg, Release());
+    // nested harmonic sums and their continuations (cpp/polylog/ssum.hpp)
+    m.def("ssum_continue", &ssum_continue, Release());
+    m.def("ssum_mellin", &ssum_mellin, Release());
+    m.def("ssum_stuffle", &ssum_stuffle, Release());
+    m.def("zsum_to_ssum", &zsum_to_ssum, Release());
     m.def("sv_ones", &sv_ones, Release());
     m.def("sv_word_orbit", &sv_word_orbit, Release());
     m.def("sv_canonical_word", &sv_canonical_word, Release());
