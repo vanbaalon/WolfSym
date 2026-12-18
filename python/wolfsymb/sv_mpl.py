@@ -19,7 +19,7 @@ from . import _core
 from .api import _as_expr, parse
 
 __all__ = ["sv_expand", "sv_dz", "sv_dzbar", "sv_conjugate", "sv_shift", "sv_series", "sv_integrate", "sv_plane_integral",
-           "sv_map"]
+           "sv_plane_integral_sv", "sv_fibration", "sv_map"]
 
 
 def _e(v):
@@ -73,10 +73,34 @@ def sv_integrate(expr, z, wrt: str = "z", zbar=None):
     return _core.svg_integrate(_e(expr), _e(z), wrt, _o(zbar))
 
 
-def sv_plane_integral(expr, z, zbar=None):
+def sv_plane_integral(expr, z, zbar=None, regularization=None, coefficients: bool = False):
     """int_C d^2z/pi expr, d^2z = dRe(z) dIm(z), by the residue theorem for single-valued primitives (Schnetz); raises
-    E_DIVERGENT when the integral does not converge."""
-    return _core.svg_plane_integral(_e(expr), _e(z), _o(zbar))
+    E_DIVERGENT when the integral does not converge.
+
+    regularization="LogCutoff": the integral over |z - a| > eps (a = 0 and the singular points), |z| < 1/eps, without the
+    powers of log(eps); coefficients=True gives the list [finite part, coefficient of log(eps), of log(eps)^2, ...].
+    Divergences like powers of 1/eps still raise E_DIVERGENT."""
+    if regularization not in (None, "LogCutoff"):
+        raise ValueError('regularization is None or "LogCutoff"')
+    if regularization is None:
+        r = _core.svg_plane_integral(_e(expr), _e(z), _o(zbar))
+        return [r] if coefficients else r
+    r = _core.svg_plane_integral_cutoff(_e(expr), _e(z), _o(zbar))
+    return list(r) if coefficients else r[0]
+
+
+def sv_fibration(expr, z, zbar=None):
+    """Every svmpl(x, a1, ..., an) of expr with x and a_i rational in z, such as svmpl(1, 0, 1, z/(z-1)), written in
+    svmpl(z, w) with letters free of z (products shuffled). Exact: total differential in z and the limit z -> 0."""
+    return _core.svg_fibration(_e(expr), _e(z), _o(zbar))
+
+
+def sv_plane_integral_sv(expr, u, z, ubar=None, zbar=None, regularization=None, coefficients: bool = False):
+    """int_C d^2u/pi expr(u; z) as a function of the external point z, in svmpl(z, w) with letters free of z
+    (sv_plane_integral followed by sv_fibration)."""
+    r = sv_plane_integral(expr, u, ubar, regularization, True)
+    r = [sv_fibration(c, z, zbar) for c in r]
+    return r if coefficients else r[0]
 
 
 def sv_map(expr):

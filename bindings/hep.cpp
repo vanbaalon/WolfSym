@@ -177,6 +177,8 @@ void bind_hep(nb::module_& m) {
     m.def("svg_integrate", [oe](const Expr& e, const Expr& z, const std::string& wrt, const OptE& zb) {
         return svg_integrate(e, z, wrt, oe(zb)); }, nb::arg("e"), nb::arg("z"), nb::arg("wrt"), nb::arg("zb").none(), Release());
     m.def("svg_plane_integral", [oe](const Expr& e, const Expr& z, const OptE& zb) { return svg_plane_integral(e, z, oe(zb)); }, nb::arg("e"), nb::arg("z"), nb::arg("zb").none(), Release());
+    m.def("svg_plane_integral_cutoff", [oe](const Expr& e, const Expr& z, const OptE& zb) { return svg_plane_integral_cutoff(e, z, oe(zb)); }, nb::arg("e"), nb::arg("z"), nb::arg("zb").none(), Release());
+    m.def("svg_fibration", [oe](const Expr& e, const Expr& z, const OptE& zb) { return svg_fibration(e, z, oe(zb)); }, nb::arg("e"), nb::arg("z"), nb::arg("zb").none(), Release());
     m.def("svg_map", &svg_map, Release());
     // graphical functions (cpp/feynman/graphical)
     m.def("graphical_function", &feynman::graphical_function, Release());

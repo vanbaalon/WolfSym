@@ -30,6 +30,7 @@ from __future__ import annotations
 
 from . import _core
 from .api import _as_expr
+from .errors import UnsupportedDomainError
 
 __all__ = ["shuffle_expand", "at_one", "transform", "series", "svhpl", "sv_expansion", "sv_expand", "sv_coefficients",
            "sv_reduce", "is_single_valued", "sv_shuffle", "sv_transform", "sv_transform_table", "sv_rewrite",
@@ -96,9 +97,20 @@ def sv_coefficients(expr, z, convention: str = "H", zbar=None) -> dict:
 
 
 def sv_reduce(expr, z, convention: str = "H", zbar=None):
-    """expr as a sum of svhpl(z, w) (or svmpl(z, w) for convention "G") with z-free coefficients (sv_coefficients)."""
+    """expr as a sum of svhpl(z, w) (or svmpl(z, w) for convention "G") with z-free coefficients (sv_coefficients).
+    Single-valued polylogarithms with z in the letters, such as svmpl(1, 0, 1, z/(z-1)), are accepted (sv_fibration)."""
     z, zb = _zb(z, zbar)
-    return _core.sv_reduce(_as_expr(expr), z, zb, convention)
+    expr = _as_expr(expr)
+    try:
+        return _core.sv_reduce(expr, z, zb, convention)
+    except UnsupportedDomainError:
+        try:
+            f = _core.svg_fibration(expr, z, zb)
+        except UnsupportedDomainError:
+            f = expr
+        if f == expr:
+            raise
+    return _core.sv_reduce(f, z, zb, convention)
 
 
 def is_single_valued(expr, z, zbar=None) -> bool:

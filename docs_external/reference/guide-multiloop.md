@@ -94,6 +94,8 @@ checks, the constant ε-factorising gauge, canonical solutions in multiple polyl
 - [`sv_mpl.sv_expand`](sv_mpl.sv_expand.md) — single-valued multiple polylogarithms svmpl(z, a1, …, an) (PolyLogTools' cG) with arbitrary constant letters as sums of G(u; z) G(v; z̄).
 - [`sv_mpl.sv_integrate`](sv_mpl.sv_integrate.md) — a single-valued primitive of Σ R(z, z̄) Π svmpl(z, w) in z, or in z̄ with wrt='zbar' (PolyLogTools' cGIntegrate).
 - [`sv_mpl.sv_plane_integral`](sv_mpl.sv_plane_integral.md) — ∫_ℂ d²z/π expr, d²z = dRe z dIm z.
+- [`sv_mpl.sv_plane_integral_sv`](sv_mpl.sv_plane_integral_sv.md) — ∫_ℂ d²u/π expr(u; z) as a function of the external point z, in svmpl(z, w) with letters free of z.
+- [`sv_mpl.sv_fibration`](sv_mpl.sv_fibration.md) — every svmpl(x, a1, …, an) with x and the letters rational in z, such as svmpl(1, 0, 1, z/(z − 1)), in svmpl(z, w) with letters free of z.
 
 ## Nested harmonic sums
 

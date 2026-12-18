@@ -24,7 +24,8 @@
 namespace wolfsymb {
 
 // Every svmpl (svhpl) call as a sum of products mpl(z, u) mpl(zb, v) with svmpl(1, .) constants. zb: default
-// conjugate(argument).
+// conjugate(argument). With a number as argument and letters that are not numbers (svmpl(1, z/(z-1), 1)) the products
+// are regularised at the argument and zb stands for the conjugate of the only symbol of the letters.
 Expr svg_expand(const Expr& e, const Expr& zb = Expr());
 
 // In the following e = sum R(z, zb) prod svmpl(z, w), R rational in z and zb (default conjugate(z)).
@@ -48,6 +49,13 @@ std::vector<SvTerm> svg_series_terms(const Expr& e, const Expr& z, const Expr& c
 Expr svg_integrate(const Expr& e, const Expr& z, const std::string& wrt, const Expr& zb = Expr());
 // int_C d^2z/pi e (d^2z = dRe z dIm z); E_DIVERGENT when it does not converge.
 Expr svg_plane_integral(const Expr& e, const Expr& z, const Expr& zb = Expr());
+// The same over |z - a| > eps at 0 and at every singular point a, |z| < 1/eps: the coefficients of log(eps)^q, q = 0, 1,
+// ... up to terms vanishing with eps (P. Vanhove, F. Zerbini, arXiv:1812.03018). Powers of 1/eps: E_DIVERGENT.
+std::vector<Expr> svg_plane_integral_cutoff(const Expr& e, const Expr& z, const Expr& zb = Expr());
+// Every svmpl(x, a1, ..., an) with x and a_i rational in z in the basis svmpl(z, w), letters free of z (products
+// shuffled): total differential in z, the constant from the regularised limit z -> 0. The differences of the a_i, x and 0
+// must factor into linear polynomials in z.
+Expr svg_fibration(const Expr& e, const Expr& z, const Expr& zb = Expr());
 // The single-valued map on functions of z: mpl, hpl, polyLog, log -> svmpl, MZVs -> their single-valued versions.
 Expr svg_map(const Expr& e);
 

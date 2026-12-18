@@ -239,7 +239,8 @@ WSSVHPL[{0, 1}, z]          (* HPL[{0, 1}, z] + HPL[{1, 0}, Conjugate[z]] + Log[
   `ZSum[{b...}, n]`, `WSHPLCoefficient`, `WSZSumGenerating`, `WSZSumStuffle`; `WSZetaReg`; `WSSVWordOrbit`,
   `WSSVCanonicalWord`. `N[SVHPL[w, z0]]` evaluates with Arb.
 - Single-valued polylogarithms with arbitrary letters (PolyLogTools' `cG`): `SVG[{a, ...}, z]` with `WSSVGExpand`,
-  `WSSVGD`, `WSSVGDBar`, `WSSVGConjugate`, `WSSVGShift`, `WSSVGSeries`, `WSSVGIntegrate`, `WSSVGPlaneIntegral` (∫ d²z/π)
+  `WSSVGD`, `WSSVGDBar`, `WSSVGConjugate`, `WSSVGShift`, `WSSVGSeries`, `WSSVGIntegrate`, `WSSVGPlaneIntegral` (∫ d²z/π),
+  `WSSVGPlaneIntegralSV` (the same as a function of an external point), `WSSVGFibration` (letters depending on z)
   and the single-valued map `WSSVMap`.
 - Graphical functions in four dimensions: `WSGraphicalFunction[edges, z]`, `WSGraphicalAppend[f, z]`; periods of
   phi^4 graphs `WSPhi4Period[edges]`.

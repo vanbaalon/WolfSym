@@ -8,8 +8,8 @@ import wolfsymb as ws
 from wolfsymb import citations, hpl_algebra, parse
 from wolfsymb.errors import UnsupportedDomainError
 from wolfsymb.hpl_algebra import sv_coefficients
-from wolfsymb.sv_mpl import (sv_conjugate, sv_dz, sv_dzbar, sv_expand, sv_integrate, sv_map, sv_plane_integral, sv_series,
-                             sv_shift)
+from wolfsymb.sv_mpl import (sv_conjugate, sv_dz, sv_dzbar, sv_expand, sv_fibration, sv_integrate, sv_map, sv_plane_integral,
+                             sv_plane_integral_sv, sv_series, sv_shift)
 
 P = {"a": "1/2+I/3", "b": "-2/3+I/5", "c": "7/5"}
 Z, Z0 = "3/10+7/5*I", 0.3 + 1.4j
@@ -108,3 +108,77 @@ def test_map_and_citations():
     with citations.track() as c:
         sv_expand(parse("svmpl(z,a)"))
     assert "DelDuca2016multiRegge" in c.keys
+
+
+ALDAY = "svmpl(1,0,1,z/(z-1)) - svmpl(1,z/(z-1),1,1) - 2*zeta(3)"      # arXiv:2612.28047, eq. (2.8)
+
+
+def test_expand_number_argument():
+    f = parse(ALDAY)
+    e = sv_expand(f)
+    assert "svmpl(1" not in str(e)
+    assert abs(num(e) - num(f)) < 1e-20
+    assert abs(num(sv_expand(f, "zb"), zb="3/10-7/5*I") - num(f)) < 1e-20
+    assert str(sv_expand(parse("svmpl(1,2,-1)"))) == str(parse("svmpl(1,2,-1)"))      # a constant stays
+
+
+@pytest.mark.parametrize("t", [
+    ALDAY, "svmpl(1,z)", "svmpl(1,1/z,0)", "svmpl(1,z,1,0)", "svmpl(1,1-z,0,1)", "svmpl(1-z,0,1,z)",
+    "svmpl(z,z^2,0)", "svmpl(1,z,z^2,1,0)", "svmpl(2*z,z,0,1)", "svmpl(1,1-z,1+z,1,z)", "svmpl(1,z/(z-1),1,1,0,z)",
+    "svmpl(z-1,0)^2*svmpl(1,z,1)", "svmpl(1/z,0,0,1)", "svmpl(1,a/z,b/z,0)", "conjugate(z)*svmpl(1,z,1,0)/(z-2)",
+    "svmpl(conjugate(z),1,0,0)", "svhpl(1-z,0,1,1)", "svmpl(1,(z-a)/(z-1),b,1)"])
+def test_fibration(t):
+    f = parse(t)
+    r = sv_fibration(f, "z")
+    for at_z in (Z, "-13/10+I/7", "9/4-3/5*I"):
+        v = num(f, at_z)
+        assert abs(num(r, at_z) - v) < 1e-18 * max(1, abs(v)) + 1e-15, (at_z, r)
+    assert zero(sv_fibration(r, "z") - r)
+
+
+def test_fibration_refuses_nonlinear_letters():
+    with pytest.raises(UnsupportedDomainError, match="not linear"):
+        sv_fibration(parse("svmpl(1,a/z,z)"), "z")
+
+
+def test_fibration_result_and_reduce():
+    assert zero(sv_fibration(parse(ALDAY), "z") - parse("svmpl(z,1,0,0)"))
+    assert zero(hpl_algebra.sv_reduce(parse(ALDAY), parse("z")) + parse("svhpl(z,1,0,0)"))
+
+
+def test_plane_integral_external_point():
+    e = parse("(svmpl(z,0)+svmpl(u,z)-svmpl(u,0))*svmpl(u,0)/((u-1)*conjugate(u))")
+    assert zero(sv_plane_integral_sv(e, "u", "z") - parse("svmpl(z,1,0,0)"))
+    for t in ("svmpl(u,z,0)*svmpl(u,0)/((u-1)*conjugate(u)*u)", "svmpl(u,z)*svmpl(u,1)/(u*(u-1)*conjugate(u))",
+              "svmpl(u,z,1)*svmpl(u,0)/((u-z)*(u-1)*conjugate(u)*(conjugate(u)-conjugate(z)))"):
+        o = dict(regularization="LogCutoff", coefficients=True)
+        v, r = sv_plane_integral(parse(t), "u", **o), sv_plane_integral_sv(parse(t), "u", "z", **o)
+        assert len(v) == len(r)
+        for a, b in zip(v, r):
+            assert "svmpl(1" not in str(b) and abs(num(a) - num(b)) < 1e-15
+
+
+def test_log_cutoff():
+    def cut(t):
+        return sv_plane_integral(parse(t), "z", regularization="LogCutoff", coefficients=True)
+    # int d^2z/pi over eps < |z| < 1/eps: 1/|z|^2 -> -4 l, log^2|z|^2/|z|^2 -> 2*2 int_0^{-l} (2 s)^2 ds = -16 l^3/3
+    assert [str(c) for c in cut("1/(z*conjugate(z))")] == ["0", "-4"]
+    assert [str(c) for c in cut("svmpl(z,0)^2/(z*conjugate(z))")] == ["0", "0", "0", "-16/3"]
+    # 1/(|z|^2 |1-z|^2): (1/|z|^2 <1/|1-z|^2> ...): log at 0 and 1 (-2 l each), no finite part
+    c = cut("1/(z*conjugate(z)*(z-1)*(conjugate(z)-1))")
+    assert len(c) == 2 and zero(c[0]) and str(c[1]) == "-4"
+    q = "svmpl(z,0)*svmpl(z,1)/(z*conjugate(z)*(z-1)*(conjugate(z)-1))"
+    assert zero(cut(q)[0] - parse("4*zeta(3)")) and len(cut(q)) == 1
+    with pytest.raises(UnsupportedDomainError) as e:
+        cut("1/(z*conjugate(z))^2")
+    assert e.value.code == "E_DIVERGENT"
+
+
+def test_series_at_a_symbolic_letter():
+    s = sv_series(parse("svmpl(u,0,1,z)"), "u", "z", 0, "0")      # the regularised value at u = z
+    assert "svmpl(1" not in str(s)
+    L = sv_series(parse("svmpl(u,0,1,z)"), "u", "z", 0, "L")
+    w = 1e-7 * (1 + 1j)
+    got = num(parse("svmpl(u,0,1,z)"), u=at(Z0 + w))
+    l = int(round(2 * math.log(abs(w)) * 10**12))
+    assert abs(num(L, L=f"{l}/10^12") - got) < 1e-5

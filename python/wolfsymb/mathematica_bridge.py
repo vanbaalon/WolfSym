@@ -1047,7 +1047,15 @@ class Session:
         if fn == "svg_integrate":
             return _mma(sv.sv_integrate(e, z, str(a.get("wrt", "z")), zb))
         if fn == "svg_plane_integral":
-            return _mma(sv.sv_plane_integral(e, z, zb))
+            reg, coeffs = a.get("regularization") or None, bool(a.get("coefficients"))
+            if a.get("external"):
+                r = sv.sv_plane_integral_sv(e, z, E(a["external"]), zb, E(a["external_bar"]) if a.get("external_bar") else None,
+                                            reg, coeffs)
+            else:
+                r = sv.sv_plane_integral(e, z, zb, reg, coeffs)
+            return "{" + ", ".join(_mma(c) for c in r) + "}" if coeffs else _mma(r)
+        if fn == "svg_fibration":
+            return _mma(sv.sv_fibration(e, z, zb))
         raise ValueError(f"unknown hep function {fn!r}")
 
     def _cite_op(self, fn: str, a: dict) -> str:

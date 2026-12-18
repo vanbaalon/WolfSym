@@ -151,7 +151,9 @@ WSSVGConjugate::usage = "WSSVGConjugate[expr, z] is the complex conjugate of exp
 WSSVGShift::usage = "WSSVGShift[expr, z, c] rewrites SVG[w, z] in SVG[w', z - c] (c = Infinity: in SVG[w', 1/z]).";
 WSSVGSeries::usage = "WSSVGSeries[expr, {z, c, n}] expands at z = c (or Infinity) through order n in z - c and in its conjugate, with powers of L = Log[Abs[z - c]^2] (option \"Log\" -> symbol).";
 WSSVGIntegrate::usage = "WSSVGIntegrate[expr, z] is a single-valued primitive in z (PolyLogTools' cGIntegrate); WSSVGIntegrate[expr, Conjugate[z]] one in the conjugate variable.";
-WSSVGPlaneIntegral::usage = "WSSVGPlaneIntegral[expr, z] is the integral of expr over the complex plane with d^2z/Pi, d^2z = dRe[z] dIm[z] (residue theorem for single-valued primitives, Schnetz arXiv:1302.6445).";
+WSSVGPlaneIntegral::usage = "WSSVGPlaneIntegral[expr, z] is the integral of expr over the complex plane with d^2z/Pi, d^2z = dRe[z] dIm[z] (residue theorem for single-valued primitives, Schnetz arXiv:1302.6445). \"Regularization\" -> \"LogCutoff\" integrates over Abs[z - a] > eps at 0 and the singular points a and Abs[z] < 1/eps and drops the powers of Log[eps]; with \"Coefficients\" -> True the result is {finite part, coefficient of Log[eps], of Log[eps]^2, ...}.";
+WSSVGPlaneIntegralSV::usage = "WSSVGPlaneIntegralSV[expr, u, z] is the integral of expr over the complex u plane with d^2u/Pi as a function of the external point z, in SVG[w, z] with letters free of z. Options of WSSVGPlaneIntegral (\"Conjugate\" is that of u) and \"ExternalConjugate\" -> zb.";
+WSSVGFibration::usage = "WSSVGFibration[expr, z] writes SVG[{a1, ..., an}, x] with x and the letters rational in z, such as SVG[{0, 1, z/(z - 1)}, 1], in SVG[w, z] with letters free of z (exact). Option \"Conjugate\" -> zb.";
 WSGraphicalFunction::usage = "WSGraphicalFunction[{{u, v}, ...}, z] is the four-dimensional graphical function (Schnetz, arXiv:1302.6445) of a graph with external vertices 0, 1 and z; every other label is an internal vertex, integrated with d^4x/Pi^2, and an edge is 1/(x_u - x_v)^2. The result is in SVG[w, z] and Conjugate[z] (option \"Conjugate\" -> zb).";
 WSGraphicalAppend::usage = "WSGraphicalAppend[f, z] is the integral of f(x)/(x - z)^2 over d^4x/Pi^2 for f a function of z and Conjugate[z]: an edge appended to a graphical function.";
 WSPhi4Period::usage = "WSPhi4Period[{{u, v}, ...}] is the period of a primitive phi^4 graph (integer vertices), or of its 4-regular completion, when it can be constructed by graphical functions.";
@@ -403,9 +405,13 @@ etaFailure[e_Association, o_Association] := Module[{rej = Lookup[Lookup[e, "data
 
 etaAnswer[r_, o_Association] := Which[
   !AssociationQ[r], Message[WolfSymb::err, "E_SESSION", "the WolfSymb session ended"]; $Failed,
-  TrueQ[r["ok"]], mzvMap[ToExpression[r["output"], InputForm], o],
+  TrueQ[r["ok"]], mzvMap[withPath[ToExpression[r["output"], InputForm]], o],
   True, etaFailure[r["error"], o]];
-etaCall[assoc_Association, o_Association : Association[$etaOptions]] := etaAnswer[request[Join[assoc, etaFields[o]]], o];
+etaCall[assoc_Association, o_Association : Association[$etaOptions]] := With[{f = failed[Values[assoc]]},
+  If[f =!= None, f, etaAnswer[request[Join[assoc, etaFields[o]]], o]]];
+(* replies are read with WolfSymb` visible (last), also when the package was loaded inside Block[{$ContextPath}, ...] *)
+SetAttributes[withPath, HoldAll];
+withPath[e_] := Block[{$ContextPath = If[MemberQ[$ContextPath, "WolfSymb`"], $ContextPath, Append[$ContextPath, "WolfSymb`"]]}, e];
 
 (* Batches: with "OnReject" -> "Partial" or "Zero" the accepted items are computed, the refused ones become
    Failure objects or zeros. zeroOf[item] is the zero answer of one item. *)
@@ -678,8 +684,18 @@ WSGraphicalFunction[edges : {{_, _} ..}, z_, o : OptionsPattern[]] := hep["graph
 Options[WSGraphicalAppend] = {"Conjugate" -> Automatic};
 WSGraphicalAppend[f_, z_, o : OptionsPattern[]] := hep["graphical_append", <|"expr" -> exprText[f], "z" -> exprText[z], "zbar" -> svgZb[o]|>];
 WSPhi4Period[edges : {{_Integer, _Integer} ..}] := hep["phi4_period", <|"edges" -> edges|>];
-Options[WSSVGPlaneIntegral] = {"Conjugate" -> Automatic};
-WSSVGPlaneIntegral[e_, z_, o : OptionsPattern[]] := hep["svg_plane_integral", <|"expr" -> exprText[e], "z" -> exprText[z], "zbar" -> svgZb[o]|>];
+Options[WSSVGPlaneIntegral] = {"Conjugate" -> Automatic, "Regularization" -> None, "Coefficients" -> False};
+svgReg[r_] := Replace[r, {None | Automatic -> "", _ :> ToString[r]}];
+WSSVGPlaneIntegral[e_, z_, OptionsPattern[]] := hep["svg_plane_integral", <|"expr" -> exprText[e], "z" -> exprText[z],
+  "zbar" -> Replace[OptionValue["Conjugate"], {Automatic -> "", zb_ :> exprText[zb]}],
+  "regularization" -> svgReg[OptionValue["Regularization"]], "coefficients" -> TrueQ[OptionValue["Coefficients"]]|>];
+Options[WSSVGPlaneIntegralSV] = Append[Options[WSSVGPlaneIntegral], "ExternalConjugate" -> Automatic];
+WSSVGPlaneIntegralSV[e_, u_, z_, OptionsPattern[]] := hep["svg_plane_integral", <|"expr" -> exprText[e], "z" -> exprText[u], "external" -> exprText[z],
+  "zbar" -> Replace[OptionValue["Conjugate"], {Automatic -> "", zb_ :> exprText[zb]}],
+  "external_bar" -> Replace[OptionValue["ExternalConjugate"], {Automatic -> "", zb_ :> exprText[zb]}],
+  "regularization" -> svgReg[OptionValue["Regularization"]], "coefficients" -> TrueQ[OptionValue["Coefficients"]]|>];
+Options[WSSVGFibration] = {"Conjugate" -> Automatic};
+WSSVGFibration[e_, z_, o : OptionsPattern[]] := hep["svg_fibration", <|"expr" -> exprText[e], "z" -> exprText[z], "zbar" -> svgZb[o]|>];
 WSSVMap[e_] := hep["svg_map", <|"expr" -> exprText[e]|>];
 WSSVWordOrbit[w : {___Integer}] := hep["sv_word_orbit", <|"word" -> w|>];
 WSSVCanonicalWord[w : {___Integer}] := hep["sv_canonical_word", <|"word" -> w|>];
@@ -732,10 +748,14 @@ WolfSymbEtaN[word : {___Integer}, pts_List, digits_Integer : 30] :=
 WolfSymbEtaN[word : {___Integer}, pt : Except[_List], digits_Integer : 30] :=
   Module[{r = WolfSymbEtaN[{word}, {pt}, digits]}, If[ListQ[r], r[[1, 1]], r]];
 (* WolfSymb`MZV and a stale Global`MZV both travel as MZV[...] *)
-exprText[e_] := If[StringQ[e], e, StringReplace[ToString[e, InputForm], {"WolfSymb`MZV[" -> "MZV[", "Global`MZV[" -> "MZV[",
+(* a Failure (or $Failed) in an argument: the wrapper returns it instead of sending it *)
+failed[e_] := FirstCase[{e}, _Failure | $Failed, None, {0, Infinity}];
+exprText[e_] := Which[StringQ[e], e, failed[e] =!= None, failed[e], True, StringReplace[ToString[e, InputForm], {"WolfSymb`MZV[" -> "MZV[", "Global`MZV[" -> "MZV[",
   RegularExpression["(?<![A-Za-z0-9`$])(WolfSymb`)?ZetaSV\\["] -> "zetaSV[", RegularExpression["(?<![A-Za-z0-9`$])(WolfSymb`)?FWord\\["] -> "fWord[",
   RegularExpression["(?<![A-Za-z0-9`$])(WolfSymb`)?FTwo(?![A-Za-z0-9`$])"] -> "f2",
-  RegularExpression["(?<![A-Za-z0-9`$])(WolfSymb`)?SB\\["] -> "SB["}]];
+  RegularExpression["(?<![A-Za-z0-9`$])(WolfSymb`)?SB\\["] -> "SB[",
+  (* qualified names, when WolfSymb` is not on $ContextPath *)
+  RegularExpression["(?<![A-Za-z0-9`$])WolfSymb`(?=[A-Za-z])"] -> ""}]];
 WolfSymbEtaCanonical[expr_, u_Symbol : Global`u] :=
   etaCall[<|"op" -> "eta_canonical", "expr" -> exprText[expr], "var" -> SymbolName[u]|>];
 WolfSymbEtaShift[expr_, delta_, u_Symbol : Global`u] :=
@@ -865,7 +885,10 @@ send[held_Hold, strict_ : Automatic] := Module[{h, back},
 
 SetAttributes[WolfSymb, HoldAll];
 WolfSymb[s_String, "Strict" -> st_] := answer[request[<|"op" -> "eval", "input" -> s|>], {}, st];
-WolfSymb[s_String] := answer[request[<|"op" -> "eval", "input" -> s|>], {}];
+WolfSymb[s_String] := With[{h = wsCall[s]}, If[h === None, answer[request[<|"op" -> "eval", "input" -> s|>], {}], ReleaseHold[h]]];
+(* a string that is one call of a WS* function is that call *)
+wsCall[s_String] := If[!StringMatchQ[s, RegularExpression["(?s)\\s*(WolfSymb`)?WS[A-Za-z0-9]+\\s*\\[.*"]], None,
+  Replace[Quiet[withPath[ToExpression[s, InputForm, Hold]]], {h : Hold[(f_Symbol)[___]] /; Context[f] === "WolfSymb`" :> h, _ -> None}]];
 WolfSymb[e_, "Strict" -> st_] := send[Hold[e], st];
 WolfSymb[e_] := send[Hold[e]];
 
@@ -992,7 +1015,7 @@ WolfSymbFunctions[] := Select[$wfunctions, NameQ["System`" <> #[[1]]] &];
 (* WIntegrate[args] is Integrate[args] computed by WolfSymb; the arguments are evaluated first. *)
 Scan[
   With[{w = Symbol["WolfSymb`W" <> #[[1]]], m = Symbol["System`" <> #[[1]]], ws = #[[2]], name = #[[1]]},
-    w[args___] := send[Hold[m[args]]];
+    w[args___] := With[{f = failed[{args}]}, If[f =!= None, f, send[Hold[m[args]]]]];
     MessageName[w, "usage"] = "W" <> name <> "[...] is " <> name <> "[...] computed by WolfSymb (WolfSymb: " <> ws <>
       "). WolfSymbHelp[\"" <> name <> "\"] shows the WolfSymb card."] &,
   WolfSymbFunctions[]];
@@ -1025,7 +1048,7 @@ SetAttributes[WolfSymbRun, HoldAll];
 WolfSymbRun[s_String] := result[run[s]];
 WolfSymbRun[e_] := lsend[Hold[e]];
 
-call[head_String, args__] := With[{h = Symbol[head]}, lsend[Hold[h[args]]]];
+call[head_String, args__] := With[{h = Symbol[head], f = failed[{args}]}, If[f =!= None, f, lsend[Hold[h[args]]]]];
 
 WSSeries[f_, spec_List] := call["Series", f, spec];
 WSLimit[f_, rule_Rule, opts___] := call["Limit", f, rule, opts];

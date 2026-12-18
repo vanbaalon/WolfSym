@@ -47,3 +47,17 @@ TEST_CASE("svgpl: values are invariant under a change of base point", "[svgpl]")
     CHECK(v.real_d == Approx(u.real_d));
     CHECK(v.imag_d == Approx(u.imag_d));
 }
+
+TEST_CASE("svgpl: letters depending on the variable, cutoff integrals", "[svgpl]") {
+    Expr z = S("z"), u = S("u");
+    // the plane integral of Alday arXiv:2612.28047, eq. (2.8)
+    Expr i = svg_plane_integral(S("(svmpl(z,0)+svmpl(u,z)-svmpl(u,0))*svmpl(u,0)/((u-1)*conjugate(u))"), u);
+    CHECK(same(i, S("svmpl(1,0,1,z/(z-1)) - svmpl(1,z/(z-1),1,1) - 2*zeta(3)")));
+    CHECK(same(svg_fibration(i, z), S("svmpl(z,1,0,0)")));
+    // int d^2z/pi 1/|z|^2 over eps < |z| < 1/eps = -4 log(eps)
+    auto c = svg_plane_integral_cutoff(S("1/(z*conjugate(z))"), z);
+    REQUIRE(c.size() == 2);
+    CHECK(is_zero(c[0]));
+    CHECK(same(c[1], S("-4")));
+    CHECK_THROWS_AS(svg_plane_integral_cutoff(S("1/(z*conjugate(z))^2"), z), Error);
+}
