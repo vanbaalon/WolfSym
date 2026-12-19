@@ -31,6 +31,18 @@ AbortState capture_abort_state();
 void restore_abort_state(AbortState state);
 void check_abort();
 bool abort_current();
+// A host that reports aborts only when asked (LibraryLink's AbortQ, callable on the calling thread only): while the
+// scope lives, check_abort on this thread asks `poll` at most every few milliseconds and throws when it says true.
+class AbortPollScope {
+public:
+    using Poll = bool (*)(void* data);
+    AbortPollScope(Poll poll, void* data);
+    ~AbortPollScope();
+    AbortPollScope(const AbortPollScope&) = delete;
+private:
+    Poll saved_poll_;
+    void* saved_data_;
+};
 class AbortScope {
 public:
     explicit AbortScope(const AbortController& controller);

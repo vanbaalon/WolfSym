@@ -80,15 +80,24 @@ struct Raw {
     bool canonical = false;  // coefficients already in canonical rational form (RFRing)
 };
 
-// Runs `body(engine, root)` with the cheapest ring that works, refining the
-// exponent denominator when a fractional power needs it.
+struct NoSplit {};  // the parameter-linear path does not apply: take the general one
+
+// Runs `body(engine, roots)` (one root per expression of `es`, sharing their common subexpressions) with the
+// cheapest ring that works, refining the exponent denominator when a fractional power needs it. `all` supplies the
+// names that are taken. With `split` the generic expression ring is not tried (NoSplit instead).
 template <class F>
-Raw run_engine(const Expr& e, const Expr& var, const Expr& point, bool inf, long target_hint, F&& body,
-               bool learn_atoms = false) {
-    Context* ctx = e.ctx();
-    Expr L = fresh_symbol(ctx, e, "logt");
+Raw run_engine_many(const std::vector<Expr>& es, const Expr& all, const Expr& var, const Expr& point, bool inf,
+                    long target_hint, F&& body, bool learn_atoms, bool split) {
+    Context* ctx = var.ctx();
+    Expr L = fresh_symbol(ctx, all, "logt");
     long den = 1;
-    bool try_numeric = numeric_eligible(e, var, point, inf);
+    bool try_numeric = true;
+    for (const Expr& e : es) try_numeric = try_numeric && numeric_eligible(e, var, point, inf);
+    auto build = [](auto& E, const std::vector<Expr>& xs) {
+        std::vector<decltype(E.build(xs[0]))> roots;
+        for (const Expr& x : xs) roots.push_back(E.build(x));
+        return roots;
+    };
     bool try_rf = true;
     ExprSet learned;  // atoms met during RFRing attempts (cos(1) from sin(1 + t)), added to the next one
     int rf_rounds = 0;
@@ -98,9 +107,10 @@ Raw run_engine(const Expr& e, const Expr& var, const Expr& point, bool inf, long
                 try {
                     NumRing r(ctx);
                     Engine<NumRing> E(ctx, r, var, point, inf, den, target_hint * den);
-                    Raw out = body(E, E.build(e));
+                    Raw out = body(E, build(E, es));
                     out.den = den;
                     out.L = L;
+                    out.canonical = split;
                     return out;
                 } catch (NeedSymbolic&) {
                     try_numeric = false;
@@ -111,22 +121,26 @@ Raw run_engine(const Expr& e, const Expr& var, const Expr& point, bool inf, long
                     // Radicals of parameters (a^(7/2), also inside exp(...)) through the exact lift
                     // a = u^q as in together: the coefficients stay rational functions of u.
                     ExprMap<Expr> down;
-                    Expr le = lift_symbol_radicals(e, down, var);
+                    std::vector<Expr> le;
+                    for (const Expr& e : es) le.push_back(lift_symbol_radicals(e, down, var));
+                    if (split && !down.empty()) throw NoSplit{};  // a = u^q must be the same in every part
                     Expr lp = !inf && point && !down.empty() ? lift_symbol_radicals(point, down, var) : point;
                     ExprSet atoms;
-                    poly_detail::collect_gens(le, poly_detail::Mode::Rational, atoms);
+                    for (const Expr& x : le) poly_detail::collect_gens(x, poly_detail::Mode::Rational, atoms);
                     if (!inf) poly_detail::collect_gens(lp, poly_detail::Mode::Rational, atoms);
                     // Symbols and constants inside calls (a in exp(a*x)) become coefficients too.
-                    for (const Expr& x : {le, lp})
-                        if (x)
-                            for (const Expr& n : postorder(x))
-                                if (n.kind() == Kind::Symbol || n.kind() == Kind::Constant) atoms.insert(n);
+                    auto leaves = [&](const Expr& x) {
+                        for (const Expr& n : postorder(x))
+                            if (n.kind() == Kind::Symbol || n.kind() == Kind::Constant) atoms.insert(n);
+                    };
+                    for (const Expr& x : le) leaves(x);
+                    if (lp) leaves(lp);
                     atoms.erase(var);
                     for (const Expr& g : learned) atoms.insert(g);
                     RFRing r(ctx, L, atoms);
                     r.strict = !learned.empty();
                     Engine<RFRing> E(ctx, r, var, lp, inf, den, target_hint * den);
-                    Raw out = body(E, E.build(le));
+                    Raw out = body(E, build(E, le));
                     if (!down.empty()) {
                         for (Expr& c : out.coeffs) c = substitute(c, down);
                         if (out.pre) out.pre = substitute(out.pre, down);
@@ -148,9 +162,10 @@ Raw run_engine(const Expr& e, const Expr& var, const Expr& point, bool inf, long
                     else { --attempt; continue; }
                 }
             }
+            if (split) throw NoSplit{};
             ExprRing r(ctx, L);
             Engine<ExprRing> E(ctx, r, var, point, inf, den, target_hint * den);
-            Raw out = body(E, E.build(e));
+            Raw out = body(E, build(E, es));
             out.den = den;
             out.L = L;
             return out;
@@ -160,6 +175,135 @@ Raw run_engine(const Expr& e, const Expr& var, const Expr& point, bool inf, long
     }
     throw UnsupportedDomainError("series: exponent denominators grew too large");
 }
+
+template <class F>
+Raw run_engine(const Expr& e, const Expr& var, const Expr& point, bool inf, long target_hint, F&& body,
+               bool learn_atoms = false) {
+    return run_engine_many({e}, e, var, point, inf, target_hint,
+                           [&](auto& E, auto roots) { return body(E, roots[0]); }, learn_atoms, false);
+}
+
+// ---------------------------------------------------------------- parameters that enter polynomially
+
+// e = sum_m m h_m: the m are distinct monomials in parameters (symbols, or undefined functions such as c[3]) that
+// occur only as polynomial factors, never under a denominator, a power of a sum or a function. An ansatz with
+// hundreds of unknowns then needs a coefficient ring in the few remaining symbols only.
+constexpr size_t kSplitParameters = 4;  // fewer parameters go through the common ring
+
+class ParameterSplit {
+public:
+    ParameterSplit(const Expr& e, const Expr& var, const Expr& point) : ctx_(e.ctx()) {
+        ExprSet gens;
+        poly_detail::collect_gens(e, poly_detail::Mode::Rational, gens);
+        for (const Expr& g : gens) {
+            bool plain = g.kind() == Kind::Symbol ||
+                         (g.kind() == Kind::Call && as<CallNode>(g).head->builtin == Builtin::None &&
+                          !as<CallNode>(g).head->is_derivative());
+            if (plain && !depends_on(g, var)) params_.insert(g);
+        }
+        if (params_.size() < kSplitParameters) return;
+        // Not inside another atom (exp(a x), a^(1/2), f(a)) nor in the expansion point.
+        for (const Expr& g : gens)
+            for (const Expr& n : postorder(g))
+                if (n != g) params_.erase(n);
+        if (point)
+            for (const Expr& n : postorder(point)) params_.erase(n);
+        if (params_.size() < kSplitParameters) return;
+        std::vector<Expr> nodes = postorder(e);
+        for (const Expr& n : nodes) {
+            if (params_.count(n)) continue;
+            if (n.kind() == Kind::Pow) {
+                if (!monomial(n)) demote(n);
+            } else if (n.kind() == Kind::Mul) {
+                // At most one factor may be a sum in the parameters: keep the one with the most of them.
+                std::vector<std::pair<long, Expr>> sums;
+                for (const Expr& f : as<MulNode>(n).factors)
+                    if (!monomial(f))
+                        if (long c = count(f)) sums.push_back({c, f});
+                if (sums.size() < 2) continue;
+                auto keep = std::max_element(sums.begin(), sums.end(),
+                                             [](auto& a, auto& b) { return a.first < b.first; });
+                for (auto it = sums.begin(); it != sums.end(); ++it)
+                    if (it != keep) demote(it->second);
+            }
+        }
+        dep_.clear();
+        if (params_.size() < kSplitParameters) return;
+        collect(e, ctx_->one(), ctx_->one());
+        ok_ = parts_.size() >= kSplitParameters;
+    }
+    explicit operator bool() const { return ok_; }
+    std::vector<std::pair<Expr, Expr>> parts() const {  // (monomial, cofactor)
+        std::vector<std::pair<Expr, Expr>> out;
+        for (const Expr& m : order_) out.push_back({m, add(ctx_, parts_.at(m))});
+        return out;
+    }
+
+private:
+    // a parameter or a positive integer power of one
+    bool monomial(const Expr& f) const {
+        if (params_.count(f)) return true;
+        if (f.kind() != Kind::Pow) return false;
+        auto& p = as<PowNode>(f);
+        return params_.count(p.base) && is_integer_number(p.exp) && num_of(p.exp).is_positive_real();
+    }
+    long count(const Expr& e) const {
+        long c = 0;
+        for (const Expr& n : postorder(e)) c += params_.count(n);
+        return c;
+    }
+    void demote(const Expr& e) {
+        for (const Expr& n : postorder(e)) params_.erase(n);
+    }
+    bool depends(const Expr& e) {
+        auto it = dep_.find(e);
+        if (it != dep_.end()) return it->second;
+        bool d = params_.count(e) > 0;
+        if (!d && (e.kind() == Kind::Add || e.kind() == Kind::Mul || e.kind() == Kind::Pow))
+            for (const Expr& k : children(e))
+                if (depends(k)) { d = true; break; }
+        dep_.emplace(e, d);
+        return d;
+    }
+    // Adds m * h * e, where m is a monomial in the parameters and h is free of them.
+    void collect(const Expr& e, const Expr& m, const Expr& h) {
+        check_deadline();
+        if (!depends(e)) return put(m, mul(h, e));
+        if (monomial(e)) return put(mul(m, e), h);
+        if (e.kind() == Kind::Add) {
+            auto& a = as<AddNode>(e);
+            if (!a.constant.is_zero()) put(m, scale(a.constant, h));
+            for (size_t i = 0; i < a.terms.size(); ++i)
+                collect(a.terms[i], m, a.coeffs[i].is_one() ? h : scale(a.coeffs[i], h));
+            return;
+        }
+        if (e.kind() != Kind::Mul) throw NoSplit{};
+        auto& p = as<MulNode>(e);
+        std::vector<Expr> ms{m}, hs{number(ctx_, p.coeff), h};
+        Expr sum;
+        for (const Expr& f : p.factors) {
+            if (!depends(f)) hs.push_back(f);
+            else if (monomial(f)) ms.push_back(f);
+            else if (sum) throw NoSplit{};
+            else sum = f;
+        }
+        Expr mm = mul(ctx_, ms), hh = mul(ctx_, hs);
+        if (sum) collect(sum, mm, hh);
+        else put(mm, hh);
+    }
+    void put(const Expr& m, const Expr& h) {
+        auto [it, fresh] = parts_.try_emplace(m);
+        if (fresh) order_.push_back(m);
+        it->second.push_back(h);
+    }
+
+    Context* ctx_;
+    ExprSet params_;
+    ExprMap<bool> dep_;
+    ExprMap<std::vector<Expr>> parts_;
+    std::vector<Expr> order_;
+    bool ok_ = false;
+};
 
 Expr log_t_expr(Context* ctx, const Expr& var, const Expr& point, bool inf) {
     if (!inf && g_series_side < 0) return call(ctx->builtin(Builtin::Log), {sub(point, var)}, ctx);
@@ -388,6 +532,45 @@ SeriesResult series_impl(const Expr& e, const Expr& var, const Expr& point, bool
     }
     long hint = floor_index(order, 1) + 1;
     long end = 0;
+    if (fast_path) {
+        try {
+            if (ParameterSplit split{e, var, at_infinity ? Expr() : point}) {
+                auto parts = split.parts();
+                std::vector<Expr> hs;
+                for (auto& p : parts) hs.push_back(p.second);
+                Raw raw = run_engine_many(hs, e, var, point, at_infinity, hint, [&](auto& E, auto roots) -> Raw {
+                    using T = typename std::decay_t<decltype(E)>::T;
+                    using Ring = std::decay_t<decltype(E.r)>;
+                    if constexpr (std::is_same_v<Ring, ExprRing>) {
+                        throw NoSplit{};
+                    } else {
+                        end = floor_index(order, E.den) + 1;
+                        Raw out;
+                        out.lo = end;
+                        for (auto* root : roots) {
+                            if (!is_one(root->pre)) throw NoSplit{};
+                            root->ensure(end);
+                            out.lo = std::min(out.lo, root->lo);
+                        }
+                        E.r.finalizing = true;
+                        for (long k = out.lo; k < end; ++k) {
+                            std::vector<std::pair<Expr, T>> vals;
+                            for (size_t i = 0; i < roots.size(); ++i) vals.push_back({parts[i].first, roots[i]->at(k)});
+                            out.coeffs.push_back(E.r.combine(vals));
+                        }
+                        return out;
+                    }
+                }, true, true);
+                return make_result(raw, var, point, at_infinity, end);
+            }
+        } catch (const NoSplit&) {
+        } catch (const TimeBudgetExceeded&) {
+            throw;
+        } catch (const OperationAborted&) {
+            throw;
+        } catch (const Error&) {  // the general path gives the result or the error message
+        }
+    }
     Raw raw = run_engine(e, var, point, at_infinity, hint, [&](auto& E, auto* root) {
         end = floor_index(order, E.den) + 1;
         root->ensure(end);

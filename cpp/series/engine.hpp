@@ -74,6 +74,13 @@ public:
     mutable bool finalizing = false;
     Expr to_expr(const T& a) const { return number(ctx, a); }
     T log_t() const { throw NeedSymbolic{}; }
+    // sum_i m_i v_i for distinct monomials m_i in parameters that the ring does not contain.
+    Expr combine(const std::vector<std::pair<Expr, T>>& parts) const {
+        std::vector<Expr> ts;
+        for (auto& [m, v] : parts)
+            if (!v.is_zero()) ts.push_back(wolfsymb::scale(v, m));
+        return wolfsymb::add(ctx, ts);
+    }
 };
 
 // Zero test for a coefficient that together() calls nonzero but whose constant atoms
@@ -96,6 +103,8 @@ inline bool has_imaginary(const Expr& e) {
 inline bool has_closed_atoms(const Expr& a) {
     for (const Expr& n : postorder(a)) {
         if (n.kind() == Kind::Constant) return true;
+        // c(7) with an undefined c is a parameter like c7, not a number that could be zero
+        if (n.kind() == Kind::Call && as<CallNode>(n).head->builtin == Builtin::None) continue;
         if ((n.kind() == Kind::Call || (n.kind() == Kind::Pow && !is_integer_number(as<PowNode>(n).exp))) &&
             free_symbols(n).empty())
             return true;
@@ -333,6 +342,51 @@ public:
         return expand(r);
     }
     T log_t() const { return make(RF{space_->gen(space_->index(L)), space_->one()}); }
+    // sum_i m_i n_i/d_i for distinct monomials m_i in parameters outside the space, as the canonical fraction of the
+    // larger space. With D = lcm(d_i) the numerator sum_i m_i n_i D/d_i is already coprime to D: a prime power p^a
+    // dividing D exactly divides some d_i exactly, and that n_i D/d_i has no factor p. No gcd with the parameters.
+    Expr combine(const std::vector<std::pair<Expr, T>>& parts) const {
+        std::vector<MP> dens;  // the distinct denominators, usually few
+        auto same = [&](const MP& a, const MP& b) { return fmpq_mpoly_equal(a.get(), b.get(), space_->ctx()) != 0; };
+        std::vector<size_t> which(parts.size(), 0);
+        for (size_t i = 0; i < parts.size(); ++i) {
+            const T& v = parts[i].second;
+            if (!v) continue;
+            size_t j = 0;
+            while (j < dens.size() && !same(dens[j], v->d)) ++j;
+            if (j == dens.size()) dens.push_back(v->d);
+            which[i] = j;
+        }
+        if (dens.empty()) return ctx->zero();
+        RF D{space_->one(), space_->one()};  // the lcm as the reduced denominator: normalised like every other one
+        for (const MP& d : dens) {
+            MP g(space_->ctx());
+            if (!fmpq_mpoly_gcd(g.get(), D.d.get(), d.get(), space_->ctx()))
+                throw UnsupportedDomainError("polynomial gcd failed (exponents too large)");
+            D = conv_->canonicalize(RF{space_->one(), D.d * d.exact_div(g)});
+        }
+        std::vector<MP> cof;
+        for (const MP& d : dens) cof.push_back(D.d.exact_div(d));
+        std::vector<Expr> ts;
+        for (size_t i = 0; i < parts.size(); ++i) {
+            if (!parts[i].second) continue;
+            check_deadline();
+            const Expr& m = parts[i].first;
+            const MP& q = cof[which[i]];
+            Expr n = space_->to_expr(q.is_one() ? parts[i].second->n : space_->reduce(parts[i].second->n * q));
+            if (n.kind() == Kind::Add) {
+                auto& a = as<AddNode>(n);
+                if (!a.constant.is_zero()) ts.push_back(wolfsymb::scale(a.constant, m));
+                for (size_t k = 0; k < a.terms.size(); ++k)
+                    ts.push_back(wolfsymb::scale(a.coeffs[k], wolfsymb::mul(m, a.terms[k])));
+            } else {
+                ts.push_back(wolfsymb::mul(m, n));
+            }
+        }
+        Expr n = wolfsymb::add(ctx, ts);
+        if (D.d.is_one()) return n;
+        return wolfsymb::mul(n, pow(space_->to_expr(D.d), ctx->minus_one()));
+    }
 
 private:
     using MP = poly_detail::MP;

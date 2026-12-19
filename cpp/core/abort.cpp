@@ -9,6 +9,16 @@ thread_local AbortState state;
 std::atomic<bool> g_pause{false};
 std::atomic<int> g_paused{0};
 std::atomic<PauseWaitHook> g_hook{nullptr};
+thread_local AbortPollScope::Poll t_poll = nullptr;
+thread_local void* t_poll_data = nullptr;
+thread_local std::chrono::steady_clock::time_point t_poll_next;
+
+bool host_abort() {
+    auto now = std::chrono::steady_clock::now();
+    if (now < t_poll_next) return false;
+    t_poll_next = now + std::chrono::milliseconds(10);
+    return t_poll(t_poll_data);
+}
 
 bool aborted_now() {
     for (const auto& flag : state)
@@ -40,12 +50,25 @@ void check_abort() {
     pause_point();
     for (const auto& flag : state)
         if (flag->load(std::memory_order_relaxed)) throw OperationAborted("calculation aborted; session context retained");
+    if (t_poll && host_abort()) {
+        t_poll_next = {};  // a handler that swallowed the exception meets it again at the next check
+        throw OperationAborted("calculation aborted by the host");
+    }
 }
 bool abort_current() {
     if (state.empty()) return false;
     state.back()->store(true, std::memory_order_relaxed);
     check_abort();
     return true;
+}
+AbortPollScope::AbortPollScope(Poll poll, void* data) : saved_poll_(t_poll), saved_data_(t_poll_data) {
+    t_poll = poll;
+    t_poll_data = data;
+    t_poll_next = {};
+}
+AbortPollScope::~AbortPollScope() {
+    t_poll = saved_poll_;
+    t_poll_data = saved_data_;
 }
 AbortScope::AbortScope(const AbortController& controller)
     : owner_(std::this_thread::get_id()), depth_(state.size()), flag_(controller.flag()) {

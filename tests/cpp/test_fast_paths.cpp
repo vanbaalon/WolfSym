@@ -6,6 +6,7 @@
 #include <random>
 #include <string>
 
+#include "core/deadline.hpp"
 #include "expr/expr.hpp"
 #include "expr/ops.hpp"
 #include "io/lower.hpp"
@@ -231,4 +232,57 @@ TEST_CASE("factor of a product: one factor at a time agrees with the expanded pr
     REQUIRE(factor(p) == factor(expand(p)));
     REQUIRE(factor(S("(x^2 - 1)^3*(x + 1)")) == S("(x - 1)^3*(x + 1)^4"));
     REQUIRE(factor(S("-2*(y - x)*(x - y)^2")) == factor(expand(S("-2*(y - x)*(x - y)^2"))));
+}
+
+TEST_CASE("series linear in many parameters equals the series in the common ring", "[series][fast]") {
+    Context* c = Context::default_context();
+    ReadOptions o;
+    o.ctx = c;
+    auto P = [&](const std::string& t) { return parse_text(t, "surface", o); };
+    Expr x = symbol(c, "x");
+    struct Case { const char *f, *at; long n; };
+    const Case cases[] = {
+        // an ansatz over one power, as separate terms and over a common factor
+        {"c1*(x^2 + 3*x*y - y^2)/(-x-y)^6 + c2*(x^3-7*y)/(-x-y)^6 + c3*x*y/(x+y)^2 + c4*(x-1)^2/y + c5/(1-x)^3", "1", 5},
+        {"(c1*x^2 + c2*x*y + c3*y^2 + c4*(x+y)^2 + c5)/(x*(x+y)^3*(x-y))", "0", 4},
+        {"(c1*x^2 + c2*x*y + c3*y^2 + c4*(x+y)^2 + c5 + 7)/(x^2 - y^2)^3", "y", 2},
+        // quadratic monomials, a parameter in a denominator, i, different denominators that cancel
+        {"c1*c2*x/(x+y) + c1^2*(x+i*y)/(x-y) + c3*c4/(1+c5*x) + c2*c3*x^2 + c4/(x+i*y) + 2/3", "0", 4},
+        {"(c1 + c2*x)*(c3 + c4*x + c5*x^2)/(x+y)", "0", 4},
+        {"c1/(y+1) + c2*x/(2*y+2) + c3/(y^2-1) + c4*x/(3-3*y) + c5*(1/(y+1) - 1/(y-1))", "0", 2},
+        // functions, log t, constants, a radical, an atom that contains a parameter, undefined functions
+        {"c1*exp(x*y) + c2*sin(x)/x^2 + c3*log(x)*x + c4*log(x+y) + c5*pi/(x-1)", "0", 4},
+        {"c1*(1+x)^(1/2) + c2*(x+y)^(1/2) + c3*x + c4*y^(1/2) + c5", "0", 3},
+        {"c1*exp(c5*x) + c2*x + c3*x^2 + c4*c5/(1-x) + c6*x/y", "0", 3},
+        {"c(1)*x/(x+y) + c(2)*x^2/(x+y) + c(3)/(x+y) + c(4)*c(1)/x + f(y)*c(5)", "0", 3},
+        {"c1*x^(1/2) + c2*x + c3/(1+x^(1/3)) + c4 + c5*y*x", "0", 2},
+        {"c1 + c2*x + c3*x^2 + c4*x^9 + c5*x^10", "0", 3},
+        {"c1*x^5 + c2*x^6 + c3*x^7 + c4*x^8 + c5*x^9", "0", 3},
+        {"c1/x + c2/(x+y) + c3*x/(x^2+1) + c4*x^2/(x-3) + c5/(x+y)^2", "oo", 5},
+    };
+    for (const Case& k : cases) {
+        INFO(k.f << " at " << k.at);
+        bool inf = std::string(k.at) == "oo";
+        Expr e = P(k.f), at = inf ? c->zero() : P(k.at);
+        SeriesResult a = series(e, x, at, inf, Num(k.n)), b = series_lazy(e, x, at, inf, Num(k.n));
+        REQUIRE(a.start == b.start);
+        REQUIRE(a.end == b.end);
+        REQUIRE(a.den == b.den);
+        REQUIRE(a.prefactor == b.prefactor);
+        REQUIRE(a.coeffs.size() == b.coeffs.size());
+        for (size_t i = 0; i < a.coeffs.size(); ++i) REQUIRE(a.coeffs[i] == b.coeffs[i]);
+    }
+    // c(1) is a parameter like c1, also in a denominator
+    Expr u = P("1/(c(1) + c(2)*x)"), w = P("1/(c1 + c2*x)");
+    ExprMap<Expr> names{{P("c1"), P("c(1)")}, {P("c2"), P("c(2)")}};
+    SeriesResult su = series(u, x, c->zero(), false, Num(3)), sw = series(w, x, c->zero(), false, Num(3));
+    REQUIRE(su.coeffs.size() == sw.coeffs.size());
+    for (size_t i = 0; i < su.coeffs.size(); ++i) REQUIRE(su.coeffs[i] == substitute(sw.coeffs[i], names));
+    // 1000 unknowns: far out of reach when they are ring variables
+    std::string big;
+    for (int i = 1; i <= 1000; ++i)
+        big += (i > 1 ? "+" : "") + std::string("k") + std::to_string(i) + "*(x^3 + " + std::to_string(i) + "*x*y^2)/(-x-y)^6";
+    ScopedDeadline limit(20);
+    SeriesResult s = series(P(big), x, c->one(), false, Num(6));
+    REQUIRE(together(sub(coeff(s.coeffs[0], P("k7")), P("(1+7*y^2)/(1+y)^6"))) == c->zero());
 }

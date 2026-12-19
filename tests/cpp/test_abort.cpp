@@ -78,3 +78,21 @@ TEST_CASE("targeted abort does not affect an unrelated operation thread", "[abor
     one.join(); two.join();
     REQUIRE(aborted.load()); REQUIRE(unaffected.load());
 }
+
+TEST_CASE("a host that only answers questions can abort through AbortPollScope", "[abort]") {
+    int asked = 0;
+    bool stop = false;
+    struct Host { int* asked; bool* stop; } host{&asked, &stop};
+    {
+        AbortPollScope poll([](void* d) { auto* h = static_cast<Host*>(d); ++*h->asked; return *h->stop; }, &host);
+        REQUIRE_NOTHROW(check_deadline());
+        REQUIRE(asked == 1);
+        for (int i = 0; i < 1000; ++i) check_deadline();
+        REQUIRE(asked < 1000);  // throttled
+        stop = true;
+        auto spin = [] { for (;;) check_deadline(); };
+        REQUIRE_THROWS_AS(spin(), OperationAborted);
+        REQUIRE_THROWS_AS(check_deadline(), OperationAborted);  // at once again after a handler swallowed it
+    }
+    REQUIRE_NOTHROW(check_deadline());
+}

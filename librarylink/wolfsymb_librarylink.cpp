@@ -3,9 +3,10 @@
 // wolfsymb_run(text) evaluates Mathematica InputForm through the kernel
 // entry point (Series, Limit, Expand, Together, Cancel, Factor, D, N,
 // Normal, SeriesCoefficient) and returns InputForm text; errors come back as
-// $Failed["WolfSymb", code, message]. wolfsymb_version() returns the version.
+// $Failed["WolfSymb", code, message], an abort as $Aborted. wolfsymb_version() returns the version.
 #include <string>
 
+#include "core/abort.hpp"
 #include "core/error.hpp"
 #include "io/kernel.hpp"
 #include "io/series_io.hpp"
@@ -65,9 +66,13 @@ DLLEXPORT int wolfsymb_run(WolframLibraryData lib, mint argc, MArgument* args, M
     std::string text(in);
     lib->UTF8String_disown(in);
     try {
+        // The Abort key and TimeConstrained: the kernel only reports them when asked, on this thread.
+        AbortPollScope poll([](void* d) { return static_cast<WolframLibraryData>(d)->AbortQ() != 0; }, lib);
         ReadOptions o;
         o.ctx = Context::default_context();
         g_result = format(run_text(text, "mathematica", o));
+    } catch (const OperationAborted&) {
+        g_result = "$Aborted";
     } catch (const Error& e) {
         g_result = "$Failed[\"WolfSymb\", " + quote(e.code()) + ", " + quote(e.what()) + "]";
     } catch (const std::exception& e) {

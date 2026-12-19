@@ -275,6 +275,8 @@ WSSVHPL[{0, 1}, z]          (* HPL[{0, 1}, z] + HPL[{1, 0}, Conjugate[z]] + Log[
 - The LibraryLink functions `WSSeries`, `WSLimit`, `WSTogether`, `WSCancel`, `WSFactor`, `WSExpand`, `WSD`
   and `WolfSymbRun` call the C++ kernel directly, without Python (library `WolfSymbLink`, CMake preset
   `librarylink`; see [builds](builds.md)).
+  The Abort key and `TimeConstrained` stop them. `WSSeries` of an ansatz that is polynomial in its unknowns
+  (`Sum[c[i] f[i], ...]`) takes a time linear in their number: only the cofactors are expanded.
 - `mathematica/TestWolfSymb.wl` is the package's test file (run it in a kernel).
 
 ## Numerical integration subset
