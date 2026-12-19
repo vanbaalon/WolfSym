@@ -895,6 +895,34 @@ private:
         throw ParseError("Mathematica input: " + m + " at offset " + std::to_string(toks_[p_].pos));
     }
 
+    // the name of the Greek letter (as \[Name]), pi or infinity written as a UTF-8 character at i, else ""
+    std::string raw_letter(size_t i) const {
+        static const std::map<std::string, std::string> table = [] {
+            std::map<std::string, std::string> t{{"\u03C0", "Pi"}, {"\u221E", "Infinity"}};
+            static const char* code[][2] = {
+                {"Alpha", "\u03B1"}, {"Beta", "\u03B2"}, {"Gamma", "\u03B3"}, {"Delta", "\u03B4"}, {"Epsilon", "\u03F5"},
+                {"CurlyEpsilon", "\u03B5"}, {"Zeta", "\u03B6"}, {"Eta", "\u03B7"}, {"Theta", "\u03B8"}, {"CurlyTheta", "\u03D1"},
+                {"Iota", "\u03B9"}, {"Kappa", "\u03BA"}, {"CurlyKappa", "\u03F0"}, {"Lambda", "\u03BB"}, {"Mu", "\u03BC"}, {"Nu", "\u03BD"},
+                {"Xi", "\u03BE"}, {"Omicron", "\u03BF"}, {"CurlyPi", "\u03D6"}, {"Rho", "\u03C1"}, {"CurlyRho", "\u03F1"},
+                {"FinalSigma", "\u03C2"}, {"Sigma", "\u03C3"}, {"Tau", "\u03C4"}, {"Upsilon", "\u03C5"}, {"Phi", "\u03D5"},
+                {"CurlyPhi", "\u03C6"}, {"Chi", "\u03C7"}, {"Psi", "\u03C8"}, {"Omega", "\u03C9"},
+                {"CapitalAlpha", "\u0391"}, {"CapitalBeta", "\u0392"}, {"CapitalGamma", "\u0393"}, {"CapitalDelta", "\u0394"},
+                {"CapitalEpsilon", "\u0395"}, {"CapitalZeta", "\u0396"}, {"CapitalEta", "\u0397"}, {"CapitalTheta", "\u0398"},
+                {"CapitalIota", "\u0399"}, {"CapitalKappa", "\u039A"}, {"CapitalLambda", "\u039B"}, {"CapitalMu", "\u039C"},
+                {"CapitalNu", "\u039D"}, {"CapitalXi", "\u039E"}, {"CapitalOmicron", "\u039F"}, {"CapitalPi", "\u03A0"},
+                {"CapitalRho", "\u03A1"}, {"CapitalSigma", "\u03A3"}, {"CapitalTau", "\u03A4"}, {"CapitalUpsilon", "\u03A5"},
+                {"CapitalPhi", "\u03A6"}, {"CapitalChi", "\u03A7"}, {"CapitalPsi", "\u03A8"}, {"CapitalOmega", "\u03A9"}};
+            for (auto& [name, mma] : greek_names())
+                for (auto& c : code)
+                    if (mma == "\\[" + std::string(c[0]) + "]") t.emplace(c[1], name);
+            return t;
+        }();
+        unsigned char c = (unsigned char)in_[i];
+        if (c < 0x80) return "";
+        auto it = table.find(in_.substr(i, c >= 0xE0 ? 3 : 2));
+        return it == table.end() ? "" : it->second;
+    }
+
     void lex() {
         size_t i = 0, n = in_.size();
         while (true) {
@@ -939,11 +967,16 @@ private:
                 i += in_[i] == '\\' ? 16 : 3;
                 continue;
             }
-            if (std::isalpha((unsigned char)c) || c == '$' || (c == '\\' && i + 1 < n && in_[i + 1] == '[')) {
+            // ASCII only: in a UTF-8 locale isalpha accepts the first byte of a longer character
+            auto ascii_alnum = [&](size_t k) { return (unsigned char)in_[k] < 0x80 && std::isalnum((unsigned char)in_[k]); };
+            if (ascii_alnum(i) || c == '$' || (c == '\\' && i + 1 < n && in_[i + 1] == '[') || !raw_letter(i).empty()) {
                 std::string name;
                 while (i < n) {
-                    if (std::isalnum((unsigned char)in_[i]) || in_[i] == '$' || in_[i] == '`') {
+                    if (ascii_alnum(i) || in_[i] == '$' || in_[i] == '`') {
                         name += in_[i++];
+                    } else if (std::string raw = raw_letter(i); !raw.empty()) {  // InputForm writes the letters themselves
+                        name += raw;
+                        i += (unsigned char)in_[i] >= 0xE0 ? 3 : 2;
                     } else if (in_[i] == '\\' && i + 1 < n && in_[i + 1] == '[') {
                         size_t close = in_.find(']', i);
                         if (close == std::string::npos) throw ParseError("unterminated named character at offset " + std::to_string(i));
@@ -986,7 +1019,9 @@ private:
                 ++i;
                 continue;
             }
-            throw ParseError(std::string("Mathematica input: unsupported character '") + c + "' at offset " + std::to_string(i));
+            size_t len = 1;  // the whole UTF-8 character
+            while (i + len < n && ((unsigned char)in_[i + len] & 0xC0) == 0x80) ++len;
+            throw ParseError("Mathematica input: unsupported character '" + in_.substr(i, len) + "' at offset " + std::to_string(i));
         }
         toks_.push_back({K::End, "", n});
     }

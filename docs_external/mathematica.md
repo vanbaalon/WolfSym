@@ -246,6 +246,10 @@ WSSVHPL[{0, 1}, z]          (* HPL[{0, 1}, z] + HPL[{1, 0}, Conjugate[z]] + Log[
   and the single-valued map `WSSVMap`.
 - Graphical functions in four dimensions: `WSGraphicalFunction[edges, z]`, `WSGraphicalAppend[f, z]`; periods of
   phi^4 graphs `WSPhi4Period[edges]`.
+- Symbols come back as the same Mathematica symbols, whatever their names: `eta` and `\[Eta]` are different, `pi`,
+  `true`, `inf` are ordinary symbols, `Module` variables and other contexts are allowed. As function heads the names
+  of WolfSymb functions keep their meaning (`eta[u, 2]`, `gamma[x]`). In strings sent to WolfSymb (`WolfSymb["..."]`)
+  the rules of the script language hold: `eta` is the letter, `pi` the number.
 - `a \[TensorProduct] b` is read as `TensorProduct[a, b]`. InputForm writes the operator as the private-use
   character U+F3DA, which most terminals and editors show as a blank: text exported from a notebook and read by
   another program then looks like `a b` and can silently become `Times[a, b]`. Use `FullForm` (or

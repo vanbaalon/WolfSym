@@ -466,9 +466,9 @@ WolfSymbEtaTaylorArray[items : {{_List, _Integer, _Integer} ..}, opts : OptionsP
 laurentAssoc[r_, o_, extra_ : <||>] := If[ListQ[r] && Length[r] == 2,
   Join[<|"Valuation" -> r[[1]], "Coefficients" -> r[[2]], "IndexOrder" -> o["IndexOrder"], "MZV" -> $mzvConvention|>, extra], r];
 WolfSymbEtaLaurent[expr_, n_Integer, u_Symbol : Global`u, opts : OptionsPattern[]] := With[{o = etaOpts[WolfSymbEtaLaurent, {opts}]},
-  laurentAssoc[etaCall[<|"op" -> "eta_laurent", "expr" -> exprText[expr], "order" -> n, "var" -> SymbolName[u]|>, o], o]];
+  laurentAssoc[etaCall[<|"op" -> "eta_laurent", "expr" -> exprText[expr], "order" -> n, "var" -> exprText[u]|>, o], o]];
 WolfSymbEtaDepthPlan[expr_, n_Integer, u_Symbol : Global`u, opts : OptionsPattern[]] :=
-  etaCall[<|"op" -> "eta_plan", "expr" -> exprText[expr], "order" -> n, "var" -> SymbolName[u]|>, etaOpts[WolfSymbEtaDepthPlan, {opts}]];
+  etaCall[<|"op" -> "eta_plan", "expr" -> exprText[expr], "order" -> n, "var" -> exprText[u]|>, etaOpts[WolfSymbEtaDepthPlan, {opts}]];
 WolfSymbZhukovsky[series : {{_Integer, _List} ..}, kmax_Integer, opts : OptionsPattern[]] := With[{o = etaOpts[WolfSymbZhukovsky, {opts}]},
   Replace[etaCall[<|"op" -> "eta_zhukovsky", "series" -> ({#[[1]], exprText /@ #[[2]]} & /@ series), "kmax" -> kmax|>, o],
     r_List :> (laurentAssoc[#, o] & /@ r)]];
@@ -783,7 +783,32 @@ WolfSymbEtaN[word : {___Integer}, pt : Except[_List], digits_Integer : 30] :=
 (* WolfSymb`MZV and a stale Global`MZV both travel as MZV[...] *)
 (* a Failure (or $Failed) in an argument: the wrapper returns it instead of sending it *)
 failed[e_] := FirstCase[{e}, _Failure | $Failed, None, {0, Infinity}];
-exprText[e_] := Which[StringQ[e], e, failed[e] =!= None, failed[e], True, StringReplace[ToString[e, InputForm], {"WolfSymb`MZV[" -> "MZV[", "Global`MZV[" -> "MZV[",
+(* Symbols that WolfSymb would read as something else (Greek names are the Greek letters, pi, true, false, inf ...) or cannot read
+   (Module variables, other contexts, letters that are not ASCII) travel as wsSym<hexadecimal code of the full name> and come back
+   as the same symbol. Function heads keep their names: eta[u, 2], gamma[x] are WolfSymb functions. *)
+$greek = {"alpha", "beta", "gamma", "delta", "epsilon", "zeta", "eta", "theta", "iota", "kappa", "lambda", "mu", "nu", "xi", "omicron", "rho", "sigma",
+  "tau", "upsilon", "phi", "chi", "psi", "omega"};
+$greek = Join[$greek, Capitalize /@ $greek];
+$ownMeaning = {"pi", "true", "false", "inf", "oo", "f2", "fWord", "zetaSV"};
+$reservedNames = AssociationThread[Join[$greek, $ownMeaning] -> True];
+SetAttributes[{plainName, reservedName, encodeName}, HoldAll];
+plainName[s_Symbol] := MemberQ[{"System`", "WolfSymb`"}, Context[s]] || validName[s];
+reservedName[s_Symbol] := KeyExistsQ[$reservedNames, SymbolName[Unevaluated[s]]] && Context[s] =!= "WolfSymb`";
+encodeName[s_Symbol] := Symbol["WolfSymb`wsSym" <> StringJoin[IntegerString[ToCharacterCode[Context[s] <> SymbolName[Unevaluated[s]]], 16, 4]]];
+encodeSymbols[e_] := Module[{all = DeleteDuplicates@Cases[{e}, s_Symbol :> Hold[s], Infinity, Heads -> True], bad, own},
+  bad = Select[all, Function[h, Replace[h, Hold[s_] :> ! plainName[s]]]];
+  own = Select[Complement[all, bad], Function[h, Replace[h, Hold[s_] :> reservedName[s]]]];
+  If[bad === {} && own === {}, e,
+    Replace[e, Replace[own, Hold[s_] :> (HoldPattern[s] -> encodeName[s]), {1}], {0, Infinity}] /.
+      Replace[bad, Hold[s_] :> (HoldPattern[s] -> encodeName[s]), {1}]]];
+decodeNames[t_String] := If[StringContainsQ[t, "wsSym"], StringReplace[t, RegularExpression["(?:WolfSymb`)?wsSym((?:[0-9a-f]{4})+)"] :>
+  FromCharacterCode[FromDigits[#, 16] & /@ StringPartition["$1", 4]]], t];
+decodeNames[x_] := x;
+decodeReply[r_Association] := Module[{q = r},
+  If[StringQ[q["output"]], q["output"] = decodeNames[q["output"]]];
+  If[AssociationQ[q["error"]], q["error"] = Map[decodeNames, q["error"]]]; q];
+decodeReply[r_] := r;
+exprText[e_] := Which[StringQ[e], e, failed[e] =!= None, failed[e], True, StringReplace[ToString[encodeSymbols[e], InputForm], {"WolfSymb`MZV[" -> "MZV[", "Global`MZV[" -> "MZV[",
   RegularExpression["(?<![A-Za-z0-9`$])(WolfSymb`)?ZetaSV\\["] -> "zetaSV[", RegularExpression["(?<![A-Za-z0-9`$])(WolfSymb`)?FWord\\["] -> "fWord[",
   RegularExpression["(?<![A-Za-z0-9`$])(WolfSymb`)?FTwo(?![A-Za-z0-9`$])"] -> "f2",
   RegularExpression["(?<![A-Za-z0-9`$])(WolfSymb`)?SB\\["] -> "SB[",
@@ -791,17 +816,17 @@ exprText[e_] := Which[StringQ[e], e, failed[e] =!= None, failed[e], True, String
   RegularExpression["(?<![A-Za-z0-9`$])(?:WolfSymb`)?SVGVector\\[\"([0-9n]+)\", [0-9]+\\]"] -> "svgVec$1",
   RegularExpression["(?<![A-Za-z0-9`$])WolfSymb`(?=[A-Za-z])"] -> ""}]];
 WolfSymbEtaCanonical[expr_, u_Symbol : Global`u] :=
-  etaCall[<|"op" -> "eta_canonical", "expr" -> exprText[expr], "var" -> SymbolName[u]|>];
+  etaCall[<|"op" -> "eta_canonical", "expr" -> exprText[expr], "var" -> exprText[u]|>];
 WolfSymbEtaShift[expr_, delta_, u_Symbol : Global`u] :=
-  etaCall[<|"op" -> "eta_shift", "expr" -> exprText[expr], "delta" -> exprText[delta], "var" -> SymbolName[u]|>];
+  etaCall[<|"op" -> "eta_shift", "expr" -> exprText[expr], "delta" -> exprText[delta], "var" -> exprText[u]|>];
 WolfSymbEtaDiff[expr_, n_Integer : 1, u_Symbol : Global`u] :=
-  etaCall[<|"op" -> "eta_diff", "expr" -> exprText[expr], "n" -> n, "var" -> SymbolName[u]|>];
+  etaCall[<|"op" -> "eta_diff", "expr" -> exprText[expr], "n" -> n, "var" -> exprText[u]|>];
 WolfSymbEtaSigma[expr_, convention_String : "QSCWeakCoupling", u_Symbol : Global`u] :=
-  etaCall[<|"op" -> "eta_sigma", "expr" -> exprText[expr], "convention" -> convention, "var" -> SymbolName[u]|>];
+  etaCall[<|"op" -> "eta_sigma", "expr" -> exprText[expr], "convention" -> convention, "var" -> exprText[u]|>];
 WolfSymbEtaAnalyticSplit[expr_, lineIm_ : 0, u_Symbol : Global`u] :=
-  etaCall[<|"op" -> "eta_analytic_split", "expr" -> exprText[expr], "line_im" -> exprText[lineIm], "var" -> SymbolName[u]|>];
+  etaCall[<|"op" -> "eta_analytic_split", "expr" -> exprText[expr], "line_im" -> exprText[lineIm], "var" -> exprText[u]|>];
 WolfSymbEtaHalfShiftR[expr_, lineIm_ : 0, u_Symbol : Global`u] :=
-  etaCall[<|"op" -> "eta_half_shift_R", "expr" -> exprText[expr], "line_im" -> exprText[lineIm], "var" -> SymbolName[u]|>];
+  etaCall[<|"op" -> "eta_half_shift_R", "expr" -> exprText[expr], "line_im" -> exprText[lineIm], "var" -> exprText[u]|>];
 WolfSymbZetaReduce[words : {__List}, opts : OptionsPattern[]] := With[{o = etaOpts[WolfSymbZetaReduce, {opts}],
     reg = OptionValue[WolfSymbZetaReduce, {opts}, "Regularization"], t = OptionValue[WolfSymbZetaReduce, {opts}, "T"]},
   etaCall[DeleteMissing@<|"op" -> "zeta_reduce", "words" -> words,
@@ -809,7 +834,7 @@ WolfSymbZetaReduce[words : {__List}, opts : OptionsPattern[]] := With[{o = etaOp
 WolfSymbZetaReduce[word : {__Integer}, opts : OptionsPattern[]] := Replace[WolfSymbZetaReduce[{word}, opts], {r_} :> r];
 WolfSymbZetaBasis[w_Integer, opts : OptionsPattern[]] := etaCall[<|"op" -> "zeta_basis", "weight" -> w|>, etaOpts[WolfSymbZetaBasis, {opts}]];
 WolfSymbEtaReflect[word : {__Integer}, form_String : "minus_u", u_Symbol : Global`u, opts : OptionsPattern[]] :=
-  etaCall[<|"op" -> "eta_reflect", "word" -> word, "form" -> form, "var" -> SymbolName[u]|>, etaOpts[WolfSymbEtaReflect, {opts}]];
+  etaCall[<|"op" -> "eta_reflect", "word" -> word, "form" -> form, "var" -> exprText[u]|>, etaOpts[WolfSymbEtaReflect, {opts}]];
 
 WolfSymbStop[] := (If[running[], Quiet@WriteLine[$proc, "{\"op\": \"quit\"}"]; Pause[0.1]; KillProcess[$proc]]; $proc = None;);
 
@@ -837,7 +862,7 @@ request[assoc_Association] := Module[{id, hb = $WolfSymbHeartbeat, r, done = Fal
         "context" -> $Context|>, <||>]], "RawJSON", "Compact" -> True]];
   (* the cleanup runs on an abort too, which then goes on as usual (TimeConstrained still returns its failexpr);
      it must not use ExportString, which an abort in progress interrupts *)
-  Internal`WithLocalSettings[Null, r = readReply[id]; done = True;
+  Internal`WithLocalSettings[Null, r = decodeReply[readReply[id]]; done = True;
     If[AssociationQ[r] && AssociationQ[r["stats"]], $lastStats = r["stats"]];
     If[AssociationQ[r] && AssociationQ[r["profile"]], $lastProfile = r["profile"]]; r,
     If[!done && running[], Quiet@WriteLine[$proc, "{\"op\": \"cancel\", \"target\": " <> ToString[id] <> "}"];
@@ -871,10 +896,36 @@ progressLine[a_Association] := With[{w = Lookup[a, "where", <||>]}, Row[{"WolfSy
    temporary names and are mapped back. *)
 validName[s_Symbol] := StringMatchQ[SymbolName[s], RegularExpression["[A-Za-z][A-Za-z0-9]*"]] &&
   MemberQ[{"Global`", $Context}, Context[s]];
-rename[held_Hold] := Module[{syms, tmp},
-  syms = DeleteDuplicates@Cases[held, s_Symbol /; Context[s] =!= "System`" && !validName[s], {0, Infinity}, Heads -> True];
+rename[held_Hold] := Module[{syms, tmp, own, ownTmp, h2},
+  (* pi, true, ... are symbols of this session, not WolfSymb's constants; as heads they keep their names. So are alpha, ... when the
+     letter \[Alpha] occurs too (WolfSymb reads both as the letter), and a name a when aX occurs too (see wordRules) *)
+  own = With[{names = Association[# -> True & /@ DeleteDuplicates@Cases[held, s_Symbol :> SymbolName[Unevaluated[s]], {0, Infinity}, Heads -> True]]},
+    DeleteDuplicates@Cases[held, s_Symbol /; Context[s] =!= "System`" && validName[s] && (KeyExistsQ[names, SymbolName[Unevaluated[s]] <> "X"] ||
+      reservedName[s] && (MemberQ[$ownMeaning, SymbolName[Unevaluated[s]]] || ! FreeQ[held, letterOf[SymbolName[Unevaluated[s]]]])) :> Hold[s],
+      {0, Infinity}, Heads -> False]];
+  If[own =!= {}, ownTmp = Table[Symbol["Global`wsTmp" <> ToString[k] <> "y" <> ToString[$ModuleNumber]], {k, Length[own]}];
+    h2 = Replace[held, MapThread[Replace[#1, Hold[s_] :> (HoldPattern[s] -> #2)] &, {own, ownTmp}], {1, Infinity}];
+    Return[With[{r = renameOther[h2]}, {r[[1]], Join[r[[2]], MapThread[Replace[#1, Hold[s_] :> (#2 :> s)] &, {own, ownTmp}]]}]]];
+  renameOther[held]];
+letterOf[name_String] := With[{c = greekLetter[name]}, If[c === None, Hold[], Symbol[c]]];
+greekLetter[name_String] := If[MemberQ[$greek, name], ToExpression["\"\\[" <> If[UpperCaseQ[StringTake[name, 1]], "Capital", ""] <> Capitalize[name] <> "]\""], None];
+(* alpha in the input and \[Alpha] in the reply: the same symbol *)
+letterRules[held_Hold] := DeleteDuplicates@Cases[held, s_Symbol /; Context[s] =!= "System`" && MemberQ[$greek, SymbolName[Unevaluated[s]]] &&
+   FreeQ[held, letterOf[SymbolName[Unevaluated[s]]]] :> With[{l = letterOf[SymbolName[Unevaluated[s]]]}, HoldPattern[l] :> s], {0, Infinity}, Heads -> False];
+$letters = {};
+(* the session writes a symbol that is also one of its words (eta, sum, log, ...) as etaX, sumX, ...: back to the symbol sent *)
+inputSymbols[held_Hold] := DeleteDuplicates@Cases[held, s_Symbol /; Context[s] =!= "System`" :> Hold[s], {0, Infinity}, Heads -> False];
+$sent = {};
+wordRules[reply_] := If[$sent === {}, {}, Module[{names = Association[Replace[$sent, Hold[s_] :> (SymbolName[Unevaluated[s]] -> Hold[s]), {1}]]},
+  DeleteDuplicates@Cases[reply, x_Symbol /; Context[x] =!= "System`" && StringEndsQ[SymbolName[Unevaluated[x]], "X"] && ! KeyExistsQ[names, SymbolName[Unevaluated[x]]] &&
+     KeyExistsQ[names, StringDrop[SymbolName[Unevaluated[x]], -1]] :> Replace[names[StringDrop[SymbolName[Unevaluated[x]], -1]], Hold[s_] :> (HoldPattern[x] :> s)],
+    {0, Infinity}, Heads -> True]]];
+renameOther[held_Hold] := Module[{syms, tmp},
+  syms = DeleteDuplicates@Cases[held, s_Symbol /; Context[s] =!= "System`" && !validName[s] && ! greekSymbolQ[s], {0, Infinity}, Heads -> True];
   tmp = Table[Symbol["Global`wsTmp" <> ToString[k] <> "z" <> ToString[$ModuleNumber]], {k, Length[syms]}];
   {held /. Thread[syms -> tmp], Thread[tmp -> syms]}];
+
+greekSymbolQ[s_Symbol] := MemberQ[{"Global`", $Context}, Context[s]] && MemberQ[greekLetter /@ $greek, SymbolName[s]];
 
 report[r_Association] := (
   If[StringQ[r["printed"]] && r["printed"] =!= "", Print[r["printed"]]];
@@ -891,7 +942,8 @@ answer[r_, back_List, strict_ : Automatic] := Module[{e, held, local},
       StringQ[Lookup[r, "wxf_file", Null]],                   (* a large WXF reply, in a file beside the session *)
         With[{f = r["wxf_file"]}, Internal`WithLocalSettings[Null, BinaryDeserialize[ReadByteArray[f], Hold], Quiet@DeleteFile[f]]],
       StringQ[Lookup[r, "wxf", Null]], BinaryDeserialize[BaseDecode[r["wxf"]], Hold],
-      True, ToExpression[r["output"], InputForm, Hold]] /. back;
+      True, ToExpression[r["output"], InputForm, Hold]] /. back /. $letters;
+    held = held /. wordRules[held];
     Quiet[Remove @@ (ToString /@ back[[All, 1]])];
     local = localHeads[held];
     If[local =!= {},
@@ -913,7 +965,7 @@ SetAttributes[localDefinedQ, HoldAll];
 localDefinedQ[s_Symbol] := !StringStartsQ[Context[s], "System`" | "WolfSymb`"] &&
   Quiet[DownValues[s] =!= {} || SubValues[s] =!= {} || UpValues[s] =!= {}];
 
-send[held_Hold, strict_ : Automatic] := Module[{h, back},
+send[held_Hold, strict_ : Automatic] := Block[{h, back, $letters = letterRules[held], $sent = inputSymbols[held]},
   {h, back} = rename[held];
   answer[request[<|"op" -> "eval", "input" -> StringTake[ToString[h, InputForm], {6, -2}]|>], back, strict]];
 
@@ -1071,11 +1123,11 @@ run := run = LibraryFunctionLoad[$WolfSymbLibrary, "wolfsymb_run", {"UTF8String"
 version := version = LibraryFunctionLoad[$WolfSymbLibrary, "wolfsymb_version", {}, "UTF8String"];
 
 result[s_String, back_List : {}] := Module[{r = ToExpression[s, InputForm]},
-  r = r /. back;
+  r = r /. back /. $letters;
   Quiet[Remove @@ (ToString /@ back[[All, 1]])];
   If[MatchQ[r, $Failed["WolfSymb", _, _]], Message[WolfSymb::err, r[[2]], r[[3]]]; $Failed, r]];
 
-lsend[held_Hold] := Module[{h, back}, {h, back} = rename[held];
+lsend[held_Hold] := Block[{h, back, $letters = letterRules[held]}, {h, back} = rename[held];
   result[run[StringTake[ToString[h, InputForm], {6, -2}]], back]];
 
 SetAttributes[WolfSymbRun, HoldAll];

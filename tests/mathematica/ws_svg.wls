@@ -41,6 +41,21 @@ check["error names the argument", Quiet[StringContainsQ[WolfSymb`WSSVGExpand["SV
 big = Expand[F^4] /((u - 1) Conjugate[u]);
 ab = AbsoluteTiming[Quiet[TimeConstrained[WolfSymb`WSSVGPlaneIntegralSV[big, u, z, "Regularization" -> "LogCutoff"], 1, "stopped"]]];
 check["abort", {ab[[2]], ab[[1]] < 3, WolfSymb`WSSVShuffle[L0 L0]}, {"stopped", True, 2 sv[{0, 0}, z]}];
+(* every symbol comes back as itself *)
+names = Join[WolfSymb`Private`$greek, WolfSymb`Private`$ownMeaning, {"ee", "oo", "nan", "log", "diff", "a1", "xeta", "eta1", "dG22", "LA", "hpl", "svhpl", "not", "if", "im"}];
+syms = Symbol["Global`" <> #] & /@ Complement[names, {"Beta", "Gamma", "Zeta"}];
+syms = Join[syms, {\[Eta], \[Alpha], \[CurlyPhi], foo`bar, Module[{a}, a], Symbol["Global`x\[Eta]2"], Gamma}];
+trip[s_] := WolfSymb`WSSVGProduct[WolfSymb`WSSVGProduct[s sv[{0}, z], sv[{1}, z]], 1];
+check["symbol names", Select[syms, Expand[trip[#]] =!= Expand[# (sv[{0, 1}, z] + sv[{1, 0}, z])] &], {}];
+check["eta is not \[Eta]", WolfSymb`WSSVGProduct[eta - \[Eta], L0], (eta - \[Eta]) L0];
+check["names in packed objects", Normal[WolfSymb`WSSVGPack[eta pi L0 + \[Eta]]], eta pi L0 + \[Eta]];
+check["names in messages", Quiet[StringContainsQ[WolfSymb`WSSVGWeight[sin[eta] foo`bar]["Message"], "eta"] && StringFreeQ[WolfSymb`WSSVGWeight[sin[eta]]["Message"], "wsSym"]], True];
+check["names in W functions", {WolfSymb`WExpand[(eta + 1)^2], WolfSymb`WExpand[(\[Eta] + 1)^2], WolfSymb`WExpand[(eta + \[Eta])^2], WolfSymb`WTogether[pi/x + true/x], WolfSymb`WD[alpha^2, alpha]},
+  {1 + 2 eta + eta^2, 1 + 2 \[Eta] + \[Eta]^2, eta^2 + 2 eta \[Eta] + \[Eta]^2, (pi + true)/x, 2 alpha}];
+words = Join[DeleteCases[syms, Gamma], Symbol["Global`" <> #] & /@ {"sum", "list", "max", "det", "and", "abs", "sin", "mzv"}];
+check["every name in WExpand", Select[words, Expand[Quiet[WolfSymb`WExpand[(# + 1)^2]] - (# + 1)^2] =!= 0 &], {}];
+check["a symbol that ends in X", WolfSymb`WExpand[(eta + etaX)^2], eta^2 + 2 eta etaX + etaX^2];
+check["heads keep their meaning", WolfSymb`WolfSymbEtaDiff[WolfSymb`eta[u, 2], 1, u] =!= 0 && FreeQ[WolfSymb`WolfSymbEtaDiff[eta[u, 2], 1, u], $Failed | _Failure], True];
 check["value at the letter", FreeQ[WolfSymb`WSSVGSeries[sv[{0, 1, z}, u], {u, z, 0}, "Log" -> 0], sv[_, 1]], True];
 check["string", WolfSymb`WolfSymb["WSSVGPlaneIntegralSV[(SVG[{0}, z] + SVG[{z}, u] - SVG[{0}, u]) SVG[{0}, u]/((u - 1) Conjugate[u]), u, z]"], sv[{1, 0, 0}, z]];
 check["other strings", WolfSymb`WolfSymb["Expand[(1 + x)^2]"], 1 + 2 x + x^2];

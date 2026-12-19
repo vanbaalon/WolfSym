@@ -511,3 +511,12 @@ def test_small_and_large_numbers_use_mathematica_exponents(text, expected):
 def test_zeta_n_op_has_no_e_notation(session):
     r = session.handle({"op": "zeta_n", "exprs": ["MZV[2,1]/10^9"], "digits": 20})
     assert r["ok"] and "e" not in r["output"].lower() and "*^-9" in r["output"]
+
+
+def test_raw_greek_letters_and_whole_characters():
+    from wolfsymb import api
+    for raw, named in (("\u03b7", "Eta"), ("\u03f5", "Epsilon"), ("\u0393", "CapitalGamma"), ("\u03b1", "Alpha")):
+        assert api.from_mathematica(f"{raw}*x + {raw}1") == api.from_mathematica(f"\\[{named}]*x + \\[{named}]1")
+    assert api.from_mathematica("2*\u03c0") == api.from_mathematica("2*Pi")
+    with pytest.raises(api.ParseError if hasattr(api, "ParseError") else Exception, match="\u2603"):
+        api.from_mathematica("x + \u2603")
