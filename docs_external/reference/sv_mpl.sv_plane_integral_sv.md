@@ -1,6 +1,6 @@
 # sv_mpl.sv_plane_integral_sv
 
-> `sv_plane_integral_sv(expr, u, z, ubar=None, zbar=None, regularization=None, coefficients=False)`  
+> `sv_plane_integral_sv(expr, u, z, ubar=None, zbar=None, regularization=None, coefficients=False, log_radii=None)`  
 > ∫_ℂ d²u/π expr(u; z) as a function of the external point z, in svmpl(z, w) with letters free of z.
 
 *Module:* `wolfsymb.sv_mpl`
@@ -36,6 +36,13 @@ sv_plane_integral_sv(parse('zb*svmpl(u,0)*svmpl(u,z)/((u-1)*ub*u)'), 'u', 'z', u
 = zb * svmpl(z, 1, 0, 0) - zb * svmpl(z, 0, 0, 0)
 ```
 
+```python
+sv_plane_integral_sv(parse('1/((u-z)*(conjugate(u)-conjugate(z)))'), 'u', 'z', regularization='LogCutoff', log_radii={'z': 'svmpl(z,0)+svmpl(z,1)'})
+```
+```text
+= -svmpl(z, 0) - svmpl(z, 1)
+```
+
 ## Options
 
 | Option | Type | Default | Meaning |
@@ -43,7 +50,8 @@ sv_plane_integral_sv(parse('zb*svmpl(u,0)*svmpl(u,z)/((u-1)*ub*u)'), 'u', 'z', u
 | `ubar` |  | `None` |  |
 | `zbar` |  | `None` |  |
 | `regularization` |  | `None` |  |
-| `coefficients` | bool | `False` |  |
+| `coefficients` |  | `False` |  |
+| `log_radii` |  | `None` |  |
 
 ## Algorithms and credits
 

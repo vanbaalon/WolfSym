@@ -96,6 +96,7 @@ checks, the constant ε-factorising gauge, canonical solutions in multiple polyl
 - [`sv_mpl.sv_plane_integral`](sv_mpl.sv_plane_integral.md) — ∫_ℂ d²z/π expr, d²z = dRe z dIm z.
 - [`sv_mpl.sv_plane_integral_sv`](sv_mpl.sv_plane_integral_sv.md) — ∫_ℂ d²u/π expr(u; z) as a function of the external point z, in svmpl(z, w) with letters free of z.
 - [`sv_mpl.sv_fibration`](sv_mpl.sv_fibration.md) — every svmpl(x, a1, …, an) with x and the letters rational in z, such as svmpl(1, 0, 1, z/(z − 1)), in svmpl(z, w) with letters free of z.
+- [`sv_mpl.sv_log`](sv_mpl.sv_log.md) — log|u − a|² = svmpl(u, a) + svmpl(a, 0), as a function of u with the letter a.
 
 ## Nested harmonic sums
 

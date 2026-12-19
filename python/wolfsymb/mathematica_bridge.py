@@ -806,9 +806,20 @@ class Session:
         """IBP, symbols, intersection numbers and Feynman DEs (C++: cpp/ibp, cpp/symbols, cpp/intersection, cpp/de).
         Arguments travel as Mathematica text (lists as JSON arrays); the reply is Mathematica text."""
         from . import _core, api
+        from .errors import ParseError, UnsupportedInterchangeError
         fn = str(req["fn"])
         a = req.get("args", {})
-        E = lambda t: api.from_mathematica(str(t))
+
+        def E(t):
+            text = str(t)
+            try:
+                return self._svg_unpack(api.from_mathematica(text))
+            except (ParseError, UnsupportedInterchangeError) as ex:     # say which argument and show it
+                name = next((k for k, v in a.items() if v is t), None)
+                shown = text if len(text) <= 80 else text[:80] + "..."
+                ex.args = (f"{ex.args[0] if ex.args else ex} in the argument{f' {name!r}' if name else ''}: {shown}",)
+                raise
+
         L = lambda xs: [E(t) for t in xs]
         Mx = lambda rows: [[E(t) for t in r] for r in rows]
         lst = lambda xs: "{" + ", ".join(xs) + "}"
@@ -1023,39 +1034,93 @@ class Session:
                 E(a["dim"]), E(a["eps"]), int(a["order"]), E(a["normalization"])))
         raise ValueError(f"unknown hep function {fn!r}")
 
+    def _svg_store(self) -> dict:
+        if not hasattr(self, "_svg_vectors"):
+            self._svg_vectors, self._svg_count = {}, 0
+        return self._svg_vectors
+
+    def _svg_pack(self, e) -> str:
+        """Keep e in the session; Mathematica gets SVGVector[id, number of terms] and sends the symbol svgVec<id> back."""
+        import os
+        store = self._svg_store()
+        self._svg_count += 1
+        key = f"{os.getpid()}n{self._svg_count}"
+        store[f"svgVec{key}"] = e
+        n = len(getattr(e, "args", ()) or ()) if str(getattr(e, "kind", "")).lower().endswith("add") else 1
+        return f'WolfSymb`SVGVector["{key}", {n}]'
+
+    def _svg_unpack(self, e):
+        from . import api
+        from .errors import UnsupportedDomainError
+        names = {x: str(x) for x in api.free_symbols(e) if str(x).startswith("svgVec")}
+        if not names:
+            return e
+        store = self._svg_store()
+        for n in names.values():
+            if n not in store:
+                raise UnsupportedDomainError(f"SVGVector {n[6:]} is not in this session (released, or the session was restarted)")
+        return api.substitute(e, {x: store[n] for x, n in names.items()})
+
     def _svg_op(self, fn: str, a: dict, E) -> str:
         """Single-valued multiple polylogarithms with arbitrary letters (wolfsymb.sv_mpl)."""
         from . import sv_mpl as sv
+        out = self._svg_pack if a.get("packed") else _mma
+        if fn == "svg_product":
+            return out(sv.sv_product(*[E(x) for x in a["factors"]]))
+        if fn == "svg_release":
+            store, ids = self._svg_store(), a.get("ids")
+            n = len(store)
+            for k in list(store) if ids is None else ids:
+                store.pop(f"svgVec{k}", None)
+            return str(n - len(store))
         e = E(a["expr"])
         zb = E(a["zbar"]) if a.get("zbar") else None
         point = lambda: "oo" if a["point"] == "inf" else E(a["point"])
         if fn == "svg_expand":
-            return _mma(sv.sv_expand(e, zb))
+            return out(sv.sv_expand(e, zb))
+        if fn == "svg_pack":
+            return self._svg_pack(e)
+        if fn == "svg_unpack":
+            return _mma(e)
+        if fn == "svg_shuffle":
+            return out(sv._core.svg_shuffle(e))
+        if fn == "svg_weight":
+            return "<|" + ", ".join(f"{w} -> {out(p)}" for w, p in sv.sv_weight(e).items()) + "|>"
         if fn == "svg_map":
-            return _mma(sv.sv_map(e))
+            return out(sv.sv_map(e))
         z = E(a["z"])
         if fn == "svg_dz":
-            return _mma(sv.sv_dz(e, z, zb))
+            return out(sv.sv_dz(e, z, zb))
         if fn == "svg_dzbar":
-            return _mma(sv.sv_dzbar(e, z, zb))
+            return out(sv.sv_dzbar(e, z, zb))
         if fn == "svg_conjugate":
-            return _mma(sv.sv_conjugate(e, z, zb))
+            return out(sv.sv_conjugate(e, z, zb))
         if fn == "svg_shift":
-            return _mma(sv.sv_shift(e, z, point()))
+            return out(sv.sv_shift(e, z, point()))
         if fn == "svg_series":
-            return _mma(sv.sv_series(e, z, point(), int(a["order"]), E(a["L"]), zb))
+            return out(sv.sv_series(e, z, point(), int(a["order"]), E(a["L"]), zb))
         if fn == "svg_integrate":
-            return _mma(sv.sv_integrate(e, z, str(a.get("wrt", "z")), zb))
+            return out(sv.sv_integrate(e, z, str(a.get("wrt", "z")), zb))
         if fn == "svg_plane_integral":
-            reg, coeffs = a.get("regularization") or None, bool(a.get("coefficients"))
+            reg, coeffs = a.get("regularization") or None, a.get("coefficients") or False
+            radii = {("oo" if p == "inf" else E(p)): E(l) for p, l in a.get("log_radii") or []}
             if a.get("external"):
                 r = sv.sv_plane_integral_sv(e, z, E(a["external"]), zb, E(a["external_bar"]) if a.get("external_bar") else None,
-                                            reg, coeffs)
+                                            reg, coeffs, radii)
             else:
-                r = sv.sv_plane_integral(e, z, zb, reg, coeffs)
-            return "{" + ", ".join(_mma(c) for c in r) + "}" if coeffs else _mma(r)
+                r = sv.sv_plane_integral(e, z, zb, reg, coeffs, radii)
+            if isinstance(r, dict):
+                return "<|" + ", ".join(("Infinity" if p == "oo" else _mma(p)) + " -> {" + ", ".join(out(c) for c in cs) + "}"
+                                        for p, cs in r.items()) + "|>"
+            return "{" + ", ".join(out(c) for c in r) + "}" if coeffs else out(r)
+        external = E(a["external"]) if a.get("external") else None
+        if fn == "svg_regular_value":
+            return out(sv.sv_regular_value(e, z, point(), zb, external))
+        if fn == "svg_convolve_log":
+            radii = {("oo" if p == "inf" else E(p)): E(l) for p, l in a.get("log_radii") or []}
+            return out(sv.sv_convolve_log(e, z, E(a["u"]), zb, radii, external))
         if fn == "svg_fibration":
-            return _mma(sv.sv_fibration(e, z, zb))
+            return out(sv.sv_fibration(e, z, zb))
         raise ValueError(f"unknown hep function {fn!r}")
 
     def _cite_op(self, fn: str, a: dict) -> str:

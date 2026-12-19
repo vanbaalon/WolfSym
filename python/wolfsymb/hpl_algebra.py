@@ -120,8 +120,9 @@ def is_single_valued(expr, z, zbar=None) -> bool:
 
 
 def sv_shuffle(expr):
-    """Products of svhpl/svmpl calls with the same argument as sums of single ones (shuffle product)."""
-    return _core.sv_shuffle(_as_expr(expr))
+    """Products of svhpl/svmpl calls with the same argument as sums of single ones (shuffle product). Sums are
+    distributed; everything without svhpl/svmpl is an opaque coefficient."""
+    return _core.svg_shuffle(_as_expr(expr))
 
 
 _KINDS = ("1-z", "1/z", "z/(z-1)", "1-1/z", "1/(1-z)", "conj")

@@ -8,8 +8,8 @@ import wolfsymb as ws
 from wolfsymb import citations, hpl_algebra, parse
 from wolfsymb.errors import UnsupportedDomainError
 from wolfsymb.hpl_algebra import sv_coefficients
-from wolfsymb.sv_mpl import (sv_conjugate, sv_dz, sv_dzbar, sv_expand, sv_fibration, sv_integrate, sv_map, sv_plane_integral,
-                             sv_plane_integral_sv, sv_series, sv_shift)
+from wolfsymb.sv_mpl import (sv_conjugate, sv_convolve_log, sv_dz, sv_dzbar, sv_expand, sv_fibration, sv_integrate, sv_log, sv_map, sv_plane_integral,
+                             sv_plane_integral_sv, sv_product, sv_regular_value, sv_series, sv_shift, sv_weight)
 
 P = {"a": "1/2+I/3", "b": "-2/3+I/5", "c": "7/5"}
 Z, Z0 = "3/10+7/5*I", 0.3 + 1.4j
@@ -182,3 +182,123 @@ def test_series_at_a_symbolic_letter():
     got = num(parse("svmpl(u,0,1,z)"), u=at(Z0 + w))
     l = int(round(2 * math.log(abs(w)) * 10**12))
     assert abs(num(L, L=f"{l}/10^12") - got) < 1e-5
+
+
+def test_sv_log():
+    for a in ("z", "0", "1", "-1", "5/2"):
+        l = num(sv_log("u", a), u="7/10-2/5*I")
+        x = {"z": Z0}.get(a) if a == "z" else float(mp.mpf(5) / 2 if a == "5/2" else a)
+        assert abs(l - 2 * math.log(abs(0.7 - 0.4j - x))) < 1e-14
+
+
+def test_cutoff_per_point_and_radii():
+    o = dict(regularization="LogCutoff")
+    f = parse("1/(z*conjugate(z))")
+    assert {str(k): [str(c) for c in v] for k, v in sv_plane_integral(f, "z", coefficients="points", **o).items()} == {"0": ["-2"], "oo": ["-2"]}
+    # eps r0 < |z| < 1/(eps r): -4 log(eps) - log(r0^2) - log(r^2); times log|z|^2: 2 ((l + k/2)^2 - (l + k0/2)^2)
+    k = {"0": "k0", "oo": "k"}
+    c = sv_plane_integral(f, "z", coefficients=True, log_radii=k, **o)
+    assert len(c) == 2 and zero(c[0] - parse("-k0-k")) and str(c[1]) == "-4"
+    c = sv_plane_integral(parse("svmpl(z,0)/(z*conjugate(z))"), "z", coefficients=True, log_radii=k, **o)
+    assert len(c) == 2 and zero(c[0] - parse("(k^2-k0^2)/2")) and zero(c[1] - parse("2*(k-k0)"))
+    c = sv_plane_integral(parse("svmpl(z,0)^2/(z*conjugate(z))"), "z", log_radii=k, **o)      # log^3
+    assert zero(c - parse("-(k^3+k0^3)/3"))
+    g = parse("svmpl(z,0)^2/(z*conjugate(z)*(z-1)*(conjugate(z)-1))")
+    p = sv_plane_integral(g, "z", coefficients="points", **o)
+    t = sv_plane_integral(g, "z", coefficients=True, **o)
+    for q in range(1, len(t)):
+        assert zero(t[q] - sum((v[q - 1] for v in p.values() if len(v) >= q), parse("0")))
+    for bad in (dict(log_radii=k), dict(coefficients="points"), dict(coefficients="points", log_radii=k, **o)):
+        with pytest.raises(ValueError):
+            sv_plane_integral(f, "z", **bad)
+
+
+def test_world_sheet_w3():
+    """The order g world-sheet integral with log(eps_i^2) = kappa_i is W_3 of arXiv:2612.28047, eq. (2.14)."""
+    l0, lz, l1 = (str(sv_log("u", a)) for a in ("0", "z", "1"))
+    f = parse(f"s*({l0})*({lz}) - (s+t)*({l0})*({l1}) + t*({lz})*({l1})")
+    e = sv_dz(f, "u") * sv_dzbar(f, "u") / 4
+    k = {"0": "svmpl(z,1)-svmpl(z,0)", "z": "svmpl(z,0)+svmpl(z,1)", "1": "svmpl(z,0)-svmpl(z,1)"}
+    w3 = parse("s^2*(svmpl(z,0,0,0) - (svmpl(z,0,0,1)+svmpl(z,1,0,0))/2) + t^2*(svmpl(z,1,1,1) - (svmpl(z,0,1,1)+svmpl(z,1,1,0))/2)"
+               " - (s+t)*(s*svmpl(z,0,1,0) + t*svmpl(z,1,0,1)) + 2*s^2*zeta(3)")
+    r = sv_plane_integral_sv(e, "u", "z", regularization="LogCutoff", log_radii=k)
+    assert zero(r - w3)
+
+
+def test_simple_pole_path_agrees_with_the_general_one():
+    """A double pole sends the sum through the general primitive; simple poles are integrated directly."""
+    g = parse("svmpl(u,0)/((u-2)^2*(conjugate(u)+3))")
+    o = dict(regularization="LogCutoff", coefficients=True)
+    for t in ("svmpl(u,0)*svmpl(u,z)^2*(s+2*svmpl(z,0))/((u-1)*(conjugate(u)-conjugate(z)))", "svmpl(u,1,z)/(u*(u-z)*conjugate(u)*(conjugate(u)-1))",
+              "(s*u+t)*svmpl(u,z)*svmpl(u,1)/((u^2-1)*(2*conjugate(u)-3))"):
+        f = parse(t)
+        a, b, c = (sv_plane_integral_sv(x, "u", "z", **o) for x in (f, f + g, g))
+        for i in range(max(map(len, (a, b, c)))):
+            d = [x[i] if i < len(x) else parse("0") for x in (a, b, c)]
+            x, y, w = (num(v, s="7/11", t="-5/13") for v in d)       # the constants may be written differently
+            assert abs(x + w - y) < 1e-14 * (1 + abs(y)), (t, i)
+
+
+def _density(k, v="v"):
+    """l_k Q of the order g saddle, arXiv:2612.28047 appendix B."""
+    l = [sv_log(v, p) for p in ("0", "z", "1")]
+    g = {(0, 1): parse("s"), (1, 2): parse("t"), (0, 2): parse("-s-t")}
+    q = sum((c * (sv_dz(l[a], v) * sv_dzbar(l[b], v) + sv_dz(l[b], v) * sv_dzbar(l[a], v)) for (a, b), c in g.items()), parse("0")) / 2
+    return l[k] * q
+
+
+def test_convolution():
+    # 1/|v|^2: angular average, 2 log^2|u| = svmpl(u,0,0); cutoff eps r0 at 0: + (-k0) log|u|^2
+    assert zero(sv_convolve_log(parse("1/(v*conjugate(v))"), "v", "u") - parse("svmpl(u,0,0)"))
+    assert zero(sv_convolve_log(parse("1/(v*conjugate(v))"), "v", "u", log_radii={"0": "k0"}) - parse("svmpl(u,0,0) - k0*svmpl(u,0)"))
+    for k in range(3):
+        c = sv_convolve_log(_density(k), "v", "u")
+        assert "svmpl(1" not in str(c)
+        for u in ("-4/5+3/7*I", "11/5+2/3*I"):
+            x, y = (num(e, s="7/11", t="-5/13", u=u) for e in (sv_dzbar(sv_dz(c, "u"), "u"), _density(k, "u")))
+            assert abs(x - y) < 1e-14 and abs(y) > 1e-3
+        for p in ("0", "z", "1", "oo"):          # no pure log at the punctures, no constant at infinity
+            e = sv_series(c, "u", p, 0, "L")
+            e = ws.substitute(ws.expand(sv_fibration(e, "z")), {parse("u"): parse("0")}) if p == "0" else e
+            lead = ws.expand(sv_fibration(e, "z"))
+            f = [num(lead, s="7/11", t="-5/13", L=x, u=u) for x in ("0", "1", "-1", "2", "-2")
+                 for u in [{"0": "0", "z": Z, "1": "1", "oo": "1"}[p]]]
+            # interpolation of the polynomial of degree 4 in L
+            first = (8 * (f[1] - f[2]) - (f[3] - f[4])) / 12
+            assert abs(f[0] if p == "oo" else first) < 1e-10, (k, p)
+
+
+def test_regular_values():
+    for p in ("0", "z", "1", "2"):
+        e = parse("svmpl(u,0,z)*svmpl(u,1) + 3*svmpl(u,z,1,0)")
+        r = sv_regular_value(e, "u", p)
+        assert p == "2" or "svmpl(1" not in str(r)          # numbers such as svmpl(1, 0, 1/2) stay
+        s = num(ws.substitute(sv_series(e, "u", p, 0, "0"), {parse("u"): parse(p)}))
+        assert abs(num(r) - s) < 1e-15, p
+    assert abs(num(sv_regular_value(parse("svmpl(u,z,1)"), "u", "oo")) - num(sv_series(parse("svmpl(u,z,1)"), "u", "oo", 0, "0"))) < 1e-15
+    assert zero(sv_regular_value(parse("u*svmpl(u,0,1)/(u-3)"), "u", "1") + sv_regular_value(parse("svmpl(u,0,1)"), "u", "1") / 2)
+
+
+def test_product_shuffle_and_weight():
+    a = parse("c1*svmpl(z,0,1) + c2*svmpl(z,1) + x/(x+1)")
+    b = parse("(c3 + c4)*svmpl(z,a) + zeta(3)*svmpl(z,0)")
+    p = sv_product(a, b)
+    v = dict(c1="1/3", c2="2", c3="-5/7", c4="1/9", x="3")
+    assert abs(num(p, **v) - num(a, **v) * num(b, **v)) < 1e-14
+    assert "svmpl(z, 0)^2" not in str(p) and zero(sv_product(a, b) - hpl_algebra.sv_shuffle(a * b))
+    assert str(hpl_algebra.sv_shuffle(parse("svhpl(z,0)*svhpl(z,1)"))) == "svhpl(z, 0, 1) + svhpl(z, 1, 0)"
+    w = sv_weight(p)
+    assert set(w) == {1, 2, 3, 4, 5, 6} and zero(sum(w.values(), parse("0")) - p)
+    assert {k: str(x) for k, x in sv_weight(parse("pi^2*x + 3")).items()} == {0: "3", 2: "pi^2 * x"}
+    with pytest.raises(UnsupportedDomainError):
+        sv_weight(parse("sin(x)"))
+
+
+def test_guide_tutorial():
+    import pathlib
+    import re
+    text = (pathlib.Path(__file__).parents[2] / "docs_external/reference/guide-worldsheet-saddle.md").read_text()
+    env = {}
+    lines = re.search(r"```python\n(.*?)```", text, re.S).group(1).strip().splitlines()
+    exec("\n".join(lines[:-1]), env)
+    assert eval(lines[-1].split("#")[0], env) == ([3], [[4], [4], [4]])

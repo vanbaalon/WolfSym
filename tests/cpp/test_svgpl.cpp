@@ -59,5 +59,7 @@ TEST_CASE("svgpl: letters depending on the variable, cutoff integrals", "[svgpl]
     REQUIRE(c.size() == 2);
     CHECK(is_zero(c[0]));
     CHECK(same(c[1], S("-4")));
+    CHECK(svg_plane_integral_points(S("1/(z*conjugate(z))"), z).size() == 2);
+    CHECK(same(svg_plane_integral_cutoff(S("1/(z*conjugate(z))"), z, Expr(), {{false, S("0"), S("k")}})[0], S("-k")));
     CHECK_THROWS_AS(svg_plane_integral_cutoff(S("1/(z*conjugate(z))^2"), z), Error);
 }

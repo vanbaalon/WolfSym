@@ -74,6 +74,7 @@ transcendental-solve: Transcendental and radical equations
 transforms: Integral transforms
 trigonometry: Trigonometric identities
 visualization: Plotting: scripts and wolfsymb.viz
+worldsheet-saddle: Perturbative world-sheet saddles
 ```
 
 ```python

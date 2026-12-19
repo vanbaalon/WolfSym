@@ -143,7 +143,8 @@ WolfSymbCitationsReset::usage = "WolfSymbCitationsReset[] forgets the session's 
 WolfSymbRegisterCitations::usage = "WolfSymbRegisterCitations[bibtex] adds BibTeX entries (a package's own papers) and returns their keys.";
 WolfSymbCite::usage = "WolfSymbCite[key] records that the running computation uses the paper key (for code built on WolfSymb).";
 SVHPL::usage = "SVHPL[{a1, ..., an}, z] is Brown's single-valued HPL L_w(z) (letters 0, 1) as a first-class object: d/dz SVHPL[{a, w}, z] = f_a(z) SVHPL[w, z], f_0 = 1/z, f_1 = 1/(1 - z); holomorphic part HPL[w, z]. N evaluates it; WSSVHPL expands it.";
-SVG::usage = "SVG[{a1, ..., an}, z] is the single-valued multiple polylogarithm (PolyLogTools' cG) with arbitrary constant letters: d/dz SVG[{a, w}, z] = SVG[w, z]/(z - a), SVG[{0, ..., 0}, z] = Log[Abs[z]^2]^n/n!. For letters 0, 1 it is (-1)^(number of 1s) SVHPL[{a1, ..., an}, z].";
+SVG::usage = "SVG[{a1, ..., an}, z] is the single-valued multiple polylogarithm (PolyLogTools' cG) with arbitrary constant letters: d/dz SVG[{a, w}, z] = SVG[w, z]/(z - a), SVG[{0, ..., 0}, z] = Log[Abs[z]^2]^n/n!. For letters 0, 1 it is (-1)^(number of 1s) SVHPL[{a1, ..., an}, z]. Normalisation: SVG[{a}, z] = Log[Abs[1 - z/a]^2] for a != 0 and SVG[{0}, z] = Log[Abs[z]^2], so Log[Abs[z - a]^2] = SVG[{a}, z] + SVG[{0}, a] = SVLog[z, a].";
+SVLog::usage = "SVLog[u, a] = Log[Abs[u - a]^2] as a function of u: SVG[{a}, u] + SVG[{0}, a] (SVG[{0}, u] for a = 0). SVG[{a}, u] alone is Log[Abs[1 - u/a]^2]. Example: SVLog[u, z] gives SVG[{z}, u] + SVG[{0}, z].";
 WSSVGExpand::usage = "WSSVGExpand[expr] writes every SVG/SVHPL as a sum of products G[u, z] G[v, Conjugate[z]]; the constants are single-valued values SVG[..., 1]. Option \"Conjugate\" -> zb.";
 WSSVGD::usage = "WSSVGD[expr, z] is d/dz of Sum R(z, zbar) SVG[w, z] products, for arbitrary letters.";
 WSSVGDBar::usage = "WSSVGDBar[expr, z] is d/dzbar of Sum R(z, zbar) SVG[w, z] products, for arbitrary letters.";
@@ -151,8 +152,16 @@ WSSVGConjugate::usage = "WSSVGConjugate[expr, z] is the complex conjugate of exp
 WSSVGShift::usage = "WSSVGShift[expr, z, c] rewrites SVG[w, z] in SVG[w', z - c] (c = Infinity: in SVG[w', 1/z]).";
 WSSVGSeries::usage = "WSSVGSeries[expr, {z, c, n}] expands at z = c (or Infinity) through order n in z - c and in its conjugate, with powers of L = Log[Abs[z - c]^2] (option \"Log\" -> symbol).";
 WSSVGIntegrate::usage = "WSSVGIntegrate[expr, z] is a single-valued primitive in z (PolyLogTools' cGIntegrate); WSSVGIntegrate[expr, Conjugate[z]] one in the conjugate variable.";
-WSSVGPlaneIntegral::usage = "WSSVGPlaneIntegral[expr, z] is the integral of expr over the complex plane with d^2z/Pi, d^2z = dRe[z] dIm[z] (residue theorem for single-valued primitives, Schnetz arXiv:1302.6445). \"Regularization\" -> \"LogCutoff\" integrates over Abs[z - a] > eps at 0 and the singular points a and Abs[z] < 1/eps and drops the powers of Log[eps]; with \"Coefficients\" -> True the result is {finite part, coefficient of Log[eps], of Log[eps]^2, ...}.";
+WSSVGPlaneIntegral::usage = "WSSVGPlaneIntegral[expr, z] is the integral of expr over the complex plane with d^2z/Pi, d^2z = dRe[z] dIm[z] (residue theorem for single-valued primitives, Schnetz arXiv:1302.6445). \"Regularization\" -> \"LogCutoff\" integrates over Abs[z - a] > eps at 0 and the singular points a and Abs[z] < 1/eps and drops the powers of Log[eps]; with \"Coefficients\" -> True the result is {finite part, coefficient of Log[eps], of Log[eps]^2, ...}, eps the radius (Log[eps], not Log[eps^2]), summed over all points: 1/(z Conjugate[z]) gives {0, -4}, -2 from 0 and -2 from Infinity. \"Coefficients\" -> \"PerPoint\" gives <|a -> {coefficient of Log[eps_a], of Log[eps_a]^2, ...}, ..., Infinity -> {...}|>, eps_a the radius at a alone. \"CutoffRadii\" -> <|a -> r_a, ...|> cuts out Abs[z - a] < eps r_a (Infinity -> r: Abs[z] > 1/(eps r)), r = 1 at the other points; \"LogCutoffRadii\" -> <|a -> k_a, ...|> is the same with k_a = Log[r_a^2], for instance built from SVG[w, x].";
 WSSVGPlaneIntegralSV::usage = "WSSVGPlaneIntegralSV[expr, u, z] is the integral of expr over the complex u plane with d^2u/Pi as a function of the external point z, in SVG[w, z] with letters free of z. Options of WSSVGPlaneIntegral (\"Conjugate\" is that of u) and \"ExternalConjugate\" -> zb.";
+WSSVGConvolveLog::usage = "WSSVGConvolveLog[rho, v, u] is the integral of Log[Abs[u - v]^2] rho(v) over the complex v plane with d^2v/Pi, a single-valued function of u in SVG[w, u]; D[C, u, Conjugate[u]] = rho. Prescription: that of WSSVGPlaneIntegral with \"LogCutoff\", the finite part of the integral over Abs[v - a] > eps r_a at 0 and the singular points a of rho and Abs[v] < 1/(eps r) (options \"CutoffRadii\", \"LogCutoffRadii\"). The constants are in SVG[w, z], z the only symbol in the letters or option \"External\" -> z.";
+WSSVGRegularValue::usage = "WSSVGRegularValue[expr, u, a] is the constant term of expr at u = a (or Infinity) with Log[Abs[u - a]^2] -> 0, in SVG[w, z] with letters free of z; z is a when a is a symbol, else the only symbol in the letters, or option \"External\" -> z.";
+WSSVGProduct::usage = "WSSVGProduct[a, b, ...] is the shuffle-reduced product of linear combinations of SVG with arbitrary coefficients, collected in SVG[w, z]. No Expand is needed before.";
+WSSVGWeight::usage = "WSSVGWeight[expr] is <|w -> part, ...|>: expr by transcendental weight (length of the words of SVG, SVHPL, G, HPL; Log and Pi 1; Zeta[n], PolyLog[n, x] n; MZV the sum of its indices; symbols and rational functions 0).";
+SVGVector::usage = "SVGVector[id, n] is an expression of n terms kept in the WolfSymb session (WSSVGPack). It can be added, multiplied and given to every WSSVG* function, which then return SVGVector objects, so that large expressions do not pass through Mathematica. WSSVGUnpack or Normal give the expression. It lives until WSSVGRelease or the end of the session.";
+WSSVGPack::usage = "WSSVGPack[expr] keeps expr in the WolfSymb session and returns an SVGVector; expr may contain SVGVector objects: WSSVGPack[s v1 + t v2 v3].";
+WSSVGUnpack::usage = "WSSVGUnpack[expr] replaces the SVGVector objects of expr by their expressions.";
+WSSVGRelease::usage = "WSSVGRelease[v, ...] forgets SVGVector objects, WSSVGRelease[] all of them; the number of objects forgotten.";
 WSSVGFibration::usage = "WSSVGFibration[expr, z] writes SVG[{a1, ..., an}, x] with x and the letters rational in z, such as SVG[{0, 1, z/(z - 1)}, 1], in SVG[w, z] with letters free of z (exact). Option \"Conjugate\" -> zb.";
 WSGraphicalFunction::usage = "WSGraphicalFunction[{{u, v}, ...}, z] is the four-dimensional graphical function (Schnetz, arXiv:1302.6445) of a graph with external vertices 0, 1 and z; every other label is an internal vertex, integrated with d^4x/Pi^2, and an edge is 1/(x_u - x_v)^2. The result is in SVG[w, z] and Conjugate[z] (option \"Conjugate\" -> zb).";
 WSGraphicalAppend::usage = "WSGraphicalAppend[f, z] is the integral of f(x)/(x - z)^2 over d^4x/Pi^2 for f a function of z and Conjugate[z]: an edge appended to a graphical function.";
@@ -496,7 +505,8 @@ WolfSymbFAlphabet[expr_] := motivic["f_alphabet", expr];
 WolfSymbFromFAlphabet[f_] := motivic["from_f", f];
 (* ---------------------------------------------------------------- multiloop tools (C++: cpp/ibp, symbols, intersection, de) *)
 
-hep[fn_String, args_Association] := etaCall[<|"op" -> "hep", "fn" -> fn, "args" -> args|>];
+hep[fn_String, args_Association] := etaCall[<|"op" -> "hep", "fn" -> fn, "args" -> If[StringStartsQ[fn, "svg_"] &&
+    AnyTrue[Select[Flatten[Values[args]], StringQ], StringContainsQ["svgVec"]], Append[args, "packed" -> True], args]|>];
 txt[l_List] := exprText /@ l;
 txtM[m_List] := Map[exprText, m, {2}];
 kinTriples[ext_List, kin_List] := Module[{pos = AssociationThread[ext -> Range[0, Length[ext] - 1]], pair},
@@ -636,7 +646,7 @@ Options[WSSVCoefficients] = svOpts;
 WSSVCoefficients[e_, z_, o : OptionsPattern[]] := hep["sv_coefficients", Join[<|"expr" -> exprText[e], "z" -> exprText[z]|>, svArgs[{o}]]];
 Options[WSSVSingleValuedQ] = svOpts;
 WSSVSingleValuedQ[e_, z_, o : OptionsPattern[]] := hep["sv_single_valued", Join[<|"expr" -> exprText[e], "z" -> exprText[z]|>, svArgs[{o}]]];
-WSSVShuffle[e_] := hep["sv_shuffle", <|"expr" -> exprText[e]|>];
+WSSVShuffle[e_] := hep["svg_shuffle", <|"expr" -> exprText[e]|>];
 Options[WSSVTransform] = svOpts;
 WSSVTransform[w : {___Integer}, z_, kind_String, o : OptionsPattern[]] :=
   hep["sv_transform", Join[<|"word" -> w, "z" -> exprText[z], "kind" -> kind|>, svArgs[{o}]]];
@@ -684,18 +694,41 @@ WSGraphicalFunction[edges : {{_, _} ..}, z_, o : OptionsPattern[]] := hep["graph
 Options[WSGraphicalAppend] = {"Conjugate" -> Automatic};
 WSGraphicalAppend[f_, z_, o : OptionsPattern[]] := hep["graphical_append", <|"expr" -> exprText[f], "z" -> exprText[z], "zbar" -> svgZb[o]|>];
 WSPhi4Period[edges : {{_Integer, _Integer} ..}] := hep["phi4_period", <|"edges" -> edges|>];
-Options[WSSVGPlaneIntegral] = {"Conjugate" -> Automatic, "Regularization" -> None, "Coefficients" -> False};
+Options[WSSVGPlaneIntegral] = {"Conjugate" -> Automatic, "Regularization" -> None, "Coefficients" -> False, "CutoffRadii" -> <||>, "LogCutoffRadii" -> <||>};
+SVLog[u_, 0] := SVG[{0}, u];
+SVLog[u_, a : 1 | -1] := SVG[{a}, u];
+SVLog[u_, a_] := SVG[{a}, u] + SVG[{0}, a];
+svgLogR2[r_] := 2 PowerExpand[Log[r]] /. Log[Abs[x_]] :> SVG[{0}, x]/2;
+svgRadii[r_, k_] := Join[KeyValueMap[{svgPoint[#1], exprText[svgLogR2[#2]]} &, Association[r]], KeyValueMap[{svgPoint[#1], exprText[#2]} &, Association[k]]];
+svgCoeffs[c_] := Switch[c, "PerPoint", "points", _, TrueQ[c]];
 svgReg[r_] := Replace[r, {None | Automatic -> "", _ :> ToString[r]}];
 WSSVGPlaneIntegral[e_, z_, OptionsPattern[]] := hep["svg_plane_integral", <|"expr" -> exprText[e], "z" -> exprText[z],
   "zbar" -> Replace[OptionValue["Conjugate"], {Automatic -> "", zb_ :> exprText[zb]}],
-  "regularization" -> svgReg[OptionValue["Regularization"]], "coefficients" -> TrueQ[OptionValue["Coefficients"]]|>];
+  "regularization" -> svgReg[OptionValue["Regularization"]], "coefficients" -> svgCoeffs[OptionValue["Coefficients"]],
+  "log_radii" -> svgRadii[OptionValue["CutoffRadii"], OptionValue["LogCutoffRadii"]]|>];
 Options[WSSVGPlaneIntegralSV] = Append[Options[WSSVGPlaneIntegral], "ExternalConjugate" -> Automatic];
 WSSVGPlaneIntegralSV[e_, u_, z_, OptionsPattern[]] := hep["svg_plane_integral", <|"expr" -> exprText[e], "z" -> exprText[u], "external" -> exprText[z],
   "zbar" -> Replace[OptionValue["Conjugate"], {Automatic -> "", zb_ :> exprText[zb]}],
   "external_bar" -> Replace[OptionValue["ExternalConjugate"], {Automatic -> "", zb_ :> exprText[zb]}],
-  "regularization" -> svgReg[OptionValue["Regularization"]], "coefficients" -> TrueQ[OptionValue["Coefficients"]]|>];
+  "regularization" -> svgReg[OptionValue["Regularization"]], "coefficients" -> svgCoeffs[OptionValue["Coefficients"]],
+  "log_radii" -> svgRadii[OptionValue["CutoffRadii"], OptionValue["LogCutoffRadii"]]|>];
 Options[WSSVGFibration] = {"Conjugate" -> Automatic};
 WSSVGFibration[e_, z_, o : OptionsPattern[]] := hep["svg_fibration", <|"expr" -> exprText[e], "z" -> exprText[z], "zbar" -> svgZb[o]|>];
+svgExt[x_] := Replace[x, {Automatic | None -> "", z_ :> exprText[z]}];
+Options[WSSVGConvolveLog] = {"Conjugate" -> Automatic, "CutoffRadii" -> <||>, "LogCutoffRadii" -> <||>, "External" -> Automatic};
+WSSVGConvolveLog[rho_, v_, u_, OptionsPattern[]] := hep["svg_convolve_log", <|"expr" -> exprText[rho], "z" -> exprText[v], "u" -> exprText[u],
+  "zbar" -> Replace[OptionValue["Conjugate"], {Automatic -> "", zb_ :> exprText[zb]}], "external" -> svgExt[OptionValue["External"]],
+  "log_radii" -> svgRadii[OptionValue["CutoffRadii"], OptionValue["LogCutoffRadii"]]|>];
+Options[WSSVGRegularValue] = {"Conjugate" -> Automatic, "External" -> Automatic};
+WSSVGRegularValue[e_, u_, a_, OptionsPattern[]] := hep["svg_regular_value", <|"expr" -> exprText[e], "z" -> exprText[u], "point" -> svgPoint[a],
+  "zbar" -> Replace[OptionValue["Conjugate"], {Automatic -> "", zb_ :> exprText[zb]}], "external" -> svgExt[OptionValue["External"]]|>];
+WSSVGProduct[fs__] := hep["svg_product", <|"expr" -> "0", "factors" -> txt[{fs}]|>];
+WSSVGWeight[e_] := hep["svg_weight", <|"expr" -> exprText[e]|>];
+WSSVGPack[e_] := hep["svg_pack", <|"expr" -> exprText[e]|>];
+WSSVGUnpack[e_] := hep["svg_unpack", <|"expr" -> exprText[e]|>];
+WSSVGRelease[] := hep["svg_release", <|"expr" -> "0"|>];
+WSSVGRelease[v__SVGVector] := hep["svg_release", <|"expr" -> "0", "ids" -> {v}[[All, 1]]|>];
+SVGVector /: Normal[v_SVGVector] := WSSVGUnpack[v];
 WSSVMap[e_] := hep["svg_map", <|"expr" -> exprText[e]|>];
 WSSVWordOrbit[w : {___Integer}] := hep["sv_word_orbit", <|"word" -> w|>];
 WSSVCanonicalWord[w : {___Integer}] := hep["sv_canonical_word", <|"word" -> w|>];
@@ -755,6 +788,7 @@ exprText[e_] := Which[StringQ[e], e, failed[e] =!= None, failed[e], True, String
   RegularExpression["(?<![A-Za-z0-9`$])(WolfSymb`)?FTwo(?![A-Za-z0-9`$])"] -> "f2",
   RegularExpression["(?<![A-Za-z0-9`$])(WolfSymb`)?SB\\["] -> "SB[",
   (* qualified names, when WolfSymb` is not on $ContextPath *)
+  RegularExpression["(?<![A-Za-z0-9`$])(?:WolfSymb`)?SVGVector\\[\"([0-9n]+)\", [0-9]+\\]"] -> "svgVec$1",
   RegularExpression["(?<![A-Za-z0-9`$])WolfSymb`(?=[A-Za-z])"] -> ""}]];
 WolfSymbEtaCanonical[expr_, u_Symbol : Global`u] :=
   etaCall[<|"op" -> "eta_canonical", "expr" -> exprText[expr], "var" -> SymbolName[u]|>];

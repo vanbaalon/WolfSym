@@ -8,6 +8,7 @@
 ## Details
 
 - With 𝓛(z) = Σ_w 𝒢(w; z) w = L_X(z) L̃_Y(z̄), single-valuedness fixes y_a = 𝓛(a)⁻¹ x_a 𝓛(a), 𝓛(a) the regularised value at the letter a: the constants are single-valued values of lower weight (MZVs for letters 0, 1, Euler sums for 0, ±1, otherwise svmpl(1, …)); svmpl(a, 0) = log|a|².
+- Normalisation: svmpl(z, a) = log|1 − z/a|² for a ≠ 0 and svmpl(z, 0) = log|z|²; log|z − a|² is sv_log(z, a).
 - sv_dz, sv_dzbar: the Wirtinger derivatives, ∂̄𝓛 = 𝓛 Σ_a y_a/(z̄ − ā); sv_conjugate: the complex conjugate in the same functions; sv_shift: the functions of z − c or 1/z; sv_series: the expansion at any point; sv_map: the single-valued map on mpl, hpl, polyLog, log, ζ.
 - The conjugate of a symbolic letter a is conjugate(a). svmpl evaluates numerically for complex letters.
 

@@ -176,9 +176,24 @@ void bind_hep(nb::module_& m) {
         return svg_series(e, z, c, inf, L, order, oe(zb)); }, nb::arg("e"), nb::arg("z"), nb::arg("c"), nb::arg("inf"), nb::arg("L"), nb::arg("order"), nb::arg("zb").none(), Release());
     m.def("svg_integrate", [oe](const Expr& e, const Expr& z, const std::string& wrt, const OptE& zb) {
         return svg_integrate(e, z, wrt, oe(zb)); }, nb::arg("e"), nb::arg("z"), nb::arg("wrt"), nb::arg("zb").none(), Release());
-    m.def("svg_plane_integral", [oe](const Expr& e, const Expr& z, const OptE& zb) { return svg_plane_integral(e, z, oe(zb)); }, nb::arg("e"), nb::arg("z"), nb::arg("zb").none(), Release());
-    m.def("svg_plane_integral_cutoff", [oe](const Expr& e, const Expr& z, const OptE& zb) { return svg_plane_integral_cutoff(e, z, oe(zb)); }, nb::arg("e"), nb::arg("z"), nb::arg("zb").none(), Release());
+    m.def("svg_plane_integral", [oe](const Expr& e, const Expr& z, const OptE& zb, const OptE& ext) { return svg_plane_integral(e, z, oe(zb), oe(ext)); }, nb::arg("e"), nb::arg("z"), nb::arg("zb").none(), nb::arg("ext").none() = nb::none(), Release());
+    m.def("svg_plane_integral_cutoff", [oe](const Expr& e, const Expr& z, const OptE& zb, const std::vector<std::tuple<bool, Expr, Expr>>& radii, const OptE& ext) {
+        std::vector<SvRadius> rs;
+        for (auto& [inf, at, log2] : radii) rs.push_back({inf, at, log2});
+        return svg_plane_integral_cutoff(e, z, oe(zb), rs, oe(ext)); }, nb::arg("e"), nb::arg("z"), nb::arg("zb").none(), nb::arg("radii"), nb::arg("ext").none() = nb::none(), Release());
+    m.def("svg_plane_integral_points", [oe](const Expr& e, const Expr& z, const OptE& zb, const OptE& ext) {
+        std::vector<std::tuple<bool, Expr, std::vector<Expr>>> out;
+        for (auto& [p, cs] : svg_plane_integral_points(e, z, oe(zb), oe(ext))) out.emplace_back(p.inf, p.at, cs);
+        return out; }, nb::arg("e"), nb::arg("z"), nb::arg("zb").none(), nb::arg("ext").none() = nb::none(), Release());
     m.def("svg_fibration", [oe](const Expr& e, const Expr& z, const OptE& zb) { return svg_fibration(e, z, oe(zb)); }, nb::arg("e"), nb::arg("z"), nb::arg("zb").none(), Release());
+    m.def("svg_shuffle", &svg_shuffle, nb::arg("e"), nb::arg("collected") = false, Release());
+    m.def("svg_regular_value", [oe](const Expr& e, const Expr& z, const Expr& c, bool inf, const OptE& zb, const OptE& ext) {
+        return svg_regular_value(e, z, c, inf, oe(zb), oe(ext)); }, nb::arg("e"), nb::arg("z"), nb::arg("c"), nb::arg("inf"), nb::arg("zb").none(), nb::arg("ext").none(), Release());
+    m.def("svg_convolve_log", [oe](const Expr& rho, const Expr& v, const Expr& u, const OptE& vb, const std::vector<std::tuple<bool, Expr, Expr>>& radii, const OptE& ext) {
+        std::vector<SvRadius> rs;
+        for (auto& [inf, at, log2] : radii) rs.push_back({inf, at, log2});
+        return svg_convolve_log(rho, v, u, oe(vb), rs, oe(ext)); }, nb::arg("rho"), nb::arg("v"), nb::arg("u"), nb::arg("vb").none(), nb::arg("radii"), nb::arg("ext").none(), Release());
+    m.def("svg_weight", &svg_weight, Release());
     m.def("svg_map", &svg_map, Release());
     // graphical functions (cpp/feynman/graphical)
     m.def("graphical_function", &feynman::graphical_function, Release());

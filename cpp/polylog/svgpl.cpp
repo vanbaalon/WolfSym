@@ -1,9 +1,11 @@
 #include "polylog/svgpl.hpp"
 
+#include <algorithm>
 #include <functional>
 #include <map>
 #include <mutex>
 #include <set>
+#include <unordered_map>
 
 #include "core/cite.hpp"
 #include "core/deadline.hpp"
@@ -41,19 +43,42 @@ Expr canon(const Expr& e) { return is_number(e) || e.kind() == Kind::Symbol ? e 
 bool zero(const Expr& e) { return is_zero(e) || is_zero(canon(e)); }
 bool is1(const Expr& e) { return is_one(e) || zero(sub(e, C()->one())); }
 
+// a key for a word: 4 bytes per letter, the number of the letter (equal expressions are one node; the table keeps them
+// alive). Called with mu() held.
 std::string key(const Word& w) {
+    static auto& ids = *new std::unordered_map<Expr, uint32_t, ExprPtrHash>;
     std::string s;
-    for (auto& l : w) s += pr(l) + "|";
+    s.reserve(4 * w.size());
+    for (auto& l : w) {
+        uint32_t id = ids.emplace(l, (uint32_t)ids.size()).first->second;
+        s.append(reinterpret_cast<const char*>(&id), 4);
+    }
     return s;
+}
+
+// a denominator (or a power that is not a number) outside the arguments of functions: svmpl(1, z/(z-1)) is an atom
+bool has_denominator(const Expr& e) {
+    switch (e.kind()) {
+        case Kind::Add:
+            for (auto& t : as<AddNode>(e).terms)
+                if (has_denominator(t)) return true;
+            return false;
+        case Kind::Mul:
+            for (auto& f : as<MulNode>(e).factors)
+                if (has_denominator(f)) return true;
+            return false;
+        case Kind::Pow: {
+            auto& p = as<PowNode>(e);
+            if (is_number(p.base)) return false;
+            return !is_number(p.exp) || num_of(p.exp).compare(Num(0)) < 0 || has_denominator(p.base);
+        }
+        default: return false;
+    }
 }
 
 Expr simp(const Expr& c) {
     if (is_zero(c) || is_number(c)) return c;
-    for (const Expr& n : postorder(c))
-        if (n.kind() == Kind::Pow && !is_number(as<PowNode>(n).base) &&
-            (!is_number(as<PowNode>(n).exp) || num_of(as<PowNode>(n).exp).compare(Num(0)) < 0))
-            return cancel(together(c));
-    return zeta_reduce(expand(c));
+    return has_denominator(c) ? cancel(together(c)) : zeta_reduce(expand(c));
 }
 
 struct LE {
@@ -78,6 +103,7 @@ void lclean(Lin& L) {
 }
 
 void shuffle_into(const Word& a, const Word& b, const Expr& c, Lin& out) {
+    check_deadline();
     Word cur;
     std::function<void(size_t, size_t)> rec = [&](size_t i, size_t j) {
         if (i == a.size() && j == b.size()) { ladd(out, cur, c); return; }
@@ -163,8 +189,9 @@ Expr log_abs2(const Expr& a) {
 }
 
 struct Memo {
-    std::map<std::string, Expr> one, y, conj;
-    std::map<std::string, Lin> right, fib;
+    std::map<std::string, Expr> one, y, conj, at, inf;
+    std::map<std::string, Lin> right, fib, fib_inf;
+    std::map<std::string, std::map<std::pair<int, int>, std::map<int, Expr>>> series;  // series_at0
 };
 Memo& memo() {
     static auto& m = *new Memo;
@@ -274,7 +301,11 @@ Expr regular_value(const Word& w, const Expr& a, const Expr& l, const std::funct
 Expr value_at(const Word& w, const Expr& a) {
     if (w.empty()) return C()->one();
     if (zero(a)) return C()->zero();
-    return regular_value(w, a, log_abs2(a), value_one);
+    auto k = key({a}) + key(w);
+    auto it = memo().at.find(k);
+    if (it != memo().at.end()) return it->second;
+    Expr r = regular_value(w, a, log_abs2(a), value_one);
+    return memo().at.emplace(k, r).first->second;
 }
 
 // cL(oo)[w], regularised with log|1/z|^2 -> 0 (z itself the variable). In x = z/b, b the first letter != 0,
@@ -288,6 +319,9 @@ Expr value_inf(const Word& w) {
     for (auto& s : w)
         if (!b && !zero(s)) b = s;
     if (!b) return ctx->zero();
+    auto memo_key = key(w);
+    auto hit = memo().inf.find(memo_key);
+    if (hit != memo().inf.end()) return hit->second;
     Expr l = log_abs2(b);
     auto power = [&](const Expr& x, size_t k) {
         Num f(1);
@@ -325,7 +359,8 @@ Expr value_inf(const Word& w) {
             Expr c = mul(power(neg(l), i), power(l, n - j));
             if (!is_zero(c)) parts.push_back(mul(c, image(slice(w, i, j))));
         }
-    return simp(add(ctx, parts));
+    Expr r = simp(add(ctx, parts));
+    return memo().inf.emplace(memo_key, r).first->second;
 }
 
 // y_a[w] = sum over w = u a v of (-1)^|u| cL(a)[u reversed] cL(a)[v]
@@ -599,10 +634,24 @@ struct Point {
     Expr c;
 };
 
-// cG(w; z) = sum cG(u; t) const: words in the local variable t = z - c or 1/z
-Lin local_words(const Word& w, const Point& p) {
+// cG(w; z) = sum cG(u; t) const: words in the local variable t = z - c or 1/z. With leading only the words 0^k, the
+// others vanish for t -> 0.
+Lin local_words(const Word& w, const Point& p, bool leading = false) {
     Context* ctx = C();
     Lin out;
+    if (leading) {
+        Word zeros;
+        for (size_t cut = 0; cut <= w.size(); ++cut) {
+            if (cut) {
+                if (!p.inf && !zero(sub(w[cut - 1], p.c))) break;
+                zeros.push_back(ctx->zero());
+            }
+            Word v = slice(w, cut, w.size());
+            Expr c = p.inf ? value_inf(v) : value_at(v, p.c);
+            ladd(out, zeros, p.inf && cut % 2 ? neg(c) : c);
+        }
+        return out;
+    }
     for (size_t cut = 0; cut <= w.size(); ++cut) {
         Word u = slice(w, 0, cut), v = slice(w, cut, w.size());
         if (!p.inf) {
@@ -643,8 +692,12 @@ Lin local_words(const Word& w, const Point& p) {
 }
 
 // cG(u; t) at t = 0 through t^M tb^N. The total depends on log t + log tb = L only: log t -> L, log tb -> 0.
-Ser2 series_at0(const Word& u, int M, int N) {
-    Ser2 out;
+const Ser2& series_at0(const Word& u, int M, int N) {
+    auto memo_key = std::to_string(M) + "," + std::to_string(N) + "@" + key(u);
+    auto& cache = memo().series;
+    auto hit = cache.find(memo_key);
+    if (hit != cache.end()) return hit->second;
+    std::map<std::pair<int, int>, std::map<int, Word>> acc;
     for (size_t cut = 0; cut <= u.size(); ++cut) {
         Word b = slice(u, cut, u.size());
         auto left = hyperlog::word_series(slice(u, 0, cut), M);
@@ -655,15 +708,17 @@ Ser2 series_at0(const Word& u, int M, int N) {
             for (auto& [mj, c1] : left)
                 for (auto& [nj, c2] : rs) {
                     if (nj.second) continue;
-                    auto& slot = out[{mj.first, nj.first}];
-                    Expr c = mul(C(), {c1, c2, e.c});
-                    auto it = slot.find(mj.second);
-                    if (it == slot.end()) slot.emplace(mj.second, c);
-                    else it->second = add(it->second, c);
+                    acc[{mj.first, nj.first}][mj.second].push_back(mul(C(), {c1, c2, e.c}));
                 }
         }
     }
-    return out;
+    Ser2 out;
+    for (auto& [mn, ls] : acc)
+        for (auto& [q, parts] : ls) {
+            Expr c = simp(add(C(), parts));
+            if (!is_zero(c)) out[mn].emplace(q, c);
+        }
+    return cache.emplace(memo_key, std::move(out)).first->second;
 }
 
 // Laurent coefficients of a rational function of x at x = c (t = x - c) or infinity (t = 1/x) through t^n
@@ -695,50 +750,108 @@ std::map<int, Expr> laurent(const Expr& R, const Expr& x, const Point& p, int n)
     return out;
 }
 
-int pole_order(const Expr& R, const Expr& x, const Point& p) {  // -valuation, at least 0
-    if (!depends_on(R, x)) return 0;
-    Expr t = symbol(C(), "svLocal");
-    auto [num, den] = fraction(cancel(together(replace(R, x, p.inf ? pow_si(t, -1) : add(p.c, t)))));
-    auto low = [&](const Expr& q) {
-        long m = -1;
-        for (auto& [ex, c] : coefficients(expand(q), {t}))
-            if (m < 0 || ex[0] < m) m = ex[0];
-        return m < 0 ? 0 : m;
-    };
-    return (int)std::max<long>(0, low(den) - low(num));
-}
+// R(z, zb) at p as sum c r t^i tb^j, i <= I, j <= J: c a polynomial in the parameters, r rational in the letters only. The
+// coefficients of one expansion share a few denominators, so z^m/(denominator) is expanded once (the caches).
+struct RatTerm {
+    int i, j;
+    Expr c, r;
+};
+struct RatExpander {
+    const Sv& S;
+    Point p, pb;
+    int I, J;
+    std::map<std::string, std::map<int, Expr>> cache;
 
-// The expansion of sum R cG(w) at p: coefficients of t^i tb^j L^p for i <= I, j <= J
-Ser2 expand_at(const Sv& S, const Lin& f, const Point& p, int I, int J) {
-    Ser2 out;
-    Point pb{p.inf, p.inf ? Expr() : bar(p.c)};
+    const std::map<int, Expr>& one(const Expr& x, const Point& q, long m, const Expr& den, int n) {
+        auto k = (x == S.z ? "z" : "b") + std::to_string(m) + "/" + pr(den);
+        auto it = cache.find(k);
+        if (it != cache.end()) return it->second;
+        return cache.emplace(k, laurent(div(pow_si(x, m), den), x, q, n)).first->second;
+    }
+
+    std::vector<RatTerm> operator()(const Expr& R) {
+        Context* ctx = C();
+        std::vector<RatTerm> out;
+        auto [num, den] = fraction(cancel(together(R)));
+        Expr dz = ctx->one(), db = ctx->one(), d0 = ctx->one();
+        Expr f = depends_on(den, S.z) || depends_on(den, S.zb) ? factor(den) : den;
+        std::vector<Expr> fs{f};
+        if (f.kind() == Kind::Mul) {
+            fs = as<MulNode>(f).factors;
+            fs.push_back(number(ctx, as<MulNode>(f).coeff));
+        }
+        for (auto& g : fs) {
+            bool a = depends_on(g, S.z), b = depends_on(g, S.zb);
+            if (a && b) {  // a pole at z = z(zb): the general expansion
+                out.clear();
+                for (auto& [i, c] : laurent(R, S.z, p, I))
+                    for (auto& [j, d] : laurent(c, S.zb, pb, J)) out.push_back({i, j, d, ctx->one()});
+                return out;
+            }
+            (a ? dz : b ? db : d0) = mul(a ? dz : b ? db : d0, g);
+        }
+        Expr r0 = pow_si(d0, -1);
+        std::map<std::string, RatTerm> acc;
+        std::map<std::string, Word> sums;
+        for (auto& [ex, c] : coefficients(expand(num), {S.z, S.zb}))
+            for (auto& [i, u] : one(S.z, p, ex[0], dz, I)) {
+                if (i > I) continue;
+                for (auto& [j, v] : one(S.zb, pb, ex[1], db, J)) {
+                    if (j > J) continue;
+                    Expr r = canon(mul(ctx, {u, v, r0}));
+                    auto k = std::to_string(i) + "," + std::to_string(j) + "@" + pr(r);
+                    acc.emplace(k, RatTerm{i, j, Expr(), r});
+                    sums[k].push_back(c);
+                }
+            }
+        for (auto& [k, t] : acc) {
+            t.c = add(ctx, sums[k]);
+            if (!is_zero(t.c)) out.push_back(t);
+        }
+        return out;
+    }
+};
+
+// The expansion of sum R cG(w) at p: coefficients of t^i tb^j L^p for i <= I, j <= J and want(i, j)
+Ser2 expand_at(const Sv& S, const Lin& f, const Point& p, int I, int J,
+               const std::function<bool(int, int)>& want = [](int, int) { return true; }) {
+    Context* ctx = C();
+    RatExpander rational{S, p, Point{p.inf, p.inf ? Expr() : bar(p.c)}, I, J, {}};
+    struct Sum {
+        Expr r;
+        Word parts;
+    };
+    std::map<std::tuple<int, int, int>, std::map<std::string, Sum>> acc;  // collected by the rational factor
+    if (memo().series.size() > 50000) memo().series.clear();
     for (auto& [k, e] : f) {
         check_deadline();
-        int kz = pole_order(e.c, S.z, p), kb = pole_order(e.c, S.zb, pb);
-        std::vector<std::tuple<int, int, Expr>> R;
-        for (auto& [i, c] : laurent(e.c, S.z, p, I))
-            for (auto& [j, d] : laurent(c, S.zb, pb, J)) R.emplace_back(i, j, d);
+        auto R = rational(e.c);
         if (R.empty()) continue;
-        for (auto& [kk, lw] : local_words(e.w, p))
-            for (auto& [mn, ls] : series_at0(lw.w, I + kz, J + kb))
-                for (auto& [i, j, d] : R) {
-                    int a = i + mn.first, b = j + mn.second;
-                    if (a > I || b > J) continue;
+        int M = 0, N = 0;  // the orders needed of cG
+        for (auto& t : R) {
+            M = std::max(M, I - t.i);
+            N = std::max(N, J - t.j);
+        }
+        std::vector<std::string> rk;
+        for (auto& t : R) rk.push_back(pr(t.r));
+        for (auto& [kk, lw] : local_words(e.w, p, M == 0 && N == 0))
+            for (auto& [mn, ls] : series_at0(lw.w, M, N))
+                for (size_t m = 0; m < R.size(); ++m) {
+                    int a = R[m].i + mn.first, b = R[m].j + mn.second;
+                    if (a > I || b > J || !want(a, b)) continue;
                     for (auto& [q, c] : ls) {
-                        auto& slot = out[{a, b}];
-                        Expr v = mul(C(), {d, lw.c, c});
-                        auto it = slot.find(q);
-                        if (it == slot.end()) slot.emplace(q, v);
-                        else it->second = add(it->second, v);
+                        auto& sum = acc[{a, b, q}][rk[m]];
+                        if (!sum.r) sum.r = R[m].r;
+                        sum.parts.push_back(mul(ctx, {R[m].c, lw.c, c}));
                     }
                 }
     }
-    for (auto it = out.begin(); it != out.end();) {
-        for (auto q = it->second.begin(); q != it->second.end();) {
-            q->second = simp(q->second);
-            q = is_zero(q->second) ? it->second.erase(q) : std::next(q);
-        }
-        it = it->second.empty() ? out.erase(it) : std::next(it);
+    Ser2 out;
+    for (auto& [abq, sums] : acc) {
+        Word total;
+        for (auto& [k, sum] : sums) total.push_back(mul(sum.r, simp(add(ctx, sum.parts))));
+        Expr v = simp(add(ctx, total));
+        if (!is_zero(v)) out[{std::get<0>(abq), std::get<1>(abq)}].emplace(std::get<2>(abq), v);
     }
     return out;
 }
@@ -912,6 +1025,68 @@ const Lin& fibration_word(const Word& w, const Expr& x, const Expr& z) {
         lclean(out);
     }
     return memo().fib.emplace(k, std::move(out)).first->second;
+}
+
+// Reg_(z -> 0) of cL(oo)[w]: the path from infinity to 0 cut at the scales z^k of the letters
+Expr limit_inf(const Word& w, const Expr& z) {
+    Context* ctx = C();
+    size_t n = w.size();
+    std::vector<Lead> at;
+    std::set<long> scales;
+    for (auto& l : w) {
+        at.push_back(leading(l, z));
+        if (!at.back().zero) scales.insert(at.back().k);
+    }
+    Word P(n + 1, ctx->zero());
+    P[0] = ctx->one();
+    for (long k : scales) {
+        Word Q = P;
+        for (size_t i = 0; i < n; ++i) {
+            if (is_zero(P[i])) continue;
+            Word u;
+            for (size_t j = i; j < n && (at[j].zero || at[j].k >= k); ++j) {
+                u.push_back(at[j].zero || at[j].k > k ? ctx->zero() : at[j].c);
+                Expr v = value_inf(u);
+                if (!is_zero(v)) Q[j + 1] = add(Q[j + 1], mul(P[i], v));
+            }
+        }
+        P = std::move(Q);
+    }
+    return P[n];
+}
+
+// cL(oo)[w] in the basis cG(.; z): as fibration_word, the differential without the terms of the end point
+const Lin& fibration_inf(const Word& w, const Expr& z) {
+    auto k = key({z}) + key(w);
+    auto it = memo().fib_inf.find(k);
+    if (it != memo().fib_inf.end()) return it->second;
+    check_deadline();
+    Context* ctx = C();
+    Lin out;
+    size_t n = w.size();
+    bool dep = false;
+    for (auto& l : w) dep = dep || depends_on(l, z);
+    if (!dep) {
+        ladd(out, {}, value_inf(w));
+    } else {
+        ladd(out, {}, limit_inf(w, z));
+        for (size_t i = 0; i < n; ++i) {
+            std::vector<std::pair<Expr, long>> d;
+            if (i) d = dlog_letters(canon(sub(w[i - 1], w[i])), z);
+            for (auto& [p, m] : dlog_letters(canon(sub(i + 1 < n ? w[i + 1] : ctx->zero(), w[i])), z)) d.push_back({p, -m});
+            if (d.empty()) continue;
+            Word rest = slice(w, 0, i);
+            rest.insert(rest.end(), w.begin() + (long)i + 1, w.end());
+            for (auto& [kk, e] : fibration_inf(rest, z))
+                for (auto& [p, m] : d) {
+                    Word v{p};
+                    v.insert(v.end(), e.w.begin(), e.w.end());
+                    ladd(out, v, mul(integer(ctx, m), e.c));
+                }
+        }
+        lclean(out);
+    }
+    return memo().fib_inf.emplace(k, std::move(out)).first->second;
 }
 
 // every svmpl call of e that is not svmpl(z, constant letters) in the basis svmpl(z, constant letters)
@@ -1129,10 +1304,339 @@ Expr svg_integrate(const Expr& e, const Expr& z, const std::string& wrt, const E
 
 namespace {
 
-// The coefficients of log(eps)^q of int d^2z/pi e over |z - a| > eps (a: 0, the singular points), |z| < 1/eps, up to
-// terms that vanish for eps -> 0. Without cutoff a divergence is an error.
-std::vector<Expr> plane_integral(const Expr& e, const Expr& z, const Expr& zb, bool cutoff) {
+using PointSums = std::vector<std::pair<Point, std::vector<Expr>>>;
+
+// 1/den(x) with simple poles: (root, residue); empty when a factor is not linear or a pole is not simple
+std::vector<std::pair<Expr, Expr>> simple_poles(const Expr& den, const Expr& x) {
+    std::vector<std::pair<Expr, Expr>> out;
+    Word roots;
+    Expr f = factor(den), lead = C()->one();
+    std::vector<Expr> fs{f};
+    if (f.kind() == Kind::Mul) {
+        fs = as<MulNode>(f).factors;
+        lead = number(C(), as<MulNode>(f).coeff);
+    }
+    for (auto& g : fs) {
+        if (!depends_on(g, x)) { lead = mul(lead, g); continue; }
+        if (g.kind() == Kind::Pow || degree(g, x) != 1) return {};
+        Expr c0 = expand(replace(g, x, C()->zero())), c1 = expand(div(expand(sub(g, c0)), x));
+        roots.push_back(canon(neg(div(c0, c1))));
+        lead = mul(lead, c1);
+    }
+    for (size_t i = 0; i < roots.size(); ++i) {
+        Word d{lead};
+        for (size_t j = 0; j < roots.size(); ++j)
+            if (j != i) d.push_back(sub(roots[i], roots[j]));
+        out.push_back({roots[i], canon(pow_si(mul(C(), d), -1))});
+    }
+    return out;
+}
+
+// sum r P_r, r rational functions and P_r polynomials in everything else: the linear relations between the r (found at
+// random points, then proved) are used first, so that cancelling r never meet the P_r.
+Expr combine(const std::vector<std::pair<Expr, Expr>>& terms) {
     Context* ctx = C();
+    Word basis, plain, sums, syms, conj;  // plain: the basis with conjugate(symbol) as an independent symbol
+    for (auto& [r, P] : terms)
+        for (auto& t : free_symbols(r)) {
+            bool seen = false;
+            for (auto& q : syms) seen = seen || q == t;
+            if (!seen) syms.push_back(t);
+        }
+    const size_t ns = syms.size();
+    for (size_t i = 0; i < ns; ++i) {
+        conj.push_back(conj_sym(syms[i]));
+        syms.push_back(symbol(ctx, "svConj" + std::to_string(i)));
+    }
+    auto independent = [&](Expr r) {
+        for (size_t i = 0; i < ns; ++i) r = replace(r, conj[i], syms[ns + i]);
+        return r;
+    };
+    auto order = terms;
+    std::stable_sort(order.begin(), order.end(), [](auto& a, auto& b) { return is_number(a.first) > is_number(b.first); });
+    std::vector<Word> points;
+    for (size_t i = 0; i < terms.size() + 2; ++i) {
+        Word x;
+        for (size_t j = 0; j < syms.size(); ++j)
+            x.push_back(number(ctx, Num((long)(1009 + 7919 * i + 104729 * (j + 1) + 31 * i * i * (j + 2))) / Num((long)(97 + 2 * i))));
+        points.push_back(x);
+    }
+    std::vector<std::vector<Num>> rows, coords;  // echelon rows of the basis values, and each in terms of the basis
+    std::vector<size_t> pivots;
+    auto direct = [&] {
+        Word all;
+        for (auto& [r, P] : terms) all.push_back(mul(r, P));
+        return simp(add(ctx, all));
+    };
+    for (auto& [r0, P] : order) {
+        check_deadline();
+        Expr r = independent(r0);
+        std::vector<Num> v;
+        for (auto& x : points) {
+            Expr c = r;
+            for (size_t j = 0; j < syms.size(); ++j) c = replace(c, syms[j], x[j]);
+            c = canon(c);
+            if (!is_number(c)) return direct();  // functions in r: ordinary arithmetic
+            v.push_back(num_of(c));
+        }
+        std::vector<Num> co(basis.size() + 1, Num(0));
+        for (size_t b = 0; b < rows.size(); ++b) {
+            Num f = v[pivots[b]];
+            if (f.is_zero()) continue;
+            for (size_t i = 0; i < v.size(); ++i) v[i] = v[i] - f * rows[b][i];
+            for (size_t i = 0; i < coords[b].size(); ++i) co[i] = co[i] + f * coords[b][i];
+        }
+        size_t pv = 0;
+        while (pv < v.size() && v[pv].is_zero()) ++pv;
+        bool dependent = pv == v.size();
+        if (dependent) {
+            Word rel{neg(r)};
+            for (size_t i = 0; i < basis.size(); ++i) rel.push_back(mul(number(ctx, co[i]), plain[i]));
+            if (!zero(add(ctx, rel))) return direct();
+            for (size_t i = 0; i < basis.size(); ++i)
+                if (!co[i].is_zero()) sums[i] = add(sums[i], mul(number(ctx, co[i]), P));
+            continue;
+        }
+        Num inv = Num(1) / v[pv];
+        for (auto& x : v) x = x * inv;
+        for (auto& x : co) x = Num(0) - x * inv;
+        co[basis.size()] = inv;
+        rows.push_back(v);
+        coords.push_back(co);
+        pivots.push_back(pv);
+        basis.push_back(r0);
+        plain.push_back(r);
+        sums.push_back(P);
+    }
+    Word total;
+    bool rational = false;
+    for (size_t i = 0; i < basis.size(); ++i) {
+        Expr P = simp(sums[i]);
+        if (is_zero(P)) continue;
+        rational = rational || !is_number(basis[i]);
+        total.push_back(mul(basis[i], P));
+    }
+    Expr t = add(ctx, total);
+    return rational ? simp(t) : expand(t);
+}
+
+// The integral (as plane_integral below) when every term of expand(e) is c prod cG(w; z) z^m zb^n/(P(z) Q(zb)) with
+// simple poles and m < deg P, n < deg Q. A primitive of cG(w; z)/((z - a)(zb - b)) is cG(a, w; z)/(zb - b): its
+// contributions are the regularised values of cG(a, w) at conjugate(b) and at infinity. The parameters of c stay out of
+// all rational arithmetic. With ext, the values are written in the basis svmpl(ext, constant letters) before they are
+// multiplied with the coefficients. False: not of this form.
+bool dlog_integral(const Expr& e0, const Expr& z, const Expr& zb_user, bool cutoff, const Expr& ext, PointSums& out) {
+    Context* ctx = C();
+    if (z.kind() != Kind::Symbol) return false;
+    Expr zb = zb_symbol(), e = replace(e0, conj_sym(z), zb);
+    if (zb_user) e = replace(e, zb_user, zb);
+    e = expand(e);
+    std::vector<Expr> terms;
+    if (e.kind() == Kind::Add) {
+        auto& a = as<AddNode>(e);
+        if (!a.constant.is_zero()) return false;
+        for (size_t i = 0; i < a.terms.size(); ++i) terms.push_back(mul(number(ctx, a.coeffs[i]), a.terms[i]));
+    } else {
+        terms.push_back(e);
+    }
+    Word pts{ctx->zero()};
+    auto point = [&](const Expr& q) {
+        for (size_t i = 0; i < pts.size(); ++i)
+            if (pts[i] == q) return i;
+        for (size_t i = 0; i < pts.size(); ++i)
+            if (zero(sub(pts[i], q))) return i;
+        pts.push_back(q);
+        return pts.size() - 1;
+    };
+    struct Pole { size_t at; Expr root, residue; };
+    std::unordered_map<Expr, std::vector<Pole>, ExprPtrHash> tables[2];
+    auto table = [&](const Expr& den, bool conj) -> const std::vector<Pole>& {
+        auto it = tables[conj].find(den);
+        if (it != tables[conj].end()) return it->second;
+        std::vector<Pole> t;
+        for (auto& [r, c] : simple_poles(den, conj ? zb : z)) t.push_back({point(conj ? bar(r) : r), r, c});
+        return tables[conj].emplace(den, t).first->second;
+    };
+    struct Group {  // one product of cG's
+        Lin words;
+        std::map<std::pair<size_t, size_t>, std::unordered_map<Expr, Word, ExprPtrHash>> c;  // (a, b): rational -> parameters
+    };
+    std::unordered_map<Expr, Group, ExprPtrHash> groups;
+    // factors that are rational in the symbols of the poles cancel against the residues: they are kept with them
+    std::unordered_map<Expr, bool, ExprPtrHash> pole_symbol, with_residues;
+    std::unordered_map<Expr, Expr, ExprPtrHash> canonical;
+    auto rational_factor = [&](const Expr& f) {
+        auto it = with_residues.find(f);
+        if (it != with_residues.end()) return it->second;
+        bool any = false, ok = true;
+        for (const Expr& n : postorder(f)) {
+            any = any || (n.kind() == Kind::Symbol && pole_symbol.count(n));
+            ok = ok && (n.kind() != Kind::Call || as<CallNode>(n).head->builtin == Builtin::Conjugate) &&
+                 (n.kind() != Kind::Pow || is_integer_number(as<PowNode>(n).exp));
+        }
+        return with_residues.emplace(f, any && ok).first->second;
+    };
+    for (auto& t : terms)
+        for (const Expr& f : t.kind() == Kind::Mul ? as<MulNode>(t).factors : std::vector<Expr>{t})
+            if (f.kind() == Kind::Pow && (depends_on(f, z) || depends_on(f, zb)))
+                for (auto& q : free_symbols(as<PowNode>(f).base))
+                    if (!(q == z) && !(q == zb)) pole_symbol.emplace(q, true);
+    for (auto& t : terms) {
+        check_deadline();
+        std::vector<Expr> fs{t};
+        Word par, gs, den[2] = {{}, {}};
+        long m[2] = {0, 0};
+        if (t.kind() == Kind::Mul) {
+            fs = as<MulNode>(t).factors;
+            par.push_back(number(ctx, as<MulNode>(t).coeff));
+        }
+        for (auto& f : fs) {
+            bool dz = depends_on(f, z), db = depends_on(f, zb);
+            if (!dz && !db) { par.push_back(f); continue; }
+            Expr base = f;
+            long p = 1;
+            if (f.kind() == Kind::Pow) {
+                if (!is_integer_number(as<PowNode>(f).exp)) return false;
+                base = as<PowNode>(f).base;
+                p = num_of(as<PowNode>(f).exp).get_si();
+            }
+            if (base.kind() == Kind::Call) {
+                Expr x;
+                Word w;
+                long sign;
+                if (p < 1 || !sv_general(base, x, w, sign) || !(x == z)) return false;
+                for (auto& l : w)
+                    if (depends_on(l, z) || depends_on(l, zb)) return false;
+                gs.push_back(f);
+            } else if (p == -1 && dz != db) {
+                for (const Expr& n : postorder(base))
+                    if (n.kind() == Kind::Call && (depends_on(n, z) || depends_on(n, zb))) return false;
+                den[db].push_back(base);
+            } else if (p > 0 && (base == z || base == zb)) {
+                m[db] += p;
+            } else {
+                return false;
+            }
+        }
+        if (den[0].empty() || den[1].empty()) return false;
+        const auto &A = table(mul(ctx, den[0]), false), &B = table(mul(ctx, den[1]), true);
+        if ((long)A.size() <= m[0] || (long)B.size() <= m[1]) return false;
+        Word rational, rest;
+        for (auto& f : par) (rational_factor(f) ? rational : rest).push_back(f);
+        Expr g = mul(ctx, gs), c = mul(ctx, rest), r0 = mul(ctx, rational);
+        auto& G = groups[g];
+        if (G.words.empty()) {
+            ladd(G.words, {}, ctx->one());
+            for (auto& f : gs) {
+                Expr base = f.kind() == Kind::Pow ? as<PowNode>(f).base : f, x;
+                long p = f.kind() == Kind::Pow ? num_of(as<PowNode>(f).exp).get_si() : 1, sign;
+                Word w;
+                sv_general(base, x, w, sign);
+                for (; p > 0; --p) {
+                    Lin next;
+                    for (auto& [k, en] : G.words) shuffle_into(en.w, w, sign == 1 ? en.c : neg(en.c), next);
+                    G.words = std::move(next);
+                }
+                for (auto& l : w) point(canon(l));
+            }
+        }
+        for (auto& a : A)
+            for (auto& b : B) {
+                Expr r = mul(ctx, {r0, a.residue, b.residue, pow_si(a.root, m[0]), pow_si(b.root, m[1])});
+                auto it = canonical.find(r);
+                if (it == canonical.end()) it = canonical.emplace(r, canon(r)).first;
+                if (!is_zero(it->second)) G.c[{a.at, b.at}][it->second].push_back(c);
+            }
+    }
+    // (point, power of L) -> rational factor -> terms
+    std::map<std::pair<size_t, int>, std::unordered_map<Expr, Word, ExprPtrHash>> acc;
+    const size_t inf = pts.size();
+    for (auto& [ge, G] : groups) {
+        std::map<std::pair<size_t, size_t>, std::map<int, Expr>> values;  // of sum cG(a, w) at a point
+        auto value = [&](size_t a, size_t p) -> const std::map<int, Expr>& {
+            auto it = values.find({a, p});
+            if (it != values.end()) return it->second;
+            check_deadline();
+            std::map<int, Expr> v;
+            if (ext) {
+                try {
+                    std::map<int, Lin> sums;
+                    for (auto& [k, en] : G.words) {
+                        Word w{pts[a]};
+                        w.insert(w.end(), en.w.begin(), en.w.end());
+                        Num f(1);
+                        for (size_t cut = 0; cut <= w.size(); ++cut) {  // the leading words 0^cut of local_words
+                            if (cut) {
+                                if (p != inf && !zero(sub(w[cut - 1], pts[p]))) break;
+                                f = f / Num((long)(p == inf ? -(long)cut : (long)cut));
+                            }
+                            Word u = slice(w, cut, w.size());
+                            for (auto& [k2, l] : p == inf ? fibration_inf(u, ext) : fibration_word(u, pts[p], ext))
+                                ladd(sums[(int)cut], l.w, mul(ctx, {en.c, number(ctx, f), l.c}));
+                        }
+                    }
+                    for (auto& [q, L] : sums) {
+                        lclean(L);
+                        Word t;
+                        for (auto& [k2, l] : L) t.push_back(mul(l.c, head(ext, l.w)));
+                        Expr c = expand(add(ctx, t));
+                        if (!is_zero(c)) v.emplace(q, c);
+                    }
+                    return values.emplace(std::make_pair(a, p), std::move(v)).first->second;
+                } catch (const UnsupportedDomainError&) {  // letters not linear in ext: raw values
+                    v.clear();
+                }
+            }
+            std::map<int, Word> parts;
+            for (auto& [k, en] : G.words) {
+                Word w{pts[a]};
+                w.insert(w.end(), en.w.begin(), en.w.end());
+                for (auto& [k2, l] : local_words(w, p == inf ? Point{true, Expr()} : Point{false, pts[p]}, true)) {
+                    Num f(1);  // cG(0^q; t) = L^q/q!
+                    for (size_t i = 2; i <= l.w.size(); ++i) f *= Num((long)i);
+                    parts[(int)l.w.size()].push_back(mul(ctx, {en.c, l.c, number(ctx, Num(1) / f)}));
+                }
+            }
+            for (auto& [q, ps] : parts) {
+                Expr c = simp(add(ctx, ps));
+                if (!is_zero(c)) v.emplace(q, c);
+            }
+            return values.emplace(std::make_pair(a, p), std::move(v)).first->second;
+        };
+        for (auto& [ab, rs] : G.c)
+            for (auto& [r, cs] : rs) {
+                Expr c = add(ctx, cs);
+                for (auto& [q, v] : value(ab.first, ab.second)) acc[{ab.second, q}][r].push_back(neg(mul(c, v)));
+                for (auto& [q, v] : value(ab.first, inf)) acc[{inf, q}][r].push_back(mul(c, v));
+            }
+    }
+    out.clear();
+    for (size_t p = 0; p <= inf; ++p) out.push_back({p == inf ? Point{true, Expr()} : Point{false, pts[p]}, {ctx->zero()}});
+    for (auto& [pq, rs] : acc) {
+        check_deadline();
+        std::vector<std::pair<Expr, Expr>> total;
+        for (auto& [r, parts] : rs) total.push_back({r, simp(mul(integer(ctx, 1L << pq.second), add(ctx, parts)))});
+        Expr v = combine(total);
+        if (is_zero(v)) continue;
+        auto& cs = out[pq.first].second;
+        if (pq.second && !cutoff)
+            throw Divergent("svmpl: the integral over the plane diverges at " + ps(z) + " = " +
+                            (pq.first == inf ? std::string("infinity") : ps(pts[pq.first])));
+        while ((int)cs.size() <= pq.second) cs.push_back(ctx->zero());
+        cs[(size_t)pq.second] = v;
+    }
+    return true;
+}
+
+// int d^2z/pi e over |z - a| > eps (a: 0, the singular points), |z| < 1/eps, up to terms that vanish for eps -> 0, as a
+// sum over the points: the coefficients of log(eps)^q at each. Without cutoff a divergence is an error. Only the sum of
+// the q = 0 parts has a meaning (the primitive is defined up to a function of zb).
+PointSums plane_integral(const Expr& e, const Expr& z, const Expr& zb, bool cutoff, const Expr& ext) {
+    Context* ctx = C();
+    {
+        PointSums fast;
+        if (dlog_integral(e, z, zb, cutoff, ext, fast)) return fast;
+    }
     Sv S = parse(e, z, zb);
     Word pts{ctx->zero()};
     for (auto& [k, en] : S.f) {
@@ -1152,48 +1656,90 @@ std::vector<Expr> plane_integral(const Expr& e, const Expr& z, const Expr& zb, b
     // convergence: no |t|^(2k), k <= -1 (at infinity in t = 1/z: k <= 1) after the angular integration; the largest k
     // gives powers of log(eps), the others powers of 1/eps
     auto check = [&](const Point& p, int top) {
-        for (auto& [ij, ls] : expand_at(S, S.f, p, top, top))
-            if (ij.first == ij.second && !(cutoff && ij.first == top))
+        for (auto& [ij, ls] : expand_at(S, S.f, p, top - cutoff, top - cutoff, [](int i, int j) { return i == j; }))
+            if (!ls.empty())
                 throw Divergent("svmpl: the integral over the plane diverges " + std::string(cutoff ? "like a power " : "") +
                                 "at " + ps(z) + " = " + (p.inf ? std::string("infinity") : ps(p.c)));
     };
     for (auto& q : pts) check(Point{false, q}, -1);
     check(Point{true, Expr()}, 1);
     Lin F = integrate_z(S, S.f);
-    std::vector<Expr> total;
+    PointSums out;
     auto residue = [&](const Point& p, long sign) {  // of 1/tb at finite points, of 1/zb = tb at infinity; L = 2 log(eps)
-        auto s = expand_at(S, F, p, 0, p.inf ? 1 : -1);
+        auto s = expand_at(S, F, p, 0, p.inf ? 1 : -1, [&](int i, int j) { return i == 0 && j == (p.inf ? 1 : -1); });
         auto it = s.find({0, p.inf ? 1 : -1});
-        if (it == s.end()) return;
-        for (auto& [q, c] : it->second) {
-            if (q && !cutoff) continue;
-            while ((int)total.size() <= q) total.push_back(ctx->zero());
-            total[(size_t)q] = add(total[(size_t)q], mul(integer(ctx, sign * (1L << q)), c));
-        }
+        std::vector<Expr> cs{ctx->zero()};
+        if (it != s.end())
+            for (auto& [q, c] : it->second) {
+                if (q && !cutoff) continue;
+                while ((int)cs.size() <= q) cs.push_back(ctx->zero());
+                cs[(size_t)q] = simp(mul(integer(ctx, sign * (1L << q)), c));
+            }
+        out.push_back({p, cs});
     };
-    residue(Point{true, Expr()}, 1);
     for (auto& q : pts) residue(Point{false, q}, -1);
-    if (total.empty()) total.push_back(ctx->zero());
-    for (auto& c : total) c = simp(c);
-    while (total.size() > 1 && is_zero(total.back())) total.pop_back();
-    return total;
+    residue(Point{true, Expr()}, 1);
+    return out;
+}
+
+void trim(std::vector<Expr>& cs) {
+    for (auto& c : cs) c = simp(c);
+    while (cs.size() > 1 && is_zero(cs.back())) cs.pop_back();
 }
 
 }  // namespace
 
-Expr svg_plane_integral(const Expr& e, const Expr& z, const Expr& zb) {
+Expr svg_plane_integral(const Expr& e, const Expr& z, const Expr& zb, const Expr& ext) {
     cite_papers();
     WOLFSYMB_CITE("Schnetz2014graphical");
     std::lock_guard<std::recursive_mutex> lock(mu());
-    return plane_integral(e, z, zb, false)[0];
+    Word parts;
+    for (auto& [p, cs] : plane_integral(e, z, zb, false, ext)) parts.push_back(cs[0]);
+    return simp(add(C(), parts));
 }
 
-std::vector<Expr> svg_plane_integral_cutoff(const Expr& e, const Expr& z, const Expr& zb) {
+std::vector<Expr> svg_plane_integral_cutoff(const Expr& e, const Expr& z, const Expr& zb, const std::vector<SvRadius>& radii, const Expr& ext) {
     cite_papers();
     WOLFSYMB_CITE("Schnetz2014graphical");
     WOLFSYMB_CITE("VanhoveZerbini2018closed");
     std::lock_guard<std::recursive_mutex> lock(mu());
-    return plane_integral(e, z, zb, true);
+    Context* ctx = C();
+    for (auto& r : radii)
+        if (depends_on(r.log2, z) || (!r.inf && depends_on(r.at, z)))
+            throw UnsupportedDomainError("svg_plane_integral: a cutoff radius depending on " + ps(z));
+    std::vector<Expr> total{ctx->zero()};
+    for (auto& [p, cs] : plane_integral(e, z, zb, true, ext)) {
+        Expr rho = ctx->zero();
+        for (auto& r : radii)
+            if (r.inf == p.inf && (p.inf || zero(sub(r.at, p.c)))) rho = r.log2;
+        while (total.size() < cs.size()) total.push_back(ctx->zero());
+        for (size_t q = 0; q < cs.size(); ++q) {  // log(eps)^q -> (log(eps) + rho/2)^q
+            if (is_zero(cs[q])) continue;
+            Expr c = cs[q];
+            for (size_t k = q + 1; k-- > 0;) {
+                total[k] = add(total[k], c);
+                if (!k || is_zero(rho)) break;
+                c = mul(ctx, {c, rho, number(ctx, Num((long)k) / Num(2 * (long)(q - k + 1)))});
+            }
+        }
+    }
+    trim(total);
+    return total;
+}
+
+std::vector<std::pair<SvRadius, std::vector<Expr>>> svg_plane_integral_points(const Expr& e, const Expr& z, const Expr& zb, const Expr& ext) {
+    cite_papers();
+    WOLFSYMB_CITE("Schnetz2014graphical");
+    WOLFSYMB_CITE("VanhoveZerbini2018closed");
+    std::lock_guard<std::recursive_mutex> lock(mu());
+    std::vector<std::pair<SvRadius, std::vector<Expr>>> out;
+    for (auto& [p, cs] : plane_integral(e, z, zb, true, ext)) {
+        std::vector<Expr> logs(cs.begin() + 1, cs.end());
+        if (logs.empty()) logs.push_back(C()->zero());
+        trim(logs);
+        out.push_back({SvRadius{p.inf, p.inf ? C()->zero() : p.c, C()->zero()}, logs});
+    }
+    return out;
 }
 
 Expr svg_fibration(const Expr& e, const Expr& z, const Expr& zb) {
@@ -1201,6 +1747,256 @@ Expr svg_fibration(const Expr& e, const Expr& z, const Expr& zb) {
     WOLFSYMB_CITE("Panzer2015HyperInt");
     std::lock_guard<std::recursive_mutex> lock(mu());
     return to_fibration(e, z, zb);
+}
+
+namespace {
+
+std::vector<Expr> terms_of(const Expr& e) {
+    Context* ctx = C();
+    std::vector<Expr> out;
+    if (e.kind() != Kind::Add) {
+        if (!is_zero(e)) out.push_back(e);
+        return out;
+    }
+    auto& a = as<AddNode>(e);
+    if (!a.constant.is_zero()) out.push_back(number(ctx, a.constant));
+    for (size_t i = 0; i < a.terms.size(); ++i) out.push_back(mul(number(ctx, a.coeffs[i]), a.terms[i]));
+    return out;
+}
+
+// the only symbol in the letters of the svmpl calls of e besides x, or null
+Expr letter_symbol(const Expr& e, const Expr& x) {
+    Expr s;
+    for (const Expr& n : postorder(e)) {
+        Expr a;
+        Word w;
+        long sign;
+        if (!sv_general(n, a, w, sign)) continue;
+        for (auto& l : w)
+            for (auto& t : free_symbols(l)) {
+                if (t == x || t == s) continue;
+                if (s) return Expr();
+                s = t;
+            }
+    }
+    return s;
+}
+
+Expr try_fibration(const Expr& e, const Expr& z) {
+    if (!z || !depends_on(e, z)) return e;
+    try {
+        return to_fibration(e, z, Expr());
+    } catch (const UnsupportedDomainError&) {  // letters not linear in z
+        return e;
+    }
+}
+
+}  // namespace
+
+Expr svg_shuffle(const Expr& e, bool collected) {
+    std::lock_guard<std::recursive_mutex> lock(mu());
+    Context* ctx = C();
+    std::unordered_map<Expr, Word, ExprPtrHash> products;  // product of svmpl calls -> coefficients
+    std::vector<Expr> order;
+    for (auto& t : terms_of(expand(e))) {
+        check_deadline();
+        Word sv, rest;
+        auto sort = [&](const Expr& f) {
+            Expr base = f.kind() == Kind::Pow && is_integer_number(as<PowNode>(f).exp) && num_of(as<PowNode>(f).exp).compare(Num(0)) > 0
+                            ? as<PowNode>(f).base : f;
+            Expr x;
+            Word w;
+            long sign;
+            (sv_general(base, x, w, sign) ? sv : rest).push_back(f);
+        };
+        if (t.kind() == Kind::Mul) {
+            for (auto& f : as<MulNode>(t).factors) sort(f);
+            rest.push_back(number(ctx, as<MulNode>(t).coeff));
+        } else {
+            sort(t);
+        }
+        Expr p = mul(ctx, sv);
+        auto it = products.find(p);
+        if (it == products.end()) {
+            it = products.emplace(p, Word{}).first;
+            order.push_back(p);
+        }
+        it->second.push_back(mul(ctx, rest));
+    }
+    std::unordered_map<Expr, Word, ExprPtrHash> out;  // product of svmpl calls with different arguments -> coefficients
+    std::vector<Expr> out_order;
+    for (auto& p : order) {
+        check_deadline();
+        struct G { Expr x; Lin L; bool h = false; };
+        std::vector<G> gs;
+        for (const Expr& f : p.kind() == Kind::Mul ? as<MulNode>(p).factors : std::vector<Expr>{p}) {
+            if (is_number(f)) continue;
+            Expr base = f, x;
+            long n = 1, sign;
+            Word w;
+            if (f.kind() == Kind::Pow) {
+                base = as<PowNode>(f).base;
+                n = num_of(as<PowNode>(f).exp).get_si();
+            }
+            sv_general(base, x, w, sign);
+            size_t g = 0;
+            while (g < gs.size() && !(gs[g].x == x)) ++g;
+            if (g == gs.size()) {
+                gs.push_back({x, {}, false});
+                ladd(gs[g].L, {}, ctx->one());
+            }
+            gs[g].h = gs[g].h || as<CallNode>(base).head->special == Special::SVHPL;
+            for (; n > 0; --n) {
+                Lin next;
+                for (auto& [k, en] : gs[g].L) shuffle_into(en.w, w, sign == 1 ? en.c : neg(en.c), next);
+                gs[g].L = std::move(next);
+            }
+        }
+        std::vector<std::pair<Expr, Expr>> acc{{ctx->one(), ctx->one()}};  // (functions, number)
+        for (auto& g : gs) {
+            bool h = g.h;
+            for (auto& [k, en] : g.L)
+                for (auto& l : en.w) h = h && (is_zero(l) || is_one(l));
+            std::vector<std::pair<Expr, Expr>> next;
+            for (auto& [f, c] : acc)
+                for (auto& [k, en] : g.L) {
+                    Expr v = en.c, fn = head(g.x, en.w);
+                    if (h && !en.w.empty()) {
+                        Word a{g.x};
+                        a.insert(a.end(), en.w.begin(), en.w.end());
+                        fn = call(ctx->function("svhpl", -1), a, ctx);
+                        for (auto& l : en.w)
+                            if (is_one(l)) v = neg(v);
+                    }
+                    next.push_back({mul(f, fn), mul(c, v)});
+                }
+            acc = std::move(next);
+        }
+        Expr c = add(ctx, products[p]);
+        for (auto& [f, n] : acc) {
+            auto it = out.find(f);
+            if (it == out.end()) {
+                it = out.emplace(f, Word{}).first;
+                out_order.push_back(f);
+            }
+            it->second.push_back(mul(n, c));
+        }
+    }
+    Word parts;
+    for (auto& f : out_order) {
+        Expr c = expand(add(ctx, out[f]));
+        parts.push_back(collected ? mul(c, f) : expand(mul(c, f)));
+    }
+    return add(ctx, parts);
+}
+
+Expr svg_regular_value(const Expr& e, const Expr& z, const Expr& c, bool at_infinity, const Expr& zb, const Expr& ext0) {
+    cite_papers();
+    std::lock_guard<std::recursive_mutex> lock(mu());
+    Context* ctx = C();
+    Expr ext = ext0 ? ext0 : !at_infinity && c.kind() == Kind::Symbol ? c : letter_symbol(e, z);
+    Sv S = parse(e, z, zb);
+    Point p{at_infinity, c};
+    bool constant = true;
+    for (auto& [k, en] : S.f) constant = constant && !depends_on(en.c, S.z) && !depends_on(en.c, S.zb);
+    Word parts;
+    if (constant) {  // the regularised values at the point
+        for (auto& [k, en] : S.f) {
+            check_deadline();
+            Expr v;
+            if (ext) {
+                try {
+                    Word t;
+                    for (auto& [k2, l] : at_infinity ? fibration_inf(en.w, ext) : fibration_word(en.w, c, ext))
+                        t.push_back(mul(l.c, head(ext, l.w)));
+                    v = add(ctx, t);
+                } catch (const UnsupportedDomainError&) {
+                }
+            }
+            if (!v) v = at_infinity ? value_inf(en.w) : value_at(en.w, c);
+            parts.push_back(mul(en.c, v));
+        }
+    } else {
+        for (auto& [ij, ls] : expand_at(S, S.f, p, 0, 0, [](int i, int j) { return !i && !j; }))
+            for (auto& [q, v] : ls)
+                if (!q) parts.push_back(v);
+    }
+    return try_fibration(add(ctx, parts), ext);
+}
+
+Expr svg_convolve_log(const Expr& rho, const Expr& v, const Expr& u, const Expr& vb, const std::vector<SvRadius>& radii, const Expr& ext0) {
+    std::lock_guard<std::recursive_mutex> lock(mu());
+    Context* ctx = C();
+    if (u.kind() != Kind::Symbol) throw UnsupportedDomainError("svg_convolve_log: the variable must be a symbol");
+    if (depends_on(rho, u)) throw UnsupportedDomainError("svg_convolve_log: the density depends on " + ps(u));
+    Expr l = add(head(v, {u}), head(u, {ctx->zero()}));  // log|v - u|^2
+    Expr r = to_fibration(svg_plane_integral_cutoff(mul(rho, l), v, vb, radii, u)[0], u, Expr());
+    Expr ext = ext0 ? ext0 : letter_symbol(rho, v);
+    if (!ext) ext = letter_symbol(r, u);
+    if (!ext) return r;
+    Sv S = parse(r, u, Expr());
+    for (auto& [k, en] : S.f) en.c = try_fibration(en.c, ext);
+    return unparse(S, S.f);
+}
+
+namespace {
+
+long weight_of(const Expr& f) {
+    auto unknown = [&]() -> long { throw UnsupportedDomainError("svg_weight: the weight of " + ps(f) + " is not defined"); };
+    switch (f.kind()) {
+        case Kind::Symbol: return 0;
+        case Kind::Pow: {
+            long w = weight_of(as<PowNode>(f).base);
+            if (!w) return 0;
+            return is_integer_number(as<PowNode>(f).exp) ? w * num_of(as<PowNode>(f).exp).get_si() : unknown();
+        }
+        case Kind::Mul: {
+            long w = 0;
+            for (auto& g : as<MulNode>(f).factors) w += weight_of(g);
+            return w;
+        }
+        case Kind::Add: {
+            auto& a = as<AddNode>(f);
+            long w = a.constant.is_zero() ? weight_of(a.terms[0]) : 0;
+            for (auto& t : a.terms)
+                if (weight_of(t) != w) return unknown();
+            return w;
+        }
+        case Kind::Call: {
+            auto& c = as<CallNode>(f);
+            if (c.head->is_derivative()) return unknown();
+            auto sp = c.head->special;
+            if (sp == Special::SVMPL || sp == Special::SVHPL || sp == Special::MPL || sp == Special::HPL) return (long)c.args.size() - 1;
+            if (c.head->builtin == Builtin::Conjugate) return weight_of(c.args[0]);
+            const std::string& n = c.head->name;
+            if (n == "log") return 1;
+            if ((n == "polyLog" || n == "zeta") && is_integer_number(c.args[0]) && c.args.size() == (n == "zeta" ? 1 : 2))
+                return num_of(c.args[0]).get_si();
+            if (n == "mzv" || n == "zetaSV") {
+                long w = 0;
+                for (auto& s : c.args) w += is_integer_number(s) ? std::labs(num_of(s).get_si()) : unknown();
+                return w;
+            }
+            return unknown();
+        }
+        default:
+            if (is_number(f)) return 0;
+            return f == constant(C(), ConstantId::Pi) ? 1 : unknown();
+    }
+}
+
+}  // namespace
+
+std::vector<std::pair<long, Expr>> svg_weight(const Expr& e) {
+    std::lock_guard<std::recursive_mutex> lock(mu());
+    std::map<long, Word> parts;
+    for (auto& t : terms_of(expand(e))) {
+        check_deadline();
+        parts[is_number(t) ? 0 : weight_of(t)].push_back(t);
+    }
+    std::vector<std::pair<long, Expr>> out;
+    for (auto& [w, ts] : parts) out.push_back({w, add(C(), ts)});
+    return out;
 }
 
 Expr svg_map(const Expr& e) {

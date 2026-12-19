@@ -16,6 +16,31 @@ check["WSSVReduce", WolfSymb`WSSVReduce[i, z], -w[{1, 0, 0}, z]];
 e = WolfSymb`WSSVGExpand[i];
 check["expand", FreeQ[e, sv], True];
 check["cutoff", WolfSymb`WSSVGPlaneIntegral[1/(z Conjugate[z]), z, "Regularization" -> "LogCutoff", "Coefficients" -> True], {0, -4}];
+check["per point", WolfSymb`WSSVGPlaneIntegral[1/(z Conjugate[z]), z, "Regularization" -> "LogCutoff", "Coefficients" -> "PerPoint"], <|0 -> {-2}, Infinity -> {-2}|>];
+check["radii", WolfSymb`WSSVGPlaneIntegral[1/(z Conjugate[z]), z, "Regularization" -> "LogCutoff", "CutoffRadii" -> <|0 -> Exp[k/2], Infinity -> Abs[x]|>], -k - sv[{0}, x]];
+check["SVLog", {WolfSymb`SVLog[u, z], WolfSymb`SVLog[u, 0], WolfSymb`SVLog[u, 1]}, {sv[{z}, u] + sv[{0}, z], sv[{0}, u], sv[{1}, u]}];
+(* arXiv:2612.28047, eq. (2.14), from the order g world-sheet integral *)
+F = Expand[Module[{l = WolfSymb`SVLog[u, #] & /@ {0, z, 1}}, s l[[1]] l[[2]] - (s + t) l[[1]] l[[3]] + t l[[2]] l[[3]]]];
+L0 = sv[{0}, z]; L1 = sv[{1}, z];
+W3 = s^2 (sv[{0, 0, 0}, z] - (sv[{0, 0, 1}, z] + sv[{1, 0, 0}, z])/2) + t^2 (sv[{1, 1, 1}, z] - (sv[{0, 1, 1}, z] + sv[{1, 1, 0}, z])/2) -
+  (s + t) (s sv[{0, 1, 0}, z] + t sv[{1, 0, 1}, z]) + 2 s^2 Zeta[3];
+check["W3", Expand[WolfSymb`WSSVGPlaneIntegralSV[Expand[WolfSymb`WSSVGD[F, u] WolfSymb`WSSVGDBar[F, u]]/4, u, z, "Regularization" -> "LogCutoff",
+  "LogCutoffRadii" -> <|0 -> L1 - L0, z -> L0 + L1, 1 -> L0 - L1|>] - W3], 0];
+check["convolution", WolfSymb`WSSVGConvolveLog[1/(v Conjugate[v]), v, u], sv[{0, 0}, u]];
+check["regular value", WolfSymb`WSSVGRegularValue[sv[{z, 0}, u], u, z], WolfSymb`WSSVGFibration[WolfSymb`WSSVGSeries[sv[{z, 0}, u], {u, z, 0}, "Log" -> 0], z]];
+check["product of sums", Expand[WolfSymb`WSSVGProduct[cc[1] L0 + cc[2] L1, L0 + 1]], Expand[2 cc[1] sv[{0, 0}, z] + cc[2] (sv[{0, 1}, z] + sv[{1, 0}, z]) + cc[1] L0 + cc[2] L1]];
+check["shuffle of unexpanded sums", WolfSymb`WSSVShuffle[(L0 + L1) L0], Expand[2 sv[{0, 0}, z] + sv[{0, 1}, z] + sv[{1, 0}, z]]];
+check["weight", WolfSymb`WSSVGWeight[s L0 Zeta[3] + t], <|0 -> t, 4 -> s L0 Zeta[3]|>];
+FP = WolfSymb`WSSVGPack[F];
+check["packed object", Head[FP], WolfSymb`SVGVector];
+r = WolfSymb`WSSVGPlaneIntegralSV[WolfSymb`WSSVGD[FP, u] WolfSymb`WSSVGDBar[FP, u]/4, u, z, "Regularization" -> "LogCutoff", "LogCutoffRadii" -> <|0 -> L1 - L0, z -> L0 + L1, 1 -> L0 - L1|>];
+check["packed W3", {Head[r], Expand[Normal[r] - W3]}, {WolfSymb`SVGVector, 0}];
+check["packed arithmetic", Expand[WolfSymb`WSSVGUnpack[2 FP - s FP] - (2 - s) F], 0];
+check["release", {WolfSymb`WSSVGRelease[FP], Quiet[FailureQ[WolfSymb`WSSVGUnpack[FP]]]}, {1, True}];
+check["error names the argument", Quiet[StringContainsQ[WolfSymb`WSSVGExpand["SVG[{0}, z"]["Message"], "argument 'expr': SVG[{0}, z"]], True];
+big = Expand[F^4] /((u - 1) Conjugate[u]);
+ab = AbsoluteTiming[Quiet[TimeConstrained[WolfSymb`WSSVGPlaneIntegralSV[big, u, z, "Regularization" -> "LogCutoff"], 1, "stopped"]]];
+check["abort", {ab[[2]], ab[[1]] < 3, WolfSymb`WSSVShuffle[L0 L0]}, {"stopped", True, 2 sv[{0, 0}, z]}];
 check["value at the letter", FreeQ[WolfSymb`WSSVGSeries[sv[{0, 1, z}, u], {u, z, 0}, "Log" -> 0], sv[_, 1]], True];
 check["string", WolfSymb`WolfSymb["WSSVGPlaneIntegralSV[(SVG[{0}, z] + SVG[{z}, u] - SVG[{0}, u]) SVG[{0}, u]/((u - 1) Conjugate[u]), u, z]"], sv[{1, 0, 0}, z]];
 check["other strings", WolfSymb`WolfSymb["Expand[(1 + x)^2]"], 1 + 2 x + x^2];
